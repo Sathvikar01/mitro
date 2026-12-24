@@ -12,8 +12,10 @@ beforeEach(() => {
 });
 afterEach(() => vi.useRealTimers());
 
-const queue = (send = async (step: Step) => void sent.push(step)) =>
-  new ProgressQueue(send, (state) => states.push(state));
+const record = async (step: Step): Promise<void> => {
+  sent.push(step);
+};
+const queue = (send = record) => new ProgressQueue(send, (state) => states.push(state));
 
 it("merges ordinary reading into one request", async () => {
   const progress = queue();
