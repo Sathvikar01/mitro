@@ -60,7 +60,7 @@ export function Library() {
     <>
       <h1 className="sr-only">Library</h1>
       {reading[0] ? (
-        <ContinueReading book={reading[0]} />
+        <ContinueReading book={reading[0]} onRemove={() => setRemoving(reading[0])} />
       ) : (
         <p className="font-book max-w-[24ch] text-4xl leading-tight">
           Pick a book. Serene keeps your place from the first page.
@@ -92,7 +92,7 @@ export function Library() {
   );
 }
 
-function ContinueReading({ book }: { book: Book }) {
+function ContinueReading({ book, onRemove }: { book: Book; onRemove: () => void }) {
   const { data: chapter } = useSWR<Chapter>(`/books/${book.id}/chapters/${book.current_chapter}`);
   const stopped = chapter?.passages.find((p) => p.id === book.current_passage_id);
   const line = stopped?.kind === "heading" ? chapter?.passages[1] : stopped;
@@ -114,8 +114,23 @@ function ContinueReading({ book }: { book: Book }) {
           Continue reading
         </Link>
         <Progress book={book} />
+        {book.imported && <RemoveButton book={book} onRemove={onRemove} />}
       </div>
     </section>
+  );
+}
+
+function RemoveButton({ book, onRemove }: { book: Book; onRemove: () => void }) {
+  return (
+    <Button
+      variant="ghost"
+      size="icon-lg"
+      aria-label={`Delete ${book.title}`}
+      className="text-ink-soft"
+      onClick={onRemove}
+    >
+      <Trash2 />
+    </Button>
   );
 }
 
@@ -156,17 +171,7 @@ function BookRow({ book, onRemove }: { book: Book; onRemove: () => void }) {
           </div>
         )}
       </div>
-      {book.imported && (
-        <Button
-          variant="ghost"
-          size="icon-lg"
-          aria-label={`Delete ${book.title}`}
-          className="text-ink-soft"
-          onClick={onRemove}
-        >
-          <Trash2 />
-        </Button>
-      )}
+      {book.imported && <RemoveButton book={book} onRemove={onRemove} />}
       <Link
         href={`/read/${book.id}`}
         aria-label={`${book.completed_at ? "Read again" : book.last_read_at ? "Continue" : "Start"}: ${book.title}`}
