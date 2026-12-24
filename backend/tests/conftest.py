@@ -62,15 +62,18 @@ def database_url() -> Iterator[str]:
         import pgserver
 
         data = Path(tempfile.gettempdir()) / "serene-reads-pg"
+        data.mkdir(exist_ok=True)  # Parallel test processes start at the same moment.
         admin = pgserver.get_server(data, cleanup_mode="stop").get_uri()
     name = f"reads_{uuid.uuid4().hex[:10]}"
     with psycopg.connect(admin, autocommit=True) as conn:
         conn.execute(f'create database "{name}"')
-    url = psycopg.conninfo.make_conninfo(admin, dbname=name)
-    with psycopg.connect(url, autocommit=True) as conn:
-        conn.execute((ROOT / "backend/tests/supabase_shim.sql").read_text())
-        for migration in sorted((ROOT / "supabase/migrations").glob("*.sql")):
-            conn.execute(migration.read_text(encoding="utf-8"))
+        # Roles belong to the whole server, so only one process at a time may create them.
+        conn.execute("select pg_advisory_lock(1)")
+        url = psycopg.conninfo.make_conninfo(admin, dbname=name)
+        with psycopg.connect(url, autocommit=True) as own:
+            own.execute((ROOT / "backend/tests/supabase_shim.sql").read_text())
+            for migration in sorted((ROOT / "supabase/migrations").glob("*.sql")):
+                own.execute(migration.read_text(encoding="utf-8"))
     yield url
     with psycopg.connect(admin, autocommit=True) as conn:
         conn.execute(f'drop database "{name}" with (force)')

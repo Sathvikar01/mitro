@@ -1,0 +1,4 @@
+# Differences between lci on Windows and GitHub that were tested another way.
+accept_skips:
+  # Every step of ci.yml ran in Ubuntu 24.04 (WSL2) from a clean clone on 2026-12-25.
+  - runs-on:ubuntu-latest
