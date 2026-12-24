@@ -1,0 +1,75 @@
+"use client";
+
+import { useState } from "react";
+import { mutate } from "swr";
+
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { messageOf, send } from "@/lib/api";
+
+/** The reader's own words. They are stored as the reader's statement, never as Serene's. */
+export function Reflection(props: { bookId: string; passageId: string; sessionId: string | null }) {
+  const [text, setText] = useState("");
+  const [state, setState] = useState<"writing" | "saving" | "saved">("writing");
+  const [problem, setProblem] = useState<string | null>(null);
+
+  async function save() {
+    setState("saving");
+    setProblem(null);
+    try {
+      await send("POST", "/statements", {
+        body: {
+          statement: { event_type: "REFLECTION_RECORDED", text: text.trim() },
+          book_id: props.bookId,
+          passage_id: props.passageId,
+          session_id: props.sessionId,
+          idempotency_key: crypto.randomUUID(),
+        },
+      });
+      setState("saved");
+      void mutate("/history");
+    } catch (error) {
+      setProblem(messageOf(error));
+      setState("writing");
+    }
+  }
+
+  if (state === "saved") {
+    return <p role="status">Your reflection is saved. You can find it in History.</p>;
+  }
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        void save();
+      }}
+    >
+      <label htmlFor="reflection" className="block">
+        What stays with you from this chapter?
+      </label>
+      <Textarea
+        id="reflection"
+        value={text}
+        rows={3}
+        maxLength={4000}
+        placeholder="In any language, in your own words"
+        onChange={(event) => setText(event.target.value)}
+        className="mt-2 min-h-24 text-base md:text-base"
+      />
+      {problem && (
+        <p role="alert" className="text-madder mt-2">
+          {problem}
+        </p>
+      )}
+      <Button
+        type="submit"
+        variant="outline"
+        size="lg"
+        className="mt-3"
+        disabled={!text.trim() || state === "saving"}
+      >
+        Save reflection
+      </Button>
+    </form>
+  );
+}

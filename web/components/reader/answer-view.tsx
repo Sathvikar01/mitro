@@ -1,0 +1,129 @@
+"use client";
+
+import { LoaderCircle, Pause, Play } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+
+import { Button } from "@/components/ui/button";
+import { getAudio, messageOf } from "@/lib/api";
+import type { AnswerKind, AnswerStatus, Citation, Language } from "@/lib/types";
+
+export type ShownAnswer = {
+  id: string;
+  status: AnswerStatus;
+  kind: AnswerKind;
+  answer: string;
+  language: Language;
+  citations: Citation[];
+};
+
+export function AnswerView({
+  shown,
+  autoPlay = false,
+  onCitation,
+}: {
+  shown: ShownAnswer;
+  autoPlay?: boolean;
+  onCitation: (citation: Citation) => void;
+}) {
+  return (
+    <div>
+      <p
+        lang={shown.language}
+        className="font-book text-peacock text-[1.1875rem] leading-relaxed whitespace-pre-line"
+      >
+        {shown.answer}
+      </p>
+      <Listen explanationId={shown.id} autoPlay={autoPlay} />
+      {shown.citations.length > 0 && (
+        <div className="mt-4">
+          <h3 className="text-ink-soft text-[0.9375rem]">
+            {shown.kind === "translation" ? "The original words" : "From the book"}
+          </h3>
+          <ul className="mt-1 space-y-2">
+            {shown.citations.map((citation) => (
+              <li key={`${citation.passage_id}${citation.quote}`}>
+                <button
+                  type="button"
+                  lang="en"
+                  onClick={() => onCitation(citation)}
+                  className="font-book hover:decoration-haldi text-left underline decoration-transparent decoration-2 underline-offset-4"
+                >
+                  “{citation.quote}”
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Listen({ explanationId, autoPlay }: { explanationId: string; autoPlay: boolean }) {
+  const [state, setState] = useState<"idle" | "loading" | "playing">("idle");
+  const [problem, setProblem] = useState<string | null>(null);
+  const player = useRef<HTMLAudioElement | null>(null);
+  const wanted = useRef(true);
+
+  async function play() {
+    setProblem(null);
+    if (!player.current) {
+      setState("loading");
+      try {
+        const audio = await getAudio(`/explanations/${explanationId}/audio`);
+        const element = new Audio(URL.createObjectURL(audio));
+        element.onplay = () => setState("playing");
+        element.onpause = () => setState("idle");
+        player.current = element;
+      } catch (error) {
+        setProblem(messageOf(error));
+        setState("idle");
+        return;
+      }
+    }
+    if (!wanted.current) return;
+    // A browser can refuse sound without a click. Then the button stays ready.
+    await player.current.play().catch(() => setState("idle"));
+  }
+
+  const first = useRef(play);
+  useEffect(() => {
+    wanted.current = true;
+    // The delay lets React's development double mount cancel the first, unused request.
+    const timer = autoPlay ? setTimeout(() => void first.current(), 0) : undefined;
+    return () => {
+      clearTimeout(timer);
+      wanted.current = false;
+      if (player.current) {
+        player.current.pause();
+        URL.revokeObjectURL(player.current.src);
+        player.current = null;
+      }
+    };
+  }, [autoPlay]);
+
+  return (
+    <div className="mt-3">
+      <Button
+        variant="outline"
+        size="lg"
+        disabled={state === "loading"}
+        onClick={() => (state === "playing" ? player.current?.pause() : play())}
+      >
+        {state === "loading" ? (
+          <LoaderCircle className="animate-spin" />
+        ) : state === "playing" ? (
+          <Pause />
+        ) : (
+          <Play />
+        )}
+        {state === "loading" ? "Preparing audio…" : state === "playing" ? "Pause" : "Listen"}
+      </Button>
+      {problem && (
+        <p role="alert" className="text-madder mt-2">
+          {problem}
+        </p>
+      )}
+    </div>
+  );
+}

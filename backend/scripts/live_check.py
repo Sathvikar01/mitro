@@ -13,6 +13,7 @@ from __future__ import annotations
 import asyncio
 import json
 import os
+import re
 import statistics
 import sys
 import time
@@ -77,17 +78,20 @@ class Check:
         print("PASS" if passed else "FAIL", name, json.dumps(detail, ensure_ascii=False)[:420])
 
 
-async def create_account(http: httpx.AsyncClient, secret: str, publishable: str) -> tuple[str, str]:
+async def new_account(http: httpx.AsyncClient, secret: str) -> tuple[str, str, str]:
     email = f"synthetic-{uuid.uuid4().hex[:12]}@example.com"
     password = uuid.uuid4().hex
-    admin = {"apikey": secret, "authorization": f"Bearer {secret}"}
     created = await http.post(
         f"{AUTH}/admin/users",
-        headers=admin,
+        headers={"apikey": secret, "authorization": f"Bearer {secret}"},
         json={"email": email, "password": password, "email_confirm": True},
     )
     created.raise_for_status()
-    user_id = created.json()["id"]
+    return created.json()["id"], email, password
+
+
+async def create_account(http: httpx.AsyncClient, secret: str, publishable: str) -> tuple[str, str]:
+    user_id, email, password = await new_account(http, secret)
     signed_in = await http.post(
         f"{AUTH}/token?grant_type=password",
         headers={"apikey": publishable},
@@ -95,6 +99,11 @@ async def create_account(http: httpx.AsyncClient, secret: str, publishable: str)
     )
     signed_in.raise_for_status()
     return user_id, signed_in.json()["access_token"]
+
+
+def delete_account(user_id: str) -> None:
+    owner_sql("delete from model_calls where reader_id = %s", user_id)
+    owner_sql("delete from auth.users where id = %s", user_id)
 
 
 def owner_sql(query: str, *params: Any) -> list[tuple[Any, ...]]:
@@ -219,8 +228,36 @@ async def run(check: Check, sarvam: SarvamClient) -> None:
             ms={"answer": ms},
         )
 
+    async def translation(language: str, comment_words: str) -> None:
+        """A translation gives the words themselves. It does not talk about "the sentence"."""
+        words = "it had no pictures or conversations in it"
+        passage = next(p for p in chapter["passages"] if words in p["content"])
+        start = passage["content"].index(words)
+        place = {"start_offset": start, "end_offset": start + len(words)}
+        response, ms = await ask(
+            language,
+            "Translate this passage.",
+            preset="translate",
+            selections=[{"passage_id": passage["id"], **place}],
+        )
+        answer = response.json()
+        text = answer.get("answer", "")
+        check.note(
+            f"translate {language}",
+            response.is_success
+            and answer["kind"] == "translation"
+            and not re.search(comment_words, text),
+            asked=words,
+            answer=text or answer,
+            ms={"answer": ms},
+        )
+
     # Two groups, so the parallel calls stay under the reader's limit of 30 in one minute.
-    await asyncio.gather(*(voice_loop(*item) for item in VOICE))
+    await asyncio.gather(
+        *(voice_loop(*item) for item in VOICE),
+        translation("kn", "ವಾಕ್ಯ|ಪಠ್ಯ|ಸೂಚಿಸು"),
+        translation("hi", "वाक्य|अंश|बताता"),
+    )
     await asyncio.gather(
         *(search_question(*item) for item in SEARCH), *(spoiler(*item) for item in SPOILERS)
     )
@@ -228,7 +265,7 @@ async def run(check: Check, sarvam: SarvamClient) -> None:
     history = await check.json("GET", "/history")
     check.note(
         "history",
-        ended["end_reason"] == "closed" and len(history["questions"]) == 12,
+        ended["end_reason"] == "closed" and len(history["questions"]) == 14,
         questions=len(history["questions"]),
     )
 
@@ -266,8 +303,7 @@ async def main() -> None:
                 user_id,
             )
         finally:
-            owner_sql("delete from model_calls where reader_id = %s", user_id)
-            owner_sql("delete from auth.users where id = %s", user_id)
+            delete_account(user_id)
     services: dict[str, Any] = {}
     for name in sorted({c[0] for c in calls}):
         rows = [c for c in calls if c[0] == name]

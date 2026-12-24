@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import re
+
 import pytest
 from conftest import reply
 
@@ -115,3 +117,13 @@ def test_live_reply_shapes_keep_a_real_quote(tail: str) -> None:
 def test_a_reply_without_an_answer_needs_no_citations(tail: str) -> None:
     raw = f"STATUS: not_in_text\nANSWER: The passages do not say it.\n{tail}"
     assert check_answer(raw, {"P1": SOURCE}, "en").answer == "The passages do not say it."
+
+
+@pytest.mark.parametrize("route", ["explain_selection", "translate_selection", "ask_book"])
+@pytest.mark.parametrize("language", ["en", "kn", "hi"])
+def test_production_prompt_is_complete_and_short(route: str, language: str) -> None:
+    prompt = answer_system_prompt(route, language)
+    assert not re.search(r"[{}]", prompt)
+    assert len(prompt.splitlines()) <= 100
+    # The reply for a translation is the translation. Every other reply is a short answer.
+    assert ("nothing else)" in prompt) == (route == "translate_selection")

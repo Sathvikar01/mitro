@@ -1,0 +1,166 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Three voices, three inks: the book is ink, Serene is peacock, the reader's marks are haldi. */
+:root {
+  --ground: #e6eeec;
+  --page: #fcfdfc;
+  --ink: #1f2d33;
+  --ink-soft: #52646a;
+  --rule: #c9d6d4;
+  --peacock: #0b5c6b;
+  --peacock-wash: #d8e9ea;
+  --haldi: #f6d569;
+  --haldi-soft: #fbeab0;
+  --madder: #a02c3a;
+
+  --background: var(--ground);
+  --foreground: var(--ink);
+  --card: var(--page);
+  --card-foreground: var(--ink);
+  --popover: var(--page);
+  --popover-foreground: var(--ink);
+  --primary: var(--peacock);
+  --primary-foreground: #ffffff;
+  --secondary: var(--peacock-wash);
+  --secondary-foreground: var(--peacock);
+  --muted: #dbe6e4;
+  --muted-foreground: var(--ink-soft);
+  --accent: var(--peacock-wash);
+  --accent-foreground: var(--ink);
+  --destructive: var(--madder);
+  --border: var(--rule);
+  --input: #9fb2b1;
+  --ring: var(--peacock);
+  --radius: 0.375rem;
+}
+
+.dark {
+  --ground: #142226;
+  --page: #1a2b30;
+  --ink: #dbe5e3;
+  --ink-soft: #9fb3b5;
+  --rule: #30464c;
+  --peacock: #86cbd4;
+  --peacock-wash: #21404a;
+  --haldi: #7a6214;
+  --haldi-soft: #4f4316;
+  --madder: #f29aa4;
+
+  --primary-foreground: #0f2024;
+  --muted: #22363c;
+  --input: #55707a;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-ground: var(--ground);
+  --color-page: var(--page);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-rule: var(--rule);
+  --color-peacock: var(--peacock);
+  --color-peacock-wash: var(--peacock-wash);
+  --color-haldi: var(--haldi);
+  --color-haldi-soft: var(--haldi-soft);
+  --color-madder: var(--madder);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+
+  --font-sans: var(--font-anek), var(--font-anek-kannada), var(--font-anek-devanagari), sans-serif;
+  --font-book: var(--font-tiro), var(--font-tiro-devanagari), Georgia, serif;
+  --font-heading: var(--font-book);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-ground text-ink text-[1.0625rem] leading-normal antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  ::selection {
+    background: var(--haldi);
+    color: var(--ink);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  .book-text {
+    font-family: var(--font-book);
+    font-size: var(--reading-size, 1.25rem);
+    line-height: 1.68;
+    hanging-punctuation: first last;
+    overflow-wrap: break-word;
+  }
+  .book-text p {
+    margin-top: 0.85em;
+    text-wrap: pretty;
+  }
+  .mark {
+    background: var(--haldi-soft);
+    color: inherit;
+    border-radius: 2px;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    cursor: pointer;
+  }
+  .mark[data-note="true"] {
+    border-bottom: 2px solid var(--haldi);
+  }
+  .mark[data-pending="true"] {
+    background: var(--haldi);
+  }
+  .found {
+    animation: found 2.4s ease-out;
+  }
+  @keyframes found {
+    0%,
+    55% {
+      background: var(--peacock-wash);
+    }
+  }
+}

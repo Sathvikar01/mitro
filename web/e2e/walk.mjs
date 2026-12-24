@@ -1,0 +1,284 @@
+// Walks through the real app in a real browser, on desktop and on a phone size, and takes the
+// screenshots in docs/screenshots. It uses a synthetic account and paid Sarvam calls.
+//
+//   E2E_ACCOUNT='{"email":"…","password":"…"}' node e2e/walk.mjs [url] [wav for the microphone]
+import { mkdir } from "node:fs/promises";
+import path from "node:path";
+
+import { chromium, devices } from "@playwright/test";
+
+const url = process.argv[2] ?? "http://localhost:3000";
+const voice = process.argv[3];
+const account = JSON.parse(process.env.E2E_ACCOUNT);
+const shots = path.resolve(import.meta.dirname, "../../docs/screenshots");
+await mkdir(shots, { recursive: true });
+
+const results = [];
+const stopped = new Set();
+async function step(name, run) {
+  const group = name.split(":")[0];
+  if (stopped.has(group)) {
+    results.push(false);
+    console.log("SKIP", name);
+    return;
+  }
+  const began = Date.now();
+  try {
+    await run();
+    results.push(true);
+    console.log("PASS", name, `${Date.now() - began} ms`);
+  } catch (error) {
+    results.push(false);
+    console.log("FAIL", name, String(error).slice(0, 700));
+    if (/sign in|open Alice/.test(name)) stopped.add(group); // The next steps need this one.
+  }
+}
+const expect = (condition, message) => {
+  if (!condition) throw new Error(message);
+};
+
+const browser = await chromium.launch({
+  args: [
+    "--use-fake-ui-for-media-stream",
+    "--use-fake-device-for-media-stream",
+    "--autoplay-policy=no-user-gesture-required",
+    ...(voice ? [`--use-file-for-fake-audio-capture=${voice}%noloop`] : []),
+  ],
+});
+
+async function open(options) {
+  const context = await browser.newContext({ baseURL: url, ...options });
+  const page = await context.newPage();
+  page.setDefaultTimeout(12_000);
+  const problems = [];
+  page.on("pageerror", (error) => problems.push(String(error)));
+  page.on("console", (message) => {
+    if (message.type() === "error") problems.push(`${message.text()} ${message.location().url}`);
+  });
+  return { context, page, problems };
+}
+
+async function signIn(page) {
+  await page.goto("/sign-in");
+  await page.getByLabel("Email").fill(account.email);
+  await page.getByLabel("Password").fill(account.password);
+  await page.getByRole("main").getByRole("button", { name: "Sign in" }).click();
+  await page.waitForURL("**/library");
+}
+
+/** Select words inside one passage, the way a mouse does. */
+async function select(page, words) {
+  await page.evaluate((text) => {
+    for (const element of document.querySelectorAll("[data-passage]")) {
+      const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        const start = node.data.indexOf(text);
+        if (start < 0) continue;
+        element.scrollIntoView({ block: "center" });
+        const range = document.createRange();
+        range.setStart(node, start);
+        range.setEnd(node, start + text.length);
+        const selection = getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        return;
+      }
+    }
+    throw new Error(`Not on the page: ${text}`);
+  }, words);
+  await page.getByRole("toolbar", { name: "Selected text" }).waitFor();
+}
+const pick = (page, name) =>
+  page.getByRole("toolbar", { name: "Selected text" }).getByRole("button", { name }).click();
+const shot = (page, name) => page.screenshot({ path: path.join(shots, `${name}.png`) });
+const saved = (page) =>
+  page.waitForResponse((r) => r.url().includes("/progress") && r.request().method() === "PUT");
+const overflow = (page) =>
+  page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+
+async function desktop() {
+  const { context, page, problems } = await open({ viewport: { width: 1360, height: 860 } });
+  await step("desktop: landing page", async () => {
+    await page.goto("/");
+    await page.getByRole("heading", { name: /Read in English/ }).waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    await shot(page, "landing-desktop");
+  });
+  await step("desktop: signed-out reader is sent to sign in", async () => {
+    await page.goto("/library");
+    await page.waitForURL("**/sign-in?next=%2Flibrary");
+  });
+  await step("desktop: sign in and library", async () => {
+    await signIn(page);
+    await page.getByRole("link", { name: /Alice/ }).first().waitFor();
+    await shot(page, "library-new-reader");
+  });
+  await step("desktop: open Alice, scroll, place is saved", async () => {
+    await page.getByRole("link", { name: /^Start: Alice/ }).click();
+    await page.getByText("Alice was beginning to get very tired").waitFor();
+    const save = saved(page);
+    await page.mouse.move(500, 500);
+    await page.mouse.wheel(0, 500);
+    expect((await save).ok(), "progress was refused");
+  });
+  await step("desktop: highlight and note", async () => {
+    await select(page, "when suddenly a White Rabbit with pink eyes ran close by her");
+    await shot(page, "reader-selection");
+    await pick(page, "Note");
+    await page
+      .getByRole("textbox", { name: "Your note" })
+      .fill("The story starts here, with one odd detail.");
+    await page.getByRole("button", { name: "Save note" }).click();
+    await page.getByRole("complementary").getByText("one odd detail").waitFor();
+  });
+  await step("desktop: Kannada voice question about an English passage", async () => {
+    await select(
+      page,
+      "Alice was beginning to get very tired of sitting by her sister on the bank, and of having nothing to do",
+    );
+    await pick(page, "Ask");
+    const panel = page.getByRole("region", { name: "Ask Serene" });
+    await panel.getByLabel("ಕನ್ನಡ").check();
+    await panel.getByRole("button", { name: "Speak" }).click();
+    await page.waitForTimeout(3600); // The recorded question is about three seconds long.
+    await panel.getByRole("button", { name: /^Stop/ }).click();
+    await panel.getByText("This is what Serene heard").waitFor();
+    const heard = await panel.getByRole("textbox", { name: "Your question" }).inputValue();
+    console.log("  heard:", heard);
+    expect(/[\u0c80-\u0cff]/.test(heard), "the transcript is not Kannada");
+    const audio = page.waitForResponse((r) => r.url().endsWith("/audio"));
+    await panel.getByRole("button", { name: "Ask", exact: true }).click();
+    await panel.getByRole("heading", { name: "From the book" }).waitFor();
+    const spoken = await audio;
+    expect(spoken.ok() && spoken.headers()["content-type"] === "audio/mpeg", "no audio");
+    await panel.getByRole("button", { name: "Pause" }).waitFor();
+    console.log("  answer:", await panel.locator("p[lang=kn]").innerText());
+    await shot(page, "reader-kannada-answer");
+  });
+  await step("desktop: citation goes to the passage", async () => {
+    await page
+      .getByRole("region", { name: "Ask Serene" })
+      .getByRole("listitem")
+      .getByRole("button")
+      .first()
+      .click();
+    await page.locator("[data-passage].found").waitFor();
+    await page.getByRole("button", { name: "Close", exact: true }).click();
+  });
+  await step("desktop: translate to Hindi keeps the original visible", async () => {
+    await select(page, "it had no pictures or conversations in it");
+    await pick(page, "Translate");
+    const panel = page.getByRole("region", { name: "Ask Serene" });
+    await panel.getByRole("heading", { name: "The original words" }).waitFor();
+    await panel.getByRole("button", { name: "Close", exact: true }).click();
+  });
+  await step("desktop: jump ahead keeps the boundary", async () => {
+    await page.getByRole("button", { name: /^Chapters and search/ }).click();
+    await shot(page, "reader-chapters");
+    const save = saved(page);
+    await page
+      .getByRole("navigation", { name: "Chapters" })
+      .getByRole("button", { name: /Pig and Pepper/ })
+      .click();
+    const place = await (await save).json();
+    expect(place.current_seq > place.furthest_seq, "a jump moved the boundary");
+    await page.getByRole("banner").getByRole("button", { name: "Ask" }).click();
+    await page.getByText("You jumped ahead").waitFor();
+    await page.getByRole("button", { name: "Close", exact: true }).click();
+  });
+  await step("desktop: search looks only at the read part", async () => {
+    await page.getByRole("button", { name: /^Chapters and search/ }).click();
+    const box = page.getByRole("searchbox");
+    await box.fill("Cheshire");
+    await page.getByText("Not found in the part you read").waitFor();
+    await box.fill("rabbit");
+    await page.getByRole("dialog").getByRole("listitem").getByRole("button").first().click();
+    await page.locator("[data-passage].found").waitFor();
+  });
+  await step("desktop: reflection", async () => {
+    await page
+      .getByLabel(/What stays with you/)
+      .fill("Synthetic check: curiosity comes before caution.");
+    await page.getByRole("button", { name: "Save reflection" }).click();
+    await page.getByText("Your reflection is saved").waitFor();
+  });
+  await step("desktop: dark theme and larger text", async () => {
+    await page.evaluate(() => scrollTo(0, 0));
+    await page.getByRole("button", { name: "Text size and colours" }).click();
+    await page.getByRole("button", { name: "Larger text" }).click();
+    await page.getByLabel("Dark").check();
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(300);
+    await shot(page, "reader-dark");
+    await page.emulateMedia({ colorScheme: "light" });
+    await page.evaluate(() => localStorage.setItem("theme", "light"));
+  });
+  await step("desktop: resume after reload", async () => {
+    await page.goto("/library");
+    await page.getByRole("link", { name: "Continue reading" }).waitFor();
+    await page.locator(".book-text", { hasText: /\w/ }).waitFor();
+    await shot(page, "library-continue");
+    await page.getByRole("link", { name: "Continue reading" }).click();
+    await page.locator("[data-passage]").first().waitFor();
+    await page.getByRole("complementary").getByText("one odd detail").waitFor();
+  });
+  await step("desktop: history shows what happened, delete works", async () => {
+    await page.goto("/history");
+    await page.getByText("asked by voice").waitFor();
+    await page.getByText("curiosity comes before caution").waitFor();
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: path.join(shots, "history.png"), fullPage: true });
+    await page.getByRole("button", { name: "Delete this reflection" }).click();
+    await page.getByText("curiosity comes before caution").waitFor({ state: "detached" });
+  });
+  await step("desktop: no errors in the browser console", async () => {
+    expect(problems.length === 0, problems.join("\n"));
+  });
+  await context.close();
+}
+
+async function phone() {
+  const { context, page, problems } = await open({ ...devices["Pixel 7"] });
+  await step("phone: landing page fits", async () => {
+    await page.goto("/");
+    await page.evaluate(() => document.fonts.ready);
+    await shot(page, "landing-phone");
+    expect((await overflow(page)) <= 0, "the page is wider than the screen");
+  });
+  await step("phone: sign in, open the second book", async () => {
+    await signIn(page);
+    await page.getByRole("link", { name: /(Start|Continue): The Home/ }).click();
+    await page.locator("[data-passage]").nth(3).waitFor();
+    expect((await overflow(page)) <= 0, "the page is wider than the screen");
+  });
+  await step("phone: select, ask by typing, answer in the sheet", async () => {
+    const words = await page.evaluate(() => {
+      const long = [...document.querySelectorAll("p[data-passage]")].find(
+        (p) => p.textContent.length > 120,
+      );
+      return long.firstChild.data.slice(0, 90);
+    });
+    await select(page, words);
+    await page.waitForTimeout(400);
+    await shot(page, "reader-phone-selection");
+    await pick(page, "Ask");
+    const panel = page.getByRole("region", { name: "Ask Serene" });
+    await panel
+      .getByRole("textbox", { name: "Your question" })
+      .fill("What does this sentence mean?");
+    await panel.getByLabel("English").check();
+    await panel.getByRole("button", { name: "Ask", exact: true }).click();
+    await panel.getByRole("button", { name: "Listen" }).waitFor();
+    await page.waitForTimeout(400);
+    await shot(page, "reader-phone-answer");
+  });
+  await step("phone: no errors in the browser console", async () => {
+    expect(problems.length === 0, problems.join("\n"));
+  });
+  await context.close();
+}
+
+await Promise.all([desktop(), phone()]);
+await browser.close();
+console.log(`${results.filter(Boolean).length}/${results.length} passed`);
+process.exit(results.every(Boolean) ? 0 : 1);

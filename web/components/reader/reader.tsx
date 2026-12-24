@@ -1,0 +1,529 @@
+"use client";
+
+import { ArrowLeft, ChevronDown, Mic } from "lucide-react";
+import Link from "next/link";
+import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { toast } from "sonner";
+import useSWR from "swr";
+
+import { Loading, Problem } from "@/components/loading";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { messageOf, send } from "@/lib/api";
+import { useMedia } from "@/lib/stored";
+import { type Mark, percentRead, toMark } from "@/lib/text";
+import type {
+  BookWithChapters,
+  Chapter,
+  ChapterRef,
+  Citation,
+  Highlight,
+  History,
+  PastQuestion,
+  PickedText,
+} from "@/lib/types";
+import { useReading } from "@/lib/use-reading";
+
+import { AnswerView } from "./answer-view";
+import { ChapterText } from "./chapter-text";
+import { Companion, type Preset } from "./companion";
+import { Contents } from "./contents";
+import { Margin, type Note } from "./margin";
+import { NoteEditor } from "./note-editor";
+import { Reflection } from "./reflection";
+import { type SelectionAction, SelectionBar } from "./selection-bar";
+import { TextSettings, useReadingSize } from "./text-settings";
+
+type Panel =
+  | { type: "ask"; key: string; anchor: string; picked: PickedText | null; preset: Preset | null }
+  | { type: "note"; key: string; anchor: string; highlightId: string }
+  | { type: "past"; key: string; anchor: string };
+
+type Target = { seq: number; flash: boolean };
+
+const RESUME_AT = 0.22; // A reopened passage stands here, as a share of the window height.
+const READ_LINE = 0.5; // The last passage that starts above this line is the current one.
+
+export function Reader({ book, at }: { book: BookWithChapters; at: number | null }) {
+  const { sessionId, saving, place, moveTo } = useReading(book);
+  const [target, setTarget] = useState<Target>({
+    seq: at ?? book.current_seq ?? 1,
+    flash: at !== null,
+  });
+  const [ordinal, setOrdinal] = useState(() => chapterOf(book, target.seq).ordinal);
+  const [panel, setPanel] = useState<Panel | null>(null);
+  const [contentsOpen, setContentsOpen] = useState(false);
+  const text = useRef<HTMLDivElement>(null);
+  const here = useRef<{ id: string; seq: number } | null>(null);
+  const { size } = useReadingSize();
+  const hasMargin = useMedia("(min-width: 70rem)");
+
+  const {
+    data: chapter,
+    error,
+    mutate: retry,
+  } = useSWR<Chapter>(`/books/${book.id}/chapters/${ordinal}`, {
+    revalidateIfStale: false,
+  });
+  const { data: highlights, mutate: setHighlights } = useSWR<Highlight[]>(
+    `/books/${book.id}/highlights`,
+  );
+  const { data: history, mutate: refreshHistory } = useSWR<History>("/history");
+  const passages = useMemo(() => chapter?.passages ?? [], [chapter]);
+
+  // Go to the target passage when its chapter is on the page.
+  useEffect(() => {
+    const element =
+      chapter && text.current?.querySelector<HTMLElement>(`[data-seq="${target.seq}"]`);
+    if (!element) return;
+    const passage = chapter.passages.find((p) => p.seq === target.seq)!;
+    here.current = { id: passage.id, seq: passage.seq };
+    const first = target.seq === chapter.first_seq;
+    const top =
+      window.scrollY + element.getBoundingClientRect().top - window.innerHeight * RESUME_AT;
+    window.scrollTo({ top: first ? 0 : top, behavior: "instant" });
+    if (target.flash) {
+      element.classList.add("found");
+      element.addEventListener("animationend", () => element.classList.remove("found"), {
+        once: true,
+      });
+    }
+  }, [chapter, target]);
+
+  // Save the place while the reader scrolls. Opening a page is not reading, so the scroll that
+  // the app itself made does not count.
+  useEffect(() => {
+    if (!chapter) return;
+    let frame = 0;
+    let last = target.seq;
+    const start = window.scrollY;
+    let moved = false;
+    const measure = () => {
+      frame = 0;
+      if (!moved && Math.abs(window.scrollY - start) < 24) return;
+      moved = true;
+      const line = window.innerHeight * READ_LINE;
+      let current: HTMLElement | null = null;
+      for (const element of text.current?.querySelectorAll<HTMLElement>("[data-passage]") ?? []) {
+        if (element.getBoundingClientRect().top > line) break;
+        current = element;
+      }
+      const seq = Number(current?.dataset.seq);
+      if (!current || seq === last) return;
+      last = seq;
+      here.current = { id: current.dataset.passage!, seq };
+      moveTo(current.dataset.passage!, "read");
+    };
+    const onScroll = () => {
+      frame ||= requestAnimationFrame(measure);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, [chapter, target, moveTo]);
+
+  const goTo = useCallback(
+    (seq: number, passageId?: string, flash = true) => {
+      setContentsOpen(false);
+      setOrdinal(chapterOf(book, seq).ordinal);
+      setTarget({ seq, flash });
+      if (passageId) moveTo(passageId, "jump");
+    },
+    [book, moveTo],
+  );
+
+  async function openChapter(next: ChapterRef, movement: "read" | "jump") {
+    setContentsOpen(false);
+    setPanel(null);
+    try {
+      const path = `/books/${book.id}/chapters/${next.ordinal}`;
+      const loaded = await send<Chapter>("GET", path);
+      setOrdinal(next.ordinal);
+      setTarget({ seq: next.first_seq, flash: false });
+      moveTo(loaded.passages[0].id, movement);
+    } catch (problem) {
+      toast.error(messageOf(problem));
+    }
+  }
+
+  const goToCitation = (citation: Citation) => {
+    if (!hasMargin) setPanel(null);
+    goTo(citation.seq);
+  };
+
+  async function addHighlights(picked: PickedText): Promise<Highlight[]> {
+    const created = picked.selections.map((s) => ({
+      id: crypto.randomUUID(),
+      book_id: book.id,
+      ...s,
+      quote: passages
+        .find((p) => p.id === s.passage_id)!
+        .content.slice(s.start_offset, s.end_offset),
+      note: null,
+      created_at: new Date().toISOString(),
+    }));
+    await setHighlights((old) => [...created, ...(old ?? [])], { revalidate: false });
+    try {
+      for (const { id, passage_id, start_offset, end_offset } of created) {
+        await send("POST", `/books/${book.id}/highlights`, {
+          body: { id, passage_id, start_offset, end_offset, session_id: sessionId },
+        });
+      }
+      return created;
+    } catch (problem) {
+      toast.error(`The highlight is not saved. ${messageOf(problem)}`);
+      return [];
+    } finally {
+      void setHighlights();
+      void refreshHistory();
+    }
+  }
+
+  async function onSelection(action: SelectionAction, picked: PickedText) {
+    const anchor = picked.selections[0].passage_id;
+    if (action === "highlight") {
+      await addHighlights(picked);
+    } else if (action === "note") {
+      const [first] = await addHighlights(picked);
+      if (first) setPanel({ type: "note", key: first.id, anchor, highlightId: first.id });
+    } else {
+      const preset = action === "ask" ? null : action;
+      setPanel({ type: "ask", key: crypto.randomUUID(), anchor, picked, preset });
+    }
+  }
+
+  const askHere = () => {
+    const anchor = here.current?.id ?? passages[0]?.id;
+    if (anchor)
+      setPanel({ type: "ask", key: crypto.randomUUID(), anchor, picked: null, preset: null });
+  };
+
+  const markRead = useCallback(() => {
+    if (here.current) moveTo(here.current.id, "marked_read");
+  }, [moveTo]);
+
+  async function saveNote(highlight: Highlight, note: string) {
+    try {
+      await send("PATCH", `/highlights/${highlight.id}`, { body: { note, session_id: sessionId } });
+      await setHighlights();
+      void refreshHistory();
+      setPanel(null);
+    } catch (problem) {
+      toast.error(`The note is not saved. ${messageOf(problem)}`);
+    }
+  }
+
+  async function deleteHighlight(highlight: Highlight) {
+    setPanel(null);
+    try {
+      await send("DELETE", `/highlights/${highlight.id}`);
+      toast("Deleted the highlight");
+    } catch (problem) {
+      toast.error(messageOf(problem));
+    }
+    await setHighlights();
+    void refreshHistory();
+  }
+
+  const marks = useMemo(() => {
+    const map = new Map<string, Mark[]>();
+    const add = (id: string, mark: Mark) => map.set(id, [...(map.get(id) ?? []), mark]);
+    highlights?.forEach((h) => add(h.passage_id, toMark(h)));
+    if (panel?.type === "ask") {
+      panel.picked?.selections.forEach((s) =>
+        add(s.passage_id, {
+          id: panel.key,
+          start: s.start_offset,
+          end: s.end_offset,
+          note: false,
+          pending: true,
+        }),
+      );
+    }
+    return map;
+  }, [highlights, panel]);
+
+  const past = useMemo(() => {
+    const inChapter = new Set(passages.map((p) => p.id));
+    const map = new Map<string, PastQuestion[]>();
+    for (const item of history?.questions ?? []) {
+      const anchor = item.explanation?.citations[0]?.passage_id;
+      if (item.book_id === book.id && anchor && inChapter.has(anchor)) {
+        map.set(anchor, [...(map.get(anchor) ?? []), item]);
+      }
+    }
+    return map;
+  }, [history, passages, book.id]);
+  const asked = useMemo(() => new Map([...past].map(([id, items]) => [id, items.length])), [past]);
+
+  const openMark = useCallback(
+    (id: string) => {
+      const highlight = highlights?.find((h) => h.id === id);
+      if (highlight)
+        setPanel({ type: "note", key: id, anchor: highlight.passage_id, highlightId: id });
+    },
+    [highlights],
+  );
+  const openPast = useCallback(
+    (passageId: string) => setPanel({ type: "past", key: `past-${passageId}`, anchor: passageId }),
+    [],
+  );
+
+  if (error && !chapter) return <Problem message={messageOf(error)} onRetry={() => retry()} />;
+
+  const furthest = place.furthest_seq ?? 1;
+  const ahead = (place.current_seq ?? 1) > furthest;
+  const nextChapter = book.chapters.find((c) => c.ordinal === ordinal + 1);
+  const current = book.chapters.find((c) => c.ordinal === ordinal)!;
+
+  const panelContent = () => {
+    if (!panel) return null;
+    if (panel.type === "ask") {
+      return (
+        <Companion
+          key={panel.key}
+          bookId={book.id}
+          sessionId={sessionId}
+          picked={panel.picked}
+          preset={panel.preset}
+          boundary={
+            ahead && !panel.picked
+              ? {
+                  chapter: chapterOf(book, furthest).title,
+                  onRead: markRead,
+                }
+              : null
+          }
+          onAnswered={() => refreshHistory()}
+          onCitation={goToCitation}
+          onClose={() => setPanel(null)}
+        />
+      );
+    }
+    if (panel.type === "past") {
+      return (
+        <div className="bg-page space-y-8 p-5">
+          {past.get(panel.anchor)?.map((item) => (
+            <PastAnswer key={item.event_id} item={item} onCitation={goToCitation} open />
+          ))}
+        </div>
+      );
+    }
+    const highlight = highlights?.find((h) => h.id === panel.highlightId);
+    return (
+      highlight && (
+        <NoteEditor
+          key={panel.key}
+          highlight={highlight}
+          onSave={(note) => saveNote(highlight, note)}
+          onDelete={() => deleteHighlight(highlight)}
+          onClose={() => setPanel(null)}
+        />
+      )
+    );
+  };
+
+  const notes: Note[] = [];
+  if (hasMargin && chapter) {
+    if (panel && panel.type !== "past" && passages.some((p) => p.id === panel.anchor)) {
+      notes.push({ key: panel.key, passageId: panel.anchor, content: panelContent() });
+    }
+    for (const h of highlights ?? []) {
+      if (h.note && h.id !== panel?.key && passages.some((p) => p.id === h.passage_id)) {
+        notes.push({
+          key: h.id,
+          passageId: h.passage_id,
+          content: (
+            <button type="button" onClick={() => openMark(h.id)} className="w-full text-left">
+              <span className="sr-only">Your note: </span>
+              <span className="line-clamp-6 whitespace-pre-line">{h.note}</span>
+            </button>
+          ),
+        });
+      }
+    }
+    // The newest answer is still open in the panel, so the margin does not show it twice.
+    const openSince = panel?.type === "ask" ? panel.anchor : null;
+    for (const [passageId, items] of past) {
+      const shown = passageId === openSince ? items.slice(1) : items;
+      for (const item of shown) {
+        notes.push({
+          key: item.event_id,
+          passageId,
+          content: <PastAnswer item={item} onCitation={goToCitation} />,
+        });
+      }
+    }
+  }
+
+  return (
+    <div className="min-h-dvh">
+      <h1 className="sr-only">{book.title}</h1>
+      <header className="bg-ground/95 sticky top-0 z-30 flex h-13 items-center gap-1 px-2 backdrop-blur-sm sm:px-4">
+        <Link
+          href="/library"
+          aria-label="Library"
+          className={buttonVariants({ variant: "ghost", size: "icon-lg" })}
+        >
+          <ArrowLeft className="size-5" />
+        </Link>
+        <button
+          type="button"
+          onClick={() => setContentsOpen(true)}
+          aria-label={`Chapters and search. Now: ${current.title}`}
+          className="hover:bg-muted flex min-w-0 items-center gap-1 rounded-md px-2 py-1.5"
+        >
+          <span className="truncate">{current.title}</span>
+          <ChevronDown className="text-ink-soft size-4 shrink-0" />
+        </button>
+        <span
+          role="status"
+          className="text-ink-soft ml-auto shrink-0 px-2 text-[0.9375rem] tabular-nums"
+        >
+          {saving === "failed" ? (
+            <span className="text-madder">Place not saved</span>
+          ) : (
+            `${percentRead(furthest, book.passage_count)}% read`
+          )}
+        </span>
+        <TextSettings />
+        <Button size="lg" className="hidden text-base sm:inline-flex" onClick={askHere}>
+          <Mic />
+          Ask
+        </Button>
+      </header>
+
+      <div className="mx-auto grid min-[70rem]:max-w-[82rem] min-[70rem]:grid-cols-[minmax(0,1fr)_22rem] min-[70rem]:gap-10 min-[70rem]:px-8">
+        <main
+          className="bg-page min-h-[calc(100dvh-3.25rem)] px-6 pt-12 pb-32 sm:px-14 min-[70rem]:rounded-t-lg"
+          style={{ "--reading-size": size } as CSSProperties}
+        >
+          {chapter ? (
+            <>
+              <div ref={text} lang="en" className="book-text mx-auto max-w-[34em]">
+                <ChapterText
+                  passages={passages}
+                  marks={marks}
+                  asked={asked}
+                  onMark={openMark}
+                  onAsked={openPast}
+                />
+              </div>
+              <footer className="border-rule mx-auto mt-20 max-w-[36rem] border-t pt-10">
+                <Reflection
+                  key={chapter.id}
+                  bookId={book.id}
+                  passageId={passages.at(-1)!.id}
+                  sessionId={sessionId}
+                />
+                <div className="mt-10">
+                  {nextChapter ? (
+                    <Button
+                      className="h-auto min-h-12 px-5 py-2.5 text-base whitespace-normal"
+                      onClick={() => openChapter(nextChapter, "read")}
+                    >
+                      Next: {nextChapter.title}
+                    </Button>
+                  ) : (
+                    <EndOfBook
+                      done={place.completed_at !== null}
+                      onDone={() => moveTo(passages.at(-1)!.id, "read")}
+                    />
+                  )}
+                </div>
+              </footer>
+            </>
+          ) : (
+            <Loading label="Opening the chapter" />
+          )}
+        </main>
+        {hasMargin && <Margin notes={notes} active={panel?.key ?? null} text={text} />}
+      </div>
+
+      <SelectionBar root={text} passages={passages} onAction={onSelection} />
+      <Contents
+        book={book}
+        current={ordinal}
+        furthest={furthest}
+        open={contentsOpen}
+        onOpenChange={setContentsOpen}
+        onChapter={(next) => openChapter(next, "jump")}
+        onPassage={(seq) => goTo(seq)}
+      />
+
+      <Button
+        onClick={askHere}
+        className="fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-20 h-13 rounded-full px-5 text-base sm:hidden"
+      >
+        <Mic className="size-5" />
+        Ask
+      </Button>
+      <Sheet open={!hasMargin && panel !== null} onOpenChange={(open) => !open && setPanel(null)}>
+        <SheetContent
+          side="bottom"
+          showCloseButton={panel?.type === "past"}
+          className="bg-page max-h-[85dvh] overflow-y-auto rounded-t-xl text-base"
+        >
+          <SheetTitle className="sr-only">
+            {panel?.type === "note" ? "Your note" : "Serene"}
+          </SheetTitle>
+          {!hasMargin && panelContent()}
+        </SheetContent>
+      </Sheet>
+    </div>
+  );
+}
+
+function EndOfBook({ done, onDone }: { done: boolean; onDone: () => void }) {
+  return done ? (
+    <p className="font-book text-2xl">You have read the whole book.</p>
+  ) : (
+    <Button className="h-12 px-5 text-base" onClick={onDone}>
+      I have finished this book
+    </Button>
+  );
+}
+
+function PastAnswer({
+  item,
+  onCitation,
+  open: startOpen = false,
+}: {
+  item: PastQuestion;
+  onCitation: (citation: Citation) => void;
+  open?: boolean;
+}) {
+  const [open, setOpen] = useState(startOpen);
+  const { question, explanation, explanation_event_id } = item;
+  if (!explanation || !explanation_event_id) return null;
+  if (!open) {
+    return (
+      <button type="button" onClick={() => setOpen(true)} className="w-full text-left">
+        <span className="block">{question.question}</span>
+        <span
+          lang={explanation.answer_language}
+          className="font-book text-peacock mt-1 line-clamp-3"
+        >
+          {explanation.answer}
+        </span>
+      </button>
+    );
+  }
+  return (
+    <div>
+      <button type="button" onClick={() => setOpen(startOpen)} className="mb-2 block text-left">
+        {question.question}
+      </button>
+      <AnswerView
+        onCitation={onCitation}
+        shown={{ ...explanation, id: explanation_event_id, language: explanation.answer_language }}
+      />
+    </div>
+  );
+}
+
+function chapterOf(book: BookWithChapters, seq: number): ChapterRef {
+  return book.chapters.find((c) => c.first_seq <= seq && seq <= c.last_seq) ?? book.chapters[0];
+}

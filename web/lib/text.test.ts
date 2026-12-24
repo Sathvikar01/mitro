@@ -1,0 +1,98 @@
+// @vitest-environment jsdom
+import { describe, expect, it } from "vitest";
+
+import { pickedText, segments, trimmed } from "./text";
+import type { Passage } from "./types";
+
+const mark = (id: string, start: number, end: number) => ({ id, start, end, note: false });
+
+describe("segments", () => {
+  it("keeps the exact text and marks the right part", () => {
+    const parts = segments("a White Rabbit ran", [mark("h", 2, 14)]);
+    expect(parts.map((p) => p.text).join("")).toBe("a White Rabbit ran");
+    expect(parts.find((p) => p.mark)?.text).toBe("White Rabbit");
+  });
+
+  it("shows the shorter of two overlapping marks", () => {
+    const parts = segments("abcdef", [mark("long", 0, 6), mark("short", 2, 4)]);
+    expect(parts.map((p) => [p.text, p.mark?.id])).toEqual([
+      ["ab", "long"],
+      ["cd", "short"],
+      ["ef", "long"],
+    ]);
+  });
+
+  it("ignores marks outside the text", () => {
+    expect(segments("abc", [mark("old", 5, 9)])).toEqual([{ text: "abc", mark: null }]);
+  });
+});
+
+it("trims blanks from both ends", () => {
+  expect(trimmed("  tea ", 0, 6)).toEqual([2, 5]);
+  expect(trimmed("   ", 0, 3)).toBeNull();
+});
+
+describe("pickedText", () => {
+  const passage = (id: string, content: string, kind: Passage["kind"] = "paragraph"): Passage => ({
+    id,
+    seq: 1,
+    stable_key: id,
+    kind,
+    content,
+    source_location: {},
+  });
+  const page = (html: string) => {
+    const root = document.createElement("div");
+    root.innerHTML = html;
+    document.body.replaceChildren(root);
+    return root;
+  };
+  const range = (start: [Node, number], end: [Node, number]) => {
+    const picked = document.createRange();
+    picked.setStart(...start);
+    picked.setEnd(...end);
+    return picked;
+  };
+
+  it("counts UTF-16 units across marks, as the server does", () => {
+    const text = "Tea 🫖 for the Hatter";
+    const root = page(`<p data-passage="a">Tea <mark>🫖 for</mark> the Hatter</p>`);
+    const last = root.querySelector("p")!.lastChild!;
+    const picked = pickedText(range([last, 5], [last, 11]), root, [passage("a", text)]);
+    const [found] = picked!.selections;
+    expect(text.slice(found.start_offset, found.end_offset)).toBe("Hatter");
+    expect(picked!.quote).toBe("Hatter");
+  });
+
+  it("splits a selection over two passages and skips the break between them", () => {
+    const root = page(
+      `<p data-passage="a">First one.</p><p data-passage="x">***</p><p data-passage="b">Second one.</p>`,
+    );
+    const [a, , b] = root.children;
+    const picked = pickedText(range([a.firstChild!, 6], [b.firstChild!, 6]), root, [
+      passage("a", "First one."),
+      passage("x", "***", "break"),
+      passage("b", "Second one."),
+    ]);
+    expect(picked).toEqual({
+      quote: "one.\nSecond",
+      selections: [
+        { passage_id: "a", start_offset: 6, end_offset: 10 },
+        { passage_id: "b", start_offset: 0, end_offset: 6 },
+      ],
+    });
+  });
+
+  it("refuses a selection that is larger than the server accepts", () => {
+    const ids = ["1", "2", "3", "4", "5", "6", "7"];
+    const root = page(ids.map((id) => `<p data-passage="${id}">text</p>`).join(""));
+    const all = range([root.firstChild!.firstChild!, 0], [root.lastChild!.firstChild!, 4]);
+    expect(
+      pickedText(
+        all,
+        root,
+        ids.map((id) => passage(id, "text")),
+      ),
+    ).toBeNull();
+  });
+});

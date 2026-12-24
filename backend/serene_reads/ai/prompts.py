@@ -17,10 +17,17 @@ LANGUAGES = {
 TASKS = {
     "explain_selection": "answer the question about the selected words.",
     "translate_selection": (
-        "translate the selected words faithfully into {language}. The answer is only the "
-        "translation, at any length the selection needs. Cite the selected passage."
+        "translate the selected words into {language}, sentence by sentence. Do not explain, "
+        "shorten or comment. Cite the selected passage."
     ),
     "ask_book": "answer the question from the passages.",
+}
+
+
+SHAPES = {
+    "explain_selection": "2 to 5 short sentences in {language}",
+    "translate_selection": "the {language} translation of the selected words, and nothing else",
+    "ask_book": "2 to 5 short sentences in {language}",
 }
 
 
@@ -32,4 +39,5 @@ def load(name: str) -> str:
 def answer_system_prompt(route: str, language: str) -> str:
     name, script = LANGUAGES[language]
     task = TASKS[route].format(language=name)
-    return load(ANSWER_PROMPT).format(language=name, script=script, task=task)
+    shape = SHAPES[route].format(language=name)
+    return load(ANSWER_PROMPT).format(language=name, script=script, task=task, shape=shape)
