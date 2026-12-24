@@ -37,7 +37,11 @@ jobs:
         with:
           node-version: 24
       # Corepack installs the pnpm version that package.json names.
-      - run: corepack enable
+      - run: |
+          mkdir -p "$RUNNER_TEMP/pnpm"
+          corepack enable --install-directory "$RUNNER_TEMP/pnpm" pnpm
+          echo "$RUNNER_TEMP/pnpm" >> "$GITHUB_PATH"
+        shell: bash
       - run: pnpm install --frozen-lockfile
       - run: pnpm format
       - run: pnpm lint
