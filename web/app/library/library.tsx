@@ -20,11 +20,18 @@ import {
 import { messageOf, send } from "@/lib/api";
 import { percentRead } from "@/lib/text";
 import type { Book, Chapter } from "@/lib/types";
+import { getWithPlace } from "@/lib/unsaved";
 
 import { ImportBook } from "./import-book";
 
 export function Library() {
-  const { data: books, error, mutate } = useSWR<Book[]>("/books");
+  const {
+    data: books,
+    error,
+    mutate,
+  } = useSWR<Book[]>("/books", getWithPlace, {
+    dedupingInterval: 0, // A short visit to a book already changes its place.
+  });
   const [removing, setRemoving] = useState<Book | null>(null);
   if (error && !books) return <Problem message={messageOf(error)} onRetry={() => mutate()} />;
   if (!books) return <Loading label="Opening your books" />;

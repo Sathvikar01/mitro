@@ -17,6 +17,7 @@ export class ProgressQueue {
   constructor(
     private readonly send: Send,
     private readonly onState: (state: SaveState) => void,
+    private readonly onSteps: (unsaved: Step[]) => void = () => undefined,
     private readonly wait = 700,
     private readonly retryWait = 5000,
   ) {}
@@ -27,6 +28,7 @@ export class ProgressQueue {
     const mergeable = last?.movement === "read" && !(this.running && this.steps.length === 1);
     if (mergeable && movement === "read") this.steps.pop();
     this.steps.push({ passage_id, movement, idempotency_key: crypto.randomUUID() });
+    this.onSteps(this.steps);
     this.schedule(movement === "read" ? this.wait : 0);
   }
 
@@ -34,7 +36,7 @@ export class ProgressQueue {
     if (this.steps.length) this.schedule(0);
   };
 
-  /** The page closes: send everything now and do not wait for replies. */
+  /** The page closes: send everything now. The steps stay unsaved, because no reply comes. */
   close() {
     clearTimeout(this.timer);
     for (const step of this.steps) void this.send(step, true).catch(() => undefined);
@@ -55,7 +57,10 @@ export class ProgressQueue {
       const step = this.steps[0];
       try {
         await this.send(step, false);
-        if (this.steps[0] === step) this.steps.shift();
+        if (this.steps[0] === step) {
+          this.steps.shift();
+          this.onSteps(this.steps);
+        }
       } catch {
         failed = true;
       }

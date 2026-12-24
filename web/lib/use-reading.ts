@@ -3,8 +3,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { ApiError, send } from "./api";
-import { ProgressQueue, type SaveState } from "./progress-queue";
+import { ProgressQueue, type SaveState, type Step } from "./progress-queue";
 import type { Book, Movement } from "./types";
+import { keepUnsaved } from "./unsaved";
 
 export type Place = Pick<Book, "current_seq" | "furthest_seq" | "completed_at">;
 
@@ -26,7 +27,7 @@ export function useReading(book: Book) {
         () => setSessionId(session),
         () => undefined, // Reading works without a session. The place is still saved.
       );
-      queue.current = new ProgressQueue(async (step, closing) => {
+      const save = async (step: Step, closing: boolean) => {
         if (!closing) await started;
         try {
           const next = await send<Place>("PUT", `/books/${bookId}/progress`, {
@@ -39,7 +40,10 @@ export function useReading(book: Book) {
           if (error instanceof ApiError && error.status >= 400 && error.status < 500) return;
           throw error;
         }
-      }, setSaving);
+      };
+      queue.current = new ProgressQueue(save, setSaving, (steps) =>
+        keepUnsaved(bookId, session, steps),
+      );
     };
     const close = () => {
       if (!id) return;

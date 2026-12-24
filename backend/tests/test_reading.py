@@ -98,6 +98,29 @@ def test_sessions_close_once_and_stale_ones_end_at_last_activity(reader: Reader,
     assert sorted(e["payload"]["reason"] for e in ended) == ["closed", "inactive"]
 
 
+def test_a_place_that_arrives_after_the_session_ended_is_kept(reader: Reader, sql: Any) -> None:
+    book = reader.import_story()
+    session = reader.open(book)
+    reader.ok("POST", f"/sessions/{session}/end")
+    passages = reader.ok("GET", f"/books/{book}/chapters/2")["passages"]
+    late, unknown = passages[0], passages[1]
+    for passage, sent in ((late, session), (unknown, str(uuid.uuid4()))):
+        place = reader.ok(
+            "PUT",
+            f"/books/{book}/progress",
+            json={
+                "passage_id": passage["id"],
+                "movement": "jump",
+                "session_id": sent,
+                "idempotency_key": str(uuid.uuid4()),
+            },
+        )
+        assert place["current_seq"] == passage["seq"]
+    row = sql("select * from reading_sessions where id = %s", session)[0]
+    assert row["end_seq"] == late["seq"]
+    assert row["last_activity_at"] <= row["ended_at"]
+
+
 def test_highlight_and_note_persist_and_delete_removes_their_words(
     reader: Reader, sql: Any
 ) -> None:

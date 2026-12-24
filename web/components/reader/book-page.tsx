@@ -4,8 +4,9 @@ import { useState } from "react";
 import useSWR from "swr";
 
 import { Loading, Problem } from "@/components/loading";
-import { get, messageOf } from "@/lib/api";
+import { messageOf } from "@/lib/api";
 import type { BookWithChapters } from "@/lib/types";
+import { getWithPlace } from "@/lib/unsaved";
 
 import { Reader } from "./reader";
 
@@ -14,7 +15,7 @@ export function BookPage({ bookId, at }: { bookId: string; at: number | null }) 
   // A new key for each visit: the saved place must come from the server, not from a cache.
   const { data, error, mutate } = useSWR<BookWithChapters>(
     [`/books/${bookId}`, visit],
-    ([path]) => get<BookWithChapters>(path),
+    ([path]) => getWithPlace<BookWithChapters>(path),
     { revalidateOnReconnect: false },
   );
   if (error && !data) return <Problem message={messageOf(error)} onRetry={() => mutate()} />;

@@ -29,9 +29,8 @@ async def update_position(
     session_id: UUID | None,
     key: str,
 ) -> dict[str, Any]:
-    repeated = await events.find(conn, reader_id, f"position:{key}")
     progress = await _lock(conn, reader_id, book_id)
-    if repeated:
+    if await events.find(conn, reader_id, f"position:{key}"):
         return progress
     passage = await (
         await conn.execute(
@@ -57,8 +56,8 @@ async def update_position(
             (passage_id, seq, furthest, furthest, passage["passage_count"], reader_id, book_id),
         )
     ).fetchone()
-    if session_id:
-        await _touch(conn, reader_id, book_id, session_id, seq)
+    if session_id and not await _touch(conn, reader_id, book_id, session_id, seq):
+        session_id = None
     await events.record(
         conn,
         reader_id,
@@ -88,14 +87,18 @@ async def _lock(conn: Connection, reader_id: UUID, book_id: UUID) -> dict[str, A
 
 async def _touch(
     conn: Connection, reader_id: UUID, book_id: UUID, session_id: UUID, seq: int
-) -> None:
+) -> bool:
+    """A closing page sends its last place and the end of the session at once, in any order.
+
+    So a place that arrives late still counts, and an unknown session never refuses a place.
+    """
     result = await conn.execute(
-        "update reading_sessions set last_activity_at = now(), end_seq = %s"
-        " where id = %s and reader_id = %s and book_id = %s and ended_at is null",
+        "update reading_sessions set end_seq = %s,"
+        " last_activity_at = case when ended_at is null then now() else last_activity_at end"
+        " where id = %s and reader_id = %s and book_id = %s",
         (seq, session_id, reader_id, book_id),
     )
-    if result.rowcount == 0:
-        raise ApiError(409, "session_closed", "This reading session has ended.")
+    return result.rowcount > 0
 
 
 async def start_session(

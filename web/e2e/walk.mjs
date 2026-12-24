@@ -222,6 +222,37 @@ async function desktop() {
     await page.locator("[data-passage]").first().waitFor();
     await page.getByRole("complementary").getByText("one odd detail").waitFor();
   });
+  await step("desktop: a slow save does not lose the place", async () => {
+    const slow = "**/progress";
+    const leave = [
+      () => page.getByRole("link", { name: "Library" }).first().click(),
+      () => page.goto("/library"),
+    ];
+    for (const [i, go] of leave.entries()) {
+      const chapter = ["The Pool of Tears", "Advice from a Caterpillar"][i];
+      await page.route(slow, async (route) => {
+        await new Promise((resolve) => setTimeout(resolve, 1500));
+        await route.continue().catch(() => undefined);
+      });
+      await page.getByRole("button", { name: /^Chapters and search/ }).click();
+      await page
+        .getByRole("navigation", { name: "Chapters" })
+        .getByRole("button", { name: new RegExp(chapter) })
+        .click();
+      await page
+        .locator("[data-passage]", { hasText: new RegExp(chapter, "i") })
+        .first()
+        .waitFor();
+      await go();
+      await page.getByText(new RegExp(`You stopped in .*${chapter}`)).waitFor();
+      await page.unroute(slow);
+      await page.getByRole("link", { name: "Continue reading" }).click();
+      await page
+        .locator("[data-passage]", { hasText: new RegExp(chapter, "i") })
+        .first()
+        .waitFor();
+    }
+  });
   await step("desktop: import a text file, then delete it", async () => {
     await page.goto("/library");
     await page.getByLabel("Book file").setInputFiles({

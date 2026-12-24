@@ -1,0 +1,83 @@
+# API
+
+Base path: `/api/v1`. The interactive description is at `/api/v1/docs`, the OpenAPI file at
+`/api/v1/openapi.json`.
+
+Every request except `GET /health` needs `Authorization: Bearer <Supabase access token>`. The API
+takes the reader from the token and never from the request.
+
+Errors have one form: `{"error": {"code": "not_found", "message": "..."}}`. A book, passage or
+highlight of another reader gives the same 404 as one that does not exist.
+
+## Reader
+
+| Request | Purpose |
+| --- | --- |
+| `GET /health` | State of the service |
+| `GET /me`, `PATCH /me` | Name, and consent to use the reading history |
+| `GET /usage` | Calls, cost and latency of this reader for each service |
+
+## Books
+
+| Request | Purpose |
+| --- | --- |
+| `GET /books` | Shared books and own books, with the place in each |
+| `POST /books` | Import. Multipart field `file`: EPUB, PDF or text, 4 MB at most. Returns `{book, created}` |
+| `GET /books/{id}` | Book, chapters and place |
+| `DELETE /books/{id}` | Delete an own book |
+| `GET /books/{id}/chapters/{number}` | Passages of a chapter |
+| `GET /books/{id}/search?q=` | Search the words of the book |
+
+## Reading
+
+| Request | Purpose |
+| --- | --- |
+| `POST /books/{id}/sessions` | Start a session. The browser makes `session_id` |
+| `POST /sessions/{id}/end` | End it |
+| `PUT /books/{id}/progress` | Save the place: `passage_id`, `movement`, `session_id`, `idempotency_key` |
+| `GET /books/{id}/highlights` | Highlights and notes |
+| `POST /books/{id}/highlights` | `id`, `passage_id`, `start_offset`, `end_offset`, `note` |
+| `PATCH /highlights/{id}`, `DELETE /highlights/{id}` | Change the note, or delete |
+
+`movement` is `read`, `jump` or `marked_read`. Only `read` and `marked_read` move the limit for
+answers. A `read` step of more than 120 passages counts as a jump.
+
+## Voice and questions
+
+| Request | Purpose |
+| --- | --- |
+| `POST /books/{id}/transcriptions` | Form fields `audio`, `seconds`, `language`, `session_id`, `idempotency_key`. 30 seconds at most. Returns the transcript and its `event_id` |
+| `POST /books/{id}/questions` | Ask. See below |
+| `POST /explanations/{event_id}/audio` | The answer as MP3 |
+
+```json
+{
+  "question": "ಇದರ ಅರ್ಥವೇನು?",
+  "answer_language": "kn",
+  "input_mode": "voice",
+  "selections": [{"passage_id": "...", "start_offset": 0, "end_offset": 57}],
+  "preset": null,
+  "transcript_event_id": "...",
+  "session_id": "...",
+  "idempotency_key": "..."
+}
+```
+
+- `answer_language` is `en`, `kn` or `hi`. `preset` is `explain`, `translate` or null.
+- With `selections` the answer uses those passages and their neighbours. Without them the API
+  searches the part of the book that was read.
+- The answer has a `status`, the text, and citations with the passage and the place of each quote.
+- Status `not_in_text` means that the permitted passages do not contain the answer. Status
+  `declined_spoiler` means that the question asks about later parts.
+- The same `idempotency_key` returns the first answer again and does not pay twice.
+
+Limits: 30 model calls a minute and 400 a day for each reader, and ₹200 a day for the project.
+
+## History
+
+| Request | Purpose |
+| --- | --- |
+| `GET /history?book_id=` | Events, newest first |
+| `POST /statements` | Record a reflection or a preference in the reader's own words |
+| `DELETE /events/{id}` | Delete one event |
+| `DELETE /history?book_id=` | Delete the history |

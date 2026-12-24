@@ -1,0 +1,97 @@
+{
+ "run_at": "2026-12-24T20:09:48+00:00",
+ "passed": 18,
+ "total": 18,
+ "results": [
+  {
+   "check": "owner imports a book",
+   "status": 201,
+   "passed": true
+  },
+  {
+   "check": "owner highlights a passage",
+   "status": 201,
+   "passed": true
+  },
+  {
+   "check": "no token: list books",
+   "status": 401,
+   "passed": true
+  },
+  {
+   "check": "bad token: list books",
+   "status": 401,
+   "passed": true
+  },
+  {
+   "check": "other reader: GET /books/<book>",
+   "status": 404,
+   "passed": true
+  },
+  {
+   "check": "other reader: GET /books/<book>/chapters/1",
+   "status": 404,
+   "passed": true
+  },
+  {
+   "check": "other reader: GET /books/<book>/search?q=owner",
+   "status": 404,
+   "passed": true
+  },
+  {
+   "check": "other reader: POST /books/<book>/sessions",
+   "status": 404,
+   "passed": true
+  },
+  {
+   "check": "other reader: POST /books/<book>/highlights",
+   "status": 404,
+   "passed": true
+  },
+  {
+   "check": "other reader: PATCH /highlights/<highlight>",
+   "status": 404,
+   "passed": true
+  },
+  {
+   "check": "other reader: DELETE /highlights/<highlight>",
+   "status": 404,
+   "passed": true
+  },
+  {
+   "check": "other reader: DELETE /books/<book>",
+   "status": 404,
+   "passed": true
+  },
+  {
+   "check": "Supabase REST: read reader_events",
+   "status": 503,
+   "passed": true
+  },
+  {
+   "check": "Supabase REST: read highlights",
+   "status": 503,
+   "passed": true
+  },
+  {
+   "check": "Supabase REST: read books",
+   "status": 503,
+   "passed": true
+  },
+  {
+   "check": "Supabase REST: read model_calls",
+   "status": 503,
+   "passed": true
+  },
+  {
+   "check": "Supabase REST: read profiles",
+   "status": 503,
+   "passed": true
+  },
+  {
+   "check": "Supabase REST: write a forged event",
+   "status": 503,
+   "passed": true
+  }
+ ]
+}

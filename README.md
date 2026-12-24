@@ -1,0 +1,71 @@
+# Serene Reads
+
+Read a book in English. Ask about it in Kannada, Hindi or English, by voice or by typing. The
+answer stands in the margin, shows the words of the book that support it, and uses only the part
+that you have read.
+
+**Live:** https://serene-reads.vercel.app
+
+![The reader with a Kannada voice question and its answer](docs/screenshots/reader-kannada-answer.png)
+
+## Documents
+
+| Document | Content |
+| --- | --- |
+| [Phase 1 report](docs/phase-1-report.md) | Features, test results, live results, cost, latency, defects, blockers |
+| [Audit](docs/audit.md) | Serene reuse, Sarvam facts, book rights, hackathon rules |
+| [Plan](docs/plan.md) | Implementation plan and acceptance criteria with their state |
+| [Architecture](docs/architecture.md) | Diagram, decisions, spoiler boundary, events |
+| [API](docs/api.md) | Every endpoint |
+| [Prompt pack](backend/serene_reads/prompts/README.md) | Versioned prompts and their rules |
+| [Limitations](docs/limitations.md) | What does not work, or not well enough |
+| [Phase 2 readiness](docs/phase-2-readiness.md) | What the next phase can build on, and what is missing |
+
+## Structure
+
+| Path | Content |
+| --- | --- |
+| `web/` | Next.js, TypeScript, Tailwind CSS, shadcn/ui |
+| `backend/` | FastAPI, Pydantic, psycopg. One modular application |
+| `supabase/` | Database migration and project settings |
+| `demo-books/` | Two public domain books, ready to load |
+
+## Run it on your computer
+
+You need Python 3.12 with [uv](https://docs.astral.sh/uv/), Node 24 with pnpm, a Supabase project,
+the Supabase CLI and a Sarvam API key.
+
+1. Copy `.env.example` to `.env` and `web/.env.example` to `web/.env.local`. Fill in the values.
+2. Apply the settings and the database:
+
+   ```bash
+   supabase config push --project-ref <project-ref>
+   cd backend && uv sync
+   uv run python -m scripts.setup_database
+   uv run python -m scripts.seed_shared_books
+   ```
+
+3. Start the two parts:
+
+   ```bash
+   cd backend && uv run python -m serene_reads      # http://127.0.0.1:8000/api/v1/docs
+   cd web && pnpm install && pnpm dev               # http://localhost:3000
+   ```
+
+## Test
+
+| Command | What it proves |
+| --- | --- |
+| `cd backend && uv run pytest -q -n auto` | Behaviour with **mocked** Sarvam services and a real PostgreSQL |
+| `cd web && pnpm test` | Text offsets, margin layout, saving of the place, history list |
+| `cd backend && uv run python -m scripts.live_check [url]` | **Live** Sarvam calls: voice loop, translation, search, spoilers. About ₹1.60 |
+| `cd backend && uv run python -m scripts.isolation_check <url>` | Another reader cannot reach your data |
+| `node web/e2e/walk.mjs <url> <wav>` | The app in a real browser, desktop and phone size. About ₹1 |
+
+The live scripts make a synthetic account, mark it as synthetic, and delete it at the end.
+
+## Deploy
+
+`vercel deploy --prod` builds both parts as one Vercel project with Services (Beta), see
+`vercel.json`. The project needs `SARVAM_API_KEY`, `DATABASE_URL`, `SUPABASE_URL`,
+`NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
