@@ -28,7 +28,7 @@ export function ImportBook({ onImported }: { onImported: () => void }) {
     try {
       const form = new FormData();
       form.append("file", file);
-      const book = await send<Book>("POST", "/books", { form });
+      const { book } = await send<{ book: Book }>("POST", "/books", { form });
       onImported();
       router.push(`/read/${book.id}`);
     } catch (error) {

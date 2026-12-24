@@ -4,8 +4,13 @@ project_id = "serene-reads"
 [db]
 major_version = 17
 
+# Off on purpose. With this REST API a signed-in reader could write events directly and set the
+# author to "model". Only the Python API may record events. Supabase is used for sign-in only.
+[api]
+enabled = false
+
 [auth]
-site_url = "http://localhost:3000"
+site_url = "https://serene-reads.vercel.app"
 additional_redirect_urls = ["http://localhost:3000/**"]
 enable_signup = true
 enable_anonymous_sign_ins = false

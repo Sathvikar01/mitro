@@ -222,6 +222,24 @@ async function desktop() {
     await page.locator("[data-passage]").first().waitFor();
     await page.getByRole("complementary").getByText("one odd detail").waitFor();
   });
+  await step("desktop: import a text file, then delete it", async () => {
+    await page.goto("/library");
+    await page.getByLabel("Book file").setInputFiles({
+      name: "synthetic.txt",
+      mimeType: "text/plain",
+      buffer: Buffer.from(
+        `Title: A Synthetic Walk\nAuthor: Test Script\n\nCHAPTER ONE\n\nThe lamp was lit at ${Date.now()}.\n\nCHAPTER TWO\n\nThe lamp went out.\n`,
+      ),
+    });
+    await page.waitForURL("**/read/**");
+    await page.getByText("The lamp was lit at").waitFor();
+    await page.goto("/library");
+    await page.getByRole("button", { name: "Delete A Synthetic Walk" }).click();
+    await page.getByRole("button", { name: "Delete book" }).click();
+    await page
+      .getByRole("button", { name: "Delete A Synthetic Walk" })
+      .waitFor({ state: "detached" });
+  });
   await step("desktop: history shows what happened, delete works", async () => {
     await page.goto("/history");
     await page.getByText("asked by voice").waitFor();
