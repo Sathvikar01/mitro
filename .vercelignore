@@ -1,0 +1,8 @@
+docs
+demo-books
+supabase
+backend/tests
+backend/scripts
+web/e2e
+.env*
+**/.env*
