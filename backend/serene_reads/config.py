@@ -1,0 +1,38 @@
+from __future__ import annotations
+
+from functools import lru_cache
+from pathlib import Path
+
+from pydantic import SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=ROOT / ".env", extra="ignore")
+
+    database_url: SecretStr = SecretStr("")
+    supabase_url: str = ""
+    sarvam_api_key: SecretStr = SecretStr("")
+    sarvam_base_url: str = "https://api.sarvam.ai"
+    allowed_origins: str = "http://localhost:3000"
+
+    # Verified on 2026-12-25; see docs/audit.md. Bulbul v4 Flash and Saaras v4 are current.
+    chat_model: str = "sarvam-105b-conversations"
+    stt_model: str = "saaras:v4"
+    tts_model: str = "bulbul:v4-flash"
+    embedding_model: str = "embeddinggemma-2"
+
+    max_upload_bytes: int = 4 * 1024 * 1024  # Vercel Functions reject larger request bodies.
+    max_audio_bytes: int = 3 * 1024 * 1024
+    # Each reader's paid calls in 24 hours. It protects the shared Sarvam credit.
+    daily_call_limit: int = 400
+    minute_call_limit: int = 30
+    # All readers together, in 24 hours.
+    daily_spend_limit_inr: float = 200
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

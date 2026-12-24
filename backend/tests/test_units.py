@@ -1,0 +1,117 @@
+from __future__ import annotations
+
+import pytest
+from conftest import reply
+
+from serene_reads.ai.prompts import LANGUAGES, PROMPT_DIR, TASKS, answer_system_prompt
+from serene_reads.ai.retrieval import is_english
+from serene_reads.ai.routing import choose_route
+from serene_reads.ai.validation import InvalidAnswer, check_answer, latin_names, locate_quote
+
+SOURCE = (
+    "“Curiouser and curiouser!” cried Alice — she was much  surprised; ‘What a tale,’ she said."
+)
+
+
+def test_production_prompts_have_at_most_100_lines() -> None:
+    files = list(PROMPT_DIR.glob("*.md"))
+    assert files
+    assert all(len(f.read_text(encoding="utf-8").splitlines()) <= 100 for f in files)
+
+
+@pytest.mark.parametrize("route", TASKS)
+@pytest.mark.parametrize("language", LANGUAGES)
+def test_prompt_is_complete_for_each_route_and_language(route: str, language: str) -> None:
+    prompt = answer_system_prompt(route, language)
+    assert "{" not in prompt
+    assert LANGUAGES[language][0] in prompt
+    assert "read only up to the last passage" in prompt
+
+
+@pytest.mark.parametrize(
+    ("quote", "found"),
+    [
+        ('"curiouser and curiouser!" cried Alice', "Curiouser and curiouser!” cried Alice"),
+        ("she was much surprised", "she was much  surprised"),
+        ("'What a tale,' she said", "What a tale,’ she said"),
+        ("Alice was surprised", None),
+        ("she", None),
+        ("", None),
+    ],
+)
+def test_quotes_resolve_to_the_exact_source_text(quote: str, found: str | None) -> None:
+    result = locate_quote(quote, SOURCE)
+    assert result == found
+    assert result is None or result in SOURCE
+
+
+def test_quote_under_the_wrong_label_is_moved_to_the_right_passage() -> None:
+    sources = {"P1": "Something else entirely.", "P2": SOURCE}
+    checked = check_answer(reply("Alice was amazed.", "P1 | she was much surprised"), sources, "en")
+    assert [(c.ref, c.quote) for c in checked.citations] == [("P2", "she was much  surprised")]
+
+
+def test_ellipsis_quote_keeps_its_longest_real_part() -> None:
+    raw = reply("Alice was amazed.", "[P1] | curiouser ... she was much surprised")
+    assert check_answer(raw, {"P1": SOURCE}, "en").citations[0].quote == "she was much  surprised"
+
+
+def test_code_mixed_answer_passes_and_wrong_script_fails() -> None:
+    mixed = reply("ಆಲಿಸ್‌ಗೆ ಆಶ್ಚರ್ಯವಾಯಿತು, daisy-chain ಮಾಡಬೇಕೆಂದು ಯೋಚಿಸಿದಳು.", "P1 | she was much surprised")
+    assert check_answer(mixed, {"P1": SOURCE}, "kn").status == "answered"
+    with pytest.raises(InvalidAnswer):
+        check_answer(mixed, {"P1": SOURCE}, "hi")
+
+
+@pytest.mark.parametrize(
+    ("question", "selection", "route"),
+    [
+        ("Why is she angry?", True, "explain_selection"),
+        ("Translate this into Hindi", True, "translate_selection"),
+        ("ಇದನ್ನು ಅನುವಾದ ಮಾಡಿ", True, "translate_selection"),
+        ("Who is the Queen?", False, "ask_book"),
+        ("What happened at the end of the passage?", False, "ask_book"),
+        ("What happens at the end of this passage?", False, "ask_book"),
+        ("What happens at the end?", False, "spoiler_request"),
+        ("Tell me the ending", False, "spoiler_request"),
+        ("ಕಥೆ ಹೇಗೆ ಮುಗಿಯುತ್ತದೆ?", False, "spoiler_request"),
+        ("आगे क्या होता है?", True, "spoiler_request"),
+    ],
+)
+def test_routing_is_deterministic(question: str, selection: bool, route: str) -> None:
+    assert choose_route(question, has_selection=selection, finished=False) == route
+
+
+def test_language_and_name_detection() -> None:
+    assert is_english("Who is Zoë?")
+    assert not is_english("Alice ಯಾರು?")
+    assert latin_names("She met the White Rabbit and later Bill. Then Dinah slept.") == [
+        "Bill",
+        "Dinah",
+        "White Rabbit",
+    ]
+
+
+# Shapes that sarvam-105b-conversations really sent on 2026-12-25.
+@pytest.mark.parametrize(
+    "tail",
+    [
+        "CITATIONS:\n<ref> | she was much surprised\nNAMES:\nEND",
+        "CITATIONS:\n<ref> she was much surprised </ref>\nNAMES:\nAlice,\nEND",
+        "CITATIONS:\n<4 to 20 words copied exactly> she was much surprised.\nNAMES:\nAlice END",
+        "CITATIONS:\nP9 | she was much surprised\nNAMES: Alice",
+        "CITATIONS:\nP1 | she was much surprised\nEND\nCITATIONS:\nP1 | none\nNAMES: Alice\nEND",
+    ],
+)
+def test_live_reply_shapes_keep_a_real_quote(tail: str) -> None:
+    checked = check_answer(
+        f"STATUS: answered\nANSWER:\nAlice was amazed.\n{tail}", {"P1": SOURCE}, "en"
+    )
+    assert [(c.ref, c.quote) for c in checked.citations] == [("P1", "she was much  surprised")]
+    assert checked.names in ([], ["Alice"])
+
+
+@pytest.mark.parametrize("tail", ["END", "END\nCITATIONS:\nNAMES: Alice\nEND", "NAMES:\nEND"])
+def test_a_reply_without_an_answer_needs_no_citations(tail: str) -> None:
+    raw = f"STATUS: not_in_text\nANSWER: The passages do not say it.\n{tail}"
+    assert check_answer(raw, {"P1": SOURCE}, "en").answer == "The passages do not say it."

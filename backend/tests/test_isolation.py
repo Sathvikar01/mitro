@@ -1,0 +1,220 @@
+from __future__ import annotations
+
+import json
+import time
+import uuid
+from collections.abc import Callable
+from typing import Any
+
+import psycopg
+import pytest
+from conftest import Reader, make_token, reply
+from fastapi.testclient import TestClient
+
+
+@pytest.fixture
+def pair(new_reader: Callable[[], Reader], sarvam: Any) -> dict[str, Any]:
+    """Reader A with one row in every reader-owned table, and reader B with nothing."""
+    owner, stranger = new_reader(), new_reader()
+    book = owner.import_story()
+    session = owner.open(book)
+    passage = owner.passages(book)[1]
+    owner.move(book, passage["id"], session_id=session)
+    highlight = str(uuid.uuid4())
+    owner.ok(
+        "POST",
+        f"/books/{book}/highlights",
+        json={
+            "id": highlight,
+            "passage_id": passage["id"],
+            "start_offset": 0,
+            "end_offset": 5,
+            "note": "Private note",
+        },
+    )
+    sarvam.chat = [reply("Meera carried a lamp.", "P1 | Meera carried a brass lamp")]
+    answer = owner.ask(book, "Who carried the lamp?", answer_language="en").json()
+    return {
+        "owner": owner,
+        "stranger": stranger,
+        "book": book,
+        "session": session,
+        "passage": passage["id"],
+        "highlight": highlight,
+        "question": answer["question_event_id"],
+        "explanation": answer["explanation_event_id"],
+    }
+
+
+def test_stranger_gets_404_for_everything(pair: dict[str, Any], sql: Any) -> None:
+    b, key = pair["book"], uuid.uuid4().hex
+    question = {"question": "What is this?", "answer_language": "en", "idempotency_key": key}
+    selection = {"passage_id": pair["passage"], "start_offset": 0, "end_offset": 5}
+    move = {"passage_id": pair["passage"], "movement": "read", "idempotency_key": key}
+    attempts = [
+        ("GET", f"/books/{b}", {}),
+        ("GET", f"/books/{b}/chapters/1", {}),
+        ("GET", f"/books/{b}/search?q=lamp", {}),
+        ("DELETE", f"/books/{b}", {}),
+        ("POST", f"/books/{b}/sessions", {"json": {"session_id": str(uuid.uuid4())}}),
+        ("POST", f"/books/{b}/questions", {"json": question}),
+        (
+            "POST",
+            f"/books/{b}/highlights",
+            {"json": {"id": str(uuid.uuid4()), **selection}},
+        ),
+        (
+            "POST",
+            f"/books/{b}/transcriptions",
+            {
+                "files": {"audio": ("a.webm", b"x", "audio/webm")},
+                "data": {"seconds": "2", "idempotency_key": key},
+            },
+        ),
+        ("POST", f"/sessions/{pair['session']}/end", {}),
+        ("PATCH", f"/highlights/{pair['highlight']}", {"json": {"note": "mine now"}}),
+        ("DELETE", f"/highlights/{pair['highlight']}", {}),
+        ("POST", f"/explanations/{pair['explanation']}/audio", {}),
+        ("DELETE", f"/events/{pair['question']}", {}),
+    ]
+    stranger: Reader = pair["stranger"]
+    for method, path, extra in attempts:
+        response = stranger.request(method, path, **extra)
+        assert response.status_code == 404, f"{method} {path}: {response.status_code}"
+    moved = stranger.request("PUT", f"/books/{b}/progress", json=move)
+    assert moved.status_code == 409
+    assert stranger.ok("GET", f"/books/{b}/highlights") == []
+    assert all(not rows for rows in stranger.ok("GET", "/history").values())
+    assert b not in [book["id"] for book in stranger.ok("GET", "/books")]
+    # The owner still has everything.
+    assert sql("select note from highlights where id = %s", pair["highlight"])[0]["note"] == (
+        "Private note"
+    )
+
+
+TABLES = {
+    "profiles": "id",
+    "books": "owner_id",
+    "reading_sessions": "reader_id",
+    "reading_progress": "reader_id",
+    "highlights": "reader_id",
+    "reader_events": "reader_id",
+    "model_calls": "reader_id",
+}
+
+
+def as_role(conn: psycopg.Connection, role: str, reader_id: uuid.UUID | None) -> None:
+    conn.execute(
+        "select set_config('request.jwt.claim.sub', %s, true),"
+        " set_config('request.jwt.claims', %s, true)",
+        (str(reader_id or ""), json.dumps({"sub": str(reader_id)})),
+    )
+    conn.execute(f"set local role {role}")
+
+
+def test_row_level_security_hides_rows_without_the_api(
+    pair: dict[str, Any], database_url: str
+) -> None:
+    owner, stranger = pair["owner"].id, pair["stranger"].id
+    with psycopg.connect(database_url) as conn:
+        for table, column in TABLES.items():
+            for who, visible in ((owner, True), (stranger, False)):
+                with conn.transaction(force_rollback=True):
+                    as_role(conn, "authenticated", who)
+                    row = conn.execute(
+                        f"select count(*) from {table} where {column} = %s", (owner,)
+                    ).fetchone()
+                    assert row is not None
+                    assert (row[0] > 0) is visible, (table, visible)
+        for table in ("chapters", "passages"):
+            with conn.transaction(force_rollback=True):
+                as_role(conn, "authenticated", stranger)
+                row = conn.execute(
+                    f"select count(*) from {table} where book_id = %s", (pair["book"],)
+                ).fetchone()
+                assert row == (0,)
+
+
+def test_forged_rows_and_anonymous_access_are_refused(
+    pair: dict[str, Any], database_url: str, shared_book: str
+) -> None:
+    owner, stranger = pair["owner"].id, pair["stranger"].id
+    forged = [
+        (
+            "insert into reader_events (reader_id, event_type, author, payload, idempotency_key)"
+            " values (%s, 'REFLECTION_RECORDED', 'reader', '{\"text\": \"x\"}', 'forged-key')",
+            (owner,),
+        ),
+        (
+            "insert into reader_events (reader_id, book_id, event_type, author, payload,"
+            " idempotency_key) values (%s, %s, 'REFLECTION_RECORDED', 'reader', '{}', 'forged-2')",
+            (stranger, pair["book"]),
+        ),
+        ("update profiles set is_synthetic = false where id = %s", (stranger,)),
+        ("update passages set content = 'changed' where book_id = %s", (shared_book,)),
+    ]
+    with psycopg.connect(database_url) as conn:
+        for statement, params in forged:
+            with (
+                pytest.raises(psycopg.errors.InsufficientPrivilege),
+                conn.transaction(force_rollback=True),
+            ):
+                as_role(conn, "authenticated", stranger)
+                conn.execute(statement, params)
+        for table in (*TABLES, "chapters", "passages"):
+            with (
+                pytest.raises(psycopg.errors.InsufficientPrivilege),
+                conn.transaction(force_rollback=True),
+            ):
+                as_role(conn, "anon", None)
+                conn.execute(f"select * from {table}")
+
+
+def test_shared_books_are_readable_but_cannot_be_deleted(reader: Reader, shared_book: str) -> None:
+    assert reader.ok("GET", f"/books/{shared_book}")["imported"] is False
+    assert reader.request("DELETE", f"/books/{shared_book}").status_code == 404
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"exp": int(time.time()) - 5},
+        {"aud": "other"},
+        {"iss": "https://evil.example/auth/v1"},
+        {"role": "anon"},
+        {"is_anonymous": True},
+        {"sub": "not-a-uuid"},
+    ],
+)
+def test_wrong_tokens_are_refused(app_client: TestClient, changes: dict[str, Any]) -> None:
+    token = make_token(uuid.uuid4(), **changes)
+    response = app_client.get("/api/v1/books", headers={"authorization": f"Bearer {token}"})
+    assert response.status_code == 401
+
+
+def test_missing_token_is_refused_on_every_route(app_client: TestClient) -> None:
+    paths = app_client.get("/api/v1/openapi.json").json()["paths"]
+    assert len(paths) > 15
+    for path, methods in paths.items():
+        if path.endswith("/health"):
+            continue
+        for method in methods:
+            url = path.replace("{ordinal}", "1")
+            for name in ("book_id", "session_id", "highlight_id", "event_id"):
+                url = url.replace(f"{{{name}}}", str(uuid.uuid4()))
+            assert app_client.request(method, url).status_code == 401, (method, path)
+
+
+def test_api_role_reads_nothing_without_a_reader(database_url: str, shared_book: str) -> None:
+    with psycopg.connect(database_url) as conn:
+        for table in (*TABLES, "passages"):
+            with (
+                pytest.raises(psycopg.errors.InsufficientPrivilege),
+                conn.transaction(force_rollback=True),
+            ):
+                conn.execute("set local role serene_api")
+                conn.execute(f"select * from public.{table}")
+        with conn.transaction(force_rollback=True):
+            conn.execute("set local role serene_api")
+            conn.execute("select set_config('role', 'authenticated', true)")
+            assert conn.execute("select count(*) from books").fetchone() != (0,)
