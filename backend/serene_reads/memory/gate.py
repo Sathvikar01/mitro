@@ -63,6 +63,7 @@ class Memory:
     event_ids: list[UUID]
     updated_at: datetime
     stated: bool = False
+    corrected_at: datetime | None = None  # The last correction by the reader.
     similarity: float | None = None
 
 
@@ -162,6 +163,11 @@ def check(proposal: Proposal, events: dict[str, Evidence], memories: dict[str, M
         if target.status != "active":
             raise Rejected("stale_revision")
     proven = _prove(proposal, events)
+    if target and (corrected := target.corrected_at):
+        # The reader knew their older words when they corrected this memory.
+        proven = [item for item in proven if item[0].created_at > corrected]
+        if not proven:
+            raise Rejected("older_than_correction")
     source, quote = proven[0]
     evidence = tuple(event for event, _ in proven)
 

@@ -34,7 +34,7 @@ quality of the texts.
 
 | Suite | Result |
 | --- | --- |
-| Backend | 229 passed, 97 of them new |
+| Backend | 231 passed, 99 of them new |
 | Web | 24 passed, 3 of them new |
 | Ruff, ESLint, Prettier, TypeScript, `next build` | Clean |
 
@@ -46,13 +46,14 @@ the middle of a commit, repeated requests, corrections, and deletion of evidence
 
 Real Sarvam calls, hosted database, synthetic accounts that are deleted at the end.
 
-These are the results on the final version. On the version before it, the walk had 25 of 28, because of
+The first three rows are results on the final version, `3e43dac`. The browser walk was on `6aac4b3`; the
+web code is the same since then. On the version before that, the walk had 25 of 28, because of
 the refused correction below. The live check had 14 of 16, because the script reached the limit of 30
 model calls a minute for one reader. The script now waits. The limit is unchanged.
 
 | Check | Result | Data |
 | --- | --- | --- |
-| Memory over two sessions, correction, stop, delete, another reader | 17 of 17 | [memory](reports/memory-deployed.json) |
+| Memory over two sessions, correction, stop, delete, another reader | 18 of 18 | [memory](reports/memory-deployed.json) |
 | Access by another reader, also to the memory tables and routes | 30 of 30 refused or correct | [isolation](reports/isolation-deployed-phase-2.json) |
 | Voice, translation, search, spoilers, history | 16 of 16 | [live](reports/live-deployed-phase-2.json) |
 | Real browser, desktop and phone size | 28 of 28 | [screenshots](screenshots) |
@@ -78,7 +79,8 @@ Models are live.
 
 There were four valid runs, on four versions. Between them I saw only totals, and changed things only
 because of live checks, the browser walk and own development scenarios. Run D has the answer rules of the
-deployed version. The only later change to the service is in the correction and the stop of a memory.
+deployed version. Later changes to the service are only in the correction and the stop of a memory, so
+the frozen set was not run again.
 
 | | Run A | Run B | Run C | **Run D, deployed** |
 | --- | --- | --- | --- | --- |
@@ -146,6 +148,7 @@ one run were refused by the rate limit of Sarvam, about 60 a minute.
 | "What did I compare it with?" was not seen as a question about the reader | Browser walk |
 | A reflection from a page after the reader's place was hidden from the reader who wrote it | Browser walk |
 | A correction was refused when the model had made a new version a moment before. Now the reader wins | Browser walk on the deployment |
+| A note from before a correction could undo it, when its session ended after the correction. The live model did propose this | Audit after the merge, then tests and live check |
 | An answer repeated the words of a memory as if they were in the book | Live check |
 | Two triggers at the same moment could pay for a second model call. The data stayed correct | Tests |
 | A slow save of a note closed a question that the reader opened meanwhile (phase 1) | Browser walk |

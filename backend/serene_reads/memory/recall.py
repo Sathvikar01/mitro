@@ -42,7 +42,9 @@ _ABOUT_READER = re.compile(
 )
 
 _STATED = """(m.kind = 'preference' or exists (select 1 from reader_events e
-  where e.event_id = any(m.event_ids) and e.event_type = 'MEMORY_CORRECTED')) as stated"""
+  where e.event_id = any(m.event_ids) and e.event_type = 'MEMORY_CORRECTED')) as stated,
+  (select max(e.created_at) from reader_events e
+  where e.event_id = any(m.event_ids) and e.event_type = 'MEMORY_CORRECTED') as corrected_at"""
 
 
 @dataclass(frozen=True, slots=True)
