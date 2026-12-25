@@ -35,7 +35,7 @@ def pair(new_reader: Callable[[], Reader], sarvam: Any) -> dict[str, Any]:
     sarvam.chat = [reply("Meera carried a lamp.", "P1 | Meera carried a brass lamp")]
     answer = owner.ask(book, "Who carried the lamp?", answer_language="en").json()
     sarvam.chat = [
-        "ACTION: ADD\nKIND: episodic\nEVENTS: E1, E3\nQUOTE: Who carried the lamp\n"
+        "ACTION: ADD\nKIND: episodic\nQUOTE E3: Who carried the lamp\n"
         "MEMORY: Asked who carried the lamp.\nEND"
     ]
     owner.ok("POST", f"/sessions/{session}/end")

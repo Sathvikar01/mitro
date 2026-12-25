@@ -297,7 +297,7 @@ def _screen(
     for ref, event in batch.events.items():
         if event.event_type == "PREFERENCE_STATED" and event.event_id not in used:
             text = " ".join(event.words.split())[: gate.MAX_PREFERENCE]
-            exact = Proposal("add", kind="preference", events=(ref,), quote=text, text=text)
+            exact = Proposal("add", kind="preference", quotes=((ref, text),), text=text)
             try:
                 gate.check_safe(text)
                 drafts.append((exact, Draft("add", "preference", text, (event,))))

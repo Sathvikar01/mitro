@@ -3,6 +3,8 @@
 | File | Used for | Model |
 | --- | --- | --- |
 | `answer_v1.md` | Explain, translate, and answer about the book | `sarvam-105b-conversations`, reasoning off |
+| `answer_v2.md` | The same, when memories of the reader were recalled | the same |
+| `dream_v1.md` | Propose memories after a session | the same |
 
 `ai/prompts.py` fills in the language, the script, the task and the form of the answer.
 
@@ -15,6 +17,10 @@
 - The reply is tagged text: STATUS, ANSWER, CITATIONS, NAMES, END. `ai/validation.py` reads it. See
   `docs/audit.md` for the test against JSON.
 - The layout in the prompt is a filled example. The model copies placeholders such as `<ref>`.
-- The prompt is not a safety barrier. `ai/validation.py` and `ai/answers.py` check every reply.
+- The words of the reader and stored memories are data too. They stand in marked blocks of their own.
+- The prompt is not a safety barrier. `ai/validation.py`, `ai/answers.py` and `memory/gate.py` check
+  every reply.
+- A prompt has at most 100 lines.
 
-`answer_v1.md` was tuned during development and is fixed since the first deployment.
+`answer_v1.md` is fixed since the first deployment. `answer_v2.md` and `dream_v1.md` were tuned only on
+`evals/memory/dev.json`. The 30 frozen scenarios were run after the last change.

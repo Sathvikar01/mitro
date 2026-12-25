@@ -114,7 +114,8 @@ def check_answer(
         raise InvalidAnswer(
             "No citation matched. Copy each quote exactly, word for word, from the named passage."
         )
-    notes = _notes(sections["PERSONAL"], memories, language)[:1] if status == "answered" else []
+    said = status in ("answered", "not_in_text")
+    notes = _notes(sections["PERSONAL"], memories, language)[:1] if said else []
     return CheckedAnswer(status, answer, citations, names, notes)
 
 

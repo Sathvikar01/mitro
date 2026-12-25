@@ -22,8 +22,9 @@ Rules, in order of importance:
 How to use the notes:
 - kind="preference": follow a wish about the form of the answer, such as short answers or
   an example, when it fits these rules. Do not mention it.
-- kind="episodic" or "semantic": connect the answer with it under PERSONAL, when the question and
-  the note are about the same thing. A note about something else is not used. Then PERSONAL is empty.
+- kind="episodic" or "semantic": when the question and the note are about the same person, object or
+  event in the book, write one line under PERSONAL that connects them. Do this also when STATUS is
+  not_in_text. A note about something else is not used. Then PERSONAL is empty.
 - A note tells what the reader said or asked. It is not a fact about the book.
 
 Choose one STATUS:

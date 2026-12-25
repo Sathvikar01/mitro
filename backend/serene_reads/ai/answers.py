@@ -66,7 +66,7 @@ class Produced:
         by_ref = {f"M{i}": m for i, m in enumerate(self.memories, start=1)}
         cited = {by_ref[n.ref].id: n.text for n in self.checked.notes}
         applied = [m.id for m in self.memories if m.kind == "preference"]
-        used = applied if self.checked.status in ("answered", "from_memory") else []
+        used = applied if self.checked.status != "declined_spoiler" else []
         return {**dict.fromkeys(used), **cited}
 
 

@@ -30,9 +30,7 @@ def block(
     events: str = "E1",
     quote: str = "The lamp feels like a promise",
 ) -> str:
-    return (
-        f"ACTION: {action}\nKIND: {kind}\nEVENTS: {events}\nQUOTE: {quote}\nMEMORY: {memory}\nEND"
-    )
+    return f"ACTION: {action}\nKIND: {kind}\nQUOTE {events}: {quote}\nMEMORY: {memory}\nEND"
 
 
 def say(reader: Reader, text: str, session: str | None = None, book: str | None = None) -> str:
@@ -307,7 +305,7 @@ def test_an_update_keeps_the_older_version_and_both_pieces_of_evidence(
 def test_the_reader_can_take_a_memory_back_in_a_reflection(
     reader: Reader, sarvam: FakeSarvam, book: str, remembered: dict[str, Any]
 ) -> None:
-    sarvam.chat = ["ACTION: RETRACT M1\nEVENTS: E1\nQUOTE: Forget what I said about the lamp\nEND"]
+    sarvam.chat = ["ACTION: RETRACT M1\nQUOTE E1: Forget what I said about the lamp\nEND"]
     read_session(reader, book, "Forget what I said about the lamp.")
     assert texts(reader) == []
     assert texts(reader, "retracted") == ["Sees the lamp as a promise."]

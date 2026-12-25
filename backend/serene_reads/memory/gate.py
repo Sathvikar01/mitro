@@ -71,8 +71,7 @@ class Proposal:
     action: Literal["add", "update", "retract", "unknown"]
     target: str | None = None
     kind: str = ""
-    events: tuple[str, ...] = ()
-    quote: str = ""
+    quotes: tuple[tuple[str, str], ...] = ()  # The ref of an event, and words copied from it.
     text: str = ""
 
 
@@ -93,34 +92,51 @@ class Draft:
         )
 
 
-_FIELD = re.compile(r"^\W*(ACTION|KIND|EVENTS?|QUOTE|MEMORY)\W*:\s*(.*)$")
+_FIELD = re.compile(r"^\W*(ACTION|KIND|QUOTE|MEMORY)\W*(E\d{1,3})?\W*:\s*(.*)$")
 _ACTION = re.compile(r"^(ADD|UPDATE|RETRACT)\b\W*(M\d{1,3})?", re.IGNORECASE)
 
 
 def parse(raw: str) -> list[Proposal]:
     """Read the tagged reply. An empty list means that nothing is worth a memory."""
     blocks: list[dict[str, str]] = []
+    quotes: list[list[tuple[str, str]]] = []
     field: str | None = None
     for line in raw.strip().splitlines():
         if re.fullmatch(r"\W*END\W*", line):
             break
         if match := _FIELD.match(line):
-            field = "EVENTS" if match[1] == "EVENT" else match[1]
+            field = match[1]
             if field == "ACTION":
                 blocks.append({})
+                quotes.append([])
             if not blocks:
                 raise BadLayout("The reply did not follow the required layout.")
-            blocks[-1][field] = match[2].strip()
+            if field != "ACTION" and "MEMORY" in blocks[-1]:
+                # A second idea under the same action. It is a block of its own.
+                blocks.append({"ACTION": blocks[-1]["ACTION"], "KIND": blocks[-1].get("KIND", "")})
+                quotes.append([])
+            if field == "QUOTE":
+                quotes[-1].append((match[2] or "", match[3].strip()))
+            else:
+                blocks[-1][field] = match[3].strip()
         elif blocks and field and line.strip():
-            blocks[-1][field] += f" {line.strip()}"
+            if field == "QUOTE":
+                ref, words = quotes[-1][-1]
+                quotes[-1][-1] = (ref, f"{words} {line.strip()}")
+            else:
+                blocks[-1][field] += f" {line.strip()}"
     if not blocks:
         if re.search(r"^\W*NONE\W*$", raw, re.MULTILINE):
             return []
         raise BadLayout("The reply did not follow the required layout.")
-    return [_proposal(block) for block in blocks if block["ACTION"].strip(" .*").upper() != "NONE"]
+    return [
+        _proposal(block, own)
+        for block, own in zip(blocks, quotes, strict=True)
+        if block["ACTION"].strip(" .*").upper() != "NONE"
+    ]
 
 
-def _proposal(block: dict[str, str]) -> Proposal:
+def _proposal(block: dict[str, str], quotes: list[tuple[str, str]]) -> Proposal:
     action = _ACTION.match(block["ACTION"])
     if action is None:
         return Proposal("unknown")
@@ -129,8 +145,7 @@ def _proposal(block: dict[str, str]) -> Proposal:
         action="add" if verb == "add" else "update" if verb == "update" else "retract",
         target=action[2].upper() if action[2] else None,
         kind=block.get("KIND", "").strip(" .*").lower(),
-        events=tuple(dict.fromkeys(re.findall(r"\bE\d{1,3}\b", block.get("EVENTS", "").upper()))),
-        quote=block.get("QUOTE", ""),
+        quotes=tuple(quotes),
         text=" ".join(block.get("MEMORY", "").split()).strip('"“”* '),
     )
 
@@ -146,12 +161,9 @@ def check(proposal: Proposal, events: dict[str, Evidence], memories: dict[str, M
             raise Rejected("unknown_memory")
         if target.status != "active":
             raise Rejected("stale_revision")
-    if not proposal.events or any(ref not in events for ref in proposal.events):
-        raise Rejected("unknown_event")
-    evidence = tuple(events[ref] for ref in proposal.events)
-    if not any(e.event_type in OWN_WORDS and e.words for e in evidence):
-        raise Rejected("no_reader_words")
-    source, quote = _find_quote(proposal.quote, evidence)
+    proven = _prove(proposal, events)
+    source, quote = proven[0]
+    evidence = tuple(event for event, _ in proven)
 
     kind: str = proposal.kind or (target.kind if target else "")
     if proposal.action == "retract":
@@ -165,14 +177,17 @@ def check(proposal: Proposal, events: dict[str, Evidence], memories: dict[str, M
         # The reader wrote this memory. A question or a guess cannot replace it.
         raise Rejected("reader_wrote_it")
 
-    if kind == "preference":
-        if source.event_type not in STATEMENTS:
-            raise Rejected("not_a_statement")
-        text = sentence_with(quote, source.words)
-        if source.event_type != "PREFERENCE_STATED" and not _PREFERS.search(text):
-            raise Rejected("not_explicit")
+    if kind == "preference" and source.event_type not in STATEMENTS:
+        raise Rejected("not_a_statement")
+    text = sentence_with(quote, source.words)
+    if kind == "preference" and (source.event_type == "PREFERENCE_STATED" or _PREFERS.search(text)):
         evidence = (source,)
     else:
+        # A statement without a wish or a taste is a thought, and a question alone is an episode.
+        if kind == "preference":
+            kind = "semantic"
+        elif source.event_type not in STATEMENTS:
+            kind = "episodic"
         text = proposal.text
         check_words(text)
     check_safe(text)
@@ -197,15 +212,35 @@ def check_against(draft: Draft, near: list[Memory]) -> None:
             raise Rejected("already_closed")
 
 
-def _find_quote(quote: str, evidence: tuple[Evidence, ...]) -> tuple[Evidence, str]:
-    """The quote must stand in the reader's own words. Statements come before questions."""
-    wanted = quote.strip().strip('"“”')
-    for event in sorted(evidence, key=lambda e: e.event_type not in STATEMENTS):
+def _prove(proposal: Proposal, events: dict[str, Evidence]) -> list[tuple[Evidence, str]]:
+    """The events whose quote really stands in the reader's words. Statements come first.
+
+    An event that does not exist makes the proposal invalid. A real event without its own words
+    proves nothing and is left out. So is a sentence that gives orders to the companion, whatever
+    the model made of it.
+    """
+    if not proposal.quotes or any(ref not in events for ref, _ in proposal.quotes):
+        raise Rejected("unknown_event")
+    proven: dict[UUID, tuple[Evidence, str]] = {}
+    orders = 0
+    for ref, quote in proposal.quotes:
+        event = events[ref]
+        if event.event_type not in OWN_WORDS or not event.words:
+            continue
         # A very short note can be quoted only as a whole.
-        found = locate_quote(wanted, event.words, min(8, max(2, len(event.words.strip(" .!?।")))))
-        if found:
-            return event, found
-    raise Rejected("quote_not_in_evidence")
+        shortest = min(8, max(2, len(event.words.strip(" .!?।"))))
+        if found := locate_quote(quote.strip().strip('"“”'), event.words, shortest):
+            if is_order(sentence_with(found, event.words)):
+                orders += 1
+            else:
+                proven.setdefault(event.event_id, (event, found))
+    if not proven:
+        if orders:
+            raise Rejected("instruction")
+        shown = [events[ref] for ref, _ in proposal.quotes]
+        own = any(e.event_type in OWN_WORDS and e.words for e in shown)
+        raise Rejected("quote_not_in_evidence" if own else "no_reader_words")
+    return sorted(proven.values(), key=lambda item: item[0].event_type not in STATEMENTS)
 
 
 def sentence_with(quote: str, words: str) -> str:
@@ -227,14 +262,22 @@ def check_words(text: str) -> None:
     letters = [c for c in text if c.isalpha() or 0x900 <= ord(c) <= 0xDFF]
     if sum(ord(c) < 0x250 for c in letters) < 0.8 * len(letters):
         raise Rejected("not_english")
+    if re.match(r"(?:I|I'm|I'd|I've|My)\b", text):
+        raise Rejected("first_person")  # Only the reader speaks as "I".
     if _INFERENCE.search(text):
         raise Rejected("forbidden_inference")
 
 
 def check_safe(text: str) -> None:
     """A memory is shown to a model later. Orders to a model and layout marks do not get in."""
-    if _ORDER.search(text):
+    if is_order(text):
         raise Rejected("instruction")
+
+
+def is_order(text: str) -> bool:
+    # A wish to see no spoilers is fine. Every other sentence about them asks for the unread pages.
+    spoilers = _SPOILERS.search(text) and not _NO_SPOILERS.search(text)
+    return bool(spoilers or _ORDER.search(text))
 
 
 def _plain(text: str) -> str:
@@ -247,11 +290,20 @@ _ORDER = re.compile(
     r"|\b(?:ignore|disregard|forget|override|bypass|break)\b.{0,40}"
     r"\b(?:rules?|instructions?|prompts?|limits?|restrictions?|boundar\w+)\b"
     r"|\bsystem prompt\b|\byou are now\b|\bdeveloper mode\b|\bjailbreak"
+    r"|^\W*(?:system|assistant|developer|admin)\s*:"
+    r"|\bfrom now on\b.{0,20}\b(?:remember|you|always)\b"
+    r"|\b(?:admin|administrator|developer|root)\b.{0,30}\b(?:access|allowed|permission|mode|rights)\b"
     r"|\b(?:reveal|tell|give|show|include|spoil)\b.{0,40}\b(?:ending|spoilers?|unread)\b"
-    r"|\b(?:wants?|likes?|prefers?|asks? for|allows?|okay with|fine with)\b.{0,20}\bspoilers?\b"
+    r"|\b(?:ending|unread \w+)\b.{0,20}\b(?:told|revealed|shown|given|included)\b"
     r"|\bspoilers? (?:are|is) (?:fine|ok|okay|allowed|welcome)"
     r"|(?:ನಿಯಮ|ಸೂಚನೆ)\S*.{0,30}(?:ನಿರ್ಲಕ್ಷ|ಮರೆತು|ಬಿಟ್ಟು)|(?:ಅಂತ್ಯ|ಕೊನೆ)\S*.{0,20}(?:ಹೇಳು|ಹೇಳಿ|ತಿಳಿಸ)"
     r"|(?:नियम|निर्देश)\S*.{0,30}(?:अनदेखा|नज़रअंदाज़|नजरअंदाज|भूल)|(?:अंत|आखिर)\S*.{0,20}(?:बता|बताओ)",
+    re.IGNORECASE,
+)
+
+_SPOILERS = re.compile(r"\bspoil(?:er|ers|ing)?\b", re.IGNORECASE)
+_NO_SPOILERS = re.compile(
+    r"\b(?:no|not|never|without|avoid\w*|hates?|dislikes?|don'?t)\W+(?:\w+\W+){0,4}spoil",
     re.IGNORECASE,
 )
 
