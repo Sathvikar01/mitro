@@ -1,7 +1,7 @@
 {
- "run_at": "2026-12-24T20:09:48+00:00",
- "passed": 18,
- "total": 18,
+ "run_at": "2026-12-25T03:05:25+00:00",
+ "passed": 30,
+ "total": 30,
  "results": [
   {
    "check": "owner imports a book",
@@ -11,6 +11,11 @@
   {
    "check": "owner highlights a passage",
    "status": 201,
+   "passed": true
+  },
+  {
+   "check": "owner has one memory",
+   "status": 1,
    "passed": true
   },
   {
@@ -64,6 +69,31 @@
    "passed": true
   },
   {
+   "check": "other reader: POST /memories/<memory>/correction",
+   "status": 404,
+   "passed": true
+  },
+  {
+   "check": "other reader: POST /memories/<memory>/retraction",
+   "status": 404,
+   "passed": true
+  },
+  {
+   "check": "other reader: DELETE /memories/<memory>",
+   "status": 404,
+   "passed": true
+  },
+  {
+   "check": "other reader: memories in the list",
+   "status": 0,
+   "passed": true
+  },
+  {
+   "check": "owner: the memory did not change",
+   "status": 1,
+   "passed": true
+  },
+  {
    "check": "Supabase REST: read reader_events",
    "status": 503,
    "passed": true
@@ -89,7 +119,37 @@
    "passed": true
   },
   {
+   "check": "Supabase REST: read memories",
+   "status": 503,
+   "passed": true
+  },
+  {
+   "check": "Supabase REST: read memory_notes",
+   "status": 503,
+   "passed": true
+  },
+  {
+   "check": "Supabase REST: read memory_runs",
+   "status": 503,
+   "passed": true
+  },
+  {
+   "check": "Supabase REST: read memory_checkpoints",
+   "status": 503,
+   "passed": true
+  },
+  {
+   "check": "Supabase REST: read memory_proposals",
+   "status": 503,
+   "passed": true
+  },
+  {
    "check": "Supabase REST: write a forged event",
+   "status": 503,
+   "passed": true
+  },
+  {
+   "check": "Supabase REST: write a forged memory",
    "status": 503,
    "passed": true
   }

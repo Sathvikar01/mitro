@@ -34,8 +34,7 @@ LANGUAGE_MEMORY = {
 
 # "What did I ask about the caterpillar?" The question is in English or translated here.
 _ABOUT_READER = re.compile(
-    r"\b(?:did|have|had|was) i\b.{0,30}\b(?:say|said|ask\w*|think|thought|write|written|wrote"
-    r"|note\w*|mention\w*|feel|felt|find|found|wonder\w*|like\w*)\b"
+    r"\b(?:did|have|had|was) i\b"
     r"|\bi (?:said|asked|thought|wrote|noted|mentioned|told you)\b"
     r"|\bmy (?:earlier|previous|last|old|own) (?:question|note|thought|reflection|idea)s?\b"
     r"|\b(?:do you )?remember (?:what|that|when|my|me)\b",

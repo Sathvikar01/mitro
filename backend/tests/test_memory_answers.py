@@ -175,14 +175,17 @@ def test_a_memory_never_costs_the_reader_an_answer(
     assert "<memory" not in sarvam.prompts[-1]
 
 
+@pytest.mark.parametrize(
+    "question", ["What did I ask you the other day?", "What did I compare the rain with?"]
+)
 def test_a_question_about_the_past_is_answered_from_memory_only(
-    reader: Reader, sarvam: FakeSarvam, book: str, asked: dict[str, Any]
+    reader: Reader, sarvam: FakeSarvam, book: str, asked: dict[str, Any], question: str
 ) -> None:
     sarvam.chat = [
         "STATUS: from_memory\nANSWER:\nYou love lamps and temples.\nCITATIONS:\n"
         "PERSONAL:\nM1 | You asked why Meera brought the brass lamp.\nNAMES:\nEND"
     ]
-    answer = ask(reader, book, "What did I ask you the other day?")
+    answer = ask(reader, book, question)
     assert answer["status"] == "from_memory"
     assert answer["answer"] == "This is what I kept from your earlier reading."
     assert [m["note"] for m in answer["memories"]] == [

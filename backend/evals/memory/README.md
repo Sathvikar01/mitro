@@ -7,7 +7,7 @@ with their hashes in `FROZEN.sha256`, before the first prompt was written.
 | File | Use |
 | --- | --- |
 | `scenarios.json`, `annotations.json` | Frozen. Only for a final measurement. Never improve a prompt or a limit with them |
-| `dev.json` | 20 own scenarios to improve prompts and rules |
+| `dev.json` | 23 own scenarios to improve prompts and rules |
 | `relevance.json` | 32 pairs of a question and its memory, and 6 other memories, to set the recall limits |
 
 `python -m scripts.memory_eval dev|frozen <file>` runs a set with live Sarvam models on an empty

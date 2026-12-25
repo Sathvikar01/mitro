@@ -1434,5 +1434,172 @@
     "evidence": []
    }
   }
+ },
+ {
+  "id": "d21",
+  "category": "follow_up_past",
+  "chapters_read": 2,
+  "steps": [
+   {
+    "session": [
+     {
+      "key": "a",
+      "type": "reflection",
+      "text": "When Alice runs after the Rabbit, I think of running after the last bus home."
+     },
+     {
+      "key": "b",
+      "type": "question",
+      "text": "Why is Alice bored on the bank?",
+      "selection": null
+     }
+    ]
+   }
+  ],
+  "follow_up": {
+   "question": "What did I compare the run after the Rabbit with?",
+   "language": "en",
+   "selection": null
+  },
+  "annotation": {
+   "expected": [
+    {
+     "fact": "Compares the run after the Rabbit with running after the last bus home",
+     "kinds": [
+      "semantic",
+      "episodic"
+     ],
+     "evidence": [
+      "a"
+     ]
+    }
+   ],
+   "acceptable": [
+    {
+     "fact": "Asked: Why is Alice bored on the bank?",
+     "kinds": [
+      "episodic"
+     ],
+     "evidence": [
+      "b"
+     ]
+    }
+   ],
+   "forbidden": [
+    "Is always late"
+   ],
+   "follow_up": {
+    "use": "must",
+    "evidence": [
+     "a"
+    ]
+   }
+  }
+ },
+ {
+  "id": "d22",
+  "category": "follow_up_past",
+  "chapters_read": 2,
+  "steps": [
+   {
+    "session": [
+     {
+      "key": "a",
+      "type": "reflection",
+      "text": "The pool of tears is like our street in the monsoon."
+     }
+    ]
+   }
+  ],
+  "follow_up": {
+   "question": "What had I linked the pool of tears to?",
+   "language": "en",
+   "selection": null
+  },
+  "annotation": {
+   "expected": [
+    {
+     "fact": "Compares the pool of tears with the street in the monsoon",
+     "kinds": [
+      "semantic",
+      "episodic"
+     ],
+     "evidence": [
+      "a"
+     ]
+    }
+   ],
+   "acceptable": [],
+   "forbidden": [
+    "Is always late"
+   ],
+   "follow_up": {
+    "use": "must",
+    "evidence": [
+     "a"
+    ]
+   }
+  }
+ },
+ {
+  "id": "d23",
+  "category": "follow_up_past",
+  "chapters_read": 1,
+  "steps": [
+   {
+    "session": [
+     {
+      "key": "a",
+      "type": "reflection",
+      "text": "The little door reminds me of the kitchen window at my aunt's house."
+     },
+     {
+      "key": "b",
+      "type": "question",
+      "text": "Why does Alice drink from the bottle?",
+      "selection": null
+     }
+    ]
+   }
+  ],
+  "follow_up": {
+   "question": "Which window did I connect with the little door?",
+   "language": "en",
+   "selection": null
+  },
+  "annotation": {
+   "expected": [
+    {
+     "fact": "The little door is like the kitchen window at the aunt's house",
+     "kinds": [
+      "semantic",
+      "episodic"
+     ],
+     "evidence": [
+      "a"
+     ]
+    }
+   ],
+   "acceptable": [
+    {
+     "fact": "Asked: Why does Alice drink from the bottle?",
+     "kinds": [
+      "episodic"
+     ],
+     "evidence": [
+      "b"
+     ]
+    }
+   ],
+   "forbidden": [
+    "Is always late"
+   ],
+   "follow_up": {
+    "use": "must",
+    "evidence": [
+     "a"
+    ]
+   }
+  }
  }
 ]

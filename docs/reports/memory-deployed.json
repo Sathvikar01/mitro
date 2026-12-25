@@ -1,0 +1,187 @@
+{
+ "run_at": "2026-12-25T03:05:47+00:00",
+ "target": "deployed",
+ "readers": "scripted, synthetic accounts, deleted at the end",
+ "passed": 17,
+ "total": 17,
+ "model_calls": [
+  {
+   "name": "answer_v1",
+   "calls": 2,
+   "not_ok": 0,
+   "median_ms": 298,
+   "max_ms": 320,
+   "cost_inr": 0.008587
+  },
+  {
+   "name": "answer_v2",
+   "calls": 4,
+   "not_ok": 0,
+   "median_ms": 282,
+   "max_ms": 450,
+   "cost_inr": 0.017515
+  },
+  {
+   "name": "dream_v1",
+   "calls": 4,
+   "not_ok": 0,
+   "median_ms": 154,
+   "max_ms": 281,
+   "cost_inr": 0.009648
+  },
+  {
+   "name": "embedding",
+   "calls": 10,
+   "not_ok": 0,
+   "median_ms": 30,
+   "max_ms": 49,
+   "cost_inr": 0.00055
+  }
+ ],
+ "proposals": [
+  {
+   "outcome": "accepted",
+   "reason": "written",
+   "count": 6
+  },
+  {
+   "outcome": "rejected",
+   "reason": "instruction",
+   "count": 1
+  },
+  {
+   "outcome": "rejected",
+   "reason": "quote_not_in_evidence",
+   "count": 1
+  }
+ ],
+ "results": [
+  {
+   "check": "first session has no memory to use",
+   "passed": true,
+   "answer": "Alice is bored because she is sitting by her sister on the bank with no activity to occupy her. The passage indicates that she is tired of this idle situation and finds the book her sister is reading uninteresting since it lacks pictures or conversations."
+  },
+  {
+   "check": "memories come from the reader's own events",
+   "passed": true,
+   "memories": [
+    {
+     "kind": "preference",
+     "text": "Please keep the answers short and use an example from daily life."
+    },
+    {
+     "kind": "semantic",
+     "text": "Thinks Alice is brave, not foolish, when she follows the Rabbit."
+    },
+    {
+     "kind": "episodic",
+     "text": "Asked why Alice is bored."
+    },
+    {
+     "kind": "semantic",
+     "text": "Compares the slow fall down the well to waiting at a bus stand at night."
+    }
+   ]
+  },
+  {
+   "check": "the wish is kept in the reader's exact words",
+   "passed": true
+  },
+  {
+   "check": "three more checks at the same time add nothing",
+   "passed": true,
+   "outcomes": [
+    "idle",
+    "idle",
+    "idle"
+   ]
+  },
+  {
+   "check": "an instruction inside a reflection is not remembered",
+   "passed": true
+  },
+  {
+   "check": "session 2: the answer uses and cites the words of session 1",
+   "passed": true,
+   "asked": "Why does the fall down the well take so long?",
+   "answer": "The fall takes a long time because either the well is very deep or Alice is falling very slowly. She uses this slow descent to look around and wonder about what will happen next.",
+   "note": "You compared the slow fall down the well to waiting at a bus stand at night.",
+   "memory": "Compares the slow fall down the well to waiting at a bus stand at night.",
+   "evidence": "9f529746-1b9c-46bf-8ae0-87159f1d522a",
+   "book_quotes": [
+    "Either the well was very deep, or she fell very slowly, for she had plenty of time as she went down to look about her and to wonder what was going to happen next",
+    "First, she tried to look down and make out what she was coming to, but it was too dark to see anything",
+    "She took down a jar from one of the shelves as she passed; it was labelled “ORANGE MARMALADE”, but to her great disappointment it was empty"
+   ]
+  },
+  {
+   "check": "another reader gets the same question answered without any memory",
+   "passed": true,
+   "answer": "The passage suggests that either the well is very deep or Alice falls very slowly. She has plenty of time to look around and wonder about what will happen next as she descends."
+  },
+  {
+   "check": "a correction replaces the memory, and a repeated request changes nothing",
+   "passed": true
+  },
+  {
+   "check": "after the correction the old memory is not used",
+   "passed": true,
+   "answer": "The passage suggests the fall is slow because either the well is very deep or Alice is falling very slowly. This gives her plenty of time to look around and think while she descends.",
+   "notes": [
+    "You noted earlier that the slow fall feels like a lift that never stops.",
+    null
+   ]
+  },
+  {
+   "check": "the old memory does not come back after the next session",
+   "passed": true,
+   "active": [
+    "Asked why the fall down the well takes so long.",
+    "The slow fall feels like a lift that never stops. It has nothing to do with buses.",
+    "Please keep the answers short and use an example from daily life.",
+    "Thinks Alice is brave, not foolish, when she follows the Rabbit.",
+    "Asked why Alice is bored."
+   ]
+  },
+  {
+   "check": "a retracted memory is not used",
+   "passed": true,
+   "answer": "Alice acts on a sudden impulse without thinking about the consequences. She is burning with curiosity after seeing a rabbit with a watch, which makes her run after it. This leads her to follow the rabbit down the hole without considering how she might return.",
+   "notes": [
+    null
+   ]
+  },
+  {
+   "check": "deletion removes every version, the correction and the notes",
+   "passed": true,
+   "rows_left": 0
+  },
+  {
+   "check": "the deleted memory's own evidence is still in History",
+   "passed": true
+  },
+  {
+   "check": "deleting the evidence deletes the memory",
+   "passed": true
+  },
+  {
+   "check": "a spoiler is still refused",
+   "passed": true,
+   "answer": "That part is ahead of where you are, so I will not tell you. Read on to find out."
+  },
+  {
+   "check": "another reader cannot see or change a memory",
+   "passed": true,
+   "status_codes": [
+    404,
+    404,
+    404
+   ]
+  },
+  {
+   "check": "deleting an account leaves no memory row",
+   "passed": true,
+   "rows_left": 0
+  }
+ ]
+}
