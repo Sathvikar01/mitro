@@ -11,6 +11,7 @@ MEMORY_ANSWER_PROMPT = "answer_v4"  # Used only when memories of the reader fit 
 DREAM_PROMPT = "dream_v2"
 BRIEF_PROMPT = "brief_v1"
 CONNECT_PROMPT = "connect_v1"
+LINK_CHECK_PROMPT = "link_check_v1"
 
 LANGUAGES = {
     "en": ("English", "Latin"),

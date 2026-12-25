@@ -319,7 +319,10 @@ def _parts(
     checked: CheckedBrief | None,
 ) -> tuple[list[dict[str, Any]], UUID | None]:
     """The spoken order. When it is too long, the time goes first and then the reminder."""
-    place = _PLACE[language].format(title=book["title"], chapter=_spoken(where["chapter_title"]))
+    chapter = _spoken(where["chapter_title"])
+    place = _PLACE[language].format(title=book["title"], chapter=chapter)
+    if chapter.lower().startswith("chapter"):
+        place = place.replace("the chapter Chapter", "Chapter")
     parts: list[dict[str, Any]] = [
         {
             "kind": "place",

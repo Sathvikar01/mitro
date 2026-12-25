@@ -100,13 +100,17 @@ async def new_account(http: httpx.AsyncClient, secret: str) -> tuple[str, str, s
 
 async def create_account(http: httpx.AsyncClient, secret: str, publishable: str) -> tuple[str, str]:
     user_id, email, password = await new_account(http, secret)
+    return user_id, await sign_in(http, email, password, publishable)
+
+
+async def sign_in(http: httpx.AsyncClient, email: str, password: str, publishable: str) -> str:
     signed_in = await http.post(
         f"{AUTH}/token?grant_type=password",
         headers={"apikey": publishable},
         json={"email": email, "password": password},
     )
     signed_in.raise_for_status()
-    return user_id, signed_in.json()["access_token"]
+    return str(signed_in.json()["access_token"])
 
 
 def delete_account(user_id: str) -> None:

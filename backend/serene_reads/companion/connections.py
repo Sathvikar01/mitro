@@ -1,6 +1,7 @@
 """Links between two books that the reader has read in.
 
-The database finds near passages. The model chooses at most one pair and says what they share.
+The database finds near passages. The model chooses at most one pair and says what they share. A
+second question checks that each passage shows it.
 The quotes come from the books, the note comes from the reader, and the idea stays a suggestion.
 """
 
@@ -12,7 +13,12 @@ from uuid import UUID
 
 from serene_reads.ai import retrieval
 from serene_reads.ai.answers import _inert, enforce_limits
-from serene_reads.ai.prompts import CONNECT_PROMPT, connect_system_prompt
+from serene_reads.ai.prompts import (
+    CONNECT_PROMPT,
+    LINK_CHECK_PROMPT,
+    connect_system_prompt,
+    load,
+)
 from serene_reads.ai.sarvam import CallLog, SarvamClient, SarvamError
 from serene_reads.ai.validation import (
     InvalidAnswer,
@@ -28,8 +34,9 @@ from serene_reads.memory.recall import LANGUAGE_MEMORY, is_wish
 
 MIN_READ = 12  # Passages read in a book before it can take part.
 PAIRS = 6
-NEAR = 3  # Passages between a remark of the reader and the quoted place.
+MOST_IDEAS = 3  # Each idea is asked for and then checked.
 EACH_PAIR = 900  # Characters of one passage.
+Pair = tuple[dict[str, Any], dict[str, Any]]
 
 # The nearest pairs, at most one for each passage, without pairs that the reader has seen.
 _PAIRS = """
@@ -126,22 +133,18 @@ async def refresh(db: Database, sarvam: SarvamClient, reader_id: UUID) -> Outcom
         assert profile is not None
         language = profile["answer_language"]
 
-    log = CallLog()
-    messages = [
-        {"role": "system", "content": connect_system_prompt(language)},
-        {"role": "user", "content": _user_message(pairs)},
-    ]
+    log, link = CallLog(), None
     try:
-        raw = await sarvam.chat(messages, log, prompt_version=CONNECT_PROMPT, max_tokens=600)
-        async with db.reader_tx(reader_id) as conn:
-            link = await _check(conn, reader_id, raw, pairs, language)
+        for _ in range(MOST_IDEAS):
+            link, number = await _suggest(db, sarvam, log, reader_id, pairs, language)
+            if link or number is None:
+                break
+            del pairs[number]
+            if not pairs:
+                break
     except SarvamError:
         async with db.reader_tx(reader_id) as conn:  # Not looked at, so the next visit may try.
             await conn.execute("delete from connection_checks where reader_id = %s", (reader_id,))
-        return "none"
-    except InvalidAnswer:
-        # There is no second try: no link is better than a weak one.
-        log.rows[-1].update(status="invalid_output", error_code="invalid_connection")
         return "none"
     finally:
         async with db.reader_tx(reader_id) as conn:
@@ -161,9 +164,7 @@ async def refresh(db: Database, sarvam: SarvamClient, reader_id: UUID) -> Outcom
     return "found"
 
 
-async def _load(
-    conn: Connection, reader_id: UUID, rows: list[dict[str, Any]]
-) -> list[tuple[dict[str, Any], dict[str, Any]]]:
+async def _load(conn: Connection, reader_id: UUID, rows: list[dict[str, Any]]) -> list[Pair]:
     ids = [row[side] for row in rows for side in ("a", "b")]
     found = await (
         await conn.execute(
@@ -180,22 +181,19 @@ async def _load(
 async def _memory(
     conn: Connection, reader_id: UUID, link: dict[str, Any], language: str
 ) -> dict[str, Any] | None:
-    """What the reader said at one of the two places. Never a thought from another scene."""
+    """What the reader said about one of the two passages. Never a thought from another scene."""
     found = await (
         await conn.execute(
             "select m.id, m.kind, m.text from memories m where m.reader_id = %(reader)s"
             " and m.status = 'active' and m.text <> all(%(language)s) and exists (select 1"
-            "  from reader_events e join passages p on p.id = e.passage_id"
-            "  join passages x on x.book_id = p.book_id and x.id in (%(a)s, %(b)s)"
-            "  where e.event_id = any(m.event_ids) and e.reader_id = m.reader_id"
-            "  and abs(p.seq - x.seq) <= %(near)s)"
+            "  from reader_events e where e.event_id = any(m.event_ids)"
+            "  and e.reader_id = m.reader_id and e.passage_id in (%(a)s, %(b)s))"
             " order by m.updated_at desc limit 5",
             {
                 "reader": reader_id,
                 "language": list(LANGUAGE_MEMORY.values()),
                 "a": link["passage_a"],
                 "b": link["passage_b"],
-                "near": NEAR,
             },
         )
     ).fetchall()
@@ -203,8 +201,49 @@ async def _memory(
     return next(iter(await with_own_words(conn, reader_id, notes, language)), None)
 
 
+async def _suggest(
+    db: Database,
+    sarvam: SarvamClient,
+    log: CallLog,
+    reader_id: UUID,
+    pairs: list[Pair],
+    language: str,
+) -> tuple[dict[str, Any] | None, int | None]:
+    """One link that passed all checks, or the pair that did not. The model likes to find a link
+    where there is none, so a second question asks if each passage alone shows the shared idea."""
+    messages = [
+        {"role": "system", "content": connect_system_prompt(language)},
+        {"role": "user", "content": _user_message(pairs)},
+    ]
+    raw = await sarvam.chat(messages, log, prompt_version=CONNECT_PROMPT, max_tokens=600)
+    named = re.search(r"^\s*PAIR:\D*(\d+)", raw, re.MULTILINE)
+    number = int(named[1]) - 1 if named and 0 < int(named[1]) <= len(pairs) else None
+    try:
+        async with db.reader_tx(reader_id) as conn:
+            link = await _check(conn, reader_id, raw, pairs, language)
+    except InvalidAnswer:
+        log.rows[-1].update(status="invalid_output", error_code="invalid_connection")
+        return None, number
+    if link is None or number is None:
+        return None, None
+    a, b = pairs[number]
+    shared = re.split(r"(?<=[.!?।])\s+", link["idea"])[-1]
+    messages = [
+        {"role": "system", "content": load(LINK_CHECK_PROMPT)},
+        {
+            "role": "user",
+            "content": f"<a>\n{_quiet(a['content'][:EACH_PAIR])}\n</a>\n\n<b>\n"
+            f"{_quiet(b['content'][:EACH_PAIR])}\n</b>\n\nShared idea: {shared}",
+        },
+    ]
+    says = await sarvam.chat(messages, log, prompt_version=LINK_CHECK_PROMPT, max_tokens=20)
+    if re.findall(r"^\s*([AB]):\s*yes\b", says, re.MULTILINE | re.IGNORECASE) == ["A", "B"]:
+        return link, number
+    return None, number
+
+
 def _user_message(
-    pairs: list[tuple[dict[str, Any], dict[str, Any]]],
+    pairs: list[Pair],
 ) -> str:
     return "\n\n".join(
         f'<pair number="{n}">\nBook A, {_quiet(a["title"])}:\n{_quiet(a["content"][:EACH_PAIR])}'
@@ -214,7 +253,7 @@ def _user_message(
 
 
 def _quiet(text: str) -> str:
-    return re.sub(r"<(?=/?pair\b)", "(", _inert(text), flags=re.IGNORECASE)
+    return re.sub(r"<(?=/?(?:pair|a|b)\b)", "(", _inert(text), flags=re.IGNORECASE)
 
 
 _HEADING = re.compile(r"^\s*(PAIR|QUOTE A|QUOTE B|IDEA|NAMES):\s*(.*)$")
@@ -224,7 +263,7 @@ async def _check(
     conn: Connection,
     reader_id: UUID,
     raw: str,
-    pairs: list[tuple[dict[str, Any], dict[str, Any]]],
+    pairs: list[Pair],
     language: str,
 ) -> dict[str, Any] | None:
     if re.match(r"\W*NONE\b", raw):
