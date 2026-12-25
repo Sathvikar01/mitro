@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import uuid
 from collections.abc import Callable, Iterator
 from typing import Any
@@ -13,7 +14,9 @@ from conftest import SUPABASE, FakeSarvam, Reader
 from pydantic import SecretStr
 from test_isolation import COMPANION
 
-from serene_reads.companion.briefing import _spoken, mp3_seconds
+from serene_reads.ai.retrieval import Passage
+from serene_reads.ai.validation import InvalidAnswer
+from serene_reads.companion.briefing import _spoken, check_brief, mp3_seconds
 from serene_reads.companion.plan import minutes_in
 from serene_reads.companion.replies import choose_way
 from serene_reads.companion.telegram import Telegram
@@ -77,6 +80,32 @@ def test_a_briefing_proves_each_sentence(reader: Reader, sarvam: FakeSarvam, boo
     assert by_kind["memory"]["text"] == "You noted: “The lamp feels like a promise.”"
     assert "The Lamp of Hampi" in by_kind["place"]["text"]
     assert reader.ok("GET", "/companion/today")["briefing"]["id"] == made["id"]
+
+
+@pytest.mark.parametrize(
+    ("language", "scene", "question"),
+    [
+        ("en", "Meera found a torn letter. My husband never saw it.", "Who wrote the letter?"),
+        ("hi", "Meera को एक फटी चिट्ठी मिली। मेरे पति ने उसे नहीं देखा।", "चिट्ठी किसने लिखी?"),
+        ("kn", "Meera ಅವರಿಗೆ ಹರಿದ ಪತ್ರ ಸಿಕ್ಕಿತು. ನನ್ನ ಗಂಡ ಅದನ್ನು ನೋಡಲಿಲ್ಲ.", "ಪತ್ರ ಬರೆದವರು ಯಾರು?"),
+    ],
+)
+def test_serene_does_not_speak_as_a_person_in_the_book(
+    language: str, scene: str, question: str
+) -> None:
+    page = Passage(uuid.uuid4(), 1, LETTER, "paragraph", "One")
+    quote = "Meera found a torn letter"
+    with pytest.raises(InvalidAnswer, match="not a person in the book"):
+        check_brief(brief(scene, quote, question), [page], language)
+    first = re.split(r"(?<=[.।]) ", scene)[0]
+    assert check_brief(brief(first, quote, question), [page], language).scene == first
+
+
+def test_a_word_in_two_scripts_is_refused() -> None:
+    page = Passage(uuid.uuid4(), 1, LETTER, "paragraph", "One")
+    raw = brief("Meera को राजाहouse में चिट्ठी मिली।", "Meera found a torn letter", "चिट्ठी किसने लिखी?")
+    with pytest.raises(InvalidAnswer, match="two scripts"):
+        check_brief(raw, [page], "hi")
 
 
 def test_the_model_sees_nothing_past_the_place(
@@ -677,6 +706,7 @@ def test_a_connection_shows_both_books_and_can_be_dismissed(
     assert refresh(reader) == "found"
     found = reader.ok("GET", "/connections")
     assert len(found) == 1
+    assert "idea" not in found[0]  # A text that the model may have invented.
     assert {found[0]["a"]["book_id"], found[0]["b"]["book_id"]} == set(two_books)
     assert "Captain" not in sarvam.prompts[-1]
     assert refresh(reader) == "idle"  # Nothing new was read, so nothing is paid.

@@ -21,7 +21,7 @@ export function Connections() {
       <h1 className="font-book text-4xl">Connections</h1>
       <p className="text-ink-soft mt-2 max-w-[56ch] text-pretty">
         Places where two of your books touch, only from pages that you have read. The quotes are
-        from the books. The link between them is an idea of Serene, and you can remove it.
+        from the books. That they belong together is a guess of Serene, and you can remove it.
       </p>
       <p role="status" className="text-ink-soft mt-4 min-h-6 text-[0.9375rem]">
         {looking.isLoading && "Looking at the pages you have read…"}

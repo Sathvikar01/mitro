@@ -57,6 +57,8 @@ def answer_system_prompt(
 
 
 # In the language of the reply. With an English example the model often answered in English.
+_NARRATOR = {"en": "the narrator", "kn": "ನಿರೂಪಕರು", "hi": "कथावाचक"}
+
 _BRIEF_EXAMPLE = {
     "en": (
         "Mira climbs to the lamp room and finds that the lamp has gone out. A lantern stands by the"
@@ -82,6 +84,7 @@ def brief_system_prompt(language: str, scene: str) -> str:
         language=name,
         script=script,
         scene=scene,
+        narrator=_NARRATOR[language],
         example_scene=example_scene,
         example_question=example_question,
     )

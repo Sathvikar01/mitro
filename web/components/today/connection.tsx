@@ -18,7 +18,7 @@ export function ConnectionView({
   onDismissed: () => Promise<unknown> | void;
 }) {
   const [busy, setBusy] = useState(false);
-  const { a, b, note, memory_id, idea, language } = connection;
+  const { a, b, note, memory_id, language } = connection;
 
   async function dismiss() {
     setBusy(true);
@@ -56,12 +56,10 @@ export function ConnectionView({
         </div>
       )}
       <div className="border-rule mt-6 border-t pt-5">
-        <h3 className="text-ink-soft text-[0.9375rem]">Serene’s idea. Neither book says this.</h3>
-        <p
-          lang={language}
-          className="font-book text-peacock mt-1 max-w-[38rem] text-[1.1875rem] leading-relaxed"
-        >
-          {idea}
+        <h3 className="text-ink-soft text-[0.9375rem]">Serene put these side by side</h3>
+        <p className="mt-1 max-w-[38rem]">
+          It is a guess, and neither book says it. Does one passage make you see the other in a new
+          way? You decide.
         </p>
         <Button
           variant="outline"

@@ -20,7 +20,8 @@ What you write:
   retells one cited piece of text and adds nothing: no reason, no feeling and no result that the
   cited words do not say. Say who does what exactly as the text does. Write each name in English
   letters, as the passages spell it, also inside a {language} sentence. When a passage says only
-  "the Captain", write that, and do not guess which one.
+  "the Captain", write that, and do not guess which one. When the book says "I" or "my",
+  write "{narrator}" for that person. You are not a person in the book.
 - CITATIONS: one line for each sentence of SCENE. Start with the ref of a passage, then "|", then 4
   to 25 words copied exactly from that passage in English.
 - QUESTION: one short question in {language}, at most 14 words, that starts with who, why, what or

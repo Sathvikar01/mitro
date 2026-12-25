@@ -222,7 +222,6 @@ export type ConnectionSide = {
 export type Connection = {
   id: string;
   /** What Serene thinks the two passages share. Neither book says it. */
-  idea: string;
   /** A sentence about the reader's own words, proved by `memory_id`. */
   note: string | null;
   memory_id: string | null;

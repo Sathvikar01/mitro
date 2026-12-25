@@ -1,7 +1,7 @@
 # Architecture
 
 One web application and one Python application, deployed together. There are no background workers,
-no queues and no agents.
+no queues and no agents. The optional Telegram messages use one database schedule.
 
 ```mermaid
 flowchart LR
@@ -207,17 +207,62 @@ is in the [phase 2.1 report](phase-2-1-report.md#relevance-limit).
 
 ### In the answer
 
-Passages, memories and the words of the model have separate parts in the prompt and in the reply. A
-sentence about the reader is allowed only in a `NOTE` that names its memory. The check removes a
-note without a memory, a note that does not speak about the reader, and a sentence of the answer
-that repeats a memory as if it were in the book. When the reader asks for their own words, the note is
-the answer. A note can be wrong about the book. When it claims a fact and the model marks that the
-passages tell it in another way, the app adds a fixed sentence: "The book tells it differently." The
-mark counts only for a claim, never for a question, a feeling or a comparison, and only when the
-answer quotes the book. Without a memory, a fixed sentence says that nothing is known. The interface shows notes below the answer, each
-with a link to its memory and its evidence.
+The model gets the passages and the few memories in separate parts of the prompt. It never writes a
+sentence about the reader. When a memory fits, it names only the reference of the memory. The code
+then shows the exact words that the reader once wrote or said, in a fixed frame: *You noted: "..."*.
+So a reminder cannot be translated wrongly, made stronger, or mixed with the book. A sentence of the
+answer that repeats a memory, or that speaks about the reader, is refused. A wrong thought of the
+reader stays a quotation of the reader, and the answer beside it comes from the book.
+
+When the reader asks for their own words, the quotations are the answer. Without a memory, a fixed
+sentence says that nothing is known. Each quotation links to its memory and its evidence.
 
 What a reader can change or delete is in [Privacy](privacy.md).
+
+## The companion
+
+```mermaid
+flowchart LR
+  Place[Reading place] --> Scene[Last passages read]
+  Mem[(Memories)] -->|nearest one, chosen by code| Words[Reader's own words]
+  Scene -->|brief_v1, no notes| LLM[Chat model]
+  LLM --> Check{Citations, script,<br/>names, length}
+  Check -->|valid| Brief[Briefing]
+  Check -->|two failures| Fixed[Fixed sentences only]
+  Words --> Brief
+  Fixed --> Brief
+  Brief --> App[Library page]
+  Brief --> TTS[Bulbul voice]
+  Brief -->|only after linking| TG[Telegram]
+  Reply[Text or voice reply] --> Way{Fixed rules}
+  Way -->|ten minutes| Plan[Reading plan]
+  Way -->|question| Answer[Normal answer path]
+  Way -->|thought| Mem
+  Way -->|stop| Off[Messages off]
+```
+
+**Briefing.** One for each day, place and language. It has at most five parts: the place, two sentences
+about the last scene, one remark of the reader, an open question, and the time to the end of the
+chapter. The model writes only the scene and the question, and it does not see the remark. Each
+scene sentence needs a citation from a passage that the reader has read. Time and place are
+computed. When two replies fail, the briefing has only the fixed sentences.
+
+**Plan.** The number of minutes becomes a number of words (180 a minute), and the stop is a paragraph
+end that the reader sees as a line in the book. No model is used.
+
+**Links between books.** The database finds the nearest pairs of read passages in two books. The model
+suggests one shared idea. A second question checks that both passages show it. Often no idea passes, and
+nothing is shown. The idea itself is only a filter. The reader does not see it, because judges found
+invented content in it. The page keeps three things apart: the words of the books, the words of the
+reader, and the guess of Serene that the two belong together. A link can be dismissed.
+
+**Messages.** Telegram needs a bot token. Without it the same functions are in the app. The link of a
+chat uses a code that works once for ten minutes, and the person confirms the account in the chat.
+`app.claim_deliveries` gives each reader and day to one run only. A message that may have been
+sent is never sent again. After four messages without reading, the messages stop.
+
+**Rights.** Work without a signed-in reader uses the role `companion_service`. It has no table
+rights, only six functions.
 
 ## Events
 

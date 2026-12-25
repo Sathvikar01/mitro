@@ -2,7 +2,9 @@
 
 The database finds near passages. The model chooses at most one pair and says what they share. A
 second question checks that each passage shows it.
-The quotes come from the books, the note comes from the reader, and the idea stays a suggestion.
+The quotes come from the books, the note comes from the reader, and the pair is
+only a suggestion. The idea of the model is a filter and is not shown: judges found invented
+content in 3 of 5 of these texts.
 """
 
 from __future__ import annotations
@@ -64,7 +66,7 @@ select a, b from fresh where rank = 1 order by score desc limit %(pairs)s
 """
 
 _LIST = """
-select k.id, k.idea, k.note, k.memory_id, k.language, k.created_at,
+select k.id, k.note, k.memory_id, k.language, k.created_at,
   jsonb_build_object('book_id', a.book_id, 'book_title', ba.title, 'chapter_title', ca.title,
     'seq', a.seq, 'quote', k.quote_a) as a,
   jsonb_build_object('book_id', b.book_id, 'book_title', bb.title, 'chapter_title', cb.title,

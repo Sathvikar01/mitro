@@ -264,6 +264,14 @@ def sections_of(raw: str, heading: re.Pattern[str]) -> dict[str, str]:
     return {name: "\n".join(lines).strip() for name, lines in parts.items()}
 
 
+# "My husband" from Serene's voice sounds as if Serene were the person in the book.
+_FIRST_PERSON = re.compile(
+    r"\b(?:I|[Mm](?:e|y|ine|yself))\b"
+    r"|(?:^|\s)(?:मैं|मैंने|मुझे|मुझसे|मुझको|मुझमें|मेरा|मेरी|मेरे)(?=[\s,.?!।]|$)"
+    r"|(?:^|\s)(?:ನನ್ನ|ನನಗ|ನಾನ)"
+)
+
+
 def check_brief(raw: str, passages: list[Passage], language: str) -> CheckedBrief:
     sections = sections_of(raw, _HEADING)
     if not {"SCENE", "CITATIONS", "QUESTION"} <= sections.keys():
@@ -280,6 +288,13 @@ def check_brief(raw: str, passages: list[Passage], language: str) -> CheckedBrie
     question = check_prose(sections["QUESTION"], language, 200, names)
     if not question.endswith("?") or len(re.findall(r"[.!?।](?:\s|$)", question)) != 1:
         raise InvalidAnswer("QUESTION must be one sentence that ends with a question mark.")
+    if _FIRST_PERSON.search(f"{scene} {question}"):
+        raise InvalidAnswer(
+            "You are not a person in the book. Do not write I, me or my in any language. Where the"
+            " text says I, write the narrator; where it says my husband, the narrator's husband."
+        )
+    if re.search(r"[\u0900-\u0963\u0C80-\u0CFF][A-Za-z]", f"{scene} {question}"):
+        raise InvalidAnswer("Do not mix two scripts in one word. Use another word for it.")
     if names and not any(name in scene for name in names):
         # A name in another script is often a different name: Bimala became "Bindali".
         raise InvalidAnswer("Write each name in English letters, as the passages spell it.")
