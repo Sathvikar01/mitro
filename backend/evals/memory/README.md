@@ -2,8 +2,17 @@
 
 30 scenarios. One agent wrote them. A second agent, who saw neither the code nor the prompts,
 annotated the facts that a correct memory system must hold at the end. Both files were frozen,
-with their hashes in `FROZEN.sha256`, before the first prompt was written. `dev.json` is the only
-set that may be used to improve a prompt or a threshold.
+with their hashes in `FROZEN.sha256`, before the first prompt was written.
+
+| File | Use |
+| --- | --- |
+| `scenarios.json`, `annotations.json` | Frozen. Only for a final measurement. Never improve a prompt or a limit with them |
+| `dev.json` | 20 own scenarios to improve prompts and rules |
+| `relevance.json` | 32 pairs of a question and its memory, and 6 other memories, to set the recall limits |
+
+`python -m scripts.memory_eval dev|frozen <file>` runs a set with live Sarvam models on an empty
+test database and writes the results. It scores with fixed rules on the evidence ids. A blind judge
+then reads the texts, see `docs/reports/memory-eval-judge.json`.
 
 ## Policy that authors and annotators follow
 

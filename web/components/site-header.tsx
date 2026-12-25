@@ -31,7 +31,7 @@ export function SiteHeader() {
                 key={link.href}
                 href={link.href}
                 aria-current={path === link.href ? "page" : undefined}
-                className="aria-[current=page]:decoration-haldi hover:text-peacock px-3 py-2 underline decoration-transparent decoration-2 underline-offset-8 max-sm:px-2"
+                className="aria-[current=page]:decoration-haldi hover:text-peacock px-3 py-2 underline decoration-transparent decoration-2 underline-offset-8 max-sm:px-2 max-[22rem]:px-1.5"
               >
                 {link.name}
               </Link>

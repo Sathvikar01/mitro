@@ -14,6 +14,22 @@
   or Hindi speaker has reviewed the answers.**
 - One recording has a limit of 28 seconds.
 
+## Memory
+
+- Some statements are not remembered. In the frozen evaluation 5 or 6 of 28 expected facts are missing.
+- A memory can be wrong although its evidence is real. A judge found 4 of 65, for example a thought
+  about Alice that was given to the reader. The Memory page shows the evidence and has a correction.
+- A stored memory is not always used. Of 16 that were needed and stored, 12 were used. The recall
+  limits also let some memories through that do not help, see
+  [Architecture](architecture.md#recall).
+- Answers with memory had more mistakes about the book than answers without it (11 and 7 of 30). The
+  sample is small. Nobody has examined the reason.
+- Memory reads only finished sessions. A thought from this session is used in the next one.
+- The patterns against judgements and orders are lists in three languages. New wordings can pass.
+- Sarvam limits chat calls to about 60 a minute for the whole project. Above this, consolidation
+  stops and continues later, and an answer gives an error.
+- **All evaluation data is synthetic.** No real reader has used the memory.
+
 ## Books
 
 - One file can have 4 MB, because of the request limit of the host.

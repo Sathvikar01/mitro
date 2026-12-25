@@ -209,7 +209,8 @@ export function Reader({ book, at }: { book: BookWithChapters; at: number | null
       await send("PATCH", `/highlights/${highlight.id}`, { body: { note, session_id: sessionId } });
       await setHighlights();
       void refreshHistory();
-      setPanel(null);
+      // The reader can open something else while the note is saved. Close only this note.
+      setPanel((now) => (now?.type === "note" && now.highlightId === highlight.id ? null : now));
     } catch (problem) {
       toast.error(`The note is not saved. ${messageOf(problem)}`);
     }

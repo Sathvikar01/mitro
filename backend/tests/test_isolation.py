@@ -220,6 +220,12 @@ def test_wrong_tokens_are_refused(app_client: TestClient, changes: dict[str, Any
     assert response.status_code == 401
 
 
+def test_a_new_token_works_when_the_server_clock_is_slow(reader: Reader) -> None:
+    token = make_token(reader.id, iat=int(time.time()) + 3)
+    response = reader.client.get("/api/v1/books", headers={"authorization": f"Bearer {token}"})
+    assert response.status_code == 200
+
+
 def test_missing_token_is_refused_on_every_route(app_client: TestClient) -> None:
     paths = app_client.get("/api/v1/openapi.json").json()["paths"]
     assert len(paths) > 15

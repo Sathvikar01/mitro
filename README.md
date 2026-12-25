@@ -2,24 +2,28 @@
 
 Read a book in English. Ask about it in Kannada, Hindi or English, by voice or by typing. The
 answer stands in the margin, shows the words of the book that support it, and uses only the part
-that you have read.
+that you have read. Serene remembers what you say about the book, and shows you why.
 
 **Live:** https://serene-reads.vercel.app
 
 ![The reader with a Kannada voice question and its answer](docs/screenshots/reader-kannada-answer.png)
 
+![A later answer that uses an earlier reflection of the reader](docs/screenshots/reader-memory-answer.png)
+
 ## Documents
 
 | Document | Content |
 | --- | --- |
-| [Phase 1 report](docs/phase-1-report.md) | Features, test results, live results, cost, latency, defects, blockers |
+| [Phase 2 report](docs/phase-2-report.md) | Memory: evaluation, live results, cost, defects, blockers |
+| [Phase 1 report](docs/phase-1-report.md) | Reading and questions: tests, live results, cost, latency, defects |
 | [Audit](docs/audit.md) | Serene reuse, Sarvam facts, book rights, hackathon rules |
 | [Plan](docs/plan.md) | Implementation plan and acceptance criteria with their state |
 | [Architecture](docs/architecture.md) | Diagram, decisions, spoiler boundary, events |
 | [API](docs/api.md) | Every endpoint |
 | [Prompt pack](backend/serene_reads/prompts/README.md) | Versioned prompts and their rules |
 | [Limitations](docs/limitations.md) | What does not work, or not well enough |
-| [Phase 2 readiness](docs/phase-2-readiness.md) | What the next phase can build on, and what is missing |
+| [Privacy](docs/privacy.md) | What is stored, and what a correction or deletion does |
+| [Phase 2 readiness](docs/phase-2-readiness.md) | Written at the end of phase 1 |
 
 ## Structure
 
@@ -27,7 +31,7 @@ that you have read.
 | --- | --- |
 | `web/` | Next.js, TypeScript, Tailwind CSS, shadcn/ui |
 | `backend/` | FastAPI, Pydantic, psycopg. One modular application |
-| `supabase/` | Database migration and project settings |
+| `supabase/` | Database migrations and project settings |
 | `demo-books/` | Two public domain books, ready to load |
 
 ## Run it on your computer
@@ -40,6 +44,7 @@ the Supabase CLI and a Sarvam API key.
 
    ```bash
    supabase config push --project-ref <project-ref>
+   supabase db push
    cd backend && uv sync
    uv run python -m scripts.setup_database
    uv run python -m scripts.seed_shared_books
@@ -57,9 +62,11 @@ the Supabase CLI and a Sarvam API key.
 | Command | What it proves |
 | --- | --- |
 | `cd backend && uv run pytest -q -n auto` | Behaviour with **mocked** Sarvam services and a real PostgreSQL |
-| `cd web && pnpm test` | Text offsets, margin layout, saving of the place, history list |
+| `cd web && pnpm test` | Text offsets, margin layout, saving of the place, history list, memory list |
 | `cd backend && uv run python -m scripts.live_check [url]` | **Live** Sarvam calls: voice loop, translation, search, spoilers. About ₹1.60 |
 | `cd backend && uv run python -m scripts.isolation_check <url>` | Another reader cannot reach your data |
+| `cd backend && uv run python -m scripts.memory_check [url]` | **Live** memory: two sessions, correction, stop, delete, another reader. About ₹0.10 |
+| `cd backend && uv run python -m scripts.memory_eval dev <file>` | **Live** memory quality on the `dev` or the `frozen` scenarios. About ₹0.50, see [the set](backend/evals/memory/README.md) |
 | `node web/e2e/walk.mjs <url> <wav>` | The app in a real browser, desktop and phone size. About ₹1 |
 
 The live scripts make a synthetic account, mark it as synthetic, and delete it at the end.
