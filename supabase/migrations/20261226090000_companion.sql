@@ -131,6 +131,21 @@ create trigger memories_closed after update of status on public.memories
   for each row when (old.status = 'active' and new.status <> 'active')
   execute function app.forget_closed_memory();
 
+-- The other side of the race: the memory was closed while the model was writing. Then nothing is
+-- saved. The lock makes a correction wait until the new row is there for the trigger above.
+create function app.need_active_memory() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  perform 1 from public.memories
+    where id = new.memory_id and reader_id = new.reader_id and status = 'active' for share;
+  return case when found then new end;
+end;
+$$;
+create trigger briefings_memory before insert on public.briefings
+  for each row when (new.memory_id is not null) execute function app.need_active_memory();
+create trigger connections_memory before insert on public.connections
+  for each row when (new.memory_id is not null) execute function app.need_active_memory();
+
 -- Functions for work without a signed-in reader ---------------------------------------------------
 create function app.telegram_seen(target bigint) returns boolean
 language plpgsql security definer set search_path = '' as $$
@@ -237,8 +252,9 @@ begin
     end if;
   end loop;
 end $$;
-grant select, insert, update on public.companion_settings, public.reading_plans,
-  public.connection_checks to authenticated;
+grant select, insert, update on public.companion_settings to authenticated;
+grant select, insert, update, delete on public.reading_plans, public.connection_checks
+  to authenticated;
 grant select, insert, delete on public.briefings, public.connections to authenticated;
 grant update (audio, audio_seconds) on public.briefings to authenticated;
 grant update (status) on public.connections to authenticated;
@@ -264,7 +280,8 @@ create policy own_connection_sources on public.connections as restrictive for in
       where m.id = memory_id and m.reader_id = (select auth.uid()) and m.status = 'active')));
 
 revoke execute on all functions in schema app from public, anon;
-revoke execute on function app.forget_closed_memory() from authenticated;
+revoke execute on function app.forget_closed_memory(), app.need_active_memory()
+  from authenticated;
 grant execute on function app.telegram_seen(bigint), app.telegram_link(text, bigint),
   app.telegram_reader(bigint), app.telegram_stop(bigint), app.claim_deliveries(integer),
   app.finish_delivery(uuid, text, text) to companion_service;

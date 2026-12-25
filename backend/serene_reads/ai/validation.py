@@ -115,14 +115,14 @@ def check_answer(
     names = [n for n in names if 1 < len(n) < 60]
     if memories and status == "from_memory":
         # The answer is fixed text, so every sentence about the reader names its memory.
-        notes = _notes(sections["PERSONAL"], memories, language)[:3]
+        notes = personal_notes(sections["PERSONAL"], memories, language)[:3]
         if not notes:
             raise InvalidAnswer(
                 "No line under PERSONAL was usable. Start each line with the ref of a note, then |."
             )
         return CheckedAnswer("from_memory", FROM_MEMORY_ANSWER[language], [], names, notes)
     own = memories - wishes if own_words and status == "not_in_text" else frozenset()
-    if notes := _notes(sections["PERSONAL"], own, language)[:3]:
+    if notes := personal_notes(sections["PERSONAL"], own, language)[:3]:
         # The book has no answer to a question about the reader's own words, but a note has.
         return CheckedAnswer("from_memory", FROM_MEMORY_ANSWER[language], [], names, notes)
     answer = re.sub(r"[ \t]+", " ", sections["ANSWER"]).strip()
@@ -132,13 +132,13 @@ def check_answer(
         raise InvalidAnswer(f"The answer is longer than {MAX_ANSWER_CHARS} characters.")
     if re.search(r"</?(?:passage|selected|question|memory|wish)\b|\bP\d{1,2}\b\s*\|", answer):
         raise InvalidAnswer("The answer contains layout marks. Write plain sentences only.")
-    if _script_share(answer, language) < 0.6:
+    if script_share(answer, language) < 0.6:
         raise InvalidAnswer("The answer is not in the requested language and script.")
     if (_ABOUT_READER if memories else _INVENTED_PAST).search(answer):
         raise InvalidAnswer(
             "ANSWER contains a claim about the reader. Write there only what the passages say."
         )
-    citations = _citations(sections["CITATIONS"], sources) if status == "answered" else []
+    citations = find_citations(sections["CITATIONS"], sources) if status == "answered" else []
     if status == "answered" and not citations:
         raise InvalidAnswer(
             "No citation matched. Copy each quote exactly, word for word, from the named passage."
@@ -147,7 +147,11 @@ def check_answer(
     # A wish shapes the answer. It is not repeated to the reader.
     cited = bool(citations)
     against = claims if cited else frozenset()
-    notes = _notes(sections["PERSONAL"], memories - wishes, language, against)[:1] if said else []
+    notes = (
+        personal_notes(sections["PERSONAL"], memories - wishes, language, against)[:1]
+        if said
+        else []
+    )
     return CheckedAnswer(status, answer, citations, names, notes)
 
 
@@ -172,6 +176,20 @@ def _sections(raw: str) -> dict[str, str]:
     return {name: "\n".join(lines) for name, lines in parts.items()}
 
 
+def check_prose(text: str, language: str, most: int) -> str:
+    """Rules for a sentence about a book: right script, no layout, nothing about the reader."""
+    text = " ".join(text.split())
+    if not 8 <= len(text) <= most:
+        raise InvalidAnswer(f"A part is empty or longer than {most} characters.")
+    if re.search(r"<|\||\b[MP]\d{1,2}\b", text):
+        raise InvalidAnswer("The answer contains layout marks. Write plain sentences only.")
+    if script_share(text, language) < 0.6:
+        raise InvalidAnswer("The answer is not in the requested language and script.")
+    if _ABOUT_READER.search(text) or _ABILITY.search(text):
+        raise InvalidAnswer("Say nothing about the reader outside PERSONAL.")
+    return text
+
+
 def _about_you(text: str, language: str) -> str:
     """Only what the note says about the reader. An explanation of the book has no proof here."""
     first, *rest = re.split(r"(?<=[.!?।])\s+", text)
@@ -180,7 +198,7 @@ def _about_you(text: str, language: str) -> str:
     return " ".join([first, *takewhile(_YOU.search, rest)])
 
 
-def _notes(
+def personal_notes(
     block: str,
     memories: frozenset[str],
     language: str,
@@ -198,7 +216,7 @@ def _notes(
         text = _about_you(" ".join(match[3].split()), language)
         if (
             8 <= len(text) <= MAX_NOTE_CHARS
-            and _script_share(text, language) >= 0.6
+            and script_share(text, language) >= 0.6
             and not re.search(r"<|\b[MP]\d{1,2}\b", text)
             and not _ABILITY.search(text)
         ):
@@ -208,7 +226,7 @@ def _notes(
     return notes
 
 
-def _citations(block: str, sources: dict[str, str]) -> list[CitedQuote]:
+def find_citations(block: str, sources: dict[str, str]) -> list[CitedQuote]:
     found: list[CitedQuote] = []
     for line in block.splitlines():
         match = _CITATION.match(re.sub(r"<[^>]*>", " ", line).strip())
@@ -249,7 +267,7 @@ def locate_quote(quote: str, source: str, min_chars: int = MIN_QUOTE_CHARS) -> s
     return source[positions[start] : positions[start + len(wanted) - 1] + 1]
 
 
-def _script_share(text: str, language: str) -> float:
+def script_share(text: str, language: str) -> float:
     letters = [c for c in text if c.isalpha() or 0x900 <= ord(c) <= 0xDFF]
     if not letters:
         return 0.0

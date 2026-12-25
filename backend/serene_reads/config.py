@@ -34,6 +34,13 @@ class Settings(BaseSettings):
     # Off: nothing new is remembered, and answers do not use memories. The Memory page still works.
     memory_enabled: bool = True
 
+    app_url: str = "https://serene-reads.vercel.app"
+    # Work without a signed-in reader. Each part stays off while its secret is empty.
+    cron_secret: SecretStr = SecretStr("")
+    telegram_bot_token: SecretStr = SecretStr("")
+    telegram_webhook_secret: SecretStr = SecretStr("")
+    telegram_bot_name: str = ""
+
 
 @lru_cache
 def get_settings() -> Settings:

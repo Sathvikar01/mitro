@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 import time
 import uuid
 from collections.abc import Callable
@@ -115,6 +116,17 @@ def test_stranger_gets_404_for_everything(pair: dict[str, Any], sql: Any) -> Non
     )
 
 
+# test_companion.py fills these and looks at them as a stranger.
+COMPANION = (
+    "companion_settings",
+    "briefings",
+    "reading_plans",
+    "connections",
+    "connection_checks",
+    "telegram_links",
+    "telegram_codes",
+    "deliveries",
+)
 TABLES = {
     "profiles": "id",
     "books": "owner_id",
@@ -234,14 +246,14 @@ def test_missing_token_is_refused_on_every_route(app_client: TestClient) -> None
             continue
         for method in methods:
             url = path.replace("{ordinal}", "1")
-            for name in ("book_id", "session_id", "highlight_id", "event_id", "memory_id"):
+            for name in re.findall(r"{(\w+)}", url):
                 url = url.replace(f"{{{name}}}", str(uuid.uuid4()))
             assert app_client.request(method, url).status_code == 401, (method, path)
 
 
 def test_api_role_reads_nothing_without_a_reader(database_url: str, shared_book: str) -> None:
     with psycopg.connect(database_url) as conn:
-        for table in (*TABLES, "passages"):
+        for table in (*TABLES, *COMPANION, "passages"):
             with (
                 pytest.raises(psycopg.errors.InsufficientPrivilege),
                 conn.transaction(force_rollback=True),

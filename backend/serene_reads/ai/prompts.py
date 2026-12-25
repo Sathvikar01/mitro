@@ -9,6 +9,8 @@ PROMPT_DIR = Path(__file__).resolve().parents[1] / "prompts"
 ANSWER_PROMPT = "answer_v1"
 MEMORY_ANSWER_PROMPT = "answer_v3"  # Used only when memories of the reader fit the question.
 DREAM_PROMPT = "dream_v2"
+BRIEF_PROMPT = "brief_v1"
+CONNECT_PROMPT = "connect_v1"
 
 LANGUAGES = {
     "en": ("English", "Latin"),
@@ -48,3 +50,13 @@ def answer_system_prompt(
     if example and route != "translate_selection":
         shape += ". Then one more sentence: the example or comparison that the <wish> asks for"
     return load(prompt).format(language=name, script=script, task=task, shape=shape)
+
+
+def brief_system_prompt(language: str, scene: str) -> str:
+    name, script = LANGUAGES[language]
+    return load(BRIEF_PROMPT).format(language=name, script=script, scene=scene)
+
+
+def connect_system_prompt(language: str) -> str:
+    name, script = LANGUAGES[language]
+    return load(CONNECT_PROMPT).format(language=name, script=script)

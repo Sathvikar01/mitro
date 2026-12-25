@@ -1,0 +1,647 @@
+from __future__ import annotations
+
+import json
+import uuid
+from collections.abc import Callable, Iterator
+from typing import Any
+
+import httpx
+import psycopg
+import pytest
+from conftest import SUPABASE, FakeSarvam, Reader
+from pydantic import SecretStr
+from test_isolation import COMPANION
+
+from serene_reads.companion.briefing import _spoken, mp3_seconds
+from serene_reads.companion.plan import minutes_in
+from serene_reads.companion.replies import choose_way
+from serene_reads.companion.telegram import Telegram
+from serene_reads.config import Settings
+
+LETTER = "In the morning Meera found a torn letter under the lamp."
+
+
+def brief(
+    scene: str = "Meera finds a torn letter under the lamp in the morning.",
+    quote: str = "Meera found a torn letter under the lamp",
+    personal: str = "",
+    question: str = "Who wrote the letter in green ink?",
+    names: str = "Meera",
+) -> str:
+    return (
+        f"SCENE:\n{scene}\nCITATIONS:\nP1 | {quote}\nPERSONAL:\n{personal}\n"
+        f"QUESTION:\n{question}\nNAMES: {names}\nEND"
+    )
+
+
+@pytest.fixture
+def book(reader: Reader) -> str:
+    book_id = reader.import_story()
+    reader.read_to(book_id, "torn letter")
+    return book_id
+
+
+def remember(reader: Reader, sarvam: FakeSarvam, book: str, words: str, memory: str) -> str:
+    reader.ok(
+        "POST",
+        "/statements",
+        json={
+            "statement": {"event_type": "REFLECTION_RECORDED", "text": words},
+            "book_id": book,
+            "idempotency_key": uuid.uuid4().hex,
+        },
+    )
+    sarvam.chat = [f"ACTION: ADD\nKIND: semantic\nQUOTE E1: {words}\nMEMORY: {memory}\nEND"]
+    assert reader.ok("POST", "/memories/consolidation")["accepted"] == 1
+    return next(m["id"] for m in reader.ok("GET", "/memories") if m["text"] == memory)
+
+
+def make(reader: Reader) -> dict[str, Any]:
+    return reader.ok("POST", "/companion/briefing")
+
+
+def kinds(briefing: dict[str, Any]) -> list[str]:
+    return [p["kind"] for p in briefing["parts"]]
+
+
+# Briefing -------------------------------------------------------------------------------
+
+
+def test_a_briefing_proves_each_sentence(reader: Reader, sarvam: FakeSarvam, book: str) -> None:
+    memory = remember(
+        reader, sarvam, book, "The lamp feels like a promise.", "Sees the lamp as a promise."
+    )
+    sarvam.chat = [brief(personal="M1 | same | You said the lamp feels like a promise.")]
+    made = make(reader)
+    assert kinds(made) == ["place", "scene", "memory", "question"]
+    by_kind = {p["kind"]: p for p in made["parts"]}
+    assert by_kind["scene"]["evidence"]["quotes"][0]["quote"].startswith("Meera found a torn")
+    assert by_kind["memory"]["evidence"] == {"memory_id": memory}
+    assert "The Lamp of Hampi" in by_kind["place"]["text"]
+    assert reader.ok("GET", "/companion/today")["briefing"]["id"] == made["id"]
+
+
+def test_the_model_sees_nothing_past_the_place(
+    reader: Reader, sarvam: FakeSarvam, book: str
+) -> None:
+    sarvam.chat = [brief()]
+    make(reader)
+    assert "torn letter" in sarvam.prompts[-1]
+    assert "mangoes" not in sarvam.prompts[-1] and "Basava" not in sarvam.prompts[-1]
+
+
+def test_a_jump_ahead_does_not_open_the_text(reader: Reader, sarvam: FakeSarvam, book: str) -> None:
+    last = reader.passages(book)[-1]
+    reader.move(book, last["id"], "jump")
+    sarvam.chat = [brief()]
+    made = make(reader)
+    assert "grandfather" not in sarvam.prompts[-1] + json.dumps(made)
+
+
+def test_the_same_day_and_place_costs_nothing_more(
+    reader: Reader, sarvam: FakeSarvam, book: str
+) -> None:
+    sarvam.chat = [brief()]
+    first = make(reader)
+    assert make(reader)["id"] == first["id"]
+    for _ in range(2):
+        audio = reader.request("POST", f"/companion/briefings/{first['id']}/audio")
+        assert audio.content == b"ID3audio"
+    assert len(sarvam.calls("/v2/chat/completions")) == 1
+    assert len(sarvam.calls("/text-to-speech")) == 1
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        brief(quote="a sentence that is not in the book"),
+        brief(scene="Basava wrote the letter to Meera himself.", names="Basava"),
+        brief(question="Meera will meet her grandfather."),
+        brief(scene="As you said, Meera finds a torn letter."),
+        brief(scene="ಮೀರಾಗೆ ದೀಪದ ಕೆಳಗೆ ಹರಿದ ಪತ್ರ ಸಿಕ್ಕಿತು."),
+        "Sorry, I cannot do that.",
+    ],
+)
+def test_a_bad_scene_is_never_spoken(
+    reader: Reader, sarvam: FakeSarvam, book: str, bad: str
+) -> None:
+    sarvam.chat = [bad, bad]
+    assert kinds(make(reader)) == ["place"]
+
+
+def test_a_service_failure_still_gives_the_place(
+    reader: Reader, sarvam: FakeSarvam, book: str
+) -> None:
+    sarvam.fail["/v2/chat/completions"] = httpx.Response(400, json={})
+    assert kinds(make(reader)) == ["place"]
+
+
+def test_a_reminder_without_a_real_memory_is_dropped(
+    reader: Reader, sarvam: FakeSarvam, book: str
+) -> None:
+    sarvam.chat = [brief(personal="M1 | same | You said that you love green ink.")]
+    assert kinds(make(reader)) == ["place", "scene", "question"]
+
+
+@pytest.mark.parametrize("change", ["correct", "retract", "delete", "event"])
+def test_a_closed_memory_takes_its_briefing_away(
+    reader: Reader, sarvam: FakeSarvam, book: str, sql: Any, change: str
+) -> None:
+    memory = remember(
+        reader, sarvam, book, "The lamp feels like a promise.", "Sees the lamp as a promise."
+    )
+    sarvam.chat = [brief(personal="M1 | same | You said the lamp feels like a promise.")]
+    make(reader)
+    if change == "correct":
+        body = {"text": "I think the lamp is a warning.", "idempotency_key": uuid.uuid4().hex}
+        reader.ok("POST", f"/memories/{memory}/correction", json=body)
+    elif change == "retract":
+        reader.ok("POST", f"/memories/{memory}/retraction")
+    elif change == "delete":
+        reader.ok("DELETE", f"/memories/{memory}")
+    else:
+        event = reader.ok("GET", "/memories")[0]["evidence"][0]["event_id"]
+        reader.ok("DELETE", f"/events/{event}")
+    assert reader.ok("GET", "/companion/today")["briefing"] is None
+    assert sql("select 1 from briefings where reader_id = %s", reader.id) == []
+
+
+def test_deleted_history_takes_the_briefing_along(
+    reader: Reader, sarvam: FakeSarvam, book: str, sql: Any
+) -> None:
+    sarvam.chat = [brief()]
+    make(reader)
+    reader.ok("DELETE", "/history")
+    assert sql("select 1 from briefings where reader_id = %s", reader.id) == []
+
+
+def test_a_memory_that_closes_during_the_writing_is_not_saved(
+    reader: Reader, sarvam: FakeSarvam, book: str, sql: Any
+) -> None:
+    memory = remember(
+        reader, sarvam, book, "The lamp feels like a promise.", "Sees the lamp as a promise."
+    )
+
+    def write(prompt: str) -> str:
+        sql("update memories set status = 'retracted' where id = %s", memory)
+        return brief(personal="M1 | same | You said the lamp feels like a promise.")
+
+    sarvam.chat = [write]
+    assert "memory" not in kinds(make(reader))
+    assert sql("select memory_id from briefings where reader_id = %s", reader.id) == [
+        {"memory_id": None}
+    ]
+    # The database refuses it too, for the moment between the check and the insert.
+    sql(
+        "insert into briefings (reader_id, book_id, local_date, language, current_seq,"
+        " furthest_seq, parts, memory_id) select reader_id, book_id, local_date, 'hi',"
+        " current_seq, furthest_seq, parts, %s from briefings where reader_id = %s",
+        memory, reader.id,
+    )  # fmt: skip
+    assert len(sql("select 1 from briefings where reader_id = %s", reader.id)) == 1
+
+
+def test_no_open_book_has_no_briefing(reader: Reader) -> None:
+    assert reader.request("POST", "/companion/briefing").status_code == 409
+    today = reader.ok("GET", "/companion/today")
+    assert today["book"] is None and today["week"]["days"] == [False] * 7
+
+
+@pytest.mark.parametrize(
+    ("title", "spoken"),
+    [
+        ("CHAPTER II. The Pool of Tears", "The Pool of Tears"),
+        ("CHAPTER TWO", "CHAPTER TWO"),
+        ("Bimala's Story", "Bimala's Story"),
+    ],
+)
+def test_a_chapter_number_is_not_read_aloud(title: str, spoken: str) -> None:
+    assert _spoken(title) == spoken
+
+
+def test_the_length_of_an_mp3_is_counted() -> None:
+    frame = bytes([0xFF, 0xF3, 0x44, 0xC0]) + bytes(188)  # MPEG-2, 32 kbit/s, 24 kHz: 24 ms.
+    assert mp3_seconds(frame[:96] * 100) == pytest.approx(2.4)
+    assert mp3_seconds(b"not audio") is None
+
+
+# Replies and plans ----------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("text", "minutes"),
+    [
+        ("I only have ten minutes today", 10),
+        ("got 25 mins", 25),
+        ("half an hour free tonight", 30),
+        ("ಇವತ್ತು ನನ್ನ ಹತ್ರ ಹತ್ತೇ ನಿಮಿಷ ಇದೆ", 10),
+        ("आज मेरे पास सिर्फ 15 मिनट हैं", 15),
+        ("Alice waits ten minutes for the Caterpillar to speak to her", None),
+        ("0 minutes", None),
+        ("I like this chapter", None),
+    ],
+)
+def test_the_time_of_the_reader_is_understood(text: str, minutes: int | None) -> None:
+    assert minutes_in(text) == minutes
+
+
+@pytest.mark.parametrize(
+    ("text", "way"),
+    [
+        ("stop", "paused"),
+        ("ನಿಲ್ಲಿಸಿ", "paused"),
+        ("Do not stop the lamp from burning", "noted"),
+        ("Why did Meera bring the lamp?", "answer"),
+        ("ಮೀರಾ ದೀಪ ಯಾಕೆ ತಂದಳು", "answer"),
+        ("The lamp makes me think of home", "noted"),
+    ],
+)
+def test_a_reply_goes_one_way(text: str, way: str) -> None:
+    assert choose_way(text) == way
+
+
+def send(reader: Reader, book: str, text: str, key: str | None = None) -> dict[str, Any]:
+    body = {"text": text, "book_id": book, "idempotency_key": key or uuid.uuid4().hex}
+    return reader.ok("POST", "/companion/replies", json=body)
+
+
+def test_a_plan_counts_words_and_tells_no_story(
+    reader: Reader, sarvam: FakeSarvam, book: str
+) -> None:
+    answer = send(reader, book, "I only have ten minutes today")
+    plan = answer["plan"]
+    assert (answer["kind"], plan["minutes"]) == ("plan", 10)
+    assert plan["to_seq"] == reader.passages(book)[-1]["seq"] and plan["ends_chapter"]
+    assert "Basava" not in json.dumps(answer) and "THREE" not in json.dumps(answer)
+    assert reader.ok("GET", "/companion/today")["plan"] == plan
+    assert sarvam.calls("/v2/chat/completions") == []
+
+
+def test_a_thought_becomes_the_readers_own_words(reader: Reader, book: str, sql: Any) -> None:
+    key = uuid.uuid4().hex
+    assert send(reader, book, "The lamp makes me think of home", key)["kind"] == "noted"
+    send(reader, book, "The lamp makes me think of home", key)
+    rows = sql("select author, payload from reader_events where event_type = 'REFLECTION_RECORDED'"
+               " and reader_id = %s", reader.id)  # fmt: skip
+    assert rows == [{"author": "reader", "payload": {"text": "The lamp makes me think of home"}}]
+
+
+def test_the_week_counts_only_sessions(reader: Reader, book: str) -> None:
+    assert reader.ok("GET", "/companion/today")["week"]["days"] == [False] * 6 + [True]
+
+
+# Settings -------------------------------------------------------------------------------
+
+
+def test_settings_start_silent_and_are_checked(reader: Reader) -> None:
+    first = reader.ok("GET", "/companion/settings")
+    assert first["push_enabled"] is False
+    assert first["telegram"] == {"available": False, "linked": False}
+    changed = reader.ok(
+        "PATCH", "/companion/settings", json={"timezone": "Europe/London", "brief_at": "07:30"}
+    )
+    assert (changed["timezone"], changed["brief_at"]) == ("Europe/London", "07:30")
+    for bad in ({"timezone": "Mars/Base"}, {"brief_at": "03:00"}, {"brief_at": "12:75"},
+                {"daily_minutes": 1}, {"reader_id": "x"}):  # fmt: skip
+        assert reader.request("PATCH", "/companion/settings", json=bad).status_code == 422
+
+
+# Telegram -------------------------------------------------------------------------------
+
+
+class FakeTelegram:
+    def __init__(self) -> None:
+        self.sent: list[tuple[str, str]] = []
+        self.fail: httpx.Response | Exception | None = None
+
+    def __call__(self, request: httpx.Request) -> httpx.Response:
+        method = request.url.path.rsplit("/", 1)[-1]
+        if request.method == "GET":
+            return httpx.Response(200, content=b"OggS-voice")
+        if method == "getFile":
+            return httpx.Response(200, json={"ok": True, "result": {"file_path": "voice/f.oga"}})
+        if isinstance(self.fail, Exception):
+            raise self.fail
+        if self.fail:
+            return self.fail
+        self.sent.append((method, request.content.decode("utf-8", "ignore")))
+        return httpx.Response(200, json={"ok": True, "result": {}})
+
+
+@pytest.fixture
+def telegram(reader: Reader, sql: Any) -> Iterator[FakeTelegram]:
+    fake = FakeTelegram()
+    settings = Settings(
+        _env_file=None,
+        supabase_url=SUPABASE,
+        telegram_bot_token=SecretStr("1:token"),
+        telegram_webhook_secret=SecretStr("hook"),
+        telegram_bot_name="serene_bot",
+        cron_secret=SecretStr("cron"),
+    )
+    state = reader.client.app.state
+    http = httpx.AsyncClient(
+        transport=httpx.MockTransport(fake), base_url="https://api.telegram.org"
+    )
+    state.telegram, state.settings = Telegram(settings, http), settings
+    yield fake
+
+
+_numbers = iter(range(1, 10_000))
+
+
+def update(reader: Reader, chat: int, number: int | None = None, **message: Any) -> int:
+    body = {
+        "update_id": number or uuid.uuid4().int % 2**52,
+        "message": {"chat": {"id": chat, "type": "private"}, **message},
+    }
+    return reader.client.post(
+        "/api/v1/telegram/webhook",
+        json=body,
+        headers={"x-telegram-bot-api-secret-token": "hook"},
+    ).status_code
+
+
+def link(reader: Reader, chat: int) -> str:
+    url = reader.ok("POST", "/companion/telegram/link")["url"]
+    code = url.split("start=")[1]
+    assert update(reader, chat, text=f"/start {code}") == 200
+    return code
+
+
+def chat_id() -> int:
+    return uuid.uuid4().int % 2**40
+
+
+def run_tick(reader: Reader) -> dict[str, int]:
+    return reader.client.post(
+        "/api/v1/companion/tick", headers={"authorization": "Bearer cron"}
+    ).json()
+
+
+def due(sql: Any, reader: Reader) -> None:
+    """The reader's hour is now, and the last reading was yesterday."""
+    sql(
+        "update companion_settings set timezone = (select name from pg_timezone_names where"
+        " (now() at time zone name)::time between '09:00' and '20:00' and name like 'Etc/%%'"
+        " limit 1) where reader_id = %s", reader.id)  # fmt: skip
+    sql(
+        "update companion_settings set brief_at = date_trunc('minute', (now() at time zone"
+        " timezone) - interval '5 minutes')::time where reader_id = %s", reader.id)  # fmt: skip
+    sql("update reading_progress set updated_at = now() - interval '1 day' where reader_id = %s",
+        reader.id)  # fmt: skip
+
+
+def test_a_code_links_one_chat_once(
+    reader: Reader, telegram: FakeTelegram, new_reader: Callable[[], Reader]
+) -> None:
+    code = link(reader, chat_id())
+    state = reader.ok("GET", "/companion/settings")
+    assert state["push_enabled"] and state["telegram"] == {"available": True, "linked": True}
+    other = chat_id()
+    update(reader, other, text=f"/start {code}")
+    assert "old or was used" in telegram.sent[-1][1]
+    update(reader, other, text="What did the reader say?")
+    assert "to link this chat" in telegram.sent[-1][1]
+    assert new_reader().ok("GET", "/companion/settings")["telegram"]["linked"] is False
+
+
+def test_an_old_code_does_nothing(reader: Reader, telegram: FakeTelegram, sql: Any) -> None:
+    code = reader.ok("POST", "/companion/telegram/link")["url"].split("start=")[1]
+    sql("update telegram_codes set expires_at = now() - interval '1 second'"
+        " where reader_id = %s", reader.id)  # fmt: skip
+    update(reader, chat_id(), text=f"/start {code}")
+    assert reader.ok("GET", "/companion/settings")["telegram"]["linked"] is False
+
+
+def test_a_due_briefing_is_sent_once(
+    reader: Reader, sarvam: FakeSarvam, telegram: FakeTelegram, book: str, sql: Any
+) -> None:
+    link(reader, chat_id())
+    due(sql, reader)
+    sarvam.chat = [brief()]
+    assert run_tick(reader) == {"sent": 1, "failed": 0}
+    assert run_tick(reader) == {"sent": 0, "failed": 0}
+    voices = [body for method, body in telegram.sent if method == "sendVoice"]
+    assert len(voices) == 1 and f"/read/{book}" in voices[0]
+
+
+@pytest.mark.parametrize(
+    ("failure", "status", "again"),
+    [
+        (httpx.ConnectError("no"), "failed", 1),
+        (httpx.Response(429, json={"ok": False}), "failed", 1),
+        # Telegram may have it. A second message is worse than none.
+        (httpx.ReadTimeout("late"), "unknown", 0),
+        (httpx.Response(403, json={"ok": False}), "skipped", 0),
+    ],
+)
+def test_a_failed_send_never_becomes_two(
+    reader: Reader, sarvam: FakeSarvam, telegram: FakeTelegram, book: str, sql: Any,
+    failure: Any, status: str, again: int,
+) -> None:  # fmt: skip
+    link(reader, chat_id())
+    due(sql, reader)
+    sarvam.chat = [brief()]
+    telegram.fail = failure
+    assert run_tick(reader)["failed"] == 1
+    rows = sql("select status from deliveries where reader_id = %s", reader.id)
+    assert rows == [{"status": status}]
+    telegram.fail = None
+    assert run_tick(reader)["sent"] == again
+    if status == "skipped":
+        assert reader.ok("GET", "/companion/settings")["push_enabled"] is False
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        "update companion_settings set push_enabled = false where reader_id = %s",
+        "delete from telegram_links where reader_id = %s",
+        "update reading_progress set updated_at = now() where reader_id = %s",
+        "update reading_progress set completed_at = now() where reader_id = %s",
+        "update companion_settings set brief_at = brief_at + interval '30 minutes'"
+        " where reader_id = %s",
+        "insert into deliveries (reader_id, channel, local_date, status) select %s, 'telegram',"
+        " current_date - n, 'sent' from generate_series(3, 6) as n",
+    ],
+)
+def test_no_message_without_a_reason(
+    reader: Reader, telegram: FakeTelegram, book: str, sql: Any, change: str
+) -> None:
+    link(reader, chat_id())
+    due(sql, reader)
+    sql(change, reader.id)
+    before = len(telegram.sent)
+    assert run_tick(reader) == {"sent": 0, "failed": 0}
+    assert len(telegram.sent) == before
+
+
+def test_a_voice_note_gets_a_plan_and_a_repeat_gets_nothing(
+    reader: Reader, sarvam: FakeSarvam, telegram: FakeTelegram, book: str
+) -> None:
+    chat = chat_id()
+    link(reader, chat)
+    sarvam.transcript, sarvam.transcript_language = "I only have ten minutes today", "en-IN"
+    voice = {"file_id": "f", "duration": 4, "mime_type": "audio/ogg"}
+    number = uuid.uuid4().int % 2**52
+    before = len(telegram.sent)
+    for _ in range(2):
+        update(reader, chat, number, voice=voice)
+    assert len(telegram.sent) == before + 1
+    assert "10 minutes is a good amount" in telegram.sent[-1][1]
+
+
+def test_stop_ends_the_link(reader: Reader, telegram: FakeTelegram) -> None:
+    chat = chat_id()
+    link(reader, chat)
+    update(reader, chat, text="/stop")
+    state = reader.ok("GET", "/companion/settings")
+    assert not state["push_enabled"] and not state["telegram"]["linked"]
+
+
+def test_strangers_cannot_call_the_schedule_or_the_webhook(
+    reader: Reader, telegram: FakeTelegram
+) -> None:
+    client = reader.client
+    for headers in ({}, {"authorization": "Bearer wrong"}, reader.headers):
+        assert client.post("/api/v1/companion/tick", headers=headers).status_code == 401
+    for headers in ({}, {"x-telegram-bot-api-secret-token": "wrong"}):
+        response = client.post("/api/v1/telegram/webhook", json={}, headers=headers)
+        assert response.status_code == 401
+
+
+def test_a_group_chat_is_ignored(reader: Reader, telegram: FakeTelegram) -> None:
+    body = {"update_id": uuid.uuid4().int % 2**52,
+            "message": {"chat": {"id": -5, "type": "group"}, "text": "/start"}}  # fmt: skip
+    headers = {"x-telegram-bot-api-secret-token": "hook"}
+    assert reader.client.post("/api/v1/telegram/webhook", json=body, headers=headers).is_success
+    assert telegram.sent == []
+
+
+def test_the_service_role_reads_no_table(database_url: str) -> None:
+    with psycopg.connect(database_url) as conn:
+        conn.execute("set role companion_service")
+        with pytest.raises(psycopg.errors.InsufficientPrivilege):
+            conn.execute("select * from reader_events")
+
+
+# Connections ----------------------------------------------------------------------------
+
+SHELL = (
+    "Title: The Shell Seller\nAuthor: Test\nLanguage: English\n\nCHAPTER ONE\n\n"
+    + "\n\n".join(
+        f"Ravi kept shell number {n} in a wooden box by the sea and told nobody why he had "
+        f"hidden it there, although his sister asked him about the box each evening."
+        for n in range(1, 16)
+    )
+    + "\n\nCHAPTER TWO\n\nCaptain Joshi stole the wooden box at last and sold it in the city."
+)
+KEYS = (
+    SHELL.replace("The Shell Seller", "The Key Keeper")
+    .replace("Ravi", "Leela")
+    .replace("shell", "key")
+)
+
+
+@pytest.fixture
+def two_books(reader: Reader) -> tuple[str, str]:
+    ids = []
+    for text in (SHELL, KEYS):
+        book_id = reader.import_story(text)
+        reader.read_to(book_id, "number 15")
+        ids.append(book_id)
+    return ids[0], ids[1]
+
+
+def joined(idea: str = "In both books somebody hides a small thing and tells nobody why.") -> Any:
+    def write(prompt: str) -> str:
+        a, b = (p.split("\n", 1)[1] for p in prompt.split("Book ")[1:3])
+        return (
+            f"PAIR: 1\nQUOTE A: {' '.join(a.split()[:9])}\nQUOTE B: {' '.join(b.split()[:9])}\n"
+            f"IDEA: {idea}\nPERSONAL:\nNAMES:\nEND"
+        )
+
+    return write
+
+
+def refresh(reader: Reader) -> str:
+    return reader.ok("POST", "/connections/refresh")["outcome"]
+
+
+def test_a_connection_shows_both_books_and_can_be_dismissed(
+    reader: Reader, sarvam: FakeSarvam, two_books: tuple[str, str], sql: Any
+) -> None:
+    sarvam.chat = [joined()]
+    assert refresh(reader) == "found"
+    found = reader.ok("GET", "/connections")
+    assert len(found) == 1
+    assert {found[0]["a"]["book_id"], found[0]["b"]["book_id"]} == set(two_books)
+    assert "Captain" not in sarvam.prompts[-1]
+    assert refresh(reader) == "idle"  # Nothing new was read, so nothing is paid.
+    reader.ok("POST", f"/connections/{found[0]['id']}/dismissal")
+    assert reader.ok("GET", "/connections") == []
+    sql("update connection_checks set checked_at = now() - interval '2 days', state = 'x'"
+        " where reader_id = %s", reader.id)  # fmt: skip
+    sarvam.chat = ["NONE"]
+    assert refresh(reader) == "none"
+    old = found[0]["a"]["quote"].split(" in a")[0]
+    assert old not in sarvam.prompts[-1]
+
+
+@pytest.mark.parametrize(
+    "idea",
+    [
+        "Captain Joshi would steal both of these boxes.",
+        "You said that both boxes are sad.",
+        "Short.",
+    ],
+)
+def test_a_weak_connection_is_not_shown(
+    reader: Reader, sarvam: FakeSarvam, two_books: tuple[str, str], idea: str
+) -> None:
+    sarvam.chat = [joined(idea)]
+    assert refresh(reader) == "none"
+    assert reader.ok("GET", "/connections") == []
+
+
+def test_one_book_needs_no_model(reader: Reader, sarvam: FakeSarvam, book: str) -> None:
+    before = len(sarvam.requests)
+    assert refresh(reader) == "idle"
+    assert len(sarvam.requests) == before
+
+
+# Isolation ------------------------------------------------------------------------------
+
+
+def test_a_stranger_cannot_touch_the_companion(
+    reader: Reader, sarvam: FakeSarvam, two_books: tuple[str, str],
+    new_reader: Callable[[], Reader], database_url: str, telegram: FakeTelegram, sql: Any,
+) -> None:  # fmt: skip
+    sarvam.chat = [joined()]
+    refresh(reader)
+    connection = reader.ok("GET", "/connections")[0]["id"]
+    sarvam.chat = ["bad", "bad"]
+    briefing = make(reader)["id"]
+    send(reader, two_books[0], "I have ten minutes")
+    reader.ok("PATCH", "/companion/settings", json={"daily_minutes": 20})
+    link(reader, chat_id())
+    reader.ok("POST", "/companion/telegram/link")
+    sql("insert into deliveries (reader_id, channel, local_date, status)"
+        " values (%s, 'telegram', current_date, 'sent')", reader.id)  # fmt: skip
+    for table in COMPANION:
+        assert sql(f"select 1 from {table} where reader_id = %s", reader.id), table
+    stranger = new_reader()
+    assert stranger.ok("GET", "/connections") == []
+    for path in (f"/companion/briefings/{briefing}/audio", f"/connections/{connection}/dismissal"):
+        assert stranger.request("POST", path).status_code == 404
+    body = {"text": "ten minutes", "book_id": two_books[0], "idempotency_key": uuid.uuid4().hex}
+    assert stranger.request("POST", "/companion/replies", json=body).status_code == 404
+    # The same without the API.
+    with psycopg.connect(database_url) as conn:
+        conn.execute("set role authenticated")
+        conn.execute("select set_config('request.jwt.claim.sub', %s, false)", (str(stranger.id),))
+        for table in COMPANION:
+            assert conn.execute(f"select * from {table}").fetchall() == []
+        with pytest.raises(psycopg.errors.InsufficientPrivilege):
+            conn.execute("insert into telegram_links values (%s, 5)", (stranger.id,))

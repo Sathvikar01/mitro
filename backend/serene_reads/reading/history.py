@@ -90,8 +90,22 @@ async def delete_event(conn: Connection, reader_id: UUID, event_id: UUID) -> Non
 
 
 async def delete_history(conn: Connection, reader_id: UUID, book_id: UUID | None) -> None:
-    """Delete events, highlights, sessions and progress, for one book or for all books."""
-    for table in ("reader_events", "highlights", "reading_sessions", "reading_progress"):
+    """Delete events, highlights, sessions, progress and what the companion made from them,
+    for one book or for all books."""
+    await conn.execute(
+        "delete from connections c where reader_id = %s and (%s::uuid is null or exists"
+        " (select 1 from passages p where p.id in (c.passage_a, c.passage_b) and p.book_id = %s))",
+        (reader_id, book_id, book_id),
+    )
+    await conn.execute("delete from connection_checks where reader_id = %s", (reader_id,))
+    for table in (
+        "reader_events",
+        "highlights",
+        "reading_sessions",
+        "reading_progress",
+        "briefings",
+        "reading_plans",
+    ):
         await conn.execute(
             f"delete from {table} where reader_id = %s and (%s::uuid is null or book_id = %s)",
             (reader_id, book_id, book_id),
