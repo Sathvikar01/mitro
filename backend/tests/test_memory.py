@@ -447,6 +447,30 @@ def test_a_correction_works_when_sarvam_does_not(
     assert correct(reader, remembered["id"], "The lamp is a warning.").status_code == 200
 
 
+@pytest.mark.parametrize("action", ["UPDATE M1", "RETRACT M1"])
+def test_a_note_from_before_the_correction_cannot_undo_it(
+    reader: Reader,
+    sarvam: FakeSarvam,
+    book: str,
+    remembered: dict[str, Any],
+    sql: Any,
+    action: str,
+) -> None:
+    """The note is read only when the session ends, so it reaches the model after the correction."""
+    session = reader.open(book)
+    say(reader, "The lamp is a vow that she made.", session, book)
+    assert correct(reader, remembered["id"], "The lamp is a warning for me.").status_code == 200
+    old = block("Sees the lamp as a vow.", action=action, quote="The lamp is a vow that she made")
+    sarvam.chat = [old]
+    reader.ok("POST", f"/sessions/{session}/end")
+    assert reasons(sql, reader) == ["older_than_correction"]
+    assert texts(reader) == ["The lamp is a warning for me."]
+    # Words that the reader wrote after the correction still count.
+    sarvam.chat = [old]
+    read_session(reader, book, "The lamp is a vow that she made.")
+    assert "The lamp is a warning for me." not in texts(reader)
+
+
 def test_a_retracted_memory_does_not_come_back(
     reader: Reader, sarvam: FakeSarvam, book: str, remembered: dict[str, Any], sql: Any
 ) -> None:
