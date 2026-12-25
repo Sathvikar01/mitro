@@ -343,6 +343,7 @@ def score(results: list[dict[str, Any]], notes: dict[str, dict[str, Any]]) -> di
     """Deterministic part: kind and evidence only. It cannot see a wrong sentence."""
     wanted = found = stored = allowed = 0
     follow: dict[str, list[bool]] = {"must": [], "may": [], "must_not": []}
+    needed: Counter[str] = Counter()
     for result in results:
         note = notes[result["id"]]
         active = [m for m in result["memories"] if m["status"] == "active"]
@@ -358,6 +359,12 @@ def score(results: list[dict[str, Any]], notes: dict[str, dict[str, Any]]) -> di
         allowed += len(active) - len(extra)
         mentioned = bool(result["with_memory"]["notes"])
         follow[note["follow_up"]["use"]].append(mentioned)
+        # A wish shapes the answer without a note, so the memory that was used counts here.
+        proof = set(note["follow_up"]["evidence"])
+        right = {m["text"] for m in active if proof & set(m["evidence"])}
+        if note["follow_up"]["use"] == "must":
+            needed["stored"] += bool(right)
+            needed["used"] += bool(right & set(result["with_memory"]["used"]))
         result["check"] = {"missing": missing, "extra": extra, "mentioned": mentioned,
                            "use": note["follow_up"]["use"]}  # fmt: skip
     seconds = [s for r in results for s in r["consolidation_seconds"] if s > 0.2]
@@ -375,6 +382,7 @@ def score(results: list[dict[str, Any]], notes: dict[str, dict[str, Any]]) -> di
         "recall_by_evidence": round(found / max(wanted, 1), 3),
         "active_memories": stored,
         "precision_by_evidence": round(allowed / max(stored, 1), 3),
+        "needed_memory": dict(needed),
         "follow_up_mentions_memory": {
             use: f"{sum(values)}/{len(values)}" for use, values in follow.items()
         },

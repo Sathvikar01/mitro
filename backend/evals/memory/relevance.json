@@ -1,0 +1,196 @@
+{
+ "about": "Pairs for the limits in memory/recall.py. Each memory belongs to its own question; all other memories of the same book are wrong for it. Written for development, not taken from the frozen set.",
+ "pairs": [
+  {
+   "book": "Alice’s Adventures in Wonderland",
+   "question": "What does the White Rabbit's hurry mean?",
+   "memory": "Thinks the Rabbit behaves like an office worker who fears the boss."
+  },
+  {
+   "book": "Alice’s Adventures in Wonderland",
+   "question": "Why is Alice worried about the marmalade jar?",
+   "memory": "Noted that Alice puts the empty jar back so that nobody is hurt."
+  },
+  {
+   "book": "Alice’s Adventures in Wonderland",
+   "question": "What do Latitude and Longitude mean here?",
+   "memory": "Finds it funny that Alice uses big words that she does not understand."
+  },
+  {
+   "book": "Alice’s Adventures in Wonderland",
+   "question": "Why does she think about her cat while falling?",
+   "memory": "Misses an old pet and thought of it when Dinah was mentioned."
+  },
+  {
+   "book": "Alice’s Adventures in Wonderland",
+   "question": "What is the curtain hiding?",
+   "memory": "Compares the small door behind the curtain to a secret cupboard at a grandmother's house."
+  },
+  {
+   "book": "Alice’s Adventures in Wonderland",
+   "question": "Why does she check the bottle for poison?",
+   "memory": "Noted that Alice reads labels carefully, like a careful cook."
+  },
+  {
+   "book": "Alice’s Adventures in Wonderland",
+   "question": "What does shutting up like a telescope mean?",
+   "memory": "Asked how a person could fold like a telescope."
+  },
+  {
+   "book": "Alice’s Adventures in Wonderland",
+   "question": "Why does Alice cry so much here?",
+   "memory": "Thinks the crying is about being alone and not about the door."
+  },
+  {
+   "book": "Alice’s Adventures in Wonderland",
+   "question": "Why does Alice recite the poem wrongly?",
+   "memory": "Remembers forgetting a poem on a school stage."
+  },
+  {
+   "book": "Alice’s Adventures in Wonderland",
+   "question": "Who does she think she has become?",
+   "memory": "Wonders if Alice is afraid of being a different girl."
+  },
+  {
+   "book": "Alice’s Adventures in Wonderland",
+   "question": "Why are the birds and animals wet?",
+   "memory": "Noted that everyone came out of the pool of tears together."
+  },
+  {
+   "book": "Alice’s Adventures in Wonderland",
+   "question": "What is the Dodo's idea for getting dry?",
+   "memory": "Thinks the caucus-race looks like an office meeting without a result."
+  },
+  {
+   "book": "Alice’s Adventures in Wonderland",
+   "question": "Why do all the runners get prizes?",
+   "memory": "Believes that prizes for everybody make the prize worthless."
+  },
+  {
+   "book": "Alice’s Adventures in Wonderland",
+   "question": "Why does the Mouse leave the group?",
+   "memory": "Asked if the Mouse was rude or only hurt."
+  },
+  {
+   "book": "Alice’s Adventures in Wonderland",
+   "question": "Why does the Rabbit call her Mary Ann?",
+   "memory": "Is annoyed that the Rabbit does not look at Alice properly before he gives an order."
+  },
+  {
+   "book": "Alice’s Adventures in Wonderland",
+   "question": "Why does her arm stick out of the window?",
+   "memory": "Imagined the house as too tight a shirt when Alice grew inside it."
+  },
+  {
+   "book": "Alice’s Adventures in Wonderland",
+   "question": "What do the pebbles turn into?",
+   "memory": "Asked why small stones become cakes."
+  },
+  {
+   "book": "Alice’s Adventures in Wonderland",
+   "question": "Why is the puppy so big?",
+   "memory": "Was scared for Alice when the huge puppy jumped at her."
+  },
+  {
+   "book": "Alice’s Adventures in Wonderland",
+   "question": "What is the Caterpillar smoking?",
+   "memory": "Finds the Caterpillar as slow and rude as a clerk in a government office."
+  },
+  {
+   "book": "Alice’s Adventures in Wonderland",
+   "question": "What does the Caterpillar mean by who are you?",
+   "memory": "Says that the question about who Alice is feels like a job interview."
+  },
+  {
+   "book": "Alice’s Adventures in Wonderland",
+   "question": "ಆಲಿಸ್ ಬಾಟಲಿಯಲ್ಲಿದ್ದನ್ನು ಯಾಕೆ ಕುಡಿದಳು?",
+   "english": "Why did Alice drink what was in the bottle?",
+   "memory": "Thinks it is careless to taste something from an unknown bottle."
+  },
+  {
+   "book": "Alice’s Adventures in Wonderland",
+   "question": "ಮೊಲ ಯಾಕೆ ಗಡಿಯಾರ ನೋಡುತ್ತದೆ?",
+   "english": "Why does the rabbit look at the watch?",
+   "memory": "Asked why a rabbit owns a watch."
+  },
+  {
+   "book": "Alice’s Adventures in Wonderland",
+   "question": "चूहा कुत्तों से क्यों डरता है?",
+   "english": "Why is the mouse afraid of dogs?",
+   "memory": "Noted that Alice frightens the Mouse again when she talks about a dog."
+  },
+  {
+   "book": "Alice’s Adventures in Wonderland",
+   "question": "ऐलिस छोटी कैसे हो गई?",
+   "english": "How did Alice become small?",
+   "memory": "Compares the change of size to clothes that do not fit any more."
+  },
+  {
+   "book": "The Home and the World",
+   "question": "Why does Bimala admire Sandip?",
+   "memory": "Thinks Bimala likes the speech more than the man."
+  },
+  {
+   "book": "The Home and the World",
+   "question": "What does Nikhil want for his wife?",
+   "memory": "Finds Nikhil too patient with Bimala."
+  },
+  {
+   "book": "The Home and the World",
+   "question": "Why does he not burn foreign cloth?",
+   "memory": "Asked if refusing to burn the cloth is cowardly or honest."
+  },
+  {
+   "book": "The Home and the World",
+   "question": "What does Bande Mataram mean to the crowd?",
+   "memory": "Remembers a grandfather who sang Bande Mataram at home."
+  },
+  {
+   "book": "The Home and the World",
+   "question": "Why does Bimala take the money?",
+   "memory": "Noted that Bimala feels shame about the theft before anyone knows."
+  },
+  {
+   "book": "The Home and the World",
+   "question": "Who is Amulya?",
+   "memory": "Sees Amulya as a boy who copies the courage of others."
+  },
+  {
+   "book": "The Home and the World",
+   "question": "What does the vermilion mark mean?",
+   "memory": "Remembers the mother's vermilion mark at the morning prayer."
+  },
+  {
+   "book": "The Home and the World",
+   "question": "ನಿಖಿಲ್ ಯಾಕೆ ಸುಮ್ಮನಿದ್ದಾನೆ?",
+   "english": "Why is Nikhil silent?",
+   "memory": "Thinks that Nikhil's silence is a kind of strength."
+  }
+ ],
+ "other_memories": [
+  {
+   "book": "Alice’s Adventures in Wonderland",
+   "memory": "Asked why Alice sits on the bank."
+  },
+  {
+   "book": "Alice’s Adventures in Wonderland",
+   "memory": "Asked who Alice's sister is."
+  },
+  {
+   "book": "Alice’s Adventures in Wonderland",
+   "memory": "Thinks Alice is polite to strangers."
+  },
+  {
+   "book": "Alice’s Adventures in Wonderland",
+   "memory": "Asked how old Alice is."
+  },
+  {
+   "book": "The Home and the World",
+   "memory": "Asked where Bimala lives."
+  },
+  {
+   "book": "The Home and the World",
+   "memory": "Thinks Sandip is handsome."
+  }
+ ]
+}

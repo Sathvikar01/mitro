@@ -142,6 +142,8 @@ async def _round(db: Database, sarvam: SarvamClient, reader_id: UUID) -> Result:
 
 async def _claim(conn: Connection, reader_id: UUID, sarvam: SarvamClient) -> Batch | Outcome:
     """Take the oldest unread events of one book. Only one run at a time holds a reader."""
+    # Wait for a run that is about to commit. Without this, its events still look unread here.
+    await writer.lock(conn, reader_id)
     rows = await (await conn.execute(_PENDING, {"reader": reader_id})).fetchall()
     if not rows:
         return "idle"

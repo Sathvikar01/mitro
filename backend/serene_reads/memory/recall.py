@@ -19,11 +19,12 @@ from serene_reads.memory.gate import Kind, Memory
 MAX_MEMORIES = 5
 MAX_PREFERENCES = 3
 MAX_CHARS = 900
-# Measured on development questions: pairs about the same thing start at 0.78. Two sentences about
-# the same person reach 0.76 even when they have nothing else in common.
-RELEVANT = 0.77
-SHARED_WORD = 0.04  # Each word that the question and the memory share, at most three.
-CLOSE = 0.05  # A memory this far behind the best one is about something else.
+# Chosen on 32 development questions with 38 memories (docs/architecture.md): finds 22 of 32 with 15
+# wrong extras. Two sentences about the same person reach 0.76 with nothing else in common.
+RELEVANT = 0.72  # When the question and the memory share a word.
+ALONE = 0.78  # When they share none.
+SHARED_WORD = 0.06  # Each word that both have, at most three.
+CLOSE = 0.03  # A memory this far behind the best one is about something else.
 
 LANGUAGE_MEMORY = {
     "en": "Chose answers in English.",
@@ -165,14 +166,16 @@ async def recall(
     # The sort is stable, so the newer one of two equal memories comes first.
     ranked = sorted(rows, key=score, reverse=True)
     preferences = [r for r in ranked if r["kind"] == "preference"][:MAX_PREFERENCES]
-    others = [r for r in ranked if r["kind"] != "preference"]
-    limit_score = max(RELEVANT, score(others[0]) - CLOSE) if others else RELEVANT
-    related = [
-        r
-        for r in others
-        if about_reader
-        or (score(r) >= limit_score if r["similarity"] is not None else r["shared"] >= 2)
-    ]
+
+    def fits(row: dict[str, Any]) -> bool:
+        if row["similarity"] is None:
+            return row["shared"] >= 2
+        return score(row) >= (RELEVANT if row["shared"] else ALONE)
+
+    related = [r for r in ranked if r["kind"] != "preference" and (about_reader or fits(r))]
+    if related and not about_reader:
+        best = score(related[0])
+        related = [r for r in related if score(r) >= best - CLOSE]
     chosen: list[Recalled] = []
     used = 0
     for row in [*preferences, *related]:
