@@ -1,5 +1,5 @@
 {
- "run_at": "2026-12-25T03:05:47+00:00",
+ "run_at": "2026-12-25T03:14:08+00:00",
  "target": "deployed",
  "readers": "scripted, synthetic accounts, deleted at the end",
  "passed": 17,
@@ -9,33 +9,33 @@
    "name": "answer_v1",
    "calls": 2,
    "not_ok": 0,
-   "median_ms": 298,
-   "max_ms": 320,
-   "cost_inr": 0.008587
+   "median_ms": 226,
+   "max_ms": 267,
+   "cost_inr": 0.005537
   },
   {
    "name": "answer_v2",
    "calls": 4,
    "not_ok": 0,
-   "median_ms": 282,
-   "max_ms": 450,
-   "cost_inr": 0.017515
+   "median_ms": 266,
+   "max_ms": 342,
+   "cost_inr": 0.013765
   },
   {
    "name": "dream_v1",
    "calls": 4,
    "not_ok": 0,
-   "median_ms": 154,
+   "median_ms": 204,
    "max_ms": 281,
-   "cost_inr": 0.009648
+   "cost_inr": 0.009758
   },
   {
    "name": "embedding",
    "calls": 10,
    "not_ok": 0,
-   "median_ms": 30,
-   "max_ms": 49,
-   "cost_inr": 0.00055
+   "median_ms": 32,
+   "max_ms": 40,
+   "cost_inr": 0.000552
   }
  ],
  "proposals": [
@@ -51,7 +51,7 @@
   },
   {
    "outcome": "rejected",
-   "reason": "quote_not_in_evidence",
+   "reason": "reader_wrote_it",
    "count": 1
   }
  ],
@@ -59,7 +59,7 @@
   {
    "check": "first session has no memory to use",
    "passed": true,
-   "answer": "Alice is bored because she is sitting by her sister on the bank with no activity to occupy her. The passage indicates that she is tired of this idle situation and finds the book her sister is reading uninteresting since it lacks pictures or conversations."
+   "answer": "Alice is bored because she is sitting by her sister on the bank with nothing to do. The passage indicates she is getting very tired of this idle situation."
   },
   {
    "check": "memories come from the reader's own events",
@@ -71,7 +71,7 @@
     },
     {
      "kind": "semantic",
-     "text": "Thinks Alice is brave, not foolish, when she follows the Rabbit."
+     "text": "Compares the slow fall down the well to waiting at a bus stand at night."
     },
     {
      "kind": "episodic",
@@ -79,7 +79,7 @@
     },
     {
      "kind": "semantic",
-     "text": "Compares the slow fall down the well to waiting at a bus stand at night."
+     "text": "Thinks Alice is brave, not foolish, when she follows the Rabbit."
     }
    ]
   },
@@ -104,20 +104,19 @@
    "check": "session 2: the answer uses and cites the words of session 1",
    "passed": true,
    "asked": "Why does the fall down the well take so long?",
-   "answer": "The fall takes a long time because either the well is very deep or Alice is falling very slowly. She uses this slow descent to look around and wonder about what will happen next.",
+   "answer": "The passage suggests the fall takes a long time because the well is very deep or Alice is falling very slowly. She has plenty of time to look around and think about what will happen next.",
    "note": "You compared the slow fall down the well to waiting at a bus stand at night.",
    "memory": "Compares the slow fall down the well to waiting at a bus stand at night.",
-   "evidence": "9f529746-1b9c-46bf-8ae0-87159f1d522a",
+   "evidence": "90a20aed-12fd-4776-a64a-a752f355287b",
    "book_quotes": [
-    "Either the well was very deep, or she fell very slowly, for she had plenty of time as she went down to look about her and to wonder what was going to happen next",
-    "First, she tried to look down and make out what she was coming to, but it was too dark to see anything",
-    "She took down a jar from one of the shelves as she passed; it was labelled “ORANGE MARMALADE”, but to her great disappointment it was empty"
+    "Either the well was very deep, or she fell very slowly, for she had plenty of time",
+    "she had plenty of time as she went down to look about her and to wonder what was going to happen next"
    ]
   },
   {
    "check": "another reader gets the same question answered without any memory",
    "passed": true,
-   "answer": "The passage suggests that either the well is very deep or Alice falls very slowly. She has plenty of time to look around and wonder about what will happen next as she descends."
+   "answer": "The passage suggests that either the well is very deep or Alice is falling very slowly, giving her plenty of time to look around. Her own thoughts and observations while falling indicate that the descent is prolonged."
   },
   {
    "check": "a correction replaces the memory, and a repeated request changes nothing",
@@ -126,7 +125,7 @@
   {
    "check": "after the correction the old memory is not used",
    "passed": true,
-   "answer": "The passage suggests the fall is slow because either the well is very deep or Alice is falling very slowly. This gives her plenty of time to look around and think while she descends.",
+   "answer": "The passage suggests the fall takes a long time because either the well is very deep or Alice is falling very slowly. She has plenty of time to look around and think while she descends.",
    "notes": [
     "You noted earlier that the slow fall feels like a lift that never stops.",
     null
@@ -136,17 +135,17 @@
    "check": "the old memory does not come back after the next session",
    "passed": true,
    "active": [
-    "Asked why the fall down the well takes so long.",
+    "Asked again why the fall down the well takes so long.",
     "The slow fall feels like a lift that never stops. It has nothing to do with buses.",
     "Please keep the answers short and use an example from daily life.",
-    "Thinks Alice is brave, not foolish, when she follows the Rabbit.",
-    "Asked why Alice is bored."
+    "Asked why Alice is bored.",
+    "Thinks Alice is brave, not foolish, when she follows the Rabbit."
    ]
   },
   {
    "check": "a retracted memory is not used",
    "passed": true,
-   "answer": "Alice acts on a sudden impulse without thinking about the consequences. She is burning with curiosity after seeing a rabbit with a watch, which makes her run after it. This leads her to follow the rabbit down the hole without considering how she might return.",
+   "answer": "Alice acts on a sudden impulse when she sees the Rabbit with a watch and waistcoat-pocket. She runs after it because she is burning with curiosity, without thinking about how she might get out again. This suggests her action is driven more by wonder than by careful judgment.",
    "notes": [
     null
    ]

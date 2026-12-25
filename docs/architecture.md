@@ -190,7 +190,7 @@ memory share, at most three. Words of the book title do not count.
 | Other memories, no shared word | Score of 0.78 or more |
 | Distance from the best one | At most 0.03 |
 | All together | At most 5 memories and 900 characters |
-| "What did I ...?", "Have I ...?" | No limit on the score |
+| "What did I ...?", "Have I ...?" | No limit on the score or the place: the reader's own words are no spoiler |
 
 The two limits come from 32 pairs of a question and its memory in
 [`relevance.json`](../backend/evals/memory/relevance.json), which are not part of the frozen set. One

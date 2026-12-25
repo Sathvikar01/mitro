@@ -272,6 +272,14 @@ def test_memories_stay_with_their_book_and_place(
     assert ask(reader, book)["memories"] == []  # It comes from a page after the reader's place.
     assert "<memory" not in sarvam.prompts[-1]
 
+    note = "You asked why the brass lamp was in the old temple."
+    sarvam.chat = [
+        f"STATUS: from_memory\nANSWER:\n-\nCITATIONS:\nPERSONAL:\nM1 | {note}\nNAMES:\nEND"
+    ]
+    mine = ask(reader, book, "What did I ask about the lamp?")  # The reader's own words.
+    assert [m["note"] for m in mine["memories"]] == [note]
+    assert ahead["content"] not in sarvam.prompts[-1]  # The page itself stays closed.
+
 
 def test_the_context_has_a_strict_budget(
     reader: Reader, sarvam: FakeSarvam, book: str, sql: Any

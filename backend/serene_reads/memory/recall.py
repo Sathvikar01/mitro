@@ -121,7 +121,8 @@ async def recall(
 
     Preferences apply to every answer. Other memories must be about this book, must be close to
     the question, and must not come from a page after the reader's place. Only the closest one
-    and those near it are used. When the reader asks what they said before, no limit applies.
+    and those near it are used. When the reader asks what they said before, no limit applies, also
+    not the one on the place: their own words cannot spoil the book.
     """
     about_reader = bool(_ABOUT_READER.search(query.english))
     rows = await (
@@ -142,16 +143,17 @@ async def recall(
             where m.reader_id = %(reader)s and m.status = 'active'
               and (m.book_id is null or m.book_id = %(book)s)
               and m.text <> all(%(language)s)
-              and not exists (
+              and (%(own_words)s or not exists (
                 select 1 from reader_events e join passages p on p.id = e.passage_id
                 where e.event_id = any(m.event_ids) and p.book_id = %(book)s
-                  and p.seq > %(limit)s)
+                  and p.seq > %(limit)s))
             order by m.updated_at desc limit 500
             """,
             {
                 "reader": reader_id,
                 "book": book_id,
                 "limit": limit_seq,
+                "own_words": about_reader,
                 "english": query.english,
                 "vector": as_vector(query.vector) if query.vector else None,
                 "language": list(LANGUAGE_MEMORY.values()),
