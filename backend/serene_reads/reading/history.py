@@ -38,7 +38,11 @@ async def get_history(conn: Connection, reader_id: UUID) -> dict[str, Any]:
     questions = await rows(
         """
         select q.event_id, q.created_at, q.book_id, b.title as book_title, q.payload as question,
-          x.event_id as explanation_event_id, x.payload as explanation
+          x.event_id as explanation_event_id, x.payload as explanation,
+          (select coalesce(jsonb_agg(jsonb_build_object('memory_id', m.id, 'kind', m.kind,
+              'text', m.text, 'note', n.note) order by n.note is null, m.id), '[]'::jsonb)
+            from memory_notes n join memories m on m.id = n.memory_id
+            where n.explanation_event_id = x.event_id and m.status = 'active') as memories
         from reader_events q
         left join books b on b.id = q.book_id
         left join reader_events x on x.reader_id = q.reader_id

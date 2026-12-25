@@ -1,10 +1,10 @@
 from __future__ import annotations
 
 import base64
+import hashlib
 import json
 import os
 import re
-import tempfile
 import time
 import uuid
 from collections.abc import Callable, Iterator
@@ -61,22 +61,46 @@ def database_url() -> Iterator[str]:
     if not admin:
         import pgserver
 
-        data = Path(tempfile.gettempdir()) / "serene-reads-pg"
-        data.mkdir(exist_ok=True)  # Parallel test processes start at the same moment.
+        # Not in the temp folder: a cleaner that deletes empty folders there breaks the server.
+        data = Path.home() / ".cache" / "serene-reads-pg"
+        data.mkdir(parents=True, exist_ok=True)  # Parallel test processes start together.
         admin = pgserver.get_server(data, cleanup_mode="stop").get_uri()
-    name = f"reads_{uuid.uuid4().hex[:10]}"
+        with psycopg.connect(admin, autocommit=True) as conn:
+            # The data is thrown away after the run, so nothing has to reach the disk in time.
+            for setting in ("fsync", "synchronous_commit", "full_page_writes"):
+                conn.execute(f"alter system set {setting} = off")
+            conn.execute("select pg_reload_conf()")
+    scripts = [ROOT / "backend/tests/supabase_shim.sql"]
+    scripts += sorted((ROOT / "supabase/migrations").glob("*.sql"))
+    texts = [script.read_text(encoding="utf-8") for script in scripts]
+    version = hashlib.sha256("".join(texts).encode()).hexdigest()[:12]
     with psycopg.connect(admin, autocommit=True) as conn:
-        conn.execute(f'create database "{name}"')
-        # Roles belong to the whole server, so only one process at a time may create them.
-        conn.execute("select pg_advisory_lock(1)")
+        # A database is used by one process at a time, and again by a later run: to create one
+        # takes up to 20 seconds on Windows. The lock is free again when this connection closes.
+        number = next(
+            n for n in range(64)
+            if conn.execute("select pg_try_advisory_lock(7, %s)", (n,)).fetchone() == (True,)
+        )  # fmt: skip
+        name = f"reads_{version}_{number}"
         url = psycopg.conninfo.make_conninfo(admin, dbname=name)
+        found = conn.execute("select 1 from pg_database where datname = %s", (name,))
+        if found.fetchone() is None:
+            build = f"build_{uuid.uuid4().hex[:10]}"
+            conn.execute(f'create database "{build}"')
+            # Roles belong to the whole server, so only one process at a time may create them.
+            conn.execute("select pg_advisory_lock(1)")
+            with psycopg.connect(
+                psycopg.conninfo.make_conninfo(admin, dbname=build), autocommit=True
+            ) as own:
+                for text in texts:
+                    own.execute(text)
+            conn.execute("select pg_advisory_unlock(1)")
+            conn.execute(f'alter database "{build}" rename to "{name}"')
         with psycopg.connect(url, autocommit=True) as own:
-            own.execute((ROOT / "backend/tests/supabase_shim.sql").read_text())
-            for migration in sorted((ROOT / "supabase/migrations").glob("*.sql")):
-                own.execute(migration.read_text(encoding="utf-8"))
-    yield url
-    with psycopg.connect(admin, autocommit=True) as conn:
-        conn.execute(f'drop database "{name}" with (force)')
+            own.execute("delete from auth.users")
+            own.execute("delete from public.books")
+            own.execute("delete from public.model_calls")
+        yield url
 
 
 @pytest.fixture
@@ -152,6 +176,7 @@ def _vector(text: str) -> list[float]:
     """A crude bag-of-words vector: equal words give near vectors, nothing more."""
     vector = [0.0] * 768
     vector[0] = 0.1
+    text = re.sub(r"^(?:task: .*? \| query|title: .*? \| text): ", "", text)
     for word in re.findall(r"\w+", text.lower()):
         vector[sum(map(ord, word)) % 767 + 1] += 1.0
     size = sum(x * x for x in vector) ** 0.5

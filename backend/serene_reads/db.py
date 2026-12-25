@@ -9,7 +9,8 @@ from __future__ import annotations
 
 import json
 from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
+from contextlib import AbstractAsyncContextManager, asynccontextmanager
+from typing import Literal
 from uuid import UUID
 
 from psycopg import AsyncConnection
@@ -33,14 +34,23 @@ class Database:
             kwargs={"row_factory": dict_row, "prepare_threshold": None, "autocommit": False},
         )
 
+    def reader_tx(self, reader_id: UUID) -> AbstractAsyncContextManager[Connection]:
+        return self._tx(reader_id, "authenticated")
+
+    def writer_tx(self, reader_id: UUID) -> AbstractAsyncContextManager[Connection]:
+        """The same reader, with the right to write memories. Only `memory` opens one."""
+        return self._tx(reader_id, "memory_writer")
+
     @asynccontextmanager
-    async def reader_tx(self, reader_id: UUID) -> AsyncIterator[Connection]:
+    async def _tx(
+        self, reader_id: UUID, role: Literal["authenticated", "memory_writer"]
+    ) -> AsyncIterator[Connection]:
         claims = json.dumps({"sub": str(reader_id), "role": "authenticated"})
         async with self.pool.connection() as conn, conn.transaction():
             await conn.execute(
-                "select set_config('role', 'authenticated', true),"
+                "select set_config('role', %s, true),"
                 " set_config('request.jwt.claims', %s, true),"
                 " set_config('request.jwt.claim.sub', %s, true)",
-                (claims, str(reader_id)),
+                (role, claims, str(reader_id)),
             )
             yield conn
