@@ -109,12 +109,14 @@ On https://serene-reads.vercel.app, on 2026-12-26, with synthetic accounts and l
 | Reader isolation | 30 of 30 |
 | Memory: two sessions, correction, stop, delete, another reader | 18 of 18 |
 | Voice, translation, search, spoilers, history | First run stopped by a lost connection. Second run 16 of 16 |
-| Browser, 35 steps in desktop, tablet and phone sizes | First run 32: the voice upload hung, and 2 steps depend on it. Second run 34: one page did not load in 12 s |
-| Browser, companion part alone | 7 of 7 in the first run and alone; 6 of 7 in the second run, see above |
+| Browser, 35 steps in desktop, tablet and phone sizes | Three runs: 32, 34 and 34. Each step passed in at least two runs |
+| Leftover accounts after the checks | 0 |
 
-The server had no error in its log for these failures, and it answered the voice call in 0.1 s. So the likely cause is the
-connection of the test computer. This is not proved. The app now stops a request after 90 seconds and tells
-the reader to check the connection.
+**The failed steps.** Each time, a request was stuck between the browser and the server. The server had no error. For
+example, a delete call arrived more than 12 seconds late and then worked. A test of six addresses for four minutes showed
+the cause: all connections of this computer to one address stop together for about 20 seconds. It happened to
+`supabase.com` too, which has nothing to do with this app. So the network of the test computer is the
+cause. No run was free of it. The app now stops a request after 90 seconds and tells the reader to check the connection.
 
 ## What only people can do
 
