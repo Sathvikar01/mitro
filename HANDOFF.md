@@ -1,20 +1,25 @@
 # Handoff
 
 Read this page first. It tells you what the project is, where it stands, how to run it, and what to do
-next. State on 2026-12-25, after phase 2.
+next. State on 2026-12-26, after phases 2.1 to 5.
 
 ## In one minute
 
 Serene Reads is a reading app. You read a book in English and ask about it in Kannada, Hindi or
 English, by voice or typing. The answer quotes the book and does not go past your page. Since phase
-2 it also remembers what you said about the book, uses it in later answers, and shows you why.
+2 it also remembers what you said about the book, uses it in later answers, and shows you why. Since
+phase 3 it starts the day with a short audio briefing, takes a spoken reply, and shows links between
+two books that you read.
 
 | | |
 | --- | --- |
 | Live app | https://serene-reads.vercel.app |
 | Phase 1: reading, questions, voice | Done and live |
 | Phase 2: memory | Done and live |
-| Phase 3 | **Not started. Wait for approval before you begin** |
+| Phase 2.1: does memory harm answers? | Examined. [Report](docs/phase-2-1-report.md) |
+| Phase 3: daily briefing, voice replies | Done in the app. Telegram is built, but no bot is connected |
+| Phase 4: links between books | Done. Links are rare |
+| Phase 5: evaluation | Done with synthetic readers and AI judges. [Report](docs/evaluation-report.md) |
 | Largest open point | No real person has used the app in a complete, agreed session |
 
 ## Try it first
@@ -23,8 +28,9 @@ English, by voice or typing. The answer quotes the book and does not go past you
 2. Open *Alice's Adventures in Wonderland*. Read a little, then select words and choose **Ask**.
 3. At the end of the chapter, write a thought in "What stays with you".
 4. Leave the book, then open **Memory**. Your thought is there. Click "Why do you remember this?".
-5. Go back to the book and ask "What did I say about ...?". The answer names your thought.
+5. Go back to the book and ask "What did I say about ...?". The answer shows your exact words.
 6. On the Memory page, correct it. Ask again. The old version is not used.
+7. Open the library again. **Listen** plays today's briefing. Write "I only have ten minutes today".
 
 ## Which document has what
 
@@ -103,8 +109,10 @@ Do not break these. Tests guard most of them.
 - A question is not a wish. A highlight does not mean that the reader understood.
 - No level of knowledge, no personality, no health, faith or politics.
 - A sentence about the reader stands in its own block, with a link to its memory.
-- **Never tune with `scenarios.json` or `annotations.json`.** They are frozen. Use `dev.json` and
-  `relevance.json`.
+- **Never tune with `scenarios.json`, `annotations.json`, `independent.json` or `final/final.json`.** They
+  are frozen. Use `dev.json`, `relevance.json`, `interference.json` and `companion/dev.json`.
+- A reminder shows the reader's exact words. No model may write it.
+- `scripts/live_check.py`, `memory_eval` and `companion_eval` share one Sarvam limit: one at a time.
 
 ## Things that cost time
 
@@ -117,13 +125,13 @@ Do not break these. Tests guard most of them.
 
 ## What to do next
 
+These need a person. The code is ready for each of them.
+
 1. **Get real sessions.** Ask some people to read, and to agree on the History page. Then run
    `uv run python -m scripts.real_history` in `backend/`. [Steps](docs/plan.md#how-to-meet-the-last-criterion)
-2. **Let speakers of Kannada and Hindi review answers and memories.** Nobody has done it.
-3. **Find out why answers with memory had more mistakes about the book** (11 against 7 of 30 in the
-   blind comparison). Write new scenarios for this, and do not use the frozen ones.
-4. **Improve what is remembered.** 4 of 28 expected facts are missing, and
-   4 of 17 stored facts that an answer needed were not used.
-5. **Replace the old Supabase keys** `anon` and `service_role` in the Supabase dashboard. The app uses
-   the new publishable key.
-6. Only then ask for approval of phase 3: Telegram, daily messages, links between books.
+2. **Let speakers of Kannada and Hindi review** answers, briefings and test questions. The cases with a
+   doubt are in [Limitations](docs/limitations.md#waiting-for-a-native-speaker).
+3. **Replace the old Supabase keys** `anon` and `service_role`. [Steps](docs/key-rotation.md)
+4. **Telegram:** make a bot with @BotFather and run `scripts/setup_telegram.py`. The steps are at its top.
+5. **Password reset and address confirmation:** connect a mail service (SMTP) in Supabase.
+6. **Hackathon:** [decisions and drafts](docs/submission.md), [demo](docs/demo.md).

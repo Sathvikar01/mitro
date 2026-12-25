@@ -1,0 +1,41 @@
+# Experiment log
+
+Each row changes one thing. All runs here use development cases. The frozen final set was run once,
+after the last row. "Judge" means a fresh AI model that did not see which version it read; it is
+not a person. Raw results stay out of the repository when they hold long model texts.
+
+| # | Hypothesis | Change | Result | Decision |
+| --- | --- | --- | --- | --- |
+| M1 | Memories enter an answer because the relevance limit is too low | A limit from the reader's place, shared words and nearness (`memory/recall.py`) | `relevance.json`: 13 of 24 needed memories with 11 extra, before 12 with 9. Unwanted memories in answers fell in the independent set (18 to 12 of 33 shown) | Kept. The gain is small, see the [report](phase-2-1-report.md) |
+| M2 | The model rewrites the reader's note and changes its meaning | The model names a note, and the code shows the exact words of the reader (`answer_v4`) | Judges found 10 wrong sentences about the reader in 184 answers before the change. This class cannot occur now, because no model writes such a sentence. Dev recall and use did not change beyond noise: 14 of 16, before 16 of 16 | Kept |
+| E1 | Answers fail because the right passage is missing | Neighbour window 1 to 2, and a fix: neighbours that ranked 8 or lower were lost | Right passage found 27 to 28 of 30. Answered 23 to 26 of 30 | Kept |
+| E1b | More passages help | 10 or 14 passages, not 7 | 28 and 29 of 30, but 40% more text | Rejected: cost for one case |
+| E2 | Correct answers are refused, because the model drops quotation marks | Citations match by words, without punctuation | Refused replies 7 to 0. Answered 28 of 30 | Kept |
+| E3 | Reasoning reduces errors | `sarvam-105b` with none, low and medium effort | Answered 25, 20 and 20 of 30. Median 7.4 s, cost 2.5 times. The conversations model ignores the setting | Rejected |
+| E4 | Long answers hold more false details | "1 to 3 short sentences" in the answer form | Judge, 150 answers: false statements 13 to 7 of 60, large ones 1 to 0. Correct 56 and 55 of 60 | Kept |
+| E5 | "What became of it" in the past tense is refused as a spoiler | The rule for Kannada and Hindi reads the tense | Two questions are answered. No spoiler case changed | Kept |
+| E6 | The model can write the reminder in a briefing | Model text, then the reader's own words | Model text made a grandmother of a grandfather | Own words kept |
+| E7 | Briefings come back in English because the example is English | The example is in the language of the reply. Each scene sentence has its own citation | Valid at the first call: 18 of 18. Before, 7 of 12 were invalid | Kept |
+| E8 | The model uses the note as story | The note is no longer in the prompt | 17 of 18 valid, median 0.47 s | Kept |
+| E9 | Links between books are forced: about half were poor in 12 places | A second question checks the shared idea, strict wording | 3 of 12 places pass in one direction, 0 of 24 ideas in the other. It also refused fair links | Rejected |
+| E9b | A link is better when it starts from the reader's remark | Search the other book with the remark | 1 of 12 passed the strict check. Most ideas were poor | Rejected |
+| E9c | More candidates give more links | 12 pairs, not 6 | 3 of 15 places | Rejected |
+| E9d | A check that first says what each passage shows is fairer | `link_check_v1` with a verdict | 12 of 24 ideas pass. By my own reading, about 7 of the 12 are fair | Kept. Four attempts, so tuning stopped here |
+
+After the final set, two faults of that run were removed. They were tested on development cases only.
+
+| # | Hypothesis | Change | Result | Decision |
+| --- | --- | --- | --- | --- |
+| R1 | The explanation of a link invents content | The explanation is not shown. Two passages and "a guess" stay | No invented sentence can appear. The pairs stay weak | Kept |
+| R2 | "My husband" comes from books with an "I" | The prompt gives the word for the narrator, and a rule refuses "I" and "my" | First wording: 1 of 3 places lost its scene. Second wording: 17 of 18 valid | Second kept |
+
+## What each step cost
+
+The runs of this log cost about ₹75 at list prices, and the final runs about ₹27. The scripts print the cost of each run from the
+token counts. This is an estimate and not an invoice.
+
+## How to go back
+
+- Each kept change is its own commit on `phase-2-1-memory-reliability` or `phase-3-companion`.
+- The tags `phase-1-baseline` and `phase-2-baseline` mark the older releases.
+- `MEMORY_ENABLED=false` turns memory off without a deployment of older code.

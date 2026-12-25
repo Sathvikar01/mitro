@@ -1,5 +1,8 @@
 # API
 
+The daily briefing, plans, Telegram and links between books are in the
+[Companion API](companion-api.md).
+
 Base path: `/api/v1`. The interactive description is at `/api/v1/docs`, the OpenAPI file at
 `/api/v1/openapi.json`.
 
