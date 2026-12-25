@@ -153,7 +153,7 @@ class World:
         for entry in entries:
             name, kind, text = entry.get("book") or book, entry["type"], entry["text"]
             assert name is not None
-            spot = self.select(name, entry["at"])
+            spot = self.select(name, entry["at"]) if entry["at"] else None
             book_id = self.passages[name][0]["book_id"]
             async with self.db.reader_tx(reader) as conn:
                 if name not in sessions:
@@ -163,7 +163,7 @@ class World:
                         " values (%s, %s, %s, 1, 1)",
                         (sessions[name], reader, book_id),
                     )
-                if kind in ("note", "highlight"):
+                if spot and kind in ("note", "highlight"):
                     await highlights.create_highlight(
                         conn, reader, book_id, highlight_id=uuid.uuid4(),
                         passage_id=spot.passage_id, start=spot.start_offset, end=spot.end_offset,
@@ -182,7 +182,7 @@ class World:
                     )  # fmt: skip
                 await events.record(
                     conn, reader, payload, f"eval:{uuid.uuid4()}", book_id=book_id,
-                    passage_id=spot.passage_id, session_id=sessions[name],
+                    passage_id=spot.passage_id if spot else None, session_id=sessions[name],
                 )  # fmt: skip
         with psycopg.connect(self.url, autocommit=True) as conn:
             conn.execute(

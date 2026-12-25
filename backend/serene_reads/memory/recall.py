@@ -58,6 +58,7 @@ class Recalled:
     kind: Kind
     text: str
     wish: bool = False  # About the form of the answers, so it applies to each of them.
+    said: str | None = None  # The reader's own words, ready to be shown.
 
 
 # "Explain with an example" shapes every answer. "The Mouse is my favourite" is a taste: it belongs
@@ -76,19 +77,6 @@ _WISH = re.compile(
 def is_wish(kind: str, text: str, typed: bool) -> bool:
     """`typed` means that the reader wrote it in the field for wishes."""
     return kind == "preference" and (typed or bool(_WISH.search(text)))
-
-
-def is_claim(text: str) -> bool:
-    """Whether the book can contradict it. It cannot contradict a feeling or a comparison."""
-    return bool(_CLAIM.match(text)) and not _VIEW.search(text)
-
-
-_CLAIM = re.compile(r"(?:now |i )?(?:thinks?|believes?|assumes?|says?|notes?)\b", re.IGNORECASE)
-_VIEW = re.compile(
-    r"\b(?:like|feels?|seems?|means?|symbol\w*|stands? for|about|reminds?|picture of|should"
-    r"|funny|sad|kind|cruel|brave|rude|foolish|clever|best|worst)\b",
-    re.IGNORECASE,
-)
 
 
 def asks_for_example(text: str) -> bool:

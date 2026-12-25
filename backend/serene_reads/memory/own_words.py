@@ -13,6 +13,7 @@ from uuid import UUID
 from serene_reads.db import Connection
 
 MAX_CHARS = 150
+VAGUE = 40  # "What does this mean?" says little without the words that the reader selected.
 
 _FRAMES = {
     "asked": {
@@ -35,7 +36,8 @@ async def with_own_words(
     rows = await (
         await conn.execute(
             "select distinct on (m.id) m.id, e.event_type, coalesce(e.payload ->> 'question',"
-            " e.payload ->> 'text', e.payload ->> 'note') as words"
+            "  e.payload ->> 'text', e.payload ->> 'note') as words,"
+            " coalesce(e.payload ->> 'selection', e.payload ->> 'quote') as about"
             " from memories m join reader_events e on e.event_id = any(m.event_ids)"
             " where m.reader_id = %s and e.reader_id = m.reader_id and m.id = any(%s)"
             " and coalesce(e.payload ->> 'question', e.payload ->> 'text',"
@@ -44,13 +46,20 @@ async def with_own_words(
             (reader_id, [note["id"] for note in notes]),
         )
     ).fetchall()
-    said = {row["id"]: say(row["words"], row["event_type"], language) for row in rows}
+    said = {row["id"]: say(row["words"], row["event_type"], language, row["about"]) for row in rows}
     return [note | {"said": said[note["id"]]} for note in notes if note["id"] in said]
 
 
-def say(words: str, event_type: str, language: str) -> str:
-    words = " ".join(words.split()).strip('"“” ')
-    if len(words) > MAX_CHARS:
-        words = words[:MAX_CHARS].rsplit(" ", 1)[0].rstrip(",;:") + "…"
+def say(words: str, event_type: str, language: str, about: str | None = None) -> str:
+    """`about` is the passage text that the reader had selected."""
+    words = _cut(words, MAX_CHARS)
     kind = "asked" if event_type == "QUESTION_ASKED" else "noted"
-    return _FRAMES[kind][language].format(words=words)
+    said = _FRAMES[kind][language].format(words=words)
+    return f"{said} (“{_cut(about, 60)}”)" if about and len(words) <= VAGUE else said
+
+
+def _cut(text: str, most: int) -> str:
+    text = " ".join(text.split()).strip('"“” ')
+    if len(text) > most:
+        text = text[:most].rsplit(" ", 1)[0].rstrip(",;:") + "…"
+    return text

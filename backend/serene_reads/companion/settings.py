@@ -36,7 +36,11 @@ async def update_settings(conn: Connection, reader_id: UUID, changes: dict[str, 
             (language, reader_id),
         )
     if "timezone" in changes:
-        zone(changes["timezone"])
+        name = zone(changes["timezone"]).key
+        # The database computes with the zone too, and its list can be older than that of Python.
+        found = await conn.execute("select 1 from pg_timezone_names where name = %s", (name,))
+        if await found.fetchone() is None:
+            raise ApiError(422, "bad_timezone", "This time zone is not known.")
     if not changes:
         return
     # The names come from the fields of a closed Pydantic model, never from the request.

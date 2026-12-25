@@ -258,8 +258,8 @@ function Messages({
             Open Telegram
           </a>
           <p role="status" className="text-ink-soft text-[0.9375rem]">
-            Press Start in Telegram, then come back here. The link is only for you and works for a
-            short time.{" "}
+            Press Start in Telegram and send /yes to confirm your account. Then come back here. The
+            link is only for you and works for a short time.{" "}
             <button type="button" className="underline underline-offset-4" onClick={connect}>
               Get a new link
             </button>

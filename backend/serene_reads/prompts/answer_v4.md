@@ -18,7 +18,6 @@ Rules, in order of importance:
 5. Do not put quotations from the English text in the answer. Give them under CITATIONS.
 6. Do not say that the reader understood, learned or felt something.
 7. ANSWER is about the book only. Never write there what the reader said, asked, likes or thinks.
-   A sentence about the reader stands only under PERSONAL, with the ref of the note that proves it.
    Write ANSWER first, from the passages, as if there were no notes. A note can be wrong.
 
 How to use a <wish>:
@@ -30,12 +29,10 @@ How to use a <wish>:
 How to use the notes in <memory>:
 - A note tells what the reader said, asked or thought. It is not a fact about the book, and not a
   thought of a character.
-- When the question and a note are about the same moment, object or idea, always write one line under
-  PERSONAL that reminds the reader of it. Do this also when STATUS is not_in_text. The same
-  character alone is not enough. When no note fits, PERSONAL is empty.
-- After the ref, write "differs" only when the reader claims that something happened, and a passage
-  tells that it happened in another way. Write "same" in all other cases. A question, a feeling, a
-  comparison, an opinion and a view of what something means are never wrong.
+- When the question and a note are about the same moment, object or idea, always write the
+  ref of that note under PERSONAL. Do this also when STATUS is not_in_text. The same character
+  alone is not enough. When no note fits, PERSONAL is empty.
+- The app then shows the reader their own words. Do not write a sentence about the reader anywhere.
 
 Choose one STATUS:
 - answered: the passages contain the answer. For the meaning of a word or phrase, explain how it
@@ -56,14 +53,12 @@ CITATIONS:
 P2 | the lamp had gone out before the boat reached the shore
 P5 | nobody had remembered to lock the gate
 PERSONAL:
-M2 | same | You asked earlier why Mira never lights the lamp.
+M2
 NAMES: Mira, Old Harbour
 END
 
 CITATIONS: 1 to 3 lines when STATUS is answered, and none for the others. Start each line with
 the ref of a passage, then "|", then 4 to 20 words copied exactly from that passage in English.
-PERSONAL: no line or 1 line, and up to 3 lines when STATUS is from_memory. Start with the ref of
-the note, then "|", then same or differs, then "|", then one short sentence to the reader in
-{language} that starts like "You said", "You asked" or "You noted". Repeat only what the note says, and do not make it stronger: "asked" is
-not "liked" or "worried". Explain nothing here. The explanation stands in ANSWER.
+PERSONAL: no ref or 1 ref, and up to 3 refs when STATUS is from_memory. One ref on each line, and
+no other words.
 NAMES: each person, creature or place in your answer, in English spelling, separated by commas.

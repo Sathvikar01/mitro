@@ -7,6 +7,7 @@ module: errors of the HTTP client hold the address, so they are not logged.
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import hmac
 import json
@@ -29,6 +30,8 @@ from serene_reads.db import Connection, Database
 from serene_reads.errors import ApiError
 
 log = logging.getLogger(__name__)
+# At INFO, httpx logs each address, and an address of Telegram holds the bot token.
+logging.getLogger("httpx").setLevel(logging.WARNING)
 CODE_MINUTES = 10
 MAX_VOICE_BYTES = 3 * 1024 * 1024
 _KEYS = UUID("5e5e1a7e-0000-4000-8000-0000000be11e")
@@ -47,6 +50,13 @@ _TEXT = {
     "resume": {"en": "Continue reading", "kn": "ಓದು ಮುಂದುವರಿಸಿ", "hi": "पढ़ना जारी रखें"},
 }
 UNKNOWN_CHAT = "Open Serene Reads, go to Settings and choose Telegram to link this chat."
+ASK = (
+    "Connect this chat to the Serene Reads account {account}? What you write here is then saved in"
+    " that account. Send /yes only if it is your account.\n\n"
+    "ಈ ಚಾಟ್ ಅನ್ನು {account} ಖಾತೆಗೆ ಸೇರಿಸಬೇಕೇ? ಅದು ನಿಮ್ಮ ಖಾತೆಯಾದರೆ ಮಾತ್ರ /yes ಕಳುಹಿಸಿ.\n\n"
+    "क्या इस चैट को {account} खाते से जोड़ना है? खाता आपका हो, तभी /yes भेजें।"
+)
+TAKEN = "This chat is linked to another Serene Reads account. Send /stop first, then open the link."
 BAD_CODE = "This link is old or was used before. Make a new one in Settings of Serene Reads."
 ENDED = "This chat is not linked any more. You get no messages."
 
@@ -189,14 +199,21 @@ async def _handle(
             await conn.execute("select app.telegram_stop(%s)", (chat_id,))
         return await telegram.send_text(chat_id, ENDED)
     if match := re.fullmatch(r"/start(?: ([\w-]{10,64}))?", text):
-        reader = None
-        if match[1]:
-            async with db.service_tx() as conn:
-                reader = await _value(
-                    conn, "select app.telegram_link(%s, %s) as value", _hash(match[1]), chat_id
-                )
+        if not match[1]:
+            return await telegram.send_text(chat_id, UNKNOWN_CHAT)
+        async with db.service_tx() as conn:
+            account = await _value(
+                conn, "select app.telegram_open(%s, %s) as value", _hash(match[1]), chat_id
+            )
+        if account is None:
+            return await telegram.send_text(chat_id, BAD_CODE)
+        taken = account == "taken"
+        return await telegram.send_text(chat_id, TAKEN if taken else ASK.format(account=account))
+    if text.lower() == "/yes":
+        async with db.service_tx() as conn:
+            reader = await _value(conn, "select app.telegram_confirm(%s) as value", chat_id)
         if reader is None:
-            return await telegram.send_text(chat_id, BAD_CODE if match[1] else UNKNOWN_CHAT)
+            return await telegram.send_text(chat_id, BAD_CODE)
         async with db.reader_tx(reader) as conn:
             language = (await prefs.get_settings(conn, reader))["answer_language"]
         return await telegram.send_text(chat_id, _TEXT["linked"][language])
@@ -265,7 +282,7 @@ async def tick(
             await conn.execute("select * from app.claim_deliveries(%s)", (most,))
         ).fetchall()
     for row in due:
-        status, code = await _deliver(db, sarvam, telegram, row["reader"], row["chat"])
+        status, code = await _deliver(db, sarvam, telegram, row)
         counts["sent" if status == "sent" else "failed"] += 1
         async with db.service_tx() as conn:
             await conn.execute(
@@ -275,16 +292,28 @@ async def tick(
 
 
 async def _deliver(
-    db: Database, sarvam: SarvamClient, telegram: Telegram, reader: UUID, chat: int
+    db: Database, sarvam: SarvamClient, telegram: Telegram, due: dict[str, Any]
 ) -> tuple[str, str | None]:
+    reader, chat = due["reader"], due["chat"]
+
+    async def stopped() -> bool:
+        async with db.service_tx() as conn:
+            may = await _value(
+                conn, "select app.may_send(%s, %s) as value", due["delivery_id"], chat
+            )
+        return not may
+
     try:
         briefing = await make_briefing(db, sarvam, reader)
         words = _TEXT["resume"][briefing["language"]]
         link = (words, f"{telegram.settings.app_url}/read/{briefing['book_id']}")
         text = spoken_text(briefing["parts"])
-        try:
+        audio: bytes | None = None
+        with contextlib.suppress(ApiError):
             audio = await speak_briefing(db, sarvam, reader, briefing["id"])
-        except ApiError:
+        if await stopped():
+            return "skipped", "stopped"
+        if audio is None:
             await telegram.send_text(chat, text, link)
         else:
             await telegram.send_voice(chat, audio, text, link)

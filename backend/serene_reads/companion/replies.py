@@ -75,6 +75,13 @@ async def reply(
         prefs = await settings.get_settings(conn, reader_id)
         language = language_of(text, prefs["answer_language"])
         book = await get_book(conn, reader_id, book_id)
+        if way in ("paused", "plan") and transcript_event_id:
+            # An order to the app is not reading history, so its words are not kept.
+            await conn.execute(
+                "delete from reader_events where event_id = %s and reader_id = %s"
+                " and event_type = 'VOICE_TRANSCRIBED'",
+                (transcript_event_id, reader_id),
+            )
         if way == "paused":
             await settings.update_settings(conn, reader_id, {"push_enabled": False})
             return {"kind": way, "text": _PAUSED[language]}
@@ -86,7 +93,7 @@ async def reply(
             await events.record(
                 conn,
                 reader_id,
-                events.ReflectionRecorded(text=text),
+                events.ReflectionRecorded(text=text, transcript_event_id=transcript_event_id),
                 f"reply:{key}",
                 book_id=book_id,
                 passage_id=book["current_passage_id"],

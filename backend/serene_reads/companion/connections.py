@@ -21,9 +21,9 @@ from serene_reads.ai.validation import (
     locate_quote,
 )
 from serene_reads.companion.briefing import sections_of
-from serene_reads.companion.own_words import with_own_words
 from serene_reads.db import Connection, Database
 from serene_reads.errors import not_found
+from serene_reads.memory.own_words import with_own_words
 from serene_reads.memory.recall import LANGUAGE_MEMORY, is_wish
 
 MIN_READ = 12  # Passages read in a book before it can take part.

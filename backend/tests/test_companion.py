@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import uuid
 from collections.abc import Callable, Iterator
 from typing import Any
@@ -292,7 +293,15 @@ def test_a_thought_becomes_the_readers_own_words(reader: Reader, book: str, sql:
     send(reader, book, "The lamp makes me think of home", key)
     rows = sql("select author, payload from reader_events where event_type = 'REFLECTION_RECORDED'"
                " and reader_id = %s", reader.id)  # fmt: skip
-    assert rows == [{"author": "reader", "payload": {"text": "The lamp makes me think of home"}}]
+    assert rows == [
+        {
+            "author": "reader",
+            "payload": {
+                "text": "The lamp makes me think of home",
+                "transcript_event_id": None,
+            },
+        }
+    ]
 
 
 def test_the_week_counts_only_sessions(reader: Reader, book: str) -> None:
@@ -375,6 +384,7 @@ def link(reader: Reader, chat: int) -> str:
     url = reader.ok("POST", "/companion/telegram/link")["url"]
     code = url.split("start=")[1]
     assert update(reader, chat, text=f"/start {code}") == 200
+    update(reader, chat, text="/yes")
     return code
 
 
@@ -413,6 +423,88 @@ def test_a_code_links_one_chat_once(
     update(reader, other, text="What did the reader say?")
     assert "to link this chat" in telegram.sent[-1][1]
     assert new_reader().ok("GET", "/companion/settings")["telegram"]["linked"] is False
+
+
+def test_a_link_of_someone_else_needs_a_yes_and_never_moves_a_chat(
+    reader: Reader, telegram: FakeTelegram, new_reader: Callable[[], Reader], sql: Any
+) -> None:
+    stranger, chat = new_reader(), chat_id()
+    code = stranger.ok("POST", "/companion/telegram/link")["url"].split("start=")[1]
+    update(reader, chat, text=f"/start {code}")
+    mail = sql("select email from auth.users where id = %s", stranger.id)[0]["email"]
+    asked = telegram.sent[-1][1]
+    assert f"{mail[:2]}•••@" in asked and mail not in asked
+    assert not stranger.ok("GET", "/companion/settings")["telegram"]["linked"]
+    link(reader, chat)
+    update(reader, chat, text=f"/start {code}")
+    assert "another Serene Reads account" in telegram.sent[-1][1]
+    update(reader, chat, text="/yes")
+    assert reader.ok("GET", "/companion/settings")["telegram"]["linked"]
+    assert not stranger.ok("GET", "/companion/settings")["telegram"]["linked"]
+
+
+def test_sent_messages_do_not_block_other_readers(
+    reader: Reader, telegram: FakeTelegram, new_reader: Callable[[], Reader], sql: Any
+) -> None:
+    readers = [reader, *(new_reader() for _ in range(2))]
+    for one in readers:
+        one.read_to(one.import_story(), "torn letter")
+        link(one, chat_id())
+        due(sql, one)
+    # One time zone that the database does not know, set behind the API.
+    broken = new_reader()
+    broken.ok("PATCH", "/companion/settings", json={"push_enabled": True})
+    sql("insert into telegram_links values (%s, %s)", broken.id, chat_id())
+    sql("update companion_settings set timezone = 'Mars/Base' where reader_id = %s", broken.id)
+    claimed = [sql("select reader from app.claim_deliveries(2)") for _ in range(3)]
+    ours = {str(row["reader"]) for rows in claimed for row in rows}
+    assert {str(one.id) for one in readers} <= ours
+    assert str(broken.id) not in ours
+
+
+def test_a_stop_during_the_work_stops_the_message(
+    reader: Reader, telegram: FakeTelegram, sql: Any, book: str, sarvam: FakeSarvam
+) -> None:
+    link(reader, chat_id())
+    due(sql, reader)
+
+    def stop(_: str) -> str:
+        sql("delete from telegram_links where reader_id = %s", reader.id)
+        return brief()
+
+    sarvam.chat, before = [stop], len(telegram.sent)
+    run_tick(reader)
+    assert len(telegram.sent) == before
+
+
+@pytest.mark.parametrize("words", ["My secret about Leela", "I only have ten minutes for Leela"])
+def test_deleted_words_of_a_voice_message_are_gone(
+    reader: Reader, telegram: FakeTelegram, sql: Any, book: str, sarvam: FakeSarvam, words: str
+) -> None:
+    chat = chat_id()
+    link(reader, chat)
+    sarvam.transcript, sarvam.transcript_language = words, "en-IN"
+    update(reader, chat, voice={"file_id": "f", "duration": 4, "mime_type": "audio/ogg"})
+    assert "Leela" in telegram.sent[-1][1]
+    for entry in reader.ok("GET", "/history")["reflections"]:
+        reader.ok("DELETE", f"/events/{entry['event_id']}")
+    left = sql("select 1 from reader_events where reader_id = %s and payload::text like %s",
+               reader.id, "%Leela%")  # fmt: skip
+    assert left == []
+
+
+def test_the_bot_token_is_not_logged(
+    reader: Reader, telegram: FakeTelegram, caplog: pytest.LogCaptureFixture
+) -> None:
+    with caplog.at_level(logging.INFO):
+        update(reader, chat_id(), text="hello")
+    assert "api.telegram.org" not in caplog.text
+
+
+def test_a_burst_of_requests_cannot_pass_the_limit(reader: Reader, sql: Any, book: str) -> None:
+    sql("insert into paid_starts select %s, clock_timestamp() from generate_series(1, 30)",
+        reader.id)  # fmt: skip
+    assert reader.request("POST", "/companion/briefing").status_code == 429
 
 
 def test_an_old_code_does_nothing(reader: Reader, telegram: FakeTelegram, sql: Any) -> None:

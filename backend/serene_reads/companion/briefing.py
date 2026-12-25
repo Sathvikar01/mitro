@@ -26,12 +26,12 @@ from serene_reads.ai.validation import (
     find_citations,
     latin_names,
 )
-from serene_reads.companion.own_words import with_own_words
 from serene_reads.companion.plan import WORDS_PER_MINUTE
 from serene_reads.companion.settings import get_settings as companion_settings
 from serene_reads.companion.settings import local_day, open_book
 from serene_reads.db import Connection, Database
 from serene_reads.errors import ApiError, not_found
+from serene_reads.memory.own_words import with_own_words
 from serene_reads.memory.recall import LANGUAGE_MEMORY, is_wish
 
 SCENE_CHARS = 3600

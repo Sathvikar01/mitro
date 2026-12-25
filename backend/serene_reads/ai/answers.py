@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any, Literal
 from uuid import UUID
 
@@ -24,7 +24,8 @@ from serene_reads.ai.validation import (
 from serene_reads.db import Connection, Database
 from serene_reads.errors import ApiError, not_found
 from serene_reads.memory import recall, writer
-from serene_reads.memory.recall import Recalled, asks_for_example, is_claim
+from serene_reads.memory.own_words import with_own_words
+from serene_reads.memory.recall import Recalled, asks_for_example
 from serene_reads.reading.books import get_book
 from serene_reads.reading.text import utf16_slice
 
@@ -69,9 +70,9 @@ class Produced:
         return MEMORY_ANSWER_PROMPT if self.memories else ANSWER_PROMPT
 
     def notes(self) -> dict[UUID, str | None]:
-        """The memories behind the answer. A wish shapes it and has no sentence."""
+        """The memories behind the answer. A wish shapes it and is not repeated."""
         by_ref = {f"M{i}": m for i, m in enumerate(self.memories, start=1)}
-        cited = {by_ref[n.ref].id: n.text for n in self.checked.notes}
+        cited = {by_ref[ref].id: by_ref[ref].said for ref in self.checked.notes}
         applied = [m.id for m in self.memories if m.wish]
         used = applied if self.checked.status != "declined_spoiler" else []
         return {**dict.fromkeys(used), **cited}
@@ -182,6 +183,7 @@ async def _produce(
     if route == "spoiler_request":
         return Produced(declined)
 
+    language = question.answer_language
     query: SearchQuery | None = None
     if selected:
         seqs = [p.seq for p, _ in selected]
@@ -203,13 +205,13 @@ async def _produce(
             topic = words if question.preset else f"{question.text}\n{words}"
             query = await _prepare(sarvam, log, topic)
             async with db.reader_tx(reader_id) as conn:
-                memories = await recall.recall(conn, reader_id, book_id, limit, query)
+                memories = await _recall(conn, reader_id, book_id, limit, query, language)
     else:
         query = await _prepare(sarvam, log, question.text)
         async with db.reader_tx(reader_id) as conn:
             passages = await retrieval.search(conn, book_id, limit, query)
             memories = (
-                await recall.recall(conn, reader_id, book_id, limit, query)
+                await _recall(conn, reader_id, book_id, limit, query, language)
                 if sarvam.settings.memory_enabled
                 else []
             )
@@ -252,6 +254,21 @@ async def _produce(
     return Produced(checked, passages, attempts, memories)
 
 
+async def _recall(
+    conn: Connection,
+    reader_id: UUID,
+    book_id: UUID,
+    limit: int,
+    query: SearchQuery,
+    language: str,
+) -> list[Recalled]:
+    """The memories that fit, each with what the reader said. Without that, nothing can be shown."""
+    found = await recall.recall(conn, reader_id, book_id, limit, query)
+    quoted = await with_own_words(conn, reader_id, [{"id": m.id} for m in found], language)
+    said = {note["id"]: note["said"] for note in quoted}
+    return [replace(m, said=said.get(m.id)) for m in found if m.wish or m.id in said]
+
+
 async def _prepare(sarvam: SarvamClient, log: CallLog, text: str) -> SearchQuery:
     return await retrieval.prepare_query(text, retrieval.is_english(text), sarvam, log)
 
@@ -276,7 +293,6 @@ async def _generate(
     sources = {f"P{i}": p.content for i, p in enumerate(passages, start=1)}
     refs = frozenset(f"M{i}" for i in range(1, len(memories) + 1))
     wishes = frozenset(f"M{i}" for i, m in enumerate(memories, 1) if m.wish)
-    claims = frozenset(f"M{i}" for i, m in enumerate(memories, 1) if is_claim(m.text))
     example = any(m.wish and asks_for_example(m.text) for m in memories)
     language = question.answer_language
     prompt = MEMORY_ANSWER_PROMPT if memories else ANSWER_PROMPT
@@ -296,7 +312,7 @@ async def _generate(
                 "The answer service did not respond. Your question is saved. Try again.",
             ) from error
         try:
-            checked = check_answer(raw, sources, language, refs, wishes, claims, own_words)
+            checked = check_answer(raw, sources, language, refs, wishes, own_words)
             if checked.status == "declined_spoiler":
                 return CheckedAnswer("declined_spoiler", SPOILER_ANSWER[language]), attempt
             own = [m.text for m in memories if not m.wish]
@@ -307,15 +323,9 @@ async def _generate(
                 )
             if not finished:
                 names = [*checked.names, *(latin_names(checked.answer) if language == "en" else [])]
-                # In a note, the first word of a sentence counts too.
-                notes = " ".join(n.text for n in checked.notes)
-                openers = re.findall(r"(?:^|[.!?] )([A-Z][a-z]+)", notes)
-                names += re.findall(r"(?<![.!?] )(?<!^)\b[A-Z][a-z]+", notes)
                 known = " ".join([question.text, *sources.values(), *(m.text for m in memories)])
                 async with db.reader_tx(reader_id) as conn:
-                    leaked = await retrieval.leaked_names(
-                        conn, book_id, limit, names, known, openers
-                    )
+                    leaked = await retrieval.leaked_names(conn, book_id, limit, names, known)
                 if leaked:
                     # Do not repeat the names: the correction must not teach them to the model.
                     raise InvalidAnswer(
@@ -445,6 +455,9 @@ async def enforce_limits(conn: Connection, reader_id: UUID, sarvam: SarvamClient
         raise ApiError(429, "daily_limit", "Answers and audio are used up for today. Keep reading.")
     if row and row["day"] >= sarvam.settings.daily_call_limit:
         raise ApiError(429, "daily_limit", "You reached today's limit for answers and audio.")
+    started = await (await conn.execute("select app.count_paid_start() as n")).fetchone()
+    if started and started["n"] > sarvam.settings.minute_call_limit:
+        raise ApiError(429, "too_fast", "Too many questions in one minute. Wait a moment.")
 
 
 def _response(

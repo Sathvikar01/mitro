@@ -87,6 +87,31 @@ create table public.connection_checks (
   checked_at timestamptz not null default now()
 );
 
+-- Cost is saved after a call, so many requests at the same moment would all pass the limit. Each one
+-- is counted here before it starts.
+create table public.paid_starts (
+  reader_id uuid not null references public.profiles (id) on delete cascade,
+  started_at timestamptz not null
+);
+create index paid_starts_reader on public.paid_starts (reader_id);
+create function app.count_paid_start() returns integer
+language plpgsql security definer set search_path = '' as $$
+declare
+  me uuid := auth.uid();
+  recent integer;
+begin
+  if me is null then
+    raise exception 'no reader';
+  end if;
+  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(me::text, 0));
+  delete from public.paid_starts
+    where reader_id = me and started_at < clock_timestamp() - interval '1 minute';
+  insert into public.paid_starts values (me, clock_timestamp());
+  select count(*) into recent from public.paid_starts where reader_id = me;
+  return recent;
+end;
+$$;
+
 -- Telegram ------------------------------------------------------------------------------------
 create table public.telegram_links (
   reader_id uuid primary key references public.profiles (id) on delete cascade,
@@ -96,7 +121,8 @@ create table public.telegram_links (
 create table public.telegram_codes (
   reader_id uuid primary key references public.profiles (id) on delete cascade,
   code_hash text not null unique check (code_hash ~ '^[0-9a-f]{64}$'),
-  expires_at timestamptz not null
+  expires_at timestamptz not null,
+  chat_id bigint unique  -- The chat that opened the link and has not confirmed yet.
 );
 create table public.telegram_updates (
   update_id bigint primary key,
@@ -124,6 +150,7 @@ language plpgsql security definer set search_path = '' as $$
 begin
   delete from public.briefings where memory_id = new.id;
   delete from public.connections where memory_id = new.id and status = 'active';
+  update public.connections set note = null, memory_id = null where memory_id = new.id;
   return null;
 end;
 $$;
@@ -156,19 +183,43 @@ begin
 end;
 $$;
 
+-- A link that someone else sent must not move a chat into their account. So Start only shows the
+-- account, and the person confirms it. A chat of another reader stays theirs until /stop.
+create function app.telegram_open(code text, chat bigint) returns text
+language plpgsql security definer set search_path = '' as $$
+declare
+  owner uuid;
+begin
+  select c.reader_id into owner from public.telegram_codes c
+    where c.code_hash = code and c.expires_at > now();
+  if owner is null then
+    return null;
+  end if;
+  if exists (select 1 from public.telegram_links l
+    where l.chat_id = chat and l.reader_id <> owner) then
+    return 'taken';
+  end if;
+  update public.telegram_codes c set chat_id = null where c.chat_id = chat;
+  update public.telegram_codes c set chat_id = chat where c.reader_id = owner;
+  return (select left(split_part(u.email, '@', 1), 2) || '•••@' || split_part(u.email, '@', 2)
+    from auth.users u where u.id = owner);
+end;
+$$;
+
 -- The code works once and for ten minutes. A chat belongs to one reader.
-create function app.telegram_link(code text, chat bigint) returns uuid
+create function app.telegram_confirm(chat bigint) returns uuid
 language plpgsql security definer set search_path = '' as $$
 declare
   owner uuid;
 begin
   delete from public.telegram_codes c
-    where c.code_hash = code and c.expires_at > now() returning c.reader_id into owner;
-  if owner is null then
+    where c.chat_id = chat and c.expires_at > now() returning c.reader_id into owner;
+  if owner is null or exists (select 1 from public.telegram_links l
+    where l.chat_id = chat and l.reader_id <> owner) then
     return null;
   end if;
-  delete from public.telegram_links l where l.chat_id = chat or l.reader_id = owner;
-  insert into public.telegram_links (reader_id, chat_id) values (owner, chat);
+  insert into public.telegram_links (reader_id, chat_id) values (owner, chat)
+    on conflict (reader_id) do update set chat_id = excluded.chat_id, linked_at = now();
   insert into public.companion_settings (reader_id, push_enabled) values (owner, true)
     on conflict (reader_id) do update set push_enabled = true, updated_at = now();
   return owner;
@@ -200,23 +251,33 @@ returns table (delivery_id uuid, reader uuid, chat bigint, day date)
 language plpgsql security definer set search_path = '' as $$
 begin
   return query
-  with due as (
-    select s.reader_id, l.chat_id, (now() at time zone s.timezone)::date as today
+  -- One bad time zone must not stop the others, so it is removed before any time is computed.
+  with known as materialized (
+    select z.name from pg_catalog.pg_timezone_names z
+  ), wanted as materialized (
+    select s.reader_id, s.brief_at, l.chat_id, now() at time zone s.timezone as here
     from public.companion_settings s
     join public.telegram_links l on l.reader_id = s.reader_id
+    join known on known.name = s.timezone
+    where s.push_enabled
+  ), due as (
+    select w.reader_id, w.chat_id, w.here::date as today
+    from wanted w
     join lateral (
       select max(p.updated_at) as last_read from public.reading_progress p
-      where p.reader_id = s.reader_id
+      where p.reader_id = w.reader_id
     ) as r on true
-    where s.push_enabled
-      and s.timezone in (select z.name from pg_catalog.pg_timezone_names z)
-      and (now() at time zone s.timezone)::time >= s.brief_at
-      and (now() at time zone s.timezone) < (now() at time zone s.timezone)::date + s.brief_at + interval '2 hours'
+    where w.here::time >= w.brief_at
+      and w.here < w.here::date + w.brief_at + interval '2 hours'
       and r.last_read < now() - interval '3 hours'
       and exists (select 1 from public.reading_progress p
-        where p.reader_id = s.reader_id and p.completed_at is null)
-      and (select count(*) from public.deliveries d where d.reader_id = s.reader_id
+        where p.reader_id = w.reader_id and p.completed_at is null)
+      and not exists (select 1 from public.deliveries d where d.reader_id = w.reader_id
+        and d.channel = 'telegram' and d.local_date = w.here::date
+        and not (d.status = 'failed' and d.attempts < 3))
+      and (select count(*) from public.deliveries d where d.reader_id = w.reader_id
         and d.status in ('sent', 'unknown') and d.created_at > r.last_read) < 4
+    order by w.here - (w.here::date + w.brief_at) desc, w.reader_id
     limit most
   ), claimed as (
     insert into public.deliveries as d (reader_id, channel, local_date)
@@ -228,6 +289,15 @@ begin
   )
   select c.id, c.reader_id, due.chat_id, c.local_date from claimed c join due using (reader_id);
 end;
+$$;
+
+-- Asked again just before the message leaves: the reader can stop while it is being made.
+create function app.may_send(target uuid, chat bigint) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.deliveries d
+    join public.telegram_links l on l.reader_id = d.reader_id and l.chat_id = chat
+    join public.companion_settings s on s.reader_id = d.reader_id and s.push_enabled
+    where d.id = target and d.status = 'claimed');
 $$;
 
 create function app.finish_delivery(target uuid, result text, code text) returns void
@@ -242,10 +312,10 @@ declare
   name text;
 begin
   foreach name in array array['companion_settings', 'briefings', 'reading_plans', 'connections',
-    'connection_checks', 'telegram_links', 'telegram_codes', 'telegram_updates', 'deliveries'] loop
+    'connection_checks', 'telegram_links', 'telegram_codes', 'telegram_updates', 'deliveries', 'paid_starts'] loop
     execute format('alter table public.%I enable row level security', name);
     execute format('revoke all on public.%I from anon, authenticated', name);
-    if name <> 'telegram_updates' then
+    if name not in ('telegram_updates', 'paid_starts') then
       execute format('create policy %I on public.%I for all to authenticated'
         ' using (reader_id = (select auth.uid())) with check (reader_id = (select auth.uid()))',
         'own_' || name, name);
@@ -260,7 +330,8 @@ grant update (audio, audio_seconds) on public.briefings to authenticated;
 grant update (status) on public.connections to authenticated;
 -- A reader can end a link and ask for a code. Only the webhook can make a link.
 grant select, delete on public.telegram_links to authenticated;
-grant select, insert, update, delete on public.telegram_codes to authenticated;
+grant select, delete, insert (reader_id, code_hash, expires_at), update (code_hash, expires_at)
+  on public.telegram_codes to authenticated;
 grant select on public.deliveries to authenticated;
 
 -- A foreign key does not look at the owner, so these policies do.
@@ -282,6 +353,8 @@ create policy own_connection_sources on public.connections as restrictive for in
 revoke execute on all functions in schema app from public, anon;
 revoke execute on function app.forget_closed_memory(), app.need_active_memory()
   from authenticated;
-grant execute on function app.telegram_seen(bigint), app.telegram_link(text, bigint),
+grant execute on function app.count_paid_start() to authenticated;
+grant execute on function app.telegram_seen(bigint), app.telegram_open(text, bigint),
+  app.telegram_confirm(bigint), app.may_send(uuid, bigint),
   app.telegram_reader(bigint), app.telegram_stop(bigint), app.claim_deliveries(integer),
   app.finish_delivery(uuid, text, text) to companion_service;

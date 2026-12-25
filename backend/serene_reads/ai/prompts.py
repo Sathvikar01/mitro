@@ -7,7 +7,7 @@ from pathlib import Path
 
 PROMPT_DIR = Path(__file__).resolve().parents[1] / "prompts"
 ANSWER_PROMPT = "answer_v1"
-MEMORY_ANSWER_PROMPT = "answer_v3"  # Used only when memories of the reader fit the question.
+MEMORY_ANSWER_PROMPT = "answer_v4"  # Used only when memories of the reader fit the question.
 DREAM_PROMPT = "dream_v2"
 BRIEF_PROMPT = "brief_v1"
 CONNECT_PROMPT = "connect_v1"
