@@ -46,7 +46,8 @@ the middle of a commit, repeated requests, corrections, and deletion of evidence
 
 Real Sarvam calls, hosted database, synthetic accounts that are deleted at the end.
 
-These are the results on the final version. On the version before it, the walk had 25 of 28, because of
+The first three rows are results on the final version, `3e43dac`. The browser walk was on `6aac4b3`; the
+web code is the same since then. On the version before that, the walk had 25 of 28, because of
 the refused correction below. The live check had 14 of 16, because the script reached the limit of 30
 model calls a minute for one reader. The script now waits. The limit is unchanged.
 
