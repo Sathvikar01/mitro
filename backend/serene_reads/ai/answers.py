@@ -3,19 +3,28 @@
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, Literal
 from uuid import UUID
 
 from serene_reads import events
 from serene_reads.ai import retrieval
-from serene_reads.ai.prompts import ANSWER_PROMPT, answer_system_prompt
-from serene_reads.ai.retrieval import Passage
+from serene_reads.ai.prompts import ANSWER_PROMPT, MEMORY_ANSWER_PROMPT, answer_system_prompt
+from serene_reads.ai.retrieval import Passage, SearchQuery
 from serene_reads.ai.routing import choose_route
 from serene_reads.ai.sarvam import CallLog, SarvamClient, SarvamError
-from serene_reads.ai.validation import CheckedAnswer, InvalidAnswer, check_answer, latin_names
+from serene_reads.ai.validation import (
+    NOTHING_KEPT_ANSWER,
+    CheckedAnswer,
+    InvalidAnswer,
+    check_answer,
+    latin_names,
+    repeats_memory,
+)
 from serene_reads.db import Connection, Database
 from serene_reads.errors import ApiError, not_found
+from serene_reads.memory import recall, writer
+from serene_reads.memory.recall import Recalled
 from serene_reads.reading.books import get_book
 from serene_reads.reading.text import utf16_slice
 
@@ -48,6 +57,26 @@ class Question:
     key: str
 
 
+@dataclass(frozen=True, slots=True)
+class Produced:
+    checked: CheckedAnswer
+    passages: list[Passage] = field(default_factory=list)
+    attempts: int = 0
+    memories: list[Recalled] = field(default_factory=list)  # Only those the model was shown.
+
+    @property
+    def prompt(self) -> str:
+        return MEMORY_ANSWER_PROMPT if self.memories else ANSWER_PROMPT
+
+    def notes(self) -> dict[UUID, str | None]:
+        """The memories behind the answer. A preference shapes it and has no sentence."""
+        by_ref = {f"M{i}": m for i, m in enumerate(self.memories, start=1)}
+        cited = {by_ref[n.ref].id: n.text for n in self.checked.notes}
+        applied = [m.id for m in self.memories if m.kind == "preference"]
+        used = applied if self.checked.status != "declined_spoiler" else []
+        return {**dict.fromkeys(used), **cited}
+
+
 async def answer_question(
     db: Database, sarvam: SarvamClient, reader_id: UUID, book_id: UUID, question: Question
 ) -> dict[str, Any]:
@@ -78,7 +107,8 @@ async def answer_question(
         )
         earlier = await events.find(conn, reader_id, f"explanation:{event['event_id']}")
         if earlier:
-            return _response(event, earlier, log)
+            notes = await recall.notes_of(conn, reader_id, earlier["event_id"])
+            return _response(event, earlier, notes, log)
         await enforce_limits(conn, reader_id, sarvam)
 
     try:
@@ -88,7 +118,7 @@ async def answer_question(
             finished=finished,
             preset=question.preset,
         )
-        checked, passages, attempts = await _produce(
+        produced = await _produce(
             db, sarvam, log, reader_id, book_id, question, route, selected, limit, finished
         )
     finally:
@@ -98,8 +128,9 @@ async def answer_question(
                 saved = CallLog(log.request_id, list(log.rows))
                 await saved.save(conn, reader_id)
 
-    async with db.reader_tx(reader_id) as conn:
-        by_ref = {f"P{i}": p for i, p in enumerate(passages, start=1)}
+    checked, notes = produced.checked, produced.notes()
+    async with (db.writer_tx if notes else db.reader_tx)(reader_id) as conn:
+        by_ref = {f"P{i}": p for i, p in enumerate(produced.passages, start=1)}
         citations = [
             events.Citation(
                 passage_id=by_ref[c.ref].id,
@@ -109,7 +140,7 @@ async def answer_question(
             )
             for c in checked.citations
         ]
-        explanation, _ = await events.record(
+        explanation, created = await events.record(
             conn,
             reader_id,
             events.ExplanationGenerated(
@@ -119,9 +150,9 @@ async def answer_question(
                 answer=checked.answer,
                 answer_language=question.answer_language,
                 citations=citations,
-                model=sarvam.settings.chat_model if attempts else None,
-                prompt_version=ANSWER_PROMPT,
-                attempts=attempts,
+                model=sarvam.settings.chat_model if produced.attempts else None,
+                prompt_version=produced.prompt,
+                attempts=produced.attempts,
             ),
             f"explanation:{event['event_id']}",
             book_id=book_id,
@@ -129,7 +160,10 @@ async def answer_question(
             session_id=question.session_id,
             keep_first=True,
         )
-    return _response(event, explanation, log)
+        if notes and created:
+            await writer.save_notes(conn, reader_id, explanation["event_id"], notes)
+        saved_notes = await recall.notes_of(conn, reader_id, explanation["event_id"])
+    return _response(event, explanation, saved_notes, log)
 
 
 async def _produce(
@@ -143,11 +177,12 @@ async def _produce(
     selected: list[tuple[Passage, str]],
     limit: int,
     finished: bool,
-) -> tuple[CheckedAnswer, list[Passage], int]:
+) -> Produced:
     declined = CheckedAnswer("declined_spoiler", SPOILER_ANSWER[question.answer_language])
     if route == "spoiler_request":
-        return declined, [], 0
+        return Produced(declined)
 
+    query: SearchQuery | None = None
     if selected:
         seqs = [p.seq for p, _ in selected]
         first, last = min(seqs), max(seqs)
@@ -156,54 +191,69 @@ async def _produce(
             passages = await retrieval.load(
                 conn, book_id, around, limit_seq=limit, always=frozenset(seqs)
             )
+            use_memory = (
+                route != "translate_selection"
+                and sarvam.settings.memory_enabled
+                and await recall.has_any(conn, reader_id, book_id)
+            )
+        memories: list[Recalled] = []
+        if use_memory:
+            # A ready-made button has no words of the reader, so the selected words are the topic.
+            words = "\n".join(text for _, text in selected)[:400]
+            topic = words if question.preset else f"{question.text}\n{words}"
+            query = await _prepare(sarvam, log, topic)
+            async with db.reader_tx(reader_id) as conn:
+                memories = await recall.recall(conn, reader_id, book_id, limit, query)
     else:
-        passages = await _retrieve(db, sarvam, log, reader_id, book_id, question.text, limit)
+        query = await _prepare(sarvam, log, question.text)
+        async with db.reader_tx(reader_id) as conn:
+            passages = await retrieval.search(conn, book_id, limit, query)
+            memories = (
+                await recall.recall(conn, reader_id, book_id, limit, query)
+                if sarvam.settings.memory_enabled
+                else []
+            )
 
-    checked, attempts = await _generate(
-        db, sarvam, log, reader_id, book_id, question, route, selected, passages, limit, finished
-    )
+    english = question.text if query is None else query.english
+    own_words = recall.is_about_reader(english)
+
+    async def write(
+        sources: list[Passage], notes: list[Recalled], budget: int
+    ) -> tuple[CheckedAnswer | None, int]:
+        return await _generate(
+            db, sarvam, log, reader_id, book_id, question, route, selected, sources, notes,
+            limit, finished, own_words=own_words, budget=budget,
+        )  # fmt: skip
+
+    checked, attempts = await write(passages, memories, MAX_GENERATIONS)
     if checked and checked.status == "not_in_text" and selected and route == "explain_selection":
         # The selection was not enough. Search the rest of what the reader has read, once.
-        wider = await _retrieve(db, sarvam, log, reader_id, book_id, question.text, limit)
+        query = await _prepare(sarvam, log, question.text)
+        async with db.reader_tx(reader_id) as conn:
+            wider = await retrieval.search(conn, book_id, limit, query)
         merged = sorted({p.seq: p for p in [*wider, *passages]}.values(), key=lambda p: p.seq)
-        again, more = await _generate(
-            db,
-            sarvam,
-            log,
-            reader_id,
-            book_id,
-            question,
-            route,
-            selected,
-            merged,
-            limit,
-            finished,
-            budget=1,
-        )
+        again, more = await write(merged, memories, 1)
         attempts += more
         if again and again.status != "not_in_text":
             checked, passages = again, merged
+    if checked is None and memories:
+        # A memory must never cost the reader an answer about the book.
+        checked, more = await write(passages, [], 1)
+        attempts, memories = attempts + more, []
+    if checked is None and own_words:
+        # Nothing is remembered, and each reply invented something.
+        checked = CheckedAnswer("not_in_text", NOTHING_KEPT_ANSWER[question.answer_language])
     if checked is None:
         raise ApiError(
             502,
             "answer_unverified",
             "The answer did not match the book, so it is not shown. Try again or ask differently.",
         )
-    return checked, passages, attempts
+    return Produced(checked, passages, attempts, memories)
 
 
-async def _retrieve(
-    db: Database,
-    sarvam: SarvamClient,
-    log: CallLog,
-    reader_id: UUID,
-    book_id: UUID,
-    question: str,
-    limit: int,
-) -> list[Passage]:
-    query = await retrieval.prepare_query(question, retrieval.is_english(question), sarvam, log)
-    async with db.reader_tx(reader_id) as conn:
-        return await retrieval.search(conn, book_id, limit, query)
+async def _prepare(sarvam: SarvamClient, log: CallLog, text: str) -> SearchQuery:
+    return await retrieval.prepare_query(text, retrieval.is_english(text), sarvam, log)
 
 
 async def _generate(
@@ -216,21 +266,26 @@ async def _generate(
     route: str,
     selected: list[tuple[Passage, str]],
     passages: list[Passage],
+    memories: list[Recalled],
     limit: int,
     finished: bool,
     *,
-    budget: int = MAX_GENERATIONS,
+    own_words: bool,
+    budget: int,
 ) -> tuple[CheckedAnswer | None, int]:
     sources = {f"P{i}": p.content for i, p in enumerate(passages, start=1)}
+    refs = frozenset(f"M{i}" for i in range(1, len(memories) + 1))
+    wishes = frozenset(f"M{i}" for i, m in enumerate(memories, 1) if m.kind == "preference")
     language = question.answer_language
+    prompt = MEMORY_ANSWER_PROMPT if memories else ANSWER_PROMPT
     messages = [
-        {"role": "system", "content": answer_system_prompt(route, language)},
-        {"role": "user", "content": _user_message(question.text, selected, passages)},
+        {"role": "system", "content": answer_system_prompt(route, language, prompt)},
+        {"role": "user", "content": _user_message(question.text, selected, passages, memories)},
     ]
     for attempt in range(1, budget + 1):
         try:
             raw = await sarvam.chat(
-                messages, log, prompt_version=ANSWER_PROMPT, max_tokens=MAX_OUTPUT_TOKENS
+                messages, log, prompt_version=prompt, max_tokens=MAX_OUTPUT_TOKENS
             )
         except SarvamError as error:
             raise ApiError(
@@ -239,14 +294,26 @@ async def _generate(
                 "The answer service did not respond. Your question is saved. Try again.",
             ) from error
         try:
-            checked = check_answer(raw, sources, language)
+            checked = check_answer(raw, sources, language, refs, wishes, own_words)
             if checked.status == "declined_spoiler":
                 return CheckedAnswer("declined_spoiler", SPOILER_ANSWER[language]), attempt
+            own = [m.text for m in memories if m.kind != "preference"]
+            if repeats_memory(checked.answer, own, " ".join([question.text, *sources.values()])):
+                raise InvalidAnswer(
+                    "ANSWER repeats the words of a note. Write there only what the passages say, "
+                    "and take an example from somewhere else."
+                )
             if not finished:
                 names = [*checked.names, *(latin_names(checked.answer) if language == "en" else [])]
-                known = " ".join([question.text, *sources.values()])
+                # In a note, the first word of a sentence counts too.
+                notes = " ".join(n.text for n in checked.notes)
+                openers = re.findall(r"(?:^|[.!?] )([A-Z][a-z]+)", notes)
+                names += re.findall(r"(?<![.!?] )(?<!^)\b[A-Z][a-z]+", notes)
+                known = " ".join([question.text, *sources.values(), *(m.text for m in memories)])
                 async with db.reader_tx(reader_id) as conn:
-                    leaked = await retrieval.leaked_names(conn, book_id, limit, names, known)
+                    leaked = await retrieval.leaked_names(
+                        conn, book_id, limit, names, known, openers
+                    )
                 if leaked:
                     # Do not repeat the names: the correction must not teach them to the model.
                     raise InvalidAnswer(
@@ -273,6 +340,9 @@ def _reason_code(reason: str) -> str:
         ("longer", "too_long"),
         ("language", "wrong_language"),
         ("citation", "no_valid_citation"),
+        ("about the reader", "claim_about_reader"),
+        ("words of a note", "memory_in_answer"),
+        ("PERSONAL", "no_valid_note"),
         ("name", "unread_name"),
     ):
         if marker in reason:
@@ -281,11 +351,18 @@ def _reason_code(reason: str) -> str:
 
 
 def _user_message(
-    question: str, selected: list[tuple[Passage, str]], passages: list[Passage]
+    question: str,
+    selected: list[tuple[Passage, str]],
+    passages: list[Passage],
+    memories: list[Recalled],
 ) -> str:
     parts = [
         f'<passage ref="P{i}" chapter="{_inert(p.chapter_title)}">\n{_inert(p.content)}\n</passage>'
         for i, p in enumerate(passages, start=1)
+    ]
+    parts += [
+        f'<memory ref="M{i}" kind="{m.kind}">\n{_inert(m.text)}\n</memory>'
+        for i, m in enumerate(memories, start=1)
     ]
     if selected:
         parts.append(f"<selected>\n{_inert(chr(10).join(t for _, t in selected))}\n</selected>")
@@ -295,7 +372,8 @@ def _user_message(
 
 def _inert(text: str) -> str:
     """Stop book text and questions from closing or opening our own tags."""
-    return re.sub(r"<(?=/?(?:passage|selected|question)\b)", "(", text, flags=re.IGNORECASE)
+    tags = r"<(?=/?(?:passage|selected|question|memory)\b)"
+    return re.sub(tags, "(", text, flags=re.IGNORECASE)
 
 
 async def _record_correction(
@@ -365,7 +443,10 @@ async def enforce_limits(conn: Connection, reader_id: UUID, sarvam: SarvamClient
 
 
 def _response(
-    question: dict[str, Any], explanation: dict[str, Any], log: CallLog
+    question: dict[str, Any],
+    explanation: dict[str, Any],
+    memories: list[dict[str, Any]],
+    log: CallLog,
 ) -> dict[str, Any]:
     return {
         "question_event_id": question["event_id"],
@@ -376,5 +457,6 @@ def _response(
             for key in ("status", "kind", "answer", "answer_language", "citations", "attempts")
         },
         "selection": question["payload"]["selection"],
+        "memories": memories,
         "cost_inr": round(log.cost_inr, 5),
     }

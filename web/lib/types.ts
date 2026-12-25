@@ -66,8 +66,16 @@ export type Selection = { passage_id: string; start_offset: number; end_offset: 
 export type PickedText = { selections: Selection[]; quote: string };
 
 export type Citation = { seq: number; quote: string; passage_id: string; chapter_title: string };
-export type AnswerStatus = "answered" | "not_in_text" | "declined_spoiler";
+export type AnswerStatus = "answered" | "not_in_text" | "declined_spoiler" | "from_memory";
 export type AnswerKind = "explanation" | "translation";
+
+/** One memory that an answer used. `note` is the sentence about the reader in that answer. */
+export type UsedMemory = {
+  memory_id: string;
+  kind: MemoryKind;
+  text: string;
+  note: string | null;
+};
 
 export type Answer = {
   question_event_id: string;
@@ -77,6 +85,7 @@ export type Answer = {
   answer: string;
   answer_language: Language;
   citations: Citation[];
+  memories: UsedMemory[];
 };
 
 export type Transcript = {
@@ -120,6 +129,7 @@ export type PastQuestion = {
     answer_language: Language;
     citations: Citation[];
   } | null;
+  memories: UsedMemory[];
 };
 
 export type Statement = {
@@ -136,4 +146,38 @@ export type History = {
   reflections: Statement[];
   preferences: Statement[];
   highlights: Highlight[];
+};
+
+export type MemoryKind = "episodic" | "semantic" | "preference";
+
+/** One thing that the reader did, as the proof of a memory. */
+export type Evidence = {
+  event_id: string;
+  type:
+    | "QUESTION_ASKED"
+    | "REFLECTION_RECORDED"
+    | "ANNOTATION_CREATED"
+    | "PASSAGE_HIGHLIGHTED"
+    | "PREFERENCE_STATED"
+    | "MEMORY_CORRECTED";
+  created_at: string;
+  words: string | null;
+  about: string | null;
+  book_id: string | null;
+  book_title: string | null;
+  seq: number | null;
+  chapter_title: string | null;
+};
+
+export type Memory = {
+  id: string;
+  kind: MemoryKind;
+  text: string;
+  status: "active" | "superseded" | "retracted";
+  book_id: string | null;
+  book_title: string | null;
+  supersedes_id: string | null;
+  created_at: string;
+  updated_at: string;
+  evidence: Evidence[];
 };

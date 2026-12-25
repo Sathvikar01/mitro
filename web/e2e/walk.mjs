@@ -3,6 +3,7 @@
 //
 //   E2E_ACCOUNT='{"email":"…","password":"…"}' node e2e/walk.mjs [url] [wav for the microphone]
 import { mkdir } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import path from "node:path";
 
 import { chromium, devices } from "@playwright/test";
@@ -12,6 +13,8 @@ const voice = process.argv[3];
 const account = JSON.parse(process.env.E2E_ACCOUNT);
 const shots = path.resolve(import.meta.dirname, "../../docs/screenshots");
 await mkdir(shots, { recursive: true });
+
+const THOUGHT = "When Alice runs after the Rabbit, I think of running after the last bus home.";
 
 const results = [];
 const stopped = new Set();
@@ -29,7 +32,13 @@ async function step(name, run) {
     console.log("PASS", name, `${Date.now() - began} ms`);
   } catch (error) {
     results.push(false);
-    console.log("FAIL", name, String(error).slice(0, 700));
+    console.log("FAIL", name, String(error).slice(0, 500), "…", String(error).slice(-500));
+    const page = browser.contexts().at(-1)?.pages().at(-1);
+    const picture = path.join(tmpdir(), `walk-failed-${results.length}.png`);
+    await page?.screenshot({ path: picture }).then(
+      () => console.log("  picture:", picture),
+      () => undefined,
+    );
     if (/sign in|open Alice/.test(name)) stopped.add(group); // The next steps need this one.
   }
 }
@@ -90,7 +99,8 @@ async function select(page, words) {
 }
 const pick = (page, name) =>
   page.getByRole("toolbar", { name: "Selected text" }).getByRole("button", { name }).click();
-const shot = (page, name) => page.screenshot({ path: path.join(shots, `${name}.png`) });
+const shot = (page, name) =>
+  page.screenshot({ path: path.join(shots, `${name}.png`), animations: "disabled" });
 const saved = (page) =>
   page.waitForResponse((r) => r.url().includes("/progress") && r.request().method() === "PUT");
 const overflow = (page) =>
@@ -174,6 +184,10 @@ async function desktop() {
   });
   await step("desktop: jump ahead keeps the boundary", async () => {
     await page.getByRole("button", { name: /^Chapters and search/ }).click();
+    await page
+      .getByRole("navigation", { name: "Chapters" })
+      .getByRole("button", { name: /Pig and Pepper/ })
+      .waitFor();
     await shot(page, "reader-chapters");
     const save = saved(page);
     await page
@@ -196,9 +210,7 @@ async function desktop() {
     await page.locator("[data-passage].found").waitFor();
   });
   await step("desktop: reflection", async () => {
-    await page
-      .getByLabel(/What stays with you/)
-      .fill("Synthetic check: curiosity comes before caution.");
+    await page.getByLabel(/What stays with you/).fill(THOUGHT);
     await page.getByRole("button", { name: "Save reflection" }).click();
     await page.getByText("Your reflection is saved").waitFor();
   });
@@ -271,14 +283,76 @@ async function desktop() {
       .getByRole("button", { name: "Delete A Synthetic Walk" })
       .waitFor({ state: "detached" });
   });
+  const memory = (words) => page.getByRole("listitem").filter({ hasText: words }).first();
+  await step("desktop: Memory shows the reader's words and the proof", async () => {
+    await page.goto("/memory");
+    const kept = memory(/last bus/);
+    await kept.waitFor();
+    await kept.getByRole("button", { name: "Why do you remember this?" }).click();
+    await kept.getByText("You wrote a reflection").waitFor();
+    await kept.getByText(THOUGHT).waitFor();
+  });
+  await step("desktop: tell Serene a wish", async () => {
+    await page.getByLabel(/how you like your answers/).fill("Please keep the answers short.");
+    await page.getByRole("button", { name: "Remember this", exact: true }).click();
+    await page.getByRole("heading", { name: "How you like it" }).waitFor();
+    await memory("Please keep the answers short.").waitFor();
+  });
+  await step("desktop: a later answer shows the memory and links to it", async () => {
+    await page.goto("/library");
+    await page.getByRole("link", { name: "Continue reading" }).click();
+    await page.locator("[data-passage]").first().waitFor();
+    await page.getByRole("banner").getByRole("button", { name: "Ask" }).click();
+    const panel = page.getByRole("region", { name: "Ask Serene" });
+    await panel.getByLabel("English").check();
+    await panel
+      .getByRole("textbox", { name: "Your question" })
+      .fill("What did I compare the run after the Rabbit with?");
+    await panel.getByRole("button", { name: "Ask", exact: true }).click();
+    await panel.getByRole("heading", { name: "From your earlier reading" }).waitFor();
+    const note = panel.getByRole("link", { name: /bus/ });
+    console.log("  note:", await note.innerText());
+    await shot(page, "reader-memory-answer");
+    await note.click();
+    await page.waitForURL("**/memory#*");
+    await memory(/last bus/)
+      .getByText("You wrote a reflection")
+      .waitFor();
+  });
+  await step("desktop: correct a memory", async () => {
+    await memory(/last bus/)
+      .getByRole("button", { name: /^Change this memory/ })
+      .click();
+    await page.getByRole("menuitem", { name: "Correct" }).click();
+    await page
+      .getByRole("textbox", { name: "Your version" })
+      .fill("It makes me think of running after a kite, not after a bus.");
+    await shot(page, "memory-correct");
+    await page.getByRole("button", { name: "Save my version" }).click();
+    await memory("running after a kite").waitFor();
+    const old = page.locator("details");
+    if ((await old.getAttribute("open")) === null) await old.locator("summary").click();
+    await page.getByText("You corrected this").waitFor();
+    await page.getByText("Serene now uses your version").waitFor({ state: "detached" });
+    await page.screenshot({ path: path.join(shots, "memory.png"), fullPage: true });
+  });
+  await step("desktop: delete a memory and its earlier version", async () => {
+    await memory("running after a kite")
+      .getByRole("button", { name: /^Change this memory/ })
+      .click();
+    await page.getByRole("menuitem", { name: "Delete" }).click();
+    await page.getByRole("button", { name: "Delete memory" }).click();
+    await memory("running after a kite").waitFor({ state: "detached" });
+    await page.getByText("You corrected this").waitFor({ state: "detached" });
+  });
   await step("desktop: history shows what happened, delete works", async () => {
     await page.goto("/history");
     await page.getByText("asked by voice").waitFor();
-    await page.getByText("curiosity comes before caution").waitFor();
+    await page.getByText(THOUGHT).waitFor();
     await page.waitForTimeout(300);
     await page.screenshot({ path: path.join(shots, "history.png"), fullPage: true });
     await page.getByRole("button", { name: "Delete this reflection" }).click();
-    await page.getByText("curiosity comes before caution").waitFor({ state: "detached" });
+    await page.getByText(THOUGHT).waitFor({ state: "detached" });
   });
   await step("desktop: no errors in the browser console", async () => {
     expect(problems.length === 0, problems.join("\n"));
@@ -327,7 +401,28 @@ async function phone() {
   await context.close();
 }
 
+async function phoneMemory() {
+  const { context, page, problems } = await open({ ...devices["Pixel 7"] });
+  await step("small phone: sign in, the Memory page fits", async () => {
+    await signIn(page);
+    await page.goto("/memory");
+    await page.getByRole("button", { name: "Why do you remember this?" }).first().click();
+    await page.getByText("Looking at your latest reading").waitFor({ state: "detached" });
+    await page.evaluate(() => scrollTo(0, 0));
+    await shot(page, "memory-phone");
+    for (const width of [412, 360, 320]) {
+      await page.setViewportSize({ width, height: 800 });
+      expect((await overflow(page)) <= 0, `the page is wider than a ${width} px screen`);
+    }
+  });
+  await step("small phone: no errors in the browser console", async () => {
+    expect(problems.length === 0, problems.join("\n"));
+  });
+  await context.close();
+}
+
 await Promise.all([desktop(), phone()]);
+await phoneMemory(); // The desktop reader made the memories.
 await browser.close();
 console.log(`${results.filter(Boolean).length}/${results.length} passed`);
 process.exit(results.every(Boolean) ? 0 : 1);

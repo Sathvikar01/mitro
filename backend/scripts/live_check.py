@@ -64,9 +64,17 @@ class Check:
         self.results: list[dict[str, Any]] = []
 
     async def call(self, method: str, path: str, **kwargs: Any) -> tuple[httpx.Response, int]:
-        started = time.monotonic()
-        response = await self.http.request(method, f"/api/v1{path}", headers=self.headers, **kwargs)
-        return response, round((time.monotonic() - started) * 1000)
+        """One request and its time. The script asks faster than a person, so it waits when the
+        limit for one reader stops it. The wait is not in the time."""
+        while True:
+            started = time.monotonic()
+            response = await self.http.request(
+                method, f"/api/v1{path}", headers=self.headers, **kwargs
+            )
+            took = round((time.monotonic() - started) * 1000)
+            if response.status_code != 429 or "too_fast" not in response.text:
+                return response, took
+            await asyncio.sleep(10)
 
     async def json(self, method: str, path: str, **kwargs: Any) -> Any:
         response, _ = await self.call(method, path, **kwargs)

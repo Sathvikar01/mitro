@@ -34,6 +34,20 @@ def pair(new_reader: Callable[[], Reader], sarvam: Any) -> dict[str, Any]:
     )
     sarvam.chat = [reply("Meera carried a lamp.", "P1 | Meera carried a brass lamp")]
     answer = owner.ask(book, "Who carried the lamp?", answer_language="en").json()
+    sarvam.chat = [
+        "ACTION: ADD\nKIND: episodic\nQUOTE E3: Who carried the lamp\n"
+        "MEMORY: Asked who carried the lamp.\nEND"
+    ]
+    owner.ok("POST", f"/sessions/{session}/end")
+    owner.ok("POST", "/memories/consolidation")
+    memory = owner.ok("GET", "/memories")[0]["id"]
+    sarvam.chat = [
+        reply("It was Meera.", "P1 | Meera carried a brass lamp").replace(
+            "NAMES:", "PERSONAL:\nM1 | You asked before who carried the lamp.\nNAMES:"
+        )
+    ]
+    again = owner.ask(book, "Who carried the lamp?", answer_language="en").json()
+    assert again["memories"][0]["memory_id"] == memory
     return {
         "owner": owner,
         "stranger": stranger,
@@ -43,6 +57,7 @@ def pair(new_reader: Callable[[], Reader], sarvam: Any) -> dict[str, Any]:
         "highlight": highlight,
         "question": answer["question_event_id"],
         "explanation": answer["explanation_event_id"],
+        "memory": memory,
     }
 
 
@@ -76,6 +91,13 @@ def test_stranger_gets_404_for_everything(pair: dict[str, Any], sql: Any) -> Non
         ("DELETE", f"/highlights/{pair['highlight']}", {}),
         ("POST", f"/explanations/{pair['explanation']}/audio", {}),
         ("DELETE", f"/events/{pair['question']}", {}),
+        (
+            "POST",
+            f"/memories/{pair['memory']}/correction",
+            {"json": {"text": "Mine now", "idempotency_key": key}},
+        ),
+        ("POST", f"/memories/{pair['memory']}/retraction", {}),
+        ("DELETE", f"/memories/{pair['memory']}", {}),
     ]
     stranger: Reader = pair["stranger"]
     for method, path, extra in attempts:
@@ -84,6 +106,7 @@ def test_stranger_gets_404_for_everything(pair: dict[str, Any], sql: Any) -> Non
     moved = stranger.request("PUT", f"/books/{b}/progress", json=move)
     assert moved.status_code == 409
     assert stranger.ok("GET", f"/books/{b}/highlights") == []
+    assert stranger.ok("GET", "/memories") == []
     assert all(not rows for rows in stranger.ok("GET", "/history").values())
     assert b not in [book["id"] for book in stranger.ok("GET", "/books")]
     # The owner still has everything.
@@ -100,6 +123,11 @@ TABLES = {
     "highlights": "reader_id",
     "reader_events": "reader_id",
     "model_calls": "reader_id",
+    "memories": "reader_id",
+    "memory_notes": "reader_id",
+    "memory_runs": "reader_id",
+    "memory_checkpoints": "reader_id",
+    "memory_proposals": "reader_id",
 }
 
 
@@ -192,6 +220,12 @@ def test_wrong_tokens_are_refused(app_client: TestClient, changes: dict[str, Any
     assert response.status_code == 401
 
 
+def test_a_new_token_works_when_the_server_clock_is_slow(reader: Reader) -> None:
+    token = make_token(reader.id, iat=int(time.time()) + 3)
+    response = reader.client.get("/api/v1/books", headers={"authorization": f"Bearer {token}"})
+    assert response.status_code == 200
+
+
 def test_missing_token_is_refused_on_every_route(app_client: TestClient) -> None:
     paths = app_client.get("/api/v1/openapi.json").json()["paths"]
     assert len(paths) > 15
@@ -200,7 +234,7 @@ def test_missing_token_is_refused_on_every_route(app_client: TestClient) -> None
             continue
         for method in methods:
             url = path.replace("{ordinal}", "1")
-            for name in ("book_id", "session_id", "highlight_id", "event_id"):
+            for name in ("book_id", "session_id", "highlight_id", "event_id", "memory_id"):
                 url = url.replace(f"{{{name}}}", str(uuid.uuid4()))
             assert app_client.request(method, url).status_code == 401, (method, path)
 

@@ -7,6 +7,8 @@ from pathlib import Path
 
 PROMPT_DIR = Path(__file__).resolve().parents[1] / "prompts"
 ANSWER_PROMPT = "answer_v1"
+MEMORY_ANSWER_PROMPT = "answer_v2"  # Used only when memories of the reader fit the question.
+DREAM_PROMPT = "dream_v1"
 
 LANGUAGES = {
     "en": ("English", "Latin"),
@@ -36,8 +38,8 @@ def load(name: str) -> str:
     return (PROMPT_DIR / f"{name}.md").read_text(encoding="utf-8")
 
 
-def answer_system_prompt(route: str, language: str) -> str:
+def answer_system_prompt(route: str, language: str, prompt: str = ANSWER_PROMPT) -> str:
     name, script = LANGUAGES[language]
     task = TASKS[route].format(language=name)
     shape = SHAPES[route].format(language=name)
-    return load(ANSWER_PROMPT).format(language=name, script=script, task=task, shape=shape)
+    return load(prompt).format(language=name, script=script, task=task, shape=shape)

@@ -8,8 +8,10 @@ from uuid import UUID
 from serene_reads import events
 from serene_reads.ai.answers import enforce_limits
 from serene_reads.ai.sarvam import CallLog, SarvamClient, SarvamError
+from serene_reads.ai.validation import MAX_ANSWER_CHARS
 from serene_reads.db import Database
 from serene_reads.errors import ApiError, not_found
+from serene_reads.memory.recall import notes_of
 from serene_reads.reading.books import get_book
 
 MAX_SECONDS = 30.0
@@ -97,12 +99,14 @@ async def speak_explanation(
         if event is None:
             raise not_found("This explanation")
         await enforce_limits(conn, reader_id, sarvam)
+        text = event["payload"]["answer"]
+        for memory in await notes_of(conn, reader_id, event_id):
+            if memory["note"] and len(text) + len(memory["note"]) < MAX_ANSWER_CHARS:
+                text = f"{text} {memory['note']}"
     log = CallLog()
     audio: bytes | None = None
     try:
-        audio = await sarvam.synthesize(
-            event["payload"]["answer"], event["payload"]["answer_language"], log
-        )
+        audio = await sarvam.synthesize(text, event["payload"]["answer_language"], log)
     except SarvamError:
         audio = None
     async with db.reader_tx(reader_id) as conn:

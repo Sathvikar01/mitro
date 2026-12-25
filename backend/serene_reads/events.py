@@ -107,7 +107,7 @@ class Citation(_Payload):
 class ExplanationGenerated(_Payload):
     event_type: Literal["EXPLANATION_GENERATED"] = "EXPLANATION_GENERATED"
     question_event_id: UUID
-    status: Literal["answered", "not_in_text", "declined_spoiler"]
+    status: Literal["answered", "from_memory", "not_in_text", "declined_spoiler"]
     kind: Literal["explanation", "translation"]
     answer: Text
     answer_language: Language
@@ -128,6 +128,14 @@ class PreferenceStated(_Payload):
     value: Text
 
 
+class MemoryCorrected(_Payload):
+    """The reader's own version of something that the companion remembered."""
+
+    event_type: Literal["MEMORY_CORRECTED"] = "MEMORY_CORRECTED"
+    memory_id: UUID
+    text: Text
+
+
 Payload = Annotated[
     BookImported
     | SessionStarted
@@ -140,7 +148,8 @@ Payload = Annotated[
     | TranscriptCorrected
     | ExplanationGenerated
     | ReflectionRecorded
-    | PreferenceStated,
+    | PreferenceStated
+    | MemoryCorrected,
     Field(discriminator="event_type"),
 ]
 payload_adapter: TypeAdapter[Payload] = TypeAdapter(Payload)
@@ -158,6 +167,7 @@ AUTHOR: dict[str, Literal["reader", "model", "system"]] = {
     "EXPLANATION_GENERATED": "model",
     "REFLECTION_RECORDED": "reader",
     "PREFERENCE_STATED": "reader",
+    "MEMORY_CORRECTED": "reader",
 }
 
 

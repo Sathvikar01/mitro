@@ -13,6 +13,7 @@ from serene_reads.ai import answers, speech
 from serene_reads.auth import Reader
 from serene_reads.errors import ApiError
 from serene_reads.events import IdempotencyKey, Language, Text
+from serene_reads.memory import center, writer
 from serene_reads.reading import books, highlights, history, progress
 
 router = APIRouter(prefix="/api/v1")
@@ -81,6 +82,11 @@ class StatementBody(_Body):
     book_id: UUID | None = None
     passage_id: UUID | None = None
     session_id: UUID | None = None
+    idempotency_key: IdempotencyKey
+
+
+class MemoryCorrection(_Body):
+    text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=400)]
     idempotency_key: IdempotencyKey
 
 
@@ -186,8 +192,12 @@ async def start_session(
 
 @router.post("/sessions/{session_id}/end")
 async def end_session(request: Request, reader: Reader, session_id: UUID) -> dict[str, Any]:
-    async with request.app.state.db.reader_tx(reader) as conn:
-        return await progress.end_session(conn, reader, session_id, reason="closed")
+    state = request.app.state
+    async with state.db.reader_tx(reader) as conn:
+        session = await progress.end_session(conn, reader, session_id, reason="closed")
+    # The end is saved. If this part is cut off, the next visit continues it.
+    await center.catch_up(state.db, state.sarvam, reader)
+    return session
 
 
 @router.put("/books/{book_id}/progress")
@@ -341,6 +351,43 @@ async def delete_history(request: Request, reader: Reader, book_id: UUID | None 
 async def delete_event(request: Request, reader: Reader, event_id: UUID) -> None:
     async with request.app.state.db.reader_tx(reader) as conn:
         await history.delete_event(conn, reader, event_id)
+
+
+@router.get("/memories")
+async def list_memories(request: Request, reader: Reader) -> list[dict[str, Any]]:
+    async with request.app.state.db.reader_tx(reader) as conn:
+        return await center.list_memories(conn, reader)
+
+
+@router.post("/memories/consolidation")
+async def catch_up(request: Request, reader: Reader) -> dict[str, Any]:
+    """Read finished sessions that are not read yet. Calling it again changes nothing."""
+    state = request.app.state
+    result = await center.catch_up(state.db, state.sarvam, reader)
+    return {"outcome": result.outcome, "events": result.events, "accepted": result.accepted}
+
+
+@router.post("/memories/{memory_id}/correction")
+async def correct_memory(
+    request: Request, reader: Reader, memory_id: UUID, body: MemoryCorrection
+) -> dict[str, Any]:
+    state = request.app.state
+    new_id = await center.correct(
+        state.db, state.sarvam, reader, memory_id, body.text, body.idempotency_key
+    )
+    return {"id": new_id}
+
+
+@router.post("/memories/{memory_id}/retraction", status_code=204)
+async def retract_memory(request: Request, reader: Reader, memory_id: UUID) -> None:
+    async with request.app.state.db.writer_tx(reader) as conn:
+        await writer.retract(conn, reader, memory_id)
+
+
+@router.delete("/memories/{memory_id}", status_code=204)
+async def delete_memory(request: Request, reader: Reader, memory_id: UUID) -> None:
+    async with request.app.state.db.writer_tx(reader) as conn:
+        await writer.forget(conn, reader, memory_id)
 
 
 @router.get("/usage")

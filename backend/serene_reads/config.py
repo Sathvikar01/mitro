@@ -31,6 +31,8 @@ class Settings(BaseSettings):
     minute_call_limit: int = 30
     # All readers together, in 24 hours.
     daily_spend_limit_inr: float = 200
+    # Off: nothing new is remembered, and answers do not use memories. The Memory page still works.
+    memory_enabled: bool = True
 
 
 @lru_cache

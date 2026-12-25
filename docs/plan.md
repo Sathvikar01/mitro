@@ -1,5 +1,7 @@
 # Plan and acceptance criteria
 
+Phase 2 is at the end of this page.
+
 ## Order of work
 
 1. Audit of Serene, Sarvam, book rights and hackathon rules
@@ -38,3 +40,15 @@ Steps 1 to 8 and 10 are done. Step 9 needs a person, see below.
 2. The reader reads for some minutes, asks at least one question by voice, and closes the book.
 3. On the History page the reader agrees to "The Serene Reads team can use my reading history".
 4. Run `uv run python -m scripts.real_history` in `backend/`. The last line must be 1 or more.
+
+## Phase 2: memory
+
+1. Check phase 1, tag it as the baseline
+2. Freeze 30 scenarios and the annotated facts
+3. Table, gate, writer, consolidation, recall
+4. Prompts, tuned only on own development scenarios
+5. Memory page, notes in answers
+6. Frozen evaluation, blind judge
+7. Deployment and live checks, report
+
+Not a part of this phase: Telegram, daily messages, links between books, and everything of phase 3.

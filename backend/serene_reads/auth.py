@@ -28,7 +28,9 @@ class TokenVerifier:
             algorithms=["ES256", "RS256"],
             audience="authenticated",
             issuer=self.issuer,
-            options={"require": ["exp", "sub", "aud", "iss"]},
+            # A server clock that is one second slow must not refuse a new token. Only the expiry
+            # limits a token, so the time of issue is not checked.
+            options={"require": ["exp", "sub", "aud", "iss"], "verify_iat": False},
         )
         if claims.get("role") != "authenticated" or claims.get("is_anonymous"):
             raise jwt.InvalidTokenError("not a signed-in reader")

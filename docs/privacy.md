@@ -1,0 +1,46 @@
+# Privacy
+
+What the app keeps about a reader, who can see it, and what a deletion does.
+
+## What is stored
+
+| Data | Content | Seen by |
+| --- | --- | --- |
+| Events | Questions, highlights, notes, reflections, wishes, corrections, times | The reader |
+| Memories | Short sentences made from these events, with the ids of the events | The reader |
+| `memory_runs`, `memory_proposals` | Counts, times and reason codes. No text of the reader | The reader |
+| `model_calls` | Service, tokens, time, cost. No text of the reader | The reader |
+| Server logs | Codes and ids. No question, note or memory | The team |
+
+Row level security applies to each table. The team can use a history only when the reader agrees on
+the History page. Recordings are not stored.
+
+Sarvam receives the question, the passages, the few memories that belong to the question, and, for
+consolidation, the reader's own words of finished sessions.
+
+## What the reader can do with a memory
+
+| Action | Effect |
+| --- | --- |
+| Correct | The reader's version takes its place. The old version is closed and not used again |
+| Stop using | The memory stays on the page under "Not in use". Old events cannot bring it back |
+| Delete | The memory, its earlier versions, the corrections with their words, and the notes in earlier answers that used it are deleted |
+| Delete the evidence in History | Each memory that depends on this event is deleted too |
+| Delete the history | Each memory that depends on it is deleted too |
+| Delete the account (by the team) | Every row is deleted |
+
+After "Delete", the reflections and questions that the memory came from stay in History, because
+they are the reader's own words. They are read once and never again, so the memory does not come back
+from them. To remove these words too, delete them in History.
+
+A closed claim can become active again in one case: the reader says it again in new words after the
+memory was closed.
+
+A text of an earlier **answer** is not changed by a deletion. An answer can contain a wish only as its
+form ("short"), and the check stops an answer that repeats a memory outside a note.
+
+## What is never kept
+
+No level of knowledge, no personality, no habit, no health, faith, politics, caste or sexuality. The
+gate refuses such sentences by fixed patterns, and the prompt forbids them. Patterns do not find
+everything: a reader who sees such a memory can delete it on the Memory page.

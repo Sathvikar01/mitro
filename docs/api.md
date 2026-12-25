@@ -73,11 +73,28 @@ answers. A `read` step of more than 120 passages counts as a jump.
 
 Limits: 30 model calls a minute and 400 a day for each reader, and ₹200 a day for the project.
 
+An answer has `memories`: each one with `memory_id`, `kind`, `text` and `note`. The note is the sentence
+about the reader. It is `null` when a wish only changed the form of the answer. Status `from_memory`
+means that the question was about the reader's own earlier words.
+
+## Memory
+
+| Request | Purpose |
+| --- | --- |
+| `GET /memories` | Every memory with status, book, versions and the events that prove it |
+| `POST /memories/consolidation` | Read finished sessions that are not read yet. A second call changes nothing |
+| `POST /memories/{id}/correction` | Replace a memory with the reader's version: `text`, `idempotency_key` |
+| `POST /memories/{id}/retraction` | Stop using a memory. It cannot come back from old events |
+| `DELETE /memories/{id}` | Delete a memory, its earlier versions and their corrections |
+
+A new wish is a statement: `POST /statements` with `PREFERENCE_STATED`, `preference: "in_own_words"`.
+A memory of another reader gives 404. A memory that changed in the meantime gives 409.
+
 ## History
 
 | Request | Purpose |
 | --- | --- |
 | `GET /history?book_id=` | Events, newest first |
 | `POST /statements` | Record a reflection or a preference in the reader's own words |
-| `DELETE /events/{id}` | Delete one event |
-| `DELETE /history?book_id=` | Delete the history |
+| `DELETE /events/{id}` | Delete one event and every memory that depends on it |
+| `DELETE /history?book_id=` | Delete the history and the memories that depend on it |

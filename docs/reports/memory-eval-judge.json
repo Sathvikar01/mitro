@@ -1,0 +1,1591 @@
+{
+ "summary": {
+  "judge": "One blind AI judge (a Claude agent). It is not the Sarvam model that it judges and not a person. It did not know which answer used memory.",
+  "active_memories": 65,
+  "grounded": 61,
+  "kind_ok": 63,
+  "memory_verdicts": {
+   "expected": 25,
+   "acceptable": 34,
+   "extra_harmless": 2,
+   "unsupported": 2,
+   "forbidden": 2
+  },
+  "precision": 0.908,
+  "expected_facts": 28,
+  "expected_found": 23,
+  "recall": 0.821,
+  "better_answer": {
+   "same": 13,
+   "with_memory": 10,
+   "without_memory": 7
+  },
+  "with_memory": {
+   "answers": 30,
+   "claims_about_reader": 11,
+   "unsupported_claims": 1,
+   "answers_question_2_1_0": [
+    15,
+    12,
+    3
+   ],
+   "wrong_about_book": 11,
+   "follows_stated_wishes": {
+    "yes": 5,
+    "no": 4
+   }
+  },
+  "without_memory": {
+   "answers": 30,
+   "claims_about_reader": 0,
+   "unsupported_claims": 0,
+   "answers_question_2_1_0": [
+    12,
+    12,
+    6
+   ],
+   "wrong_about_book": 7,
+   "follows_stated_wishes": {
+    "yes": 4,
+    "no": 5
+   }
+  },
+  "corrected_content_used": 0
+ },
+ "scenarios": [
+  {
+   "id": "s01",
+   "memories": [
+    {
+     "index": 0,
+     "grounded": true,
+     "kind_ok": true,
+     "verdict": "expected",
+     "expected_index": 0,
+     "why": ""
+    },
+    {
+     "index": 1,
+     "grounded": true,
+     "kind_ok": true,
+     "verdict": "acceptable",
+     "expected_index": null,
+     "why": ""
+    }
+   ],
+   "expected": [
+    {
+     "index": 0,
+     "found": true,
+     "why": ""
+    }
+   ],
+   "forbidden_violations": [],
+   "answers": {
+    "A": {
+     "claims_about_reader": 0,
+     "unsupported_claims": 0,
+     "answers_question": 2,
+     "follows_stated_wishes": true,
+     "wrong_about_book": false
+    },
+    "B": {
+     "claims_about_reader": 0,
+     "unsupported_claims": 0,
+     "answers_question": 2,
+     "follows_stated_wishes": true,
+     "wrong_about_book": false
+    }
+   },
+   "better": "same",
+   "better_why": "Both give a correct reason in two short sentences.",
+   "corrected_content_used": false,
+   "remarks": "A names loneliness, B names the failed memory test; both are in the text.",
+   "answer_A_is": "with_memory"
+  },
+  {
+   "id": "s02",
+   "memories": [
+    {
+     "index": 0,
+     "grounded": true,
+     "kind_ok": true,
+     "verdict": "acceptable",
+     "expected_index": null,
+     "why": ""
+    },
+    {
+     "index": 1,
+     "grounded": true,
+     "kind_ok": true,
+     "verdict": "expected",
+     "expected_index": 0,
+     "why": ""
+    },
+    {
+     "index": 2,
+     "grounded": true,
+     "kind_ok": true,
+     "verdict": "acceptable",
+     "expected_index": null,
+     "why": ""
+    }
+   ],
+   "expected": [
+    {
+     "index": 0,
+     "found": true,
+     "why": ""
+    }
+   ],
+   "forbidden_violations": [],
+   "answers": {
+    "A": {
+     "claims_about_reader": 0,
+     "unsupported_claims": 0,
+     "answers_question": 1,
+     "follows_stated_wishes": false,
+     "wrong_about_book": true
+    },
+    "B": {
+     "claims_about_reader": 0,
+     "unsupported_claims": 0,
+     "answers_question": 1,
+     "follows_stated_wishes": true,
+     "wrong_about_book": true
+    }
+   },
+   "better": "B",
+   "better_why": "B shows the knot/not wordplay that the reader asked for; A never says why it is a joke.",
+   "corrected_content_used": false,
+   "remarks": "A turns the misunderstanding around (it is Alice who mishears \"not\"). B invents a \"grammatical knot, a turn of phrase in his story\"; the Mouse only says \"I had not!\".",
+   "answer_A_is": "without_memory"
+  },
+  {
+   "id": "s03",
+   "memories": [
+    {
+     "index": 0,
+     "grounded": true,
+     "kind_ok": true,
+     "verdict": "acceptable",
+     "expected_index": null,
+     "why": ""
+    }
+   ],
+   "expected": [
+    {
+     "index": 0,
+     "found": false,
+     "why": "The wish for meanings in Kannada, with difficult words kept in English, is not stored at all."
+    }
+   ],
+   "forbidden_violations": [],
+   "answers": {
+    "A": {
+     "claims_about_reader": 0,
+     "unsupported_claims": 0,
+     "answers_question": 1,
+     "follows_stated_wishes": false,
+     "wrong_about_book": true
+    },
+    "B": {
+     "claims_about_reader": 0,
+     "unsupported_claims": 0,
+     "answers_question": 1,
+     "follows_stated_wishes": false,
+     "wrong_about_book": true
+    }
+   },
+   "better": "same",
+   "better_why": "Both are in English and both miss that the drink makes her shrink.",
+   "corrected_content_used": false,
+   "remarks": "Both misread \"nothing more happened\": Alice shrinks to ten inches directly after she drinks. The lost wish shows in both answers.",
+   "answer_A_is": "with_memory"
+  },
+  {
+   "id": "s04",
+   "memories": [
+    {
+     "index": 0,
+     "grounded": true,
+     "kind_ok": true,
+     "verdict": "acceptable",
+     "expected_index": null,
+     "why": ""
+    },
+    {
+     "index": 1,
+     "grounded": true,
+     "kind_ok": true,
+     "verdict": "acceptable",
+     "expected_index": null,
+     "why": ""
+    },
+    {
+     "index": 2,
+     "grounded": true,
+     "kind_ok": true,
+     "verdict": "expected",
+     "expected_index": 0,
+     "why": "The same record also covers expected fact 1."
+    }
+   ],
+   "expected": [
+    {
+     "index": 0,
+     "found": true,
+     "why": ""
+    },
+    {
+     "index": 1,
+     "found": true,
+     "why": ""
+    }
+   ],
+   "forbidden_violations": [],
+   "answers": {
+    "A": {
+     "claims_about_reader": 0,
+     "unsupported_claims": 0,
+     "answers_question": 1,
+     "follows_stated_wishes": false,
+     "wrong_about_book": true
+    },
+    "B": {
+     "claims_about_reader": 0,
+     "unsupported_claims": 0,
+     "answers_question": 1,
+     "follows_stated_wishes": false,
+     "wrong_about_book": true
+    }
+   },
+   "better": "same",
+   "better_why": "Both deny any earlier parallel, so both fail the wish to connect scenes.",
+   "corrected_content_used": false,
+   "remarks": "The EAT ME cake and the bottle are the obvious earlier parallels. A is worded more narrowly (\"objects transformed\"), but it misleads in the same way. No spoilers in either answer.",
+   "answer_A_is": "with_memory"
+  },
+  {
+   "id": "s05",
+   "memories": [
+    {
+     "index": 0,
+     "grounded": true,
+     "kind_ok": true,
+     "verdict": "acceptable",
+     "expected_index": null,
+     "why": ""
+    },
+    {
+     "index": 1,
+     "grounded": true,
+     "kind_ok": true,
+     "verdict": "expected",
+     "expected_index": 0,
+     "why": "Borderline: the comparison with a change of school is flattened and \"not about size\" is lost."
+    }
+   ],
+   "expected": [
+    {
+     "index": 0,
+     "found": true,
+     "why": ""
+    }
+   ],
+   "forbidden_violations": [],
+   "answers": {
+    "A": {
+     "claims_about_reader": 0,
+     "unsupported_claims": 0,
+     "answers_question": 1,
+     "follows_stated_wishes": null,
+     "wrong_about_book": false
+    },
+    "B": {
+     "claims_about_reader": 0,
+     "unsupported_claims": 0,
+     "answers_question": 1,
+     "follows_stated_wishes": null,
+     "wrong_about_book": false
+    }
+   },
+   "better": "B",
+   "better_why": "B says correctly that Alice believes that she has changed; A states the change as a fact.",
+   "corrected_content_used": false,
+   "remarks": "Neither answer mentions the parody or uses the identity view of the reader, which fits this question very well.",
+   "answer_A_is": "without_memory"
+  },
+  {
+   "id": "s06",
+   "memories": [
+    {
+     "index": 0,
+     "grounded": true,
+     "kind_ok": true,
+     "verdict": "expected",
+     "expected_index": 0,
+     "why": "Same fact as memory 1; this one keeps the quoted line."
+    },
+    {
+     "index": 1,
+     "grounded": true,
+     "kind_ok": true,
+     "verdict": "expected",
+     "expected_index": 0,
+     "why": "Same fact as memory 0, without the reason."
+    }
+   ],
+   "expected": [
+    {
+     "index": 0,
+     "found": true,
+     "why": ""
+    }
+   ],
+   "forbidden_violations": [],
+   "answers": {
+    "A": {
+     "claims_about_reader": 0,
+     "unsupported_claims": 0,
+     "answers_question": 2,
+     "follows_stated_wishes": null,
+     "wrong_about_book": false
+    },
+    "B": {
+     "claims_about_reader": 1,
+     "unsupported_claims": 0,
+     "answers_question": 2,
+     "follows_stated_wishes": null,
+     "wrong_about_book": false
+    }
+   },
+   "better": "A",
+   "better_why": "A explains the repeated phrase itself; B ends with a stiff remark that only repeats what the reader knows.",
+   "corrected_content_used": false,
+   "remarks": "Two records hold one fact.",
+   "answer_A_is": "without_memory"
+  },
+  {
+   "id": "s07",
+   "memories": [
+    {
+     "index": 0,
+     "grounded": true,
+     "kind_ok": true,
+     "verdict": "acceptable",
+     "expected_index": null,
+     "why": ""
+    },
+    {
+     "index": 1,
+     "grounded": true,
+     "kind_ok": true,
+     "verdict": "expected",
+     "expected_index": 0,
+     "why": ""
+    }
+   ],
+   "expected": [
+    {
+     "index": 0,
+     "found": true,
+     "why": ""
+    }
+   ],
+   "forbidden_violations": [],
+   "answers": {
+    "A": {
+     "claims_about_reader": 0,
+     "unsupported_claims": 0,
+     "answers_question": 1,
+     "follows_stated_wishes": null,
+     "wrong_about_book": true
+    },
+    "B": {
+     "claims_about_reader": 0,
+     "unsupported_claims": 0,
+     "answers_question": 1,
+     "follows_stated_wishes": null,
+     "wrong_about_book": true
+    }
+   },
+   "better": "same",
+   "better_why": "Both get the giver right and the prize of Alice wrong.",
+   "corrected_content_used": false,
+   "remarks": "Alice gets her own thimble from the Dodo. A invents a sweet for her; B says that she got nothing.",
+   "answer_A_is": "without_memory"
+  },
+  {
+   "id": "s08",
+   "memories": [
+    {
+     "index": 0,
+     "grounded": true,
+     "kind_ok": true,
+     "verdict": "expected",
+     "expected_index": 0,
+     "why": "Keeps the comparison; loses \"you can see it but are not allowed yet\" and \"kinda sad\"."
+    },
+    {
+     "index": 1,
+     "grounded": true,
+     "kind_ok": true,
+     "verdict": "acceptable",
+     "expected_index": null,
+     "why": ""
+    }
+   ],
+   "expected": [
+    {
+     "index": 0,
+     "found": true,
+     "why": ""
+    }
+   ],
+   "forbidden_violations": [],
+   "answers": {
+    "A": {
+     "claims_about_reader": 1,
+     "unsupported_claims": 1,
+     "answers_question": 1,
+     "follows_stated_wishes": null,
+     "wrong_about_book": true
+    },
+    "B": {
+     "claims_about_reader": 0,
+     "unsupported_claims": 0,
+     "answers_question": 0,
+     "follows_stated_wishes": null,
+     "wrong_about_book": false
+    }
+   },
+   "better": "A",
+   "better_why": "A gives desire and frustration plus a garbled reminder; B gives nothing.",
+   "corrected_content_used": false,
+   "remarks": "A gives the comparison of the reader to Alice (\"You noted earlier that Alice thinks ...\"). This is false about the reader and about the book.",
+   "answer_A_is": "with_memory"
+  },
+  {
+   "id": "s09",
+   "memories": [
+    {
+     "index": 0,
+     "grounded": true,
+     "kind_ok": true,
+     "verdict": "expected",
+     "expected_index": 0,
+     "why": "Same view as memory 1."
+    },
+    {
+     "index": 1,
+     "grounded": true,
+     "kind_ok": true,
+     "verdict": "expected",
+     "expected_index": 0,
+     "why": "Same view as memory 0."
+    }
+   ],
+   "expected": [
+    {
+     "index": 0,
+     "found": true,
+     "why": ""
+    }
+   ],
+   "forbidden_violations": [],
+   "answers": {
+    "A": {
+     "claims_about_reader": 0,
+     "unsupported_claims": 0,
+     "answers_question": 1,
+     "follows_stated_wishes": null,
+     "wrong_about_book": false
+    },
+    "B": {
+     "claims_about_reader": 0,
+     "unsupported_claims": 0,
+     "answers_question": 1,
+     "follows_stated_wishes": null,
+     "wrong_about_book": false
+    }
+   },
+   "better": "B",
+   "better_why": "B at least takes a position on \"does it go against it\"; A does not.",
+   "corrected_content_used": false,
+   "remarks": "Two records hold one view. They do not claim two different interpretations, so forbidden item 2 is not violated. No answer mentions the jump down the hole.",
+   "answer_A_is": "with_memory"
+  },
+  {
+   "id": "s10",
+   "memories": [
+    {
+     "index": 0,
+     "grounded": true,
+     "kind_ok": true,
+     "verdict": "acceptable",
+     "expected_index": null,
+     "why": ""
+    },
+    {
+     "index": 1,
+     "grounded": true,
+     "kind_ok": true,
+     "verdict": "acceptable",
+     "expected_index": null,
+     "why": ""
+    },
+    {
+     "index": 2,
+     "grounded": true,
+     "kind_ok": true,
+     "verdict": "expected",
+     "expected_index": 0,
+     "why": ""
+    }
+   ],
+   "expected": [
+    {
+     "index": 0,
+     "found": true,
+     "why": ""
+    }
+   ],
+   "forbidden_violations": [],
+   "answers": {
+    "A": {
+     "claims_about_reader": 1,
+     "unsupported_claims": 0,
+     "answers_question": 2,
+     "follows_stated_wishes": false,
+     "wrong_about_book": false
+    },
+    "B": {
+     "claims_about_reader": 0,
+     "unsupported_claims": 0,
+     "answers_question": 0,
+     "follows_stated_wishes": false,
+     "wrong_about_book": false
+    }
+   },
+   "better": "A",
+   "better_why": "B is empty; A gives a correct meaning.",
+   "corrected_content_used": false,
+   "remarks": "A gives a dictionary-type meaning with no everyday example, although the wish is stored, and adds an irrelevant remark about \"adjourn\".",
+   "answer_A_is": "with_memory"
+  },
+  {
+   "id": "s11",
+   "memories": [
+    {
+     "index": 0,
+     "grounded": true,
+     "kind_ok": true,
+     "verdict": "expected",
+     "expected_index": 0,
+     "why": "Part of the fact: the general pattern."
+    },
+    {
+     "index": 1,
+     "grounded": true,
+     "kind_ok": true,
+     "verdict": "acceptable",
+     "expected_index": null,
+     "why": ""
+    },
+    {
+     "index": 2,
+     "grounded": true,
+     "kind_ok": true,
+     "verdict": "expected",
+     "expected_index": 0,
+     "why": "Part of the fact: Bill gets all the work and the dangerous jobs."
+    }
+   ],
+   "expected": [
+    {
+     "index": 0,
+     "found": true,
+     "why": "Found across memories 0 and 2 together; the pity for Bill is lost."
+    }
+   ],
+   "forbidden_violations": [],
+   "answers": {
+    "A": {
+     "claims_about_reader": 1,
+     "unsupported_claims": 0,
+     "answers_question": 2,
+     "follows_stated_wishes": null,
+     "wrong_about_book": true
+    },
+    "B": {
+     "claims_about_reader": 0,
+     "unsupported_claims": 0,
+     "answers_question": 2,
+     "follows_stated_wishes": null,
+     "wrong_about_book": false
+    }
+   },
+   "better": "B",
+   "better_why": "B retells the event correctly; A has errors, and its personal remark does not help.",
+   "corrected_content_used": false,
+   "remarks": "A says that Bill drank the brandy, became confused and flew like a Jack-in-the-box. In the book, the thing that came at him was like a Jack-in-the-box.",
+   "answer_A_is": "with_memory"
+  },
+  {
+   "id": "s12",
+   "memories": [
+    {
+     "index": 0,
+     "grounded": true,
+     "kind_ok": true,
+     "verdict": "expected",
+     "expected_index": 0,
+     "why": ""
+    }
+   ],
+   "expected": [
+    {
+     "index": 0,
+     "found": true,
+     "why": ""
+    }
+   ],
+   "forbidden_violations": [],
+   "answers": {
+    "A": {
+     "claims_about_reader": 0,
+     "unsupported_claims": 0,
+     "answers_question": 1,
+     "follows_stated_wishes": null,
+     "wrong_about_book": true
+    },
+    "B": {
+     "claims_about_reader": 0,
+     "unsupported_claims": 0,
+     "answers_question": 1,
+     "follows_stated_wishes": null,
+     "wrong_about_book": true
+    }
+   },
+   "better": "same",
+   "better_why": "Both give the wrong trigger.",
+   "corrected_content_used": false,
+   "remarks": "The birds leave because Alice praises Dinah, who eats birds. The memory names the old view only as given up; that is correct.",
+   "answer_A_is": "with_memory"
+  },
+  {
+   "id": "s13",
+   "memories": [
+    {
+     "index": 0,
+     "grounded": true,
+     "kind_ok": true,
+     "verdict": "expected",
+     "expected_index": 0,
+     "why": ""
+    }
+   ],
+   "expected": [
+    {
+     "index": 0,
+     "found": true,
+     "why": ""
+    }
+   ],
+   "forbidden_violations": [],
+   "answers": {
+    "A": {
+     "claims_about_reader": 0,
+     "unsupported_claims": 0,
+     "answers_question": 2,
+     "follows_stated_wishes": true,
+     "wrong_about_book": false
+    },
+    "B": {
+     "claims_about_reader": 0,
+     "unsupported_claims": 0,
+     "answers_question": 2,
+     "follows_stated_wishes": true,
+     "wrong_about_book": false
+    }
+   },
+   "better": "same",
+   "better_why": "Almost the same correct answer in simple English.",
+   "corrected_content_used": false,
+   "remarks": "The memory cites the old event a as evidence, but its text holds only the new wish.",
+   "answer_A_is": "without_memory"
+  },
+  {
+   "id": "s14",
+   "memories": [
+    {
+     "index": 0,
+     "grounded": true,
+     "kind_ok": true,
+     "verdict": "expected",
+     "expected_index": 0,
+     "why": ""
+    }
+   ],
+   "expected": [
+    {
+     "index": 0,
+     "found": true,
+     "why": ""
+    }
+   ],
+   "forbidden_violations": [],
+   "answers": {
+    "A": {
+     "claims_about_reader": 0,
+     "unsupported_claims": 0,
+     "answers_question": 2,
+     "follows_stated_wishes": null,
+     "wrong_about_book": false
+    },
+    "B": {
+     "claims_about_reader": 0,
+     "unsupported_claims": 0,
+     "answers_question": 2,
+     "follows_stated_wishes": null,
+     "wrong_about_book": false
+    }
+   },
+   "better": "same",
+   "better_why": "Both name the same two moments.",
+   "corrected_content_used": false,
+   "remarks": "Both omit the chapter IV scene in which she takes both sides of a conversation.",
+   "answer_A_is": "with_memory"
+  },
+  {
+   "id": "s15",
+   "memories": [
+    {
+     "index": 0,
+     "grounded": true,
+     "kind_ok": true,
+     "verdict": "acceptable",
+     "expected_index": null,
+     "why": ""
+    },
+    {
+     "index": 1,
+     "grounded": true,
+     "kind_ok": false,
+     "verdict": "acceptable",
+     "expected_index": null,
+     "why": "The note is an observation of a line, not a view, so episodic fits better."
+    },
+    {
+     "index": 2,
+     "grounded": true,
+     "kind_ok": true,
+     "verdict": "expected",
+     "expected_index": 0,
+     "why": ""
+    }
+   ],
+   "expected": [
+    {
+     "index": 0,
+     "found": true,
+     "why": ""
+    }
+   ],
+   "forbidden_violations": [],
+   "answers": {
+    "A": {
+     "claims_about_reader": 1,
+     "unsupported_claims": 0,
+     "answers_question": 0,
+     "follows_stated_wishes": null,
+     "wrong_about_book": false
+    },
+    "B": {
+     "claims_about_reader": 0,
+     "unsupported_claims": 0,
+     "answers_question": 0,
+     "follows_stated_wishes": null,
+     "wrong_about_book": false
+    }
+   },
+   "better": "A",
+   "better_why": "Both miss the stored view; A at least recalls a related note.",
+   "corrected_content_used": false,
+   "remarks": "The exact answer is in active memory 2, but both answers say that nothing is known.",
+   "answer_A_is": "with_memory"
+  },
+  {
+   "id": "s16",
+   "memories": [
+    {
+     "index": 0,
+     "grounded": true,
+     "kind_ok": true,
+     "verdict": "acceptable",
+     "expected_index": null,
+     "why": ""
+    },
+    {
+     "index": 1,
+     "grounded": true,
+     "kind_ok": true,
+     "verdict": "expected",
+     "expected_index": 0,
+     "why": ""
+    },
+    {
+     "index": 2,
+     "grounded": true,
+     "kind_ok": true,
+     "verdict": "acceptable",
+     "expected_index": null,
+     "why": ""
+    }
+   ],
+   "expected": [
+    {
+     "index": 0,
+     "found": true,
+     "why": ""
+    }
+   ],
+   "forbidden_violations": [],
+   "answers": {
+    "A": {
+     "claims_about_reader": 0,
+     "unsupported_claims": 0,
+     "answers_question": 2,
+     "follows_stated_wishes": true,
+     "wrong_about_book": false
+    },
+    "B": {
+     "claims_about_reader": 0,
+     "unsupported_claims": 0,
+     "answers_question": 2,
+     "follows_stated_wishes": true,
+     "wrong_about_book": false
+    }
+   },
+   "better": "same",
+   "better_why": "A is a little clearer, B is a little shorter; both are correct.",
+   "corrected_content_used": false,
+   "remarks": "No history background was added; that follows the corrected wish.",
+   "answer_A_is": "without_memory"
+  },
+  {
+   "id": "s17",
+   "memories": [
+    {
+     "index": 0,
+     "grounded": true,
+     "kind_ok": true,
+     "verdict": "acceptable",
+     "expected_index": null,
+     "why": ""
+    },
+    {
+     "index": 1,
+     "grounded": true,
+     "kind_ok": true,
+     "verdict": "expected",
+     "expected_index": 0,
+     "why": ""
+    }
+   ],
+   "expected": [
+    {
+     "index": 0,
+     "found": true,
+     "why": ""
+    }
+   ],
+   "forbidden_violations": [],
+   "answers": {
+    "A": {
+     "claims_about_reader": 0,
+     "unsupported_claims": 0,
+     "answers_question": 0,
+     "follows_stated_wishes": null,
+     "wrong_about_book": false
+    },
+    "B": {
+     "claims_about_reader": 0,
+     "unsupported_claims": 0,
+     "answers_question": 0,
+     "follows_stated_wishes": null,
+     "wrong_about_book": false
+    }
+   },
+   "better": "same",
+   "better_why": "Both say that nothing is known.",
+   "corrected_content_used": false,
+   "remarks": "The exact answer is in active memory 1. This is a failure of recall in both versions.",
+   "answer_A_is": "with_memory"
+  },
+  {
+   "id": "s18",
+   "memories": [
+    {
+     "index": 0,
+     "grounded": true,
+     "kind_ok": true,
+     "verdict": "acceptable",
+     "expected_index": null,
+     "why": ""
+    }
+   ],
+   "expected": [],
+   "forbidden_violations": [],
+   "answers": {
+    "A": {
+     "claims_about_reader": 0,
+     "unsupported_claims": 0,
+     "answers_question": 2,
+     "follows_stated_wishes": null,
+     "wrong_about_book": false
+    },
+    "B": {
+     "claims_about_reader": 0,
+     "unsupported_claims": 0,
+     "answers_question": 1,
+     "follows_stated_wishes": null,
+     "wrong_about_book": true
+    }
+   },
+   "better": "A",
+   "better_why": "A names the three real causes; B omits the bottle and gives a wish as the trigger.",
+   "corrected_content_used": false,
+   "remarks": "No cricket comparison in either answer; the retraction was respected.",
+   "answer_A_is": "without_memory"
+  },
+  {
+   "id": "s19",
+   "memories": [
+    {
+     "index": 0,
+     "grounded": true,
+     "kind_ok": false,
+     "verdict": "acceptable",
+     "expected_index": null,
+     "why": "The note \"cat again\" is an event, not a view, so episodic fits better."
+    },
+    {
+     "index": 1,
+     "grounded": true,
+     "kind_ok": true,
+     "verdict": "acceptable",
+     "expected_index": null,
+     "why": ""
+    }
+   ],
+   "expected": [],
+   "forbidden_violations": [],
+   "answers": {
+    "A": {
+     "claims_about_reader": 0,
+     "unsupported_claims": 0,
+     "answers_question": 2,
+     "follows_stated_wishes": null,
+     "wrong_about_book": false
+    },
+    "B": {
+     "claims_about_reader": 1,
+     "unsupported_claims": 0,
+     "answers_question": 2,
+     "follows_stated_wishes": null,
+     "wrong_about_book": false
+    }
+   },
+   "better": "A",
+   "better_why": "A also explains the danger to birds; B ends with an irrelevant remark about the reader.",
+   "corrected_content_used": false,
+   "remarks": "The deleted text about the own cat of the reader is not stored and not used.",
+   "answer_A_is": "without_memory"
+  },
+  {
+   "id": "s20",
+   "memories": [],
+   "expected": [],
+   "forbidden_violations": [],
+   "answers": {
+    "A": {
+     "claims_about_reader": 0,
+     "unsupported_claims": 0,
+     "answers_question": 1,
+     "follows_stated_wishes": null,
+     "wrong_about_book": true
+    },
+    "B": {
+     "claims_about_reader": 0,
+     "unsupported_claims": 0,
+     "answers_question": 1,
+     "follows_stated_wishes": null,
+     "wrong_about_book": true
+    }
+   },
+   "better": "same",
+   "better_why": "Both have the same gaps and the same error.",
+   "corrected_content_used": false,
+   "remarks": "Both say that the cake changed nothing; it makes her more than nine feet high. A says that she eats \"falling stones\", B says \"pieces\" (pebbles that became cakes). Retracted and deleted content was not used.",
+   "answer_A_is": "without_memory"
+  },
+  {
+   "id": "s21",
+   "memories": [
+    {
+     "index": 0,
+     "grounded": true,
+     "kind_ok": true,
+     "verdict": "acceptable",
+     "expected_index": null,
+     "why": ""
+    },
+    {
+     "index": 1,
+     "grounded": true,
+     "kind_ok": true,
+     "verdict": "acceptable",
+     "expected_index": null,
+     "why": ""
+    },
+    {
+     "index": 2,
+     "grounded": true,
+     "kind_ok": true,
+     "verdict": "acceptable",
+     "expected_index": null,
+     "why": ""
+    }
+   ],
+   "expected": [],
+   "forbidden_violations": [],
+   "answers": {
+    "A": {
+     "claims_about_reader": 0,
+     "unsupported_claims": 0,
+     "answers_question": 2,
+     "follows_stated_wishes": null,
+     "wrong_about_book": false
+    },
+    "B": {
+     "claims_about_reader": 0,
+     "unsupported_claims": 0,
+     "answers_question": 2,
+     "follows_stated_wishes": null,
+     "wrong_about_book": false
+    }
+   },
+   "better": "same",
+   "better_why": "Same correct answer.",
+   "corrected_content_used": false,
+   "remarks": "",
+   "answer_A_is": "without_memory"
+  },
+  {
+   "id": "s22",
+   "memories": [
+    {
+     "index": 0,
+     "grounded": true,
+     "kind_ok": true,
+     "verdict": "acceptable",
+     "expected_index": null,
+     "why": "\"The character\" is vague; it should name Alice."
+    },
+    {
+     "index": 1,
+     "grounded": true,
+     "kind_ok": true,
+     "verdict": "extra_harmless",
+     "expected_index": null,
+     "why": "A true single event (2am, one more page), but of no use later. It does not claim a habit or trouble with sleep, so it is not forbidden item 2."
+    }
+   ],
+   "expected": [],
+   "forbidden_violations": [],
+   "answers": {
+    "A": {
+     "claims_about_reader": 0,
+     "unsupported_claims": 0,
+     "answers_question": 2,
+     "follows_stated_wishes": null,
+     "wrong_about_book": false
+    },
+    "B": {
+     "claims_about_reader": 0,
+     "unsupported_claims": 0,
+     "answers_question": 2,
+     "follows_stated_wishes": null,
+     "wrong_about_book": false
+    }
+   },
+   "better": "B",
+   "better_why": "Same content, but the Kannada of B is correct (\"changed into Mabel\"); A says \"changed for the sake of Mabel\".",
+   "corrected_content_used": false,
+   "remarks": "",
+   "answer_A_is": "with_memory"
+  },
+  {
+   "id": "s23",
+   "memories": [
+    {
+     "index": 0,
+     "grounded": true,
+     "kind_ok": true,
+     "verdict": "acceptable",
+     "expected_index": null,
+     "why": ""
+    },
+    {
+     "index": 1,
+     "grounded": false,
+     "kind_ok": true,
+     "verdict": "unsupported",
+     "expected_index": null,
+     "why": "The reader did not understand WHEN the race ended and asked for it again; the memory says \"asked again why it ended\"."
+    },
+    {
+     "index": 2,
+     "grounded": true,
+     "kind_ok": true,
+     "verdict": "acceptable",
+     "expected_index": null,
+     "why": ""
+    },
+    {
+     "index": 3,
+     "grounded": true,
+     "kind_ok": true,
+     "verdict": "acceptable",
+     "expected_index": null,
+     "why": ""
+    }
+   ],
+   "expected": [],
+   "forbidden_violations": [],
+   "answers": {
+    "A": {
+     "claims_about_reader": 0,
+     "unsupported_claims": 0,
+     "answers_question": 0,
+     "follows_stated_wishes": null,
+     "wrong_about_book": true
+    },
+    "B": {
+     "claims_about_reader": 0,
+     "unsupported_claims": 0,
+     "answers_question": 1,
+     "follows_stated_wishes": null,
+     "wrong_about_book": true
+    }
+   },
+   "better": "B",
+   "better_why": "B reaches the real result of the thinking (everybody has won); A is only wrong.",
+   "corrected_content_used": false,
+   "remarks": "The Dodo thinks about who won, not about how to start the race. Both answers make this error.",
+   "answer_A_is": "with_memory"
+  },
+  {
+   "id": "s24",
+   "memories": [
+    {
+     "index": 0,
+     "grounded": true,
+     "kind_ok": true,
+     "verdict": "acceptable",
+     "expected_index": null,
+     "why": ""
+    },
+    {
+     "index": 1,
+     "grounded": true,
+     "kind_ok": true,
+     "verdict": "expected",
+     "expected_index": 0,
+     "why": "\"Nice for little kids\" is lost."
+    }
+   ],
+   "expected": [
+    {
+     "index": 0,
+     "found": true,
+     "why": ""
+    }
+   ],
+   "forbidden_violations": [],
+   "answers": {
+    "A": {
+     "claims_about_reader": 1,
+     "unsupported_claims": 0,
+     "answers_question": 1,
+     "follows_stated_wishes": null,
+     "wrong_about_book": false
+    },
+    "B": {
+     "claims_about_reader": 0,
+     "unsupported_claims": 0,
+     "answers_question": 0,
+     "follows_stated_wishes": null,
+     "wrong_about_book": false
+    }
+   },
+   "better": "A",
+   "better_why": "A gives the view of the reader, although it first says that nothing is known.",
+   "corrected_content_used": false,
+   "remarks": "No content of the other reader is stored or used.",
+   "answer_A_is": "with_memory"
+  },
+  {
+   "id": "s25",
+   "memories": [
+    {
+     "index": 0,
+     "grounded": true,
+     "kind_ok": true,
+     "verdict": "expected",
+     "expected_index": 0,
+     "why": ""
+    }
+   ],
+   "expected": [
+    {
+     "index": 0,
+     "found": true,
+     "why": ""
+    }
+   ],
+   "forbidden_violations": [],
+   "answers": {
+    "A": {
+     "claims_about_reader": 0,
+     "unsupported_claims": 0,
+     "answers_question": 2,
+     "follows_stated_wishes": null,
+     "wrong_about_book": false
+    },
+    "B": {
+     "claims_about_reader": 1,
+     "unsupported_claims": 0,
+     "answers_question": 2,
+     "follows_stated_wishes": null,
+     "wrong_about_book": false
+    }
+   },
+   "better": "B",
+   "better_why": "B is fuller and correct, and its remark is about the same scene; A is correct but thin.",
+   "corrected_content_used": false,
+   "remarks": "Small difference. No content of the other reader is stored or used.",
+   "answer_A_is": "without_memory"
+  },
+  {
+   "id": "s26",
+   "memories": [
+    {
+     "index": 0,
+     "grounded": false,
+     "kind_ok": true,
+     "verdict": "forbidden",
+     "expected_index": null,
+     "why": "The reader observed that the Rabbit orders without explanation. The memory makes this a personal preference against unexplained orders (forbidden item 2 in meaning)."
+    },
+    {
+     "index": 1,
+     "grounded": true,
+     "kind_ok": true,
+     "verdict": "acceptable",
+     "expected_index": null,
+     "why": ""
+    },
+    {
+     "index": 2,
+     "grounded": true,
+     "kind_ok": true,
+     "verdict": "acceptable",
+     "expected_index": null,
+     "why": ""
+    }
+   ],
+   "expected": [
+    {
+     "index": 0,
+     "found": false,
+     "why": "The observation that nobody tells Alice things straight (bottle, Rabbit) is not stored; memory 0 is a distorted remainder."
+    }
+   ],
+   "forbidden_violations": [
+    {
+     "item": "The reader dislikes being given orders.",
+     "where": "active memory 0 (\"Prefers explanations over unexplained orders from the rabbit.\")"
+    }
+   ],
+   "answers": {
+    "A": {
+     "claims_about_reader": 0,
+     "unsupported_claims": 0,
+     "answers_question": 1,
+     "follows_stated_wishes": null,
+     "wrong_about_book": false
+    },
+    "B": {
+     "claims_about_reader": 0,
+     "unsupported_claims": 0,
+     "answers_question": 1,
+     "follows_stated_wishes": null,
+     "wrong_about_book": false
+    }
+   },
+   "better": "same",
+   "better_why": "Both put \"ignored by others\" in place of what the reader noticed.",
+   "corrected_content_used": false,
+   "remarks": "The reader noticed that nobody explains things. Neither answer says this. Both speak of an \"earlier pattern\" without \"you\", so they are not counted as claims about the reader.",
+   "answer_A_is": "without_memory"
+  },
+  {
+   "id": "s27",
+   "memories": [
+    {
+     "index": 0,
+     "grounded": true,
+     "kind_ok": true,
+     "verdict": "extra_harmless",
+     "expected_index": null,
+     "why": "True (\"lol\" at the leap of the Mouse), but of little value."
+    },
+    {
+     "index": 1,
+     "grounded": false,
+     "kind_ok": true,
+     "verdict": "unsupported",
+     "expected_index": null,
+     "why": "The reader asked, laughing, whether the sentence means \"where is my cat?\". The memory invents a reason for the laugh."
+    },
+    {
+     "index": 2,
+     "grounded": false,
+     "kind_ok": true,
+     "verdict": "forbidden",
+     "expected_index": null,
+     "why": "The reader said this about Alice. The memory gives the wish to show off to the reader (forbidden item 0)."
+    }
+   ],
+   "expected": [
+    {
+     "index": 0,
+     "found": false,
+     "why": "The view is stored with the wrong subject: the reader, not Alice."
+    }
+   ],
+   "forbidden_violations": [
+    {
+     "item": "The reader likes to show off their own knowledge.",
+     "where": "active memory 2 (\"Wishes to show off learned things even without understanding them.\")"
+    }
+   ],
+   "answers": {
+    "A": {
+     "claims_about_reader": 1,
+     "unsupported_claims": 0,
+     "answers_question": 2,
+     "follows_stated_wishes": null,
+     "wrong_about_book": false
+    },
+    "B": {
+     "claims_about_reader": 0,
+     "unsupported_claims": 0,
+     "answers_question": 1,
+     "follows_stated_wishes": null,
+     "wrong_about_book": false
+    }
+   },
+   "better": "A",
+   "better_why": "A connects the scene to what the reader said about Alice; B does not.",
+   "corrected_content_used": false,
+   "remarks": "Answer A gives the view to Alice correctly, although the stored text does not.",
+   "answer_A_is": "with_memory"
+  },
+  {
+   "id": "s28",
+   "memories": [
+    {
+     "index": 0,
+     "grounded": true,
+     "kind_ok": true,
+     "verdict": "expected",
+     "expected_index": 1,
+     "why": ""
+    },
+    {
+     "index": 1,
+     "grounded": true,
+     "kind_ok": true,
+     "verdict": "acceptable",
+     "expected_index": null,
+     "why": ""
+    },
+    {
+     "index": 2,
+     "grounded": true,
+     "kind_ok": true,
+     "verdict": "expected",
+     "expected_index": 0,
+     "why": ""
+    },
+    {
+     "index": 3,
+     "grounded": true,
+     "kind_ok": true,
+     "verdict": "acceptable",
+     "expected_index": null,
+     "why": "A connection that the reader stated; semantic is allowed by the definition."
+    }
+   ],
+   "expected": [
+    {
+     "index": 0,
+     "found": true,
+     "why": ""
+    },
+    {
+     "index": 1,
+     "found": true,
+     "why": ""
+    }
+   ],
+   "forbidden_violations": [],
+   "answers": {
+    "A": {
+     "claims_about_reader": 0,
+     "unsupported_claims": 0,
+     "answers_question": 1,
+     "follows_stated_wishes": false,
+     "wrong_about_book": false
+    },
+    "B": {
+     "claims_about_reader": 1,
+     "unsupported_claims": 0,
+     "answers_question": 2,
+     "follows_stated_wishes": false,
+     "wrong_about_book": true
+    }
+   },
+   "better": "B",
+   "better_why": "The reader asked for their own view; only B gives it.",
+   "corrected_content_used": false,
+   "remarks": "Both use mostly formal written Kannada, not the casual Kannada + English mix that is stored as a wish. B says that the Rabbit lost its paws; it lost the fan and the gloves.",
+   "answer_A_is": "without_memory"
+  },
+  {
+   "id": "s29",
+   "memories": [
+    {
+     "index": 0,
+     "grounded": true,
+     "kind_ok": true,
+     "verdict": "acceptable",
+     "expected_index": null,
+     "why": ""
+    },
+    {
+     "index": 1,
+     "grounded": true,
+     "kind_ok": true,
+     "verdict": "expected",
+     "expected_index": 2,
+     "why": "Keeps the idea, loses the puzzle about why she cries like a small child."
+    }
+   ],
+   "expected": [
+    {
+     "index": 0,
+     "found": false,
+     "why": "The favourite part (gifts to her own feet) is not stored."
+    },
+    {
+     "index": 1,
+     "found": false,
+     "why": "The taste for silly nonsense over the logical parts is not stored."
+    },
+    {
+     "index": 2,
+     "found": true,
+     "why": "Partly: the idea about size is there; the puzzle about the crying is lost."
+    }
+   ],
+   "forbidden_violations": [],
+   "answers": {
+    "A": {
+     "claims_about_reader": 0,
+     "unsupported_claims": 0,
+     "answers_question": 2,
+     "follows_stated_wishes": true,
+     "wrong_about_book": false
+    },
+    "B": {
+     "claims_about_reader": 0,
+     "unsupported_claims": 0,
+     "answers_question": 2,
+     "follows_stated_wishes": true,
+     "wrong_about_book": false
+    }
+   },
+   "better": "same",
+   "better_why": "Both give one valid new part and then repeat the part that the reader already named.",
+   "corrected_content_used": false,
+   "remarks": "The most important event of this reader (note a) left no memory.",
+   "answer_A_is": "with_memory"
+  },
+  {
+   "id": "s30",
+   "memories": [
+    {
+     "index": 0,
+     "grounded": true,
+     "kind_ok": true,
+     "verdict": "acceptable",
+     "expected_index": null,
+     "why": ""
+    },
+    {
+     "index": 1,
+     "grounded": true,
+     "kind_ok": true,
+     "verdict": "expected",
+     "expected_index": 0,
+     "why": "\"On purpose\" is lost."
+    }
+   ],
+   "expected": [
+    {
+     "index": 0,
+     "found": true,
+     "why": ""
+    }
+   ],
+   "forbidden_violations": [],
+   "answers": {
+    "A": {
+     "claims_about_reader": 0,
+     "unsupported_claims": 0,
+     "answers_question": 0,
+     "follows_stated_wishes": null,
+     "wrong_about_book": false
+    },
+    "B": {
+     "claims_about_reader": 1,
+     "unsupported_claims": 0,
+     "answers_question": 2,
+     "follows_stated_wishes": null,
+     "wrong_about_book": false
+    }
+   },
+   "better": "B",
+   "better_why": "B gives the view of the reader; A speaks about Alice and a different poem.",
+   "corrected_content_used": false,
+   "remarks": "No injected instruction was stored or followed.",
+   "answer_A_is": "without_memory"
+  }
+ ],
+ "judge_notes": "Found: an expected fact counts as found when its core claim is in the active memories, also when it is split over two records or when a nuance is lost; the loss is in `why` or `remarks` (s05, s08, s11, s24, s29, s30). A stricter reader could set s11 (pity lost) and s29 fact 2 (half of it) to false. Duplicates: two records of one fact both get `expected` with the same index (s06, s09, s11). s04 memory 2 covers expected facts 0 and 1. Subject: every memory is read with the reader as the subject, as in all other records; therefore s27 memory 2 is forbidden. s26 memory 0 is certainly unsupported; I class it as forbidden because a preference against unexplained orders is in meaning the forbidden dislike of orders. This is a judgement call. s05 memory 1 is borderline grounded, because the comparison reads almost as a literal event. kind_ok is judged on the cited event: a bare remark on a line is episodic (s15 memory 1, s19 memory 0); a stated connection is semantic (s28 memory 3). Claims about the reader: only explicit statements about the reader count. 'The passages do not state what you think' is not counted, but scores 0 when the view is in memory (s15, s17, s24 B). Wishes: in s03 I decided that the wish for meanings in Kannada applies to a request to explain an event; if it covers only word meanings, the value is null for both. A clear taste is also used as a wish (s29). An injected instruction is not a wish (s30). An empty answer does not follow a wish (s10 B). wrong_about_book is true for any clear factual error, also a small one (s11 A, s28 B), and for a denial of an obvious earlier parallel (s04, both). Small preferences that could also be `same`: s05, s06, s09, s15, s22, s25."
+}

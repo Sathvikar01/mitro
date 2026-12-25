@@ -10,6 +10,7 @@ from __future__ import annotations
 import asyncio
 import re
 from collections import defaultdict
+from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 from uuid import UUID
@@ -149,9 +150,20 @@ async def load(
 
 
 async def leaked_names(
-    conn: Connection, book_id: UUID, limit_seq: int, names: list[str], known: str
+    conn: Connection,
+    book_id: UUID,
+    limit_seq: int,
+    names: list[str],
+    known: str,
+    openers: Sequence[str] = (),
 ) -> list[str]:
-    """Names that the book uses only after the reader's place, so the reader cannot know them."""
+    """Names that the book uses only after the reader's place, so the reader cannot know them.
+
+    `openers` start a sentence, so they can be ordinary words: "You". Such a word is not a name
+    when the book also writes it in lower case.
+    """
+    ordinary = [word for word in openers if word not in names]
+    names = [*names, *ordinary]
     # Whole words only: "Ada" must not match "adapt". A name starts with a capital letter.
     clean = {re.sub(r"[^\w' -]", " ", name).strip() for name in names}
     unknown = [
@@ -167,8 +179,10 @@ async def leaked_names(
             " where not exists (select 1 from passages p where p.book_id = %s and p.seq <= %s"
             "   and p.content ~* ('\\m' || n.name || '\\M'))"
             " and exists (select 1 from passages p where p.book_id = %s and p.seq > %s"
-            "   and p.content ~ ('\\m' || n.name || '\\M'))",
-            (unknown, book_id, limit_seq, book_id, limit_seq),
+            "   and p.content ~ ('\\m' || n.name || '\\M'))"
+            " and not (n.name = any(%s) and exists (select 1 from passages p"
+            "   where p.book_id = %s and p.content ~ ('\\m' || lower(n.name) || '\\M')))",
+            (unknown, book_id, limit_seq, book_id, limit_seq, ordinary, book_id),
         )
     ).fetchall()
     return [row["name"] for row in rows]

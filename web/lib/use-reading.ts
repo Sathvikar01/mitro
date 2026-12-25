@@ -24,7 +24,11 @@ export function useReading(book: Book) {
     const open = () => {
       const session = (id = crypto.randomUUID());
       started = send("POST", `/books/${bookId}/sessions`, { body: { session_id: session } }).then(
-        () => setSessionId(session),
+        () => {
+          setSessionId(session);
+          // The last session can have ended without a memory check. This does it, or does nothing.
+          void send("POST", "/memories/consolidation").catch(() => undefined);
+        },
         () => undefined, // Reading works without a session. The place is still saved.
       );
       const save = async (step: Step, closing: boolean) => {

@@ -231,7 +231,8 @@ export function Companion(props: Props) {
                   type="radio"
                   name="answer-language"
                   className="accent-peacock size-4"
-                  checked={language === l.id}
+                  checked={Boolean(me) && language === l.id}
+                  disabled={!me}
                   onChange={() => chooseLanguage(l.id)}
                 />
                 <span lang={l.id}>{l.own}</span>
@@ -299,6 +300,7 @@ export function Companion(props: Props) {
                 answer: answer.answer,
                 language: answer.answer_language,
                 citations: answer.citations,
+                memories: answer.memories,
               }}
             />
             <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
