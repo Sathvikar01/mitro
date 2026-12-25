@@ -20,6 +20,7 @@ from serene_reads.db import Connection
 
 MAX_CONTEXT_CHARS = 9000
 TOP_PASSAGES = 7
+WINDOW = 2  # Neighbours on each side.
 _RANK_CONSTANT = 20
 
 _COLUMNS = "p.id, p.seq, p.content, p.kind, c.title as chapter_title"
@@ -109,8 +110,8 @@ async def search(
             scores[row["seq"]] += 1 / (_RANK_CONSTANT + rank)
     best = sorted(scores, key=lambda seq: -scores[seq])[:TOP_PASSAGES]
     # Neighbours give a short line of dialogue its meaning. They obey the same limit.
-    wanted = list(best)
-    wanted += [seq + step for seq in best for step in (-1, 1) if seq + step not in scores]
+    steps = [step * side for step in range(1, WINDOW + 1) for side in (-1, 1)]
+    wanted = best + [seq + step for step in steps for seq in best]
     return await load(conn, book_id, wanted, limit_seq=limit_seq)
 
 

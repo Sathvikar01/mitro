@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import uuid
 from collections.abc import Callable
 from typing import Any
@@ -12,9 +13,13 @@ from conftest import FakeSarvam, Reader, reply
 from test_answers import KANNADA, cites, select
 from test_memory import block, correct, memories, prefer, say
 
+from serene_reads.memory import own_words
+from serene_reads.memory.recall import is_wish
+
 ASKED = "Asked why Meera brought the brass lamp to the old temple."
 QUESTION = "Why was the brass lamp in the old temple?"
 LAMP = "the evening power cut had made the steps dark"
+LONG = "Why did Meera carry the old brass lamp up the dark steps?"
 
 
 def remember(
@@ -58,20 +63,20 @@ def asked(reader: Reader, sarvam: FakeSarvam, book: str) -> dict[str, Any]:
 def test_a_later_answer_uses_an_earlier_memory_and_names_it(
     reader: Reader, sarvam: FakeSarvam, book: str, asked: dict[str, Any], sql: Any
 ) -> None:
-    note = "You asked earlier why Meera brought the lamp."
-    # The second sentence explains the book. It has no citation here, so it is cut.
-    sarvam.chat = [personal(f"M1 | {note} The power cut is the reason.")]
+    note = "You noted: “Why did Meera bring that brass lamp?”"
+    # The model only names the note. Its own words about the reader are never shown.
+    sarvam.chat = [personal("M1 | You were sad about the lamp. The power cut is the reason.")]
     answer = ask(reader, book)
     assert answer["memories"] == [
         {"memory_id": asked["id"], "kind": "semantic", "text": ASKED, "note": note}
     ]
     assert note not in answer["answer"]
-    assert f'<memory ref="M1" kind="semantic">\n{ASKED}\n</memory>' in sarvam.prompts[-1]
+    assert f'<memory ref="M1">\nThe reader: {ASKED}\n</memory>' in sarvam.prompts[-1]
     saved = sql(
         "select payload from reader_events where event_id = %s", answer["explanation_event_id"]
     )[0]["payload"]
     # The saved answer has no words about the reader, so the note can disappear with its memory.
-    assert saved["prompt_version"] == "answer_v2"
+    assert saved["prompt_version"] == "answer_v4"
     assert "You asked" not in json.dumps(saved)
     entry = reader.ok("GET", "/history")["questions"][0]
     assert entry["memories"] == answer["memories"]
@@ -153,7 +158,6 @@ def test_a_claim_about_the_reader_needs_a_memory(
         personal(
             "M7 | You told me about your grandmother.",
             "You also like temples.",
-            "M1 | You already understand why Meera brought it.",
         ),
     ]
     answer = ask(reader, book)
@@ -189,22 +193,21 @@ def test_a_question_about_the_past_is_answered_from_memory_only(
     assert answer["status"] == "from_memory"
     assert answer["answer"] == "This is what I kept from your earlier reading."
     assert [m["note"] for m in answer["memories"]] == [
-        "You asked why Meera brought the brass lamp."
+        "You noted: “Why did Meera bring that brass lamp?”"
     ]
 
 
 def test_the_note_answers_a_question_about_the_past_when_the_book_does_not(
     reader: Reader, sarvam: FakeSarvam, book: str, asked: dict[str, Any], sql: Any
 ) -> None:
-    """Live replies had the right note, but the status not_in_text. The first word of the note is
-    not a name, although the pages read so far do not have it."""
+    """Live replies had the right note, but the status not_in_text."""
     more = ' "You are late," said the ferryman, "and you know it."'
     ahead = next(p for p in reader.passages(book) if "Basava" in p["content"])
     sql("update passages set content = content || %s where id = %s", more, ahead["id"])
-    note = "You asked why Meera brought the lamp."
+    note = "You noted: “Why did Meera bring that brass lamp?”"
     reply = (
         "STATUS: not_in_text\nANSWER:\nYou asked it, but the passages do not say it.\nCITATIONS:\n"
-        f"PERSONAL:\nM1 | {note}\nNAMES:\nEND"
+        "PERSONAL:\nM1\nNAMES:\nEND"
     )
     sarvam.chat = [reply]
     answer = ask(reader, book, "What did I ask about the lamp?")
@@ -236,6 +239,59 @@ def test_a_preference_shapes_every_answer_and_is_shown(
     answer = ask(reader, book, "Which bird spoke?", answer_language="kn")
     assert wish in sarvam.prompts[-1]
     assert [(m["text"], m["note"]) for m in answer["memories"]] == [(wish, None)]
+
+
+def test_a_taste_is_not_a_wish_for_every_answer(
+    reader: Reader, sarvam: FakeSarvam, book: str
+) -> None:
+    taste = "I like the parrot on the wall most."
+    remember(reader, sarvam, book, taste, taste, kind="preference")
+    assert [m["kind"] for m in memories(reader)] == ["preference"]
+    sarvam.chat = [cites(LAMP, "The steps were dark that evening.")]
+    assert ask(reader, book)["memories"] == []
+    assert taste not in sarvam.prompts[-1]
+
+
+@pytest.mark.parametrize(
+    ("kind", "text", "typed", "expected"),
+    [
+        ("preference", "Please keep the answers short.", False, True),
+        ("preference", "ಉತ್ತರ ಚಿಕ್ಕದಾಗಿರಲಿ", False, True),
+        ("preference", "मुझे उदाहरण के साथ समझाइए", False, True),
+        ("preference", "I love the Mouse.", False, False),
+        ("preference", "Like a teacher, but funny.", True, True),
+        ("semantic", "Finds the answer of the Dodo short.", False, False),
+    ],
+)
+def test_only_a_wish_about_answers_applies_everywhere(
+    kind: str, text: str, typed: bool, expected: bool
+) -> None:
+    assert is_wish(kind, text, typed) is expected
+
+
+def test_a_wrong_claim_of_the_reader_stays_a_quotation(
+    reader: Reader, sarvam: FakeSarvam, book: str
+) -> None:
+    words = "That brass lamp was a gift."
+    remember(reader, sarvam, book, words, "Thinks that the brass lamp was a gift.")
+    sarvam.chat = [personal("M1")]
+    answer = ask(reader, book, "Was that brass lamp a gift?")
+    assert [m["note"] for m in answer["memories"]] == [f"You noted: “{words}”"]
+    assert "gift" not in answer["answer"]
+
+
+@pytest.mark.parametrize(
+    ("words", "about", "expected"),
+    [
+        ("What does this mean?", "the lamp", "You asked: “What does this mean?” (“the lamp”)"),
+        ("What does this mean?", None, "You asked: “What does this mean?”"),
+        (LONG, "the lamp", f"You asked: “{LONG}”"),
+    ],
+)
+def test_a_vague_question_is_shown_with_the_selected_words(
+    words: str, about: str | None, expected: str
+) -> None:
+    assert own_words.say(words, "QUESTION_ASKED", "en", about) == expected
 
 
 def test_a_corrected_memory_is_no_longer_retrieved(
@@ -304,7 +360,7 @@ def test_memories_stay_with_their_book_and_place(
     assert ask(reader, book)["memories"] == []  # It comes from a page after the reader's place.
     assert "<memory" not in sarvam.prompts[-1]
 
-    note = "You asked why the brass lamp was in the old temple."
+    note = "You noted: “Why was the brass lamp in the old temple?”"
     sarvam.chat = [
         f"STATUS: from_memory\nANSWER:\n-\nCITATIONS:\nPERSONAL:\nM1 | {note}\nNAMES:\nEND"
     ]
@@ -320,7 +376,7 @@ def test_the_context_has_a_strict_budget(
         event = say(reader, f"Thought {n} about the brass lamp.", None, book)
         for kind, text in (
             ("semantic", f"Thinks the brass lamp in the old temple is sign {n}. " + "lamp " * 30),
-            ("preference", f"I like brass lamp pictures of size {n}."),
+            ("preference", f"Explain the brass lamp with example {n}."),
         ):
             sql(
                 "insert into memories (reader_id, kind, text, event_ids, book_id)"
@@ -330,10 +386,11 @@ def test_the_context_has_a_strict_budget(
     sarvam.chat = [personal()]
     ask(reader, book)
     prompt = sarvam.prompts[-1]
-    assert prompt.count('kind="preference"') == 3
-    assert 1 <= prompt.count('kind="semantic"') <= 2
-    used = [part.split("</memory>")[0] for part in prompt.split("<memory ")[1:]]
-    assert sum(len(u.split(">\n", 1)[1]) for u in used) <= 910
+    wishes = re.findall(r"<wish>\n(.*?)\n</wish>", prompt, re.DOTALL)
+    notes = re.findall(r"<memory [^>]*>\nThe reader: (.*?)\n</memory>", prompt, re.DOTALL)
+    assert len(wishes) == 3
+    assert 1 <= len(notes) <= 2
+    assert sum(map(len, [*wishes, *notes])) <= 900
 
 
 def test_a_memory_cannot_give_orders_or_open_the_unread_pages(

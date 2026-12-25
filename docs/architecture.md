@@ -1,7 +1,7 @@
 # Architecture
 
 One web application and one Python application, deployed together. There are no background workers,
-no queues and no agents.
+no queues and no agents. The optional Telegram messages use one database schedule.
 
 ```mermaid
 flowchart LR
@@ -165,7 +165,7 @@ than three minutes was cut off, and another one can take its place.
 | Each quote is in the event, and the event has the reader's own words | `quote_not_in_evidence`, `no_reader_words` |
 | Only a reflection, a note or a stated wish proves a wish or takes a memory back | `not_a_statement` |
 | A question alone is always episodic, whatever kind the model gave | changed, not rejected |
-| No judgement about the reader | `forbidden_inference`, `first_person` |
+| No judgement about the reader, and no taste that the reader did not state | `forbidden_inference`, `first_person` |
 | No order to the assistant from a book or a note | `instruction` |
 | The memory that changes is active, belongs to the reader and is still the version that the model saw | `unknown_memory`, `stale_revision` |
 | Words that the reader wrote are not changed by the model | `reader_wrote_it` |
@@ -181,35 +181,88 @@ comes from. They do not prove that its sentence is right, see the
 ### Recall
 
 Fixed filters come first: active, this reader, this book or no book, no evidence after the reader's
-place. Then the score is the cosine similarity plus 0.06 for each word that the question and the
-memory share, at most three. Words of the book title do not count.
+place. A **wish** is about the form of the answers ("use an example", "two sentences"). It applies to
+every answer. A **taste** ("the Mouse is my favourite") is not a wish: like every other memory, it
+must belong to the question. `is_wish` in `memory/recall.py` makes this choice with word lists.
+
+The score of a memory is the sum of three parts:
+
+- the cosine similarity of question and memory,
+- its nearness to the scene: how much closer the memory is to the three passages that fit the question
+  best than to the average passage that the reader has read,
+- 0.04 for each word that the question and the memory share, at most three. Words of the book title
+  do not count.
 
 | Step | Value |
 | --- | --- |
 | Wishes | At most 3, always used |
-| Other memories, a shared word | Score of 0.72 or more |
-| Other memories, no shared word | Score of 0.78 or more |
+| Other memories | Score of 0.82 or more |
+| Without vectors for the passages | Similarity plus 0.06 for each shared word: 0.72, or 0.78 when no word is shared |
 | Distance from the best one | At most 0.03 |
-| All together | At most 5 memories and 900 characters |
+| All together | At most 5 memories and 900 characters. Zero is normal |
 | "What did I ...?", "Have I ...?" | No limit on the score or the place: the reader's own words are no spoiler |
 
-The two limits come from 32 pairs of a question and its memory in
-[`relevance.json`](../backend/evals/memory/relevance.json), which are not part of the frozen set. One
-limit of 0.77 found 20 of 32 with 20 wrong extras. The two limits find 22 of 32 with 15 wrong
-extras. The embeddings do not separate the two groups better: two sentences about the same person
-reach 0.76 with nothing else in common. The rest of the choice is left to the answer prompt, which
-says that a memory that does not help must not be mentioned.
+There is no extra model call. How the limit was chosen, and where it is not better than the old one,
+is in the [phase 2.1 report](phase-2-1-report.md#relevance-limit).
 
 ### In the answer
 
-Passages, memories and the words of the model have separate parts in the prompt and in the reply. A
-sentence about the reader is allowed only in a `NOTE` that names its memory. The check removes a
-note without a memory, a note that does not speak about the reader, and a sentence of the answer
-that repeats a memory as if it were in the book. When the reader asks for their own words, the note is
-the answer. Without a memory, a fixed sentence says that nothing is known. The interface shows notes below the answer, each
-with a link to its memory and its evidence.
+The model gets the passages and the few memories in separate parts of the prompt. It never writes a
+sentence about the reader. When a memory fits, it names only the reference of the memory. The code
+then shows the exact words that the reader once wrote or said, in a fixed frame: *You noted: "..."*.
+So a reminder cannot be translated wrongly, made stronger, or mixed with the book. A sentence of the
+answer that repeats a memory, or that speaks about the reader, is refused. A wrong thought of the
+reader stays a quotation of the reader, and the answer beside it comes from the book.
+
+When the reader asks for their own words, the quotations are the answer. Without a memory, a fixed
+sentence says that nothing is known. Each quotation links to its memory and its evidence.
 
 What a reader can change or delete is in [Privacy](privacy.md).
+
+## The companion
+
+```mermaid
+flowchart LR
+  Place[Reading place] --> Scene[Last passages read]
+  Mem[(Memories)] -->|nearest one, chosen by code| Words[Reader's own words]
+  Scene -->|brief_v1, no notes| LLM[Chat model]
+  LLM --> Check{Citations, script,<br/>names, length}
+  Check -->|valid| Brief[Briefing]
+  Check -->|two failures| Fixed[Fixed sentences only]
+  Words --> Brief
+  Fixed --> Brief
+  Brief --> App[Library page]
+  Brief --> TTS[Bulbul voice]
+  Brief -->|only after linking| TG[Telegram]
+  Reply[Text or voice reply] --> Way{Fixed rules}
+  Way -->|ten minutes| Plan[Reading plan]
+  Way -->|question| Answer[Normal answer path]
+  Way -->|thought| Mem
+  Way -->|stop| Off[Messages off]
+```
+
+**Briefing.** One for each day, place and language. It has at most five parts: the place, two sentences
+about the last scene, one remark of the reader, an open question, and the time to the end of the
+chapter. The model writes only the scene and the question, and it does not see the remark. Each
+scene sentence needs a citation from a passage that the reader has read. Time and place are
+computed. When two replies fail, the briefing has only the fixed sentences.
+
+**Plan.** The number of minutes becomes a number of words (180 a minute), and the stop is a paragraph
+end that the reader sees as a line in the book. No model is used.
+
+**Links between books.** The database finds the nearest pairs of read passages in two books. The model
+suggests one shared idea. A second question checks that both passages show it. Often no idea passes, and
+nothing is shown. The idea itself is only a filter. The reader does not see it, because judges found
+invented content in it. The page keeps three things apart: the words of the books, the words of the
+reader, and the guess of Serene that the two belong together. A link can be dismissed.
+
+**Messages.** Telegram needs a bot token. Without it the same functions are in the app. The link of a
+chat uses a code that works once for ten minutes, and the person confirms the account in the chat.
+`app.claim_deliveries` gives each reader and day to one run only. A message that may have been
+sent is never sent again. After four messages without reading, the messages stop.
+
+**Rights.** Work without a signed-in reader uses the role `companion_service`. It has no table
+rights, only six functions.
 
 ## Events
 

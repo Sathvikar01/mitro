@@ -42,6 +42,13 @@ class Database:
         return self._tx(reader_id, "memory_writer")
 
     @asynccontextmanager
+    async def service_tx(self) -> AsyncIterator[Connection]:
+        """Work without a signed-in reader. This role can only call a few functions."""
+        async with self.pool.connection() as conn, conn.transaction():
+            await conn.execute("select set_config('role', 'companion_service', true)")
+            yield conn
+
+    @asynccontextmanager
     async def _tx(
         self, reader_id: UUID, role: Literal["authenticated", "memory_writer"]
     ) -> AsyncIterator[Connection]:

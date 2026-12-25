@@ -7,21 +7,21 @@ asks for a line layout and this module turns it into a strict structure.
 from __future__ import annotations
 
 import re
+import unicodedata
+from collections.abc import Sequence
 from dataclasses import dataclass, field
-from itertools import takewhile
 from typing import Literal
 
 MAX_ANSWER_CHARS = 2400  # One Bulbul request accepts 2,500 characters.
 MIN_QUOTE_CHARS = 8
-MAX_NOTE_CHARS = 320
 
 _HEADING = re.compile(r"^\s*(STATUS|ANSWER|CITATIONS|PERSONAL|NAMES):\s*(.*)$")
 Status = Literal["answered", "from_memory", "not_in_text", "declined_spoiler"]
 _STATUSES = ("answered", "not_in_text", "declined_spoiler")
 _CITATION = re.compile(r"^\W*(?:(P\d{1,2})\b[\]\s]*[|:]?)?[\s|]*(.+)$")
-_NOTE = re.compile(r"^\W*(M\d{1,2})\b[\]\s]*[|:]\s*(.+)$")
+_NOTE = re.compile(r"^\W*(M\d{1,2})\b")
 _SCRIPT = {"en": (0x41, 0x24F), "kn": (0xC80, 0xCFF), "hi": (0x900, 0x97F)}
-# Words of the reader belong under PERSONAL, next to the memory that proves them.
+# The model writes nothing about the reader. The app shows the reader their own words.
 _ABOUT_READER = re.compile(
     r"\b(?:as )?you(?:'ve| have| had)? (?:(?:just|already|earlier|previously|once) )?(?:told|said"
     r"|mentioned|noted|asked|wrote|wondered|noticed|liked|enjoyed|prefer\w*|highlighted)\b"
@@ -31,7 +31,6 @@ _ABOUT_READER = re.compile(
     r"|आपने (?:पहले|पिछली|कहा|पूछा|लिखा|बताया)|आपके पिछले|आपकी पिछली",
     re.IGNORECASE,
 )
-_YOU = re.compile(r"\byou(?:r|rs|'\w+)?\b|ನೀವು|ನಿಮ್ಮ|ನಿಮಗೆ|(?<!\w)आप", re.IGNORECASE)
 # The same without a memory: an answer that claims to know the reader from before.
 _INVENTED_PAST = re.compile(
     r"\b(?:earlier|previously|before|last time),? you (?:told|said|mentioned|noted|asked|wrote)\b"
@@ -71,20 +70,12 @@ class CitedQuote:
 
 
 @dataclass(frozen=True, slots=True)
-class PersonalNote:
-    """One sentence about the reader, and the memory that proves it."""
-
-    ref: str
-    text: str
-
-
-@dataclass(frozen=True, slots=True)
 class CheckedAnswer:
     status: Status
     answer: str
     citations: list[CitedQuote] = field(default_factory=list)
     names: list[str] = field(default_factory=list)
-    notes: list[PersonalNote] = field(default_factory=list)
+    notes: list[str] = field(default_factory=list)  # Refs of the memories to show.
 
 
 def check_answer(
@@ -102,15 +93,14 @@ def check_answer(
     names = [n.strip(" .") for n in re.split(r"[,\n]", sections["NAMES"])]
     names = [n for n in names if 1 < len(n) < 60]
     if memories and status == "from_memory":
-        # The answer is fixed text, so every sentence about the reader names its memory.
-        notes = _notes(sections["PERSONAL"], memories, language)[:3]
+        notes = _refs(sections["PERSONAL"], memories)[:3]
         if not notes:
             raise InvalidAnswer(
-                "No line under PERSONAL was usable. Start each line with the ref of a note, then |."
+                "PERSONAL named no note. Write the ref of each note that fits on its own line."
             )
         return CheckedAnswer("from_memory", FROM_MEMORY_ANSWER[language], [], names, notes)
     own = memories - wishes if own_words and status == "not_in_text" else frozenset()
-    if notes := _notes(sections["PERSONAL"], own, language)[:3]:
+    if notes := _refs(sections["PERSONAL"], own)[:3]:
         # The book has no answer to a question about the reader's own words, but a note has.
         return CheckedAnswer("from_memory", FROM_MEMORY_ANSWER[language], [], names, notes)
     answer = re.sub(r"[ \t]+", " ", sections["ANSWER"]).strip()
@@ -118,22 +108,22 @@ def check_answer(
         raise InvalidAnswer("The reply did not follow the required layout.")
     if len(answer) > MAX_ANSWER_CHARS:
         raise InvalidAnswer(f"The answer is longer than {MAX_ANSWER_CHARS} characters.")
-    if re.search(r"</?(?:passage|selected|question)\b|\bP\d{1,2}\b\s*\|", answer):
+    if re.search(r"</?(?:passage|selected|question|memory|wish)\b|\bP\d{1,2}\b\s*\|", answer):
         raise InvalidAnswer("The answer contains layout marks. Write plain sentences only.")
-    if _script_share(answer, language) < 0.6:
+    if script_share(answer, language) < 0.6:
         raise InvalidAnswer("The answer is not in the requested language and script.")
     if (_ABOUT_READER if memories else _INVENTED_PAST).search(answer):
         raise InvalidAnswer(
             "ANSWER contains a claim about the reader. Write there only what the passages say."
         )
-    citations = _citations(sections["CITATIONS"], sources) if status == "answered" else []
+    citations = find_citations(sections["CITATIONS"], sources) if status == "answered" else []
     if status == "answered" and not citations:
         raise InvalidAnswer(
             "No citation matched. Copy each quote exactly, word for word, from the named passage."
         )
     said = status in ("answered", "not_in_text")
     # A wish shapes the answer. It is not repeated to the reader.
-    notes = _notes(sections["PERSONAL"], memories - wishes, language)[:1] if said else []
+    notes = _refs(sections["PERSONAL"], memories - wishes)[:1] if said else []
     return CheckedAnswer(status, answer, citations, names, notes)
 
 
@@ -158,33 +148,32 @@ def _sections(raw: str) -> dict[str, str]:
     return {name: "\n".join(lines) for name, lines in parts.items()}
 
 
-def _about_you(text: str, language: str) -> str:
-    """Only what the note says about the reader. An explanation of the book has no proof here."""
-    first, *rest = re.split(r"(?<=[.!?।])\s+", text)
-    if language == "en" and not _YOU.search(first):
-        return ""
-    return " ".join([first, *takewhile(_YOU.search, rest)])
+def check_prose(text: str, language: str, most: int, names: Sequence[str] = ()) -> str:
+    """Rules for a sentence about a book: right script, no layout, nothing about the reader.
+
+    `names` may stand in English letters in any language."""
+    text = " ".join(text.split())
+    if not 8 <= len(text) <= most:
+        raise InvalidAnswer(f"A part is empty or longer than {most} characters.")
+    if re.search(r"<|\||\b[MP]\d{1,2}\b", text):
+        raise InvalidAnswer("The answer contains layout marks. Write plain sentences only.")
+    plain = text
+    for name in names:
+        plain = plain.replace(name, "")
+    if script_share(plain, language) < 0.6:
+        raise InvalidAnswer("The answer is not in the requested language and script.")
+    if _ABOUT_READER.search(text) or _ABILITY.search(text):
+        raise InvalidAnswer("Say nothing about the reader.")
+    return text
 
 
-def _notes(block: str, memories: frozenset[str], language: str) -> list[PersonalNote]:
-    """Keep the lines that name a real memory. A line without one is dropped, not repaired."""
-    notes: list[PersonalNote] = []
-    for line in block.splitlines():
-        match = _NOTE.match(line.strip())
-        if not match or match[1] not in memories or match[1] in {n.ref for n in notes}:
-            continue
-        text = _about_you(" ".join(match[2].split()), language)
-        if (
-            8 <= len(text) <= MAX_NOTE_CHARS
-            and _script_share(text, language) >= 0.6
-            and not re.search(r"<|\b[MP]\d{1,2}\b", text)
-            and not _ABILITY.search(text)
-        ):
-            notes.append(PersonalNote(match[1], text))
-    return notes
+def _refs(block: str, memories: frozenset[str]) -> list[str]:
+    """The real memories that lines name. Other words on a line are never shown."""
+    named = [m[1] for line in block.splitlines() if (m := _NOTE.match(line))]
+    return [ref for ref in dict.fromkeys(named) if ref in memories]
 
 
-def _citations(block: str, sources: dict[str, str]) -> list[CitedQuote]:
+def find_citations(block: str, sources: dict[str, str]) -> list[CitedQuote]:
     found: list[CitedQuote] = []
     for line in block.splitlines():
         match = _CITATION.match(re.sub(r"<[^>]*>", " ", line).strip())
@@ -204,14 +193,31 @@ def _citations(block: str, sources: dict[str, str]) -> list[CitedQuote]:
 
 
 def locate_quote(quote: str, source: str, min_chars: int = MIN_QUOTE_CHARS) -> str | None:
-    """Return the source's own characters for this quote, or None when it is not there."""
-    wanted = " ".join(quote.translate(_FOLD).split()).strip("\"' .,;:!?-").lower()
+    """Return the source's own characters for this quote, or None when it is not there.
+
+    Only the words and their order count. A model often drops the marks of a dialogue:
+    "Come back, said the cook" for "“Come back!” said the cook".
+    """
+    wanted = _fold(quote)[0].strip()
     if len(wanted) < min_chars:
         return None
+    folded, positions = _fold(source)
+    start = folded.find(wanted)
+    if start < 0:
+        return None
+    return source[positions[start] : positions[start + len(wanted) - 1] + 1]
+
+
+def _fold(text: str) -> tuple[str, list[int]]:
+    """Lower case, one space for all marks and spaces, and where each character came from."""
+    plain = text.translate(_FOLD)
     folded: list[str] = []
     positions: list[int] = []
-    for index, char in enumerate(source.translate(_FOLD)):
-        if char.isspace():
+    for index, char in enumerate(plain):
+        inside = plain[index - 1 : index].isalnum() and plain[index + 1 : index + 2].isalnum()
+        if char.isspace() or (
+            unicodedata.category(char)[0] in "PS" and not (char == "'" and inside)
+        ):
             if folded and folded[-1] != " ":
                 folded.append(" ")
                 positions.append(index)
@@ -219,13 +225,10 @@ def locate_quote(quote: str, source: str, min_chars: int = MIN_QUOTE_CHARS) -> s
         lowered = char.lower()
         folded.append(lowered if len(lowered) == 1 else char)
         positions.append(index)
-    start = "".join(folded).find(wanted)
-    if start < 0:
-        return None
-    return source[positions[start] : positions[start + len(wanted) - 1] + 1]
+    return "".join(folded), positions
 
 
-def _script_share(text: str, language: str) -> float:
+def script_share(text: str, language: str) -> float:
     letters = [c for c in text if c.isalpha() or 0x900 <= ord(c) <= 0xDFF]
     if not letters:
         return 0.0

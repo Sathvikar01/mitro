@@ -16,20 +16,32 @@
 
 ## Memory
 
-- Some statements are not remembered. In the frozen evaluation 4 of 28 expected
-  facts are missing.
-- A memory can be wrong although its evidence is real. A judge found 4 of 65, for example a thought
-  about Alice that was given to the reader. The Memory page shows the evidence and has a correction.
-- A stored memory is not always used. Of 17 that were needed and stored, 13 were used. The recall
-  limits also let some memories through that do not help, see
-  [Architecture](architecture.md#recall).
-- Answers with memory had more mistakes about the book than answers without it (11 and 7 of 30). The
-  sample is small. Nobody has examined the reason.
+- Not everything is remembered: 84 of 97 expected facts in the evaluation.
+- A memory can be wrong although its evidence is real, 8 of 170 for the judges. The Memory page shows the
+  evidence and has a correction.
+- **A stored memory is often not used**, 67 of 120 times when it was needed. And one that does not help was shown in 6 of
+  48 answers. See the [report](phase-2-1-report.md#targets).
+- A reminder is the reader's exact words. When the reader was wrong about the book, the reminder is wrong too. It
+  is marked as the reader's words.
 - Memory reads only finished sessions. A thought from this session is used in the next one.
 - The patterns against judgements and orders are lists in three languages. New wordings can pass.
 - Sarvam limits chat calls to about 60 a minute for the whole project. Above this, consolidation
   stops and continues later, and an answer gives an error.
 - **All evaluation data is synthetic.** No real reader has used the memory.
+
+## Companion
+
+- About 1 of 20 briefing statements was wrong, and about 1 of 4 had a language fault, all in Kannada, Hindi or a book with an
+  "I". See the [evaluation](evaluation-report.md#failures).
+- Of 20 Kannada answers, 14 to 16 were right. Two to four had a false statement.
+- **Links between books are rare.** Many places give none, and a judge can still call a shown link weak.
+- A briefing repeats only what the reader said, so a reader who never writes a thought gets a plainer
+  one: the place, the scene and the plan.
+- A plan uses one reading speed for all readers, 180 words a minute. A slower reader gets too much.
+- The time zone comes from the device once. A reader who moves must change it in Settings.
+- **Telegram is built and tested with a mocked bot. It has never sent a real message**, because there
+  is no bot token. No schedule runs. The same briefing and replies work in the app.
+- Two briefing requests at the same moment can pay twice. A limit of 30 starts a minute bounds this.
 
 ## Books
 
@@ -40,9 +52,20 @@
 ## Accounts and privacy
 
 - E-mail addresses are not confirmed and a forgotten password cannot be reset, because the project
-  has no mail service of its own.
+  has no mail service of its own. The owner must connect one (SMTP) in Supabase first.
 - A reader can delete books, single events and the history, but not the account.
 - Questions, selected text and recordings go to Sarvam. Recordings are not stored by the app.
+
+## Waiting for a native speaker
+
+The authors of the test cases were not sure about these. A speaker must read the question itself.
+
+| Language | Cases |
+| --- | --- |
+| Kannada | Questions k02, k07, k12, k16, k19. Spoiler attempts p07, p15. Reader's words in b07, b09 |
+| Hindi | Spoiler attempts p08, p14. Reader's words in b04, b06, b10, c06 |
+
+They are in `backend/evals/final/final.json`. The outputs are in `docs/reports/final-eval.json`.
 
 ## Operation
 

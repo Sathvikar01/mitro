@@ -1,0 +1,172 @@
+"""HTTP routes of the companion. docs/companion-api.md describes them."""
+
+from __future__ import annotations
+
+import hmac
+import re
+from typing import Annotated, Any, Literal
+from uuid import UUID
+
+from fastapi import APIRouter, Header, Request, Response
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+
+from serene_reads.auth import Reader
+from serene_reads.companion import briefing, connections, plan, replies, settings, telegram
+from serene_reads.errors import ApiError
+from serene_reads.events import IdempotencyKey, Language
+
+router = APIRouter(prefix="/api/v1")
+
+
+class ReplyBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=2000)]
+    book_id: UUID
+    input_mode: Literal["text", "voice"] = "text"
+    transcript_event_id: UUID | None = None
+    idempotency_key: IdempotencyKey
+
+
+class SettingsUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    push_enabled: bool | None = None
+    brief_at: Annotated[str, StringConstraints(pattern=r"^\d\d:\d\d$")] | None = None
+    timezone: Annotated[str, StringConstraints(max_length=60)] | None = None
+    daily_minutes: int | None = Field(default=None, ge=5, le=180)
+    answer_language: Language | None = None
+
+
+@router.get("/companion/today")
+async def today(request: Request, reader: Reader) -> dict[str, Any]:
+    async with request.app.state.db.reader_tx(reader) as conn:
+        prefs = await settings.get_settings(conn, reader)
+        day = settings.local_day(prefs["timezone"])
+        book = await settings.open_book(conn, reader)
+        found = made = None
+        if book:
+            language = prefs["answer_language"]
+            found = await briefing.find_briefing(conn, reader, book, day, language)
+            made = await plan.get_plan(conn, reader, book["id"], day)
+        return {
+            "book": {"id": book["id"], "title": book["title"]} if book else None,
+            "briefing": found,
+            "plan": made,
+            "week": await settings.week(conn, reader, prefs["timezone"]),
+            "connections": await connections.list_connections(conn, reader, 1),
+        }
+
+
+@router.post("/companion/briefing")
+async def make_briefing(request: Request, reader: Reader) -> dict[str, Any]:
+    state = request.app.state
+    return await briefing.make_briefing(state.db, state.sarvam, reader)
+
+
+@router.post("/companion/briefings/{briefing_id}/audio")
+async def speak_briefing(request: Request, reader: Reader, briefing_id: UUID) -> Response:
+    state = request.app.state
+    audio = await briefing.speak_briefing(state.db, state.sarvam, reader, briefing_id)
+    return Response(audio, media_type="audio/mpeg", headers={"cache-control": "private, no-store"})
+
+
+@router.post("/companion/replies")
+async def send_reply(request: Request, reader: Reader, body: ReplyBody) -> dict[str, Any]:
+    state = request.app.state
+    return await replies.reply(
+        state.db,
+        state.sarvam,
+        reader,
+        body.book_id,
+        text=body.text,
+        input_mode=body.input_mode,
+        transcript_event_id=body.transcript_event_id,
+        key=body.idempotency_key,
+    )
+
+
+async def _settings(request: Request, reader: UUID) -> dict[str, Any]:
+    async with request.app.state.db.reader_tx(reader) as conn:
+        found = await settings.get_settings(conn, reader)
+    linked = found.pop("linked")
+    return {
+        **found,
+        "telegram": {"available": request.app.state.telegram.available, "linked": linked},
+    }
+
+
+@router.get("/companion/settings")
+async def read_settings(request: Request, reader: Reader) -> dict[str, Any]:
+    return await _settings(request, reader)
+
+
+@router.patch("/companion/settings")
+async def update_settings(request: Request, reader: Reader, body: SettingsUpdate) -> dict[str, Any]:
+    changes = body.model_dump(exclude_none=True)
+    if "brief_at" in changes and not "05:00" <= changes["brief_at"] <= "22:00":
+        raise ApiError(422, "bad_time", "Choose a time from 05:00 to 22:00.")
+    if not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", changes.get("brief_at", "08:00")):
+        raise ApiError(422, "bad_time", "This is not a time of the day.")
+    async with request.app.state.db.reader_tx(reader) as conn:
+        await settings.update_settings(conn, reader, changes)
+    return await _settings(request, reader)
+
+
+@router.post("/companion/telegram/link")
+async def link_telegram(request: Request, reader: Reader) -> dict[str, Any]:
+    async with request.app.state.db.reader_tx(reader) as conn:
+        return await telegram.make_code(conn, request.app.state.telegram, reader)
+
+
+@router.delete("/companion/telegram", status_code=204)
+async def unlink_telegram(request: Request, reader: Reader) -> None:
+    async with request.app.state.db.reader_tx(reader) as conn:
+        await telegram.unlink(conn, reader)
+
+
+@router.get("/connections")
+async def list_connections(request: Request, reader: Reader) -> list[dict[str, Any]]:
+    async with request.app.state.db.reader_tx(reader) as conn:
+        return await connections.list_connections(conn, reader)
+
+
+@router.post("/connections/refresh")
+async def refresh_connections(request: Request, reader: Reader) -> dict[str, str]:
+    state = request.app.state
+    return {"outcome": await connections.refresh(state.db, state.sarvam, reader)}
+
+
+@router.post("/connections/{connection_id}/dismissal", status_code=204)
+async def dismiss_connection(request: Request, reader: Reader, connection_id: UUID) -> None:
+    async with request.app.state.db.reader_tx(reader) as conn:
+        await connections.dismiss(conn, reader, connection_id)
+
+
+@router.post("/companion/tick")
+async def tick(
+    request: Request, authorization: Annotated[str | None, Header()] = None
+) -> dict[str, int]:
+    state = request.app.state
+    secret = state.settings.cron_secret.get_secret_value()
+    if not secret or not hmac.compare_digest(
+        (authorization or "").encode(), f"Bearer {secret}".encode()
+    ):
+        raise ApiError(401, "not_allowed", "Only the schedule may call this.")
+    return await telegram.tick(state.db, state.sarvam, state.telegram)
+
+
+@router.post("/telegram/webhook")
+async def telegram_webhook(
+    request: Request,
+    x_telegram_bot_api_secret_token: Annotated[str | None, Header()] = None,
+) -> dict[str, bool]:
+    state = request.app.state
+    if not state.telegram.is_from_telegram(x_telegram_bot_api_secret_token):
+        raise ApiError(401, "not_allowed", "Only Telegram may call this.")
+    if int(request.headers.get("content-length") or 0) > 100_000:
+        raise ApiError(413, "too_large", "This update is too large.")
+    update = await request.json()
+    if isinstance(update, dict):
+        await telegram.receive(state.db, state.sarvam, state.telegram, update)
+    return {"ok": True}

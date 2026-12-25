@@ -1,5 +1,6 @@
 // Walks through the real app in a real browser, on desktop and on a phone size, and takes the
-// screenshots in docs/screenshots. It uses a synthetic account and paid Sarvam calls.
+// screenshots in docs/screenshots. It uses synthetic accounts and paid Sarvam calls.
+// E2E_DEMO is the account of scripts/demo_history.py. With it, the companion pages run too.
 //
 //   E2E_ACCOUNT='{"email":"…","password":"…"}' node e2e/walk.mjs [url] [wav for the microphone]
 import { mkdir } from "node:fs/promises";
@@ -10,7 +11,8 @@ import { chromium, devices } from "@playwright/test";
 
 const url = process.argv[2] ?? "http://localhost:3000";
 const voice = process.argv[3];
-const account = JSON.parse(process.env.E2E_ACCOUNT);
+const account = JSON.parse(process.env.E2E_ACCOUNT ?? "null");
+const demo = JSON.parse(process.env.E2E_DEMO ?? "null");
 const shots = path.resolve(import.meta.dirname, "../../docs/screenshots");
 await mkdir(shots, { recursive: true });
 
@@ -67,10 +69,10 @@ async function open(options) {
   return { context, page, problems };
 }
 
-async function signIn(page) {
+async function signIn(page, reader = account) {
   await page.goto("/sign-in");
-  await page.getByLabel("Email").fill(account.email);
-  await page.getByLabel("Password").fill(account.password);
+  await page.getByLabel("Email").fill(reader.email);
+  await page.getByLabel("Password").fill(reader.password);
   await page.getByRole("main").getByRole("button", { name: "Sign in" }).click();
   await page.waitForURL("**/library");
 }
@@ -421,8 +423,88 @@ async function phoneMemory() {
   await context.close();
 }
 
-await Promise.all([desktop(), phone()]);
-await phoneMemory(); // The desktop reader made the memories.
+const SIZES = { desktop: [1280, 860], tablet: [820, 1180], phone: [390, 844], small: [360, 740] };
+
+/** The companion for a reader with a scripted history: the briefing, a plan, links, settings. */
+async function companion() {
+  const { context, page, problems } = await open({ viewport: { width: 1280, height: 860 } });
+  const full = (name) =>
+    page.screenshot({
+      path: path.join(shots, `${name}.png`),
+      fullPage: true,
+      animations: "disabled",
+    });
+  async function fits(name) {
+    for (const [size, [width, height]] of Object.entries(SIZES)) {
+      await page.setViewportSize({ width, height });
+      await page.waitForTimeout(250);
+      await full(`${name}-${size}`);
+      expect((await overflow(page)) <= 0, `${name} is wider than a ${width} px screen`);
+    }
+    await page.setViewportSize({ width: 1280, height: 860 });
+  }
+  await step("companion: sign in, the briefing is written", async () => {
+    await signIn(page, demo);
+    await page
+      .getByRole("heading", { name: "Your briefing for today" })
+      .waitFor({ timeout: 30_000 });
+    await page.getByText("From your own words").first().waitFor();
+    await page.evaluate(() => document.fonts.ready);
+  });
+  // Often no idea passes the checks, and then nothing is shown. Both states are correct.
+  const linked = await page
+    .getByText("Neither book says this")
+    .waitFor({ timeout: 20_000 })
+    .then(
+      () => true,
+      () => false,
+    );
+  console.log("INFO companion: a link between two books:", linked ? "shown" : "none today");
+  await step("companion: the briefing is spoken", async () => {
+    await page.getByRole("button", { name: "Listen" }).first().click();
+    await page.getByRole("button", { name: "Pause" }).waitFor({ timeout: 20_000 });
+    await page.getByRole("button", { name: "Pause" }).click();
+  });
+  await step("companion: ten minutes become a plan", async () => {
+    await page
+      .getByRole("textbox", { name: "Tell Serene about today" })
+      .fill("I only have ten minutes today");
+    await page.getByRole("button", { name: "Send" }).click();
+    await page.getByRole("link", { name: "Start reading" }).waitFor();
+  });
+  await step("companion: the library fits four screens", () => fits("today"));
+  await step("companion: the connections page fits four screens", async () => {
+    await page.goto("/connections");
+    await page.getByRole("heading", { name: "Connections", level: 1 }).waitFor();
+    await page.waitForTimeout(800);
+    await fits("connections");
+  });
+  await step("companion: the settings page fits four screens", async () => {
+    await page.goto("/settings");
+    await page.getByRole("heading", { name: "Settings", level: 1 }).waitFor();
+    await page.waitForTimeout(500);
+    await fits("settings");
+  });
+  const dismiss = async () => {
+    await page.goto("/connections");
+    await page
+      .getByRole("button", { name: /^This does not fit/ })
+      .first()
+      .click();
+    await page.getByText("Neither book says this").waitFor({ state: "detached" });
+  };
+  if (linked) await step("companion: a connection can be dismissed", dismiss);
+  await step("companion: no errors in the browser console", async () => {
+    expect(problems.length === 0, problems.join("\n"));
+  });
+  await context.close();
+}
+
+if (account) {
+  await Promise.all([desktop(), phone()]);
+  await phoneMemory(); // The desktop reader made the memories.
+}
+if (demo) await companion();
 await browser.close();
 console.log(`${results.filter(Boolean).length}/${results.length} passed`);
 process.exit(results.every(Boolean) ? 0 : 1);

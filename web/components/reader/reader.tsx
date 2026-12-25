@@ -21,6 +21,7 @@ import type {
   History,
   PastQuestion,
   PickedText,
+  Today,
 } from "@/lib/types";
 import { useReading } from "@/lib/use-reading";
 
@@ -69,6 +70,9 @@ export function Reader({ book, at }: { book: BookWithChapters; at: number | null
     `/books/${book.id}/highlights`,
   );
   const { data: history, mutate: refreshHistory } = useSWR<History>("/history");
+  // The plan is an extra. Without it, the page is complete.
+  const { data: today } = useSWR<Today>("/companion/today", { shouldRetryOnError: false });
+  const stopAfter = today?.plan?.book_id === book.id ? today.plan.to_seq : null;
   const passages = useMemo(() => chapter?.passages ?? [], [chapter]);
 
   // Go to the target passage when its chapter is on the page.
@@ -408,6 +412,7 @@ export function Reader({ book, at }: { book: BookWithChapters; at: number | null
                   passages={passages}
                   marks={marks}
                   asked={asked}
+                  stopAfter={stopAfter}
                   onMark={openMark}
                   onAsked={openPast}
                 />

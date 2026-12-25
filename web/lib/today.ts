@@ -1,0 +1,57 @@
+import type { Plan, Today } from "./types";
+
+export const placeIn = (bookId: string, seq?: number) =>
+  `/read/${bookId}${seq ? `?at=${seq}` : ""}`;
+
+/** 75.4 gives "1:15". Before the sound is loaded, its length can be unknown. */
+export function clock(seconds: number | null | undefined): string {
+  if (seconds == null || !Number.isFinite(seconds) || seconds < 0) return "0:00";
+  const whole = Math.floor(seconds);
+  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
+}
+
+/** Names of the last days, oldest first, so that the last one is `today`. */
+export function lastDays(count: number, today: Date): string[] {
+  const name = new Intl.DateTimeFormat("en-IN", { weekday: "long" });
+  return Array.from({ length: count }, (_, index) =>
+    name.format(
+      new Date(today.getFullYear(), today.getMonth(), today.getDate() - (count - 1 - index), 12),
+    ),
+  );
+}
+
+const minutesText = (minutes: number) => `${minutes} ${minutes === 1 ? "minute" : "minutes"}`;
+
+/** Only what happened. A week without reading is not a failure, so nothing here asks for more. */
+export function weekText({ days, minutes }: Today["week"]): string {
+  const read = days.filter(Boolean).length;
+  if (read === 0) return "No reading in the last 7 days.";
+  const on = `You read on ${read} of the last ${days.length} days`;
+  return minutes > 0 ? `${on}, ${minutesText(minutes)} in all.` : `${on}.`;
+}
+
+export function planText(plan: Plan): string {
+  const end = plan.ends_chapter ? "the end of" : "a stop in";
+  return `${minutesText(plan.minutes)}, to ${end} ${plan.chapter_title}`;
+}
+
+/** All zones of this browser, and always the ones in use, which it may write in another way. */
+export function timezones(inUse: string[]): string[] {
+  const all =
+    typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("timeZone") : [];
+  return [...new Set([...all, ...inUse])].sort();
+}
+
+const canonical = (zone: string) => {
+  try {
+    return new Intl.DateTimeFormat("en", { timeZone: zone }).resolvedOptions().timeZone;
+  } catch {
+    return zone; // This browser does not know the zone.
+  }
+};
+
+/** One zone can have two names, for example Asia/Calcutta and Asia/Kolkata. */
+export const sameZone = (a: string, b: string) => canonical(a) === canonical(b);
+
+/** A link from the server that may open in Telegram. Anything else is not a link to follow. */
+export const isTelegramLink = (url: string) => /^https:\/\/(?:t\.me|telegram\.me)\//.test(url);

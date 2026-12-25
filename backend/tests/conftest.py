@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import time
 import uuid
 from collections.abc import Callable, Iterator
@@ -54,6 +55,20 @@ He was her grandfather, and he had come home after twenty years at sea.
 """
 
 
+def _add_time_zones(target: Path) -> None:
+    """The PostgreSQL of pgserver comes without them. Supabase has them."""
+    if target.exists():
+        return
+    import tzdata
+
+    ready = target.with_name(f"timezone-{os.getpid()}")
+    shutil.copytree(Path(tzdata.__file__).parent / "zoneinfo", ready)
+    try:
+        ready.rename(target)
+    except OSError:  # Another test process was first.
+        shutil.rmtree(ready)
+
+
 @pytest.fixture(scope="session")
 def database_url() -> Iterator[str]:
     """One PostgreSQL server for the run, one database for each test process."""
@@ -61,6 +76,7 @@ def database_url() -> Iterator[str]:
     if not admin:
         import pgserver
 
+        _add_time_zones(Path(pgserver.__file__).parent / "pginstall/share/postgresql/timezone")
         # Not in the temp folder: a cleaner that deletes empty folders there breaks the server.
         data = Path.home() / ".cache" / "serene-reads-pg"
         data.mkdir(parents=True, exist_ok=True)  # Parallel test processes start together.

@@ -4,9 +4,15 @@ Read a book in English. Ask about it in Kannada, Hindi or English, by voice or b
 answer stands in the margin, shows the words of the book that support it, and uses only the part
 that you have read. Serene remembers what you say about the book, and shows you why.
 
+Each day it opens with a short audio briefing: where you stopped, what happened there, and something
+you said yourself. Answer it by voice, for example "I only have ten minutes today", and it marks a stop
+that fits.
+
 **Live:** https://serene-reads.vercel.app
 
 ![The reader with a Kannada voice question and its answer](docs/screenshots/reader-kannada-answer.png)
+
+![The library opens with the briefing of the day](docs/screenshots/today-desktop.png)
 
 ![A later answer that uses an earlier reflection of the reader](docs/screenshots/reader-memory-answer.png)
 
@@ -16,14 +22,19 @@ that you have read. Serene remembers what you say about the book, and shows you 
 
 | Document | Content |
 | --- | --- |
+| [Evaluation of phases 3 to 5](docs/evaluation-report.md) | Briefings, Kannada answers, spoilers, links: raw counts and failures |
+| [Phase 2.1 report](docs/phase-2-1-report.md) | Does memory harm answers? Cause, comparison, limits |
+| [Experiment log](docs/experiments.md) | What was tried, kept and rejected |
 | [Phase 2 report](docs/phase-2-report.md) | Memory: evaluation, live results, cost, defects, blockers |
 | [Phase 1 report](docs/phase-1-report.md) | Reading and questions: tests, live results, cost, latency, defects |
 | [Audit](docs/audit.md) | Serene reuse, Sarvam facts, book rights, hackathon rules |
 | [Plan](docs/plan.md) | Implementation plan and acceptance criteria with their state |
 | [Architecture](docs/architecture.md) | Diagram, decisions, spoiler boundary, events |
-| [API](docs/api.md) | Every endpoint |
+| [API](docs/api.md), [Companion API](docs/companion-api.md) | Every endpoint |
 | [Prompt pack](backend/serene_reads/prompts/README.md) | Versioned prompts and their rules |
 | [Limitations](docs/limitations.md) | What does not work, or not well enough |
+| [Demo](docs/demo.md), [Submission drafts](docs/submission.md) | Walkthrough with a scripted reader, texts for the hackathon |
+| [Key rotation](docs/key-rotation.md) | How to replace the old Supabase keys |
 | [Privacy](docs/privacy.md) | What is stored, and what a correction or deletion does |
 | [Phase 2 readiness](docs/phase-2-readiness.md) | Written at the end of phase 1 |
 
@@ -69,6 +80,7 @@ the Supabase CLI and a Sarvam API key.
 | `cd backend && uv run python -m scripts.isolation_check <url>` | Another reader cannot reach your data |
 | `cd backend && uv run python -m scripts.memory_check [url]` | **Live** memory: two sessions, correction, stop, delete, another reader. About ₹0.10 |
 | `cd backend && uv run python -m scripts.memory_eval dev <file>` | **Live** memory quality on the `dev` or the `frozen` scenarios. About ₹0.50, see [the set](backend/evals/memory/README.md) |
+| `cd backend && uv run python -m scripts.companion_eval dev <file> [quiet]` | **Live** briefings, Kannada questions, spoilers and links on the `dev` cases. The final set costs about ₹12 |
 | `node web/e2e/walk.mjs <url> <wav>` | The app in a real browser, desktop and phone size. About ₹1 |
 
 The live scripts make a synthetic account, mark it as synthetic, and delete it at the end.
@@ -76,5 +88,6 @@ The live scripts make a synthetic account, mark it as synthetic, and delete it a
 ## Deploy
 
 `vercel deploy --prod` builds both parts as one Vercel project with Services (Beta), see
-`vercel.json`. The project needs `SARVAM_API_KEY`, `DATABASE_URL`, `SUPABASE_URL`,
+`vercel.json`. Apply `supabase db push` first when there is a new migration.
+For Telegram, put `TELEGRAM_BOT_TOKEN` in `.env` and run `python -m scripts.setup_telegram` in `backend/`. The project needs `SARVAM_API_KEY`, `DATABASE_URL`, `SUPABASE_URL`,
 `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.

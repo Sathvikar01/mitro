@@ -1,0 +1,18 @@
+# Evaluation cases
+
+All readers in these files are invented. Nobody read these books in this way.
+
+| Folder | Content | Use |
+| --- | --- | --- |
+| `memory/dev.json`, `interference.json`, `relevance.json` | Memory cases of the developer | Tune with them freely |
+| `memory/scenarios.json`, `annotations.json`, `independent.json` | 30 and 32 frozen memory scenarios | Final runs only |
+| `companion/dev.json`, `questions.json` | Briefings, Kannada questions, spoilers, links; and 30 questions about one page | Tune with them freely |
+| `final/final.json` | 10 briefings (at least 30 claims), 20 Kannada questions, 15 spoiler attempts, 6 places in two books | **Once, after the version is chosen** |
+
+`FROZEN.sha256` holds the hash of the frozen files. `companion_eval` refuses a changed final file.
+
+An AI agent that did not see the code or the prompts wrote the final cases before the last tuning. The
+text of each case names the place where the reader stopped, facts that are true there, and
+statements that must not appear. A fresh AI judge reads each output beside the book. **An AI judge is
+not a person.** The results and their limits are in the
+[evaluation report](../../docs/evaluation-report.md).

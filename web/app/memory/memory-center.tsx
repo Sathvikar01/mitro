@@ -90,6 +90,11 @@ export function MemoryCenter() {
         What Serene remembers from your own words, to answer you better. You can correct or delete
         each memory.
       </p>
+      <p className="mt-2">
+        <Link href="/connections" className="text-peacock underline underline-offset-4">
+          Connections between your books
+        </Link>
+      </p>
       <Tell onTell={tell} />
       <p role="status" className="text-ink-soft mt-6 min-h-6 text-[0.9375rem]">
         {checking === "yes" && (

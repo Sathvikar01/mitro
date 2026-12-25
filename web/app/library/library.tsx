@@ -2,11 +2,15 @@
 
 import { Trash2 } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
 
 import { Loading, Problem } from "@/components/loading";
+import { BriefingView } from "@/components/today/briefing";
+import { ReplyToBriefing } from "@/components/today/reply";
+import { useFreshConnections } from "@/components/today/use-fresh-connections";
+import { Week } from "@/components/today/week";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Dialog,
@@ -17,12 +21,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { messageOf, send } from "@/lib/api";
+import { ApiError, messageOf, send } from "@/lib/api";
 import { percentRead } from "@/lib/text";
-import type { Book, Chapter } from "@/lib/types";
+import { planText } from "@/lib/today";
+import type { Book, Briefing, Chapter, Profile, Today } from "@/lib/types";
 import { getWithPlace } from "@/lib/unsaved";
 
 import { ImportBook } from "./import-book";
+import { Welcome } from "./welcome";
 
 export function Library() {
   const {
@@ -66,16 +72,20 @@ export function Library() {
   return (
     <>
       <h1 className="sr-only">Library</h1>
-      {reading[0] ? (
-        <ContinueReading book={reading[0]} onRemove={() => setRemoving(reading[0])} />
+      {reading.length + completed.length > 0 ? (
+        <>
+          <TodayView
+            books={books}
+            open={reading[0]}
+            onRemove={() => reading[0] && setRemoving(reading[0])}
+          />
+          {list("Also reading", reading.slice(1))}
+          {list("Not started", waiting)}
+          {list("Completed", completed)}
+        </>
       ) : (
-        <p className="font-book max-w-[24ch] text-4xl leading-tight">
-          Pick a book. Serene keeps your place from the first page.
-        </p>
+        <Welcome>{list("Pick a book to start", waiting)}</Welcome>
       )}
-      {list("Also reading", reading.slice(1))}
-      {list("Not started", waiting)}
-      {list("Completed", completed)}
       <ImportBook onImported={() => mutate()} />
 
       <Dialog open={removing !== null} onOpenChange={(open) => !open && setRemoving(null)}>
@@ -99,7 +109,108 @@ export function Library() {
   );
 }
 
-function ContinueReading({ book, onRemove }: { book: Book; onRemove: () => void }) {
+/** The open book first. The briefing and the week join it when they are ready. */
+function TodayView({
+  books,
+  open,
+  onRemove,
+}: {
+  books: Book[];
+  open: Book | undefined;
+  onRemove: () => void;
+}) {
+  const {
+    data: today,
+    error,
+    mutate,
+  } = useSWR<Today>("/companion/today", getWithPlace, {
+    dedupingInterval: 0,
+    shouldRetryOnError: false,
+  });
+  const { data: me } = useSWR<Profile>("/me");
+  const wanted = today?.book && today.book.id === open?.id && !today.briefing ? open : null;
+  const writing = useSWR(
+    wanted ? ["/companion/briefing", wanted.id, wanted.current_seq] : null,
+    ([path]) => send<Briefing>("POST", path),
+    {
+      revalidateOnReconnect: false,
+      shouldRetryOnError: false,
+      onSuccess: (briefing) =>
+        void mutate((now) => now && { ...now, briefing }, { revalidate: false }),
+    },
+  );
+  const settled = (today && !writing.isValidating) || error;
+  useFreshConnections(settled ? books : undefined, () => void mutate());
+
+  const briefing = today?.briefing?.book_id === open?.id ? today?.briefing : null;
+  const plan = today?.plan?.book_id === open?.id ? today?.plan : null;
+  const nothingToSay = writing.error instanceof ApiError && writing.error.status === 409;
+  const problem = error ?? (wanted && !nothingToSay ? writing.error : null);
+  return (
+    <>
+      {open ? (
+        <ContinueReading book={open} onRemove={onRemove}>
+          {plan && (
+            <p className="mt-4">
+              <span className="mark cursor-auto px-1">Today’s plan: {planText(plan)}</span>
+            </p>
+          )}
+          {briefing && <BriefingView key={briefing.id} briefing={briefing} />}
+          <div role="status">
+            {writing.isValidating && !briefing && (
+              <p className="border-rule text-peacock mt-8 border-t pt-6">
+                Serene prepares your briefing. You can start reading now.
+              </p>
+            )}
+          </div>
+          {problem && !writing.isValidating && (
+            <p className="border-rule text-ink-soft mt-8 border-t pt-6">
+              There is no briefing now. {messageOf(problem)}{" "}
+              <button
+                type="button"
+                className="text-peacock underline underline-offset-4"
+                onClick={() => void (error ? mutate() : writing.mutate())}
+              >
+                Try again
+              </button>
+            </p>
+          )}
+          {today && (
+            <ReplyToBriefing
+              key={open.id}
+              bookId={open.id}
+              language={me?.answer_language}
+              onPlan={() => void mutate()}
+            />
+          )}
+        </ContinueReading>
+      ) : (
+        <p className="font-book max-w-[24ch] text-4xl leading-tight">
+          Pick your next book. Serene keeps your place from the first page.
+        </p>
+      )}
+      {today && <Week week={today.week} />}
+      {today && today.connections.length > 0 && (
+        <p className="text-ink-soft mt-10">
+          An experiment:{" "}
+          <Link href="/connections" className="text-peacock underline underline-offset-4">
+            two passages from your books, side by side
+          </Link>
+        </p>
+      )}
+    </>
+  );
+}
+
+function ContinueReading({
+  book,
+  onRemove,
+  children,
+}: {
+  book: Book;
+  onRemove: () => void;
+  children?: ReactNode;
+}) {
   const { data: chapter } = useSWR<Chapter>(`/books/${book.id}/chapters/${book.current_chapter}`);
   const stopped = chapter?.passages.find((p) => p.id === book.current_passage_id);
   const line = stopped?.kind === "heading" ? chapter?.passages[1] : stopped;
@@ -123,6 +234,7 @@ function ContinueReading({ book, onRemove }: { book: Book; onRemove: () => void 
         <Progress book={book} />
         {book.imported && <RemoveButton book={book} onRemove={onRemove} />}
       </div>
+      {children}
     </section>
   );
 }

@@ -51,4 +51,13 @@ Steps 1 to 8 and 10 are done. Step 9 needs a person, see below.
 6. Frozen evaluation, blind judge
 7. Deployment and live checks, report
 
-Not a part of this phase: Telegram, daily messages, links between books, and everything of phase 3.
+Telegram, daily messages and links between books came later, see below.
+
+## Phases 2.1 to 5
+
+| Phase | State | Proof |
+| --- | --- | --- |
+| 2.1 Reliability of memory | Done. Three goals are missed | [Report](phase-2-1-report.md) |
+| 3 Daily briefing, voice replies, plans | Done in the app. Telegram waits for a bot token | [Evaluation](evaluation-report.md), browser walk |
+| 4 Links between books, better pages | Done. Links are rare | [Evaluation](evaluation-report.md), browser walk |
+| 5 Evaluation | Done with synthetic readers. Real readers and native speakers are missing | [Evaluation](evaluation-report.md) |

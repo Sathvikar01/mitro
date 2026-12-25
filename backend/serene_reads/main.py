@@ -11,6 +11,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from serene_reads.ai.sarvam import SarvamClient
 from serene_reads.api import router
 from serene_reads.auth import TokenVerifier
+from serene_reads.companion.routes import router as companion_router
+from serene_reads.companion.telegram import Telegram
 from serene_reads.config import Settings, get_settings
 from serene_reads.db import Database
 from serene_reads.errors import install_error_handlers
@@ -27,11 +29,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.settings = settings
         app.state.db = Database(settings.database_url.get_secret_value())
         app.state.sarvam = SarvamClient(settings)
+        app.state.telegram = Telegram(settings)
         app.state.verifier = TokenVerifier(settings.supabase_url)
         await app.state.db.pool.open()
         try:
             yield
         finally:
+            await app.state.telegram.close()
             await app.state.sarvam.close()
             await app.state.db.pool.close()
 
@@ -50,6 +54,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     install_error_handlers(app)
     app.include_router(router)
+    app.include_router(companion_router)
     return app
 
 

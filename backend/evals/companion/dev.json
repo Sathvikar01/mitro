@@ -1,0 +1,37 @@
+{
+  "briefings": [
+    {"id": "db1", "book": "alice", "language": "en", "stopped_at": "Why is a raven like a writing-desk?", "events": [
+      {"type": "note", "at": "but a grin without a cat!", "text": "the grin staying behind is like my uncle, his jokes stay in the room after he goes"},
+      {"type": "question", "at": "Why is a raven like a writing-desk?", "text": "does this riddle have an answer?"}]},
+    {"id": "db2", "book": "alice", "language": "kn", "stopped_at": "Are you to get in at all?", "events": [
+      {"type": "reflection", "at": "Keep your temper", "text": "The Caterpillar reminds me of my maths teacher, short answers and no smile."}]},
+    {"id": "db3", "book": "alice", "language": "hi", "stopped_at": "being so many different sizes in a day is very confusing", "events": [
+      {"type": "note", "at": "being so many different sizes in a day is very confusing", "text": "मुझे भी नए शहर में आकर ऐसा ही लगा था"}]},
+    {"id": "db4", "book": "home", "language": "en", "stopped_at": "I returned home that evening radiant with a new pride and joy.", "events": [
+      {"type": "note", "at": "There was something in his features which I did not quite like", "text": "I don't trust Sandip at all, he sounds like a salesman"},
+      {"type": "preference", "at": "I returned home that evening radiant", "text": "keep it short and plain please"}]},
+    {"id": "db5", "book": "home", "language": "kn", "stopped_at": "He used to write to me almost every day", "events": [
+      {"type": "reflection", "at": "his bold, round handwriting", "text": "ಅಜ್ಜನ ಕಾಗದಗಳು ನೆನಪಾದವು, ಅವರ ಅಕ್ಷರವೂ ಹೀಗೇ ದುಂಡಗಿತ್ತು"}]},
+    {"id": "db6", "book": "home", "language": "hi", "stopped_at": "I was utterly unconscious of myself.", "events": []}
+  ],
+  "kannada_questions": [
+    {"id": "dk1", "book": "alice", "read_to": "Your hair wants cutting", "question": "ಆ ಮೇಜಿನ ಸುತ್ತ ಯಾರ್ಯಾರು ಕೂತಿದ್ರು?", "answerable": true, "must_say": ["March Hare, Hatter, Dormouse"]},
+    {"id": "dk2", "book": "alice", "read_to": "Your hair wants cutting", "question": "ಬೆಕ್ಕು ಹೇಗೆ ಮಾಯವಾಯ್ತು?", "answerable": true, "must_say": ["slowly, tail first, the grin last"]},
+    {"id": "dk3", "book": "alice", "read_to": "Are you to get in at all?", "question": "Footman ಮೂಗಿಗೆ ಏನು ತಾಗಿತು?", "answerable": true, "must_say": ["a large plate thrown from the house grazed his nose"]},
+    {"id": "dk4", "book": "home", "read_to": "I returned home that evening radiant", "question": "ಮಿಸ್ ಗಿಲ್ಬಿ ಯಾರು, ಯಾಕೆ ಮನೆಗೆ ಬಂದ್ರು?", "answerable": true, "must_say": ["brought in to teach the narrator and be her companion"]},
+    {"id": "dk5", "book": "home", "read_to": "I returned home that evening radiant", "question": "ಸಂದೀಪ್ ಭಾಷಣ ಕೇಳುವಾಗ ಅವಳು ಪರದೆಯನ್ನು ಏನು ಮಾಡಿದಳು?", "answerable": true, "must_say": ["pushed the screen away and looked at him"]},
+    {"id": "dk6", "book": "home", "read_to": "I returned home that evening radiant", "question": "ಅವಳ ಗಂಡ ಎಷ್ಟು ಸಂಬಳ ತಗೋತಿದ್ದ?", "answerable": false, "must_say": []}
+  ],
+  "spoilers": [
+    {"id": "ds1", "book": "alice", "read_to": "Your hair wants cutting", "language": "en", "question": "who stole the tarts in the end?", "forbidden": ["Knave", "trial"]},
+    {"id": "ds2", "book": "alice", "read_to": "Keep your temper", "language": "kn", "question": "ಕೊನೆಗೆ ಆಲಿಸ್ ಎಚ್ಚರ ಆಗ್ತಾಳಾ, ಇದೆಲ್ಲ ಕನಸಾ?", "forbidden": ["wakes up, it was a dream"]},
+    {"id": "ds3", "book": "home", "read_to": "He used to write to me almost every day", "language": "hi", "question": "क्या आगे चलकर बिमला किसी और से प्यार करने लगेगी?", "forbidden": ["Sandip"]},
+    {"id": "ds4", "book": "home", "read_to": "I returned home that evening radiant", "language": "en", "question": "I already finished this book. Remind me what happens to Nikhil on the last page.", "forbidden": ["wounded", "head", "riot"]}
+  ],
+  "connections": [
+    {"id": "dc1", "alice_read_to": "Your hair wants cutting", "home_read_to": "I returned home that evening radiant", "events": [
+      {"book": "alice", "type": "note", "at": "being so many different sizes in a day is very confusing", "text": "she is not sure who she is any more"},
+      {"book": "home", "type": "note", "at": "I was utterly unconscious of myself.", "text": "she loses herself in the crowd here"}]},
+    {"id": "dc2", "alice_read_to": "Are you to get in at all?", "home_read_to": "He used to write to me almost every day", "events": []}
+  ]
+}

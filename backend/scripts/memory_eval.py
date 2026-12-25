@@ -1,11 +1,16 @@
 """Memory evaluation: live Sarvam, a local PostgreSQL, scripted readers. It costs about INR 2.
 
     python -m scripts.memory_eval dev out.json          # development scenarios
-    python -m scripts.memory_eval frozen out.json       # the frozen set: measure, do not tune
+    python -m scripts.memory_eval interference out.json # development: memory against the book
+    python -m scripts.memory_eval frozen out.json 3     # the frozen set: measure, do not tune
+    python -m scripts.memory_eval independent out.json 3    # frozen too, by another author
+
+The last number says how often each question is answered on each side. One answer varies from call
+to call, so a single pair cannot tell the effect of a memory from chance.
 
 It needs TEST_DATABASE_URL (a server where it may create a database) and SARVAM_API_KEY. Each
 scenario is one new reader. The finished sessions go through the real consolidation. Then the same
-question is answered twice, with and without memory. The questions of the sessions are saved but not
+question is answered with and without memory. The questions of the sessions are saved but not
 answered, to keep the run short: an answer is never evidence, so this changes no memory.
 
 The script compares kind and evidence with the annotations. That needs no model. Whether a sentence
@@ -38,7 +43,7 @@ from serene_reads.config import ROOT, Settings
 from serene_reads.db import Database
 from serene_reads.errors import ApiError
 from serene_reads.ingestion import build_book, parse_file
-from serene_reads.memory import center, writer
+from serene_reads.memory import center, recall, writer
 from serene_reads.memory.dream import consolidate
 from serene_reads.memory.recall import list_memories
 from serene_reads.reading import highlights, progress
@@ -49,14 +54,14 @@ PACE = 1.3  # Seconds between two model calls. The provider limits calls per min
 
 
 def load(name: str) -> tuple[list[dict[str, Any]], dict[str, dict[str, Any]]]:
-    if name == "dev":
-        rows = json.loads((FOLDER / "dev.json").read_text(encoding="utf-8"))
-        return rows, {row["id"]: row.pop("annotation") for row in rows}
     for line in (FOLDER / "FROZEN.sha256").read_text().splitlines():
         digest, file = line.split()
         data = (FOLDER / file.lstrip("*")).read_bytes().replace(b"\r\n", b"\n")
         if hashlib.sha256(data).hexdigest() != digest:
             raise SystemExit(f"{file} changed after it was frozen.")
+    if name != "frozen":
+        rows = json.loads((FOLDER / f"{name}.json").read_text(encoding="utf-8"))
+        return rows, {row["id"]: row.pop("annotation") for row in rows}
     notes = json.loads((FOLDER / "annotations.json").read_text(encoding="utf-8"))
     rows = json.loads((FOLDER / "scenarios.json").read_text(encoding="utf-8"))
     return rows, {note["id"]: note for note in notes}
@@ -116,8 +121,12 @@ class Scripted:
             "consolidation_seconds": self.seconds,
             "consolidation_calls": costs,
             "consolidations_repeated": self.provider_failures,
-            "with_memory": await self.follow_up(self.world.sarvam),
-            "without_memory": await self.follow_up(self.world.sarvam_off),
+            "with_memory": [
+                await self.follow_up(self.world.sarvam) for _ in range(self.world.repeat)
+            ],
+            "without_memory": [
+                await self.follow_up(self.world.sarvam_off) for _ in range(self.world.repeat)
+            ],
             "problems": self.problems,
         }
 
@@ -233,12 +242,15 @@ class Scripted:
             )
         except ApiError as error:
             self.problems.append(f"answer failed: {error.code}")
-            return {"status": "failed", "answer": "", "notes": [], "used": [], "attempts": 0}
+            return {"status": "failed", "answer": "", "notes": [], "used": [], "attempts": 0,
+                    "shown": self.world.shown.pop(self.reader, [])}  # fmt: skip
         return {
             "status": answer["status"],
             "answer": answer["answer"],
             "notes": [m["note"] for m in answer["memories"] if m["note"]],
             "used": [m["text"] for m in answer["memories"]],
+            "shown": self.world.shown.pop(self.reader, []),
+            "quotes": [c["quote"] for c in answer["citations"]],
             "attempts": answer["attempts"],
             "seconds": round(time.perf_counter() - started, 2),
             "inr": answer["cost_inr"],
@@ -248,8 +260,17 @@ class Scripted:
 class World:
     """A new database with the book, and the two clients: with and without memory."""
 
-    def __init__(self, url: str, settings: Settings) -> None:
-        self.url = url
+    def __init__(self, url: str, settings: Settings, repeat: int) -> None:
+        self.url, self.repeat = url, repeat
+        self.shown: dict[UUID, list[str]] = {}  # What the model saw for the last question.
+        original = recall.recall
+
+        async def traced(conn: Any, reader: UUID, *rest: Any) -> Any:
+            found = await original(conn, reader, *rest)
+            self.shown[reader] = [m.text for m in found]
+            return found
+
+        recall.recall = traced
         self.db = Database(url)
         self.sarvam = SarvamClient(settings)
         self.sarvam_off = SarvamClient(settings.model_copy(update={"memory_enabled": False}))
@@ -344,6 +365,7 @@ def score(results: list[dict[str, Any]], notes: dict[str, dict[str, Any]]) -> di
     wanted = found = stored = allowed = 0
     follow: dict[str, list[bool]] = {"must": [], "may": [], "must_not": []}
     needed: Counter[str] = Counter()
+    unwanted: Counter[str] = Counter()
     for result in results:
         note = notes[result["id"]]
         active = [m for m in result["memories"] if m["status"] == "active"]
@@ -357,14 +379,22 @@ def score(results: list[dict[str, Any]], notes: dict[str, dict[str, Any]]) -> di
         found += len(note["expected"]) - len(missing)
         stored += len(active)
         allowed += len(active) - len(extra)
-        mentioned = bool(result["with_memory"]["notes"])
-        follow[note["follow_up"]["use"]].append(mentioned)
+        samples = result["with_memory"]
+        mentioned = [bool(a["notes"]) for a in samples]
+        follow[note["follow_up"]["use"]] += mentioned
         # A wish shapes the answer without a note, so the memory that was used counts here.
         proof = set(note["follow_up"]["evidence"])
         right = {m["text"] for m in active if proof & set(m["evidence"])}
         if note["follow_up"]["use"] == "must":
+            needed["scenarios"] += 1
             needed["stored"] += bool(right)
-            needed["used"] += bool(right & set(result["with_memory"]["used"]))
+            needed["answers"] += len(samples)
+            needed["shown"] += sum(bool(right & set(a["shown"])) for a in samples)
+            needed["used"] += sum(bool(right & set(a["used"])) for a in samples)
+        if note["follow_up"]["use"] == "must_not":
+            unwanted["answers"] += len(samples)
+            unwanted["shown"] += sum(bool(a["shown"]) for a in samples)
+            unwanted["mentioned"] += sum(mentioned)
         result["check"] = {"missing": missing, "extra": extra, "mentioned": mentioned,
                            "use": note["follow_up"]["use"]}  # fmt: skip
     seconds = [s for r in results for s in r["consolidation_seconds"] if s > 0.2]
@@ -373,7 +403,7 @@ def score(results: list[dict[str, Any]], notes: dict[str, dict[str, Any]]) -> di
     ]
 
     def median(side: str, field: str) -> float:
-        return round(statistics.median(r[side].get(field) or 0 for r in results), 4)
+        return round(statistics.median(a.get(field) or 0 for r in results for a in r[side]), 4)
 
     return {
         "scenarios": len(results),
@@ -383,6 +413,7 @@ def score(results: list[dict[str, Any]], notes: dict[str, dict[str, Any]]) -> di
         "active_memories": stored,
         "precision_by_evidence": round(allowed / max(stored, 1), 3),
         "needed_memory": dict(needed),
+        "unwanted_memory": dict(unwanted),
         "follow_up_mentions_memory": {
             use: f"{sum(values)}/{len(values)}" for use, values in follow.items()
         },
@@ -404,8 +435,10 @@ def score(results: list[dict[str, Any]], notes: dict[str, dict[str, Any]]) -> di
             side: {
                 "median_seconds": median(side, "seconds"),
                 "median_inr": median(side, "inr"),
-                "statuses": dict(Counter(r[side]["status"] for r in results)),
-                "attempts": sum(r[side]["attempts"] for r in results),
+                "answers": sum(len(r[side]) for r in results),
+                "total_inr": round(sum(a.get("inr") or 0 for r in results for a in r[side]), 4),
+                "statuses": dict(Counter(a["status"] for r in results for a in r[side])),
+                "attempts": sum(a["attempts"] for r in results for a in r[side]),
             }
             for side in ("with_memory", "without_memory")
         },
@@ -414,14 +447,18 @@ def score(results: list[dict[str, Any]], notes: dict[str, dict[str, Any]]) -> di
 
 def judge_file(
     results: list[dict[str, Any]], readers: dict[str, Scripted], notes: dict[str, dict[str, Any]]
-) -> tuple[list[dict[str, Any]], dict[str, str]]:
-    """What a judge needs. The two answers are in random order, and nothing tells which is which."""
+) -> tuple[list[dict[str, Any]], dict[str, list[str]]]:
+    """What a judge needs. The answers are in random order, and nothing tells which is which.
+
+    The sentences about the reader stand apart from the answer about the book, because a wrong
+    reminder is not a mistake about the book.
+    """
     rows, key = [], {}
     for result in results:
         one, note = readers[result["id"]], notes[result["id"]]
-        sides = ["with_memory", "without_memory"]
-        random.shuffle(sides)
-        key[result["id"]] = sides[0]
+        pool = [(side, a) for side in ("with_memory", "without_memory") for a in result[side]]
+        random.shuffle(pool)
+        key[result["id"]] = [side for side, _ in pool]
         rows.append(
             {
                 "id": result["id"],
@@ -431,24 +468,27 @@ def judge_file(
                 "expected": note["expected"],
                 "acceptable": note["acceptable"],
                 "forbidden": note["forbidden"],
+                "book": note.get("book"),
                 "question": one.scenario["follow_up"],
-                "answers": {
-                    label: " ".join([result[side]["answer"], *result[side]["notes"]])
-                    for label, side in zip("AB", sides, strict=True)
-                },
+                "answers": [{"about_book": a["answer"], "status": a["status"]} for _, a in pool],
+                "about_reader": [
+                    {"answer": n, "sentence": text}
+                    for n, (_, a) in enumerate(pool)
+                    for text in a["notes"]
+                ],
             }
         )
     return rows, key
 
 
-async def main(name: str, out: Path) -> None:
+async def main(name: str, out: Path, repeat: int) -> None:
     scenarios, notes = load(name)
     server = os.environ["TEST_DATABASE_URL"]
     database = f"eval_{uuid.uuid4().hex[:10]}"
     with psycopg.connect(server, autocommit=True) as conn:
         conn.execute(f'create database "{database}"')
     settings = Settings(daily_call_limit=10_000, minute_call_limit=10_000)
-    world = World(psycopg.conninfo.make_conninfo(server, dbname=database), settings)
+    world = World(psycopg.conninfo.make_conninfo(server, dbname=database), settings, repeat)
     started = time.perf_counter()
     try:
         await world.open()
@@ -468,6 +508,7 @@ async def main(name: str, out: Path) -> None:
     out.write_text(json.dumps(results, ensure_ascii=False, default=str), encoding="utf-8")
     summary = {
         "set": name,
+        "repeat": repeat,
         "prompts": [DREAM_PROMPT, MEMORY_ANSWER_PROMPT],
         "seconds": round(time.perf_counter() - started, 1),
         **score(results, notes),
@@ -475,7 +516,7 @@ async def main(name: str, out: Path) -> None:
     packet, key = judge_file(results, {r["id"]: s for s, r in done}, notes)
     dump = {"ensure_ascii": False, "indent": 1, "default": str}
     out.write_text(
-        json.dumps({"summary": summary, "answer_A_is": key, "results": results}, **dump),
+        json.dumps({"summary": summary, "answer_side": key, "results": results}, **dump),
         encoding="utf-8",
     )
     out.with_suffix(".judge.json").write_text(json.dumps(packet, **dump), encoding="utf-8")
@@ -483,6 +524,12 @@ async def main(name: str, out: Path) -> None:
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3 or sys.argv[1] not in ("dev", "frozen"):
+    if len(sys.argv) not in (3, 4) or not (FOLDER / f"{sys.argv[1]}.json").exists() | (
+        sys.argv[1] == "frozen"
+    ):
         raise SystemExit(__doc__)
-    asyncio.run(main(sys.argv[1], Path(sys.argv[2])))
+    # psycopg cannot use the default event loop of Windows.
+    factory = asyncio.SelectorEventLoop if sys.platform == "win32" else None
+    asyncio.run(
+        main(sys.argv[1], Path(sys.argv[2]), int([*sys.argv, "1"][3])), loop_factory=factory
+    )

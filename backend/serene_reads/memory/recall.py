@@ -24,6 +24,11 @@ MAX_CHARS = 900
 RELEVANT = 0.72  # When the question and the memory share a word.
 ALONE = 0.78  # When they share none.
 SHARED_WORD = 0.06  # Each word that both have, at most three.
+# Two sentences about Alice are always a little alike. So a memory must also be closer to the
+# passages of this question than to the rest of the read book ("nearness"). The numbers are in
+# docs/phase-2-1-report.md. Without passage vectors, the limits above decide.
+IN_SCENE = 0.82
+SHARED_WORD_IN_SCENE = 0.04
 CLOSE = 0.03  # A memory this far behind the best one is about something else.
 
 LANGUAGE_MEMORY = {
@@ -52,6 +57,30 @@ class Recalled:
     id: UUID
     kind: Kind
     text: str
+    wish: bool = False  # About the form of the answers, so it applies to each of them.
+    said: str | None = None  # The reader's own words, ready to be shown.
+
+
+# "Explain with an example" shapes every answer. "The Mouse is my favourite" is a taste: it belongs
+# only to a question about the Mouse, like every other memory.
+_WISH = re.compile(
+    r"\b(?:answer|expla\w+|example|sentence|spoil\w*|bullet|summar\w+|translat\w+|meaning|simple"
+    r"|simply|short|shorter|brief|briefly|detail\w*|compar\w+|kannada|hindi|english"
+    r"|(?:tell|show|give|teach|remind|ask) me)s?\b"
+    r"|ಉತ್ತರ|ವಿವರ|ಉದಾಹರಣೆ|ಅರ್ಥ|ಕನ್ನಡ|ಇಂಗ್ಲಿಷ್|ಸರಳ|ಚಿಕ್ಕ|ಸಂಕ್ಷಿಪ್ತ|ಹೇಳಿ|ಹೇಳು"
+    r"|जवाब|उत्तर|समझा|उदाहरण|मतलब|अर्थ|हिंदी|हिन्दी|अंग्रे|सरल|आसान|छोटे|छोटा"
+    r"|संक्षेप|बताइ|बताओ|बताएँ|बताया कर",
+    re.IGNORECASE,
+)
+
+
+def is_wish(kind: str, text: str, typed: bool) -> bool:
+    """`typed` means that the reader wrote it in the field for wishes."""
+    return kind == "preference" and (typed or bool(_WISH.search(text)))
+
+
+def asks_for_example(text: str) -> bool:
+    return bool(re.search(r"example|compar|ಉದಾಹರಣೆ|ಹೋಲಿ|उदाहरण|तुलना", text, re.IGNORECASE))
 
 
 def is_about_reader(english: str) -> bool:
@@ -126,18 +155,43 @@ async def recall(
 ) -> list[Recalled]:
     """The few memories that belong to this question.
 
-    Preferences apply to every answer. Other memories must be about this book, must be close to
-    the question, and must not come from a page after the reader's place. Only the closest one
-    and those near it are used. When the reader asks what they said before, no limit applies, also
-    not the one on the place: their own words cannot spoil the book.
+    Wishes about the answers apply to every answer. Other memories must be about this book, must
+    be close to the question, and must not come from a page after the reader's place. Only the
+    closest one and those near it are used. When the reader asks what they said before, no limit
+    applies, also not the one on the place: their own words cannot spoil the book.
     """
     about_reader = is_about_reader(query.english)
     rows = await (
         await conn.execute(
             """
-            select m.id, m.kind, m.text,
-              1 - (m.embedding operator(extensions.<=>) %(vector)s::extensions.vector)
-                as similarity,
+            with mine as (
+              select m.*, 1 - (m.embedding operator(extensions.<=>) %(vector)s::extensions.vector)
+                as similarity
+              from memories m
+              where m.reader_id = %(reader)s and m.status = 'active'
+                and (m.book_id is null or m.book_id = %(book)s)
+                and m.text <> all(%(language)s)
+                and (%(own_words)s or not exists (
+                  select 1 from reader_events e join passages p on p.id = e.passage_id
+                  where e.event_id = any(m.event_ids) and p.book_id = %(book)s
+                    and p.seq > %(limit)s))
+              order by m.updated_at desc limit 500
+            ), scene as (  -- The read passages that are closest to the question.
+              select p.embedding from passages p
+              where p.book_id = %(book)s and p.seq <= %(limit)s and p.embedding is not null
+              order by p.embedding operator(extensions.<=>) %(vector)s::extensions.vector limit 3
+            ), closest as (  -- Comparing with every read passage is worth it only for these.
+              select id from mine where similarity is not null order by similarity desc limit 30
+            )
+            select m.id, m.kind, m.text, m.similarity,
+              case when m.id in (select id from closest) then
+                (select max(1 - (s.embedding operator(extensions.<=>) m.embedding)) from scene s)
+                - (select avg(1 - (p.embedding operator(extensions.<=>) m.embedding))
+                   from passages p where p.book_id = %(book)s and p.seq <= %(limit)s
+                     and p.embedding is not null)
+              end as nearness,
+              exists (select 1 from reader_events e where e.event_id = any(m.event_ids)
+                and e.event_type = 'PREFERENCE_STATED') as typed,
               (select count(*) from (
                 select unnest(tsvector_to_array(to_tsvector('english', m.text)))
                 intersect
@@ -146,15 +200,7 @@ async def recall(
                 select unnest(tsvector_to_array(to_tsvector('english', b.title)))
                 from books b where b.id = %(book)s
               ) as shared) as shared
-            from memories m
-            where m.reader_id = %(reader)s and m.status = 'active'
-              and (m.book_id is null or m.book_id = %(book)s)
-              and m.text <> all(%(language)s)
-              and (%(own_words)s or not exists (
-                select 1 from reader_events e join passages p on p.id = e.passage_id
-                where e.event_id = any(m.event_ids) and p.book_id = %(book)s
-                  and p.seq > %(limit)s))
-            order by m.updated_at desc limit 500
+            from mine m order by m.updated_at desc
             """,
             {
                 "reader": reader_id,
@@ -169,18 +215,25 @@ async def recall(
     ).fetchall()
 
     def score(row: dict[str, Any]) -> float:
-        return (row["similarity"] or 0.0) + SHARED_WORD * min(row["shared"], 3)
+        shared = min(row["shared"], 3)
+        if row["nearness"] is None:
+            return (row["similarity"] or 0.0) + SHARED_WORD * shared
+        return row["similarity"] + row["nearness"] + SHARED_WORD_IN_SCENE * shared
 
     # The sort is stable, so the newer one of two equal memories comes first.
     ranked = sorted(rows, key=score, reverse=True)
-    preferences = [r for r in ranked if r["kind"] == "preference"][:MAX_PREFERENCES]
+    for row in ranked:
+        row["wish"] = is_wish(row["kind"], row["text"], row["typed"])
+    preferences = [r for r in ranked if r["wish"]][:MAX_PREFERENCES]
 
     def fits(row: dict[str, Any]) -> bool:
         if row["similarity"] is None:
             return row["shared"] >= 2
+        if row["nearness"] is not None:
+            return score(row) >= IN_SCENE
         return score(row) >= (RELEVANT if row["shared"] else ALONE)
 
-    related = [r for r in ranked if r["kind"] != "preference" and (about_reader or fits(r))]
+    related = [r for r in ranked if not r["wish"] and (about_reader or fits(r))]
     if related and not about_reader:
         best = score(related[0])
         related = [r for r in related if score(r) >= best - CLOSE]
@@ -191,7 +244,7 @@ async def recall(
             break
         if used + len(row["text"]) <= MAX_CHARS:
             used += len(row["text"])
-            chosen.append(Recalled(row["id"], row["kind"], row["text"]))
+            chosen.append(Recalled(row["id"], row["kind"], row["text"], row["wish"]))
     return chosen
 
 

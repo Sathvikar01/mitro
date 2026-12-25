@@ -120,6 +120,7 @@ class ExplanationGenerated(_Payload):
 class ReflectionRecorded(_Payload):
     event_type: Literal["REFLECTION_RECORDED"] = "REFLECTION_RECORDED"
     text: Text
+    transcript_event_id: UUID | None = None  # The transcript is deleted together with it.
 
 
 class PreferenceStated(_Payload):
