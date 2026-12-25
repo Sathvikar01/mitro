@@ -1,6 +1,7 @@
 import { freshToken, lastToken } from "./supabase";
 
 const BASE = "/api/v1";
+const LONGEST_WAIT = 90_000; // Without a limit, a lost upload shows "Writing it down…" for ever.
 
 export class ApiError extends Error {
   constructor(
@@ -21,6 +22,7 @@ async function call(method: string, path: string, options: Options = {}): Promis
     response = await fetch(BASE + path, {
       method,
       keepalive: options.keepalive,
+      signal: AbortSignal.timeout(LONGEST_WAIT),
       headers: {
         ...(token && { authorization: `Bearer ${token}` }),
         ...(options.body !== undefined && { "content-type": "application/json" }),

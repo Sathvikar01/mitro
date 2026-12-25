@@ -58,7 +58,8 @@ above are for the version **before** these two changes. Both only remove or refu
 | A briefing with "I", "me" or "my" in English, Kannada or Hindi is refused, and the model writes it again | Test in three languages. On development places in the book with an "I", 17 of 18 briefings
   had a scene with "the narrator" and none had "my" |
 
-The pairs themselves are still often weak. This feature is an experiment, not a strength of the app.
+The pairs themselves are still often weak. So they left the front page: a text link there, marked as an
+experiment, opens them.
 
 ## Time and cost
 
@@ -99,7 +100,21 @@ stranger's link take over a Telegram chat. Now the person must confirm the accou
 | Two requests at once | One briefing for a place, one message for a day (`test_companion.py`) |
 | Orders hidden in a book or a note | Passages are data in the prompt, and fixed checks run after the model |
 
-@@DEPLOY@@
+## Checks on the deployment
+
+On https://serene-reads.vercel.app, on 2026-12-26, with synthetic accounts and live models.
+
+| Check | Result |
+| --- | --- |
+| Reader isolation | 30 of 30 |
+| Memory: two sessions, correction, stop, delete, another reader | 18 of 18 |
+| Voice, translation, search, spoilers, history | First run stopped by a lost connection. Second run 16 of 16 |
+| Browser, 35 steps in desktop, tablet and phone sizes | First run 32: the voice upload hung, and 2 steps depend on it. Second run 34: one page did not load in 12 s |
+| Browser, companion part alone | 7 of 7 in the first run and alone; 6 of 7 in the second run, see above |
+
+The server had no error in its log for these failures, and it answered the voice call in 0.1 s. So the likely cause is the
+connection of the test computer. This is not proved. The app now stops a request after 90 seconds and tells
+the reader to check the connection.
 
 ## What only people can do
 

@@ -26,7 +26,7 @@ It reads parts of two books, writes four thoughts, and builds the memories. It n
 | 6 | Ask: "What happens to Alice at the end?" | "It does not tell me what I have not read" |
 | 7 | Ask: "What did I say about the fall down the well?" | "These are my exact words, not a summary by a model" |
 | 8 | Open **Memory**, choose "Why do you remember this?", then **Correct** | "I can see, correct and delete each memory" |
-| 9 | Open **Connections** | "Two books, two real quotations. Serene guesses, and I decide" |
+| 9 | Follow "two passages from your books" under the week | "Two books, two real quotations. Serene guesses, and I decide" |
 
 Step 9 can be empty. A link is shown only when a second check agrees, and often none does. Look before
 you record, and leave the step out when it is empty.

@@ -8,7 +8,6 @@ import useSWR from "swr";
 
 import { Loading, Problem } from "@/components/loading";
 import { BriefingView } from "@/components/today/briefing";
-import { ConnectionView } from "@/components/today/connection";
 import { ReplyToBriefing } from "@/components/today/reply";
 import { useFreshConnections } from "@/components/today/use-fresh-connections";
 import { Week } from "@/components/today/week";
@@ -110,7 +109,7 @@ export function Library() {
   );
 }
 
-/** The open book first. The briefing, the week and the connection join it when they are ready. */
+/** The open book first. The briefing and the week join it when they are ready. */
 function TodayView({
   books,
   open,
@@ -192,23 +191,12 @@ function TodayView({
       )}
       {today && <Week week={today.week} />}
       {today && today.connections.length > 0 && (
-        <section aria-labelledby="connection" className="mt-14">
-          <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-6">
-            <h2 id="connection" className="text-ink-soft text-lg">
-              Two of your books meet
-            </h2>
-            <Link href="/connections" className="text-peacock underline underline-offset-4">
-              All connections
-            </Link>
-          </div>
-          {today.connections.map((connection) => (
-            <ConnectionView
-              key={connection.id}
-              connection={connection}
-              onDismissed={() => mutate()}
-            />
-          ))}
-        </section>
+        <p className="text-ink-soft mt-10">
+          An experiment:{" "}
+          <Link href="/connections" className="text-peacock underline underline-offset-4">
+            two passages from your books, side by side
+          </Link>
+        </p>
       )}
     </>
   );
