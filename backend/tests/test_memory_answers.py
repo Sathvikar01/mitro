@@ -193,6 +193,38 @@ def test_a_question_about_the_past_is_answered_from_memory_only(
     ]
 
 
+def test_the_note_answers_a_question_about_the_past_when_the_book_does_not(
+    reader: Reader, sarvam: FakeSarvam, book: str, asked: dict[str, Any], sql: Any
+) -> None:
+    """Live replies had the right note, but the status not_in_text. The first word of the note is
+    not a name, although the pages read so far do not have it."""
+    more = ' "You are late," said the ferryman, "and you know it."'
+    ahead = next(p for p in reader.passages(book) if "Basava" in p["content"])
+    sql("update passages set content = content || %s where id = %s", more, ahead["id"])
+    note = "You asked why Meera brought the lamp."
+    reply = (
+        "STATUS: not_in_text\nANSWER:\nYou asked it, but the passages do not say it.\nCITATIONS:\n"
+        f"PERSONAL:\nM1 | {note}\nNAMES:\nEND"
+    )
+    sarvam.chat = [reply]
+    answer = ask(reader, book, "What did I ask about the lamp?")
+    assert (answer["status"], answer["attempts"]) == ("from_memory", 1)
+    assert [m["note"] for m in answer["memories"]] == [note]
+    sarvam.chat = [reply.replace("You asked it, but the", "The", 1)]
+    answer = ask(reader, book, "Who made the brass lamp?")  # This one is about the book.
+    assert answer["status"] == "not_in_text"
+
+
+def test_nothing_is_invented_when_nothing_is_remembered(
+    reader: Reader, sarvam: FakeSarvam, book: str
+) -> None:
+    invented = cites(LAMP, "You said earlier that the lamp is like the moon.")
+    sarvam.chat = [invented, invented]
+    answer = ask(reader, book, "What did I say about the lamp?")
+    assert (answer["status"], answer["memories"]) == ("not_in_text", [])
+    assert answer["answer"] == "I have nothing about this from your earlier reading."
+
+
 def test_a_preference_shapes_every_answer_and_is_shown(
     reader: Reader, sarvam: FakeSarvam, book: str
 ) -> None:

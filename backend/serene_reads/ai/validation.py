@@ -48,6 +48,11 @@ _ABILITY = re.compile(
 _FOLD = str.maketrans({"“": '"', "”": '"', "„": '"', "‘": "'", "’": "'", "—": "-", "–": "-"})
 
 
+NOTHING_KEPT_ANSWER = {
+    "en": "I have nothing about this from your earlier reading.",
+    "kn": "ಇದರ ಬಗ್ಗೆ ನಿಮ್ಮ ಹಿಂದಿನ ಓದಿನಿಂದ ನನ್ನ ಬಳಿ ಏನೂ ಇಲ್ಲ.",
+    "hi": "इसके बारे में आपकी पिछली पढ़ाई से मेरे पास कुछ नहीं है।",
+}
 FROM_MEMORY_ANSWER = {
     "en": "This is what I kept from your earlier reading.",
     "kn": "ನಿಮ್ಮ ಹಿಂದಿನ ಓದಿನಿಂದ ನಾನು ನೆನಪಿಟ್ಟಿರುವುದು ಇದು.",
@@ -88,9 +93,10 @@ def check_answer(
     language: str,
     memories: frozenset[str] = frozenset(),
     wishes: frozenset[str] = frozenset(),
+    own_words: bool = False,
 ) -> CheckedAnswer:
     """`memories` holds the refs of the memories that the model was shown, `wishes` the
-    preferences among them."""
+    preferences among them. `own_words` means that the reader asks what they said before."""
     sections = _sections(raw)
     status = sections["STATUS"].strip().lower()
     names = [n.strip(" .") for n in re.split(r"[,\n]", sections["NAMES"])]
@@ -102,6 +108,10 @@ def check_answer(
             raise InvalidAnswer(
                 "No line under PERSONAL was usable. Start each line with the ref of a note, then |."
             )
+        return CheckedAnswer("from_memory", FROM_MEMORY_ANSWER[language], [], names, notes)
+    own = memories - wishes if own_words and status == "not_in_text" else frozenset()
+    if notes := _notes(sections["PERSONAL"], own, language)[:3]:
+        # The book has no answer to a question about the reader's own words, but a note has.
         return CheckedAnswer("from_memory", FROM_MEMORY_ANSWER[language], [], names, notes)
     answer = re.sub(r"[ \t]+", " ", sections["ANSWER"]).strip()
     if status not in _STATUSES or not answer:

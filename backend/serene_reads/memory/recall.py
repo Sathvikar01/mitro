@@ -52,6 +52,11 @@ class Recalled:
     text: str
 
 
+def is_about_reader(english: str) -> bool:
+    """Whether a question asks for the reader's own earlier words, and not for the book."""
+    return bool(_ABOUT_READER.search(english))
+
+
 async def embed_texts(sarvam: SarvamClient, log: CallLog, texts: list[str]) -> list[str | None]:
     """Vectors for memory texts. Without them, a memory is still found by its words."""
     if not any(texts):
@@ -124,7 +129,7 @@ async def recall(
     and those near it are used. When the reader asks what they said before, no limit applies, also
     not the one on the place: their own words cannot spoil the book.
     """
-    about_reader = bool(_ABOUT_READER.search(query.english))
+    about_reader = is_about_reader(query.english)
     rows = await (
         await conn.execute(
             """

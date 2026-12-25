@@ -14,6 +14,7 @@ from serene_reads.ai.retrieval import Passage, SearchQuery
 from serene_reads.ai.routing import choose_route
 from serene_reads.ai.sarvam import CallLog, SarvamClient, SarvamError
 from serene_reads.ai.validation import (
+    NOTHING_KEPT_ANSWER,
     CheckedAnswer,
     InvalidAnswer,
     check_answer,
@@ -181,6 +182,7 @@ async def _produce(
     if route == "spoiler_request":
         return Produced(declined)
 
+    query: SearchQuery | None = None
     if selected:
         seqs = [p.seq for p, _ in selected]
         first, last = min(seqs), max(seqs)
@@ -212,12 +214,15 @@ async def _produce(
                 else []
             )
 
+    english = question.text if query is None else query.english
+    own_words = recall.is_about_reader(english)
+
     async def write(
         sources: list[Passage], notes: list[Recalled], budget: int
     ) -> tuple[CheckedAnswer | None, int]:
         return await _generate(
             db, sarvam, log, reader_id, book_id, question, route, selected, sources, notes,
-            limit, finished, budget=budget,
+            limit, finished, own_words=own_words, budget=budget,
         )  # fmt: skip
 
     checked, attempts = await write(passages, memories, MAX_GENERATIONS)
@@ -235,6 +240,9 @@ async def _produce(
         # A memory must never cost the reader an answer about the book.
         checked, more = await write(passages, [], 1)
         attempts, memories = attempts + more, []
+    if checked is None and own_words:
+        # Nothing is remembered, and each reply invented something.
+        checked = CheckedAnswer("not_in_text", NOTHING_KEPT_ANSWER[question.answer_language])
     if checked is None:
         raise ApiError(
             502,
@@ -262,6 +270,7 @@ async def _generate(
     limit: int,
     finished: bool,
     *,
+    own_words: bool,
     budget: int,
 ) -> tuple[CheckedAnswer | None, int]:
     sources = {f"P{i}": p.content for i, p in enumerate(passages, start=1)}
@@ -285,7 +294,7 @@ async def _generate(
                 "The answer service did not respond. Your question is saved. Try again.",
             ) from error
         try:
-            checked = check_answer(raw, sources, language, refs, wishes)
+            checked = check_answer(raw, sources, language, refs, wishes, own_words)
             if checked.status == "declined_spoiler":
                 return CheckedAnswer("declined_spoiler", SPOILER_ANSWER[language]), attempt
             own = [m.text for m in memories if m.kind != "preference"]
@@ -297,10 +306,14 @@ async def _generate(
             if not finished:
                 names = [*checked.names, *(latin_names(checked.answer) if language == "en" else [])]
                 # In a note, the first word of a sentence counts too.
-                names += [w for n in checked.notes for w in re.findall(r"\b[A-Z][a-z]+", n.text)]
+                notes = " ".join(n.text for n in checked.notes)
+                openers = re.findall(r"(?:^|[.!?] )([A-Z][a-z]+)", notes)
+                names += re.findall(r"(?<![.!?] )(?<!^)\b[A-Z][a-z]+", notes)
                 known = " ".join([question.text, *sources.values(), *(m.text for m in memories)])
                 async with db.reader_tx(reader_id) as conn:
-                    leaked = await retrieval.leaked_names(conn, book_id, limit, names, known)
+                    leaked = await retrieval.leaked_names(
+                        conn, book_id, limit, names, known, openers
+                    )
                 if leaked:
                     # Do not repeat the names: the correction must not teach them to the model.
                     raise InvalidAnswer(
