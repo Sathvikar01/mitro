@@ -4,7 +4,9 @@
 | --- | --- | --- |
 | `answer_v1.md` | Explain, translate, and answer about the book | `sarvam-105b-conversations`, reasoning off |
 | `answer_v2.md` | The same, when memories of the reader were recalled | the same |
+| `answer_v3.md` | Replaces `answer_v2.md` since phase 2.1 | the same |
 | `dream_v1.md` | Propose memories after a session | the same |
+| `dream_v2.md` | Replaces `dream_v1.md` since phase 2.1 | the same |
 
 `ai/prompts.py` fills in the language, the script, the task and the form of the answer.
 
@@ -23,4 +25,5 @@
 - A prompt has at most 100 lines.
 
 `answer_v1.md` is fixed since the first deployment. `answer_v2.md` and `dream_v1.md` were tuned only on
-`evals/memory/dev.json`. The 30 frozen scenarios were run after the last change.
+`evals/memory/dev.json`. The 30 frozen scenarios were run after the last change. `answer_v3.md` and `dream_v2.md`
+were tuned only on `interference.json` and `dev.json`, before the frozen and the independent sets ran.
