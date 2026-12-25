@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
+from itertools import takewhile
 from typing import Literal
 
 MAX_ANSWER_CHARS = 2400  # One Bulbul request accepts 2,500 characters.
@@ -30,6 +31,7 @@ _ABOUT_READER = re.compile(
     r"|आपने (?:पहले|पिछली|कहा|पूछा|लिखा|बताया)|आपके पिछले|आपकी पिछली",
     re.IGNORECASE,
 )
+_YOU = re.compile(r"\byou(?:r|rs|'\w+)?\b|ನೀವು|ನಿಮ್ಮ|ನಿಮಗೆ|(?<!\w)आप", re.IGNORECASE)
 # The same without a memory: an answer that claims to know the reader from before.
 _INVENTED_PAST = re.compile(
     r"\b(?:earlier|previously|before|last time),? you (?:told|said|mentioned|noted|asked|wrote)\b"
@@ -81,9 +83,14 @@ class CheckedAnswer:
 
 
 def check_answer(
-    raw: str, sources: dict[str, str], language: str, memories: frozenset[str] = frozenset()
+    raw: str,
+    sources: dict[str, str],
+    language: str,
+    memories: frozenset[str] = frozenset(),
+    wishes: frozenset[str] = frozenset(),
 ) -> CheckedAnswer:
-    """`memories` holds the refs of the memories that the model was shown."""
+    """`memories` holds the refs of the memories that the model was shown, `wishes` the
+    preferences among them."""
     sections = _sections(raw)
     status = sections["STATUS"].strip().lower()
     names = [n.strip(" .") for n in re.split(r"[,\n]", sections["NAMES"])]
@@ -115,7 +122,8 @@ def check_answer(
             "No citation matched. Copy each quote exactly, word for word, from the named passage."
         )
     said = status in ("answered", "not_in_text")
-    notes = _notes(sections["PERSONAL"], memories, language)[:1] if said else []
+    # A wish shapes the answer. It is not repeated to the reader.
+    notes = _notes(sections["PERSONAL"], memories - wishes, language)[:1] if said else []
     return CheckedAnswer(status, answer, citations, names, notes)
 
 
@@ -140,6 +148,14 @@ def _sections(raw: str) -> dict[str, str]:
     return {name: "\n".join(lines) for name, lines in parts.items()}
 
 
+def _about_you(text: str, language: str) -> str:
+    """Only what the note says about the reader. An explanation of the book has no proof here."""
+    first, *rest = re.split(r"(?<=[.!?।])\s+", text)
+    if language == "en" and not _YOU.search(first):
+        return ""
+    return " ".join([first, *takewhile(_YOU.search, rest)])
+
+
 def _notes(block: str, memories: frozenset[str], language: str) -> list[PersonalNote]:
     """Keep the lines that name a real memory. A line without one is dropped, not repaired."""
     notes: list[PersonalNote] = []
@@ -147,7 +163,7 @@ def _notes(block: str, memories: frozenset[str], language: str) -> list[Personal
         match = _NOTE.match(line.strip())
         if not match or match[1] not in memories or match[1] in {n.ref for n in notes}:
             continue
-        text = " ".join(match[2].split())
+        text = _about_you(" ".join(match[2].split()), language)
         if (
             8 <= len(text) <= MAX_NOTE_CHARS
             and _script_share(text, language) >= 0.6
@@ -205,6 +221,27 @@ def _script_share(text: str, language: str) -> float:
         return 0.0
     low, high = _SCRIPT[language]
     return sum(low <= ord(c) <= high for c in letters) / len(letters)
+
+
+def repeats_memory(answer: str, memories: list[str], known: str) -> bool:
+    """Whether the answer copies four words in a row from a memory, with two that the book has not.
+
+    The saved answer must stay free of the reader's words, because a deleted memory must be gone.
+    """
+
+    def words(text: str) -> list[str]:
+        return re.findall(r"[\w']+", text.lower())
+
+    book = set(words(known))
+    said = f" {' '.join(words(answer))} "
+    for memory in memories:
+        own = words(memory)
+        for i in range(len(own) - 3):
+            run = own[i : i + 4]
+            new = {w for w in run if len(w) > 2 and w not in book}
+            if len(new) > 1 and f" {' '.join(run)} " in said:
+                return True
+    return False
 
 
 def latin_names(text: str) -> list[str]:

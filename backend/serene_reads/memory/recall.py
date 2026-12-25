@@ -19,9 +19,11 @@ from serene_reads.memory.gate import Kind, Memory
 MAX_MEMORIES = 5
 MAX_PREFERENCES = 3
 MAX_CHARS = 900
-# Measured on development questions: related pairs 0.72 to 0.96, unrelated pairs up to 0.71.
-RELEVANT = 0.71
+# Measured on development questions: pairs about the same thing start at 0.78. Two sentences about
+# the same person reach 0.76 even when they have nothing else in common.
+RELEVANT = 0.77
 SHARED_WORD = 0.04  # Each word that the question and the memory share, at most three.
+CLOSE = 0.05  # A memory this far behind the best one is about something else.
 
 LANGUAGE_MEMORY = {
     "en": "Chose answers in English.",
@@ -118,8 +120,8 @@ async def recall(
     """The few memories that belong to this question.
 
     Preferences apply to every answer. Other memories must be about this book, must be close to
-    the question, and must not come from a page after the reader's place. When the reader asks
-    what they said before, the closest ones are enough.
+    the question, and must not come from a page after the reader's place. Only the closest one
+    and those near it are used. When the reader asks what they said before, no limit applies.
     """
     about_reader = bool(_ABOUT_READER.search(query.english))
     rows = await (
@@ -132,6 +134,9 @@ async def recall(
                 select unnest(tsvector_to_array(to_tsvector('english', m.text)))
                 intersect
                 select unnest(tsvector_to_array(to_tsvector('english', %(english)s)))
+                except  -- "Alice" is in most questions about Alice, so it says nothing.
+                select unnest(tsvector_to_array(to_tsvector('english', b.title)))
+                from books b where b.id = %(book)s
               ) as shared) as shared
             from memories m
             where m.reader_id = %(reader)s and m.status = 'active'
@@ -160,14 +165,13 @@ async def recall(
     # The sort is stable, so the newer one of two equal memories comes first.
     ranked = sorted(rows, key=score, reverse=True)
     preferences = [r for r in ranked if r["kind"] == "preference"][:MAX_PREFERENCES]
+    others = [r for r in ranked if r["kind"] != "preference"]
+    limit_score = max(RELEVANT, score(others[0]) - CLOSE) if others else RELEVANT
     related = [
         r
-        for r in ranked
-        if r["kind"] != "preference"
-        and (
-            about_reader
-            or (score(r) >= RELEVANT if r["similarity"] is not None else r["shared"] >= 2)
-        )
+        for r in others
+        if about_reader
+        or (score(r) >= limit_score if r["similarity"] is not None else r["shared"] >= 2)
     ]
     chosen: list[Recalled] = []
     used = 0

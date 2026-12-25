@@ -1,11 +1,13 @@
 "use client";
 
 import { LoaderCircle, Pause, Play } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { getAudio, messageOf } from "@/lib/api";
-import type { AnswerKind, AnswerStatus, Citation, Language } from "@/lib/types";
+import { languageOf } from "@/lib/memory";
+import type { AnswerKind, AnswerStatus, Citation, Language, UsedMemory } from "@/lib/types";
 
 export type ShownAnswer = {
   id: string;
@@ -14,6 +16,7 @@ export type ShownAnswer = {
   answer: string;
   language: Language;
   citations: Citation[];
+  memories: UsedMemory[];
 };
 
 export function AnswerView({
@@ -33,6 +36,7 @@ export function AnswerView({
       >
         {shown.answer}
       </p>
+      <FromMemory memories={shown.memories} language={shown.language} />
       <Listen explanationId={shown.id} autoPlay={autoPlay} />
       {shown.citations.length > 0 && (
         <div className="mt-4">
@@ -55,6 +59,33 @@ export function AnswerView({
           </ul>
         </div>
       )}
+    </div>
+  );
+}
+
+/** What Serene knows from the reader, apart from the book and from its own words. */
+export function FromMemory({ memories, language }: { memories: UsedMemory[]; language: Language }) {
+  const notes = memories.filter((memory) => memory.note);
+  const wishes = memories.filter((memory) => !memory.note && memory.kind === "preference");
+  if (!notes.length && !wishes.length) return null;
+  return (
+    <div className="mt-4">
+      <h3 className="text-ink-soft text-[0.9375rem]">
+        {notes.length > 0 ? "From your earlier reading" : "The way you asked for"}
+      </h3>
+      <ul className="mt-1 space-y-2">
+        {[...notes, ...wishes].map(({ memory_id, note, text }) => (
+          <li key={memory_id}>
+            <Link
+              href={`/memory#${memory_id}`}
+              lang={note ? language : languageOf(text)}
+              className="hover:decoration-haldi underline decoration-transparent decoration-2 underline-offset-4"
+            >
+              {note ?? `You asked: ${text}`}
+            </Link>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

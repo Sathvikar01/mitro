@@ -58,8 +58,9 @@ def asked(reader: Reader, sarvam: FakeSarvam, book: str) -> dict[str, Any]:
 def test_a_later_answer_uses_an_earlier_memory_and_names_it(
     reader: Reader, sarvam: FakeSarvam, book: str, asked: dict[str, Any], sql: Any
 ) -> None:
-    note = "You asked earlier why Meera brought the lamp. The power cut is the reason."
-    sarvam.chat = [personal(f"M1 | {note}")]
+    note = "You asked earlier why Meera brought the lamp."
+    # The second sentence explains the book. It has no citation here, so it is cut.
+    sarvam.chat = [personal(f"M1 | {note} The power cut is the reason.")]
     answer = ask(reader, book)
     assert answer["memories"] == [
         {"memory_id": asked["id"], "kind": "semantic", "text": ASKED, "note": note}
@@ -78,6 +79,45 @@ def test_a_later_answer_uses_an_earlier_memory_and_names_it(
         "POST", f"/explanations/{answer['explanation_event_id']}/audio"
     ).is_success
     assert sarvam.calls("/text-to-speech")[-1]["text"].endswith(note)
+
+
+def test_only_the_closest_memories_are_used(
+    reader: Reader, sarvam: FakeSarvam, book: str, asked: dict[str, Any]
+) -> None:
+    other = "Asked why the old temple in the town had a wall."
+    remember(reader, sarvam, book, "Why did the temple of the town have that wall?", other)
+    sarvam.chat = [cites(LAMP, "The steps were dark.")]
+    ask(reader, book)
+    assert ASKED in sarvam.prompts[-1]
+    assert other not in sarvam.prompts[-1]
+
+
+def test_the_words_of_a_memory_do_not_enter_the_answer_about_the_book(
+    reader: Reader, sarvam: FakeSarvam, book: str
+) -> None:
+    words = "The brass lamp in the old temple is like a bus stand at night."
+    kept = "Compares the brass lamp in the old temple to a bus stand at night."
+    remember(reader, sarvam, book, words, kept)
+    sarvam.chat = [
+        personal(answer="The steps were dark, like a bus stand at night."),
+        personal("M1 | You compared the brass lamp to a bus stand at night."),
+    ]
+    # Without a limit on relevance: the vectors of the tests are too crude for this memory.
+    answer = ask(reader, book, "Did I say why the brass lamp was in the old temple?")
+    assert answer["attempts"] == 2
+    assert "bus" not in answer["answer"]
+    assert "bus" in answer["memories"][0]["note"]
+
+
+def test_a_wish_shapes_the_answer_and_is_not_repeated(
+    reader: Reader, sarvam: FakeSarvam, book: str
+) -> None:
+    prefer(reader, "Please keep the answers short.")
+    sarvam.chat = ["NONE"]
+    reader.ok("POST", "/memories/consolidation")
+    sarvam.chat = [personal("M1 | You asked me to keep the answer short.")]
+    used = ask(reader, book)["memories"]
+    assert [(m["kind"], m["note"]) for m in used] == [("preference", None)]
 
 
 def test_without_a_relevant_memory_the_answer_is_the_normal_one(

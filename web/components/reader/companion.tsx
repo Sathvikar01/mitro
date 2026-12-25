@@ -299,6 +299,7 @@ export function Companion(props: Props) {
                 answer: answer.answer,
                 language: answer.answer_language,
                 citations: answer.citations,
+                memories: answer.memories,
               }}
             />
             <div className="mt-5 flex flex-wrap items-center justify-between gap-2">

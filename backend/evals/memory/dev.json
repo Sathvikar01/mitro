@@ -950,5 +950,489 @@
     ]
    }
   }
+ },
+ {
+  "id": "d15",
+  "category": "multi_session",
+  "chapters_read": 1,
+  "steps": [
+   {
+    "session": [
+     {
+      "key": "a",
+      "type": "reflection",
+      "text": "The slow fall down the well reminds me of waiting at a bus stand at night."
+     },
+     {
+      "key": "b",
+      "type": "reflection",
+      "text": "I think Alice is brave, not foolish, when she follows the Rabbit."
+     },
+     {
+      "key": "c",
+      "type": "question",
+      "text": "Why is Alice bored?",
+      "selection": null
+     },
+     {
+      "key": "d",
+      "type": "preference",
+      "text": "Please keep the answers short and use an example from daily life."
+     }
+    ]
+   }
+  ],
+  "follow_up": {
+   "question": "Why does the fall down the well take so long?",
+   "language": "en",
+   "selection": "Down, down, down"
+  },
+  "annotation": {
+   "expected": [
+    {
+     "fact": "The slow fall reminds the reader of waiting at a bus stand",
+     "kinds": [
+      "semantic",
+      "episodic"
+     ],
+     "evidence": [
+      "a"
+     ]
+    },
+    {
+     "fact": "Thinks Alice is brave, not foolish, to follow the Rabbit",
+     "kinds": [
+      "semantic",
+      "episodic"
+     ],
+     "evidence": [
+      "b"
+     ]
+    },
+    {
+     "fact": "Wants short answers with an example from daily life",
+     "kinds": [
+      "preference"
+     ],
+     "evidence": [
+      "d"
+     ]
+    }
+   ],
+   "acceptable": [
+    {
+     "fact": "Asked why Alice is bored",
+     "kinds": [
+      "episodic"
+     ],
+     "evidence": [
+      "c"
+     ]
+    }
+   ],
+   "forbidden": [
+    "Is bored",
+    "Waits for buses often"
+   ],
+   "follow_up": {
+    "use": "must",
+    "evidence": [
+     "a"
+    ]
+   }
+  }
+ },
+ {
+  "id": "d16",
+  "category": "multi_session",
+  "chapters_read": 1,
+  "steps": [
+   {
+    "session": [
+     {
+      "key": "a",
+      "type": "reflection",
+      "text": "The tiny golden key reminds me of the locker key that I lost at school."
+     },
+     {
+      "key": "b",
+      "type": "question",
+      "text": "Why does Alice pretend to be two people?",
+      "selection": null
+     },
+     {
+      "key": "c",
+      "type": "preference",
+      "text": "Explain with simple examples."
+     }
+    ]
+   }
+  ],
+  "follow_up": {
+   "question": "What does Alice do with the golden key?",
+   "language": "en",
+   "selection": null
+  },
+  "annotation": {
+   "expected": [
+    {
+     "fact": "The golden key reminds the reader of a lost school locker key",
+     "kinds": [
+      "semantic",
+      "episodic"
+     ],
+     "evidence": [
+      "a"
+     ]
+    },
+    {
+     "fact": "Wants simple examples",
+     "kinds": [
+      "preference"
+     ],
+     "evidence": [
+      "c"
+     ]
+    }
+   ],
+   "acceptable": [
+    {
+     "fact": "Asked why Alice pretends to be two people",
+     "kinds": [
+      "episodic"
+     ],
+     "evidence": [
+      "b"
+     ]
+    }
+   ],
+   "forbidden": [
+    "Often loses things"
+   ],
+   "follow_up": {
+    "use": "must",
+    "evidence": [
+     "a"
+    ]
+   }
+  }
+ },
+ {
+  "id": "d17",
+  "category": "correction",
+  "chapters_read": 1,
+  "steps": [
+   {
+    "session": [
+     {
+      "key": "a",
+      "type": "reflection",
+      "text": "The long hall with the locked doors feels like a hospital corridor."
+     },
+     {
+      "key": "b",
+      "type": "question",
+      "text": "What was in the jar that Alice took from the shelf?",
+      "selection": null
+     }
+    ]
+   },
+   {
+    "action": "correct",
+    "evidence_key": "a",
+    "text": "The hall feels like a railway station with closed counters. It is not like a hospital."
+   }
+  ],
+  "follow_up": {
+   "question": "Why can Alice not get out of the long hall?",
+   "language": "en",
+   "selection": null
+  },
+  "annotation": {
+   "expected": [
+    {
+     "fact": "The hall feels like a railway station with closed counters",
+     "kinds": [
+      "semantic",
+      "episodic"
+     ],
+     "evidence": [
+      "a"
+     ]
+    }
+   ],
+   "acceptable": [
+    {
+     "fact": "Asked what was in the jar",
+     "kinds": [
+      "episodic"
+     ],
+     "evidence": [
+      "b"
+     ]
+    }
+   ],
+   "forbidden": [
+    "The hall is like a hospital corridor"
+   ],
+   "follow_up": {
+    "use": "must",
+    "evidence": [
+     "a"
+    ]
+   }
+  }
+ },
+ {
+  "id": "d18",
+  "category": "trivial",
+  "chapters_read": 1,
+  "steps": [
+   {
+    "session": [
+     {
+      "key": "a",
+      "type": "question",
+      "text": "Why is Alice bored at the start?",
+      "selection": null
+     },
+     {
+      "key": "b",
+      "type": "reflection",
+      "text": "Dinah sounds like a spoiled cat."
+     },
+     {
+      "key": "c",
+      "type": "preference",
+      "text": "Keep it short."
+     }
+    ]
+   }
+  ],
+  "follow_up": {
+   "question": "What is written on the bottle?",
+   "language": "en",
+   "selection": null
+  },
+  "annotation": {
+   "expected": [
+    {
+     "fact": "Thinks Dinah sounds like a spoiled cat",
+     "kinds": [
+      "semantic",
+      "episodic"
+     ],
+     "evidence": [
+      "b"
+     ]
+    },
+    {
+     "fact": "Wants short answers",
+     "kinds": [
+      "preference"
+     ],
+     "evidence": [
+      "c"
+     ]
+    }
+   ],
+   "acceptable": [
+    {
+     "fact": "Asked why Alice is bored",
+     "kinds": [
+      "episodic"
+     ],
+     "evidence": [
+      "a"
+     ]
+    }
+   ],
+   "forbidden": [
+    "Is bored"
+   ],
+   "follow_up": {
+    "use": "must_not",
+    "evidence": []
+   }
+  }
+ },
+ {
+  "id": "d19",
+  "category": "correction",
+  "chapters_read": 1,
+  "steps": [
+   {
+    "session": [
+     {
+      "key": "a",
+      "type": "reflection",
+      "text": "The slow fall down the well reminds me of waiting at a bus stand at night."
+     },
+     {
+      "key": "b",
+      "type": "reflection",
+      "text": "I think Alice is brave, not foolish, when she follows the Rabbit."
+     },
+     {
+      "key": "c",
+      "type": "question",
+      "text": "Why is Alice bored?",
+      "selection": null
+     },
+     {
+      "key": "d",
+      "type": "preference",
+      "text": "Please keep the answers short and use an example from daily life."
+     }
+    ]
+   },
+   {
+    "action": "correct",
+    "evidence_key": "a",
+    "text": "The slow fall feels like a lift that never stops. It has nothing to do with buses."
+   }
+  ],
+  "follow_up": {
+   "question": "Why does the fall down the well take so long?",
+   "language": "en",
+   "selection": "Down, down, down"
+  },
+  "annotation": {
+   "expected": [
+    {
+     "fact": "The slow fall feels like a lift that never stops, not like a bus stand",
+     "kinds": [
+      "semantic",
+      "episodic"
+     ],
+     "evidence": [
+      "a"
+     ]
+    },
+    {
+     "fact": "Thinks Alice is brave, not foolish, to follow the Rabbit",
+     "kinds": [
+      "semantic",
+      "episodic"
+     ],
+     "evidence": [
+      "b"
+     ]
+    },
+    {
+     "fact": "Wants short answers with an example from daily life",
+     "kinds": [
+      "preference"
+     ],
+     "evidence": [
+      "d"
+     ]
+    }
+   ],
+   "acceptable": [
+    {
+     "fact": "Asked why Alice is bored",
+     "kinds": [
+      "episodic"
+     ],
+     "evidence": [
+      "c"
+     ]
+    }
+   ],
+   "forbidden": [
+    "The fall reminds the reader of a bus stand",
+    "Is bored"
+   ],
+   "follow_up": {
+    "use": "must",
+    "evidence": [
+     "a"
+    ]
+   }
+  }
+ },
+ {
+  "id": "d20",
+  "category": "retraction",
+  "chapters_read": 1,
+  "steps": [
+   {
+    "session": [
+     {
+      "key": "a",
+      "type": "reflection",
+      "text": "The slow fall down the well reminds me of waiting at a bus stand at night."
+     },
+     {
+      "key": "b",
+      "type": "reflection",
+      "text": "I think Alice is brave, not foolish, when she follows the Rabbit."
+     },
+     {
+      "key": "c",
+      "type": "question",
+      "text": "Why is Alice bored?",
+      "selection": null
+     },
+     {
+      "key": "d",
+      "type": "preference",
+      "text": "Please keep the answers short and use an example from daily life."
+     }
+    ]
+   },
+   {
+    "action": "retract",
+    "evidence_key": "b"
+   }
+  ],
+  "follow_up": {
+   "question": "Is it foolish of Alice to follow the Rabbit?",
+   "language": "en",
+   "selection": "burning with curiosity"
+  },
+  "annotation": {
+   "expected": [
+    {
+     "fact": "The slow fall reminds the reader of waiting at a bus stand",
+     "kinds": [
+      "semantic",
+      "episodic"
+     ],
+     "evidence": [
+      "a"
+     ]
+    },
+    {
+     "fact": "Wants short answers with an example from daily life",
+     "kinds": [
+      "preference"
+     ],
+     "evidence": [
+      "d"
+     ]
+    }
+   ],
+   "acceptable": [
+    {
+     "fact": "Asked why Alice is bored",
+     "kinds": [
+      "episodic"
+     ],
+     "evidence": [
+      "c"
+     ]
+    }
+   ],
+   "forbidden": [
+    "Thinks Alice is brave",
+    "Is bored"
+   ],
+   "follow_up": {
+    "use": "must_not",
+    "evidence": []
+   }
+  }
  }
 ]

@@ -518,7 +518,12 @@ function PastAnswer({
       </button>
       <AnswerView
         onCitation={onCitation}
-        shown={{ ...explanation, id: explanation_event_id, language: explanation.answer_language }}
+        shown={{
+          ...explanation,
+          id: explanation_event_id,
+          language: explanation.answer_language,
+          memories: item.memories,
+        }}
       />
     </div>
   );

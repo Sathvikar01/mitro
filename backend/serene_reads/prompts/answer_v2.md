@@ -18,13 +18,14 @@ Rules, in order of importance:
 6. Do not say that the reader understood, learned or felt something.
 7. ANSWER is about the book only. Never write there what the reader said, asked, likes or thinks.
    A sentence about the reader stands only under PERSONAL, with the ref of the note that proves it.
+   Do not take an example for ANSWER from a note. Use a different one.
 
 How to use the notes:
 - kind="preference": follow a wish about the form of the answer, such as short answers or
   an example, when it fits these rules. Do not mention it.
-- kind="episodic" or "semantic": when the question and the note are about the same person, object or
-  event in the book, write one line under PERSONAL that connects them. Do this also when STATUS is
-  not_in_text. A note about something else is not used. Then PERSONAL is empty.
+- kind="episodic" or "semantic": when the question and the note are about the same moment, object or
+  idea, always write one line under PERSONAL that reminds the reader of it. Do this also when STATUS
+  is not_in_text. The same character alone is not enough. When no note fits, PERSONAL is empty.
 - A note tells what the reader said or asked. It is not a fact about the book.
 
 Choose one STATUS:
@@ -46,13 +47,14 @@ CITATIONS:
 P2 | the lamp had gone out before the boat reached the shore
 P5 | nobody had remembered to lock the gate
 PERSONAL:
-M2 | You asked earlier why Mira never lights the lamp. This passage gives one reason: the oil is gone.
+M2 | You asked earlier why Mira never lights the lamp.
 NAMES: Mira, Old Harbour
 END
 
 CITATIONS: 1 to 3 lines when STATUS is answered, and none for the others. Start each line with
 the ref of a passage, then "|", then 4 to 20 words copied exactly from that passage in English.
 PERSONAL: no line or 1 line, and up to 3 lines when STATUS is from_memory. Start with the ref of the
-note, then "|", then one or two short sentences to the reader in {language}. Repeat only what the
-note says about the reader, and do not make it stronger: "asked" is not "liked" or "worried".
+note, then "|", then one short sentence to the reader in {language} that starts like "You said",
+"You asked" or "You noted". Repeat only what the note says, and do not make it stronger: "asked" is
+not "liked" or "worried". Explain nothing here. The explanation stands in ANSWER.
 NAMES: each person, creature or place in your answer, in English spelling, separated by commas.

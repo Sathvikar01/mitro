@@ -10,14 +10,21 @@ const history = {
   sessions: [session("s1", "2026-12-24T05:00:00Z", "2026-12-24T05:20:00Z")],
   questions: [{ event_id: "q1", created_at: "2026-12-25T05:00:00Z" }],
   reflections: [{ event_id: "r1", created_at: "2026-12-25T06:00:00Z" }],
-  preferences: [],
+  preferences: [
+    { event_id: "p1", created_at: "2026-12-25T07:00:00Z", payload: { preference: "in_own_words" } },
+    {
+      event_id: "p2",
+      created_at: "2026-12-25T07:01:00Z",
+      payload: { preference: "answer_language" },
+    },
+  ],
   highlights: [{ id: "h1", created_at: "2026-12-24T05:10:00Z" }],
 } as unknown as History;
 
 it("puts all records in one list, newest first, grouped by day", () => {
   const days = byDay(journal(history, "all"));
   expect(days.map((d) => d.entries.map((e) => e.id))).toEqual([
-    ["r1", "q1"],
+    ["p1", "r1", "q1"],
     ["h1", "s1"],
   ]);
 });

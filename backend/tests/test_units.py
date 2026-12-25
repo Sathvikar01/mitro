@@ -8,7 +8,13 @@ from conftest import reply
 from serene_reads.ai.prompts import LANGUAGES, PROMPT_DIR, TASKS, answer_system_prompt
 from serene_reads.ai.retrieval import is_english
 from serene_reads.ai.routing import choose_route
-from serene_reads.ai.validation import InvalidAnswer, check_answer, latin_names, locate_quote
+from serene_reads.ai.validation import (
+    InvalidAnswer,
+    check_answer,
+    latin_names,
+    locate_quote,
+    repeats_memory,
+)
 
 SOURCE = (
     "“Curiouser and curiouser!” cried Alice — she was much  surprised; ‘What a tale,’ she said."
@@ -127,3 +133,13 @@ def test_production_prompt_is_complete_and_short(route: str, language: str) -> N
     assert len(prompt.splitlines()) <= 100
     # The reply for a translation is the translation. Every other reply is a short answer.
     assert ("nothing else)" in prompt) == (route == "translate_selection")
+
+
+def test_a_copied_memory_is_found_and_words_of_the_book_are_not() -> None:
+    book = "Down, down, down. Would the fall never come to an end? She had plenty of time."
+    memory = ["Compares the slow fall to waiting at a bus stand at night."]
+    assert repeats_memory("It is like waiting at a bus stand, slow and dark.", memory, book)
+    assert not repeats_memory(
+        "The slow fall gives her plenty of time to look around.", memory, book
+    )
+    assert not repeats_memory("She had plenty of time.", ["Notes she had plenty of time."], book)

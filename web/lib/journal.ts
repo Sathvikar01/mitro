@@ -4,6 +4,7 @@ export type Entry =
   | { type: "session"; id: string; at: string; item: ReadingSession }
   | { type: "question"; id: string; at: string; item: PastQuestion }
   | { type: "reflection"; id: string; at: string; item: Statement }
+  | { type: "wish"; id: string; at: string; item: Statement }
   | { type: "highlight"; id: string; at: string; item: Highlight };
 
 /** One list, newest first, of what was really recorded. Nothing is inferred or filled in. */
@@ -12,6 +13,9 @@ export function journal(history: History, only: Entry["type"] | "all"): Entry[] 
     ...history.sessions.map((item) => entry("session", item.id, item.started_at, item)),
     ...history.questions.map((item) => entry("question", item.event_id, item.created_at, item)),
     ...history.reflections.map((item) => entry("reflection", item.event_id, item.created_at, item)),
+    ...history.preferences
+      .filter((item) => item.payload.preference === "in_own_words")
+      .map((item) => entry("wish", item.event_id, item.created_at, item)),
     ...history.highlights.map((item) => entry("highlight", item.id, item.created_at, item)),
   ];
   return entries

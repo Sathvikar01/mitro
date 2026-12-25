@@ -13,7 +13,13 @@ from serene_reads.ai.prompts import ANSWER_PROMPT, MEMORY_ANSWER_PROMPT, answer_
 from serene_reads.ai.retrieval import Passage, SearchQuery
 from serene_reads.ai.routing import choose_route
 from serene_reads.ai.sarvam import CallLog, SarvamClient, SarvamError
-from serene_reads.ai.validation import CheckedAnswer, InvalidAnswer, check_answer, latin_names
+from serene_reads.ai.validation import (
+    CheckedAnswer,
+    InvalidAnswer,
+    check_answer,
+    latin_names,
+    repeats_memory,
+)
 from serene_reads.db import Connection, Database
 from serene_reads.errors import ApiError, not_found
 from serene_reads.memory import recall, writer
@@ -260,6 +266,7 @@ async def _generate(
 ) -> tuple[CheckedAnswer | None, int]:
     sources = {f"P{i}": p.content for i, p in enumerate(passages, start=1)}
     refs = frozenset(f"M{i}" for i in range(1, len(memories) + 1))
+    wishes = frozenset(f"M{i}" for i, m in enumerate(memories, 1) if m.kind == "preference")
     language = question.answer_language
     prompt = MEMORY_ANSWER_PROMPT if memories else ANSWER_PROMPT
     messages = [
@@ -278,9 +285,15 @@ async def _generate(
                 "The answer service did not respond. Your question is saved. Try again.",
             ) from error
         try:
-            checked = check_answer(raw, sources, language, refs)
+            checked = check_answer(raw, sources, language, refs, wishes)
             if checked.status == "declined_spoiler":
                 return CheckedAnswer("declined_spoiler", SPOILER_ANSWER[language]), attempt
+            own = [m.text for m in memories if m.kind != "preference"]
+            if repeats_memory(checked.answer, own, " ".join([question.text, *sources.values()])):
+                raise InvalidAnswer(
+                    "ANSWER repeats the words of a note. Write there only what the passages say, "
+                    "and take an example from somewhere else."
+                )
             if not finished:
                 names = [*checked.names, *(latin_names(checked.answer) if language == "en" else [])]
                 # In a note, the first word of a sentence counts too.
@@ -315,6 +328,7 @@ def _reason_code(reason: str) -> str:
         ("language", "wrong_language"),
         ("citation", "no_valid_citation"),
         ("about the reader", "claim_about_reader"),
+        ("words of a note", "memory_in_answer"),
         ("PERSONAL", "no_valid_note"),
         ("name", "unread_name"),
     ):

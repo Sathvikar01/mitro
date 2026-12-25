@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import useSWR from "swr";
 
 import { Loading, Problem } from "@/components/loading";
+import { FromMemory } from "@/components/reader/answer-view";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -28,6 +29,14 @@ const FILTERS: { id: Entry["type"] | "all"; name: string }[] = [
   { id: "reflection", name: "Reflections" },
   { id: "highlight", name: "Highlights" },
 ];
+
+const NAMES: Record<Entry["type"], string> = {
+  session: "session",
+  question: "question",
+  reflection: "reflection",
+  highlight: "highlight",
+  wish: "request to Serene",
+};
 
 const time = new Intl.DateTimeFormat("en-IN", { hour: "numeric", minute: "2-digit" });
 
@@ -53,7 +62,8 @@ export function ReadingHistory() {
     <>
       <h1 className="font-book text-4xl">History</h1>
       <p className="text-ink-soft mt-2 max-w-[56ch] text-pretty">
-        Only things that happened while you read. You can delete each one.
+        Only things that happened while you read. You can delete each one. What Serene remembers
+        from it goes too.
       </p>
       <fieldset className="mt-6 flex flex-wrap gap-2">
         <legend className="sr-only">Show</legend>
@@ -105,14 +115,14 @@ export function ReadingHistory() {
                   <Button
                     variant="ghost"
                     size="icon"
-                    aria-label={`Delete this ${entry.type}`}
+                    aria-label={`Delete this ${NAMES[entry.type]}`}
                     className="text-ink-soft"
                     onClick={() =>
                       remove(
                         entry.type === "highlight"
                           ? `/highlights/${entry.id}`
                           : `/events/${entry.id}`,
-                        `Deleted the ${entry.type}`,
+                        `Deleted the ${NAMES[entry.type]}`,
                       )
                     }
                   >
@@ -131,8 +141,8 @@ export function ReadingHistory() {
           <DialogHeader>
             <DialogTitle>Delete all history?</DialogTitle>
             <DialogDescription>
-              This deletes every session, question, answer, reflection, highlight and your place in
-              every book. The books stay. You cannot undo it.
+              This deletes every session, question, answer, reflection, highlight, everything that
+              Serene remembers, and your place in every book. The books stay. You cannot undo it.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -194,7 +204,15 @@ function EntryBody({ entry }: { entry: Entry }) {
       </>
     );
   }
-  const { question, explanation, book_id, book_title } = entry.item;
+  if (entry.type === "wish") {
+    return (
+      <>
+        <p>{entry.item.payload.value}</p>
+        <p className="text-ink-soft">You told Serene to remember this</p>
+      </>
+    );
+  }
+  const { question, explanation, memories, book_id, book_title } = entry.item;
   const cited = explanation?.citations[0];
   return (
     <>
@@ -205,7 +223,10 @@ function EntryBody({ entry }: { entry: Entry }) {
         )}
       </p>
       {explanation ? (
-        <p className="font-book text-peacock mt-2 whitespace-pre-line">{explanation.answer}</p>
+        <>
+          <p className="font-book text-peacock mt-2 whitespace-pre-line">{explanation.answer}</p>
+          <FromMemory memories={memories} language={explanation.answer_language} />
+        </>
       ) : (
         <p className="text-ink-soft mt-2">Serene did not give an answer.</p>
       )}

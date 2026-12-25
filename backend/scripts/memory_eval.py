@@ -45,6 +45,7 @@ from serene_reads.reading import highlights, progress
 
 FOLDER = ROOT / "backend/evals/memory"
 AT_ONCE = 6
+PACE = 1.3  # Seconds between two model calls. The provider limits calls per minute.
 
 
 def load(name: str) -> tuple[list[dict[str, Any]], dict[str, dict[str, Any]]]:
@@ -73,6 +74,7 @@ class Scripted:
         self.problems: list[str] = []
         self.seconds: list[float] = []
         self.reasons: Counter[str] = Counter()
+        self.provider_failures = 0
 
     async def run(self) -> dict[str, Any]:
         for step in self.scenario["steps"]:
@@ -91,7 +93,9 @@ class Scripted:
                     "select service, prompt_version, count(*)::int as calls,"
                     " sum(cost_inr)::float as inr, sum(input_tokens)::int as input_tokens,"
                     " sum(output_tokens)::int as output_tokens,"
-                    " count(*) filter (where status <> 'ok')::int as failed from model_calls"
+                    " count(*) filter (where status <> 'ok')::int as failed,"
+                    " array_agg(distinct error_code) filter (where status <> 'ok') as errors"
+                    " from model_calls"
                     " where reader_id = %s group by 1, 2",
                     (self.reader,),
                 )
@@ -111,6 +115,7 @@ class Scripted:
             "rejected": dict(self.reasons),
             "consolidation_seconds": self.seconds,
             "consolidation_calls": costs,
+            "consolidations_repeated": self.provider_failures,
             "with_memory": await self.follow_up(self.world.sarvam),
             "without_memory": await self.follow_up(self.world.sarvam_off),
             "problems": self.problems,
@@ -132,8 +137,17 @@ class Scripted:
             )
         async with world.db.reader_tx(reader) as conn:
             await progress.end_session(conn, reader, session, reason="closed")
+        await world.turn()
         started = time.perf_counter()
         result = await consolidate(world.db, world.sarvam, reader)
+        for wait in (2, 5):
+            if result.outcome != "failed":
+                break
+            # The provider refused the call. The product tries again on the next visit; so do we.
+            self.provider_failures += 1
+            await asyncio.sleep(wait)
+            started = time.perf_counter()
+            result = await consolidate(world.db, world.sarvam, reader)
         self.seconds.append(round(time.perf_counter() - started, 2))
         self.reasons.update(result.reasons)
         if result.outcome not in ("done", "idle"):
@@ -211,6 +225,7 @@ class Scripted:
             selections=[spot] if spot else [], preset=None, transcript_event_id=None,
             session_id=None, key=uuid.uuid4().hex,
         )  # fmt: skip
+        await self.world.turn()
         started = time.perf_counter()
         try:
             answer = await answer_question(
@@ -241,6 +256,13 @@ class World:
         self.passages: list[dict[str, Any]] = []
         self.ends: list[int] = []
         self.book = uuid.uuid4()
+        self.next_call = 0.0
+
+    async def turn(self) -> None:
+        """Wait for a free place under the provider's limit. This wait is not part of a latency."""
+        at = max(self.next_call, time.perf_counter())
+        self.next_call = at + PACE
+        await asyncio.sleep(at - time.perf_counter())
 
     async def open(self) -> None:
         with psycopg.connect(self.url, autocommit=True) as conn:
@@ -364,9 +386,11 @@ def score(results: list[dict[str, Any]], notes: dict[str, dict[str, Any]]) -> di
             "slowest_seconds": max(seconds),
             "model_calls": sum(c["calls"] for c in dream),
             "failed_calls": sum(c["failed"] for c in dream),
-            "input_tokens": sum(c["input_tokens"] for c in dream),
-            "output_tokens": sum(c["output_tokens"] for c in dream),
-            "inr": round(sum(c["inr"] for c in dream), 4),
+            "errors": sorted({e for c in dream for e in c["errors"] or []}),
+            "repeated_after_failure": sum(r["consolidations_repeated"] for r in results),
+            "input_tokens": sum(c["input_tokens"] or 0 for c in dream),
+            "output_tokens": sum(c["output_tokens"] or 0 for c in dream),
+            "inr": round(sum(c["inr"] or 0 for c in dream), 4),
         },
         "answers": {
             side: {
@@ -433,6 +457,7 @@ async def main(name: str, out: Path) -> None:
         with psycopg.connect(server, autocommit=True) as conn:
             conn.execute(f'drop database "{database}" with (force)')
     results = [result for _, result in done]
+    out.write_text(json.dumps(results, ensure_ascii=False, default=str), encoding="utf-8")
     summary = {
         "set": name,
         "prompts": [DREAM_PROMPT, MEMORY_ANSWER_PROMPT],
