@@ -12,6 +12,8 @@ that you have read. Serene remembers what you say about the book, and shows you 
 
 ## Documents
 
+**New here? Read [HANDOFF.md](HANDOFF.md) first.**
+
 | Document | Content |
 | --- | --- |
 | [Phase 2 report](docs/phase-2-report.md) | Memory: evaluation, live results, cost, defects, blockers |

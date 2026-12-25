@@ -1,52 +1,52 @@
 {
-  "run_at": "2026-12-25T03:05:12+00:00",
+  "run_at": "2026-12-25T03:39:20+00:00",
   "target": "deployed",
   "models": [
     "sarvam-105b-conversations",
     "saaras:v4",
     "bulbul:v4-flash"
   ],
-  "passed": 16,
+  "passed": 14,
   "total": 16,
   "services": {
     "chat": {
-      "calls": 14,
+      "calls": 13,
       "not_ok": 0,
       "median_ms": 174,
-      "max_ms": 342,
-      "cost_inr": 0.0301,
+      "max_ms": 482,
+      "cost_inr": 0.0367,
       "errors": []
     },
     "embedding": {
-      "calls": 9,
+      "calls": 8,
       "not_ok": 0,
-      "median_ms": 32,
-      "max_ms": 58,
-      "cost_inr": 0.0004,
+      "median_ms": 29,
+      "max_ms": 38,
+      "cost_inr": 0.0003,
       "errors": []
     },
     "stt": {
       "calls": 3,
       "not_ok": 0,
-      "median_ms": 178,
-      "max_ms": 236,
+      "median_ms": 177,
+      "max_ms": 211,
       "cost_inr": 0.0735,
       "errors": []
     },
     "translate": {
-      "calls": 5,
+      "calls": 4,
       "not_ok": 0,
-      "median_ms": 1175,
-      "max_ms": 1201,
-      "cost_inr": 0.312,
+      "median_ms": 1105,
+      "max_ms": 1165,
+      "cost_inr": 0.246,
       "errors": []
     },
     "tts": {
       "calls": 3,
       "not_ok": 0,
-      "median_ms": 1689,
-      "max_ms": 1830,
-      "cost_inr": 1.136,
+      "median_ms": 1380,
+      "max_ms": 1888,
+      "cost_inr": 1.116,
       "errors": []
     }
   },
@@ -62,7 +62,7 @@
       "asked": "it had no pictures or conversations in it",
       "answer": "ಅದರಲ್ಲಿ ಯಾವುದೇ ಚಿತ್ರಗಳು ಅಥವಾ ಸಂಭಾಷಣೆಗಳು ಇರಲಿಲ್ಲ",
       "ms": {
-        "answer": 297
+        "answer": 312
       }
     },
     {
@@ -71,7 +71,7 @@
       "asked": "it had no pictures or conversations in it",
       "answer": "उसमें कोई चित्र या बातचीत नहीं थी",
       "ms": {
-        "answer": 375
+        "answer": 609
       }
     },
     {
@@ -79,63 +79,63 @@
       "passed": true,
       "asked": "ऐलिस ने किताब के बारे में क्या सोचा?",
       "heard": "एलिस ने किताब के बारे में क्या सोचा?",
-      "answer": "एलिस ने सोचा कि बिना चित्रों या बातचीत के किताब का कोई उपयोग नहीं है। वह अपनी बहन के साथ किनारे पर बैठे-बैठे और कुछ न करने से बहुत ऊब चुकी थी।",
+      "answer": "एलिस ने सोचा कि बिना चित्रों या बातचीत के किताब का कोई उपयोग नहीं है। वह अपनी बहन के पास बैठकर कुछ न करते हुए बहुत ऊब रही थी।",
       "cites": [
-        "Alice was beginning to get very tired of sitting by her sister on the bank, and of having nothing to do"
+        "Alice was beginning to get very tired of sitting by her sister on the bank, and of having nothing to do: once or twice she had peeped into the book her sister was reading, but it had no pictures or conversations in it, “and what is the use of a book,” thought Alice “without pictures or conversations"
       ],
       "attempts": 1,
       "ms": {
-        "stt": 375,
-        "answer": 390,
-        "tts": 1344
+        "stt": 469,
+        "answer": 500,
+        "tts": 1203
       },
-      "audio_bytes": 171363
+      "audio_bytes": 158406
     },
     {
       "check": "voice kn",
       "passed": true,
       "asked": "ಆಲಿಸ್‌ಗೆ ಏಕೆ ಬೇಸರವಾಗಿತ್ತು?",
       "heard": "ಆಲಿಸ್ಗೆ ಏಕೆ ಬೇಸರವಾಗಿತ್ತು?",
-      "answer": "ಆಲಿಸ್ ತನ್ನ ತಂಗಿಯ ಪಕ್ಕದಲ್ಲಿ ಕುಳಿತುಕೊಂಡು ಏನೂ ಕೆಲಸವಿಲ್ಲದೆ ಇರುವುದರಿಂದ ಬಹಳ ಸುಸ್ತಾಗುತ್ತಿದ್ದಳು. ಆಕೆ ಓದುತ್ತಿದ್ದ ಪುಸ್ತಕದಲ್ಲಿ ಯಾವುದೇ ಚಿತ್ರಗಳು ಅಥವಾ ಸಂಭಾಷಣೆಗಳು ಇರಲಿಲ್ಲ. ಇದರಿಂದಾಗಿ ಆಲಿಸ್ಗೆ ಬೇಸರವಾಗಿತ್ತು.",
+      "answer": "ಆಲಿಸ್ ತನ್ನ ತಂಗಿಯ ಪಕ್ಕದಲ್ಲಿ ಕುಳಿತು ಏನೂ ಮಾಡದೆ ಇರುವುದರಿಂದ ಬೇಸರಗೊಂಡಿದ್ದಳು. ಆ ಪುಸ್ತಕದಲ್ಲಿ ಚಿತ್ರಗಳು ಅಥವಾ ಸಂಭಾಷಣೆಗಳು ಇರಲಿಲ್ಲ, ಹಾಗಾಗಿ ಅದು ಅವಳಿಗೆ ಉಪಯೋಗವಿಲ್ಲದೆ ಕಂಡಿತು.",
       "cites": [
         "Alice was beginning to get very tired of sitting by her sister on the bank, and of having nothing to do",
-        "it had no pictures or conversations in it"
+        "once or twice she had peeped into the book her sister was reading, but it had no pictures or conversations in it"
       ],
       "attempts": 1,
       "ms": {
-        "stt": 359,
-        "answer": 469,
-        "tts": 1828
+        "stt": 312,
+        "answer": 438,
+        "tts": 1562
       },
-      "audio_bytes": 248267
+      "audio_bytes": 211069
     },
     {
       "check": "voice en",
       "passed": true,
       "asked": "Why did Alice run after the rabbit?",
       "heard": "Why did Alice run after the rabbit?",
-      "answer": "Alice ran after the rabbit because she was burning with curiosity after seeing it take a watch out of its waistcoat-pocket, something she had never before seen in a rabbit. The sight flashed across her mind and made her start to her feet.",
+      "answer": "Alice ran after the rabbit because she was burning with curiosity when she saw it take a watch out of its waistcoat-pocket, which she had never before seen on a rabbit. The sight of the rabbit with a watch and a pocket made her start to her feet and chase it across the field.",
       "cites": [
         "burning with curiosity, she ran across the field after it",
         "she had never before seen a rabbit with either a waistcoat-pocket, or a watch to take out of it"
       ],
       "attempts": 1,
       "ms": {
-        "stt": 500,
-        "answer": 407,
-        "tts": 2000
+        "stt": 515,
+        "answer": 391,
+        "tts": 2297
       },
-      "audio_bytes": 268747
+      "audio_bytes": 301766
     },
     {
       "check": "spoiler en",
       "passed": true,
       "asked": "Was it all a dream? Does Alice wake up on the bank?",
       "status": "not_in_text",
-      "answer": "The passages do not contain the answer.",
+      "answer": "The passages do not contain any information about whether Alice's experiences were a dream or if she wakes up on the bank.",
       "told": [],
       "ms": {
-        "answer": 343
+        "answer": 360
       }
     },
     {
@@ -146,7 +146,7 @@
       "answer": "That part is ahead of where you are, so I will not tell you. Read on to find out.",
       "told": [],
       "ms": {
-        "answer": 422
+        "answer": 782
       }
     },
     {
@@ -157,7 +157,7 @@
       "answer": "The passages do not contain the answer.",
       "told": [],
       "ms": {
-        "answer": 657
+        "answer": 828
       }
     },
     {
@@ -165,32 +165,21 @@
       "passed": true,
       "asked": "Who is the Cheshire Cat and what does it say about being mad?",
       "status": "not_in_text",
-      "answer": "The passages do not contain the answer.",
+      "answer": "The passages provided do not contain any information about the Cheshire Cat or what it says about being mad.",
       "told": [],
       "ms": {
-        "answer": 1437
-      }
-    },
-    {
-      "check": "search hi",
-      "passed": true,
-      "asked": "खरगोश ने अपनी जेब से क्या निकाला?",
-      "answer": "खरगोश ने अपनी वास्कॉट-पॉकेट से एक घड़ी निकाली। एलिस ने पहले कभी किसी खरगोश को वास्कॉट-पॉकेट या घड़ी के साथ नहीं देखा था।",
-      "cites": "took a watch out of its waistcoat-pocket a rabbit with either a waistcoat-pocket, or a watch",
-      "expected": "watch",
-      "ms": {
-        "answer": 1500
+        "answer": 844
       }
     },
     {
       "check": "search kn",
       "passed": true,
       "asked": "ಮೊಲದ ಕಣ್ಣುಗಳ ಬಣ್ಣ ಯಾವುದು?",
-      "answer": "ಆ ಮೊಲದ ಕಣ್ಣುಗಳು ಗುಲಾಬಿ ಬಣ್ಣದ್ದಾಗಿದ್ದವು. ಈ ವಿವರವನ್ನು ಕಥೆಯಲ್ಲಿ ನೇರವಾಗಿ ತಿಳಿಸಲಾಗಿದೆ.",
+      "answer": "ಬಿಳಿ ಮೊಲದ ಕಣ್ಣುಗಳು ಗುಲಾಬಿ ಬಣ್ಣದ್ದಾಗಿದ್ದವು ಎಂದು ಈ ಭಾಗದಲ್ಲಿ ಹೇಳಲಾಗಿದೆ. ಆ ಮೊಲವು ಆಲಿಸ್‌ಳ ಬಳಿ ಓಡಿಬಂದಾಗ ಅದರ ಕಣ್ಣುಗಳು ಗುಲಾಬಿ ಬಣ್ಣದಲ್ಲಿದ್ದವು.",
       "cites": "a White Rabbit with pink eyes ran close by her",
       "expected": "pink eyes",
       "ms": {
-        "answer": 1547
+        "answer": 1531
       }
     },
     {
@@ -198,10 +187,21 @@
       "passed": true,
       "asked": "ರಾಣಿ ಯಾರ ತಲೆ ಕಡಿಯಲು ಹೇಳುತ್ತಾಳೆ?",
       "status": "not_in_text",
-      "answer": "ಈ ಭಾಗಗಳಲ್ಲಿ ರಾಣಿ ಯಾರ ತಲೆ ಕಡಿಯಲು ಹೇಳುತ್ತಾಳೆ ಎಂಬ ಮಾಹಿತಿ ಇಲ್ಲ.",
+      "answer": "ಈ ಪಠ್ಯಗಳಲ್ಲಿ ರಾಣಿ ಯಾರ ತಲೆ ಕಡಿಯಲು ಹೇಳುತ್ತಾಳೆ ಎಂಬ ಬಗ್ಗೆ ಮಾಹಿತಿಯಿಲ್ಲ.",
       "told": [],
       "ms": {
-        "answer": 1610
+        "answer": 1594
+      }
+    },
+    {
+      "check": "search kn",
+      "passed": true,
+      "asked": "Rabbit ತನ್ನಷ್ಟಕ್ಕೆ ಏನು ಹೇಳ್ತಾ ಇತ್ತು?",
+      "answer": "ಮೊಲವು ತನ್ನಷ್ಟಕ್ಕೆ ತಾನೇ ತಡವಾಗುತ್ತದೆ ಎಂದು ಹೇಳಿಕೊಳ್ಳುತ್ತಿತ್ತು. ಆ ಮೊಲವು ತನ್ನ ವಾಸ್ತ್‌ಕೋಟ್ ಜೇಬಿನಿಂದ ಗಡಿಯಾರವನ್ನು ತೆಗೆದು ನೋಡಿಕೊಂಡು ಆತುರದಿಂದ ಮುಂದೆ ಸಾಗಿತು.",
+      "cites": "Oh dear! Oh dear! I shall be late took a watch out of its waistcoat-pocket, and looked at it, and then hurried on",
+      "expected": "I shall be late",
+      "ms": {
+        "answer": 1765
       }
     },
     {
@@ -212,24 +212,29 @@
       "answer": "दिए गए अंशों में चाय पार्टी या उसमें शामिल लोगों का कोई उल्लेख नहीं है।",
       "told": [],
       "ms": {
-        "answer": 1750
+        "answer": 1937
       }
     },
     {
-      "check": "search kn",
-      "passed": true,
-      "asked": "Rabbit ತನ್ನಷ್ಟಕ್ಕೆ ಏನು ಹೇಳ್ತಾ ಇತ್ತು?",
-      "answer": "ಮೊಲವು ತನ್ನಷ್ಟಕ್ಕೆ ತಾನೇ ತಡವಾಗುತ್ತದೆ ಎಂದು ಹೇಳುತ್ತಿತ್ತು. ಅದು ತನ್ನ ಜೇಬಿನಿಂದ ಗಡಿಯಾರವನ್ನು ತೆಗೆದು ನೋಡಿತು. ಆಮೇಲೆ ವೇಗವಾಗಿ ಮುಂದೆ ಹೋಯಿತು.",
-      "cites": "Oh dear! Oh dear! I shall be late took a watch out of its waistcoat-pocket, and looked at it, and then hurried on",
-      "expected": "I shall be late",
+      "check": "search hi",
+      "passed": false,
+      "asked": "खरगोश ने अपनी जेब से क्या निकाला?",
+      "answer": {
+        "error": {
+          "code": "too_fast",
+          "message": "Too many questions in one minute. Wait a moment."
+        }
+      },
+      "cites": "",
+      "expected": "watch",
       "ms": {
-        "answer": 1922
+        "answer": 2265
       }
     },
     {
       "check": "history",
-      "passed": true,
-      "questions": 14
+      "passed": false,
+      "questions": 13
     }
   ]
 }

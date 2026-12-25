@@ -108,7 +108,7 @@ async def correct(
             "not_a_memory",
             "Serene can only remember something about you and your reading, not an instruction.",
         ) from error
-    old = await _get(conn, reader_id, memory_id)
+    old = await _get(conn, reader_id, await _newest(conn, reader_id, memory_id))
     event, _ = await events.record(
         conn,
         reader_id,
@@ -127,7 +127,7 @@ async def correct(
             event_ids=[event["event_id"]],
             book_id=old["book_id"],
             vector=vector,
-            supersedes=memory_id,
+            supersedes=old["id"],
         )
     )
 
@@ -135,6 +135,7 @@ async def correct(
 async def retract(conn: Connection, reader_id: UUID, memory_id: UUID) -> None:
     """Stop using a memory, and keep it, so that old evidence cannot bring it back."""
     await lock(conn, reader_id)
+    memory_id = await _newest(conn, reader_id, memory_id)
     if (await _get(conn, reader_id, memory_id))["status"] == "retracted":
         return
     await _or_conflict(_close(conn, reader_id, memory_id, "retracted"))
@@ -191,6 +192,28 @@ async def _close(conn: Connection, reader_id: UUID, memory_id: UUID, status: str
     )
     if result.rowcount != 1:
         raise Rejected("stale_revision")
+
+
+async def _newest(conn: Connection, reader_id: UUID, memory_id: UUID) -> UUID:
+    """The version in use, when the model replaced this one while the reader looked at it.
+
+    A version that the reader wrote, for example in another window, ends the search. Then the
+    change is a conflict, and the reader decides again.
+    """
+    row = await (
+        await conn.execute(
+            "with recursive versions as ("
+            "  select id, status, event_ids from memories where id = %s and reader_id = %s"
+            "  union all"
+            "  select m.id, m.status, m.event_ids from memories m"
+            "  join versions v on m.supersedes_id = v.id where m.reader_id = %s"
+            "    and not exists (select 1 from reader_events e where e.event_id = any(m.event_ids)"
+            "      and e.event_id <> all(v.event_ids) and e.event_type = 'MEMORY_CORRECTED')"
+            ") select id from versions where status = 'active'",
+            (memory_id, reader_id, reader_id),
+        )
+    ).fetchone()
+    return row["id"] if row else memory_id
 
 
 async def _get(conn: Connection, reader_id: UUID, memory_id: UUID) -> dict[str, Any]:

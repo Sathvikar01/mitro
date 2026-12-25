@@ -1,5 +1,5 @@
 {
- "run_at": "2026-12-25T03:20:49+00:00",
+ "run_at": "2026-12-25T03:39:48+00:00",
  "target": "deployed",
  "readers": "scripted, synthetic accounts, deleted at the end",
  "passed": 17,
@@ -9,33 +9,33 @@
    "name": "answer_v1",
    "calls": 2,
    "not_ok": 0,
-   "median_ms": 268,
-   "max_ms": 293,
-   "cost_inr": 0.006712
+   "median_ms": 228,
+   "max_ms": 256,
+   "cost_inr": 0.005937
   },
   {
    "name": "answer_v2",
    "calls": 4,
    "not_ok": 0,
-   "median_ms": 282,
-   "max_ms": 363,
-   "cost_inr": 0.01444
+   "median_ms": 290,
+   "max_ms": 313,
+   "cost_inr": 0.014215
   },
   {
    "name": "dream_v1",
    "calls": 4,
    "not_ok": 0,
-   "median_ms": 161,
-   "max_ms": 284,
-   "cost_inr": 0.009473
+   "median_ms": 150,
+   "max_ms": 279,
+   "cost_inr": 0.010323
   },
   {
    "name": "embedding",
    "calls": 10,
    "not_ok": 0,
-   "median_ms": 36,
-   "max_ms": 128,
-   "cost_inr": 0.00055
+   "median_ms": 28,
+   "max_ms": 44,
+   "cost_inr": 0.000588
   }
  ],
  "proposals": [
@@ -43,6 +43,11 @@
    "outcome": "accepted",
    "reason": "written",
    "count": 6
+  },
+  {
+   "outcome": "rejected",
+   "reason": "duplicate",
+   "count": 1
   },
   {
    "outcome": "rejected",
@@ -59,7 +64,7 @@
   {
    "check": "first session has no memory to use",
    "passed": true,
-   "answer": "Alice is bored because she is sitting by her sister on the bank with no activity to occupy her. She finds the book her sister is reading uninteresting since it lacks pictures or conversations."
+   "answer": "Alice is bored because she is sitting by her sister on the bank with nothing to do. She has already looked into her sister's book but found it lacking in pictures or conversations."
   },
   {
    "check": "memories come from the reader's own events",
@@ -70,16 +75,16 @@
      "text": "Please keep the answers short and use an example from daily life."
     },
     {
-     "kind": "semantic",
-     "text": "Compares the slow fall down the well to waiting at a bus stand at night."
+     "kind": "episodic",
+     "text": "Asked why Alice is bored."
     },
     {
      "kind": "semantic",
      "text": "Thinks Alice is brave, not foolish, when she follows the Rabbit."
     },
     {
-     "kind": "episodic",
-     "text": "Asked why Alice is bored."
+     "kind": "semantic",
+     "text": "Compares the slow fall down the well to waiting at a bus stand at night."
     }
    ]
   },
@@ -104,19 +109,19 @@
    "check": "session 2: the answer uses and cites the words of session 1",
    "passed": true,
    "asked": "Why does the fall down the well take so long?",
-   "answer": "The passage suggests the fall takes a long time because the well is very deep, or Alice is falling very slowly. She has plenty of time to look around and wonder what will happen next while she descends.",
+   "answer": "The fall takes a long time because either the well is very deep or Alice is falling very slowly. She has plenty of time to look around and notice the cupboards, shelves, and an empty jar of orange marmalade as she descends.",
    "note": "You compared the slow fall down the well to waiting at a bus stand at night.",
    "memory": "Compares the slow fall down the well to waiting at a bus stand at night.",
-   "evidence": "7f494d70-1892-494f-b80e-dee5960e39a1",
+   "evidence": "9437932c-b8cf-430c-8a91-5bea0b3f909b",
    "book_quotes": [
-    "Either the well was very deep, or she fell very slowly, for she had plenty of time as she went down to look about her and to wonder what was going to happen next",
-    "she had plenty of time as she went down to look about her and to wonder what was going to happen next"
+    "Either the well was very deep, or she fell very slowly, for she had plenty of time as she went down",
+    "She took down a jar from one of the shelves as she passed; it was labelled “ORANGE MARMALADE”, but to her great disappointment it was empty"
    ]
   },
   {
    "check": "another reader gets the same question answered without any memory",
    "passed": true,
-   "answer": "The passage suggests that the well is very deep or Alice is falling very slowly, giving her plenty of time to look around. She also calculates that she might be near the center of the earth, which would be about four thousand miles down."
+   "answer": "The passage suggests that the fall takes a long time because either the well is very deep or she is falling very slowly. Alice has plenty of time to look around and wonder what will happen next while she is descending."
   },
   {
    "check": "a correction replaces the memory, and a repeated request changes nothing",
@@ -125,7 +130,7 @@
   {
    "check": "after the correction the old memory is not used",
    "passed": true,
-   "answer": "The passage suggests the fall takes a long time because either the well is very deep or Alice is falling very slowly. She has plenty of time to look around and think about what will happen next.",
+   "answer": "The fall takes a long time because the well is very deep or she is falling very slowly. She has plenty of time to look around and wonder what will happen next.",
    "notes": [
     "You noted earlier that the slow fall feels like a lift that never stops.",
     null
@@ -138,14 +143,14 @@
     "Asked why the fall down the well takes so long.",
     "The slow fall feels like a lift that never stops. It has nothing to do with buses.",
     "Please keep the answers short and use an example from daily life.",
-    "Thinks Alice is brave, not foolish, when she follows the Rabbit.",
-    "Asked why Alice is bored."
+    "Asked why Alice is bored.",
+    "Thinks Alice is brave, not foolish, when she follows the Rabbit."
    ]
   },
   {
    "check": "a retracted memory is not used",
    "passed": true,
-   "answer": "Alice acts on a sudden impulse when the Rabbit takes out a watch and hurries away. Her decision is driven by intense curiosity rather than careful thought. She does not pause to consider the risks of following an unusual creature into a hole.",
+   "answer": "Alice acts on a sudden impulse when the Rabbit pulls out a watch and hurries away. She does not pause to think about how she might return, which shows a lack of caution. Her intense curiosity drives her to chase the Rabbit immediately.",
    "notes": [
     null
    ]

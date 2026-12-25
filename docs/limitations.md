@@ -16,10 +16,11 @@
 
 ## Memory
 
-- Some statements are not remembered. In the frozen evaluation 5 or 6 of 28 expected facts are missing.
+- Some statements are not remembered. In the frozen evaluation 4 of 28 expected
+  facts are missing.
 - A memory can be wrong although its evidence is real. A judge found 4 of 65, for example a thought
   about Alice that was given to the reader. The Memory page shows the evidence and has a correction.
-- A stored memory is not always used. Of 16 that were needed and stored, 12 were used. The recall
+- A stored memory is not always used. Of 17 that were needed and stored, 13 were used. The recall
   limits also let some memories through that do not help, see
   [Architecture](architecture.md#recall).
 - Answers with memory had more mistakes about the book than answers without it (11 and 7 of 30). The

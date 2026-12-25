@@ -204,7 +204,8 @@ says that a memory that does not help must not be mentioned.
 Passages, memories and the words of the model have separate parts in the prompt and in the reply. A
 sentence about the reader is allowed only in a `NOTE` that names its memory. The check removes a
 note without a memory, a note that does not speak about the reader, and a sentence of the answer
-that repeats a memory as if it were in the book. The interface shows notes below the answer, each
+that repeats a memory as if it were in the book. When the reader asks for their own words, the note is
+the answer. Without a memory, a fixed sentence says that nothing is known. The interface shows notes below the answer, each
 with a link to its memory and its evidence.
 
 What a reader can change or delete is in [Privacy](privacy.md).

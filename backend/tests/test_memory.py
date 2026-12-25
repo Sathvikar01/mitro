@@ -381,6 +381,28 @@ def correct(reader: Reader, memory_id: str, text: str, key: str | None = None) -
     return reader.request("POST", f"/memories/{memory_id}/correction", json=body)
 
 
+@pytest.mark.parametrize("wish", ["correct", "stop"])
+def test_the_reader_wins_when_the_model_changed_the_memory_a_moment_ago(
+    reader: Reader, sarvam: FakeSarvam, book: str, remembered: dict[str, Any], wish: str
+) -> None:
+    """The page starts a consolidation, so the reader can still see the version before it."""
+    say(reader, "The lamp feels like a warning now.", None, book)
+    sarvam.chat = [
+        block(
+            "Sees the lamp as a warning.",
+            action="UPDATE M1",
+            quote="The lamp feels like a warning",
+        )
+    ]
+    assert reader.ok("POST", "/memories/consolidation")["accepted"] == 1
+    if wish == "correct":
+        assert correct(reader, remembered["id"], "The lamp is only a lamp.").status_code == 200
+        assert texts(reader) == ["The lamp is only a lamp."]
+    else:
+        reader.ok("POST", f"/memories/{remembered['id']}/retraction")
+        assert texts(reader) == []
+
+
 def test_a_correction_replaces_the_memory_and_the_old_one_stays_away(
     reader: Reader, sarvam: FakeSarvam, book: str, remembered: dict[str, Any], sql: Any
 ) -> None:
