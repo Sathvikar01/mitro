@@ -99,7 +99,8 @@ async function select(page, words) {
 }
 const pick = (page, name) =>
   page.getByRole("toolbar", { name: "Selected text" }).getByRole("button", { name }).click();
-const shot = (page, name) => page.screenshot({ path: path.join(shots, `${name}.png`) });
+const shot = (page, name) =>
+  page.screenshot({ path: path.join(shots, `${name}.png`), animations: "disabled" });
 const saved = (page) =>
   page.waitForResponse((r) => r.url().includes("/progress") && r.request().method() === "PUT");
 const overflow = (page) =>
@@ -183,6 +184,10 @@ async function desktop() {
   });
   await step("desktop: jump ahead keeps the boundary", async () => {
     await page.getByRole("button", { name: /^Chapters and search/ }).click();
+    await page
+      .getByRole("navigation", { name: "Chapters" })
+      .getByRole("button", { name: /Pig and Pepper/ })
+      .waitFor();
     await shot(page, "reader-chapters");
     const save = saved(page);
     await page
