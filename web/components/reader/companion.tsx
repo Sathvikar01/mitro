@@ -4,10 +4,12 @@ import { LoaderCircle, Mic, Square, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import useSWR from "swr";
 
+import { LanguageChoice } from "@/components/language-choice";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { messageOf, send } from "@/lib/api";
 import { LANGUAGES } from "@/lib/languages";
+import { transcribe } from "@/lib/transcribe";
 import type { Answer, Citation, Language, PickedText, Profile, Transcript } from "@/lib/types";
 import { MAX_SECONDS, type Recording, useRecorder } from "@/lib/use-recorder";
 
@@ -37,7 +39,7 @@ type Asked = { text: string; voice: boolean };
 /** One question about the book, by voice or typing, and its answer. It is not a chat. */
 export function Companion(props: Props) {
   const { bookId, sessionId, picked, preset, boundary, onAnswered, onCitation, onClose } = props;
-  const { data: me, mutate: mutateMe } = useSWR<Profile>("/me");
+  const { data: me } = useSWR<Profile>("/me");
   const language = me?.answer_language ?? "en";
   const [text, setText] = useState("");
   const [heard, setHeard] = useState<Transcript | null>(null);
@@ -74,16 +76,11 @@ export function Companion(props: Props) {
     }
   }
 
-  const transcribe = useCallback(
-    async ({ audio, seconds }: Recording) => {
+  const hear = useCallback(
+    async (recording: Recording) => {
       setStage("listening");
-      const form = new FormData();
-      form.append("audio", audio, "question");
-      form.append("seconds", seconds.toFixed(2));
-      form.append("idempotency_key", crypto.randomUUID());
-      if (sessionId) form.append("session_id", sessionId);
       try {
-        const result = await send<Transcript>("POST", `/books/${bookId}/transcriptions`, { form });
+        const result = await transcribe(bookId, recording, sessionId);
         setHeard(result);
         setText(result.transcript);
       } catch (error) {
@@ -94,7 +91,7 @@ export function Companion(props: Props) {
     },
     [bookId, sessionId],
   );
-  const recorder = useRecorder(transcribe);
+  const recorder = useRecorder(hear);
   const recording = recorder.state === "recording";
 
   // Explain and Translate need no typing, so they start when the panel opens.
@@ -110,18 +107,6 @@ export function Companion(props: Props) {
     const timer = setTimeout(() => autoAsk.current(), 0);
     return () => clearTimeout(timer);
   }, [me]);
-
-  async function chooseLanguage(next: Language) {
-    if (!me || next === language) return;
-    await mutateMe({ ...me, answer_language: next }, { revalidate: false });
-    await send("POST", "/statements", {
-      body: {
-        statement: { event_type: "PREFERENCE_STATED", preference: "answer_language", value: next },
-        session_id: sessionId,
-        idempotency_key: crypto.randomUUID(),
-      },
-    }).catch(() => undefined); // The choice still applies here. The next one is saved again.
-  }
 
   const submit = () => {
     const question = text.trim();
@@ -223,22 +208,12 @@ export function Companion(props: Props) {
               This is what Serene heard. Correct it if a word is wrong.
             </p>
           )}
-          <fieldset className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1">
-            <legend className="text-ink-soft float-left mr-3 text-[0.9375rem]">Answer in</legend>
-            {LANGUAGES.map((l) => (
-              <label key={l.id} className="flex cursor-pointer items-center gap-1.5 py-1">
-                <input
-                  type="radio"
-                  name="answer-language"
-                  className="accent-peacock size-4"
-                  checked={Boolean(me) && language === l.id}
-                  disabled={!me}
-                  onChange={() => chooseLanguage(l.id)}
-                />
-                <span lang={l.id}>{l.own}</span>
-              </label>
-            ))}
-          </fieldset>
+          <LanguageChoice
+            legend="Answer in"
+            legendClassName="text-ink-soft float-left mr-3 text-[0.9375rem]"
+            className="mt-3"
+            sessionId={sessionId}
+          />
           <div className="mt-4 flex gap-2">
             {recording ? (
               <Button

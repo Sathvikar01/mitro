@@ -9,6 +9,8 @@ import { Label } from "@/components/ui/label";
 import { useAccount } from "@/lib/account";
 import { supabase } from "@/lib/supabase";
 
+const MAIL_ENABLED = process.env.NEXT_PUBLIC_MAIL_ENABLED === "true";
+
 const PROBLEMS: Record<string, string> = {
   invalid_credentials: "The email or the password is not correct.",
   user_already_exists: "This email has an account. Sign in instead.",
@@ -95,6 +97,7 @@ export function SignInForm({ next }: { next: string }) {
           {busy ? "One moment…" : action}
         </Button>
       </form>
+      {!creating && <Forgot />}
       <p className="mt-6">
         {creating ? "You have an account?" : "New to Serene Reads?"}{" "}
         <button
@@ -116,5 +119,48 @@ export function SignInForm({ next }: { next: string }) {
         </p>
       )}
     </>
+  );
+}
+
+/** A reset link by email, or the plain truth that there is none yet. */
+function Forgot() {
+  const [message, setMessage] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function reset() {
+    if (!MAIL_ENABLED) {
+      setMessage(
+        "Reset by email is not available yet. If you are signed in on another device, you can still read there. To change a password, you need the current one.",
+      );
+      return;
+    }
+    const field = document.getElementById("email") as HTMLInputElement | null;
+    if (!field?.reportValidity()) return;
+    setBusy(true);
+    const { error } = await supabase.auth.resetPasswordForEmail(field.value.trim(), {
+      redirectTo: `${location.origin}/settings`,
+    });
+    setMessage(
+      error
+        ? (PROBLEMS[error.code ?? ""] ?? "The email was not sent. Try again.")
+        : "If this email has an account, a link to set a new password is on its way.",
+    );
+    setBusy(false);
+  }
+
+  return (
+    <div className="mt-6">
+      <button
+        type="button"
+        disabled={busy}
+        className="text-peacock underline underline-offset-4"
+        onClick={reset}
+      >
+        Forgot password?
+      </button>
+      <p role="status" className="text-ink-soft mt-2 text-[0.9375rem] text-pretty">
+        {message}
+      </p>
+    </div>
   );
 }

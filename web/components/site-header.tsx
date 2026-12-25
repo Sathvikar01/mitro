@@ -1,9 +1,10 @@
 "use client";
 
+import { Settings } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { useAccount } from "@/lib/account";
 import { supabase } from "@/lib/supabase";
 
@@ -31,7 +32,7 @@ export function SiteHeader() {
                 key={link.href}
                 href={link.href}
                 aria-current={path === link.href ? "page" : undefined}
-                className="aria-[current=page]:decoration-haldi hover:text-peacock px-3 py-2 underline decoration-transparent decoration-2 underline-offset-8 max-sm:px-2 max-[22rem]:px-1.5"
+                className="aria-[current=page]:decoration-haldi hover:text-peacock px-3 py-2 underline decoration-transparent decoration-2 underline-offset-8 max-sm:px-2 max-[26rem]:px-1 max-[26rem]:text-[0.9375rem]"
               >
                 {link.name}
               </Link>
@@ -43,6 +44,18 @@ export function SiteHeader() {
             >
               Sign out
             </Button>
+            <Link
+              href="/settings"
+              aria-label="Settings"
+              aria-current={path === "/settings" ? "page" : undefined}
+              className={buttonVariants({
+                variant: "ghost",
+                size: "icon",
+                className: "aria-[current=page]:text-peacock",
+              })}
+            >
+              <Settings />
+            </Link>
           </>
         ) : (
           <Link href="/sign-in" className="hover:text-peacock px-3 py-2">
@@ -50,7 +63,10 @@ export function SiteHeader() {
           </Link>
         )}
       </nav>
-      <ThemeToggle />
+      {/* A small screen has no room for it. Settings has the same button. */}
+      <div className={account.status === "in" ? "max-sm:hidden" : undefined}>
+        <ThemeToggle />
+      </div>
     </header>
   );
 }

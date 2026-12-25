@@ -10,6 +10,8 @@ type Props = {
   passages: Passage[];
   marks: Map<string, Mark[]>;
   asked: Map<string, number>;
+  /** The last passage of today's plan. */
+  stopAfter: number | null;
   onMark: (id: string) => void;
   onAsked: (passageId: string) => void;
 };
@@ -19,6 +21,7 @@ export const ChapterText = memo(function ChapterText({
   passages,
   marks,
   asked,
+  stopAfter,
   onMark,
   onAsked,
 }: Props) {
@@ -36,6 +39,16 @@ export const ChapterText = memo(function ChapterText({
           >
             <MessageCircle className="size-4" />
           </button>
+        )}
+        {passage.seq === stopAfter && (
+          <div
+            role="note"
+            className="text-ink-soft mt-[1.4em] mb-[1.6em] flex items-center gap-4 font-sans text-[0.9375rem] leading-normal select-none"
+          >
+            <span aria-hidden className="bg-haldi h-0.5 flex-1" />
+            Your stop for today
+            <span aria-hidden className="bg-haldi h-0.5 flex-1" />
+          </div>
         )}
       </div>
     );

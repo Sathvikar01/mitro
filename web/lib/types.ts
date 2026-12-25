@@ -181,3 +181,76 @@ export type Memory = {
   updated_at: string;
   evidence: Evidence[];
 };
+
+/** One spoken part of a briefing, with the proof behind it. A question has none: it is Serene's. */
+export type BriefingPart =
+  | { kind: "place"; text: string; evidence: { chapter_title: string; seq: number } }
+  | { kind: "scene"; text: string; evidence: { quotes: { seq: number; quote: string }[] } }
+  | { kind: "memory"; text: string; evidence: { memory_id: string } }
+  | { kind: "question"; text: string; evidence: null }
+  | { kind: "time"; text: string; evidence: { words: number; minutes: number } };
+
+export type Briefing = {
+  id: string;
+  book_id: string;
+  book_title: string;
+  language: Language;
+  current_seq: number;
+  created_at: string;
+  audio_seconds: number | null;
+  parts: BriefingPart[];
+};
+
+export type Plan = {
+  book_id: string;
+  minutes: number;
+  from_seq: number;
+  to_seq: number;
+  words: number;
+  ends_chapter: boolean;
+  chapter_title: string;
+};
+
+export type ConnectionSide = {
+  book_id: string;
+  book_title: string;
+  chapter_title: string;
+  seq: number;
+  quote: string;
+};
+
+export type Connection = {
+  id: string;
+  /** What Serene thinks the two passages share. Neither book says it. */
+  idea: string;
+  /** A sentence about the reader's own words, proved by `memory_id`. */
+  note: string | null;
+  memory_id: string | null;
+  language: Language;
+  created_at: string;
+  a: ConnectionSide;
+  b: ConnectionSide;
+};
+
+export type Today = {
+  book: { id: string; title: string } | null;
+  briefing: Briefing | null;
+  plan: Plan | null;
+  week: { days: boolean[]; minutes: number };
+  connections: Connection[];
+};
+
+export type Reply =
+  | { kind: "plan"; text: string; plan: Plan }
+  | { kind: "answer"; text: string; answer: Answer }
+  | { kind: "noted"; text: string }
+  | { kind: "paused"; text: string };
+
+export type CompanionSettings = {
+  push_enabled: boolean;
+  brief_at: string;
+  timezone: string;
+  daily_minutes: number;
+  answer_language: Language;
+  telegram: { available: boolean; linked: boolean };
+};
