@@ -7,6 +7,8 @@ asks for a line layout and this module turns it into a strict structure.
 from __future__ import annotations
 
 import re
+import unicodedata
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from itertools import takewhile
 from typing import Literal
@@ -176,14 +178,19 @@ def _sections(raw: str) -> dict[str, str]:
     return {name: "\n".join(lines) for name, lines in parts.items()}
 
 
-def check_prose(text: str, language: str, most: int) -> str:
-    """Rules for a sentence about a book: right script, no layout, nothing about the reader."""
+def check_prose(text: str, language: str, most: int, names: Sequence[str] = ()) -> str:
+    """Rules for a sentence about a book: right script, no layout, nothing about the reader.
+
+    `names` may stand in English letters in any language."""
     text = " ".join(text.split())
     if not 8 <= len(text) <= most:
         raise InvalidAnswer(f"A part is empty or longer than {most} characters.")
     if re.search(r"<|\||\b[MP]\d{1,2}\b", text):
         raise InvalidAnswer("The answer contains layout marks. Write plain sentences only.")
-    if script_share(text, language) < 0.6:
+    plain = text
+    for name in names:
+        plain = plain.replace(name, "")
+    if script_share(plain, language) < 0.6:
         raise InvalidAnswer("The answer is not in the requested language and script.")
     if _ABOUT_READER.search(text) or _ABILITY.search(text):
         raise InvalidAnswer("Say nothing about the reader outside PERSONAL.")
@@ -246,14 +253,31 @@ def find_citations(block: str, sources: dict[str, str]) -> list[CitedQuote]:
 
 
 def locate_quote(quote: str, source: str, min_chars: int = MIN_QUOTE_CHARS) -> str | None:
-    """Return the source's own characters for this quote, or None when it is not there."""
-    wanted = " ".join(quote.translate(_FOLD).split()).strip("\"' .,;:!?-").lower()
+    """Return the source's own characters for this quote, or None when it is not there.
+
+    Only the words and their order count. A model often drops the marks of a dialogue:
+    "Come back, said the cook" for "“Come back!” said the cook".
+    """
+    wanted = _fold(quote)[0].strip()
     if len(wanted) < min_chars:
         return None
+    folded, positions = _fold(source)
+    start = folded.find(wanted)
+    if start < 0:
+        return None
+    return source[positions[start] : positions[start + len(wanted) - 1] + 1]
+
+
+def _fold(text: str) -> tuple[str, list[int]]:
+    """Lower case, one space for all marks and spaces, and where each character came from."""
+    plain = text.translate(_FOLD)
     folded: list[str] = []
     positions: list[int] = []
-    for index, char in enumerate(source.translate(_FOLD)):
-        if char.isspace():
+    for index, char in enumerate(plain):
+        inside = plain[index - 1 : index].isalnum() and plain[index + 1 : index + 2].isalnum()
+        if char.isspace() or (
+            unicodedata.category(char)[0] in "PS" and not (char == "'" and inside)
+        ):
             if folded and folded[-1] != " ":
                 folded.append(" ")
                 positions.append(index)
@@ -261,10 +285,7 @@ def locate_quote(quote: str, source: str, min_chars: int = MIN_QUOTE_CHARS) -> s
         lowered = char.lower()
         folded.append(lowered if len(lowered) == 1 else char)
         positions.append(index)
-    start = "".join(folded).find(wanted)
-    if start < 0:
-        return None
-    return source[positions[start] : positions[start + len(wanted) - 1] + 1]
+    return "".join(folded), positions
 
 
 def script_share(text: str, language: str) -> float:

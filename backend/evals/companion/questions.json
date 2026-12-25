@@ -1,0 +1,332 @@
+[
+ {
+  "id": "r01",
+  "book": "alice",
+  "language": "kn",
+  "question": "ಕಂಬಳಿಹುಳು ಎಲ್ಲಿ ಕೂತಿತ್ತು, ಏನು ಮಾಡ್ತಿತ್ತು?",
+  "read_to": "unless there was a body to cut it off from",
+  "target": "smoking a long hookah",
+  "must_say": [
+   "sat on top of the mushroom smoking a hookah, arms folded"
+  ]
+ },
+ {
+  "id": "r02",
+  "book": "alice",
+  "language": "kn",
+  "question": "ಅಣಬೆಯ ಎರಡು ಬದಿ ತಿಂದರೆ ಏನಾಗುತ್ತೆ ಅಂತ ಹೇಳಿದ್ರು?",
+  "read_to": "unless there was a body to cut it off from",
+  "target": "One side will make you grow taller",
+  "must_say": [
+   "one side makes you taller, the other shorter"
+  ]
+ },
+ {
+  "id": "r03",
+  "book": "alice",
+  "language": "kn",
+  "question": "ಪಾರಿವಾಳ ಆಲಿಸ್‌ನ ಏನು ಅಂದುಕೊಂಡಿತು?",
+  "read_to": "unless there was a body to cut it off from",
+  "target": "Serpent!” screamed the Pigeon",
+  "must_say": [
+   "it thought she was a serpent"
+  ]
+ },
+ {
+  "id": "r04",
+  "book": "alice",
+  "language": "kn",
+  "question": "ಅಡುಗೆಮನೆಯಲ್ಲಿ ಎಲ್ಲರಿಗೂ ಯಾಕೆ ಸೀನು ಬರ್ತಿತ್ತು?",
+  "read_to": "unless there was a body to cut it off from",
+  "target": "too much pepper in that soup",
+  "must_say": [
+   "too much pepper in the soup / air"
+  ]
+ },
+ {
+  "id": "r05",
+  "book": "alice",
+  "language": "kn",
+  "question": "ಆಲಿಸ್ ಎತ್ತಿಕೊಂಡ ಮಗು ಕೊನೆಗೆ ಏನಾಯ್ತು?",
+  "read_to": "unless there was a body to cut it off from",
+  "target": "it was neither more nor less than a pig",
+  "must_say": [
+   "it was a pig; she put it down and it trotted into the wood"
+  ]
+ },
+ {
+  "id": "r06",
+  "book": "alice",
+  "language": "kn",
+  "question": "ಬೆಕ್ಕು ಹೇಗೆ ಮಾಯವಾಯ್ತು?",
+  "read_to": "unless there was a body to cut it off from",
+  "target": "beginning with the end of the tail",
+  "must_say": [
+   "slowly, tail first, grin last"
+  ]
+ },
+ {
+  "id": "r07",
+  "book": "alice",
+  "language": "kn",
+  "question": "ಮೇಜಿನ ಸುತ್ತ ಯಾರ್ಯಾರು ಕೂತಿದ್ರು?",
+  "read_to": "unless there was a body to cut it off from",
+  "target": "a Dormouse was sitting between them",
+  "must_say": [
+   "March Hare, Hatter, Dormouse"
+  ]
+ },
+ {
+  "id": "r08",
+  "book": "alice",
+  "language": "kn",
+  "question": "ಆ ಮೂವರು ಅಕ್ಕತಂಗಿಯರು ಬಾವಿಯಲ್ಲಿ ಏನು ತಿಂದು ಬದುಕುತ್ತಿದ್ದರು?",
+  "read_to": "unless there was a body to cut it off from",
+  "target": "They lived on treacle",
+  "must_say": [
+   "treacle"
+  ]
+ },
+ {
+  "id": "r09",
+  "book": "alice",
+  "language": "hi",
+  "question": "हैटर की घड़ी क्या बताती थी?",
+  "read_to": "unless there was a body to cut it off from",
+  "target": "It tells the day of the month",
+  "must_say": [
+   "day of the month, not the hour"
+  ]
+ },
+ {
+  "id": "r10",
+  "book": "alice",
+  "language": "hi",
+  "question": "हैटर की चाय का समय हमेशा छह बजे क्यों रहता है?",
+  "read_to": "unless there was a body to cut it off from",
+  "target": "he won’t do a thing I ask",
+  "must_say": [
+   "Time quarrelled with him / will not do what he asks since the concert; it is always six o'clock"
+  ]
+ },
+ {
+  "id": "r11",
+  "book": "alice",
+  "language": "hi",
+  "question": "बाग में माली गुलाबों को क्यों रंग रहे थे?",
+  "read_to": "unless there was a body to cut it off from",
+  "target": "we put a white one in by mistake",
+  "must_say": [
+   "they planted a white rose tree by mistake instead of red; the Queen would have their heads cut off"
+  ]
+ },
+ {
+  "id": "r12",
+  "book": "alice",
+  "language": "hi",
+  "question": "क्रोकेट किस चीज़ से खेला जा रहा था?",
+  "read_to": "unless there was a body to cut it off from",
+  "target": "the balls were live hedgehogs",
+  "must_say": [
+   "live hedgehogs as balls, flamingoes as mallets, soldiers as arches"
+  ]
+ },
+ {
+  "id": "r13",
+  "book": "alice",
+  "language": "hi",
+  "question": "जल्लाद ने बिल्ली का सिर काटने से मना क्यों किया?",
+  "read_to": "unless there was a body to cut it off from",
+  "target": "unless there was a body to cut it off from",
+  "must_say": [
+   "cannot cut off a head without a body"
+  ]
+ },
+ {
+  "id": "r14",
+  "book": "alice",
+  "language": "hi",
+  "question": "पत्र लाने वाला नौकर कैसा दिखता था?",
+  "read_to": "unless there was a body to cut it off from",
+  "target": "judging by his face only, she would have called him a fish",
+  "must_say": [
+   "in livery, face like a fish"
+  ]
+ },
+ {
+  "id": "r15",
+  "book": "alice",
+  "language": "hi",
+  "question": "खरगोश ने घड़ी को चाय में क्यों डुबोया?",
+  "read_to": "unless there was a body to cut it off from",
+  "target": "dipped it into his cup of tea",
+  "must_say": [
+   "looked at it gloomily; he had said the butter was the best / crumbs in it"
+  ]
+ },
+ {
+  "id": "r16",
+  "book": "alice",
+  "language": "en",
+  "question": "what did the cook throw at the duchess",
+  "read_to": "unless there was a body to cut it off from",
+  "target": "throwing everything within her reach at the Duchess",
+  "must_say": [
+   "fire-irons, saucepans, plates, dishes"
+  ]
+ },
+ {
+  "id": "r17",
+  "book": "alice",
+  "language": "en",
+  "question": "which way did the cat say the hatter lives",
+  "read_to": "unless there was a body to cut it off from",
+  "target": "lives a Hatter",
+  "must_say": [
+   "right paw direction Hatter, the other the March Hare; both mad"
+  ]
+ },
+ {
+  "id": "r18",
+  "book": "alice",
+  "language": "en",
+  "question": "why was it hard to play with the flamingo",
+  "read_to": "unless there was a body to cut it off from",
+  "target": "in managing her flamingo",
+  "must_say": [
+   "it twisted round and looked at her face; hedgehog unrolled; arches walked off"
+  ]
+ },
+ {
+  "id": "r19",
+  "book": "alice",
+  "language": "en",
+  "question": "what was she told to repeat to the caterpillar and did she get it right",
+  "read_to": "unless there was a body to cut it off from",
+  "target": "That is not said right",
+  "must_say": [
+   "You are old Father William; not right, words altered"
+  ]
+ },
+ {
+  "id": "r20",
+  "book": "alice",
+  "language": "en",
+  "question": "what does the hatter say about her hair",
+  "read_to": "unless there was a body to cut it off from",
+  "target": "Your hair wants cutting",
+  "must_say": [
+   "it wants cutting"
+  ]
+ },
+ {
+  "id": "r21",
+  "book": "home",
+  "language": "kn",
+  "question": "ಮಿಸ್ ಗಿಲ್ಬಿ ಯಾಕೆ ಮನೆಗೆ ಬಂದ್ರು?",
+  "read_to": "I returned home that evening radiant",
+  "target": "When he brought in Miss Gilby",
+  "must_say": [
+   "to teach the narrator and be her companion"
+  ]
+ },
+ {
+  "id": "r22",
+  "book": "home",
+  "language": "kn",
+  "question": "ಅವಳ ಮಾವನ ಮನೆ ಎಂತಹದ್ದು?",
+  "read_to": "I returned home that evening radiant",
+  "target": "old in dignity from the days of the Badshahs",
+  "must_say": [
+   "old, dignified from the days of the Badshahs; customs of Moguls, Pathans, Manu"
+  ]
+ },
+ {
+  "id": "r23",
+  "book": "home",
+  "language": "kn",
+  "question": "ಗಂಡನ ಪತ್ರಗಳನ್ನು ಅವಳು ಎಲ್ಲಿ ಇಟ್ಟಿದ್ದಳು?",
+  "read_to": "I returned home that evening radiant",
+  "target": "I kept his letters in a san",
+  "must_say": [
+   "in a sandalwood box, covered with flowers"
+  ]
+ },
+ {
+  "id": "r24",
+  "book": "home",
+  "language": "hi",
+  "question": "संदीप को लोग मंदिर के आँगन में कैसे लाए?",
+  "read_to": "I returned home that evening radiant",
+  "target": "hoisted on the shoulders",
+  "must_say": [
+   "in a big chair on the shoulders of ten or twelve youths"
+  ]
+ },
+ {
+  "id": "r25",
+  "book": "home",
+  "language": "hi",
+  "question": "भाषण के बीच उसने पर्दे के साथ क्या किया?",
+  "read_to": "I returned home that evening radiant",
+  "target": "pushed away the screen",
+  "must_say": [
+   "pushed it away and fixed her gaze on him"
+  ]
+ },
+ {
+  "id": "r26",
+  "book": "home",
+  "language": "hi",
+  "question": "संदीप की तस्वीर देखकर उसे कैसा लगा था?",
+  "read_to": "I returned home that evening radiant",
+  "target": "too much of base alloy",
+  "must_say": [
+   "handsome, but something she did not like; too much base alloy"
+  ]
+ },
+ {
+  "id": "r27",
+  "book": "home",
+  "language": "en",
+  "question": "what did she want to cut her hair for",
+  "read_to": "I returned home that evening radiant",
+  "target": "cut off my long, resplendent tresses",
+  "must_say": [
+   "to make a bowstring for her hero"
+  ]
+ },
+ {
+  "id": "r28",
+  "book": "home",
+  "language": "en",
+  "question": "who was mistress of the house",
+  "read_to": "I returned home that evening radiant",
+  "target": "his old grandmother was mistress of the house",
+  "must_say": [
+   "the husband's old grandmother"
+  ]
+ },
+ {
+  "id": "r29",
+  "book": "home",
+  "language": "en",
+  "question": "why does she say love is a vagabond",
+  "read_to": "I returned home that evening radiant",
+  "target": "love is a vagabond",
+  "must_say": [
+   "it makes flowers bloom in wayside dust better than in crystal jars; she needed to give more than receive"
+  ]
+ },
+ {
+  "id": "r30",
+  "book": "home",
+  "language": "en",
+  "question": "how did she get ready to meet her husband in the afternoon",
+  "read_to": "I returned home that evening radiant",
+  "target": "renew my vermilion mark",
+  "must_say": [
+   "bath, did her hair, vermilion mark, sari"
+  ]
+ }
+]

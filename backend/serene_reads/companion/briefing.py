@@ -22,23 +22,22 @@ from serene_reads.ai.sarvam import CallLog, SarvamClient, SarvamError
 from serene_reads.ai.validation import (
     CitedQuote,
     InvalidAnswer,
-    PersonalNote,
     check_prose,
     find_citations,
     latin_names,
-    personal_notes,
 )
+from serene_reads.companion.own_words import with_own_words
 from serene_reads.companion.plan import WORDS_PER_MINUTE
 from serene_reads.companion.settings import get_settings as companion_settings
 from serene_reads.companion.settings import local_day, open_book
 from serene_reads.db import Connection, Database
 from serene_reads.errors import ApiError, not_found
-from serene_reads.memory.recall import LANGUAGE_MEMORY, is_claim, is_wish
+from serene_reads.memory.recall import LANGUAGE_MEMORY, is_wish
 
 SCENE_CHARS = 3600
 MAX_EACH_DAY = 6  # Reading on makes the briefing old. After this many, a short one without a model.
 # Bulbul speaks about this many characters in a second. scripts/companion_eval.py measures it.
-CHARS_PER_SECOND = {"en": 15.0, "kn": 13.0, "hi": 13.5}
+CHARS_PER_SECOND = {"en": 12.9, "kn": 12.9, "hi": 14.0}
 MAX_SECONDS = 34.0
 _SCENE_SIZE = {"en": "25 to 40 words", "kn": "15 to 26 words", "hi": "24 to 38 words"}
 
@@ -59,7 +58,6 @@ class CheckedBrief:
     scene: str
     quotes: list[CitedQuote]
     question: str
-    note: PersonalNote | None
     names: list[str]
 
 
@@ -82,7 +80,9 @@ async def make_briefing(db: Database, sarvam: SarvamClient, reader_id: UUID) -> 
         # A jump ahead moves the place, but not what the reader has read.
         place = min(book["current_seq"], book["furthest_seq"])
         passages = await _scene(conn, book["id"], place)
-        notes = await _memories(conn, reader_id, book["id"], book["furthest_seq"], passages)
+        notes = await _memories(
+            conn, reader_id, book["id"], book["furthest_seq"], passages, language
+        )
         where = await _where(conn, book["id"], book["current_seq"])
         if made["n"] < MAX_EACH_DAY:
             await enforce_limits(conn, reader_id, sarvam)
@@ -91,7 +91,7 @@ async def make_briefing(db: Database, sarvam: SarvamClient, reader_id: UUID) -> 
     checked: CheckedBrief | None = None
     if made["n"] < MAX_EACH_DAY and passages:
         try:
-            checked = await _write(db, sarvam, log, reader_id, book, language, passages, notes)
+            checked = await _write(db, sarvam, log, reader_id, book, language, passages)
         finally:
             async with db.reader_tx(reader_id) as conn:
                 await log.save(conn, reader_id)
@@ -165,9 +165,14 @@ async def _where(conn: Connection, book_id: UUID, seq: int) -> dict[str, Any]:
 
 
 async def _memories(
-    conn: Connection, reader_id: UUID, book_id: UUID, limit: int, passages: list[Passage]
+    conn: Connection,
+    reader_id: UUID,
+    book_id: UUID,
+    limit: int,
+    passages: list[Passage],
+    language: str,
 ) -> list[dict[str, Any]]:
-    """The reader's own thoughts about this book that are nearest to the scene. At most three.
+    """The reader's own thoughts about this book that are nearest to the scene. The first is used.
 
     The last three that a briefing used come only when there is nothing else.
     """
@@ -194,7 +199,8 @@ async def _memories(
             },
         )
     ).fetchall()
-    return [row for row in rows if not is_wish(row["kind"], row["text"], False)]
+    notes = [row for row in rows if not is_wish(row["kind"], row["text"], False)]
+    return await with_own_words(conn, reader_id, notes, language)
 
 
 async def _write(
@@ -205,11 +211,10 @@ async def _write(
     book: dict[str, Any],
     language: str,
     passages: list[Passage],
-    notes: list[dict[str, Any]],
 ) -> CheckedBrief | None:
     messages = [
         {"role": "system", "content": brief_system_prompt(language, _SCENE_SIZE[language])},
-        {"role": "user", "content": _user_message(passages, notes)},
+        {"role": "user", "content": _user_message(passages)},
     ]
     for _ in range(2):
         try:
@@ -217,8 +222,8 @@ async def _write(
         except SarvamError:
             return None  # The place and the time are still true, so the briefing is only shorter.
         try:
-            checked = check_brief(raw, passages, notes, language)
-            await _refuse_unread_names(db, reader_id, book, language, passages, notes, checked)
+            checked = check_brief(raw, passages, language)
+            await _refuse_unread_names(db, reader_id, book, language, passages, checked)
             return checked
         except InvalidAnswer as problem:
             log.rows[-1].update(status="invalid_output", error_code="invalid_brief")
@@ -232,19 +237,15 @@ async def _write(
     return None
 
 
-def _user_message(passages: list[Passage], notes: list[dict[str, Any]]) -> str:
-    parts = [
+def _user_message(passages: list[Passage]) -> str:
+    """No note goes in here. With notes, a question once told the reader's idea as the story."""
+    return "\n\n".join(
         f'<passage ref="P{i}">\n{_inert(p.content)}\n</passage>'
         for i, p in enumerate(passages, start=1)
-    ]
-    parts += [
-        f'<memory ref="M{i}">\nThe reader: {_inert(m["text"])}\n</memory>'
-        for i, m in enumerate(notes, start=1)
-    ]
-    return "\n\n".join(parts)
+    )
 
 
-_HEADING = re.compile(r"^\s*(SCENE|CITATIONS|PERSONAL|QUESTION|NAMES):\s*(.*)$")
+_HEADING = re.compile(r"^\s*(SCENE|CITATIONS|QUESTION|NAMES):\s*(.*)$")
 
 
 def sections_of(raw: str, heading: re.Pattern[str]) -> dict[str, str]:
@@ -263,27 +264,26 @@ def sections_of(raw: str, heading: re.Pattern[str]) -> dict[str, str]:
     return {name: "\n".join(lines).strip() for name, lines in parts.items()}
 
 
-def check_brief(
-    raw: str, passages: list[Passage], notes: list[dict[str, Any]], language: str
-) -> CheckedBrief:
+def check_brief(raw: str, passages: list[Passage], language: str) -> CheckedBrief:
     sections = sections_of(raw, _HEADING)
     if not {"SCENE", "CITATIONS", "QUESTION"} <= sections.keys():
         raise InvalidAnswer("The reply did not follow the required layout.")
     sources = {f"P{i}": p.content for i, p in enumerate(passages, start=1)}
-    scene = check_prose(sections["SCENE"], language, 420)
+    names = [n.strip(" .") for n in re.split(r"[,\n]", sections.get("NAMES", ""))]
+    names = [n for n in names if 1 < len(n) < 60]
+    scene = check_prose(sections["SCENE"], language, 420, names)
     quotes = find_citations(sections["CITATIONS"], sources)
     if not quotes:
         raise InvalidAnswer(
             "No citation matched. Copy each quote exactly, word for word, from the named passage."
         )
-    question = check_prose(sections["QUESTION"], language, 200)
+    question = check_prose(sections["QUESTION"], language, 200, names)
     if not question.endswith("?") or len(re.findall(r"[.!?।](?:\s|$)", question)) != 1:
         raise InvalidAnswer("QUESTION must be one sentence that ends with a question mark.")
-    refs = frozenset(f"M{i}" for i in range(1, len(notes) + 1))
-    claims = frozenset(f"M{i}" for i, m in enumerate(notes, 1) if is_claim(m["text"]))
-    kept = personal_notes(sections.get("PERSONAL", ""), refs, language, claims)
-    names = [n.strip(" .") for n in re.split(r"[,\n]", sections.get("NAMES", ""))]
-    return CheckedBrief(scene, quotes, question, kept[0] if kept else None, names)
+    if names and not any(name in scene for name in names):
+        # A name in another script is often a different name: Bimala became "Bindali".
+        raise InvalidAnswer("Write each name in English letters, as the passages spell it.")
+    return CheckedBrief(scene, quotes, question, names)
 
 
 async def _refuse_unread_names(
@@ -292,15 +292,14 @@ async def _refuse_unread_names(
     book: dict[str, Any],
     language: str,
     passages: list[Passage],
-    notes: list[dict[str, Any]],
     checked: CheckedBrief,
 ) -> None:
-    written = [checked.scene, checked.question, checked.note.text if checked.note else ""]
-    names = [n for n in checked.names if 1 < len(n) < 60]
+    written = [checked.scene, checked.question]
+    names = list(checked.names)
     if language == "en":
         names += [name for text in written for name in latin_names(text)]
     openers = re.findall(r"(?:^|[.!?] )([A-Z][a-z]+)", " ".join(written))
-    known = " ".join([*(p.content for p in passages), *(m["text"] for m in notes)])
+    known = " ".join(p.content for p in passages)
     async with db.reader_tx(reader_id) as conn:
         leaked = await retrieval.leaked_names(
             conn, book["id"], book["furthest_seq"], names, known, openers
@@ -333,10 +332,11 @@ def _parts(
         by_ref = {f"P{i}": p for i, p in enumerate(passages, start=1)}
         quotes = [{"seq": by_ref[q.ref].seq, "quote": q.quote} for q in checked.quotes]
         parts.append({"kind": "scene", "text": checked.scene, "evidence": {"quotes": quotes}})
-        if checked.note:
-            memory_id = notes[int(checked.note.ref[1:]) - 1]["id"]
-            evidence = {"memory_id": str(memory_id)}
-            parts.append({"kind": "memory", "text": checked.note.text, "evidence": evidence})
+    if notes:
+        memory_id = notes[0]["id"]
+        evidence = {"memory_id": str(memory_id)}
+        parts.append({"kind": "memory", "text": notes[0]["said"], "evidence": evidence})
+    if checked:
         parts.append({"kind": "question", "text": checked.question, "evidence": None})
     minutes = round(where["words"] / WORDS_PER_MINUTE)
     if 2 <= minutes <= 30:

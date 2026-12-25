@@ -16,19 +16,19 @@ from serene_reads.ai.prompts import CONNECT_PROMPT, connect_system_prompt
 from serene_reads.ai.sarvam import CallLog, SarvamClient, SarvamError
 from serene_reads.ai.validation import (
     InvalidAnswer,
-    PersonalNote,
     check_prose,
     latin_names,
     locate_quote,
-    personal_notes,
 )
 from serene_reads.companion.briefing import sections_of
+from serene_reads.companion.own_words import with_own_words
 from serene_reads.db import Connection, Database
 from serene_reads.errors import not_found
 from serene_reads.memory.recall import LANGUAGE_MEMORY, is_wish
 
 MIN_READ = 12  # Passages read in a book before it can take part.
 PAIRS = 6
+NEAR = 3  # Passages between a remark of the reader and the quoted place.
 EACH_PAIR = 900  # Characters of one passage.
 
 # The nearest pairs, at most one for each passage, without pairs that the reader has seen.
@@ -120,23 +120,24 @@ async def refresh(db: Database, sarvam: SarvamClient, reader_id: UUID) -> Outcom
         if not rows:
             return "none"
         pairs = await _load(conn, reader_id, rows)
-        notes = await _memories(conn, reader_id, rows)
         profile = await (
             await conn.execute("select answer_language from profiles where id = %s", (reader_id,))
         ).fetchone()
         assert profile is not None
-    language = profile["answer_language"]
+        language = profile["answer_language"]
 
     log = CallLog()
     messages = [
         {"role": "system", "content": connect_system_prompt(language)},
-        {"role": "user", "content": _user_message(pairs, notes)},
+        {"role": "user", "content": _user_message(pairs)},
     ]
     try:
         raw = await sarvam.chat(messages, log, prompt_version=CONNECT_PROMPT, max_tokens=600)
         async with db.reader_tx(reader_id) as conn:
-            link = await _check(conn, raw, pairs, notes, language)
+            link = await _check(conn, reader_id, raw, pairs, language)
     except SarvamError:
+        async with db.reader_tx(reader_id) as conn:  # Not looked at, so the next visit may try.
+            await conn.execute("delete from connection_checks where reader_id = %s", (reader_id,))
         return "none"
     except InvalidAnswer:
         # There is no second try: no link is better than a weak one.
@@ -176,57 +177,54 @@ async def _load(
     return [(by_id[row["a"]], by_id[row["b"]]) for row in rows]
 
 
-async def _memories(
-    conn: Connection, reader_id: UUID, rows: list[dict[str, Any]]
-) -> list[dict[str, Any]]:
-    """Up to three of the reader's thoughts that are nearest to one of the passages."""
+async def _memory(
+    conn: Connection, reader_id: UUID, link: dict[str, Any], language: str
+) -> dict[str, Any] | None:
+    """What the reader said at one of the two places. Never a thought from another scene."""
     found = await (
         await conn.execute(
             "select m.id, m.kind, m.text from memories m where m.reader_id = %(reader)s"
-            " and m.status = 'active' and m.embedding is not null and m.book_id is not null"
-            " and m.text <> all(%(language)s)"
-            " and not exists (select 1 from reader_events e join passages p on p.id = e.passage_id"
-            "  left join reading_progress r on r.book_id = p.book_id and r.reader_id = m.reader_id"
-            "  where e.event_id = any(m.event_ids) and p.seq > coalesce(r.furthest_seq, 0))"
-            " order by (select min(p.embedding operator(extensions.<=>) m.embedding)"
-            "  from passages p where p.id = any(%(ids)s)) limit 3",
+            " and m.status = 'active' and m.text <> all(%(language)s) and exists (select 1"
+            "  from reader_events e join passages p on p.id = e.passage_id"
+            "  join passages x on x.book_id = p.book_id and x.id in (%(a)s, %(b)s)"
+            "  where e.event_id = any(m.event_ids) and e.reader_id = m.reader_id"
+            "  and abs(p.seq - x.seq) <= %(near)s)"
+            " order by m.updated_at desc limit 5",
             {
                 "reader": reader_id,
                 "language": list(LANGUAGE_MEMORY.values()),
-                "ids": [row[side] for row in rows for side in ("a", "b")],
+                "a": link["passage_a"],
+                "b": link["passage_b"],
+                "near": NEAR,
             },
         )
     ).fetchall()
-    return [row for row in found if not is_wish(row["kind"], row["text"], False)]
+    notes = [row for row in found if not is_wish(row["kind"], row["text"], False)]
+    return next(iter(await with_own_words(conn, reader_id, notes, language)), None)
 
 
 def _user_message(
-    pairs: list[tuple[dict[str, Any], dict[str, Any]]], notes: list[dict[str, Any]]
+    pairs: list[tuple[dict[str, Any], dict[str, Any]]],
 ) -> str:
-    parts = [
+    return "\n\n".join(
         f'<pair number="{n}">\nBook A, {_quiet(a["title"])}:\n{_quiet(a["content"][:EACH_PAIR])}'
         f"\n\nBook B, {_quiet(b['title'])}:\n{_quiet(b['content'][:EACH_PAIR])}\n</pair>"
         for n, (a, b) in enumerate(pairs, start=1)
-    ]
-    parts += [
-        f'<memory ref="M{i}">\nThe reader: {_quiet(m["text"])}\n</memory>'
-        for i, m in enumerate(notes, start=1)
-    ]
-    return "\n\n".join(parts)
+    )
 
 
 def _quiet(text: str) -> str:
     return re.sub(r"<(?=/?pair\b)", "(", _inert(text), flags=re.IGNORECASE)
 
 
-_HEADING = re.compile(r"^\s*(PAIR|QUOTE A|QUOTE B|IDEA|PERSONAL|NAMES):\s*(.*)$")
+_HEADING = re.compile(r"^\s*(PAIR|QUOTE A|QUOTE B|IDEA|NAMES):\s*(.*)$")
 
 
 async def _check(
     conn: Connection,
+    reader_id: UUID,
     raw: str,
     pairs: list[tuple[dict[str, Any], dict[str, Any]]],
-    notes: list[dict[str, Any]],
     language: str,
 ) -> dict[str, Any] | None:
     if re.match(r"\W*NONE\b", raw):
@@ -242,16 +240,12 @@ async def _check(
     quote_b = locate_quote(sections["QUOTE B"], b["content"], 16)
     if not quote_a or not quote_b:
         raise InvalidAnswer("A quote is not in its passage.")
-    idea = check_prose(sections["IDEA"], language, 500)
-    refs = frozenset(f"M{i}" for i in range(1, len(notes) + 1))
-    kept: list[PersonalNote] = personal_notes(sections.get("PERSONAL", ""), refs, language)[:1]
-
-    note = kept[0].text if kept else ""
     names = [n.strip(" .") for n in re.split(r"[,\n]", sections.get("NAMES", ""))]
     names = [n for n in names if 1 < len(n) < 60]
+    idea = check_prose(sections["IDEA"], language, 500, names)
     if language == "en":
-        names += latin_names(idea) + latin_names(note)
-    openers = re.findall(r"(?:^|[.!?] )([A-Z][a-z]+)", f"{idea} {note}")
+        names += latin_names(idea)
+    openers = re.findall(r"(?:^|[.!?] )([A-Z][a-z]+)", idea)
     # A name is fine only when the reader has met it in one of the two books.
     unread = [
         set(
@@ -268,12 +262,15 @@ async def _check(
     ]
     if unread[0] | unread[1]:
         raise InvalidAnswer("The reply used a name that the passages do not contain.")
-    return {
+    link = {
         "passage_a": a["id"],
         "passage_b": b["id"],
         "quote_a": quote_a,
         "quote_b": quote_b,
         "idea": idea,
-        "note": note or None,
-        "memory_id": notes[int(kept[0].ref[1:]) - 1]["id"] if kept else None,
+    }
+    note = await _memory(conn, reader_id, link, language)
+    return link | {
+        "note": note["said"] if note else None,
+        "memory_id": note["id"] if note else None,
     }

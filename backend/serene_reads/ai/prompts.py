@@ -28,10 +28,13 @@ TASKS = {
 }
 
 
+# Sentences that nobody asked for held most of the false statements (docs/experiments.md).
 SHAPES = {
-    "explain_selection": "2 to 5 short sentences in {language}",
+    "explain_selection": "1 to 3 short sentences in {language}. Explain only the selected words and"
+    " what is asked, and stop. An extra event or detail is a mistake",
     "translate_selection": "the {language} translation of the selected words, and nothing else",
-    "ask_book": "2 to 5 short sentences in {language}",
+    "ask_book": "1 to 3 short sentences in {language}. Answer only what is asked, and stop. An"
+    " extra event or detail is a mistake",
 }
 
 
@@ -52,9 +55,35 @@ def answer_system_prompt(
     return load(prompt).format(language=name, script=script, task=task, shape=shape)
 
 
+# In the language of the reply. With an English example the model often answered in English.
+_BRIEF_EXAMPLE = {
+    "en": (
+        "Mira climbs to the lamp room and finds that the lamp has gone out. A lantern stands by the"
+        " gate, and nobody is near it.",
+        "Who left the lantern at the gate?",
+    ),
+    "kn": (
+        "Mira ದೀಪದ ಕೋಣೆಗೆ ಹತ್ತಿ ಹೋದಳು, ಆದರೆ ದೀಪ ಆರಿಹೋಗಿತ್ತು. ಗೇಟಿನ ಬಳಿ ಒಂದು ಲಾಟೀನು ಇತ್ತು, ಅದರ ಹತ್ತಿರ ಯಾರೂ ಇರಲಿಲ್ಲ.",
+        "ಗೇಟಿನ ಬಳಿ ಲಾಟೀನನ್ನು ಯಾರು ಇಟ್ಟರು?",
+    ),
+    "hi": (
+        "Mira दीपक वाले कमरे में चढ़ी, पर दीपक बुझ चुका था। फाटक के पास एक लालटेन रखी थी और"
+        " उसके पास कोई नहीं था।",
+        "फाटक के पास लालटेन किसने रखी?",
+    ),
+}
+
+
 def brief_system_prompt(language: str, scene: str) -> str:
     name, script = LANGUAGES[language]
-    return load(BRIEF_PROMPT).format(language=name, script=script, scene=scene)
+    example_scene, example_question = _BRIEF_EXAMPLE[language]
+    return load(BRIEF_PROMPT).format(
+        language=name,
+        script=script,
+        scene=scene,
+        example_scene=example_scene,
+        example_question=example_question,
+    )
 
 
 def connect_system_prompt(language: str) -> str:

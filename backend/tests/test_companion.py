@@ -24,14 +24,10 @@ LETTER = "In the morning Meera found a torn letter under the lamp."
 def brief(
     scene: str = "Meera finds a torn letter under the lamp in the morning.",
     quote: str = "Meera found a torn letter under the lamp",
-    personal: str = "",
     question: str = "Who wrote the letter in green ink?",
     names: str = "Meera",
 ) -> str:
-    return (
-        f"SCENE:\n{scene}\nCITATIONS:\nP1 | {quote}\nPERSONAL:\n{personal}\n"
-        f"QUESTION:\n{question}\nNAMES: {names}\nEND"
-    )
+    return f"SCENE:\n{scene}\nCITATIONS:\nP1 | {quote}\nQUESTION:\n{question}\nNAMES: {names}\nEND"
 
 
 @pytest.fixture
@@ -71,12 +67,13 @@ def test_a_briefing_proves_each_sentence(reader: Reader, sarvam: FakeSarvam, boo
     memory = remember(
         reader, sarvam, book, "The lamp feels like a promise.", "Sees the lamp as a promise."
     )
-    sarvam.chat = [brief(personal="M1 | same | You said the lamp feels like a promise.")]
+    sarvam.chat = [brief()]
     made = make(reader)
     assert kinds(made) == ["place", "scene", "memory", "question"]
     by_kind = {p["kind"]: p for p in made["parts"]}
     assert by_kind["scene"]["evidence"]["quotes"][0]["quote"].startswith("Meera found a torn")
     assert by_kind["memory"]["evidence"] == {"memory_id": memory}
+    assert by_kind["memory"]["text"] == "You noted: “The lamp feels like a promise.”"
     assert "The Lamp of Hampi" in by_kind["place"]["text"]
     assert reader.ok("GET", "/companion/today")["briefing"]["id"] == made["id"]
 
@@ -136,11 +133,23 @@ def test_a_service_failure_still_gives_the_place(
     assert kinds(make(reader)) == ["place"]
 
 
-def test_a_reminder_without_a_real_memory_is_dropped(
+def test_the_model_never_sees_the_words_of_the_reader(
     reader: Reader, sarvam: FakeSarvam, book: str
 ) -> None:
-    sarvam.chat = [brief(personal="M1 | same | You said that you love green ink.")]
-    assert kinds(make(reader)) == ["place", "scene", "question"]
+    remember(reader, sarvam, book, "The lamp feels like a promise.", "Sees the lamp as a promise.")
+    sarvam.chat = [brief()]
+    make(reader)
+    assert "promise" not in sarvam.prompts[-1]
+
+
+def test_a_name_must_stand_as_the_book_spells_it(
+    reader: Reader, sarvam: FakeSarvam, book: str
+) -> None:
+    reader.ok("PATCH", "/companion/settings", json={"answer_language": "kn"})
+    good = brief("Meera ದೀಪದ ಕೆಳಗೆ ಹರಿದ ಪತ್ರವನ್ನು ಕಂಡಳು.", question="ಆ ಪತ್ರವನ್ನು ಯಾರು ಬರೆದರು?")
+    sarvam.chat = [good.replace("Meera ದೀಪದ", "ಮೀನಾ ದೀಪದ"), good]
+    assert "Meera" in next(p["text"] for p in make(reader)["parts"] if p["kind"] == "scene")
+    assert len(sarvam.calls("/v2/chat/completions")) == 2
 
 
 @pytest.mark.parametrize("change", ["correct", "retract", "delete", "event"])
@@ -150,7 +159,7 @@ def test_a_closed_memory_takes_its_briefing_away(
     memory = remember(
         reader, sarvam, book, "The lamp feels like a promise.", "Sees the lamp as a promise."
     )
-    sarvam.chat = [brief(personal="M1 | same | You said the lamp feels like a promise.")]
+    sarvam.chat = [brief()]
     make(reader)
     if change == "correct":
         body = {"text": "I think the lamp is a warning.", "idempotency_key": uuid.uuid4().hex}
@@ -184,7 +193,7 @@ def test_a_memory_that_closes_during_the_writing_is_not_saved(
 
     def write(prompt: str) -> str:
         sql("update memories set status = 'retracted' where id = %s", memory)
-        return brief(personal="M1 | same | You said the lamp feels like a promise.")
+        return brief()
 
     sarvam.chat = [write]
     assert "memory" not in kinds(make(reader))
@@ -559,7 +568,7 @@ def joined(idea: str = "In both books somebody hides a small thing and tells nob
         a, b = (p.split("\n", 1)[1] for p in prompt.split("Book ")[1:3])
         return (
             f"PAIR: 1\nQUOTE A: {' '.join(a.split()[:9])}\nQUOTE B: {' '.join(b.split()[:9])}\n"
-            f"IDEA: {idea}\nPERSONAL:\nNAMES:\nEND"
+            f"IDEA: {idea}\nNAMES:\nEND"
         )
 
     return write

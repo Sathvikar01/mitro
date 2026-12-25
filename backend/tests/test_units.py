@@ -143,3 +143,15 @@ def test_a_copied_memory_is_found_and_words_of_the_book_are_not() -> None:
         "The slow fall gives her plenty of time to look around.", memory, book
     )
     assert not repeats_memory("She had plenty of time.", ["Notes she had plenty of time."], book)
+
+
+def test_a_quote_needs_the_words_and_not_the_marks() -> None:
+    source = "“Come back!” the cook said. “It’s ‘Mira’s’ lamp—not yours.”"
+    assert locate_quote("Come back, the cook said, it's Mira's lamp", source) == (
+        "Come back!” the cook said. “It’s ‘Mira’s’ lamp"
+    )
+    assert locate_quote("Come back, said the cook", source) is None
+    assert locate_quote("the cook said Mira's lamp", source) is None
+    assert (
+        locate_quote("ಅಜ್ಜನ ಕಾಗದಗಳು ನೆನಪಾದವು", "“ಅಜ್ಜನ ಕಾಗದಗಳು, ನೆನಪಾದವು!”") == "ಅಜ್ಜನ ಕಾಗದಗಳು, ನೆನಪಾದವು"
+    )
