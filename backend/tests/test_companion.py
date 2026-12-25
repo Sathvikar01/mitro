@@ -673,7 +673,7 @@ def refresh(reader: Reader) -> str:
 def test_a_connection_shows_both_books_and_can_be_dismissed(
     reader: Reader, sarvam: FakeSarvam, two_books: tuple[str, str], sql: Any
 ) -> None:
-    sarvam.chat = [joined(), "A: yes\nB: yes"]
+    sarvam.chat = [joined(), "A: x\nB: y\nVERDICT: yes"]
     assert refresh(reader) == "found"
     found = reader.ok("GET", "/connections")
     assert len(found) == 1
@@ -709,7 +709,7 @@ def test_a_weak_connection_is_not_shown(
 def test_an_idea_that_one_passage_does_not_show_is_not_shown(
     reader: Reader, sarvam: FakeSarvam, two_books: tuple[str, str]
 ) -> None:
-    sarvam.chat = [joined(), "A: yes\nB: no", "NONE"]
+    sarvam.chat = [joined(), "A: x\nB: y\nVERDICT: no", "NONE"]
     assert refresh(reader) == "none"
     assert reader.ok("GET", "/connections") == []
 
@@ -727,7 +727,7 @@ def test_a_stranger_cannot_touch_the_companion(
     reader: Reader, sarvam: FakeSarvam, two_books: tuple[str, str],
     new_reader: Callable[[], Reader], database_url: str, telegram: FakeTelegram, sql: Any,
 ) -> None:  # fmt: skip
-    sarvam.chat = [joined(), "A: yes\nB: yes"]
+    sarvam.chat = [joined(), "A: x\nB: y\nVERDICT: yes"]
     refresh(reader)
     connection = reader.ok("GET", "/connections")[0]["id"]
     sarvam.chat = ["bad", "bad"]

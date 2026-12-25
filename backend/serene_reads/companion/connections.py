@@ -236,8 +236,8 @@ async def _suggest(
             f"{_quiet(b['content'][:EACH_PAIR])}\n</b>\n\nShared idea: {shared}",
         },
     ]
-    says = await sarvam.chat(messages, log, prompt_version=LINK_CHECK_PROMPT, max_tokens=20)
-    if re.findall(r"^\s*([AB]):\s*yes\b", says, re.MULTILINE | re.IGNORECASE) == ["A", "B"]:
+    says = await sarvam.chat(messages, log, prompt_version=LINK_CHECK_PROMPT, max_tokens=160)
+    if re.search(r"^\s*VERDICT:\s*yes\b", says, re.MULTILINE | re.IGNORECASE):
         return link, number
     return None, number
 

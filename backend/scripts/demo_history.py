@@ -13,6 +13,7 @@ import asyncio
 import json
 import os
 import sys
+import uuid
 from typing import Any
 
 import httpx
@@ -37,18 +38,37 @@ HISTORY = (
         "She feels small because of how she looks. My cousin says the same about herself.",
     ),
     (
+        "Alice",
+        "Just as she said this, she noticed that one of the trees had a door",
+        "Now she plans her steps and gets into the garden. She learned from the first time.",
+    ),
+    (
         "Home",
-        "Such lavish devotion made me proud",
-        "She is proud of being loved, and a little afraid of it. I know that feeling.",
+        "The passage from the narrow to the larger world is stormy",
+        "He gives her freedom and is still afraid of losing her. That looks honest to me.",
     ),
 )
 
 
-async def passages(check: Check, book: str, words: str) -> list[dict[str, Any]]:
-    for ordinal in range(1, 8):
+async def read_to(check: Check, book: str, words: str) -> list[dict[str, Any]]:
+    """Read in steps, as a reader does: the app takes a long jump for a jump, not for reading."""
+    text: list[dict[str, Any]] = []
+    for ordinal in range(1, 9):
         chapter = await check.json("GET", f"/books/{book}/chapters/{ordinal}")
-        if any(words in p["content"] for p in chapter["passages"]):
-            return chapter["passages"]
+        text += chapter["passages"]
+        place = next((n for n, p in enumerate(text) if words in p["content"]), None)
+        if place is not None:
+            for passage in text[80:place:80]:
+                await check.json(
+                    "PUT",
+                    f"/books/{book}/progress",
+                    json={
+                        "passage_id": passage["id"],
+                        "movement": "read",
+                        "idempotency_key": uuid.uuid4().hex,
+                    },
+                )
+            return text
     raise SystemExit(f"Not found in the first chapters: {words}")
 
 
@@ -68,7 +88,7 @@ async def main(url: str) -> None:
         shelf = await check.json("GET", "/books")
         for name, place, words in HISTORY:
             book = next(b["id"] for b in shelf if name in b["title"])
-            person = Person(check, book, await passages(check, book, place))
+            person = Person(check, book, await read_to(check, book, place))
             await person.open(place)
             await person.reflect(words, place)
             await person.close()
