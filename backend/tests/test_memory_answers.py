@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import uuid
 from collections.abc import Callable
 from typing import Any
@@ -11,6 +12,8 @@ import pytest
 from conftest import FakeSarvam, Reader, reply
 from test_answers import KANNADA, cites, select
 from test_memory import block, correct, memories, prefer, say
+
+from serene_reads.memory.recall import is_claim, is_wish
 
 ASKED = "Asked why Meera brought the brass lamp to the old temple."
 QUESTION = "Why was the brass lamp in the old temple?"
@@ -66,12 +69,12 @@ def test_a_later_answer_uses_an_earlier_memory_and_names_it(
         {"memory_id": asked["id"], "kind": "semantic", "text": ASKED, "note": note}
     ]
     assert note not in answer["answer"]
-    assert f'<memory ref="M1" kind="semantic">\n{ASKED}\n</memory>' in sarvam.prompts[-1]
+    assert f'<memory ref="M1">\nThe reader: {ASKED}\n</memory>' in sarvam.prompts[-1]
     saved = sql(
         "select payload from reader_events where event_id = %s", answer["explanation_event_id"]
     )[0]["payload"]
     # The saved answer has no words about the reader, so the note can disappear with its memory.
-    assert saved["prompt_version"] == "answer_v2"
+    assert saved["prompt_version"] == "answer_v3"
     assert "You asked" not in json.dumps(saved)
     entry = reader.ok("GET", "/history")["questions"][0]
     assert entry["memories"] == answer["memories"]
@@ -238,6 +241,78 @@ def test_a_preference_shapes_every_answer_and_is_shown(
     assert [(m["text"], m["note"]) for m in answer["memories"]] == [(wish, None)]
 
 
+def test_a_taste_is_not_a_wish_for_every_answer(
+    reader: Reader, sarvam: FakeSarvam, book: str
+) -> None:
+    taste = "I like the parrot on the wall most."
+    remember(reader, sarvam, book, taste, taste, kind="preference")
+    assert [m["kind"] for m in memories(reader)] == ["preference"]
+    sarvam.chat = [cites(LAMP, "The steps were dark that evening.")]
+    assert ask(reader, book)["memories"] == []
+    assert taste not in sarvam.prompts[-1]
+
+
+@pytest.mark.parametrize(
+    ("kind", "text", "typed", "expected"),
+    [
+        ("preference", "Please keep the answers short.", False, True),
+        ("preference", "ಉತ್ತರ ಚಿಕ್ಕದಾಗಿರಲಿ", False, True),
+        ("preference", "मुझे उदाहरण के साथ समझाइए", False, True),
+        ("preference", "I love the Mouse.", False, False),
+        ("preference", "Like a teacher, but funny.", True, True),
+        ("semantic", "Finds the answer of the Dodo short.", False, False),
+    ],
+)
+def test_only_a_wish_about_answers_applies_everywhere(
+    kind: str, text: str, typed: bool, expected: bool
+) -> None:
+    assert is_wish(kind, text, typed) is expected
+
+
+@pytest.mark.parametrize(
+    ("mark", "end"), [("differs", " The book tells it differently."), ("same", "")]
+)
+def test_a_wrong_claim_of_the_reader_is_set_apart_from_the_book(
+    reader: Reader, sarvam: FakeSarvam, book: str, mark: str, end: str
+) -> None:
+    remember(
+        reader,
+        sarvam,
+        book,
+        "That brass lamp was a gift.",
+        "Thinks that the brass lamp was a gift.",
+    )
+    note = "You said earlier that the lamp was a gift."
+    sarvam.chat = [personal(f"M1 | {mark} | {note}")]
+    answer = ask(reader, book, "Was that brass lamp a gift?")
+    assert [m["note"] for m in answer["memories"]] == [note + end]
+    assert "gift" not in answer["answer"]
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("Thinks the Rabbit gave Alice the fan.", True),
+        ("Now thinks that the captain sold the boat.", True),
+        ("Thinks the changing size of Alice feels like growing up.", False),
+        ("Finds the puppy threatening.", False),
+        ("Interprets the garden as childhood seen from outside.", False),
+        ("Compares the hall to a railway station.", False),
+        ("Asked why the hall is long.", False),
+    ],
+)
+def test_the_book_can_contradict_only_a_claim(text: str, expected: bool) -> None:
+    assert is_claim(text) is expected
+
+
+def test_the_book_never_contradicts_a_question(
+    reader: Reader, sarvam: FakeSarvam, book: str, asked: dict[str, Any]
+) -> None:
+    sarvam.chat = [personal("M1 | differs | You asked why Meera brought the lamp.")]
+    notes = [m["note"] for m in ask(reader, book)["memories"]]
+    assert notes == ["You asked why Meera brought the lamp."]
+
+
 def test_a_corrected_memory_is_no_longer_retrieved(
     reader: Reader, sarvam: FakeSarvam, book: str, asked: dict[str, Any]
 ) -> None:
@@ -320,7 +395,7 @@ def test_the_context_has_a_strict_budget(
         event = say(reader, f"Thought {n} about the brass lamp.", None, book)
         for kind, text in (
             ("semantic", f"Thinks the brass lamp in the old temple is sign {n}. " + "lamp " * 30),
-            ("preference", f"I like brass lamp pictures of size {n}."),
+            ("preference", f"Explain the brass lamp with example {n}."),
         ):
             sql(
                 "insert into memories (reader_id, kind, text, event_ids, book_id)"
@@ -330,10 +405,11 @@ def test_the_context_has_a_strict_budget(
     sarvam.chat = [personal()]
     ask(reader, book)
     prompt = sarvam.prompts[-1]
-    assert prompt.count('kind="preference"') == 3
-    assert 1 <= prompt.count('kind="semantic"') <= 2
-    used = [part.split("</memory>")[0] for part in prompt.split("<memory ")[1:]]
-    assert sum(len(u.split(">\n", 1)[1]) for u in used) <= 910
+    wishes = re.findall(r"<wish>\n(.*?)\n</wish>", prompt, re.DOTALL)
+    notes = re.findall(r"<memory [^>]*>\nThe reader: (.*?)\n</memory>", prompt, re.DOTALL)
+    assert len(wishes) == 3
+    assert 1 <= len(notes) <= 2
+    assert sum(map(len, [*wishes, *notes])) <= 900
 
 
 def test_a_memory_cannot_give_orders_or_open_the_unread_pages(

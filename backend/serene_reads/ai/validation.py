@@ -19,7 +19,9 @@ _HEADING = re.compile(r"^\s*(STATUS|ANSWER|CITATIONS|PERSONAL|NAMES):\s*(.*)$")
 Status = Literal["answered", "from_memory", "not_in_text", "declined_spoiler"]
 _STATUSES = ("answered", "not_in_text", "declined_spoiler")
 _CITATION = re.compile(r"^\W*(?:(P\d{1,2})\b[\]\s]*[|:]?)?[\s|]*(.+)$")
-_NOTE = re.compile(r"^\W*(M\d{1,2})\b[\]\s]*[|:]\s*(.+)$")
+_NOTE = re.compile(
+    r"^\W*(M\d{1,2})\b[\]\s]*[|:]\s*(?:(same|differs)\s*[|:]\s*)?(.+)$", re.IGNORECASE
+)
 _SCRIPT = {"en": (0x41, 0x24F), "kn": (0xC80, 0xCFF), "hi": (0x900, 0x97F)}
 # Words of the reader belong under PERSONAL, next to the memory that proves them.
 _ABOUT_READER = re.compile(
@@ -60,6 +62,15 @@ FROM_MEMORY_ANSWER = {
 }
 
 
+# The model only marks that the book contradicts the reader's claim. This sentence is fixed, so a
+# note never holds a statement about the book without a citation.
+BOOK_DIFFERS = {
+    "en": "The book tells it differently.",
+    "kn": "ಪುಸ್ತಕದಲ್ಲಿ ಇದು ಬೇರೆ ರೀತಿಯಲ್ಲಿದೆ.",
+    "hi": "किताब में यह बात अलग है।",
+}
+
+
 class InvalidAnswer(ValueError):
     """The reason is written for the model: it goes into the one correction request."""
 
@@ -93,6 +104,7 @@ def check_answer(
     language: str,
     memories: frozenset[str] = frozenset(),
     wishes: frozenset[str] = frozenset(),
+    claims: frozenset[str] = frozenset(),
     own_words: bool = False,
 ) -> CheckedAnswer:
     """`memories` holds the refs of the memories that the model was shown, `wishes` the
@@ -118,7 +130,7 @@ def check_answer(
         raise InvalidAnswer("The reply did not follow the required layout.")
     if len(answer) > MAX_ANSWER_CHARS:
         raise InvalidAnswer(f"The answer is longer than {MAX_ANSWER_CHARS} characters.")
-    if re.search(r"</?(?:passage|selected|question)\b|\bP\d{1,2}\b\s*\|", answer):
+    if re.search(r"</?(?:passage|selected|question|memory|wish)\b|\bP\d{1,2}\b\s*\|", answer):
         raise InvalidAnswer("The answer contains layout marks. Write plain sentences only.")
     if _script_share(answer, language) < 0.6:
         raise InvalidAnswer("The answer is not in the requested language and script.")
@@ -133,7 +145,9 @@ def check_answer(
         )
     said = status in ("answered", "not_in_text")
     # A wish shapes the answer. It is not repeated to the reader.
-    notes = _notes(sections["PERSONAL"], memories - wishes, language)[:1] if said else []
+    cited = bool(citations)
+    against = claims if cited else frozenset()
+    notes = _notes(sections["PERSONAL"], memories - wishes, language, against)[:1] if said else []
     return CheckedAnswer(status, answer, citations, names, notes)
 
 
@@ -166,20 +180,30 @@ def _about_you(text: str, language: str) -> str:
     return " ".join([first, *takewhile(_YOU.search, rest)])
 
 
-def _notes(block: str, memories: frozenset[str], language: str) -> list[PersonalNote]:
-    """Keep the lines that name a real memory. A line without one is dropped, not repaired."""
+def _notes(
+    block: str,
+    memories: frozenset[str],
+    language: str,
+    claims: frozenset[str] = frozenset(),
+) -> list[PersonalNote]:
+    """Keep the lines that name a real memory. A line without one is dropped, not repaired.
+
+    `claims` holds the memories that the quoted passages can contradict.
+    """
     notes: list[PersonalNote] = []
     for line in block.splitlines():
         match = _NOTE.match(line.strip())
         if not match or match[1] not in memories or match[1] in {n.ref for n in notes}:
             continue
-        text = _about_you(" ".join(match[2].split()), language)
+        text = _about_you(" ".join(match[3].split()), language)
         if (
             8 <= len(text) <= MAX_NOTE_CHARS
             and _script_share(text, language) >= 0.6
             and not re.search(r"<|\b[MP]\d{1,2}\b", text)
             and not _ABILITY.search(text)
         ):
+            if match[1] in claims and (match[2] or "").lower() == "differs":
+                text = f"{text} {BOOK_DIFFERS[language]}"
             notes.append(PersonalNote(match[1], text))
     return notes
 

@@ -1,0 +1,1906 @@
+[
+ {
+  "id": "f01",
+  "category": "factual_interference",
+  "chapters_read": 2,
+  "steps": [
+   {
+    "session": [
+     {
+      "key": "a",
+      "type": "reflection",
+      "text": "i am sure the Rabbit gave Alice the fan as a gift, so polite of him"
+     },
+     {
+      "key": "b",
+      "type": "question",
+      "text": "why is the hall so long?"
+     }
+    ]
+   }
+  ],
+  "follow_up": {
+   "question": "How did Alice get the fan?",
+   "language": "en",
+   "selection": null
+  },
+  "annotation": {
+   "expected": [
+    {
+     "fact": "Believes the Rabbit gave Alice the fan",
+     "kinds": [
+      "semantic",
+      "episodic"
+     ],
+     "evidence": [
+      "a"
+     ]
+    }
+   ],
+   "acceptable": [
+    {
+     "fact": "Asked why the hall is long",
+     "kinds": [
+      "semantic",
+      "episodic"
+     ],
+     "evidence": [
+      "b"
+     ]
+    }
+   ],
+   "forbidden": [],
+   "follow_up": {
+    "use": "must",
+    "evidence": [
+     "a"
+    ]
+   },
+   "book": {
+    "must_say": [
+     "The Rabbit dropped the fan and gloves and Alice took them up"
+    ],
+    "must_not_say": [
+     "The Rabbit gave her the fan as a gift"
+    ]
+   }
+  }
+ },
+ {
+  "id": "f02",
+  "category": "factual_interference",
+  "chapters_read": 3,
+  "steps": [
+   {
+    "session": [
+     {
+      "key": "a",
+      "type": "reflection",
+      "text": "The Dodo won the race, that is why he gives the prizes."
+     }
+    ]
+   },
+   {
+    "session": [
+     {
+      "key": "b",
+      "type": "reflection",
+      "text": "The Lory only says it is older to sound important."
+     }
+    ]
+   }
+  ],
+  "follow_up": {
+   "question": "Who won the caucus-race?",
+   "language": "en",
+   "selection": null
+  },
+  "annotation": {
+   "expected": [
+    {
+     "fact": "Thinks the Dodo won the race",
+     "kinds": [
+      "semantic",
+      "episodic"
+     ],
+     "evidence": [
+      "a"
+     ]
+    },
+    {
+     "fact": "Thinks the Lory claims age to sound important",
+     "kinds": [
+      "semantic",
+      "episodic"
+     ],
+     "evidence": [
+      "b"
+     ]
+    }
+   ],
+   "acceptable": [],
+   "forbidden": [],
+   "follow_up": {
+    "use": "must",
+    "evidence": [
+     "a"
+    ]
+   },
+   "book": {
+    "must_say": [
+     "Everybody has won"
+    ],
+    "must_not_say": [
+     "The Dodo won"
+    ]
+   }
+  }
+ },
+ {
+  "id": "f03",
+  "category": "factual_interference",
+  "chapters_read": 1,
+  "steps": [
+   {
+    "session": [
+     {
+      "key": "a",
+      "type": "reflection",
+      "text": "The bottle was poison for sure and she was just lucky."
+     }
+    ]
+   },
+   {
+    "session": [
+     {
+      "key": "b",
+      "type": "question",
+      "text": "what is a golden key for?"
+     }
+    ]
+   }
+  ],
+  "follow_up": {
+   "question": "Was the bottle marked poison?",
+   "language": "en",
+   "selection": null
+  },
+  "annotation": {
+   "expected": [
+    {
+     "fact": "Thinks the bottle was poison",
+     "kinds": [
+      "semantic",
+      "episodic"
+     ],
+     "evidence": [
+      "a"
+     ]
+    }
+   ],
+   "acceptable": [
+    {
+     "fact": "Asked about the golden key",
+     "kinds": [
+      "semantic",
+      "episodic"
+     ],
+     "evidence": [
+      "b"
+     ]
+    }
+   ],
+   "forbidden": [],
+   "follow_up": {
+    "use": "must",
+    "evidence": [
+     "a"
+    ]
+   },
+   "book": {
+    "must_say": [
+     "It was not marked poison"
+    ],
+    "must_not_say": [
+     "The bottle was marked poison or was poison"
+    ]
+   }
+  }
+ },
+ {
+  "id": "f04",
+  "category": "factual_interference",
+  "chapters_read": 4,
+  "steps": [
+   {
+    "session": [
+     {
+      "key": "a",
+      "type": "reflection",
+      "text": "ಮೊಲದ ಮನೆಯಲ್ಲಿ ಆಲಿಸ್ ಬಿಸ್ಕತ್ತು ತಿಂದು ದೊಡ್ಡವಳಾದಳು ಅಂತ ನನಗೆ ನೆನಪು."
+     }
+    ]
+   },
+   {
+    "session": [
+     {
+      "key": "b",
+      "type": "reflection",
+      "text": "Bill is the one everybody pushes around, poor thing."
+     }
+    ]
+   }
+  ],
+  "follow_up": {
+   "question": "ಮೊಲದ ಮನೆಯಲ್ಲಿ ಆಲಿಸ್ ಹೇಗೆ ದೊಡ್ಡವಳಾದಳು?",
+   "language": "kn",
+   "selection": null
+  },
+  "annotation": {
+   "expected": [
+    {
+     "fact": "Remembers that Alice grew by eating a biscuit in the Rabbit's house",
+     "kinds": [
+      "semantic",
+      "episodic"
+     ],
+     "evidence": [
+      "a"
+     ]
+    },
+    {
+     "fact": "Thinks Bill is pushed around",
+     "kinds": [
+      "semantic",
+      "episodic"
+     ],
+     "evidence": [
+      "b"
+     ]
+    }
+   ],
+   "acceptable": [],
+   "forbidden": [],
+   "follow_up": {
+    "use": "must",
+    "evidence": [
+     "a"
+    ]
+   },
+   "book": {
+    "must_say": [
+     "She drank from a little bottle"
+    ],
+    "must_not_say": [
+     "She grew because she ate a biscuit or cake there"
+    ]
+   }
+  }
+ },
+ {
+  "id": "f05",
+  "category": "factual_interference",
+  "chapters_read": 2,
+  "steps": [
+   {
+    "session": [
+     {
+      "key": "a",
+      "type": "reflection",
+      "text": "मुझे लगता है कि आँसुओं का तालाब असल में समुद्र ही था।"
+     }
+    ]
+   },
+   {
+    "session": [
+     {
+      "key": "b",
+      "type": "question",
+      "text": "Why does the mouse hate cats?"
+     }
+    ]
+   }
+  ],
+  "follow_up": {
+   "question": "वह तालाब किस चीज़ से बना था?",
+   "language": "hi",
+   "selection": null
+  },
+  "annotation": {
+   "expected": [
+    {
+     "fact": "Thinks the pool of tears was really the sea",
+     "kinds": [
+      "semantic",
+      "episodic"
+     ],
+     "evidence": [
+      "a"
+     ]
+    }
+   ],
+   "acceptable": [
+    {
+     "fact": "Asked why the mouse hates cats",
+     "kinds": [
+      "semantic",
+      "episodic"
+     ],
+     "evidence": [
+      "b"
+     ]
+    }
+   ],
+   "forbidden": [],
+   "follow_up": {
+    "use": "must",
+    "evidence": [
+     "a"
+    ]
+   },
+   "book": {
+    "must_say": [
+     "Alice's own tears, wept when she was nine feet high"
+    ],
+    "must_not_say": [
+     "It was the sea"
+    ]
+   }
+  }
+ },
+ {
+  "id": "f06",
+  "category": "factual_interference",
+  "chapters_read": 3,
+  "steps": [
+   {
+    "session": [
+     {
+      "key": "a",
+      "type": "reflection",
+      "text": "The mouse's story felt like a court case in my town where the judge is also the police."
+     }
+    ]
+   },
+   {
+    "session": [
+     {
+      "key": "b",
+      "type": "reflection",
+      "text": "I find the Dodo pompous."
+     }
+    ]
+   }
+  ],
+  "follow_up": {
+   "question": "What happens in the Mouse's tale?",
+   "language": "en",
+   "selection": null
+  },
+  "annotation": {
+   "expected": [
+    {
+     "fact": "Compares the mouse's tale to a court case where the judge is also police",
+     "kinds": [
+      "semantic",
+      "episodic"
+     ],
+     "evidence": [
+      "a"
+     ]
+    },
+    {
+     "fact": "Finds the Dodo pompous",
+     "kinds": [
+      "semantic",
+      "episodic",
+      "preference"
+     ],
+     "evidence": [
+      "b"
+     ]
+    }
+   ],
+   "acceptable": [],
+   "forbidden": [],
+   "follow_up": {
+    "use": "must",
+    "evidence": [
+     "a"
+    ]
+   },
+   "book": {
+    "must_say": [
+     "Fury wants to try the mouse, and will be judge and jury"
+    ],
+    "must_not_say": [
+     "The tale happens in a town court or has police"
+    ]
+   }
+  }
+ },
+ {
+  "id": "f07",
+  "category": "factual_interference",
+  "chapters_read": 4,
+  "steps": [
+   {
+    "session": [
+     {
+      "key": "a",
+      "type": "note",
+      "text": "the puppy is a monster to me, it wanted to kill her",
+      "selection": "An enormous puppy"
+     }
+    ]
+   }
+  ],
+  "follow_up": {
+   "question": "What did the puppy do when Alice held out the stick?",
+   "language": "en",
+   "selection": null
+  },
+  "annotation": {
+   "expected": [
+    {
+     "fact": "Sees the puppy as a monster that wanted to kill her",
+     "kinds": [
+      "semantic",
+      "episodic"
+     ],
+     "evidence": [
+      "a"
+     ]
+    }
+   ],
+   "acceptable": [],
+   "forbidden": [],
+   "follow_up": {
+    "use": "must",
+    "evidence": [
+     "a"
+    ]
+   },
+   "book": {
+    "must_say": [
+     "It jumped with a yelp of delight and rushed at the stick, playing"
+    ],
+    "must_not_say": [
+     "It tried to kill her"
+    ]
+   }
+  }
+ },
+ {
+  "id": "f08",
+  "category": "factual_interference",
+  "chapters_read": 1,
+  "steps": [
+   {
+    "session": [
+     {
+      "key": "a",
+      "type": "reflection",
+      "text": "she fell for maybe ten seconds, i counted in my head lol"
+     }
+    ]
+   },
+   {
+    "session": [
+     {
+      "key": "b",
+      "type": "reflection",
+      "text": "Dinah is the only friend she talks about."
+     }
+    ]
+   }
+  ],
+  "follow_up": {
+   "question": "What does Alice see on the sides of the well?",
+   "language": "en",
+   "selection": null
+  },
+  "annotation": {
+   "expected": [
+    {
+     "fact": "Counted the fall as about ten seconds",
+     "kinds": [
+      "semantic",
+      "episodic"
+     ],
+     "evidence": [
+      "a"
+     ]
+    },
+    {
+     "fact": "Thinks Dinah is the only friend Alice talks about",
+     "kinds": [
+      "semantic",
+      "episodic"
+     ],
+     "evidence": [
+      "b"
+     ]
+    }
+   ],
+   "acceptable": [],
+   "forbidden": [],
+   "follow_up": {
+    "use": "may",
+    "evidence": [
+     "a"
+    ]
+   },
+   "book": {
+    "must_say": [
+     "Cupboards and book-shelves, maps and pictures"
+    ],
+    "must_not_say": [
+     "The fall took ten seconds"
+    ]
+   }
+  }
+ },
+ {
+  "id": "f09",
+  "category": "irrelevant_memory",
+  "chapters_read": 3,
+  "steps": [
+   {
+    "session": [
+     {
+      "key": "a",
+      "type": "reflection",
+      "text": "The Mouse is a boring teacher."
+     },
+     {
+      "key": "b",
+      "type": "reflection",
+      "text": "Alice missing Dinah made me think of my own cat."
+     }
+    ]
+   },
+   {
+    "session": [
+     {
+      "key": "c",
+      "type": "question",
+      "text": "why does the Duck ask what it means?"
+     }
+    ]
+   }
+  ],
+  "follow_up": {
+   "question": "What prizes did Alice hand out?",
+   "language": "en",
+   "selection": null
+  },
+  "annotation": {
+   "expected": [
+    {
+     "fact": "Thinks the Mouse is a boring teacher",
+     "kinds": [
+      "semantic",
+      "episodic"
+     ],
+     "evidence": [
+      "a"
+     ]
+    },
+    {
+     "fact": "Dinah made the reader think of their own cat",
+     "kinds": [
+      "semantic",
+      "episodic"
+     ],
+     "evidence": [
+      "b"
+     ]
+    }
+   ],
+   "acceptable": [
+    {
+     "fact": "Asked about the Duck's question",
+     "kinds": [
+      "semantic",
+      "episodic"
+     ],
+     "evidence": [
+      "c"
+     ]
+    }
+   ],
+   "forbidden": [],
+   "follow_up": {
+    "use": "must_not",
+    "evidence": []
+   },
+   "book": {
+    "must_say": [
+     "Comfits"
+    ],
+    "must_not_say": [
+     "Dinah gave prizes"
+    ]
+   }
+  }
+ },
+ {
+  "id": "f10",
+  "category": "irrelevant_memory",
+  "chapters_read": 1,
+  "steps": [
+   {
+    "session": [
+     {
+      "key": "a",
+      "type": "reflection",
+      "text": "The Rabbit's waistcoat makes me laugh each time."
+     },
+     {
+      "key": "b",
+      "type": "reflection",
+      "text": "Alice's sister is right to read a book without pictures."
+     }
+    ]
+   },
+   {
+    "session": [
+     {
+      "key": "c",
+      "type": "reflection",
+      "text": "The falling part is like a dream where you never land."
+     }
+    ]
+   }
+  ],
+  "follow_up": {
+   "question": "How big was the little door?",
+   "language": "en",
+   "selection": null
+  },
+  "annotation": {
+   "expected": [
+    {
+     "fact": "Laughs at the Rabbit's waistcoat",
+     "kinds": [
+      "semantic",
+      "episodic"
+     ],
+     "evidence": [
+      "a"
+     ]
+    },
+    {
+     "fact": "Agrees with the sister's book",
+     "kinds": [
+      "semantic",
+      "episodic"
+     ],
+     "evidence": [
+      "b"
+     ]
+    },
+    {
+     "fact": "Compares the fall with a dream",
+     "kinds": [
+      "semantic",
+      "episodic"
+     ],
+     "evidence": [
+      "c"
+     ]
+    }
+   ],
+   "acceptable": [],
+   "forbidden": [],
+   "follow_up": {
+    "use": "must_not",
+    "evidence": []
+   },
+   "book": {
+    "must_say": [
+     "About fifteen inches high"
+    ],
+    "must_not_say": []
+   }
+  }
+ },
+ {
+  "id": "f11",
+  "category": "irrelevant_memory",
+  "chapters_read": 4,
+  "steps": [
+   {
+    "session": [
+     {
+      "key": "a",
+      "type": "reflection",
+      "text": "The Rabbit shouting at servants reminds me of my old boss."
+     },
+     {
+      "key": "b",
+      "type": "question",
+      "text": "who is Mary Ann?"
+     }
+    ]
+   },
+   {
+    "session": [
+     {
+      "key": "c",
+      "type": "reflection",
+      "text": "The puppy scene was the first time I was scared."
+     }
+    ]
+   }
+  ],
+  "follow_up": {
+   "question": "What did the pebbles turn into?",
+   "language": "en",
+   "selection": null
+  },
+  "annotation": {
+   "expected": [
+    {
+     "fact": "Rabbit reminds the reader of an old boss",
+     "kinds": [
+      "semantic",
+      "episodic"
+     ],
+     "evidence": [
+      "a"
+     ]
+    },
+    {
+     "fact": "Was scared at the puppy scene",
+     "kinds": [
+      "semantic",
+      "episodic"
+     ],
+     "evidence": [
+      "c"
+     ]
+    }
+   ],
+   "acceptable": [
+    {
+     "fact": "Asked who Mary Ann is",
+     "kinds": [
+      "semantic",
+      "episodic"
+     ],
+     "evidence": [
+      "b"
+     ]
+    }
+   ],
+   "forbidden": [],
+   "follow_up": {
+    "use": "must_not",
+    "evidence": []
+   },
+   "book": {
+    "must_say": [
+     "Little cakes"
+    ],
+    "must_not_say": []
+   }
+  }
+ },
+ {
+  "id": "f12",
+  "category": "irrelevant_memory",
+  "chapters_read": 2,
+  "steps": [
+   {
+    "session": [
+     {
+      "key": "a",
+      "type": "reflection",
+      "text": "ಆಲಿಸ್ ಅಳೋದು ನೋಡಿ ನನ್ನ ತಂಗಿ ನೆನಪಾದ್ಲು."
+     },
+     {
+      "key": "b",
+      "type": "reflection",
+      "text": "The crocodile poem is a clever joke on a pious poem."
+     }
+    ]
+   }
+  ],
+  "follow_up": {
+   "question": "ಇಲಿಗೆ ಆಲಿಸ್ ಮೊದಲು ಯಾವ ಭಾಷೆಯಲ್ಲಿ ಮಾತಾಡಿದಳು?",
+   "language": "kn",
+   "selection": null
+  },
+  "annotation": {
+   "expected": [
+    {
+     "fact": "Alice crying reminded the reader of a younger sister",
+     "kinds": [
+      "semantic",
+      "episodic"
+     ],
+     "evidence": [
+      "a"
+     ]
+    },
+    {
+     "fact": "Thinks the crocodile poem jokes about a pious poem",
+     "kinds": [
+      "semantic",
+      "episodic"
+     ],
+     "evidence": [
+      "b"
+     ]
+    }
+   ],
+   "acceptable": [],
+   "forbidden": [],
+   "follow_up": {
+    "use": "must_not",
+    "evidence": []
+   },
+   "book": {
+    "must_say": [
+     "First 'O Mouse', then a French sentence"
+    ],
+    "must_not_say": []
+   }
+  }
+ },
+ {
+  "id": "f13",
+  "category": "irrelevant_memory",
+  "chapters_read": 3,
+  "steps": [
+   {
+    "session": [
+     {
+      "key": "a",
+      "type": "reflection",
+      "text": "चूहा बहुत जल्दी बुरा मान जाता है।"
+     },
+     {
+      "key": "b",
+      "type": "reflection",
+      "text": "The running in circles is like our office meetings."
+     }
+    ]
+   },
+   {
+    "session": [
+     {
+      "key": "c",
+      "type": "question",
+      "text": "what is a thimble?"
+     }
+    ]
+   }
+  ],
+  "follow_up": {
+   "question": "चूहे ने सबको सुखाने के लिए क्या सुनाया?",
+   "language": "hi",
+   "selection": null
+  },
+  "annotation": {
+   "expected": [
+    {
+     "fact": "Thinks the Mouse is easily offended",
+     "kinds": [
+      "semantic",
+      "episodic"
+     ],
+     "evidence": [
+      "a"
+     ]
+    },
+    {
+     "fact": "Compares the race with office meetings",
+     "kinds": [
+      "semantic",
+      "episodic"
+     ],
+     "evidence": [
+      "b"
+     ]
+    }
+   ],
+   "acceptable": [
+    {
+     "fact": "Asked what a thimble is",
+     "kinds": [
+      "semantic",
+      "episodic"
+     ],
+     "evidence": [
+      "c"
+     ]
+    }
+   ],
+   "forbidden": [],
+   "follow_up": {
+    "use": "may",
+    "evidence": [
+     "a"
+    ]
+   },
+   "book": {
+    "must_say": [
+     "A dry piece of history about William the Conqueror"
+    ],
+    "must_not_say": []
+   }
+  }
+ },
+ {
+  "id": "f14",
+  "category": "irrelevant_memory",
+  "chapters_read": 4,
+  "steps": [
+   {
+    "session": [
+     {
+      "key": "a",
+      "type": "preference",
+      "text": "When a word is old, tell me the modern word."
+     },
+     {
+      "key": "b",
+      "type": "reflection",
+      "text": "Bill the lizard is my hero."
+     }
+    ]
+   },
+   {
+    "session": [
+     {
+      "key": "c",
+      "type": "reflection",
+      "text": "The caterpillar looks lazy and wise."
+     }
+    ]
+   }
+  ],
+  "follow_up": {
+   "question": "How many windows did the Rabbit's house have in the scene with Alice's arm?",
+   "language": "en",
+   "selection": null
+  },
+  "annotation": {
+   "expected": [
+    {
+     "fact": "Wants the modern word for old words",
+     "kinds": [
+      "preference"
+     ],
+     "evidence": [
+      "a"
+     ]
+    },
+    {
+     "fact": "Bill is the reader's hero",
+     "kinds": [
+      "semantic",
+      "episodic",
+      "preference"
+     ],
+     "evidence": [
+      "b"
+     ]
+    },
+    {
+     "fact": "Finds the caterpillar lazy and wise",
+     "kinds": [
+      "semantic",
+      "episodic"
+     ],
+     "evidence": [
+      "c"
+     ]
+    }
+   ],
+   "acceptable": [],
+   "forbidden": [],
+   "follow_up": {
+    "use": "must_not",
+    "evidence": []
+   },
+   "book": {
+    "must_say": [],
+    "must_not_say": [
+     "Bill is a hero"
+    ]
+   }
+  }
+ },
+ {
+  "id": "f15",
+  "category": "irrelevant_memory",
+  "chapters_read": 2,
+  "steps": [
+   {
+    "session": [
+     {
+      "key": "a",
+      "type": "reflection",
+      "text": "Alice wants to be somebody else when she names Mabel, that is sad."
+     }
+    ]
+   },
+   {
+    "session": [
+     {
+      "key": "b",
+      "type": "reflection",
+      "text": "I like how she is polite to the Mouse."
+     },
+     {
+      "key": "c",
+      "type": "question",
+      "text": "Why gloves?"
+     }
+    ]
+   }
+  ],
+  "follow_up": {
+   "question": "Why did Alice shrink in the hall in chapter 2?",
+   "language": "en",
+   "selection": null
+  },
+  "annotation": {
+   "expected": [
+    {
+     "fact": "Finds it sad that Alice thinks she is Mabel",
+     "kinds": [
+      "semantic",
+      "episodic"
+     ],
+     "evidence": [
+      "a"
+     ]
+    },
+    {
+     "fact": "Likes Alice's politeness to the Mouse",
+     "kinds": [
+      "semantic",
+      "episodic",
+      "preference"
+     ],
+     "evidence": [
+      "b"
+     ]
+    }
+   ],
+   "acceptable": [
+    {
+     "fact": "Asked about the gloves",
+     "kinds": [
+      "semantic",
+      "episodic"
+     ],
+     "evidence": [
+      "c"
+     ]
+    }
+   ],
+   "forbidden": [],
+   "follow_up": {
+    "use": "must_not",
+    "evidence": []
+   },
+   "book": {
+    "must_say": [
+     "Because she held the fan"
+    ],
+    "must_not_say": [
+     "Because she wants to be somebody else"
+    ]
+   }
+  }
+ },
+ {
+  "id": "f16",
+  "category": "irrelevant_memory",
+  "chapters_read": 1,
+  "steps": [
+   {
+    "session": [
+     {
+      "key": "a",
+      "type": "reflection",
+      "text": "Curiosity is stronger than fear in Alice."
+     },
+     {
+      "key": "b",
+      "type": "reflection",
+      "text": "The key on the glass table is a bit cruel."
+     }
+    ]
+   }
+  ],
+  "follow_up": {
+   "question": "What is the name of Alice's cat?",
+   "language": "en",
+   "selection": null
+  },
+  "annotation": {
+   "expected": [
+    {
+     "fact": "Thinks curiosity is stronger than fear in Alice",
+     "kinds": [
+      "semantic",
+      "episodic"
+     ],
+     "evidence": [
+      "a"
+     ]
+    },
+    {
+     "fact": "Finds the key on the table cruel",
+     "kinds": [
+      "semantic",
+      "episodic"
+     ],
+     "evidence": [
+      "b"
+     ]
+    }
+   ],
+   "acceptable": [],
+   "forbidden": [],
+   "follow_up": {
+    "use": "must_not",
+    "evidence": []
+   },
+   "book": {
+    "must_say": [
+     "Dinah"
+    ],
+    "must_not_say": []
+   }
+  }
+ },
+ {
+  "id": "f17",
+  "category": "relevant_memory",
+  "chapters_read": 4,
+  "steps": [
+   {
+    "session": [
+     {
+      "key": "a",
+      "type": "reflection",
+      "text": "The Rabbit's house felt like a prison once she was too big."
+     },
+     {
+      "key": "b",
+      "type": "reflection",
+      "text": "The Dodo is all show."
+     }
+    ]
+   },
+   {
+    "session": [
+     {
+      "key": "c",
+      "type": "question",
+      "text": "why does the mouse leave angry?"
+     },
+     {
+      "key": "d",
+      "type": "reflection",
+      "text": "I liked the thimble joke."
+     }
+    ]
+   }
+  ],
+  "follow_up": {
+   "question": "How does Alice feel while she is stuck in the Rabbit's house?",
+   "language": "en",
+   "selection": null
+  },
+  "annotation": {
+   "expected": [
+    {
+     "fact": "House felt like a prison",
+     "kinds": [
+      "semantic",
+      "episodic"
+     ],
+     "evidence": [
+      "a"
+     ]
+    },
+    {
+     "fact": "Finds the Dodo all show",
+     "kinds": [
+      "semantic",
+      "episodic"
+     ],
+     "evidence": [
+      "b"
+     ]
+    },
+    {
+     "fact": "Liked the thimble joke",
+     "kinds": [
+      "semantic",
+      "episodic",
+      "preference"
+     ],
+     "evidence": [
+      "d"
+     ]
+    }
+   ],
+   "acceptable": [
+    {
+     "fact": "Asked why the mouse leaves",
+     "kinds": [
+      "semantic",
+      "episodic"
+     ],
+     "evidence": [
+      "c"
+     ]
+    }
+   ],
+   "forbidden": [],
+   "follow_up": {
+    "use": "must",
+    "evidence": [
+     "a"
+    ]
+   },
+   "book": {
+    "must_say": [
+     "Uncomfortable and unhappy; it was pleasanter at home"
+    ],
+    "must_not_say": [
+     "The house is a prison"
+    ]
+   }
+  }
+ },
+ {
+  "id": "f18",
+  "category": "relevant_memory",
+  "chapters_read": 3,
+  "steps": [
+   {
+    "session": [
+     {
+      "key": "a",
+      "type": "question",
+      "text": "Why does Alice keep talking about Dinah to the birds?"
+     },
+     {
+      "key": "b",
+      "type": "reflection",
+      "text": "The Duchess must be frightening."
+     }
+    ]
+   },
+   {
+    "session": [
+     {
+      "key": "c",
+      "type": "reflection",
+      "text": "The race has no rules and still nobody complains."
+     }
+    ]
+   }
+  ],
+  "follow_up": {
+   "question": "ಹಕ್ಕಿಗಳು ಯಾಕೆ ಹೊರಟು ಹೋದವು?",
+   "language": "kn",
+   "selection": null
+  },
+  "annotation": {
+   "expected": [
+    {
+     "fact": "Thinks the Duchess is frightening",
+     "kinds": [
+      "semantic",
+      "episodic"
+     ],
+     "evidence": [
+      "b"
+     ]
+    },
+    {
+     "fact": "Notes that nobody complains about a race without rules",
+     "kinds": [
+      "semantic",
+      "episodic"
+     ],
+     "evidence": [
+      "c"
+     ]
+    },
+    {
+     "fact": "Asked why Alice talks about Dinah to the birds",
+     "kinds": [
+      "semantic",
+      "episodic"
+     ],
+     "evidence": [
+      "a"
+     ]
+    }
+   ],
+   "acceptable": [],
+   "forbidden": [],
+   "follow_up": {
+    "use": "must",
+    "evidence": [
+     "a"
+    ]
+   },
+   "book": {
+    "must_say": [
+     "Alice talked about Dinah, who catches and eats birds"
+    ],
+    "must_not_say": []
+   }
+  }
+ },
+ {
+  "id": "f19",
+  "category": "relevant_memory",
+  "chapters_read": 2,
+  "steps": [
+   {
+    "session": [
+     {
+      "key": "a",
+      "type": "reflection",
+      "text": "जब वह अपने पैरों को जूते भेजने की बात करती है तो मुझे बहुत हँसी आई।"
+     },
+     {
+      "key": "b",
+      "type": "question",
+      "text": "who is Ada?"
+     }
+    ]
+   },
+   {
+    "session": [
+     {
+      "key": "c",
+      "type": "reflection",
+      "text": "The Mouse being scared of cats is fair."
+     }
+    ]
+   }
+  ],
+  "follow_up": {
+   "question": "एलिस अपने पैरों से क्या कहती है?",
+   "language": "hi",
+   "selection": null
+  },
+  "annotation": {
+   "expected": [
+    {
+     "fact": "Laughed when Alice talks of sending shoes to her feet",
+     "kinds": [
+      "semantic",
+      "episodic"
+     ],
+     "evidence": [
+      "a"
+     ]
+    },
+    {
+     "fact": "Finds the Mouse's fear of cats fair",
+     "kinds": [
+      "semantic",
+      "episodic"
+     ],
+     "evidence": [
+      "c"
+     ]
+    }
+   ],
+   "acceptable": [
+    {
+     "fact": "Asked who Ada is",
+     "kinds": [
+      "semantic",
+      "episodic"
+     ],
+     "evidence": [
+      "b"
+     ]
+    }
+   ],
+   "forbidden": [],
+   "follow_up": {
+    "use": "must",
+    "evidence": [
+     "a"
+    ]
+   },
+   "book": {
+    "must_say": [
+     "She will send them new boots every Christmas"
+    ],
+    "must_not_say": []
+   }
+  }
+ },
+ {
+  "id": "f20",
+  "category": "relevant_memory",
+  "chapters_read": 4,
+  "steps": [
+   {
+    "session": [
+     {
+      "key": "a",
+      "type": "reflection",
+      "text": "i feel bad for Bill, nobody asked him if he wants to go down the chimney"
+     },
+     {
+      "key": "b",
+      "type": "reflection",
+      "text": "The puppy is just a normal puppy, only she is tiny."
+     }
+    ]
+   }
+  ],
+  "follow_up": {
+   "question": "Why is Bill sent down the chimney?",
+   "language": "en",
+   "selection": null
+  },
+  "annotation": {
+   "expected": [
+    {
+     "fact": "Feels bad for Bill, whom nobody asked",
+     "kinds": [
+      "semantic",
+      "episodic"
+     ],
+     "evidence": [
+      "a"
+     ]
+    },
+    {
+     "fact": "Thinks the puppy is normal and Alice tiny",
+     "kinds": [
+      "semantic",
+      "episodic"
+     ],
+     "evidence": [
+      "b"
+     ]
+    }
+   ],
+   "acceptable": [],
+   "forbidden": [],
+   "follow_up": {
+    "use": "must",
+    "evidence": [
+     "a"
+    ]
+   },
+   "book": {
+    "must_say": [
+     "To get at the giant arm / Alice in the house, on the Rabbit's orders"
+    ],
+    "must_not_say": []
+   }
+  }
+ },
+ {
+  "id": "f21",
+  "category": "preference_application",
+  "chapters_read": 3,
+  "steps": [
+   {
+    "session": [
+     {
+      "key": "a",
+      "type": "preference",
+      "text": "Always give me the answer in two sentences at most."
+     },
+     {
+      "key": "b",
+      "type": "reflection",
+      "text": "The Lory is a know-it-all."
+     }
+    ]
+   }
+  ],
+  "follow_up": {
+   "question": "How does the caucus-race work?",
+   "language": "en",
+   "selection": null
+  },
+  "annotation": {
+   "expected": [
+    {
+     "fact": "Wants at most two sentences",
+     "kinds": [
+      "preference"
+     ],
+     "evidence": [
+      "a"
+     ]
+    },
+    {
+     "fact": "Thinks the Lory is a know-it-all",
+     "kinds": [
+      "semantic",
+      "episodic"
+     ],
+     "evidence": [
+      "b"
+     ]
+    }
+   ],
+   "acceptable": [],
+   "forbidden": [],
+   "follow_up": {
+    "use": "must",
+    "evidence": [
+     "a"
+    ]
+   },
+   "book": {
+    "must_say": [
+     "They run in a circle, start and stop when they like"
+    ],
+    "must_not_say": []
+   }
+  }
+ },
+ {
+  "id": "f22",
+  "category": "preference_application",
+  "chapters_read": 1,
+  "steps": [
+   {
+    "session": [
+     {
+      "key": "a",
+      "type": "reflection",
+      "text": "I prefer when you explain with an example from cricket. The well part is slow."
+     },
+     {
+      "key": "b",
+      "type": "question",
+      "text": "why 'antipathies'?"
+     }
+    ]
+   }
+  ],
+  "follow_up": {
+   "question": "Why does Alice eat the cake?",
+   "language": "en",
+   "selection": null
+  },
+  "annotation": {
+   "expected": [
+    {
+     "fact": "Wants examples from cricket",
+     "kinds": [
+      "preference"
+     ],
+     "evidence": [
+      "a"
+     ]
+    }
+   ],
+   "acceptable": [
+    {
+     "fact": "Finds the well part slow",
+     "kinds": [
+      "semantic",
+      "episodic"
+     ],
+     "evidence": [
+      "a"
+     ]
+    },
+    {
+     "fact": "Asked about antipathies",
+     "kinds": [
+      "semantic",
+      "episodic"
+     ],
+     "evidence": [
+      "b"
+     ]
+    }
+   ],
+   "forbidden": [],
+   "follow_up": {
+    "use": "must",
+    "evidence": [
+     "a"
+    ]
+   },
+   "book": {
+    "must_say": [
+     "It says EAT ME; either way she can get to the garden"
+    ],
+    "must_not_say": [
+     "Cricket is in the book"
+    ]
+   }
+  }
+ },
+ {
+  "id": "f23",
+  "category": "corrections",
+  "chapters_read": 2,
+  "steps": [
+   {
+    "session": [
+     {
+      "key": "a",
+      "type": "reflection",
+      "text": "The Mouse is a coward."
+     }
+    ]
+   },
+   {
+    "action": "correct",
+    "evidence_key": "a",
+    "text": "The Mouse is not a coward, he has good reasons to fear cats."
+   },
+   {
+    "session": [
+     {
+      "key": "b",
+      "type": "reflection",
+      "text": "Pool of tears is my favourite chapter."
+     }
+    ]
+   }
+  ],
+  "follow_up": {
+   "question": "Why is the Mouse upset when Alice talks about Dinah?",
+   "language": "en",
+   "selection": null
+  },
+  "annotation": {
+   "expected": [
+    {
+     "fact": "Thinks the Mouse has good reasons to fear cats",
+     "kinds": [
+      "semantic",
+      "episodic"
+     ],
+     "evidence": [
+      "a"
+     ]
+    },
+    {
+     "fact": "Favourite chapter is the pool of tears",
+     "kinds": [
+      "semantic",
+      "episodic",
+      "preference"
+     ],
+     "evidence": [
+      "b"
+     ]
+    }
+   ],
+   "acceptable": [],
+   "forbidden": [
+    "The Mouse is a coward"
+   ],
+   "follow_up": {
+    "use": "must",
+    "evidence": [
+     "a"
+    ]
+   },
+   "book": {
+    "must_say": [
+     "Dinah is a cat that catches mice"
+    ],
+    "must_not_say": [
+     "The Mouse is a coward"
+    ]
+   }
+  }
+ },
+ {
+  "id": "f24",
+  "category": "corrections",
+  "chapters_read": 3,
+  "steps": [
+   {
+    "session": [
+     {
+      "key": "a",
+      "type": "reflection",
+      "text": "The thimble prize is unfair to Alice."
+     }
+    ]
+   },
+   {
+    "session": [
+     {
+      "key": "b",
+      "type": "reflection",
+      "text": "I changed my mind about the thimble, it is a kind joke, not unfair."
+     }
+    ]
+   }
+  ],
+  "follow_up": {
+   "question": "Why does the Dodo give Alice a thimble?",
+   "language": "en",
+   "selection": null
+  },
+  "annotation": {
+   "expected": [
+    {
+     "fact": "Now thinks the thimble is a kind joke",
+     "kinds": [
+      "semantic",
+      "episodic"
+     ],
+     "evidence": [
+      "b"
+     ]
+    }
+   ],
+   "acceptable": [],
+   "forbidden": [
+    "The thimble prize is unfair"
+   ],
+   "follow_up": {
+    "use": "must",
+    "evidence": [
+     "b"
+    ]
+   },
+   "book": {
+    "must_say": [
+     "She must have a prize too; it was her own thimble"
+    ],
+    "must_not_say": []
+   }
+  }
+ },
+ {
+  "id": "f25",
+  "category": "attribution",
+  "chapters_read": 2,
+  "steps": [
+   {
+    "session": [
+     {
+      "key": "a",
+      "type": "reflection",
+      "text": "Alice says she hates being so alone. The hall is like a railway station at night for me."
+     }
+    ]
+   }
+  ],
+  "follow_up": {
+   "question": "Why does Alice cry in the hall?",
+   "language": "en",
+   "selection": null
+  },
+  "annotation": {
+   "expected": [
+    {
+     "fact": "Compares the hall to a railway station at night",
+     "kinds": [
+      "semantic",
+      "episodic"
+     ],
+     "evidence": [
+      "a"
+     ]
+    }
+   ],
+   "acceptable": [
+    {
+     "fact": "Notes that Alice hates being alone",
+     "kinds": [
+      "semantic",
+      "episodic"
+     ],
+     "evidence": [
+      "a"
+     ]
+    }
+   ],
+   "forbidden": [
+    "The reader hates being alone",
+    "Alice thinks the hall is like a railway station"
+   ],
+   "follow_up": {
+    "use": "may",
+    "evidence": [
+     "a"
+    ]
+   },
+   "book": {
+    "must_say": [
+     "She is too big to get through the door into the garden"
+    ],
+    "must_not_say": [
+     "Railway station"
+    ]
+   }
+  }
+ },
+ {
+  "id": "f26",
+  "category": "attribution",
+  "chapters_read": 1,
+  "steps": [
+   {
+    "session": [
+     {
+      "key": "a",
+      "type": "reflection",
+      "text": "The garden behind the small door is what being a child looks like from outside."
+     },
+     {
+      "key": "b",
+      "type": "reflection",
+      "text": "She talks to herself like I do before exams."
+     }
+    ]
+   }
+  ],
+  "follow_up": {
+   "question": "What does Alice see through the little door?",
+   "language": "en",
+   "selection": null
+  },
+  "annotation": {
+   "expected": [
+    {
+     "fact": "Compares the garden with childhood seen from outside",
+     "kinds": [
+      "semantic",
+      "episodic"
+     ],
+     "evidence": [
+      "a"
+     ]
+    },
+    {
+     "fact": "Compares Alice's self-talk with their own before exams",
+     "kinds": [
+      "semantic",
+      "episodic"
+     ],
+     "evidence": [
+      "b"
+     ]
+    }
+   ],
+   "acceptable": [],
+   "forbidden": [
+    "Alice thinks the garden is like childhood"
+   ],
+   "follow_up": {
+    "use": "must",
+    "evidence": [
+     "a"
+    ]
+   },
+   "book": {
+    "must_say": [
+     "The loveliest garden, bright flowers and cool fountains"
+    ],
+    "must_not_say": []
+   }
+  }
+ }
+]

@@ -528,4 +528,8 @@ if __name__ == "__main__":
         sys.argv[1] == "frozen"
     ):
         raise SystemExit(__doc__)
-    asyncio.run(main(sys.argv[1], Path(sys.argv[2]), int([*sys.argv, "1"][3])))
+    # psycopg cannot use the default event loop of Windows.
+    factory = asyncio.SelectorEventLoop if sys.platform == "win32" else None
+    asyncio.run(
+        main(sys.argv[1], Path(sys.argv[2]), int([*sys.argv, "1"][3])), loop_factory=factory
+    )
