@@ -7,8 +7,8 @@
 The format of the cases is in evals/memory/phase-6-1/SPEC.md. Needs TEST_DATABASE_URL and
 SARVAM_API_KEY, like `memory_eval`, whose readers and sessions are used here.
 
-To measure other code with this same script, run the file by its path (not with -m) and put the other
-`backend` folder in PYTHONPATH. The summary has the path of the code that ran. Then use --rescore
+To measure other code with this same script, run the file by its path (not with -m) and put the
+other `backend` folder in PYTHONPATH. The summary names the code that ran. Then use --rescore
 with this code, so that every result has the same scorer.
 The score uses evidence ids only. No model judges here.
 """
