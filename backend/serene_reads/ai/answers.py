@@ -226,7 +226,7 @@ async def _produce(
             )
     found: list[Recalled] = []
     if use_memory and query:
-        near = await retrieval.for_notes(query, topic, sarvam, log)
+        near = retrieval.for_notes(query)
         async with db.reader_tx(reader_id) as conn:
             found = await _recall(
                 conn, reader_id, book_id, limit, near, language, about_reader(near.english)

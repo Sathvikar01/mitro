@@ -490,9 +490,9 @@ def test_the_notes_are_searched_with_the_question_in_english(
     sarvam.requests.clear()
     sarvam.chat = [cites(LAMP, KANNADA)]
     ask(reader, book, question, answer_language="kn")
-    embedded = [text for call in sarvam.calls("/v2/embeddings") for text in call["input"]]
+    embedded = [call["input"] for call in sarvam.calls("/v2/embeddings")]
     prefix = "task: search result | query: "
-    assert embedded == [prefix + question, prefix + sarvam.english]
+    assert embedded == [[prefix + question, prefix + sarvam.english]]
 
 
 def test_only_a_chosen_note_costs_a_second_call(

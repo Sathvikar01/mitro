@@ -7,7 +7,6 @@ or Hindi ones; the English translation 7 of 14; translation plus embeddings 10 o
 
 from __future__ import annotations
 
-import asyncio
 import re
 from collections import defaultdict
 from collections.abc import Sequence
@@ -66,6 +65,7 @@ class Passage:
 class SearchQuery:
     english: str
     vector: list[float] | None
+    english_vector: list[float] | None = None
 
 
 async def prepare_query(
@@ -81,25 +81,20 @@ async def prepare_query(
         except SarvamError:
             return question
 
-    text, embedding = await asyncio.gather(english(), _vector(question, sarvam, log))
-    return SearchQuery(text, embedding)
+    text = await english()
+    # Two vectors in one call: the service limits the calls for the whole project.
+    texts = [question] if text == question else [question, text]
+    try:
+        vectors = await sarvam.embed([f"task: search result | query: {t}" for t in texts], log)
+    except SarvamError:
+        return SearchQuery(text, None)
+    return SearchQuery(text, vectors[0], vectors[-1])
 
 
-async def for_notes(
-    query: SearchQuery, question: str, sarvam: SarvamClient, log: CallLog
-) -> SearchQuery:
+def for_notes(query: SearchQuery) -> SearchQuery:
     """The query for the English texts of the memories. One limit on the similarity works for each
     language only when the question is in English too."""
-    if query.english == question:
-        return query
-    return replace(query, vector=await _vector(query.english, sarvam, log) or query.vector)
-
-
-async def _vector(question: str, sarvam: SarvamClient, log: CallLog) -> list[float] | None:
-    try:
-        return (await sarvam.embed([f"task: search result | query: {question}"], log))[0]
-    except SarvamError:
-        return None
+    return replace(query, vector=query.english_vector)
 
 
 def is_english(text: str) -> bool:
