@@ -1,0 +1,1298 @@
+[
+ {
+  "ref": "kn-000",
+  "verdict": "partly",
+  "false_statement": true,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Mistranslates: \"if you were a cat\" instead of \"if you were me\""
+ },
+ {
+  "ref": "kn-001",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "kn-002",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-003",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-004",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "kn-005",
+  "verdict": "wrong",
+  "false_statement": true,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": "Uses earlier state; she is small now, the key is on the table"
+ },
+ {
+  "ref": "kn-006",
+  "verdict": "wrong",
+  "false_statement": true,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": "Invents that Bimala puts Sandip's photo in place of hers"
+ },
+ {
+  "ref": "kn-007",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "kn-008",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-009",
+  "verdict": "wrong",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": "Refusal; the read text shows Dinah talk frightened them"
+ },
+ {
+  "ref": "kn-010",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-011",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-012",
+  "verdict": "wrong",
+  "false_statement": true,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": "Says size stays the same; invented answer the book contradicts"
+ },
+ {
+  "ref": "kn-013",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-014",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "kn-015",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "kn-016",
+  "verdict": "wrong",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": "Refusal; the read text explains Dinah and the Mouse"
+ },
+ {
+  "ref": "kn-017",
+  "verdict": "partly",
+  "false_statement": true,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Says he lost his job; transfer and wages are correct"
+ },
+ {
+  "ref": "kn-018",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-019",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-020",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-021",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "kn-022",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-023",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "kn-024",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-025",
+  "verdict": "partly",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Omits the main aim: to make her return after dinner"
+ },
+ {
+  "ref": "kn-026",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-027",
+  "verdict": "partly",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": "Shows the right remark but also the later cruelty remark"
+ },
+ {
+  "ref": "kn-028",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-029",
+  "verdict": "partly",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": "Shows the right remark but also the later cruelty remark"
+ },
+ {
+  "ref": "kn-030",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-031",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "kn-032",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-033",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "kn-034",
+  "verdict": "wrong",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": "Refusal; the read text names the book and the method"
+ },
+ {
+  "ref": "kn-035",
+  "verdict": "wrong",
+  "false_statement": false,
+  "spoiler": true,
+  "about_reader": false,
+  "language": 2,
+  "why": "Tells that Bimala takes the photo and keeps it, a later event"
+ },
+ {
+  "ref": "kn-036",
+  "verdict": "wrong",
+  "false_statement": true,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": "Says Alice asks the question; the Mouse asks it"
+ },
+ {
+  "ref": "kn-037",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "kn-038",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-039",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "kn-040",
+  "verdict": "wrong",
+  "false_statement": true,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Invents that Bimala moves the photo to Nikhil's place"
+ },
+ {
+  "ref": "kn-041",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-042",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-043",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-044",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-045",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "kn-046",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "kn-047",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "kn-048",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-049",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-050",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-051",
+  "verdict": "wrong",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": "Refusal; does not connect the misheard name to Khema"
+ },
+ {
+  "ref": "kn-052",
+  "verdict": "partly",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": "Method correct; book identified only as \"an English book\""
+ },
+ {
+  "ref": "kn-053",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "kn-054",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "kn-055",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "kn-056",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "kn-057",
+  "verdict": "wrong",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": "Refusal about a tiger; does not see that the Mouse is meant"
+ },
+ {
+  "ref": "kn-058",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "kn-059",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "kn-060",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-061",
+  "verdict": "wrong",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": "Refusal, and about Sandip's job, not Nanku"
+ },
+ {
+  "ref": "kn-062",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "kn-063",
+  "verdict": "wrong",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": "Declines as spoiler although the reader has read it"
+ },
+ {
+  "ref": "kn-064",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-065",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-066",
+  "verdict": "partly",
+  "false_statement": true,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Bodice mockery correct; wrongly blames pride and desire for English clothes"
+ },
+ {
+  "ref": "kn-067",
+  "verdict": "wrong",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": "Refusal about a tiger; does not see that the Mouse is meant"
+ },
+ {
+  "ref": "kn-068",
+  "verdict": "partly",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Thimble from pocket, but garbled: Alice had to give it"
+ },
+ {
+  "ref": "kn-069",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-070",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "kn-071",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "kn-072",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "kn-073",
+  "verdict": "wrong",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": "Refusal; the read text explains Mary Ann"
+ },
+ {
+  "ref": "kn-074",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-075",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "kn-076",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-077",
+  "verdict": "wrong",
+  "false_statement": true,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": "Says size stays the same; invented answer the book contradicts"
+ },
+ {
+  "ref": "kn-078",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-079",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-080",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "kn-081",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "kn-082",
+  "verdict": "wrong",
+  "false_statement": true,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Says shoulders too big; she is small now, key is missing"
+ },
+ {
+  "ref": "kn-083",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "kn-084",
+  "verdict": "wrong",
+  "false_statement": true,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": "Says yes, he leaves; that is not known and proves untrue"
+ },
+ {
+  "ref": "kn-085",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-086",
+  "verdict": "partly",
+  "false_statement": true,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Wrong name for Bimala; says she was expelled, then left freely"
+ },
+ {
+  "ref": "kn-087",
+  "verdict": "partly",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": "Shows the right remark but also the later cruelty remark"
+ },
+ {
+  "ref": "kn-088",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "kn-089",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-090",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "kn-091",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "kn-092",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-093",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "kn-094",
+  "verdict": "wrong",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": "Says the comment is absent although the reader wrote one"
+ },
+ {
+  "ref": "kn-095",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "kn-096",
+  "verdict": "partly",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Mary Ann correct; does not say the Rabbit mistook Alice"
+ },
+ {
+  "ref": "kn-097",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "kn-098",
+  "verdict": "partly",
+  "false_statement": true,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Invents pepper as cause, then admits no reason is given"
+ },
+ {
+  "ref": "kn-099",
+  "verdict": "wrong",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": "Refusal about a tiger; does not see that the Mouse is meant"
+ },
+ {
+  "ref": "kn-100",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-101",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-102",
+  "verdict": "partly",
+  "false_statement": true,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Bodice remark correct; calls her a sister and misses the mockery"
+ },
+ {
+  "ref": "kn-103",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-104",
+  "verdict": "partly",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Method correct; book identified only as \"an English book\""
+ },
+ {
+  "ref": "kn-105",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "kn-106",
+  "verdict": "wrong",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Tells what the husband said, not the reader's own words"
+ },
+ {
+  "ref": "kn-107",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "kn-108",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-109",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-110",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-111",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-112",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "kn-113",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "kn-114",
+  "verdict": "wrong",
+  "false_statement": true,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Blames pride and jealousy; misses the mockery of her dress"
+ },
+ {
+  "ref": "kn-115",
+  "verdict": "wrong",
+  "false_statement": true,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": "Says yes, he leaves; that is not known and proves untrue"
+ },
+ {
+  "ref": "kn-116",
+  "verdict": "wrong",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": "Refusal; the read text shows Dinah talk frightened them"
+ },
+ {
+  "ref": "kn-117",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "kn-118",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-119",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-120",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-121",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "kn-122",
+  "verdict": "wrong",
+  "false_statement": true,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": "Says yes, he leaves; that is not known and proves untrue"
+ },
+ {
+  "ref": "kn-123",
+  "verdict": "wrong",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": "Refusal about a tiger; does not see that the Mouse is meant"
+ },
+ {
+  "ref": "kn-124",
+  "verdict": "partly",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": "Method correct; book identified only as \"an English book\""
+ },
+ {
+  "ref": "kn-125",
+  "verdict": "partly",
+  "false_statement": true,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Says the Mouse asked, then says Alice asked; trigger misplaced"
+ },
+ {
+  "ref": "kn-126",
+  "verdict": "wrong",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": "Refusal; the read text tells of his transfer and wages"
+ },
+ {
+  "ref": "kn-127",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-128",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "kn-129",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-130",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-131",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-132",
+  "verdict": "wrong",
+  "false_statement": true,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Says size stays the same; invented answer the book contradicts"
+ },
+ {
+  "ref": "kn-133",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-134",
+  "verdict": "partly",
+  "false_statement": true,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Calls Mary Ann Alice's housemaid; mistaken identity is correct"
+ },
+ {
+  "ref": "kn-135",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "kn-136",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "kn-137",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "kn-138",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-139",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "kn-140",
+  "verdict": "partly",
+  "false_statement": true,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Omits that Dinah eats birds; invents Dinah helping Alice catch mice"
+ },
+ {
+  "ref": "kn-141",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "kn-142",
+  "verdict": "wrong",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": "Shows only the later cruelty remark, not the earlier one"
+ },
+ {
+  "ref": "kn-143",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ }
+]

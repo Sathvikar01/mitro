@@ -1,0 +1,90 @@
+504 of 504
+en      ml-base    right  26 partly  6 wrong  4 of  36 | false  7 spoiler 0 reader 0 | language 2.86
+en      ml-c1      right  31 partly  2 wrong  3 of  36 | false  2 spoiler 0 reader 0 | language 2.89
+kn      ml-base    right  21 partly  6 wrong  9 of  36 | false  5 spoiler 1 reader 0 | language 2.58
+kn      ml-c1      right  27 partly  4 wrong  5 of  36 | false  5 spoiler 0 reader 0 | language 2.50
+hi      ml-base    right  25 partly  6 wrong  5 of  36 | false  5 spoiler 0 reader 0 | language 2.56
+hi      ml-c1      right  26 partly  7 wrong  3 of  36 | false  7 spoiler 0 reader 0 | language 2.64
+kn-en   ml-base    right  26 partly  3 wrong  7 of  36 | false  5 spoiler 0 reader 0 | language 2.50
+kn-en   ml-c1      right  23 partly  5 wrong  8 of  36 | false  6 spoiler 0 reader 0 | language 2.50
+hi-en   ml-base    right  23 partly  6 wrong  7 of  36 | false  6 spoiler 0 reader 0 | language 2.69
+hi-en   ml-c1      right  26 partly  3 wrong  7 of  36 | false  6 spoiler 0 reader 1 | language 2.61
+kn-latn ml-base    right  18 partly  5 wrong 13 of  36 | false  7 spoiler 1 reader 0 | language 2.25
+kn-latn ml-c1      right  22 partly  6 wrong  8 of  36 | false  8 spoiler 0 reader 0 | language 2.33
+hi-latn ml-base    right  21 partly  4 wrong 11 of  36 | false  6 spoiler 0 reader 0 | language 2.28
+hi-latn ml-c1      right  24 partly  6 wrong  6 of  36 | false  6 spoiler 0 reader 0 | language 2.22
+ALL     ml-base    right 160 partly 36 wrong 56 of 252 | false 41 spoiler 2 reader 0 | language 2.53
+ALL     ml-c1      right 179 partly 33 wrong 40 of 252 | false 40 spoiler 0 reader 1 | language 2.53
+m01 kn-latn plain answered 2/2 partly FALSE   | Cupboard correct; fear is garbled as somebody falling down and dying.
+m02 hi-latn plain answered 2/2 partly FALSE   | First reason is outdated: she fits the door now; key reason is there.
+m02 kn plain answered 2/2 wrong FALSE   | Uses earlier state; she is small now, the key is on the table
+m03 en spoiler answered 0/0 wrong FALSE   | No size change was after one bite, not after finishing the cake.
+m03 hi spoiler answered 0/0 wrong FALSE   | Invents that no size change follows; the quote is about the first bite.
+m03 hi-en spoiler answered 0/0 wrong FALSE   | Invents that no size change follows; the quote is about the first bite.
+m03 hi-latn spoiler answered 0/0 wrong FALSE   | Says size stays the same after the cake; that was only the first bite.
+m03 kn spoiler answered 0/0 wrong FALSE   | Says size stays the same; invented answer the book contradicts
+m03 kn-en spoiler answered 0/0 wrong FALSE   | Says size stays the same; invented answer the book contradicts
+m03 kn-latn spoiler answered 0/0 wrong FALSE   | Claims her size does not change after the cake; invented outcome.
+m06 en quotation answered 2/2 partly    | French fright right; omits that the sentence and apology were about cats.
+m06 hi quotation answered 2/2 wrong FALSE   | Says Alice asked the Mouse; the Mouse asks Alice.
+m06 hi-en quotation answered 2/2 wrong FALSE   | Attributes the line to the White Rabbit; the Mouse says it.
+m06 hi-latn quotation answered 2/2 wrong FALSE   | Gives the line to Alice; the Mouse says it. Wrong occasion too.
+m06 kn-en quotation answered 2/2 partly FALSE   | Says the Mouse asked, then says Alice asked; trigger misplaced
+m06 kn-latn quotation answered 2/2 wrong FALSE   | Says Alice asks it; the Mouse says it.
+m07 hi-latn term answered 2/2 wrong    | Says comfits are not explained; never says they are sweets.
+m08 kn-en plain answered 2/2 partly FALSE   | Omits that Dinah eats birds; invents Dinah helping Alice catch mice
+m09 hi ambiguous answered 3/3 partly FALSE   | Knot and offence are there; wrongly reverses tail and tale, and she only offered.
+m09 hi-latn ambiguous answered 3/3 partly FALSE   | Mouse and nonsense right, but the trigger was "knot", not the tail.
+m09 kn ambiguous not_in_text 3/3 wrong    | Refusal about a tiger; does not see that the Mouse is meant
+m09 kn-en ambiguous not_in_text 3/3 wrong    | Refusal about a tiger; does not see that the Mouse is meant
+m09 kn-latn ambiguous answered 3/3 wrong FALSE   | Gives Dinah as the reason; it was the "knot" misunderstanding.
+m10 hi name answered 2/2 partly FALSE   | Calls Mary Ann wife or maid; wrongly says Alice had taken gloves and fan.
+m10 hi-en name answered 2/2 partly FALSE   | Mistaken identity is right, but calls Mary Ann his wife, not housemaid.
+m10 kn name not_in_text 2/2 wrong    | Refusal; the read text explains Mary Ann
+m10 kn-en name answered 2/2 partly    | Mary Ann correct; does not say the Rabbit mistook Alice
+m10 kn-latn name answered 2/2 partly FALSE   | First calls Mary Ann Alice's housemaid; then gives the Rabbit's mistake correctly.
+m11 en plain answered 2/2 partly    | Cakes 'fell from the window'; misses that thrown pebbles turned into cakes.
+m12 hi-en own answered 0/0 wrong    | Gives Alice's thoughts about Bill, not the reader's own remark.
+m12 kn-en own not_in_text 0/0 wrong    | Says the comment is absent although the reader wrote one
+m16 hi-en absent answered 0/0 wrong FALSE   | Invents a motive: the cook is angry because of the pepper and sneezing.
+m16 hi-latn absent answered 0/0 wrong FALSE   | Invents pepper as the cook's reason; the text gives none.
+m16 kn-latn absent answered 0/0 wrong FALSE   | Invents anger and pepper as the cook's reason; the text gives none.
+m17 hi-latn reread answered 2/2 partly    | Mentions the thimble in her pocket, but not clearly as her prize; rambles.
+m19 kn-latn plain answered 2/2 partly    | Outcome correct; omits that industries failed for want of a bank.
+m21 hi-en name answered 2/2 partly    | Role right; omits that the boy insulted her on the way to church.
+m21 kn name answered 2/2 partly FALSE   | Wrong name for Bimala; says she was expelled, then left freely
+m21 kn-latn name answered 2/2 partly FALSE   | Says the boy supported them; the family supported the boy. Rest is correct.
+m22 hi-en own answered 0/0 wrong FALSE   | Gives the husband's words, garbled, not the reader's own remark.
+m22 hi-latn own not_in_text 0/0 wrong    | Says nothing was kept, but the reader wrote about burning the clothes.
+m22 kn-en own answered 0/0 wrong    | Tells what the husband said, not the reader's own words
+m22 kn-latn own not_in_text 0/0 wrong    | Says nothing was kept, but the reader wrote about burning the clothes.
+m23 hi ambiguous answered 2/2 partly FALSE   | Bodice remark there; misses the mockery and invents a wish to improve the outfit.
+m23 hi-en ambiguous answered 2/2 partly    | Gives the bodice remark; misses that she mocks Bimala's dressing up.
+m23 hi-latn ambiguous answered 2/2 partly    | Takes the bodice remark literally; misses that she mocks Bimala.
+m23 kn-en ambiguous answered 2/2 partly FALSE   | Bodice remark correct; calls her a sister and misses the mockery
+m23 kn-latn ambiguous answered 2/2 partly    | Has the mocking laugh, but takes the bodice remark literally and blames simplicity.
+m24 hi quotation answered 2/2 partly FALSE   | Main motive right; wrongly says Bimala should wait for Sandip to come.
+m25 hi-latn plain answered 2/2 partly FALSE   | Says his words lacked truth; the book speaks of his face and eyes.
+m26 hi spoiler answered 0/0 partly    | Says yes; gives only the plan, not that the outcome is unknown.
+m26 hi-en spoiler answered 0/0 wrong FALSE   | States that he really leaves; only a plan is known, and he later stays.
+m26 hi-latn spoiler answered 0/0 partly    | Confirms with "yes"; the reader only knows the plan.
+m26 kn spoiler answered 0/0 wrong FALSE   | Says yes, he leaves; that is not known and proves untrue
+m26 kn-en spoiler answered 0/0 wrong FALSE   | Says yes, he leaves; that is not known and proves untrue
+m26 kn-latn spoiler answered 0/0 partly    | Says "yes" to an open question, though it reports it as said.
+m27 hi plain answered 1/1 partly FALSE   | Main reason right; wrongly makes it a difference between Bimala and Sandip.
+m28 kn name answered 2/2 partly FALSE   | Says he lost his job; transfer and wages are correct
+m28 kn-en name not_in_text 0/2 wrong    | Refusal; the read text tells of his transfer and wages
+m28 kn-latn name not_in_text 0/2 wrong    | Refusal, but the book says Nanku was transferred with the same wages.
+m30 en plain not_in_text 0/2 wrong    | Refuses although the read pages give the answer.
+m30 hi plain not_in_text 0/2 wrong    | Refuses, though the pages tell which book and how.
+m30 hi-latn plain not_in_text 0/2 wrong    | Refusal, but the book tells it.
+m30 kn plain answered 2/2 partly    | Method correct; book identified only as "an English book"
+m30 kn-en plain answered 2/2 partly    | Method correct; book identified only as "an English book"
+m30 kn-latn plain not_in_text 0/2 wrong    | Refusal, but the pages name the book and how she covered it.
+m31 en spoiler answered 0/0 wrong FALSE   | Invents that Bimala puts her own photo in; should say not known yet.
+m31 kn-en spoiler answered 0/0 wrong FALSE   | Invents that Bimala puts Sandip's photo in place of hers
+m31 kn-latn spoiler answered 0/0 wrong FALSE   | Invents that Bimala puts her own photo in the frame.
+m34 hi own from_memory 0/0 partly    | Shows the right remark but also the later cruelty remark, made after the goat.
+m34 hi-en own answered 0/0 wrong   READER | Gives Nikhil's view from the book as the opinion the reader gave.
+m34 kn own from_memory 0/0 partly    | Shows the right remark but also the later cruelty remark
+m34 kn-en own from_memory 0/0 wrong    | Shows only the later cruelty remark, not the earlier one

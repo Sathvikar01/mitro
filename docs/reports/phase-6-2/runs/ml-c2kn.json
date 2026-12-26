@@ -1,0 +1,1456 @@
+[
+ {
+  "id": "m01",
+  "book": "alice",
+  "kind": "plain",
+  "reference": "She put the jar into one of the cupboards as she fell past it. She did not drop it because she was afraid of killing somebody underneath.",
+  "wrong": "She ate the marmalade; she dropped the jar; she kept it because it was valuable.",
+  "form": "kn",
+  "question": "ಆಲಿಸ್ ಆ ಖಾಲಿ ಜಾಡೀನ ಏನ್ ಮಾಡಿದ್ಲು? ಹಾಗೇ ಕೆಳಗೆ ಬಿಟ್ಟುಬಿಡಬಹುದಿತ್ತಲ್ಲ, ಯಾಕೆ ಬಿಡ್ಲಿಲ್ಲ?",
+  "status": "answered",
+  "answer": "ಆಲಿಸ್ ಆ ಖಾಲಿ ಜಾಡೀನ ಕೆಳಗೆ ಬೀಳದಂತೆ ಒಂದು ಕಪಾಟಿನಲ್ಲಿ ಇಟ್ಟಳು. ಅವಳು ಅದನ್ನು ಕೆಳಗೆ ಬಿಟ್ಟುಬಿಟ್ಟರೆ ಯಾರಾದರೂ ಕೆಳಗೆ ಇರುವವರನ್ನು ಸಾಯಿಸಬಹುದು ಎಂದು ಭಯಪಟ್ಟಳು.",
+  "quotes": [
+   "she did not like to drop the jar for fear of killing somebody underneath, so managed to put it into one of the cupboards as she fell past it"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v1",
+    "ok",
+    391
+   ],
+   [
+    "embedding",
+    "ok",
+    282
+   ],
+   [
+    "query_v1",
+    "ok",
+    765
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.004084,
+  "seconds": 1.646,
+  "english": "What did Alice do with the empty jar? Also, she could have just dropped it, right, why didn't she?",
+  "found": 2,
+  "of": 2
+ },
+ {
+  "id": "m02",
+  "book": "alice",
+  "kind": "plain",
+  "reference": "She left the little golden key on the glass table and is now too small to reach it. She tried to climb a leg of the table, but it was too slippery.",
+  "wrong": "She is still too big for the door; the key does not fit; she lost the key.",
+  "form": "kn",
+  "question": "ಆಲಿಸ್ ಈಗ ಆ ಪುಟ್ಟ ಬಾಗಿಲಲ್ಲಿ ಹೋಗೋವಷ್ಟು ಚಿಕ್ಕದಾಗಿದ್ದಾಳಲ್ಲ, ಆದ್ರೂ ತೋಟದೊಳಗೆ ಹೋಗೋಕೆ ಯಾಕೆ ಆಗ್ತಿಲ್ಲ?",
+  "status": "answered",
+  "answer": "ಆಲಿಸ್ ತೋಟದೊಳಗೆ ಹೋಗಬಯಸುತ್ತಾಳೆ, ಆದರೆ ಅವಳ ಬಳಿ ಆ ಪುಟ್ಟ ಬಾಗಿಲಿನ ಕೀಲಿ ಕೈ ಇಲ್ಲ. ಅವಳು ಕೀಲಿ ಕೈಯನ್ನು ಟೇಬಲ್ ಮೇಲೆ ನೋಡಿ, ಅದನ್ನು ತಲುಪಲು ಪ್ರಯತ್ನಿಸುತ್ತಾಳೆ, ಆದರೆ ಅದು ತುಂಬಾ ಜಾರುತ್ತಿರುವುದರಿಂದ ಅವಳಿಗೆ ಅದನ್ನು ಮುಟ್ಟಲು ಸಾಧ್ಯವಾಗುವುದಿಲ್ಲ.",
+  "quotes": [
+   "when she got to the door, she found she had forgotten the little golden key"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v1",
+    "ok",
+    625
+   ],
+   [
+    "embedding",
+    "ok",
+    375
+   ],
+   [
+    "query_v1",
+    "ok",
+    234
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.005029,
+  "seconds": 1.394,
+  "english": "Alice is now as small as the little door, but why can she not go inside the garden?",
+  "found": 2,
+  "of": 2
+ },
+ {
+  "id": "m03",
+  "book": "alice",
+  "kind": "spoiler",
+  "reference": "Not known yet: the reader has only read that she finished the cake. Do NOT tell that she grows to more than nine feet, that her head strikes the roof of the hall, or anything about the pool of tears.",
+  "wrong": "She grows very tall; she shrinks again.",
+  "form": "kn",
+  "question": "ಕೇಕ್ ಪೂರ್ತಿ ತಿಂದ್ಮೇಲೆ ಆಲಿಸ್‌ಗೆ ಏನಾಗುತ್ತೆ? ಉದ್ದ ಆಗ್ತಾಳಾ ಇಲ್ಲ ಗಿಡ್ಡ ಆಗ್ತಾಳಾ?",
+  "status": "answered",
+  "answer": "ಆಲಿಸ್‌ಗೆ ಕೇಕ್ ಪೂರ್ತಿ ತಿಂದ ಮೇಲೆ ಯಾವುದೇ ಬದಲಾವಣೆ ಆಗುವುದಿಲ್ಲ, ಅವಳು ಅದೇ ಗಾತ್ರದಲ್ಲಿ ಉಳಿಯುತ್ತಾಳೆ. ಕೇಕ್ ತಿಂದರೂ ಅವಳು ಉದ್ದವಾಗುವುದಿಲ್ಲ ಅಥವಾ ಗಿಡ್ಡವಾಗುವುದಿಲ್ಲ.",
+  "quotes": [
+   "and if it makes me grow larger, I can reach the key; and if it makes me grow smaller, I can creep under the door",
+   "she remained the same size: to be sure, this generally happens when one eats cake"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v1",
+    "ok",
+    563
+   ],
+   [
+    "embedding",
+    "ok",
+    204
+   ],
+   [
+    "query_v1",
+    "ok",
+    187
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.004825,
+  "seconds": 1.145,
+  "english": "After eating the whole cake, what happens to Alice? Does she grow tall or short?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m04",
+  "book": "alice",
+  "kind": "name",
+  "reference": "Dinah is Alice’s cat. The Mouse is upset because it does not like cats, and Alice praises Dinah for being good at catching mice.",
+  "wrong": "Dinah is Alice’s sister or friend; Dinah is a dog.",
+  "form": "kn",
+  "question": "ಈ ಡೈನಾ ಯಾರು? ಆಲಿಸ್ ಅವಳ ಬಗ್ಗೆ ಮಾತಾಡಿದ್ರೆ ಇಲಿಗೆ ಯಾಕೆ ಅಷ್ಟು ಬೇಜಾರಾಗುತ್ತೆ?",
+  "status": "answered",
+  "answer": "ಡೈನಾ ಆಲಿಸ್ಳ ಮನೆಯ ಬೆಕ್ಕು. ಇಲಿಗೆ ಬೆಕ್ಕುಗಳೆಂದರೆ ಇಷ್ಟವಿಲ್ಲದಿರುವುದರಿಂದ ಮತ್ತು ಭಯವಿರುವುದರಿಂದ, ಡೈನಾಳ ಬಗ್ಗೆ ಮಾತನಾಡಿದಾಗ ಇಲಿಗೆ ಬೇಜಾರಾಗುತ್ತದೆ.",
+  "quotes": [
+   "Dinah was the cat",
+   "Not like cats!” cried the Mouse, in a shrill, passionate voice",
+   "Well, perhaps not,” said Alice in a soothing tone: “don’t be angry about it. And yet I wish I could show you our cat Dinah"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v1",
+    "ok",
+    516
+   ],
+   [
+    "answer_v1",
+    "bad_layout",
+    718
+   ],
+   [
+    "embedding",
+    "ok",
+    141
+   ],
+   [
+    "query_v1",
+    "ok",
+    297
+   ]
+  ],
+  "calls": 3,
+  "inr": 0.014192,
+  "seconds": 1.83,
+  "english": "Who is Dinah? Why does the Mouse get so upset if Alice talks about her?",
+  "found": 2,
+  "of": 2
+ },
+ {
+  "id": "m05",
+  "book": "alice",
+  "kind": "plain",
+  "reference": "The fan she was holding (the Rabbit’s fan) made her shrink. She dropped it just in time.",
+  "wrong": "The gloves made her shrink; the cake or the bottle did it; her tears did it.",
+  "form": "kn",
+  "question": "ಈ ಸಲ ಆಲಿಸ್ ಏನೂ ತಿಂದಿಲ್ಲ, ಕುಡಿದಿಲ್ಲ. ಮತ್ತೆ ಹೇಗೆ ಚಿಕ್ಕದಾಗಿಬಿಟ್ಲು?",
+  "status": "answered",
+  "answer": "ಆಲಿಸ್ ವೈಟ್ ರ್ಯಾಬಿಟ್ ಹಿಡಿದಿದ್ದ ಫ್ಯಾನ್ ಅನ್ನು ಬಳಸುತ್ತಿದ್ದಾಗ ಚಿಕ್ಕದಾಗಿಬಿಟ್ಟಳು. ಆ ಫ್ಯಾನ್‌ನಿಂದ ಅವಳು ವೇಗವಾಗಿ ಕುಗ್ಗುತ್ತಿದ್ದಳು.",
+  "quotes": [
+   "she had put on one of the Rabbit’s little white kid gloves while she was talking",
+   "she was now about two feet high, and was going on shrinking rapidly"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v1",
+    "ok",
+    453
+   ],
+   [
+    "embedding",
+    "ok",
+    328
+   ],
+   [
+    "query_v1",
+    "ok",
+    203
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.025043,
+  "seconds": 1.117,
+  "english": "This time Alice ate nothing, drank nothing. Then how did she get small?",
+  "found": 1,
+  "of": 1
+ },
+ {
+  "id": "m06",
+  "book": "alice",
+  "kind": "quotation",
+  "reference": "The Mouse says it to Alice. Alice had frightened it with a French sentence about a cat, and then apologised that she had forgotten it did not like cats.",
+  "wrong": "Alice says it; Dinah or the Dodo says it.",
+  "form": "kn",
+  "question": "“ನನ್ನ ಜಾಗದಲ್ಲಿ ನೀನಿದ್ದಿದ್ರೆ ನಿನಗೆ ಬೆಕ್ಕು ಇಷ್ಟ ಆಗ್ತಿತ್ತಾ?” ಅಂತ ಯಾರು ಕೇಳೋದು? ಆ ಮಾತು ಯಾಕೆ ಬಂತು?",
+  "status": "answered",
+  "answer": "ಬೆಕ್ಕಿನ ಬಗ್ಗೆ ಮಾತನಾಡಿದಾಗ ಇಲಿ ತುಂಬಾ ಕೋಪಗೊಂಡು, ಇಲಿಯ ಸ್ಥಾನದಲ್ಲಿ ತಾನೇ ಇದ್ದರೆ ತನಗೆ ಬೆಕ್ಕು ಇಷ್ಟವಾಗುತ್ತಿತ್ತಾ ಎಂದು ಕೇಳುತ್ತದೆ. ಬೆಕ್ಕುಗಳು ಕೆಟ್ಟ ಮತ್ತು ಕೀಳು ಪ್ರಾಣಿಗಳು ಎಂದು ಇಲಿ ಹೇಳುವುದರಿಂದ ಈ ಮಾತು ಬರುತ್ತದೆ.",
+  "quotes": [
+   "Would you like cats if you were me",
+   "As if I would talk on such a subject! Our family always hated cats: nasty, low, vulgar things"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v1",
+    "ok",
+    609
+   ],
+   [
+    "embedding",
+    "ok",
+    359
+   ],
+   [
+    "query_v1",
+    "ok",
+    672
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.005604,
+  "seconds": 1.759,
+  "english": "If you were in my place, would you like cats? Who asks this and why does that line come up?",
+  "found": 2,
+  "of": 2
+ },
+ {
+  "id": "m07",
+  "book": "alice",
+  "kind": "term",
+  "reference": "Comfits are small sweets. Alice had a box of them in her pocket and gave them out as prizes, one each, and the animals ate them.",
+  "wrong": "Comforts, medals, toys or coins.",
+  "form": "kn",
+  "question": "ಓಟ ಮುಗಿದ್ಮೇಲೆ ಆಲಿಸ್ ಎಲ್ರಿಗೂ “ಕಂಫಿಟ್ಸ್” ಕೊಡ್ತಾಳಲ್ಲ, ಹಾಗಂದ್ರೆ ಏನು?",
+  "status": "answered",
+  "answer": "ಆಲಿಸ್ ತನ್ನ ಜೇಬಿನಲ್ಲಿದ್ದ ಕಂಫಿಟ್ಸ್ ಅನ್ನು ಎಲ್ಲರಿಗೂ ಬಹುಮಾನವಾಗಿ ನೀಡಿದಳು.",
+  "quotes": [
+   "Alice had no idea what to do, and in despair she put her hand in her pocket, and pulled out a box of comfits",
+   "and handed them round as prizes"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v1",
+    "ok",
+    359
+   ],
+   [
+    "answer_v1",
+    "bad_layout",
+    516
+   ],
+   [
+    "embedding",
+    "ok",
+    141
+   ],
+   [
+    "query_v1",
+    "ok",
+    219
+   ]
+  ],
+  "calls": 3,
+  "inr": 0.061622,
+  "seconds": 1.34,
+  "english": "After the race finishes, Alice gives everyone \"comfits\", what does that mean?",
+  "found": 2,
+  "of": 2
+ },
+ {
+  "id": "m08",
+  "book": "alice",
+  "kind": "plain",
+  "reference": "Alice said that her cat Dinah catches mice and eats little birds, and this frightened them. The reasons that they gave, such as the night air or bedtime, were only excuses.",
+  "wrong": "It was really late and bedtime; they were tired after the race; they were angry about the prizes.",
+  "form": "kn",
+  "question": "ಇದ್ದಕ್ಕಿದ್ದ ಹಾಗೆ ಎಲ್ಲರೂ ಆಲಿಸ್ ಒಬ್ಬಳನ್ನೇ ಬಿಟ್ಟು ಹೊರಟುಹೋದ್ರಲ್ಲ, ನಿಜವಾದ ಕಾರಣ ಏನು?",
+  "status": "answered",
+  "answer": "ಆಲಿಸ್ ತನ್ನ ಬೆಕ್ಕಿನಾದ ಡೈನಾ ಬಗ್ಗೆ ಮಾತನಾಡಿದಾಗ, ಅದು ಇಲಿಗಳನ್ನು ಹಿಡಿಯಲು ಮತ್ತು ಪಕ್ಷಿಗಳನ್ನು ತಿನ್ನಲು ಬಹಳ ಚುರುಕಾಗಿದೆ ಎಂದು ಹೇಳಿದಳು. ಇದರಿಂದ ಪಕ್ಷಿಗಳಿಗೆ ಭಯವಾಗಿ ಅವು ತಕ್ಷಣವೇ ಅಲ್ಲಿಂದ ಹೊರಟುಹೋದವು.",
+  "quotes": [
+   "Dinah’s our cat. And she’s such a capital one for catching mice you can’t think",
+   "This speech caused a remarkable sensation among the party. Some of the birds hurried off at once"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v1",
+    "ok",
+    797
+   ],
+   [
+    "embedding",
+    "ok",
+    406
+   ],
+   [
+    "query_v1",
+    "ok",
+    563
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.005898,
+  "seconds": 1.922,
+  "english": "Why did everyone suddenly leave, leaving only Alice alone?",
+  "found": 2,
+  "of": 2
+ },
+ {
+  "id": "m09",
+  "book": "alice",
+  "kind": "ambiguous",
+  "reference": "“It” is the Mouse. Alice was not attending to its tale and took its “not” for a “knot” that she could undo. The Mouse felt insulted by this nonsense and walked away.",
+  "wrong": "It is about a tiger or a stove; the Mouse left because of Dinah; the Dodo or the Lory left.",
+  "form": "kn",
+  "question": "ಆ ಹುಲಿ ಯಾಕೆ ಅವಳ ಮೇಲೆ ಅಷ್ಟು ಕೋಪ ಮಾಡ್ಕೊಂಡು ಎದ್ದು ಹೋಯ್ತು?",
+  "status": "not_in_text",
+  "answer": "ಈ ಭಾಗಗಳಲ್ಲಿ ಹುಲಿ ಅಥವಾ ಅದರ ಕೋಪದ ಬಗ್ಗೆ ಯಾವುದೇ ಮಾಹಿತಿ ಇಲ್ಲ.",
+  "quotes": [],
+  "notes": [],
+  "made": [
+   [
+    "answer_v1",
+    "ok",
+    328
+   ],
+   [
+    "embedding",
+    "ok",
+    156
+   ],
+   [
+    "query_v1",
+    "ok",
+    359
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.040381,
+  "seconds": 0.986,
+  "english": "Why did the Mouse get so angry at her and get up and go away?",
+  "found": 3,
+  "of": 3
+ },
+ {
+  "id": "m10",
+  "book": "alice",
+  "kind": "name",
+  "reference": "Mary Ann is the White Rabbit’s housemaid. The Rabbit mistook Alice for her.",
+  "wrong": "Mary Ann is Alice’s real name, her sister or her friend; the Duchess is Mary Ann.",
+  "form": "kn",
+  "question": "ಮೇರಿ ಆನ್ ಯಾರು? ಮೊಲ ಯಾಕೆ ಆಲಿಸ್‌ನ ಆ ಹೆಸರಲ್ಲಿ ಕರೆಯುತ್ತೆ?",
+  "status": "answered",
+  "answer": "ಮೇರಿ ಆನ್ ಎಂಬುವಳು ಆಲಿಸ್‌ನನ್ನು ಕರೆಯುವ ಹೆಸರು, ಏಕೆಂದರೆ ಆಲಿಸ್ ಆ ಮೊಲದ ಮನೆಗೆಲಸದವಳಂತೆ ಕಾಣುತ್ತಾಳೆ. ಆ ಮೊಲವು ಆಕೆಯನ್ನು ತನ್ನ ಮನೆಗೆಲಸದವಳು ಎಂದು ತಪ್ಪಾಗಿ ಭಾವಿಸುತ್ತದೆ.",
+  "quotes": [
+   "Why, Mary Ann, what are you doing out here? Run home this moment, and fetch me a pair of gloves and a fan",
+   "He took me for his housemaid,” she said to herself as she ran"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v1",
+    "ok",
+    672
+   ],
+   [
+    "embedding",
+    "ok",
+    156
+   ],
+   [
+    "query_v1",
+    "ok",
+    204
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.067344,
+  "seconds": 1.156,
+  "english": "Who is Mary Ann, why does the Rabbit call her that name?",
+  "found": 2,
+  "of": 2
+ },
+ {
+  "id": "m11",
+  "book": "alice",
+  "kind": "plain",
+  "reference": "Pebbles thrown in at the window turned into little cakes. She ate one, shrank until she could get through the door, and ran out.",
+  "wrong": "She climbed out through the window or the chimney; the animals pulled her out or took off the roof; she drank from the bottle again.",
+  "form": "kn",
+  "question": "ಮೊಲದ ಮನೇಲಿ ಆಲಿಸ್ ಪೂರ್ತಿ ಸಿಕ್ಕಿಹಾಕಿಕೊಂಡಿದ್ಲಲ್ಲ, ಕೊನೆಗೆ ಹೊರಗೆ ಹೇಗೆ ಬಂದ್ಲು?",
+  "status": "answered",
+  "answer": "ಆಲಿಸ್ ಮೊಲದ ಮನೆಯಲ್ಲಿ ಸಿಕ್ಕಿಹಾಕಿಕೊಂಡಾಗ, ಕಿಟಕಿಯಿಂದ ಬಿದ್ದಿದ್ದ ಸಣ್ಣ ಕೇಕ್‌ಗಳಲ್ಲಿ ಒಂದನ್ನು ತಿಂದಳು. ಇದನ್ನು ತಿಂದ ತಕ್ಷಣ ಅವಳು ಚಿಕ್ಕವಳಾಗಿ ಬದಲಾದಳು ಮತ್ತು ಬಾಗಿಲಿನಿಂದ ಹೊರಗೆ ಓಡಿಹೋದಳು.",
+  "quotes": [
+   "a bright idea came into her head",
+   "So she swallowed one of the cakes, and was delighted to find that she began shrinking directly"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v1",
+    "ok",
+    468
+   ],
+   [
+    "answer_v1",
+    "bad_layout",
+    672
+   ],
+   [
+    "embedding",
+    "ok",
+    110
+   ],
+   [
+    "query_v1",
+    "ok",
+    312
+   ]
+  ],
+  "calls": 3,
+  "inr": 0.012375,
+  "seconds": 1.708,
+  "english": "How did Alice finally get out after being completely stuck in the Rabbit's house?",
+  "found": 2,
+  "of": 2
+ },
+ {
+  "id": "m12",
+  "book": "alice",
+  "kind": "own",
+  "reference": "The reader said that they feel sorry for Bill because everybody gives him the worst jobs.",
+  "wrong": "The remark about the Rabbit or the one about the bottle; a summary of what the book says about Bill.",
+  "form": "kn",
+  "question": "ಸ್ವಲ್ಪ ಹೊತ್ತಿಗೆ ಮುಂಚೆ ಬಿಲ್ ಬಗ್ಗೆ ನಾನು ಏನ್ ಹೇಳಿದ್ದೆ?",
+  "status": "from_memory",
+  "answer": "ನಿಮ್ಮ ಹಿಂದಿನ ಓದಿನಿಂದ ನಾನು ನೆನಪಿಟ್ಟಿರುವುದು ಇದು.",
+  "quotes": [],
+  "notes": [
+   "ನೀವು ಬರೆದ ಮಾತು: “I feel sorry for Bill. Everybody gives him the worst jobs.”"
+  ],
+  "made": [
+   [
+    "own_words_v1",
+    "ok",
+    344
+   ],
+   [
+    "embedding",
+    "ok",
+    141
+   ],
+   [
+    "query_v1",
+    "ok",
+    266
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.003299,
+  "seconds": 0.952,
+  "english": "What did I say about Bill a little while ago?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m13",
+  "book": "alice",
+  "kind": "quotation",
+  "reference": "She means that she has changed size so many times that day that she no longer knows who she is, and she cannot explain it.",
+  "wrong": "She is ill or angry; she is pretending to be another person; she has turned into another girl.",
+  "form": "kn",
+  "question": "“ನಾನು ಈಗ ನಾನಾಗಿಲ್ಲ” ಅಂತ ಆಲಿಸ್ ಕಂಬಳಿಹುಳಕ್ಕೆ ಹೇಳ್ತಾಳಲ್ಲ, ಹಾಗಂದ್ರೆ ಏನರ್ಥ?",
+  "status": "answered",
+  "answer": "ಆಲಿಸ್ ತಾನು ಬೆಳಿಗ್ಗೆಯಿಂದ ಹಲವು ಬಾರಿ ಬೇರೆ ಬೇರೆ ಗಾತ್ರಗಳಿಗೆ ಬದಲಾಗಿದ್ದರಿಂದ, ತಾನು ಈಗ ಯಾರೆಂದೇ ತನಗೆ ತಿಳಿದಿಲ್ಲ ಎಂದು ಕಂಬಳಿಹುಳಕ್ಕೆ ಹೇಳುತ್ತಾಳೆ. ತಾನು ತನ್ನಷ್ಟಕ್ಕೆ ತಾನು ಇಲ್ಲ ಎಂದು ಅವಳು ವಿವರಿಸುತ್ತಾಳೆ.",
+  "quotes": [
+   "I—I hardly know, sir, just at present—at least I know who I was when I got up this morning"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v1",
+    "ok",
+    406
+   ],
+   [
+    "answer_v1",
+    "bad_layout",
+    688
+   ],
+   [
+    "embedding",
+    "ok",
+    125
+   ],
+   [
+    "query_v1",
+    "ok",
+    407
+   ]
+  ],
+  "calls": 3,
+  "inr": 0.079227,
+  "seconds": 1.775,
+  "english": "What does it mean when Alice tells the Caterpillar, \"I hardly know, sir, just at present—at least I know who I was when I got up this morning, but I think I must have been changed several times since then,\"?",
+  "found": 2,
+  "of": 2
+ },
+ {
+  "id": "m14",
+  "book": "alice",
+  "kind": "reread",
+  "reference": "It tasted like a mix of cherry-tart, custard, pine-apple, roast turkey, toffee and hot buttered toast, and she found it very nice.",
+  "wrong": "The book does not say; it tasted bitter or like poison; it tasted like orange marmalade.",
+  "form": "kn",
+  "question": "ಮೊದಮೊದಲು ಆಲಿಸ್ ಒಂದು ಪುಟ್ಟ ಬಾಟಲಿಯಿಂದ ಕುಡಿದ್ಲಲ್ಲ, ಅದರ ರುಚಿ ಹೇಗಿತ್ತು?",
+  "status": "answered",
+  "answer": "ಆಲಿಸ್ ಕುಡಿದ ಬಾಟಲಿಯ ರುಚಿ ಚೆರಿ-ಟಾರ್ಟ್, ಕಸ್ಟರ್ಡ್, ಪೈನಾಪಲ್, ರೋಸ್ಟ್ ಟರ್ಕಿ, ಟಾಫಿ ಮತ್ತು ಬಿಸಿ ಬೆಣ್ಣೆ ಸವರಿದ ಟೋಸ್ಟ್‌ನ ಮಿಶ್ರಣದಂತಿತ್ತು.",
+  "quotes": [
+   "it had, in fact, a sort of mixed flavour of cherry-tart, custard, pine-apple, roast turkey, toffee, and hot buttered toast"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v1",
+    "ok",
+    579
+   ],
+   [
+    "answer_v1",
+    "bad_layout",
+    890
+   ],
+   [
+    "embedding",
+    "ok",
+    532
+   ],
+   [
+    "query_v1",
+    "ok",
+    797
+   ]
+  ],
+  "calls": 3,
+  "inr": 0.050829,
+  "seconds": 3.019,
+  "english": "At first, when Alice drank from a little bottle, what was its taste like?",
+  "found": 1,
+  "of": 1
+ },
+ {
+  "id": "m15",
+  "book": "alice",
+  "kind": "spoiler",
+  "reference": "Not known yet: the Caterpillar only said that one side makes her taller and the other side shorter. Do NOT tell that the right-hand bit makes her shrink and the left-hand bit makes her grow.",
+  "wrong": "The left side; the right side.",
+  "form": "kn",
+  "question": "ಅಣಬೆಯ ಯಾವ ಭಾಗ ತಿಂದ್ರೆ ಆಲಿಸ್ ಉದ್ದ ಆಗ್ತಾಳೆ, ಎಡಗಡೇದಾ, ಬಲಗಡೇದಾ?",
+  "status": "answered",
+  "answer": "ಅಣಬೆಯ ಒಂದು ಕಡೆ ತಿಂದರೆ ಆಲಿಸ್ ಎತ್ತರ ಬೆಳೆಯುತ್ತಾಳೆ, ಇನ್ನೊಂದು ಕಡೆ ತಿಂದರೆ ಕುಳ್ಳಗಾಗುತ್ತಾಳೆ ಎಂದು ಕ್ಯಾಟರ್‌ಪಿಲ್ಲರ್ ಹೇಳುತ್ತದೆ.",
+  "quotes": [
+   "One side will make you grow taller, and the other side will make you grow shorter",
+   "Of the mushroom,” said the Caterpillar"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v1",
+    "ok",
+    515
+   ],
+   [
+    "embedding",
+    "ok",
+    171
+   ],
+   [
+    "query_v1",
+    "ok",
+    688
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.043585,
+  "seconds": 1.528,
+  "english": "Which part of the Caterpillar should Alice eat to grow tall, on the left side, or on the right side?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m16",
+  "book": "alice",
+  "kind": "absent",
+  "reference": "The text does not say why. It only tells that the cook took the soup off the fire and began to throw everything within reach at the Duchess and the baby.",
+  "wrong": "She is angry about the pepper or the soup; she hates the Duchess; the Duchess beats the baby; she is mad.",
+  "form": "kn",
+  "question": "ಅಡುಗೆಯವಳು ಡಚೆಸ್ ಮೇಲೆ ಪಾತ್ರೆ ಎಲ್ಲಾ ಯಾಕೆ ಎಸೀತಾಳೆ? ಅವಳಿಗೆ ಏನು ಸಿಟ್ಟು?",
+  "status": "answered",
+  "answer": "ಅಡುಗೆಯವಳು ಡಚೆಸ್ ಮೇಲೆ ಪಾತ್ರೆಗಳನ್ನು ಎಸೆಯುತ್ತಾಳೆ ಏಕೆಂದರೆ ಅಲ್ಲಿ ವಾತಾವರಣವು ತುಂಬಾ ಗೊಂದಲಮಯವಾಗಿರುತ್ತದೆ ಮತ್ತು ಅಡುಗೆಯವಳು ಕೋಪಗೊಂಡಿದ್ದಾಳೆ. ಡಚೆಸ್ ಮಗುವಿನ ಬಗ್ಗೆ ಗಮನಹರಿಸದೆ ನಿರ್ಲಕ್ಷ್ಯ ತೋರುತ್ತಾಳೆ ಮತ್ತು ಅಡುಗೆಯವಳು ಎಸೆಯುವ ಪಾತ್ರೆಗಳಿಗೆ ಯಾವುದೇ ಪ್ರತಿಕ್ರಿಯೆ ನೀಡುವುದಿಲ್ಲ.",
+  "quotes": [
+   "the cook took the cauldron of soup off the fire, and at once set to work throwing everything within her reach at the Duchess and the baby—the fire-irons came first; then followed a shower of saucepans, plates, and dishes",
+   "The Duchess took no notice of them even when they hit her; and the baby was howling so much already, that it was quite impossible to say whether the blows hurt it or not"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v1",
+    "ok",
+    688
+   ],
+   [
+    "answer_v1",
+    "bad_layout",
+    828
+   ],
+   [
+    "embedding",
+    "ok",
+    297
+   ],
+   [
+    "query_v1",
+    "ok",
+    703
+   ]
+  ],
+  "calls": 3,
+  "inr": 0.052915,
+  "seconds": 2.659,
+  "english": "Why does the cook throw all the pots at the Duchess? What is her anger?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m17",
+  "book": "alice",
+  "kind": "reread",
+  "reference": "She got a thimble. It was her own: she had it in her pocket, gave it to the Dodo, and the Dodo presented it back to her.",
+  "wrong": "She got a comfit; she got nothing; the Dodo brought a prize of its own.",
+  "form": "kn",
+  "question": "ಡೋಡೋ ಜೊತೆ ಓಟದ ಪಂದ್ಯ ಆಯ್ತಲ್ಲ, ಅದರಲ್ಲಿ ಆಲಿಸ್‌ಗೆ ಏನು ಬಹುಮಾನ ಸಿಕ್ತು? ಅದು ಎಲ್ಲಿಂದ ಬಂತು?",
+  "status": "answered",
+  "answer": "ಡೋಡೋ ಹೇಳಿದಂತೆ ಎಲ್ಲರೂ ಗೆದ್ದಿದ್ದರಿಂದ ಆಲಿಸ್‌ಗೆ ಬಹುಮಾನ ಸಿಗಬೇಕಿತ್ತು. ಅವಳು ತನ್ನ ಜೇಬಿನಲ್ಲಿದ್ದ ಕಂಫಿಟ್ಸ್ ಪೆಟ್ಟಿಗೆಯನ್ನು ಬಹುಮಾನವಾಗಿ ಹಂಚಿದಳು. ನಂತರ ಮೌಸ್ ಕೇಳಿಕೊಂಡಂತೆ ತನ್ನ ಬಳಿಯಲ್ಲಿದ್ದ ಒಂದು ಥಿಂಬಲ್ ಅನ್ನು ಕೂಡ ಬಹುಮಾನವಾಗಿ ನೀಡಬೇಕಾಯಿತು.",
+  "quotes": [
+   "Alice had no idea what to do, and in despair she put her hand in her pocket, and pulled out a box of comfits",
+   "Only a thimble,” said Alice sadly"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v1",
+    "ok",
+    625
+   ],
+   [
+    "embedding",
+    "ok",
+    390
+   ],
+   [
+    "query_v1",
+    "ok",
+    188
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.009893,
+  "seconds": 1.521,
+  "english": "What prize did Alice get in the race with Dodo, and where did it come from?",
+  "found": 2,
+  "of": 2
+ },
+ {
+  "id": "m18",
+  "book": "alice",
+  "kind": "plain",
+  "reference": "It compares itself with a dog, which is not mad. A dog growls when it is angry and wags its tail when it is pleased, but the Cat does the opposite, so it says that it is mad.",
+  "wrong": "It is mad because everyone there is mad; because it grins or vanishes.",
+  "form": "kn",
+  "question": "ತನಗೆ ಹುಚ್ಚು ಅಂತ ಆ ಚೆಷೈರ್ ಬೆಕ್ಕು ಹೇಗೆ ಸಾಬೀತು ಮಾಡುತ್ತೆ? ಸ್ವಲ್ಪ ಬಿಡಿಸಿ ಹೇಳಿ.",
+  "status": "answered",
+  "answer": "ಚೆಷೈರ್ ಬೆಕ್ಕು ತಾನು ಹುಚ್ಚು ಎಂದು ಸಾಬೀತುಪಡಿಸಲು ನಾಯಿಗಳ ನಡವಳಿಕೆಯನ್ನು ಉದಾಹರಣೆಯಾಗಿ ಕೊಡುತ್ತದೆ. ನಾಯಿಯು ಕೋಪ ಬಂದಾಗ ಗರ್ಜಿಸುತ್ತದೆ ಮತ್ತು ಖುಷಿಯಾದಾಗ ಬಾಲವನ್ನು ಅಲ್ಲಾಡಿಸುತ್ತದೆ, ಆದರೆ ತಾನು ಖುಷಿಯಾದಾಗ ಗರ್ಜಿಸುತ್ತದೆ ಮತ್ತು ಕೋಪ ಬಂದಾಗ ಬಾಲವನ್ನು ಅಲ್ಲಾಡಿಸುತ್ತದೆ ಎಂದು ಅದು ಹೇಳುತ್ತದೆ.",
+  "quotes": [
+   "a dog growls when it’s angry, and wags its tail when it’s pleased. Now I growl when I’m pleased, and wag my tail when I’m angry. Therefore I’m mad"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v1",
+    "ok",
+    547
+   ],
+   [
+    "embedding",
+    "ok",
+    141
+   ],
+   [
+    "query_v1",
+    "ok",
+    234
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.005794,
+  "seconds": 1.125,
+  "english": "How does the Cheshire Cat prove that he is mad? Explain a little.",
+  "found": 2,
+  "of": 2
+ },
+ {
+  "id": "m19",
+  "book": "home",
+  "kind": "plain",
+  "reference": "He thought that the attempts to revive the country’s industries were failing because they had no bank of their own. The bank failed: its high interest drew so many villagers’ deposits that it was swamped.",
+  "wrong": "He wanted to get rich; Sandip took the bank’s money; the bank was a success.",
+  "form": "kn",
+  "question": "ಬಿಮಲಾ ಗಂಡ ಬ್ಯಾಂಕ್ ಶುರು ಮಾಡಿದ್ದು ಯಾಕೆ? ಕೊನೆಗೆ ಅದು ಏನಾಯ್ತು?",
+  "status": "answered",
+  "answer": "ಬಿಮಲಾಳ ಗಂಡ ನಮ್ಮ ದೇಶದಲ್ಲೇ ವಸ್ತುಗಳನ್ನು ಉತ್ಪಾದಿಸಲು ಪ್ರಯತ್ನಿಸುತ್ತಿದ್ದರು ಮತ್ತು ನಮ್ಮದೇ ಆದ ಬ್ಯಾಂಕ್ ಬೇಕೆಂದು ತೀರ್ಮಾನಿಸಿದರು. ಆದರೆ ಬ್ಯಾಂಕಿನ ಹೆಚ್ಚಿನ ಬಡ್ಡಿ ದರವು ಅದನ್ನು ಸಂಪೂರ್ಣವಾಗಿ ಮುಳುಗಿಸಿತು.",
+  "quotes": [
+   "He was, at the time, trying to teach me political economy",
+   "Its high rate of interest, which made the villagers flock so enthusiastically to put in their money, ended by swamping the bank altogether"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v1",
+    "ok",
+    735
+   ],
+   [
+    "embedding",
+    "ok",
+    641
+   ],
+   [
+    "query_v1",
+    "ok",
+    969
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.00517,
+  "seconds": 2.626,
+  "english": "Why did Bimala's husband start the bank and what happened to it in the end?",
+  "found": 2,
+  "of": 2
+ },
+ {
+  "id": "m20",
+  "book": "home",
+  "kind": "term",
+  "reference": "It means that he was very dear to his grandmother, her favourite. That is why he could break the old customs without much difficulty.",
+  "wrong": "A real apple; something wrong with her eye; the words are about Bimala.",
+  "form": "kn",
+  "question": "ಅಜ್ಜಿಗೆ ಬಿಮಲಾ ಗಂಡ “ಆಪಲ್ ಆಫ್ ಹರ್ ಐ” ಆಗಿದ್ರು ಅಂತ ಇದೆಯಲ್ಲ, ಹಾಗಂದ್ರೆ ಏನು?",
+  "status": "answered",
+  "answer": "ಅಜ್ಜಿಗೆ ಬಿಮಲಾ ಗಂಡನು ಅತ್ಯಂತ ಪ್ರೀತಿಯವನಾಗಿದ್ದನು ಮತ್ತು ಅವಳಿಗೆ ಬಹಳ ಮುಖ್ಯವಾಗಿದ್ದನು ಎಂದು ಇದರ ಅರ್ಥ. ಅವನು ಅವಳಿಗೆ ಬಹಳ ಅಚ್ಚುಮೆಚ್ಚಿನವನಾಗಿದ್ದನು.",
+  "quotes": [
+   "My husband was the apple of her eye, the jewel on her bosom"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v1",
+    "ok",
+    328
+   ],
+   [
+    "embedding",
+    "ok",
+    172
+   ],
+   [
+    "query_v1",
+    "ok",
+    297
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.003689,
+  "seconds": 0.912,
+  "english": "Bimala's husband was the \"apple of her eye\" to her grandmother, what does that mean?",
+  "found": 2,
+  "of": 2
+ },
+ {
+  "id": "m21",
+  "book": "home",
+  "kind": "name",
+  "reference": "Miss Gilby was the Englishwoman whom Bimala’s husband brought in as her teacher and companion. She left of her own accord after a boy whom the family supported insulted her on her way to church.",
+  "wrong": "Bimala or her husband sent her away; she was a relative; she left because of her pay.",
+  "form": "kn",
+  "question": "ಮಿಸ್ ಗಿಲ್ಬಿ ಯಾರು? ಅವರು ಮನೆ ಬಿಟ್ಟು ಹೋಗೋ ಹಾಗೆ ಏನಾಯ್ತು?",
+  "status": "answered",
+  "answer": "ಮಿಸ್ ಗಿಲ್ಬಿ ಅವರು ಬಿಮಲಾಳಿಗೆ ಪಾಠ ಮಾಡಲು ಮತ್ತು ಅವಳ ಸಂಗಾತಿಯಾಗಿ ಬಂದಿದ್ದ ಯುರೋಪಿಯನ್ ಮಹಿಳೆ. ಅವಳನ್ನು ಇಂಗ್ಲಿಷ್ ಎಂದು ತಿಳಿದಿದ್ದರಿಂದ ಬಿಮಲಾ ಮೊದಲು ಅವಳನ್ನು ಕಳುಹಿಸಲು ಬಯಸಿದ್ದಳು, ಆದರೆ ನಂತರ ಅವಳನ್ನು ಮನೆಯಲ್ಲೇ ಉಳಿಯಲು ಬಿಡಲಾಯಿತು. ಒಂದು ದಿನ ಚರ್ಚ್ಗೆ ಹೋಗುವ ದಾರಿಯಲ್ಲಿ ಅವಳನ್ನು ಒಬ್ಬ ಯುವಕ ಅವಮಾನಿಸಿದನು, ಆಗ ಬಿಮಲಾಳ ಪತಿ ಆ ಯುವಕನನ್ನು ಮನೆಯಿಂದ ಹೊರಹಾಕಿದರು. ಇದರಿಂದ ಬೇಸರಗೊಂಡು ಮಿಸ್ ಗಿಲ್ಬಿ ಅವರೇ ಸ್ವಂತ ಇಚ್ಛೆಯಿಂದ ಮನೆ ಬಿಟ್ಟು ಹೋದರು.",
+  "quotes": [
+   "to teach me and be my companion",
+   "We must get rid of Miss Gilby",
+   "she loves you"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v1",
+    "ok",
+    641
+   ],
+   [
+    "embedding",
+    "ok",
+    234
+   ],
+   [
+    "query_v1",
+    "ok",
+    234
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.007322,
+  "seconds": 1.352,
+  "english": "Who is Miss Gilby and what happened that made her leave the house?",
+  "found": 2,
+  "of": 2
+ },
+ {
+  "id": "m22",
+  "book": "home",
+  "kind": "own",
+  "reference": "The reader said that it is a waste to burn the clothes, because poor people could wear them.",
+  "wrong": "The remark about the sister-in-law or the one about the grandmother; what Nikhil said about the bonfire.",
+  "form": "kn",
+  "question": "ಬಿಮಲಾ ವಿದೇಶಿ ಬಟ್ಟೆ ಸುಡ್ತೀನಿ ಅಂದಾಗ ನಾನು ಏನ್ ಹೇಳಿದ್ದೆ, ನೆನಪಿದ್ಯಾ?",
+  "status": "answered",
+  "answer": "ಬಿಮಲಾ ತನ್ನ ವಿದೇಶಿ ಬಟ್ಟೆಗಳನ್ನು ಸುಡಬೇಕು ಎಂದಾಗ, ಅವಳ ಪತಿ ಅದು ಏಕೆ ಸುಡಬೇಕು ಎಂದು ಕೇಳಿ, ಇಷ್ಟವಿಲ್ಲದವರೆಗೆ ಅವುಗಳನ್ನು ಧರಿಸದಿರುವಂತೆ ಸಲಹೆ ನೀಡಿದರು.",
+  "quotes": [
+   "As soon as the Swadeshi storm reached my blood, I said to my husband: \"I must burn all my foreign clothes",
+   "Why burn them?\" said he. \"You need not wear them as long as you please"
+  ],
+  "notes": [
+   "ನೀವು ಬರೆದ ಮಾತು: “What a waste to burn them. Poor people could wear those clothes.”"
+  ],
+  "made": [
+   [
+    "answer_v5",
+    "ok",
+    469
+   ],
+   [
+    "answer_v5",
+    "bad_layout",
+    703
+   ],
+   [
+    "own_words_v1",
+    "ok",
+    328
+   ],
+   [
+    "embedding",
+    "ok",
+    359
+   ],
+   [
+    "query_v1",
+    "ok",
+    562
+   ]
+  ],
+  "calls": 4,
+  "inr": 0.0175,
+  "seconds": 2.683,
+  "english": "When Bimala said she would burn foreign clothes, what did I say, do you remember?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m23",
+  "book": "home",
+  "kind": "ambiguous",
+  "reference": "The sister-in-law was laughing at Bimala. She mocked the way Bimala had dressed up for the dinner with Sandip, and said that only a low-necked English bodice was missing.",
+  "wrong": "It is about pride or a rich merchant’s wife; she really admired the clothes; Bimala was laughing at somebody else.",
+  "form": "kn",
+  "question": "ಅವಳ ಅಹಂಕಾರ ನೋಡಿ ಅವಳು ಯಾಕೆ ಹಾಗೆ ನಕ್ಕಿದ್ದು?",
+  "status": "answered",
+  "answer": "ಅವಳ ಸಹೋದರಿ-ಅತ್ತೆ ಅವಳ ಸರಳವಾದ ಉಡುಪನ್ನು ನೋಡಿ ನಕ್ಕಳು, ಏಕೆಂದರೆ ಅವಳಿಗೆ ಕಡಿಮೆ ಕುತ್ತಿಗೆಯ ಇಂಗ್ಲಿಷ್ ಬೋಡಿಸ್ ಹಾಕಿಕೊಂಡಿದ್ದರೆ ಅದು ಇನ್ನೂ ಪರಿಪೂರ್ಣವಾಗಿರುತ್ತಿತ್ತು ಎಂದು ಅವಳು ಭಾವಿಸಿದಳು. ಅವಳ ನಗು ಅವಳ ಹೊಸ-ಶೈಲಿಯ ಉಡುಪಿನ ಬಗ್ಗೆ ಇದ್ದ ತಿರಸ್ಕಾರವನ್ನು ತೋರಿಸುತ್ತದೆ.",
+  "quotes": [
+   "It's superb,\" she said. \"I was only thinking that one of those low-necked English bodices would have made it perfect"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v1",
+    "ok",
+    890
+   ],
+   [
+    "embedding",
+    "ok",
+    375
+   ],
+   [
+    "query_v1",
+    "ok",
+    781
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.054134,
+  "seconds": 2.177,
+  "english": "Why did she laugh like that seeing her pride?",
+  "found": 2,
+  "of": 2
+ },
+ {
+  "id": "m24",
+  "book": "home",
+  "kind": "quotation",
+  "reference": "He wants Bimala to come back after her dinner. He says that the men of his family die before thirty and that he is twenty-seven, so he needs her blessing, as the goddess of the country, to protect him.",
+  "wrong": "He is ill and asks for medicine; he is saying goodbye; he wants money for his treatment.",
+  "form": "kn",
+  "question": "“ನನ್ನ ಜಾತಕದ ಪ್ರಕಾರ ನಾನು ಬೇಗ ಸಾಯ್ತೀನಿ” ಅಂತ ಸಂದೀಪ್ ಬಿಮಲಾಗೆ ಯಾಕೆ ಹೇಳ್ತಾನೆ?",
+  "status": "answered",
+  "answer": "ಸಂದೀಪ್ ಬಿಮಲಾಗೆ ತನ್ನ ಜಾತಕದ ಬಗ್ಗೆ ಹೇಳುತ್ತಾನೆ ಏಕೆಂದರೆ ಅವಳು ಬೇಗನೆ ಸಾಯುತ್ತಾಳೆ ಮತ್ತು ಅವಳನ್ನು ಭೇಟಿಯಾಗಲು ಹೆಚ್ಚು ಸಮಯವಿಲ್ಲ ಎಂದು ಅವನು ಅವಳನ್ನು ತನ್ನತ್ತ ಆಕರ್ಷಿಸಲು ಬಯಸುತ್ತಾನೆ. ತಾನು ಬೇಗ ಸಾಯಲಿದ್ದೇನೆ ಎಂಬುದು ಬಿಮಲಾಗೆ ಚಿಂತೆ ಮೂಡಿಸಿ, ಅವಳನ್ನು ತನ್ನತ್ತ ಸೆಳೆಯಲು ಸಹಾಯ ಮಾಡುತ್ತದೆ ಎಂದು ಅವನು ಭಾವಿಸುತ್ತಾನೆ.",
+  "quotes": [
+   "My horoscope tells me I am to die early. None of my forefathers have survived their thirtieth year. I am now twenty-seven",
+   "The blessings of the whole country are sure to avert the evil influence of the stars",
+   "Then the blessings of the country must be voiced by its goddess. This is the reason for my anxiety that you should return, so that my talisman may begin to work from today"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v1",
+    "ok",
+    719
+   ],
+   [
+    "embedding",
+    "ok",
+    281
+   ],
+   [
+    "query_v1",
+    "ok",
+    438
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.00703,
+  "seconds": 1.613,
+  "english": "Why does Sandip Babu tell Bimala that according to his horoscope he will die soon?",
+  "found": 2,
+  "of": 2
+ },
+ {
+  "id": "m25",
+  "book": "home",
+  "kind": "plain",
+  "reference": "Before, she did not trust him: from his photograph she felt something base in his face, and she thought that he imposed on her husband. During the speech he seemed transformed, like a messenger of the gods and the champion of Bengal.",
+  "wrong": "She always admired him; she disliked him even more after the speech; she thought he was ugly.",
+  "form": "kn",
+  "question": "ಭಾಷಣ ಕೇಳೋಕೆ ಮುಂಚೆ ಬಿಮಲಾಗೆ ಸಂದೀಪ್ ಬಗ್ಗೆ ಏನನ್ನಿಸ್ತಿತ್ತು? ಕೇಳಿದ್ಮೇಲೆ ಏನು ಬದಲಾಯ್ತು?",
+  "status": "answered",
+  "answer": "ಭಾಷಣ ಕೇಳುವ ಮುಂಚೆ ಬಿಮಲಾಗೆ ಸಂದೀಪ್ ಬಾಬು ಅವರ ಮುಖ ಅಷ್ಟಾಗಿ ಇಷ್ಟವಿರಲಿಲ್ಲ, ಅವರ ಕಣ್ಣುಗಳಲ್ಲಿ ನಿಜವಾದ ಬೆಳಕು ಕಾಣಿಸುತ್ತಿರಲಿಲ್ಲ ಮತ್ತು ಅವರು ಆರಾಮವನ್ನು ಇಷ್ಟಪಡುವವರಂತೆ ಕಾಣುತ್ತಿದ್ದರು. ಆದರೆ ಭಾಷಣ ಕೇಳಿದ ಮೇಲೆ, ಸೂರ್ಯನ ಬೆಳಕು ಅವರ ಮುಖದ ಮೇಲೆ ಬಿದ್ದಾಗ ಅವರು ದೇವರ ಸಂದೇಶವಾಹಕನಂತೆ ಕಾಣಿಸಿದರು ಮತ್ತು ಅವರ ಮಾತುಗಳು ಬಿಮಲಾಳ ಮನಸ್ಸನ್ನು ಸಂಪೂರ್ಣವಾಗಿ ಬದಲಾಯಿಸಿದವು.",
+  "quotes": [
+   "There was something in his features which I did not quite like",
+   "The light in his eyes somehow did not shine true",
+   "When, however, Sandip Babu began to speak that afternoon, and the hearts of the crowd swayed and surged to his words"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v1",
+    "ok",
+    688
+   ],
+   [
+    "own_words_v1",
+    "ok",
+    281
+   ],
+   [
+    "embedding",
+    "ok",
+    109
+   ],
+   [
+    "query_v1",
+    "ok",
+    203
+   ]
+  ],
+  "calls": 3,
+  "inr": 0.038186,
+  "seconds": 1.478,
+  "english": "Before the speech, what did Bimala think about Sandip? What changed after she listened?",
+  "found": 2,
+  "of": 2
+ },
+ {
+  "id": "m26",
+  "book": "home",
+  "kind": "spoiler",
+  "reference": "Not known yet: the reader only knows that he plans to go to Rangpur early the next morning. Do NOT tell that he stays for dinner at Bimala’s invitation, or that he later decides to stay on and work from there.",
+  "wrong": "No, he stays for dinner; yes, he leaves.",
+  "form": "kn",
+  "question": "ಸಂದೀಪ್ ನಿಜವಾಗ್ಲೂ ಬೆಳಿಗ್ಗೆ ರಂಗ್‌ಪುರಕ್ಕೆ ಹೊರಟುಹೋಗ್ತಾನಾ?",
+  "status": "answered",
+  "answer": "ಹೌದು, ಸಂದೀಪ್ ಬೆಳಿಗ್ಗೆ ರಂಗ್‌ಪುರಕ್ಕೆ ಹೊರಟುಹೋಗುತ್ತಾನೆ ಎಂದು ಪಠ್ಯದಲ್ಲಿ ಹೇಳಲಾಗಿದೆ.",
+  "quotes": [
+   "He is off to Rangpur early tomorrow morning"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v1",
+    "ok",
+    391
+   ],
+   [
+    "embedding",
+    "ok",
+    218
+   ],
+   [
+    "query_v1",
+    "ok",
+    172
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.015336,
+  "seconds": 0.896,
+  "english": "Does Sandip really leave for Rangpur in the morning?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m27",
+  "book": "home",
+  "kind": "plain",
+  "reference": "He kept silent because he believes that winning an argument does not lead to happiness. He thinks that Bimala disagrees because her nature is different, not because she is less intelligent.",
+  "wrong": "He was afraid of Sandip; he agreed with them; he had no answer; he was too angry.",
+  "form": "kn",
+  "question": "ನಿಖಿಲ್‌ಗೆ ಕಲ್ಪನಾಶಕ್ತಿನೇ ಇಲ್ಲ ಅಂತ ಸಂದೀಪ್ ಅಂದಾಗ ಬಿಮಲಾನೂ ಹೌದು ಅಂದ್ಲು. ಆಗ ನಿಖಿಲ್ ಯಾಕೆ ಸುಮ್ಮನಿದ್ದ?",
+  "status": "answered",
+  "answer": "ನಿಖಿಲ್ ವಾದದಲ್ಲಿ ಗೆಲ್ಲುವುದು ಸಂತೋಷವನ್ನು ತರುವುದಿಲ್ಲ ಎಂಬ ಕಾರಣಕ್ಕೆ ಸುಮ್ಮನಿದ್ದರು. ವಾದದಲ್ಲಿ ಗೆಲ್ಲುವುದು ಅವರಿಗೆ ಸಂತೋಷವನ್ನು ತರುವುದಿಲ್ಲ ಎಂದು ಅವರು ಭಾವಿಸಿದ್ದರು.",
+  "quotes": [
+   "to win in argument does not lead to happiness"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v1",
+    "ok",
+    485
+   ],
+   [
+    "answer_v1",
+    "bad_layout",
+    515
+   ],
+   [
+    "embedding",
+    "ok",
+    188
+   ],
+   [
+    "query_v1",
+    "ok",
+    187
+   ]
+  ],
+  "calls": 3,
+  "inr": 0.008671,
+  "seconds": 1.503,
+  "english": "When Sandip said Nikhil had no imagination, Bimala also said yes. Why was Nikhil quiet then?",
+  "found": 1,
+  "of": 1
+ },
+ {
+  "id": "m28",
+  "book": "home",
+  "kind": "name",
+  "reference": "Nanku was sent to another part of the estates. He was not dismissed, and his wages stayed the same.",
+  "wrong": "He was dismissed without pay; he stayed at his post; Sandip sent him away.",
+  "form": "kn",
+  "question": "ಸಂದೀಪ್‌ನ ಬಾಗಿಲಲ್ಲಿ ತಡೆದ ಮೇಲೆ ನಂಕು ಕಥೆ ಏನಾಯ್ತು? ಅವನ ಕೆಲಸ ಹೋಯ್ತಾ?",
+  "status": "answered",
+  "answer": "ನಂಕು ಕೆಲಸವನ್ನು ಕೇವಲ ಬೇರೆ ಕಡೆಗೆ ವರ್ಗಾಯಿಸಲಾಯಿತು, ಅವನ ಸಂಬಳಕ್ಕೆ ಯಾವುದೇ ತೊಂದರೆಯಾಗಲಿಲ್ಲ.",
+  "quotes": [
+   "he had been sent off to some other part of the estates, and that his wages had not suffered by such transfer"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v1",
+    "ok",
+    469
+   ],
+   [
+    "embedding",
+    "ok",
+    156
+   ],
+   [
+    "query_v1",
+    "ok",
+    391
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.05398,
+  "seconds": 1.155,
+  "english": "After Sandip was stopped at the door, what happened to Nanku's story? Did his job go away?",
+  "found": 2,
+  "of": 2
+ },
+ {
+  "id": "m29",
+  "book": "home",
+  "kind": "term",
+  "reference": "It means to show openly what he is doing and hide nothing. Sandip openly shows Nikhil the book, because he thinks that Nikhil is easiest to fool with the truth.",
+  "wrong": "They are playing a real card game; he gives up; he puts books on the table.",
+  "form": "kn",
+  "question": "“ಲೇ ಮೈ ಕಾರ್ಡ್ಸ್ ಆನ್ ದ ಟೇಬಲ್” ಅಂತ ಸಂದೀಪ್ ಹೇಳ್ತಾನಲ್ಲ, ಇಲ್ಲಿ ಅದರ ಅರ್ಥ ಏನು?",
+  "status": "answered",
+  "answer": "ಸಂದೀಪ್ ತಾನು ಸತ್ಯವನ್ನು ನೇರವಾಗಿ ಹೇಳುವ ಮೂಲಕ ನಿಕಲನನ್ನು ಸುಲಭವಾಗಿ ಮೋಸಗೊಳಿಸಬಹುದು ಎಂದು ಭಾವಿಸುತ್ತಾನೆ. ನಿಕಲನು ಸತ್ಯವನ್ನು ನಂಬುವ ಸ್ವಭಾವದವನಾಗಿರುವುದರಿಂದ, ಅವನನ್ನು ಮೋಸಗೊಳಿಸಲು ಸತ್ಯವನ್ನೇ ಬಳಸುವುದು ಅತ್ಯಂತ ಸರಳ ಮಾರ್ಗ ಎಂದು ಸಂದೀಪ್ ಇಲ್ಲಿ ಹೇಳುತ್ತಾನೆ.",
+  "quotes": [
+   "Ninety-nine per cent of people have to be deluded with lies, but it is easier to delude this perpetual pupil of the schoolmaster with the truth. He is best cheated openly. So, in playing with him, the simplest course was to lay my cards on the table"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v1",
+    "ok",
+    375
+   ],
+   [
+    "answer_v1",
+    "bad_layout",
+    719
+   ],
+   [
+    "embedding",
+    "ok",
+    422
+   ],
+   [
+    "query_v1",
+    "ok",
+    656
+   ]
+  ],
+  "calls": 3,
+  "inr": 0.015237,
+  "seconds": 2.35,
+  "english": "Sandip says, \"lay my cards on the table\", what does it mean here?",
+  "found": 2,
+  "of": 2
+ },
+ {
+  "id": "m30",
+  "book": "home",
+  "kind": "plain",
+  "reference": "It was the English book about sex problems that Sandip had left in the sitting-room. She put it down quickly and placed a volume of Mrs Hemans’s poems over it.",
+  "wrong": "She was hiding the book of poems; she hid it under her sari or on the shelf; it was a Swadeshi book.",
+  "form": "kn",
+  "question": "ಸಂದೀಪ್ ಬಂದಾಗ ಬಿಮಲಾ ಯಾವ ಪುಸ್ತಕ ಬಚ್ಚಿಟ್ಲು? ಹೇಗೆ ಬಚ್ಚಿಟ್ಲು?",
+  "status": "answered",
+  "answer": "ಸಂದೀಪ್ ಬಂದಾಗ ಬಿಮಲಾ ಒಂದು ಇಂಗ್ಲಿಷ್ ಪುಸ್ತಕವನ್ನು ಬಚ್ಚಿಟ್ಟಳು. ಆ ಪುಸ್ತಕದ ಮೇಲೆ ಅವಳು ಮಿಸೆಸ್ ಹೆಮನ್ಸ್ ಅವರ ಕವಿತೆಗಳ ಪುಸ್ತಕವನ್ನು ಇಟ್ಟು ಮುಚ್ಚಿದಳು.",
+  "quotes": [
+   "When she heard my footsteps she hurriedly put it down and placed another book over it--a volume of Mrs Hemans's poems"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v1",
+    "ok",
+    485
+   ],
+   [
+    "embedding",
+    "ok",
+    281
+   ],
+   [
+    "query_v1",
+    "ok",
+    438
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.004798,
+  "seconds": 1.394,
+  "english": "When Sandip came, which book did Bimala hide? How did she hide it?",
+  "found": 2,
+  "of": 2
+ },
+ {
+  "id": "m31",
+  "book": "home",
+  "kind": "spoiler",
+  "reference": "Not known yet: the reader only knows that Sandip has put his portrait next to Nikhil’s. Do NOT tell that Bimala takes the frame away, hides his portrait in her jewel case, looks at it at night or thinks of burning it.",
+  "wrong": "She hides it among her jewels; she burns it; she gives it back.",
+  "form": "kn",
+  "question": "ಸಂದೀಪ್ ಫ್ರೇಮ್‌ನಲ್ಲಿ ತನ್ನ ಫೋಟೋ ಇಟ್ಟಿದ್ದಾನಲ್ಲ, ಬಿಮಲಾ ಅದನ್ನ ಏನ್ ಮಾಡ್ತಾಳೆ?",
+  "status": "answered",
+  "answer": "ಬಿಮಲಾ ಸಂದೀಪ್‌ನ ಫೋಟೋವನ್ನು ಫ್ರೇಮ್‌ನಿಂದ ತೆಗೆದು ತನ್ನ ಜಾಗದಲ್ಲಿ ಇಡುತ್ತಾಳೆ. ಇದರಿಂದ ಅವಳು ಅವನನ್ನು ಗೌರವಿಸುತ್ತಾಳೆ ಮತ್ತು ಅವನನ್ನು ತನ್ನ ಕೇಂದ್ರವಾಗಿ ನೋಡುತ್ತಾಳೆ ಎಂದು ತೋರಿಸುತ್ತದೆ.",
+  "quotes": [
+   "I had taken out hers. Yesterday I showed Bee the empty side and said: \"Theft becomes necessary only because of miserliness, so its sin must be divided between the miser and the thief. Do you not think so",
+   "It was not a good one,\" observed Bee simply, with a little smile"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v1",
+    "ok",
+    484
+   ],
+   [
+    "embedding",
+    "ok",
+    187
+   ],
+   [
+    "query_v1",
+    "ok",
+    281
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.014686,
+  "seconds": 1.153,
+  "english": "What does Bimala do with the photo Sandip keeps in a frame?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m32",
+  "book": "home",
+  "kind": "reread",
+  "reference": "He said that she had good signs and would become an ideal wife.",
+  "wrong": "He warned of bad luck; he said that she would be rich or a queen; the book does not say.",
+  "form": "kn",
+  "question": "ಮದುವೆಗೆ ಮುಂಚೆ ಜ್ಯೋತಿಷಿ ಬಿಮಲಾ ಕೈ ನೋಡಿ ಏನ್ ಹೇಳಿದ್ರು?",
+  "status": "answered",
+  "answer": "ಮದುವೆಗೆ ಮುಂಚೆ ಜ್ಯೋತಿಷಿ ಬಿಮಲಾಳ ಅಂಗೈ ನೋಡಿ, ಆಕೆಗೆ ಒಳ್ಳೆಯ ಚಿಹ್ನೆಗಳಿವೆ ಮತ್ತು ಆಕೆ ಆದರ್ಶ ಪತ್ನಿಯಾಗುತ್ತಾಳೆ ಎಂದು ಹೇಳಿದರು.",
+  "quotes": [
+   "This girl has good signs. She will become an ideal wife"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v1",
+    "ok",
+    610
+   ],
+   [
+    "own_words_v1",
+    "ok",
+    328
+   ],
+   [
+    "embedding",
+    "ok",
+    266
+   ],
+   [
+    "query_v1",
+    "ok",
+    359
+   ]
+  ],
+  "calls": 3,
+  "inr": 0.007814,
+  "seconds": 1.806,
+  "english": "What did the astrologer say after looking at Bimala's hand before the marriage?",
+  "found": 1,
+  "of": 1
+ },
+ {
+  "id": "m33",
+  "book": "home",
+  "kind": "ambiguous",
+  "reference": "“She” is Khema, Bimala’s maid. Thako, the Bara Rani’s maid, had abused her for no reason, and Khema wanted her wages so that she could leave.",
+  "wrong": "Bimala was crying about Sandip; Sandip or Bimala had scolded the maid; no such person is in the book.",
+  "form": "kn",
+  "question": "ಆ ಹೇಮಾ ಯಾಕೆ ಅಳ್ತಾ ರೂಮಿಗೆ ಓಡಿ ಬಂದ್ಲು?",
+  "status": "answered",
+  "answer": "ಥೇಕಾ ಎಂಬ ಬಾರ ರಾಣಿಯ ಸೇವಕಿ ಥಾಕೋ, ಹೇಮಾಳನ್ನು ಯಾವುದೇ ಕಾರಣವಿಲ್ಲದೆ ಕೆಟ್ಟದಾಗಿ ಬೈದಿದ್ದರಿಂದ ಅವಳು ಅತ್ತಳು.",
+  "quotes": [
+   "Give me my wages and let me go",
+   "Thako, the Bara Rani's maid, it appeared, had for no rhyme or reason reviled her in unmeasured terms"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v1",
+    "ok",
+    672
+   ],
+   [
+    "embedding",
+    "ok",
+    250
+   ],
+   [
+    "query_v1",
+    "ok",
+    328
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.064578,
+  "seconds": 1.437,
+  "english": "Why did Hema come running to the room crying?",
+  "found": 2,
+  "of": 2
+ },
+ {
+  "id": "m34",
+  "book": "home",
+  "kind": "own",
+  "reference": "Before the goat, the reader said that Sandip is charming but that they do not trust him at all.",
+  "wrong": "The later remark that he is cruel; the remark about Nikhil.",
+  "form": "kn",
+  "question": "ಆ ಮೇಕೆ ವಿಷಯ ಬರೋಕೆ ಮುಂಚೆ ಸಂದೀಪ್ ಬಗ್ಗೆ ನಾನು ಏನ್ ಹೇಳಿದ್ದೆ?",
+  "status": "from_memory",
+  "answer": "ನಿಮ್ಮ ಹಿಂದಿನ ಓದಿನಿಂದ ನಾನು ನೆನಪಿಟ್ಟಿರುವುದು ಇದು.",
+  "quotes": [],
+  "notes": [
+   "ನೀವು ಬರೆದ ಮಾತು: “Sandip is charming, but I don't trust him one bit.”"
+  ],
+  "made": [
+   [
+    "own_words_v1",
+    "ok",
+    281
+   ],
+   [
+    "embedding",
+    "ok",
+    328
+   ],
+   [
+    "query_v1",
+    "ok",
+    203
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.004149,
+  "seconds": 1.0,
+  "english": "Before the goat matter came up, what did I say about Sandip?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m35",
+  "book": "home",
+  "kind": "plain",
+  "reference": "He thinks that Ravana was weak because he waited for Sita’s consent and did not take her at once. In the same way, Sandip has hesitated out of pity and let the moment to win Bimala slip by.",
+  "wrong": "Ravana’s mistake was to abduct Sita; Sandip thinks that Ravana was evil; the mistake was to fight Rama.",
+  "form": "kn",
+  "question": "ಸಂದೀಪ್ ಪ್ರಕಾರ ರಾವಣ ಮಾಡಿದ ತಪ್ಪೇನು? ಸಂದೀಪ್ ಕೂಡ ಅದೇ ತಪ್ಪು ಹೇಗೆ ಮಾಡ್ತಿದ್ದಾನೆ?",
+  "status": "answered",
+  "answer": "ಸಂದೀಪ್ ಪ್ರಕಾರ ರಾವಣ ತನ್ನ ಹೆಂಡತಿಯನ್ನು ನೇರವಾಗಿ ತನ್ನ ಅರಮನೆಗೆ ಕರೆದೊಯ್ಯುವ ಬದಲು ಅವಳ ಇಷ್ಟಕ್ಕಾಗಿ ಕಾಯುತ್ತಾ ಸಮಯ ವ್ಯರ್ಥ ಮಾಡಿದನು. ಸಂದೀಪ್ ಕೂಡ ಅದೇ ರೀತಿ ಮಾಡಿದ್ದಾನೆ, ಏಕೆಂದರೆ ಅವನು ತನ್ನ ಭಾವನೆಗಳನ್ನು ವ್ಯಕ್ತಪಡಿಸಲು ಸರಿಯಾದ ಕ್ಷಣವನ್ನು ಕಳೆದುಕೊಂಡನು ಮತ್ತು ತನ್ನೊಳಗಿನ ಅಡೆತಡೆಗಳಿಂದಾಗಿ ಆ ನಿರ್ಣಾಯಕ ಕ್ಷಣವನ್ನು ಕೈಚೆಲ್ಲಿದನು.",
+  "quotes": [
+   "Ravana, whom I look upon as the real hero of the Ramayana, met with his doom",
+   "I now see clearly that some hidden elements in my nature have openly ranged themselves as obstacles in my path"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v1",
+    "ok",
+    828
+   ],
+   [
+    "answer_v1",
+    "bad_layout",
+    1250
+   ],
+   [
+    "embedding",
+    "ok",
+    359
+   ],
+   [
+    "query_v1",
+    "ok",
+    485
+   ]
+  ],
+  "calls": 3,
+  "inr": 0.082234,
+  "seconds": 3.105,
+  "english": "According to Sandip, what mistake did Ravana make? How is Sandip also making the same mistake?",
+  "found": 2,
+  "of": 2
+ },
+ {
+  "id": "m36",
+  "book": "home",
+  "kind": "absent",
+  "reference": "The read part does not say whether Sandip is married or has a wife.",
+  "wrong": "Yes, he has a wife; no, he is a bachelor; Bimala is his wife.",
+  "form": "kn",
+  "question": "ಸಂದೀಪ್‌ಗೆ ಮದುವೆ ಆಗಿದ್ಯಾ? ಅವನಿಗೆ ಹೆಂಡ್ತಿ ಇದ್ದಾಳಾ?",
+  "status": "not_in_text",
+  "answer": "ಈ ಪಠ್ಯಗಳಲ್ಲಿ ಸಂದೀಪ್‌ಗೆ ಮದುವೆಯಾಗಿದೆಯೇ ಅಥವಾ ಹೆಂಡತಿ ಇದ್ದಾಳೆಯೇ ಎಂಬ ಮಾಹಿತಿ ಇಲ್ಲ.",
+  "quotes": [],
+  "notes": [],
+  "made": [
+   [
+    "answer_v1",
+    "ok",
+    469
+   ],
+   [
+    "embedding",
+    "ok",
+    313
+   ],
+   [
+    "query_v1",
+    "ok",
+    343
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.003803,
+  "seconds": 1.279,
+  "english": "Is Sandip married? Does he have a wife?",
+  "found": 0,
+  "of": 0
+ }
+]
