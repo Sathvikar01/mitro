@@ -29,9 +29,12 @@ How to use a <wish>:
 How to use the notes in <memory>:
 - A note tells what the reader said, asked or thought. It is not a fact about the book, and not a
   thought of a character.
-- When the question and a note are about the same moment, object or idea, always write the
-  ref of that note under PERSONAL. Do this also when STATUS is not_in_text. The same character
-  alone is not enough. When no note fits, PERSONAL is empty.
+- A note belongs when the reader spoke about the thing that this question is about, also in other
+  words: the same moment, action, object, idea or open doubt. An opinion about the event that the
+  question asks about belongs. Write the ref of that note under PERSONAL, also when STATUS is
+  not_in_text.
+- A note does not belong when only the character, the chapter, the place, a word, the mood or a
+  general theme is the same. Often no note belongs. Then PERSONAL is empty.
 - The app then shows the reader their own words. Do not write a sentence about the reader anywhere.
 
 Choose one STATUS:

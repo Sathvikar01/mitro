@@ -16,9 +16,9 @@ from serene_reads.ai.sarvam import CallLog, SarvamClient, SarvamError
 from serene_reads.db import Connection
 from serene_reads.memory.gate import Kind, Memory
 
-MAX_MEMORIES = 5
+MAX_MEMORIES = 9
 MAX_PREFERENCES = 3
-MAX_CHARS = 900
+MAX_CHARS = 2000
 # Chosen on 32 development questions with 38 memories (docs/architecture.md): finds 22 of 32 with 15
 # wrong extras. Two sentences about the same person reach 0.76 with nothing else in common.
 RELEVANT = 0.72  # When the question and the memory share a word.
@@ -233,10 +233,9 @@ async def recall(
             return score(row) >= IN_SCENE
         return score(row) >= (RELEVANT if row["shared"] else ALONE)
 
-    related = [r for r in ranked if not r["wish"] and (about_reader or fits(r))]
-    if related and not about_reader:
-        best = score(related[0])
-        related = [r for r in related if score(r) >= best - CLOSE]
+    # Experiment E: no limit here. The model that writes the answer sees the six closest notes and
+    # decides alone which one belongs to the question.
+    related = [r for r in ranked if not r["wish"]][:6]
     chosen: list[Recalled] = []
     used = 0
     for row in [*preferences, *related]:
