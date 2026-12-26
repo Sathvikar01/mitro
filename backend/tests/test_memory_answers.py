@@ -263,6 +263,9 @@ def test_nothing_is_invented_when_nothing_is_remembered(
         ("आपने जो पंक्ति चुनी है, उसमें लेखक ने बताया है कि अँधेरा था।", False),
         ("ನೀವು ಈ ಪದದ ಅರ್ಥ ಕೇಳಿದ್ದೀರಿ.", False),
         ("ಹೌದು, ನೀವು ದೀಪದ ಬಗ್ಗೆ ಕೇಳಿದ್ದೀರಿ.", True),
+        ("आपने पढ़ा कि बोतल पर एक शब्द लिखा था।", False),
+        ("हाँ, आपने दीपक का ज़िक्र किया था।", True),
+        ("Yes, you did mention the lamp.", True),
         ("The King says that you must go.", False),
     ],
 )
@@ -428,6 +431,16 @@ def test_a_name_that_only_a_note_has_never_enters_the_answer(
     sarvam.chat = [named, DARK]
     answer = ask(reader, book)
     assert (answer["answer"], answer["attempts"]) == ("The steps were dark that evening.", 2)
+
+
+def test_a_name_of_the_read_pages_is_allowed_when_a_note_has_it_too(
+    reader: Reader, sarvam: FakeSarvam, book: str, sql: Any
+) -> None:
+    first = reader.passages(book)[0]
+    sql("update passages set content = %s || content where id = %s", "Old Gowri. ", first["id"])
+    remember(reader, sarvam, book, "This lamp is like the one of Gowri.", "Compares two lamps.")
+    sarvam.chat = [cites(LAMP, "The steps were dark for Gowri.")]
+    assert ask(reader, book)["attempts"] == 1
 
 
 @pytest.mark.parametrize(

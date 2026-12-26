@@ -276,6 +276,8 @@ async def _produce(
         # Without any verdict in the reply, each note is still open.
         judged = checked.fitting is not None
         fitting = by_refs(checked.fitting or [], candidates) if judged else candidates
+        if from_memory and not fitting:  # The status and the verdicts disagree.
+            fitting = candidates
         if from_memory or (own_words_asked and checked.status == "not_in_text"):
             picked = await _own_notes(sarvam, log, asked, words, checked, fitting)
             if picked:  # The book has no answer to such a question, but a note has.
@@ -407,6 +409,8 @@ async def _generate(
             checked = check_answer(raw, sources, language, memories, bool(notes))
             if checked.status == "declined_spoiler":
                 return CheckedAnswer("declined_spoiler", SPOILER_ANSWER[language]), attempt
+            if checked.status == "from_memory":  # Its text is fixed, so there is nothing to check.
+                return checked, attempt
             if repeats_memory(checked.answer, own, " ".join([question.text, *sources.values()])):
                 raise InvalidAnswer(
                     "ANSWER repeats the words of a note. Write there only what the passages say, "
@@ -414,7 +418,10 @@ async def _generate(
                 )
             names = [*checked.names, *(latin_names(checked.answer) if language == "en" else [])]
             known = " ".join([asked, *sources.values(), *(m.text for m in wishes)])
-            if names_only_in(names, own, known):
+            if suspects := names_only_in(names, own, known):
+                async with db.reader_tx(reader_id) as conn:
+                    suspects = await retrieval.not_in_book(conn, book_id, limit, suspects)
+            if suspects:
                 raise InvalidAnswer(
                     "The answer used a name that only a note has. Use only what the passages say."
                 )

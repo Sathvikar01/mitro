@@ -161,6 +161,21 @@ async def load(
     return sorted(chosen, key=lambda p: p.seq)
 
 
+async def not_in_book(
+    conn: Connection, book_id: UUID, limit_seq: int, names: list[str]
+) -> list[str]:
+    """The names that the read part of the book does not have."""
+    rows = await (
+        await conn.execute(
+            "select n.name from unnest(%s::text[]) as n(name)"
+            " where not exists (select 1 from passages p where p.book_id = %s and p.seq <= %s"
+            "   and position(lower(n.name) in lower(p.content)) > 0)",
+            (names, book_id, limit_seq),
+        )
+    ).fetchall()
+    return [row["name"] for row in rows]
+
+
 async def leaked_names(
     conn: Connection,
     book_id: UUID,
