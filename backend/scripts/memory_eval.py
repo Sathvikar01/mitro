@@ -356,8 +356,16 @@ def utf16_length(text: str) -> int:
     return len(text.encode("utf-16-le")) // 2
 
 
+def event_keys(keys: list[str]) -> set[str]:
+    """The frozen notes write "correction:a" for the event that the run calls "a". Without this,
+    each corrected memory counted as lost (phase 6.1)."""
+    return {key.removeprefix("correction:") for key in keys}
+
+
 def fits(memory: dict[str, Any], fact: dict[str, Any]) -> bool:
-    return memory["kind"] in fact["kinds"] and bool(set(memory["evidence"]) & set(fact["evidence"]))
+    return memory["kind"] in fact["kinds"] and bool(
+        set(memory["evidence"]) & event_keys(fact["evidence"])
+    )
 
 
 def score(results: list[dict[str, Any]], notes: dict[str, dict[str, Any]]) -> dict[str, Any]:
@@ -383,7 +391,7 @@ def score(results: list[dict[str, Any]], notes: dict[str, dict[str, Any]]) -> di
         mentioned = [bool(a["notes"]) for a in samples]
         follow[note["follow_up"]["use"]] += mentioned
         # A wish shapes the answer without a note, so the memory that was used counts here.
-        proof = set(note["follow_up"]["evidence"])
+        proof = event_keys(note["follow_up"]["evidence"])
         right = {m["text"] for m in active if proof & set(m["evidence"])}
         if note["follow_up"]["use"] == "must":
             needed["scenarios"] += 1
