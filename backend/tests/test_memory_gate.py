@@ -173,6 +173,8 @@ def test_a_quote_may_skip_words_but_not_add_them() -> None:
     for wrong in (
         "Pans fly at a baby and she doesn't look up, cried at this page",  # "cried" is invented.
         "Pans fly, skipped this page, too much",  # Only small pieces are true.
+        "Pans fly at a baby and she look up, skipped this page",  # "doesn't" is lost.
+        "I skipped this page, Pans fly at a baby and she",  # Another order.
     ):
         with pytest.raises(Rejected, match="quote_not_in_evidence"):
             check(quoted(wrong), events, {})
