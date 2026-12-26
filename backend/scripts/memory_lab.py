@@ -46,7 +46,9 @@ FILES = {
     "home": ("the-home-and-the-world.txt", 4),
 }
 AT_ONCE = 8
-PACE = 1.05  # Seconds between two starts of a chat call, for all books together.
+# Seconds between two starts of a chat call, for all books together. The embedding service has
+# its own limit: when the summary shows many failed embedding calls, use a slower pace.
+PACE = float(os.environ.get("LAB_PACE", "1.05"))
 _next_call = 0.0
 
 
@@ -187,7 +189,8 @@ class Reader(base.Scripted):
                     "select service, prompt_version, count(*)::int as calls,"
                     " sum(cost_inr)::float as inr, sum(input_tokens)::int as input_tokens,"
                     " sum(output_tokens)::int as output_tokens,"
-                    " count(*) filter (where status <> 'ok')::int as failed"
+                    " count(*) filter (where status <> 'ok')::int as failed,"
+                    " count(*) filter (where error_code ~ 'limit|429|quota')::int as limited"
                     " from model_calls where reader_id = %s group by 1, 2",
                     (self.reader,),
                 )
