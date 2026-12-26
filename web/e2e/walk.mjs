@@ -120,6 +120,22 @@ async function desktop() {
     await page.goto("/library");
     await page.waitForURL("**/sign-in?next=%2Flibrary");
   });
+  await step(
+    "desktop: a click before the scripts are ready keeps the password private",
+    async () => {
+      const early = await context.newPage();
+      await early.route(/\.js(\?|$)/, (route) => route.abort());
+      await early.goto("/sign-in", { waitUntil: "domcontentloaded" });
+      await early.getByLabel("Email").fill("early@example.com");
+      await early.getByLabel("Password").fill("not-a-real-one");
+      const sent = early.waitForRequest((request) => request.isNavigationRequest());
+      await early.getByRole("main").getByRole("button", { name: "Sign in" }).click();
+      const request = await sent;
+      expect(request.method() === "POST", "the form was not sent with POST");
+      expect(!request.url().includes("password"), "the password is in the address");
+      await early.close();
+    },
+  );
   await step("desktop: sign in and library", async () => {
     await signIn(page);
     await page.getByRole("link", { name: /Alice/ }).first().waitFor();

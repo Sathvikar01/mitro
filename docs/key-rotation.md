@@ -1,6 +1,7 @@
 # Replace the old Supabase keys
 
-State on 2026-12-25. **Not done yet: the owner of the Supabase project must do it.**
+State on 2026-12-26. **Only step 2 is open: the owner of the Supabase project must do it.** The old `anon` key
+still works (tested: HTTP 200). A new secret key exists, so step 1 is done.
 
 ## What happened
 

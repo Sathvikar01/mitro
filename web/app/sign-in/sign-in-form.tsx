@@ -52,7 +52,9 @@ export function SignInForm({ next }: { next: string }) {
   return (
     <>
       <h1 className="font-book text-4xl">{action}</h1>
+      {/* "post": a click before the script is ready must not put the password in the address. */}
       <form
+        method="post"
         className="mt-8 space-y-5"
         onSubmit={(event) => {
           event.preventDefault();
