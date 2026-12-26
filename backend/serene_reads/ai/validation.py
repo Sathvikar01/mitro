@@ -189,13 +189,27 @@ def locate_quote(quote: str, source: str, min_chars: int = MIN_QUOTE_CHARS) -> s
     return source[positions[start] : positions[start + len(wanted) - 1] + 1]
 
 
+_NEGATION = re.compile(
+    r"^(?:no|not|nor|never|none|nothing|without|cannot|hardly|nahi|nahin|mat|illa|alla|beda)$|n't$"
+    r"|ಲ್ಲ|ಬೇಡ|ಬಾರದ|^(?:नहीं|नही|मत|न|ना|बिना)$"
+)
+
+
 def locate_joined(quote: str, source: str) -> str | None:
     """The longest true part of a quote that skips words of the source between its pieces.
 
-    Each word of the quote must still be a word of the source, so an invented word is refused.
+    The words must keep their order. An invented word, or a skipped "not", is refused.
     """
     wanted, said = _fold(quote)[0].split(), _fold(source)[0].split()
-    if not set(wanted) <= set(said):
+    at = 0
+    for word in wanted:
+        start = at
+        while at < len(said) and said[at] != word:
+            at += 1
+        if at == len(said) or (start and any(map(_NEGATION.search, said[start:at]))):
+            return None
+        at += 1
+    if not wanted or any(map(_NEGATION.search, said[: said.index(wanted[0])])):
         return None
     run = SequenceMatcher(None, wanted, said, autojunk=False).find_longest_match()
     if run.size < MIN_RUN_WORDS:
