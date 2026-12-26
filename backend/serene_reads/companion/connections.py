@@ -14,7 +14,7 @@ from typing import Any, Literal
 from uuid import UUID
 
 from serene_reads.ai import retrieval
-from serene_reads.ai.answers import _inert, enforce_limits
+from serene_reads.ai.answers import enforce_limits
 from serene_reads.ai.prompts import (
     CONNECT_PROMPT,
     LINK_CHECK_PROMPT,
@@ -32,6 +32,7 @@ from serene_reads.companion.briefing import sections_of
 from serene_reads.db import Connection, Database
 from serene_reads.errors import not_found
 from serene_reads.memory.own_words import with_own_words
+from serene_reads.memory.pick import inert
 from serene_reads.memory.recall import LANGUAGE_MEMORY, is_wish
 
 MIN_READ = 12  # Passages read in a book before it can take part.
@@ -255,7 +256,7 @@ def _user_message(
 
 
 def _quiet(text: str) -> str:
-    return re.sub(r"<(?=/?(?:pair|a|b)\b)", "(", _inert(text), flags=re.IGNORECASE)
+    return re.sub(r"<(?=/?(?:pair|a|b)\b)", "(", inert(text), flags=re.IGNORECASE)
 
 
 _HEADING = re.compile(r"^\s*(PAIR|QUOTE A|QUOTE B|IDEA|NAMES):\s*(.*)$")

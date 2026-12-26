@@ -8,9 +8,8 @@ from pathlib import Path
 PROMPT_DIR = Path(__file__).resolve().parents[1] / "prompts"
 ANSWER_PROMPT = "answer_v1"
 # Only when the reader has a wish about the answers, or asks what they said before.
-MEMORY_ANSWER_PROMPT = "answer_v4"
-PICK_PROMPT = "pick_v1"
-FITS_PROMPT = "fits_v1"  # The last check of a note, on its own.
+MEMORY_ANSWER_PROMPT = "answer_v5"
+NOTE_CHECK_PROMPT = "note_check_v1"
 DREAM_PROMPT = "dream_v2"
 BRIEF_PROMPT = "brief_v1"
 CONNECT_PROMPT = "connect_v1"

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import asyncio
-import re
+from collections.abc import Coroutine
 from dataclasses import dataclass, field, replace
 from typing import Any, Literal
 from uuid import UUID
@@ -26,14 +26,14 @@ from serene_reads.ai.validation import (
 from serene_reads.db import Connection, Database
 from serene_reads.errors import ApiError, not_found
 from serene_reads.memory import own_words, recall, writer
-from serene_reads.memory.pick import pick
+from serene_reads.memory.pick import by_refs, check, inert, note_blocks
 from serene_reads.memory.recall import Recalled, asks_for_example
 from serene_reads.reading.books import get_book
 from serene_reads.reading.text import utf16_slice
 
 MAX_GENERATIONS = 2  # One answer, and at most one correction.
 MAX_OUTPUT_TOKENS = 1100
-NOTE_SECONDS = 2.0  # A choice takes 0.2 s, and it starts with the answer.
+CHECK_SECONDS = 3.0  # The check of the chosen notes takes about 0.5 s.
 OWN_NOTES_SECONDS = 20.0  # Here the notes are the answer.
 MAX_OWN_NOTES = 3  # For a question about the reader's own words. Every other answer shows one.
 
@@ -241,54 +241,41 @@ async def _produce(
     ]
 
     async def write(
-        sources: list[Passage], notes: list[Recalled], budget: int
+        sources: list[Passage], wishes: list[Recalled], notes: list[Recalled], budget: int
     ) -> tuple[CheckedAnswer | None, int]:
         return await _generate(
-            db, sarvam, log, reader_id, book_id, question, route, selected, sources, notes,
-            limit, finished, budget=budget,
+            db, sarvam, log, reader_id, book_id, question, route, selected, sources, wishes, notes,
+            asked, limit, finished, budget=budget,
         )  # fmt: skip
 
-    # The notes are in English. With a question in another language, more of the notes were wrong.
-    asked = question.text if retrieval.is_english(question.text) else english
-    choosing = asyncio.create_task(
-        pick(
-            sarvam, log, asked, words, candidates,
-            MAX_OWN_NOTES if own_words_asked else 1,
-        )
-    )  # fmt: skip
-    try:
-        # The answer about the book is written at the same time and does not see the notes. So a
-        # note can never change it. Only a question about the reader's own words needs them.
-        shown = list(wishes)
-        if own_words_asked:
-            own = await _within(choosing, OWN_NOTES_SECONDS)
-            if own is None:  # "Nothing is kept" would be wrong here.
-                raise ApiError(503, "answer_unavailable", UNAVAILABLE)
-            shown += own
-        checked, attempts = await write(passages, shown, MAX_GENERATIONS)
-        picked = await _within(choosing, NOTE_SECONDS) or []
-    finally:
-        choosing.cancel()
+    # A translation helps the model with the notes, but it often breaks a name.
+    asked = question.text
+    line = english.partition("\n")[0].strip()
+    if candidates and line and not retrieval.is_english(asked):
+        asked += f"\n(machine translation, names can be wrong: {line})"
+    shown = [*wishes, *candidates]
+    checked, attempts = await write(passages, wishes, candidates, MAX_GENERATIONS)
     if checked and checked.status == "not_in_text" and selected and route == "explain_selection":
         # The selection was not enough. Search the rest of what the reader has read, once.
         query = await _prepare(sarvam, log, question.text)
         async with db.reader_tx(reader_id) as conn:
             wider = await retrieval.search(conn, book_id, limit, query)
         merged = sorted({p.seq: p for p in [*wider, *passages]}.values(), key=lambda p: p.seq)
-        again, more = await write(merged, shown, 1)
+        again, more = await write(merged, wishes, candidates, 1)
         attempts += more
         if again and again.status != "not_in_text":
             checked, passages = again, merged
-    if own_words_asked and picked and (checked is None or checked.status == "not_in_text"):
-        # The book has no answer to a question about the reader's own words, but a note has.
-        checked = CheckedAnswer("from_memory", FROM_MEMORY_ANSWER[language])
+    if checked is None and own_words_asked and candidates:
+        # The notes are the answer to such a question, so the check alone can choose them.
+        refs = [f"M{i}" for i in range(1, len(candidates) + 1)]
+        checked = CheckedAnswer("from_memory", FROM_MEMORY_ANSWER[language], fitting=refs)
     if checked is None and shown:
         # A memory must never cost the reader an answer about the book.
-        checked, more = await write(passages, [], 1)
-        attempts, wishes, shown = attempts + more, [], []
-    if checked is None and own_words_asked:
-        # Nothing is remembered, and each reply invented something.
-        checked = CheckedAnswer("not_in_text", NOTHING_KEPT_ANSWER[question.answer_language])
+        checked, more = await write(passages, [], [], 1)
+        attempts, wishes, candidates, shown = attempts + more, [], [], []
+    if checked is None and (own_words_asked or _only_claims(log)):
+        # Nothing is remembered, and each reply invented something about the reader.
+        checked = CheckedAnswer("not_in_text", NOTHING_KEPT_ANSWER[language])
     if checked is None:
         raise ApiError(
             502,
@@ -296,16 +283,44 @@ async def _produce(
             "The answer did not match the book, so it is not shown. Try again or ask differently.",
         )
     prompt = MEMORY_ANSWER_PROMPT if shown else ANSWER_PROMPT
+    from_memory = checked.status == "from_memory"
+    picked = by_refs(checked.fitting, candidates)
+    if checked.status == "declined_spoiler":
+        picked = []
+    if picked:
+        personal = from_memory or own_words_asked
+        passed = await _within(
+            check(sarvam, log, asked, words, checked, picked if personal else picked[:1]),
+            OWN_NOTES_SECONDS if personal else CHECK_SECONDS,
+        )
+        if passed is None and personal:
+            # "Nothing is kept" would be false here.
+            raise ApiError(503, "answer_unavailable", UNAVAILABLE)
+        picked = passed or []
+    if own_words_asked and picked and checked.status == "not_in_text":
+        # The book has no answer to a question about the reader's own words, but a note has.
+        checked = CheckedAnswer("from_memory", FROM_MEMORY_ANSWER[language])
+    elif from_memory and not picked:
+        checked = CheckedAnswer("not_in_text", NOTHING_KEPT_ANSWER[language])
     most = MAX_OWN_NOTES if checked.status == "from_memory" else 1
     return Produced(checked, passages, attempts, prompt, wishes, picked[:most])
 
 
 async def _within(
-    choosing: asyncio.Task[list[Recalled] | None], seconds: float
+    checking: Coroutine[Any, Any, list[Recalled] | None], seconds: float
 ) -> list[Recalled] | None:
-    """The chosen notes, or None. A slow or broken choice never holds back an answer."""
-    done, _ = await asyncio.wait({choosing}, timeout=seconds)
-    return choosing.result() if done and choosing.exception() is None else None
+    """The notes that pass, or None. A slow or broken check never costs the reader an answer."""
+    try:
+        async with asyncio.timeout(seconds):
+            return await checking
+    except (SarvamError, TimeoutError):
+        return None
+
+
+def _only_claims(log: CallLog) -> bool:
+    """Whether each reply told the reader what they did before. The question asked for that."""
+    codes = [row.get("error_code") for row in log.rows if row["service"] == "chat"]
+    return bool(codes) and set(codes) == {"claim_about_reader"}
 
 
 async def _recall(
@@ -344,20 +359,23 @@ async def _generate(
     route: str,
     selected: list[tuple[Passage, str]],
     passages: list[Passage],
-    memories: list[Recalled],
+    wishes: list[Recalled],
+    notes: list[Recalled],
+    asked: str,
     limit: int,
     finished: bool,
     *,
     budget: int,
 ) -> tuple[CheckedAnswer | None, int]:
     sources = {f"P{i}": p.content for i, p in enumerate(passages, start=1)}
-    own = [m.text for m in memories if not m.wish]
-    example = any(m.wish and asks_for_example(m.text) for m in memories)
+    own = [text for m in notes for text in (m.text, m.words)]
+    example = any(asks_for_example(m.text) for m in wishes)
+    memories = bool(wishes or notes)
     language = question.answer_language
     prompt = MEMORY_ANSWER_PROMPT if memories else ANSWER_PROMPT
     messages = [
         {"role": "system", "content": answer_system_prompt(route, language, prompt, example)},
-        {"role": "user", "content": _user_message(question.text, selected, passages, memories)},
+        {"role": "user", "content": _user_message(asked, selected, passages, wishes, notes)},
     ]
     for attempt in range(1, budget + 1):
         try:
@@ -372,7 +390,7 @@ async def _generate(
                 UNAVAILABLE,
             ) from error
         try:
-            checked = check_answer(raw, sources, language, bool(memories), bool(own))
+            checked = check_answer(raw, sources, language, memories)
             if checked.status == "declined_spoiler":
                 return CheckedAnswer("declined_spoiler", SPOILER_ANSWER[language]), attempt
             if repeats_memory(checked.answer, own, " ".join([question.text, *sources.values()])):
@@ -382,7 +400,7 @@ async def _generate(
                 )
             if not finished:
                 names = [*checked.names, *(latin_names(checked.answer) if language == "en" else [])]
-                known = " ".join([question.text, *sources.values(), *(m.text for m in memories)])
+                known = " ".join([question.text, *sources.values(), *(m.text for m in wishes)])
                 async with db.reader_tx(reader_id) as conn:
                     leaked = await retrieval.leaked_names(conn, book_id, limit, names, known)
                 if leaked:
@@ -424,29 +442,20 @@ def _user_message(
     question: str,
     selected: list[tuple[Passage, str]],
     passages: list[Passage],
-    memories: list[Recalled],
+    wishes: list[Recalled],
+    notes: list[Recalled],
 ) -> str:
     parts = [
-        f'<passage ref="P{i}" chapter="{_inert(p.chapter_title)}">\n{_inert(p.content)}\n</passage>'
+        f'<passage ref="P{i}" chapter="{inert(p.chapter_title)}">\n{inert(p.content)}\n</passage>'
         for i, p in enumerate(passages, start=1)
     ]
-    # Without "The reader:", the model took "Thinks that..." for a thought of a character.
-    parts += [
-        f'<memory ref="M{i}">\nThe reader: {_inert(m.text)}\n</memory>'
-        for i, m in enumerate(memories, start=1)
-        if not m.wish
-    ]
     if selected:
-        parts.append(f"<selected>\n{_inert(chr(10).join(t for _, t in selected))}\n</selected>")
-    parts += [f"<wish>\n{_inert(m.text)}\n</wish>" for m in memories if m.wish]
-    parts.append(f"<question>\n{_inert(question)}\n</question>")
+        parts.append(f"<selected>\n{inert(chr(10).join(t for _, t in selected))}\n</selected>")
+    parts += [f"<wish>\n{inert(m.text)}\n</wish>" for m in wishes]
+    if notes:
+        parts.append(note_blocks(notes))
+    parts.append(f"<question>\n{inert(question)}\n</question>")
     return "\n\n".join(parts)
-
-
-def _inert(text: str) -> str:
-    """Stop book text and questions from closing or opening our own tags."""
-    tags = r"<(?=/?(?:passage|selected|question|memory|wish)\b)"
-    return re.sub(tags, "(", text, flags=re.IGNORECASE)
 
 
 async def _record_correction(

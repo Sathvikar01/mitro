@@ -17,7 +17,7 @@ MAX_ANSWER_CHARS = 2400  # One Bulbul request accepts 2,500 characters.
 MIN_QUOTE_CHARS = 8
 MIN_RUN_WORDS = 6  # Words in a row that a joined quote must share with its source.
 
-_HEADING = re.compile(r"^\s*(STATUS|ANSWER|CITATIONS|PERSONAL|NAMES):\s*(.*)$")
+_HEADING = re.compile(r"^\s*(STATUS|ANSWER|CITATIONS|NAMES|NOTES):\s*(.*)$")
 Status = Literal["answered", "from_memory", "not_in_text", "declined_spoiler"]
 _STATUSES = ("answered", "not_in_text", "declined_spoiler")
 _CITATION = re.compile(r"^\W*(?:(P\d{1,2})\b[\]\s]*[|:]?)?[\s|]*(.+)$")
@@ -37,7 +37,11 @@ _INVENTED_PAST = re.compile(
     r"\b(?:earlier|previously|before|last time),? you (?:told|said|mentioned|noted|asked|wrote)\b"
     r"|\byou (?:earlier|previously|once) (?:told|said|mentioned|noted|asked|wrote)\b"
     r"|\byou (?:told|said|mentioned|noted|asked|wrote)\b.{0,30}\b(?:earlier|before|last time)\b"
-    r"|ನೀವು (?:ಹಿಂದೆ|ಈ ಹಿಂದೆ) (?:ಹೇಳಿದ|ಕೇಳಿದ|ಬರೆದ)|आपने (?:पहले|पिछली बार) (?:कहा|पूछा|लिखा|बताया)",
+    r"|ನೀವು (?:ಹಿಂದೆ|ಈ ಹಿಂದೆ) (?:ಹೇಳಿದ|ಕೇಳಿದ|ಬರೆದ)|आपने (?:पहले|पिछली बार) (?:कहा|पूछा|लिखा|बताया)"
+    # "Yes, you wrote about her": the object stands between "you" and the verb.
+    r"|\byes,? you (?:have )?(?:told|said|mentioned|noted|asked|written|wrote)\b"
+    r"|ನೀವು [^.?!]{0,60}(?:ಬರೆ|ಹೇಳಿ|ಕೇಳಿ|ಬರ್)\S*(?:ದ್ದೀರಿ|ದ್ದಿರಿ|ದ್ದೀರ|ದ್ರಿ|ದಿರಿ)"
+    r"|(?:आपने|आप ने) [^.?!।]{0,60}(?:लिखा|लिखी|कहा|कही|पूछा|पूछी|बताया|बताई) (?:था|थी|थे|है|हैं)",
     re.IGNORECASE,
 )
 _ABILITY = re.compile(
@@ -76,6 +80,7 @@ class CheckedAnswer:
     answer: str
     citations: list[CitedQuote] = field(default_factory=list)
     names: list[str] = field(default_factory=list)
+    fitting: list[str] = field(default_factory=list)  # Refs of the notes that belong to it.
 
 
 def check_answer(
@@ -83,22 +88,22 @@ def check_answer(
     sources: dict[str, str],
     language: str,
     memories: bool = False,
-    notes: bool = False,
 ) -> CheckedAnswer:
-    """`memories` means that the model was shown wishes or notes of the reader, `notes` that it was
-    shown notes. The app chooses the notes to show, so the PERSONAL part of a reply is ignored."""
+    """`memories` means that the model was shown wishes or notes of the reader. Then the reply also
+    says for each note whether it belongs to the question."""
     sections = _sections(raw)
     status = sections["STATUS"].strip().lower()
     names = [n.strip(" .") for n in re.split(r"[,\n]", sections["NAMES"])]
     names = [n for n in names if 1 < len(n) < 60]
-    if notes and status == "from_memory":
-        return CheckedAnswer("from_memory", FROM_MEMORY_ANSWER[language], [], names)
+    fits = fitting(sections["NOTES"]) if memories else []
+    if memories and status == "from_memory":
+        return CheckedAnswer("from_memory", FROM_MEMORY_ANSWER[language], [], names, fits)
     answer = re.sub(r"[ \t]+", " ", sections["ANSWER"]).strip()
     if status not in _STATUSES or not answer:
         raise InvalidAnswer("The reply did not follow the required layout.")
     if len(answer) > MAX_ANSWER_CHARS:
         raise InvalidAnswer(f"The answer is longer than {MAX_ANSWER_CHARS} characters.")
-    if re.search(r"</?(?:passage|selected|question|memory|wish)\b|\bP\d{1,2}\b\s*\|", answer):
+    if re.search(r"</?(?:passage|selected|question|memory|note|wish)\b|\bP\d{1,2}\b\s*\|", answer):
         raise InvalidAnswer("The answer contains layout marks. Write plain sentences only.")
     if script_share(answer, language) < 0.6:
         raise InvalidAnswer("The answer is not in the requested language and script.")
@@ -111,13 +116,18 @@ def check_answer(
         raise InvalidAnswer(
             "No citation matched. Copy each quote exactly, word for word, from the named passage."
         )
-    return CheckedAnswer(status, answer, citations, names)
+    return CheckedAnswer(status, answer, citations, names, fits)
+
+
+def fitting(text: str) -> list[str]:
+    """The refs of the notes with the verdict YES. A line without a clear verdict is a NO."""
+    return list(dict.fromkeys(re.findall(r"^\W*(M\d{1,2})\b.*\|\W*YES\W*$", text, re.M | re.I)))
 
 
 def _sections(raw: str) -> dict[str, str]:
     """Live replies leave out empty parts, repeat the lists, or put END on the NAMES line."""
     parts: dict[str, list[str]] = {"STATUS": [], "ANSWER": [], "CITATIONS": [], "NAMES": []}
-    parts["PERSONAL"] = []
+    parts["NOTES"] = []
     current: list[str] | None = None
     for line in raw.strip().splitlines():
         text = re.sub(r"(^|\s)END\s*$", "", line)
