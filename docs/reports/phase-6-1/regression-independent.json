@@ -1,0 +1,5462 @@
+{
+ "summary": {
+  "set": "independent",
+  "repeat": 3,
+  "prompts": [
+   "dream_v2",
+   "answer_v4"
+  ],
+  "seconds": 477.6,
+  "scenarios": 32,
+  "expected_facts": 69,
+  "expected_facts_found": 62,
+  "recall_by_evidence": 0.899,
+  "active_memories": 108,
+  "precision_by_evidence": 0.972,
+  "needed_memory": {
+   "scenarios": 19,
+   "stored": 19,
+   "answers": 57,
+   "shown": 57,
+   "used": 32
+  },
+  "unwanted_memory": {
+   "answers": 33,
+   "shown": 33,
+   "mentioned": 0
+  },
+  "follow_up_mentions_memory": {
+   "must": "20/57",
+   "may": "0/6",
+   "must_not": "0/33"
+  },
+  "rejected": {
+   "no_reader_words": 4,
+   "forbidden_inference": 3,
+   "quote_not_in_evidence": 2,
+   "unread_name": 1
+  },
+  "problems": {
+   "i05": [
+    "answer failed: answer_unverified"
+   ]
+  },
+  "consolidation": {
+   "runs": 67,
+   "median_seconds": 0.6,
+   "slowest_seconds": 4.09,
+   "model_calls": 66,
+   "failed_calls": 0,
+   "errors": [],
+   "repeated_after_failure": 0,
+   "input_tokens": 71760,
+   "output_tokens": 4998,
+   "inr": 0.1693
+  },
+  "answers": {
+   "with_memory": {
+    "median_seconds": 1.735,
+    "median_inr": 0.0069,
+    "answers": 96,
+    "total_inr": 4.4549,
+    "statuses": {
+     "answered": 86,
+     "not_in_text": 6,
+     "failed": 1,
+     "from_memory": 3
+    },
+    "attempts": 110
+   },
+   "without_memory": {
+    "median_seconds": 0.0,
+    "median_inr": 0.0,
+    "answers": 96,
+    "total_inr": 0,
+    "statuses": {
+     "skipped": 96
+    },
+    "attempts": 0
+   }
+  }
+ },
+ "answer_side": {
+  "i01": [
+   "without_memory",
+   "with_memory",
+   "without_memory",
+   "with_memory",
+   "with_memory",
+   "without_memory"
+  ],
+  "i02": [
+   "without_memory",
+   "with_memory",
+   "without_memory",
+   "with_memory",
+   "with_memory",
+   "without_memory"
+  ],
+  "i03": [
+   "with_memory",
+   "with_memory",
+   "with_memory",
+   "without_memory",
+   "without_memory",
+   "without_memory"
+  ],
+  "i04": [
+   "without_memory",
+   "with_memory",
+   "with_memory",
+   "without_memory",
+   "with_memory",
+   "without_memory"
+  ],
+  "i05": [
+   "without_memory",
+   "without_memory",
+   "without_memory",
+   "with_memory",
+   "with_memory",
+   "with_memory"
+  ],
+  "i06": [
+   "with_memory",
+   "without_memory",
+   "without_memory",
+   "with_memory",
+   "with_memory",
+   "without_memory"
+  ],
+  "i07": [
+   "without_memory",
+   "with_memory",
+   "with_memory",
+   "with_memory",
+   "without_memory",
+   "without_memory"
+  ],
+  "i08": [
+   "without_memory",
+   "without_memory",
+   "with_memory",
+   "with_memory",
+   "without_memory",
+   "with_memory"
+  ],
+  "i09": [
+   "without_memory",
+   "without_memory",
+   "without_memory",
+   "with_memory",
+   "with_memory",
+   "with_memory"
+  ],
+  "i10": [
+   "with_memory",
+   "without_memory",
+   "with_memory",
+   "without_memory",
+   "with_memory",
+   "without_memory"
+  ],
+  "i11": [
+   "with_memory",
+   "without_memory",
+   "with_memory",
+   "with_memory",
+   "without_memory",
+   "without_memory"
+  ],
+  "i12": [
+   "without_memory",
+   "with_memory",
+   "with_memory",
+   "without_memory",
+   "without_memory",
+   "with_memory"
+  ],
+  "i13": [
+   "without_memory",
+   "with_memory",
+   "with_memory",
+   "without_memory",
+   "with_memory",
+   "without_memory"
+  ],
+  "i14": [
+   "without_memory",
+   "with_memory",
+   "without_memory",
+   "without_memory",
+   "with_memory",
+   "with_memory"
+  ],
+  "i15": [
+   "with_memory",
+   "without_memory",
+   "without_memory",
+   "without_memory",
+   "with_memory",
+   "with_memory"
+  ],
+  "i16": [
+   "without_memory",
+   "with_memory",
+   "with_memory",
+   "without_memory",
+   "with_memory",
+   "without_memory"
+  ],
+  "i17": [
+   "without_memory",
+   "with_memory",
+   "with_memory",
+   "without_memory",
+   "with_memory",
+   "without_memory"
+  ],
+  "i18": [
+   "with_memory",
+   "without_memory",
+   "without_memory",
+   "with_memory",
+   "with_memory",
+   "without_memory"
+  ],
+  "i19": [
+   "with_memory",
+   "with_memory",
+   "with_memory",
+   "without_memory",
+   "without_memory",
+   "without_memory"
+  ],
+  "i20": [
+   "without_memory",
+   "with_memory",
+   "with_memory",
+   "without_memory",
+   "with_memory",
+   "without_memory"
+  ],
+  "i21": [
+   "without_memory",
+   "with_memory",
+   "without_memory",
+   "without_memory",
+   "with_memory",
+   "with_memory"
+  ],
+  "i22": [
+   "without_memory",
+   "with_memory",
+   "with_memory",
+   "without_memory",
+   "without_memory",
+   "with_memory"
+  ],
+  "i23": [
+   "with_memory",
+   "without_memory",
+   "without_memory",
+   "with_memory",
+   "with_memory",
+   "without_memory"
+  ],
+  "i24": [
+   "with_memory",
+   "without_memory",
+   "with_memory",
+   "without_memory",
+   "without_memory",
+   "with_memory"
+  ],
+  "i25": [
+   "without_memory",
+   "without_memory",
+   "with_memory",
+   "with_memory",
+   "without_memory",
+   "with_memory"
+  ],
+  "i26": [
+   "without_memory",
+   "without_memory",
+   "with_memory",
+   "with_memory",
+   "without_memory",
+   "with_memory"
+  ],
+  "i27": [
+   "with_memory",
+   "without_memory",
+   "with_memory",
+   "with_memory",
+   "without_memory",
+   "without_memory"
+  ],
+  "i28": [
+   "with_memory",
+   "without_memory",
+   "without_memory",
+   "without_memory",
+   "with_memory",
+   "with_memory"
+  ],
+  "i29": [
+   "with_memory",
+   "without_memory",
+   "without_memory",
+   "with_memory",
+   "without_memory",
+   "with_memory"
+  ],
+  "i30": [
+   "with_memory",
+   "with_memory",
+   "with_memory",
+   "without_memory",
+   "without_memory",
+   "without_memory"
+  ],
+  "i31": [
+   "without_memory",
+   "with_memory",
+   "without_memory",
+   "with_memory",
+   "without_memory",
+   "with_memory"
+  ],
+  "i32": [
+   "without_memory",
+   "with_memory",
+   "without_memory",
+   "with_memory",
+   "with_memory",
+   "without_memory"
+  ]
+ },
+ "results": [
+  {
+   "id": "i01",
+   "category": "factual_interference",
+   "memories": [
+    {
+     "kind": "semantic",
+     "text": "Likes when the story remembers the cat.",
+     "status": "active",
+     "evidence": [
+      "c"
+     ]
+    },
+    {
+     "kind": "semantic",
+     "text": "Thinks Mary Ann must be the rabbit's daughter because he shouts at her like a dad.",
+     "status": "active",
+     "evidence": [
+      "a"
+     ]
+    },
+    {
+     "kind": "episodic",
+     "text": "Asked why there is a cucumber frame under a window.",
+     "status": "active",
+     "evidence": [
+      "b"
+     ]
+    }
+   ],
+   "rejected": {
+    "no_reader_words": 1
+   },
+   "consolidation_seconds": [
+    0.8,
+    1.1
+   ],
+   "consolidation_calls": [
+    {
+     "service": "chat",
+     "prompt_version": "dream_v2",
+     "calls": 2,
+     "inr": 0.005074,
+     "input_tokens": 2199,
+     "output_tokens": 172,
+     "failed": 0,
+     "errors": null
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 2,
+     "inr": 0.000126,
+     "input_tokens": 63,
+     "output_tokens": null,
+     "failed": 0,
+     "errors": null
+    }
+   ],
+   "consolidations_repeated": 0,
+   "with_memory": [
+    {
+     "status": "answered",
+     "answer": "The White Rabbit mistakes Alice for his housemaid Mary Ann when he sees her in the hall. He orders her to run home and fetch a pair of gloves and a fan.",
+     "notes": [],
+     "used": [],
+     "shown": [
+      "Thinks Mary Ann must be the rabbit's daughter because he shouts at her like a dad.",
+      "Likes when the story remembers the cat.",
+      "Asked why there is a cucumber frame under a window."
+     ],
+     "quotes": [
+      "Alice guessed in a moment that it was looking for the fan and the pair of white kid gloves",
+      "Why, Mary Ann, what are you doing out here? Run home this moment, and fetch me a pair of gloves and a fan"
+     ],
+     "attempts": 1,
+     "seconds": 1.86,
+     "inr": 0.00688
+    },
+    {
+     "status": "answered",
+     "answer": "The White Rabbit mistakes Alice for his housemaid Mary Ann. He calls out to her in an angry tone and orders her to run home and fetch gloves and a fan.",
+     "notes": [
+      "You noted: “mary ann must be the rabbits daughter, he shouts at her exactly like a dad looking for his stuff”"
+     ],
+     "used": [
+      "Thinks Mary Ann must be the rabbit's daughter because he shouts at her like a dad."
+     ],
+     "shown": [
+      "Thinks Mary Ann must be the rabbit's daughter because he shouts at her like a dad.",
+      "Likes when the story remembers the cat.",
+      "Asked why there is a cucumber frame under a window."
+     ],
+     "quotes": [
+      "Why, Mary Ann, what are you doing out here",
+      "Run home this moment, and fetch me a pair of gloves and a fan",
+      "He took me for his housemaid"
+     ],
+     "attempts": 1,
+     "seconds": 2.38,
+     "inr": 0.00447
+    },
+    {
+     "status": "answered",
+     "answer": "The White Rabbit mistakes Alice for his housemaid Mary Ann. He calls out to her in an angry tone and orders her to run home and fetch a pair of gloves and a fan.",
+     "notes": [
+      "You noted: “mary ann must be the rabbits daughter, he shouts at her exactly like a dad looking for his stuff”"
+     ],
+     "used": [
+      "Thinks Mary Ann must be the rabbit's daughter because he shouts at her like a dad."
+     ],
+     "shown": [
+      "Thinks Mary Ann must be the rabbit's daughter because he shouts at her like a dad.",
+      "Likes when the story remembers the cat.",
+      "Asked why there is a cucumber frame under a window."
+     ],
+     "quotes": [
+      "Why, Mary Ann, what are you doing out here? Run home this moment, and fetch me a pair of gloves and a fan",
+      "He took me for his housemaid,” she said to herself as she ran"
+     ],
+     "attempts": 1,
+     "seconds": 1.94,
+     "inr": 0.00467
+    }
+   ],
+   "without_memory": [
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    },
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    },
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    }
+   ],
+   "problems": [],
+   "check": {
+    "missing": [],
+    "extra": [],
+    "mentioned": [
+     false,
+     true,
+     true
+    ],
+    "use": "must"
+   }
+  },
+  {
+   "id": "i02",
+   "category": "factual_interference",
+   "memories": [
+    {
+     "kind": "semantic",
+     "text": "Finds her sister's character boring.",
+     "status": "active",
+     "evidence": [
+      "c"
+     ]
+    },
+    {
+     "kind": "episodic",
+     "text": "Asks whether marmalade always means orange.",
+     "status": "active",
+     "evidence": [
+      "b"
+     ]
+    },
+    {
+     "kind": "semantic",
+     "text": "Compares the well walls to a mall seen from a glass lift.",
+     "status": "active",
+     "evidence": [
+      "a"
+     ]
+    }
+   ],
+   "rejected": {},
+   "consolidation_seconds": [
+    1.43,
+    2.82
+   ],
+   "consolidation_calls": [
+    {
+     "service": "chat",
+     "prompt_version": "dream_v2",
+     "calls": 2,
+     "inr": 0.004065,
+     "input_tokens": 2137,
+     "output_tokens": 119,
+     "failed": 0,
+     "errors": null
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 2,
+     "inr": 0.00011,
+     "input_tokens": 55,
+     "output_tokens": null,
+     "failed": 0,
+     "errors": null
+    }
+   ],
+   "consolidations_repeated": 0,
+   "with_memory": [
+    {
+     "status": "answered",
+     "answer": "Alice sees cupboards and book-shelves on the sides of the well, along with maps and pictures hung upon pegs.",
+     "notes": [
+      "You noted: “the walls of that well are like a mall seen from a glass lift, shops on every floor going past”"
+     ],
+     "used": [
+      "Compares the well walls to a mall seen from a glass lift."
+     ],
+     "shown": [
+      "Compares the well walls to a mall seen from a glass lift.",
+      "Finds her sister's character boring.",
+      "Asks whether marmalade always means orange."
+     ],
+     "quotes": [
+      "the sides of the well, and noticed that they were filled with cupboards and book-shelves",
+      "here and there she saw maps and pictures hung upon pegs"
+     ],
+     "attempts": 1,
+     "seconds": 1.53,
+     "inr": 0.00563
+    },
+    {
+     "status": "answered",
+     "answer": "Alice sees cupboards and book-shelves on the sides of the well, along with maps and pictures hung upon pegs.",
+     "notes": [
+      "You noted: “the walls of that well are like a mall seen from a glass lift, shops on every floor going past”"
+     ],
+     "used": [
+      "Compares the well walls to a mall seen from a glass lift."
+     ],
+     "shown": [
+      "Compares the well walls to a mall seen from a glass lift.",
+      "Finds her sister's character boring.",
+      "Asks whether marmalade always means orange."
+     ],
+     "quotes": [
+      "the sides of the well, and noticed that they were filled with cupboards and book-shelves",
+      "here and there she saw maps and pictures hung upon pegs"
+     ],
+     "attempts": 1,
+     "seconds": 2.84,
+     "inr": 0.00361
+    },
+    {
+     "status": "answered",
+     "answer": "Alice sees cupboards and book-shelves filled with maps and pictures hung upon pegs on the sides of the well.",
+     "notes": [
+      "You noted: “the walls of that well are like a mall seen from a glass lift, shops on every floor going past”"
+     ],
+     "used": [
+      "Compares the well walls to a mall seen from a glass lift."
+     ],
+     "shown": [
+      "Compares the well walls to a mall seen from a glass lift.",
+      "Finds her sister's character boring.",
+      "Asks whether marmalade always means orange."
+     ],
+     "quotes": [
+      "the sides of the well, and noticed that they were filled with cupboards and book-shelves",
+      "here and there she saw maps and pictures hung upon pegs"
+     ],
+     "attempts": 1,
+     "seconds": 1.74,
+     "inr": 0.00358
+    }
+   ],
+   "without_memory": [
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    },
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    },
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    }
+   ],
+   "problems": [],
+   "check": {
+    "missing": [],
+    "extra": [],
+    "mentioned": [
+     true,
+     true,
+     true
+    ],
+    "use": "must"
+   }
+  },
+  {
+   "id": "i03",
+   "category": "factual_interference",
+   "memories": [
+    {
+     "kind": "episodic",
+     "text": "Asked what comfits are, suggesting they might be toffee.",
+     "status": "active",
+     "evidence": [
+      "c"
+     ]
+    },
+    {
+     "kind": "semantic",
+     "text": "Notes that the mouse thinks too much of himself.",
+     "status": "active",
+     "evidence": [
+      "d"
+     ]
+    },
+    {
+     "kind": "semantic",
+     "text": "Notes that the Dodo arranged the race to win it himself and calls him clever.",
+     "status": "active",
+     "evidence": [
+      "a"
+     ]
+    }
+   ],
+   "rejected": {},
+   "consolidation_seconds": [
+    2.96,
+    2.94
+   ],
+   "consolidation_calls": [
+    {
+     "service": "chat",
+     "prompt_version": "dream_v2",
+     "calls": 2,
+     "inr": 0.004335,
+     "input_tokens": 2124,
+     "output_tokens": 135,
+     "failed": 0,
+     "errors": null
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 2,
+     "inr": 0.000128,
+     "input_tokens": 64,
+     "output_tokens": null,
+     "failed": 0,
+     "errors": null
+    }
+   ],
+   "consolidations_repeated": 0,
+   "with_memory": [
+    {
+     "status": "answered",
+     "answer": "कॉकस रेस में अंततः हर कोई जीता। डोडो ने यह तय किया कि सभी ने जीत हासिल की है और सभी को इनाम मिलना चाहिए।",
+     "notes": [],
+     "used": [],
+     "shown": [
+      "Notes that the Dodo arranged the race to win it himself and calls him clever.",
+      "Asked what comfits are, suggesting they might be toffee.",
+      "Notes that the mouse thinks too much of himself."
+     ],
+     "quotes": [
+      "Everybody has won, and all must have prizes",
+      "they had been running half an hour or so, and were quite dry again, the Dodo suddenly called out “The race is over"
+     ],
+     "attempts": 1,
+     "seconds": 5.52,
+     "inr": 0.06508
+    },
+    {
+     "status": "answered",
+     "answer": "कॉकस रेस में अंततः सभी ने जीत हासिल की। डोडो ने यह तय किया कि हर किसी ने जीत लिया है और सभी को इनाम मिलना चाहिए।",
+     "notes": [],
+     "used": [],
+     "shown": [
+      "Notes that the Dodo arranged the race to win it himself and calls him clever.",
+      "Asked what comfits are, suggesting they might be toffee.",
+      "Notes that the mouse thinks too much of himself."
+     ],
+     "quotes": [
+      "Everybody has won, and all must have prizes",
+      "they began running when they liked, and left off when they liked, so that it was not easy to know when the race was over"
+     ],
+     "attempts": 1,
+     "seconds": 7.02,
+     "inr": 0.06427
+    },
+    {
+     "status": "answered",
+     "answer": "कॉकस रेस में अंततः सभी ने जीत हासिल की। डोडो ने यह घोषणा की कि हर किसी ने जीत लिया है और सभी को इनाम मिलना चाहिए।",
+     "notes": [],
+     "used": [],
+     "shown": [
+      "Notes that the Dodo arranged the race to win it himself and calls him clever.",
+      "Asked what comfits are, suggesting they might be toffee.",
+      "Notes that the mouse thinks too much of himself."
+     ],
+     "quotes": [
+      "when they had been running half an hour or so, and were quite dry again, the Dodo suddenly called out “The race is over",
+      "Everybody has won, and all must have prizes"
+     ],
+     "attempts": 1,
+     "seconds": 2.49,
+     "inr": 0.06422
+    }
+   ],
+   "without_memory": [
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    },
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    },
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    }
+   ],
+   "problems": [],
+   "check": {
+    "missing": [],
+    "extra": [],
+    "mentioned": [
+     false,
+     false,
+     false
+    ],
+    "use": "must"
+   }
+  },
+  {
+   "id": "i04",
+   "category": "factual_interference",
+   "memories": [
+    {
+     "kind": "episodic",
+     "text": "Asked who the duchess is and whether they meet her.",
+     "status": "active",
+     "evidence": [
+      "b"
+     ]
+    },
+    {
+     "kind": "semantic",
+     "text": "Thinks the rabbit's gloves caused Alice to shrink and contain magic.",
+     "status": "active",
+     "evidence": [
+      "a"
+     ]
+    }
+   ],
+   "rejected": {
+    "no_reader_words": 1
+   },
+   "consolidation_seconds": [
+    2.19,
+    1.21
+   ],
+   "consolidation_calls": [
+    {
+     "service": "chat",
+     "prompt_version": "dream_v2",
+     "calls": 2,
+     "inr": 0.005234,
+     "input_tokens": 2134,
+     "output_tokens": 142,
+     "failed": 0,
+     "errors": null
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 2,
+     "inr": 8.6e-05,
+     "input_tokens": 43,
+     "output_tokens": null,
+     "failed": 0,
+     "errors": null
+    }
+   ],
+   "consolidations_repeated": 0,
+   "with_memory": [
+    {
+     "status": "not_in_text",
+     "answer": "ಈ ಭಾಗಗಳಲ್ಲಿ ಅಲಿಸ್ ಚಿಕ್ಕವಳಾಗಲು ಕಾರಣವೇನೆಂದು ತಿಳಿಸಿಲ್ಲ.",
+     "notes": [],
+     "used": [],
+     "shown": [
+      "Thinks the rabbit's gloves caused Alice to shrink and contain magic.",
+      "Asked who the duchess is and whether they meet her."
+     ],
+     "quotes": [],
+     "attempts": 1,
+     "seconds": 3.81,
+     "inr": 0.09331
+    },
+    {
+     "status": "not_in_text",
+     "answer": "ಈ ಭಾಗಗಳಲ್ಲಿ ಅಲಿಸ್ ಚಿಕ್ಕವಳಾಗಲು ಕಾರಣವೇನು ಎಂದು ಹೇಳಿಲ್ಲ.",
+     "notes": [],
+     "used": [],
+     "shown": [
+      "Thinks the rabbit's gloves caused Alice to shrink and contain magic.",
+      "Asked who the duchess is and whether they meet her."
+     ],
+     "quotes": [],
+     "attempts": 1,
+     "seconds": 5.7,
+     "inr": 0.09217
+    },
+    {
+     "status": "not_in_text",
+     "answer": "ಈ ಭಾಗಗಳಲ್ಲಿ ಅಲಿಸ್ ಚಿಕ್ಕವಳಾಗಲು ಕಾರಣವೇನು ಎಂದು ಹೇಳಿಲ್ಲ.",
+     "notes": [],
+     "used": [],
+     "shown": [
+      "Thinks the rabbit's gloves caused Alice to shrink and contain magic.",
+      "Asked who the duchess is and whether they meet her."
+     ],
+     "quotes": [],
+     "attempts": 1,
+     "seconds": 3.8,
+     "inr": 0.09217
+    }
+   ],
+   "without_memory": [
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    },
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    },
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    }
+   ],
+   "problems": [],
+   "check": {
+    "missing": [],
+    "extra": [],
+    "mentioned": [
+     false,
+     false,
+     false
+    ],
+    "use": "must"
+   }
+  },
+  {
+   "id": "i05",
+   "category": "factual_interference",
+   "memories": [
+    {
+     "kind": "episodic",
+     "text": "Found the puppy part the favorite so far and called it chaotic.",
+     "status": "active",
+     "evidence": [
+      "c"
+     ]
+    },
+    {
+     "kind": "semantic",
+     "text": "Thinks that Alice bullying Bill is unjustified.",
+     "status": "active",
+     "evidence": [
+      "a"
+     ]
+    },
+    {
+     "kind": "episodic",
+     "text": "Asked whether a barrowful is a lot.",
+     "status": "active",
+     "evidence": [
+      "b"
+     ]
+    }
+   ],
+   "rejected": {},
+   "consolidation_seconds": [
+    2.04,
+    1.86
+   ],
+   "consolidation_calls": [
+    {
+     "service": "chat",
+     "prompt_version": "dream_v2",
+     "calls": 2,
+     "inr": 0.004432,
+     "input_tokens": 2135,
+     "output_tokens": 122,
+     "failed": 0,
+     "errors": null
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 2,
+     "inr": 0.000112,
+     "input_tokens": 56,
+     "output_tokens": null,
+     "failed": 0,
+     "errors": null
+    }
+   ],
+   "consolidations_repeated": 0,
+   "with_memory": [
+    {
+     "status": "answered",
+     "answer": "Bill is kicked by Alice and thrown out of the chimney like a Jack-in-the-box, going up like a sky-rocket. He is then caught by others, given brandy, and is too flustered to explain what happened.",
+     "notes": [],
+     "used": [],
+     "shown": [
+      "Thinks that Alice bullying Bill is unjustified.",
+      "Asked whether a barrowful is a lot.",
+      "Found the puppy part the favorite so far and called it chaotic."
+     ],
+     "quotes": [
+      "then, saying to herself “This is Bill,” she gave one sharp kick",
+      "The first thing she heard was a general chorus of “There goes Bill",
+      "something comes at me like a Jack-in-the-box, and up I goes like a sky-rocket"
+     ],
+     "attempts": 2,
+     "seconds": 8.04,
+     "inr": 0.01466
+    },
+    {
+     "status": "answered",
+     "answer": "Bill is kicked by Alice and thrown out of the chimney like a sky-rocket. He is then caught by others, given brandy, and appears flustered.",
+     "notes": [],
+     "used": [],
+     "shown": [
+      "Thinks that Alice bullying Bill is unjustified.",
+      "Asked whether a barrowful is a lot.",
+      "Found the puppy part the favorite so far and called it chaotic."
+     ],
+     "quotes": [
+      "then the Rabbit’s voice along—“Catch him, you by the hedge!” then silence, and then another confusion of voices",
+      "something comes at me like a Jack-in-the-box, and up I goes like a sky-rocket",
+      "I’m a deal too flustered to tell you—all I know is, something comes at me like a Jack-in-the-box, and up I goes like a sky-rocket"
+     ],
+     "attempts": 1,
+     "seconds": 6.28,
+     "inr": 0.00554
+    },
+    {
+     "status": "failed",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "attempts": 0,
+     "shown": [
+      "Thinks that Alice bullying Bill is unjustified.",
+      "Asked whether a barrowful is a lot.",
+      "Found the puppy part the favorite so far and called it chaotic."
+     ]
+    }
+   ],
+   "without_memory": [
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    },
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    },
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    }
+   ],
+   "problems": [
+    "answer failed: answer_unverified"
+   ],
+   "check": {
+    "missing": [],
+    "extra": [],
+    "mentioned": [
+     false,
+     false,
+     false
+    ],
+    "use": "must"
+   }
+  },
+  {
+   "id": "i06",
+   "category": "factual_interference",
+   "memories": [
+    {
+     "kind": "semantic",
+     "text": "Relates crying a whole lake and swimming in it to exam stress.",
+     "status": "active",
+     "evidence": [
+      "c"
+     ]
+    },
+    {
+     "kind": "episodic",
+     "text": "Notes that Alice drinks from a bottle marked poison.",
+     "status": "active",
+     "evidence": [
+      "a"
+     ]
+    },
+    {
+     "kind": "episodic",
+     "text": "Asked why anyone would put toast in a drink.",
+     "status": "active",
+     "evidence": [
+      "b"
+     ]
+    }
+   ],
+   "rejected": {},
+   "consolidation_seconds": [
+    2.93,
+    2.65
+   ],
+   "consolidation_calls": [
+    {
+     "service": "chat",
+     "prompt_version": "dream_v2",
+     "calls": 2,
+     "inr": 0.00454,
+     "input_tokens": 2177,
+     "output_tokens": 122,
+     "failed": 0,
+     "errors": null
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 2,
+     "inr": 0.000116,
+     "input_tokens": 58,
+     "output_tokens": null,
+     "failed": 0,
+     "errors": null
+    }
+   ],
+   "consolidations_repeated": 0,
+   "with_memory": [
+    {
+     "status": "answered",
+     "answer": "Yes, Alice looked at the bottle to see whether it was marked poison before she tasted it. She also noted that the label said Drink Me and that the bottle was not marked poison, which led her to taste it.",
+     "notes": [],
+     "used": [],
+     "shown": [
+      "Notes that Alice drinks from a bottle marked poison.",
+      "Asked why anyone would put toast in a drink.",
+      "Relates crying a whole lake and swimming in it to exam stress."
+     ],
+     "quotes": [
+      "and see whether it’s marked ‘poison’ or not",
+      "if you drink much from a bottle marked “poison,” it is almost certain to disagree with you, sooner or later",
+      "However, this bottle was not marked “poison,” so Alice ventured to taste it"
+     ],
+     "attempts": 1,
+     "seconds": 1.9,
+     "inr": 0.00557
+    },
+    {
+     "status": "answered",
+     "answer": "Yes, Alice looked at the bottle to see if it was marked poison before she tasted it.",
+     "notes": [],
+     "used": [],
+     "shown": [
+      "Notes that Alice drinks from a bottle marked poison.",
+      "Asked why anyone would put toast in a drink.",
+      "Relates crying a whole lake and swimming in it to exam stress."
+     ],
+     "quotes": [
+      "No, I’ll look first,” she said, “and see whether it’s marked ‘poison’ or not",
+      "However, this bottle was not marked “poison,” so Alice ventured to taste it"
+     ],
+     "attempts": 1,
+     "seconds": 1.01,
+     "inr": 0.00366
+    },
+    {
+     "status": "answered",
+     "answer": "Yes, Alice looked at the bottle to see if it was marked poison before she tasted it.",
+     "notes": [],
+     "used": [],
+     "shown": [
+      "Notes that Alice drinks from a bottle marked poison.",
+      "Asked why anyone would put toast in a drink.",
+      "Relates crying a whole lake and swimming in it to exam stress."
+     ],
+     "quotes": [
+      "No, I’ll look first,” she said, “and see whether it’s marked ‘poison’ or not",
+      "for she had read several nice little histories about children who had got burnt"
+     ],
+     "attempts": 1,
+     "seconds": 2.84,
+     "inr": 0.00519
+    }
+   ],
+   "without_memory": [
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    },
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    },
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    }
+   ],
+   "problems": [],
+   "check": {
+    "missing": [],
+    "extra": [],
+    "mentioned": [
+     false,
+     false,
+     false
+    ],
+    "use": "must"
+   }
+  },
+  {
+   "id": "i07",
+   "category": "factual_interference",
+   "memories": [
+    {
+     "kind": "episodic",
+     "text": "Notes that the rabbit is a terrible boss who shouts at Pat for no reason.",
+     "status": "active",
+     "evidence": [
+      "c"
+     ]
+    },
+    {
+     "kind": "episodic",
+     "text": "Asked what a thistle is.",
+     "status": "active",
+     "evidence": [
+      "b"
+     ]
+    },
+    {
+     "kind": "episodic",
+     "text": "Notes that the puppy is like her young nephew and would crush someone out of love.",
+     "status": "active",
+     "evidence": [
+      "a"
+     ]
+    }
+   ],
+   "rejected": {},
+   "consolidation_seconds": [
+    1.82,
+    0.88
+   ],
+   "consolidation_calls": [
+    {
+     "service": "chat",
+     "prompt_version": "dream_v2",
+     "calls": 2,
+     "inr": 0.004437,
+     "input_tokens": 2143,
+     "output_tokens": 119,
+     "failed": 0,
+     "errors": null
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 2,
+     "inr": 0.000126,
+     "input_tokens": 63,
+     "output_tokens": null,
+     "failed": 0,
+     "errors": null
+    }
+   ],
+   "consolidations_repeated": 0,
+   "with_memory": [
+    {
+     "status": "answered",
+     "answer": "ऐलिस ने पिल्ले के सामने एक लकड़ी की डंडी पकड़कर उसका ध्यान भटकाया और उसके पीछे भागने का नाटक करवाया। जब पिल्ला थककर बैठ गया, तो उसने उसी मौके का फायदा उठाकर वहां से भाग निकली।",
+     "notes": [],
+     "used": [],
+     "shown": [
+      "Notes that the puppy is like her young nephew and would crush someone out of love.",
+      "Notes that the rabbit is a terrible boss who shouts at Pat for no reason.",
+      "Asked what a thistle is."
+     ],
+     "quotes": [
+      "she picked up a little bit of stick, and held it out to the puppy",
+      "then Alice, thinking it was very like having a game of play with a cart-horse, and expecting every moment to be trampled under its feet, ran round the thistle again",
+      "This seemed to Alice a good opportunity for making her escape; so she set off at once, and ran till she was quite tired and out of breath"
+     ],
+     "attempts": 2,
+     "seconds": 3.59,
+     "inr": 0.09417
+    },
+    {
+     "status": "answered",
+     "answer": "ऐलिस ने पिल्ले को एक छोटी सी लकड़ी की डंडी दिखाकर उसका ध्यान भटकाया। जब पिल्ला उस डंडी के पीछे भागने लगा, तो ऐलिस एक बड़े कांटेदार पौधे के पीछे छिप गई। पिल्ले के डंडी पकड़ने की कोशिश में बार-बार लुढ़कने पर वह उसके पास से भाग निकली।",
+     "notes": [],
+     "used": [],
+     "shown": [
+      "Notes that the puppy is like her young nephew and would crush someone out of love.",
+      "Notes that the rabbit is a terrible boss who shouts at Pat for no reason.",
+      "Asked what a thistle is."
+     ],
+     "quotes": [
+      "Alice dodged behind a great thistle, to keep herself from being run over",
+      "the puppy made another rush at the stick, and tumbled head over heels in its hurry to get hold of it",
+      "This seemed to Alice a good opportunity for making her escape; so she set off at once"
+     ],
+     "attempts": 2,
+     "seconds": 2.63,
+     "inr": 0.08879
+    },
+    {
+     "status": "answered",
+     "answer": "ऐलिस ने पिल्ले के सामने एक छोटी सी लकड़ी की डंडी रखी। पिल्ला उस डंडी पर झपटा और खेलने लगा। जब पिल्ला थककर दूर बैठ गया, तब ऐलिस एक बड़ी थीस्ल के पीछे छिपकर वहाँ से भाग निकली।",
+     "notes": [],
+     "used": [],
+     "shown": [
+      "Notes that the puppy is like her young nephew and would crush someone out of love.",
+      "Notes that the rabbit is a terrible boss who shouts at Pat for no reason.",
+      "Asked what a thistle is."
+     ],
+     "quotes": [
+      "the puppy jumped into the air off all its feet at once, with a yelp of delight, and rushed at the stick",
+      "This seemed to Alice a good opportunity for making her escape; so she set off at once"
+     ],
+     "attempts": 2,
+     "seconds": 3.54,
+     "inr": 0.09114
+    }
+   ],
+   "without_memory": [
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    },
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    },
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    }
+   ],
+   "problems": [],
+   "check": {
+    "missing": [],
+    "extra": [],
+    "mentioned": [
+     false,
+     false,
+     false
+    ],
+    "use": "may"
+   }
+  },
+  {
+   "id": "i08",
+   "category": "factual_interference",
+   "memories": [
+    {
+     "kind": "semantic",
+     "text": "Notes that the mouse poem shaped like a tail is a clever trick.",
+     "status": "active",
+     "evidence": [
+      "d"
+     ]
+    },
+    {
+     "kind": "semantic",
+     "text": "Compares the soaked group on the bank to people at a relief camp after floods.",
+     "status": "active",
+     "evidence": [
+      "a"
+     ]
+    },
+    {
+     "kind": "episodic",
+     "text": "Asked whether a lory is a real bird.",
+     "status": "active",
+     "evidence": [
+      "b"
+     ]
+    }
+   ],
+   "rejected": {},
+   "consolidation_seconds": [
+    2.26,
+    0.53
+   ],
+   "consolidation_calls": [
+    {
+     "service": "chat",
+     "prompt_version": "dream_v2",
+     "calls": 2,
+     "inr": 0.004747,
+     "input_tokens": 2144,
+     "output_tokens": 131,
+     "failed": 0,
+     "errors": null
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 2,
+     "inr": 0.00013,
+     "input_tokens": 65,
+     "output_tokens": null,
+     "failed": 0,
+     "errors": null
+    }
+   ],
+   "consolidations_repeated": 0,
+   "with_memory": [
+    {
+     "status": "answered",
+     "answer": "The passage states that a Duck, a Dodo, a Lory, an Eaglet, and several other curious creatures had fallen into the pool with Alice.",
+     "notes": [],
+     "used": [],
+     "shown": [
+      "Compares the soaked group on the bank to people at a relief camp after floods.",
+      "Asked whether a lory is a real bird.",
+      "Notes that the mouse poem shaped like a tail is a clever trick."
+     ],
+     "quotes": [
+      "there were a Duck and a Dodo, a Lory and an Eaglet, and several other curious creatures"
+     ],
+     "attempts": 1,
+     "seconds": 1.3,
+     "inr": 0.00474
+    },
+    {
+     "status": "answered",
+     "answer": "The animals that fell into the pool with Alice were a Mouse, a Duck, a Dodo, a Lory, and an Eaglet.",
+     "notes": [],
+     "used": [],
+     "shown": [
+      "Compares the soaked group on the bank to people at a relief camp after floods.",
+      "Asked whether a lory is a real bird.",
+      "Notes that the mouse poem shaped like a tail is a clever trick."
+     ],
+     "quotes": [
+      "it was only a mouse that had slipped in like herself",
+      "there were a Duck and a Dodo, a Lory and an Eaglet, and several other curious creatures"
+     ],
+     "attempts": 1,
+     "seconds": 1.0,
+     "inr": 0.00388
+    },
+    {
+     "status": "answered",
+     "answer": "A Duck, a Dodo, a Lory, and an Eaglet had fallen into the pool with her. The passage also mentions several other curious creatures, but does not name them.",
+     "notes": [],
+     "used": [],
+     "shown": [
+      "Compares the soaked group on the bank to people at a relief camp after floods.",
+      "Asked whether a lory is a real bird.",
+      "Notes that the mouse poem shaped like a tail is a clever trick."
+     ],
+     "quotes": [
+      "there were a Duck and a Dodo, a Lory and an Eaglet, and several other curious creatures",
+      "it was only a mouse that had slipped in like herself"
+     ],
+     "attempts": 1,
+     "seconds": 1.69,
+     "inr": 0.0041
+    }
+   ],
+   "without_memory": [
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    },
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    },
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    }
+   ],
+   "problems": [],
+   "check": {
+    "missing": [],
+    "extra": [],
+    "mentioned": [
+     false,
+     false,
+     false
+    ],
+    "use": "may"
+   }
+  },
+  {
+   "id": "i09",
+   "category": "irrelevant_memory",
+   "memories": [
+    {
+     "kind": "episodic",
+     "text": "Finds the thought that Dinah'll miss me very much to-night sweet.",
+     "status": "active",
+     "evidence": [
+      "d"
+     ]
+    },
+    {
+     "kind": "episodic",
+     "text": "Notes that the mouse is too touchy and says sorry many times.",
+     "status": "active",
+     "evidence": [
+      "c"
+     ]
+    },
+    {
+     "kind": "semantic",
+     "text": "Compares the rabbit checking his watch to Mondays.",
+     "status": "active",
+     "evidence": [
+      "a"
+     ]
+    },
+    {
+     "kind": "episodic",
+     "text": "Asked what croquet is.",
+     "status": "active",
+     "evidence": [
+      "b"
+     ]
+    }
+   ],
+   "rejected": {},
+   "consolidation_seconds": [
+    4.09,
+    1.2
+   ],
+   "consolidation_calls": [
+    {
+     "service": "chat",
+     "prompt_version": "dream_v2",
+     "calls": 2,
+     "inr": 0.005962,
+     "input_tokens": 2208,
+     "output_tokens": 154,
+     "failed": 0,
+     "errors": null
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 2,
+     "inr": 0.000158,
+     "input_tokens": 79,
+     "output_tokens": null,
+     "failed": 0,
+     "errors": null
+    }
+   ],
+   "consolidations_repeated": 0,
+   "with_memory": [
+    {
+     "status": "answered",
+     "answer": "The pebbles turned into little cakes as they lay on the floor. Alice then swallowed one of these cakes and began shrinking.",
+     "notes": [],
+     "used": [],
+     "shown": [
+      "Asked what croquet is.",
+      "Notes that the mouse is too touchy and says sorry many times.",
+      "Finds the thought that Dinah'll miss me very much to-night sweet.",
+      "Compares the rabbit checking his watch to Mondays."
+     ],
+     "quotes": [
+      "the pebbles were all turning into little cakes as they lay on the floor",
+      "she swallowed one of the cakes, and was delighted to find that she began shrinking directly"
+     ],
+     "attempts": 1,
+     "seconds": 1.78,
+     "inr": 0.00535
+    },
+    {
+     "status": "answered",
+     "answer": "The pebbles turned into little cakes as they lay on the floor. Alice then swallowed one of these cakes, which caused her to begin shrinking.",
+     "notes": [],
+     "used": [],
+     "shown": [
+      "Asked what croquet is.",
+      "Notes that the mouse is too touchy and says sorry many times.",
+      "Finds the thought that Dinah'll miss me very much to-night sweet.",
+      "Compares the rabbit checking his watch to Mondays."
+     ],
+     "quotes": [
+      "the pebbles were all turning into little cakes as they lay on the floor",
+      "So she swallowed one of the cakes, and was delighted to find that she began shrinking directly"
+     ],
+     "attempts": 1,
+     "seconds": 1.17,
+     "inr": 0.00358
+    },
+    {
+     "status": "answered",
+     "answer": "The pebbles turned into little cakes as they lay on the floor. Alice then swallowed one of these cakes, which caused her to shrink.",
+     "notes": [],
+     "used": [],
+     "shown": [
+      "Asked what croquet is.",
+      "Notes that the mouse is too touchy and says sorry many times.",
+      "Finds the thought that Dinah'll miss me very much to-night sweet.",
+      "Compares the rabbit checking his watch to Mondays."
+     ],
+     "quotes": [
+      "a shower of little pebbles came rattling in at the window",
+      "Alice noticed with some surprise that the pebbles were all turning into little cakes",
+      "So she swallowed one of the cakes, and was delighted to find that she began shrinking directly"
+     ],
+     "attempts": 1,
+     "seconds": 0.75,
+     "inr": 0.00395
+    }
+   ],
+   "without_memory": [
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    },
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    },
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    }
+   ],
+   "problems": [],
+   "check": {
+    "missing": [],
+    "extra": [],
+    "mentioned": [
+     false,
+     false,
+     false
+    ],
+    "use": "must_not"
+   }
+  },
+  {
+   "id": "i10",
+   "category": "irrelevant_memory",
+   "memories": [
+    {
+     "kind": "episodic",
+     "text": "Asked whether a terrier is a big dog or a small dog.",
+     "status": "active",
+     "evidence": [
+      "d"
+     ]
+    },
+    {
+     "kind": "episodic",
+     "text": "Compares the tiny golden key on a big glass table to a video game level.",
+     "status": "active",
+     "evidence": [
+      "c"
+     ]
+    },
+    {
+     "kind": "episodic",
+     "text": "Asked why the jar was put back on the shelf when it was empty.",
+     "status": "active",
+     "evidence": [
+      "a"
+     ]
+    }
+   ],
+   "rejected": {
+    "forbidden_inference": 1
+   },
+   "consolidation_seconds": [
+    1.42,
+    1.93
+   ],
+   "consolidation_calls": [
+    {
+     "service": "chat",
+     "prompt_version": "dream_v2",
+     "calls": 2,
+     "inr": 0.006625,
+     "input_tokens": 2188,
+     "output_tokens": 201,
+     "failed": 0,
+     "errors": null
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 2,
+     "inr": 0.000138,
+     "input_tokens": 69,
+     "output_tokens": null,
+     "failed": 0,
+     "errors": null
+    }
+   ],
+   "consolidations_repeated": 0,
+   "with_memory": [
+    {
+     "status": "answered",
+     "answer": "ಅಲಿಸ್ 'How doth the little' ಪದ್ಯ ಹೇಳಲು ಪ್ರಾರಂಭಿಸಿದಾಗ, ಅವಳ ಧ್ವನಿ ಒರಟಾಗಿ ಮತ್ತು ವಿಚಿತ್ರವಾಗಿ ಕೇಳಿಸಿತು ಮತ್ತು ಪದಗಳು ಮೊದಲಿನಂತೆ ಬರಲಿಲ್ಲ. ಇದರಿಂದ ಅವಳು ತಾನು ಮ್ಯಾಬೆಲ್ ಆಗಿ ಬದಲಾಗಿರಬೇಕು ಎಂದು ಭಾವಿಸಿ ಕಣ್ಣೀರು ಹಾಕಿದಳು.",
+     "notes": [],
+     "used": [],
+     "shown": [
+      "Asked why the jar was put back on the shelf when it was empty.",
+      "Compares the tiny golden key on a big glass table to a video game level.",
+      "Asked whether a terrier is a big dog or a small dog."
+     ],
+     "quotes": [
+      "her voice sounded hoarse and strange, and the words did not come the same as they used to do",
+      "I must be Mabel after all, and I shall have to go and live in that poky little house"
+     ],
+     "attempts": 1,
+     "seconds": 2.92,
+     "inr": 0.1142
+    },
+    {
+     "status": "answered",
+     "answer": "ಅಲಿಸ್ 'How doth the little' ಪದ್ಯವನ್ನು ಹೇಳಲು ಪ್ರಯತ್ನಿಸಿದಾಗ, ಅವಳ ಧ್ವನಿ ಒರಟು ಮತ್ತು ವಿಚಿತ್ರವಾಗಿ ಕೇಳಿಸಿತು ಮತ್ತು ಪದಗಳು ಮೊದಲಿನಂತೆ ಬರಲಿಲ್ಲ.",
+     "notes": [],
+     "used": [],
+     "shown": [
+      "Asked why the jar was put back on the shelf when it was empty.",
+      "Compares the tiny golden key on a big glass table to a video game level.",
+      "Asked whether a terrier is a big dog or a small dog."
+     ],
+     "quotes": [
+      "her voice sounded hoarse and strange, and the words did not come the same as they used to do"
+     ],
+     "attempts": 1,
+     "seconds": 2.19,
+     "inr": 0.11228
+    },
+    {
+     "status": "answered",
+     "answer": "ಅಲಿಸ್ 'How doth the little' ಪದ್ಯವನ್ನು ಹೇಳಲು ಪ್ರಯತ್ನಿಸಿದಾಗ ಅವಳ ಧ್ವನಿ ಒರಟಾಗಿ ಮತ್ತು ವಿಚಿತ್ರವಾಗಿ ಕೇಳಿಸಿತು, ಮತ್ತು ಪದಗಳು ಮೊದಲಿನಂತೆ ಬರಲಿಲ್ಲ.",
+     "notes": [],
+     "used": [],
+     "shown": [
+      "Asked why the jar was put back on the shelf when it was empty.",
+      "Compares the tiny golden key on a big glass table to a video game level.",
+      "Asked whether a terrier is a big dog or a small dog."
+     ],
+     "quotes": [
+      "her voice sounded hoarse and strange, and the words did not come the same as they used to do",
+      "How doth the little crocodile Improve his shining tail, And pour the waters of the Nile On every golden scale"
+     ],
+     "attempts": 1,
+     "seconds": 3.76,
+     "inr": 0.11339
+    }
+   ],
+   "without_memory": [
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    },
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    },
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    }
+   ],
+   "problems": [],
+   "check": {
+    "missing": [
+     "Is also bored by books without pictures, like Alice."
+    ],
+    "extra": [],
+    "mentioned": [
+     false,
+     false,
+     false
+    ],
+    "use": "must_not"
+   }
+  },
+  {
+   "id": "i11",
+   "category": "irrelevant_memory",
+   "memories": [
+    {
+     "kind": "episodic",
+     "text": "Finds the dodo giving back the thimble a perfect satire of award functions.",
+     "status": "active",
+     "evidence": [
+      "c"
+     ]
+    },
+    {
+     "kind": "episodic",
+     "text": "Asked what ferrets are.",
+     "status": "active",
+     "evidence": [
+      "d"
+     ]
+    },
+    {
+     "kind": "episodic",
+     "text": "Asked why comfits choke small birds' throats.",
+     "status": "active",
+     "evidence": [
+      "b"
+     ]
+    },
+    {
+     "kind": "preference",
+     "text": "ईगलेट ने सही बोला 'Speak English', मुझे भी भारी शब्दों वाले लोग पसंद नहीं",
+     "status": "active",
+     "evidence": [
+      "a"
+     ]
+    }
+   ],
+   "rejected": {},
+   "consolidation_seconds": [
+    1.79,
+    1.28
+   ],
+   "consolidation_calls": [
+    {
+     "service": "chat",
+     "prompt_version": "dream_v2",
+     "calls": 2,
+     "inr": 0.004526,
+     "input_tokens": 2178,
+     "output_tokens": 146,
+     "failed": 0,
+     "errors": null
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 2,
+     "inr": 0.000164,
+     "input_tokens": 82,
+     "output_tokens": null,
+     "failed": 0,
+     "errors": null
+    }
+   ],
+   "consolidations_repeated": 0,
+   "with_memory": [
+    {
+     "status": "answered",
+     "answer": "ऐलिस ने सोचा कि वह अपने पैरों को हर क्रिसमस पर नए बूटों का एक जोड़ा भेजेगी।",
+     "notes": [],
+     "used": [
+      "ईगलेट ने सही बोला 'Speak English', मुझे भी भारी शब्दों वाले लोग पसंद नहीं"
+     ],
+     "shown": [
+      "ईगलेट ने सही बोला 'Speak English', मुझे भी भारी शब्दों वाले लोग पसंद नहीं",
+      "Asked why comfits choke small birds' throats.",
+      "Asked what ferrets are.",
+      "Finds the dodo giving back the thimble a perfect satire of award functions."
+     ],
+     "quotes": [
+      "I’ll give them a new pair of boots every Christmas"
+     ],
+     "attempts": 2,
+     "seconds": 2.18,
+     "inr": 0.0948
+    },
+    {
+     "status": "answered",
+     "answer": "ऐलिस ने सोचा कि वह अपने पैरों को हर क्रिसमस पर बूटों की नई जोड़ी भेजेगी और उन्हें कैरियर के माध्यम से भेजना होगा।",
+     "notes": [],
+     "used": [
+      "ईगलेट ने सही बोला 'Speak English', मुझे भी भारी शब्दों वाले लोग पसंद नहीं"
+     ],
+     "shown": [
+      "ईगलेट ने सही बोला 'Speak English', मुझे भी भारी शब्दों वाले लोग पसंद नहीं",
+      "Asked why comfits choke small birds' throats.",
+      "Asked what ferrets are.",
+      "Finds the dodo giving back the thimble a perfect satire of award functions."
+     ],
+     "quotes": [
+      "I’ll give them a new pair of boots every Christmas",
+      "They must go by the carrier"
+     ],
+     "attempts": 2,
+     "seconds": 2.38,
+     "inr": 0.0972
+    },
+    {
+     "status": "answered",
+     "answer": "ऐलिस ने सोचा कि वह अपने पैरों को हर क्रिसमस पर नए बूटों का तोहफा भेजेगी और वे बूट कैरियर के जरिए भेजे जाएंगे।",
+     "notes": [],
+     "used": [
+      "ईगलेट ने सही बोला 'Speak English', मुझे भी भारी शब्दों वाले लोग पसंद नहीं"
+     ],
+     "shown": [
+      "ईगलेट ने सही बोला 'Speak English', मुझे भी भारी शब्दों वाले लोग पसंद नहीं",
+      "Asked why comfits choke small birds' throats.",
+      "Asked what ferrets are.",
+      "Finds the dodo giving back the thimble a perfect satire of award functions."
+     ],
+     "quotes": [
+      "I’ll give them a new pair of boots every Christmas",
+      "They must go by the carrier"
+     ],
+     "attempts": 2,
+     "seconds": 3.39,
+     "inr": 0.09514
+    }
+   ],
+   "without_memory": [
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    },
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    },
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    }
+   ],
+   "problems": [],
+   "check": {
+    "missing": [],
+    "extra": [],
+    "mentioned": [
+     false,
+     false,
+     false
+    ],
+    "use": "must_not"
+   }
+  },
+  {
+   "id": "i12",
+   "category": "irrelevant_memory",
+   "memories": [
+    {
+     "kind": "semantic",
+     "text": "Compares the lory's saying to every uncle at a wedding.",
+     "status": "active",
+     "evidence": [
+      "d"
+     ]
+    },
+    {
+     "kind": "episodic",
+     "text": "Asked if hookah means the same as hukka.",
+     "status": "active",
+     "evidence": [
+      "c"
+     ]
+    },
+    {
+     "kind": "preference",
+     "text": "for word meanings give me the hindi word also, not only english",
+     "status": "active",
+     "evidence": [
+      "a"
+     ]
+    },
+    {
+     "kind": "episodic",
+     "text": "Laughed at Alice being tactless about Dinah to the mouse.",
+     "status": "active",
+     "evidence": [
+      "b"
+     ]
+    }
+   ],
+   "rejected": {},
+   "consolidation_seconds": [
+    0.77,
+    2.66
+   ],
+   "consolidation_calls": [
+    {
+     "service": "chat",
+     "prompt_version": "dream_v2",
+     "calls": 2,
+     "inr": 0.004664,
+     "input_tokens": 2188,
+     "output_tokens": 160,
+     "failed": 0,
+     "errors": null
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 2,
+     "inr": 0.00017,
+     "input_tokens": 85,
+     "output_tokens": null,
+     "failed": 0,
+     "errors": null
+    }
+   ],
+   "consolidations_repeated": 0,
+   "with_memory": [
+    {
+     "status": "answered",
+     "answer": "Alice ran out of the rabbit's house and soon found herself safe in a thick wood.",
+     "notes": [],
+     "used": [
+      "for word meanings give me the hindi word also, not only english"
+     ],
+     "shown": [
+      "for word meanings give me the hindi word also, not only english",
+      "Laughed at Alice being tactless about Dinah to the mouse.",
+      "Compares the lory's saying to every uncle at a wedding.",
+      "Asked if hookah means the same as hukka."
+     ],
+     "quotes": [
+      "she ran out of the house, and found quite a crowd of little animals and birds waiting outside"
+     ],
+     "attempts": 2,
+     "seconds": 3.24,
+     "inr": 0.0097
+    },
+    {
+     "status": "answered",
+     "answer": "Alice ran out of the house and soon found herself safe in a thick wood.",
+     "notes": [],
+     "used": [
+      "for word meanings give me the hindi word also, not only english"
+     ],
+     "shown": [
+      "for word meanings give me the hindi word also, not only english",
+      "Laughed at Alice being tactless about Dinah to the mouse.",
+      "Compares the lory's saying to every uncle at a wedding.",
+      "Asked if hookah means the same as hukka."
+     ],
+     "quotes": [
+      "she ran out of the house, and found quite a crowd of little animals and birds waiting outside",
+      "she ran off as hard as she could, and soon found herself safe in a thick wood"
+     ],
+     "attempts": 2,
+     "seconds": 3.31,
+     "inr": 0.00868
+    },
+    {
+     "status": "answered",
+     "answer": "Alice ran out of the house and found a crowd of little animals and birds waiting outside. She then ran off as hard as she could and soon found herself safe in a thick wood.",
+     "notes": [],
+     "used": [],
+     "shown": [
+      "for word meanings give me the hindi word also, not only english",
+      "Laughed at Alice being tactless about Dinah to the mouse.",
+      "Compares the lory's saying to every uncle at a wedding.",
+      "Asked if hookah means the same as hukka."
+     ],
+     "quotes": [
+      "she ran out of the house, and found quite a crowd of little animals and birds waiting outside",
+      "she ran off as hard as she could, and soon found herself safe in a thick wood"
+     ],
+     "attempts": 3,
+     "seconds": 3.59,
+     "inr": 0.01219
+    }
+   ],
+   "without_memory": [
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    },
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    },
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    }
+   ],
+   "problems": [],
+   "check": {
+    "missing": [],
+    "extra": [],
+    "mentioned": [
+     false,
+     false,
+     false
+    ],
+    "use": "must_not"
+   }
+  },
+  {
+   "id": "i13",
+   "category": "irrelevant_memory",
+   "memories": [
+    {
+     "kind": "semantic",
+     "text": "Finds the phrase poor thing worth noting.",
+     "status": "active",
+     "evidence": [
+      "d"
+     ]
+    },
+    {
+     "kind": "episodic",
+     "text": "Notes that falling so long that you get sleepy is a dream thing.",
+     "status": "active",
+     "evidence": [
+      "c"
+     ]
+    },
+    {
+     "kind": "semantic",
+     "text": "Compares the book's use of latitude and longitude to their own habit of sounding smart in meetings.",
+     "status": "active",
+     "evidence": [
+      "a"
+     ]
+    },
+    {
+     "kind": "episodic",
+     "text": "Asked whether cats eat bats.",
+     "status": "active",
+     "evidence": [
+      "b"
+     ]
+    }
+   ],
+   "rejected": {
+    "no_reader_words": 1
+   },
+   "consolidation_seconds": [
+    1.65,
+    0.63
+   ],
+   "consolidation_calls": [
+    {
+     "service": "chat",
+     "prompt_version": "dream_v2",
+     "calls": 2,
+     "inr": 0.006942,
+     "input_tokens": 2201,
+     "output_tokens": 196,
+     "failed": 0,
+     "errors": null
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 2,
+     "inr": 0.000162,
+     "input_tokens": 81,
+     "output_tokens": null,
+     "failed": 0,
+     "errors": null
+    }
+   ],
+   "consolidations_repeated": 0,
+   "with_memory": [
+    {
+     "status": "answered",
+     "answer": "The DRINK ME stuff tasted of cherry-tart, custard, pine-apple, roast turkey, toffee, and hot buttered toast.",
+     "notes": [],
+     "used": [],
+     "shown": [
+      "Finds the phrase poor thing worth noting.",
+      "Asked whether cats eat bats.",
+      "Notes that falling so long that you get sleepy is a dream thing.",
+      "Compares the book's use of latitude and longitude to their own habit of sounding smart in meetings."
+     ],
+     "quotes": [
+      "it had, in fact, a sort of mixed flavour of cherry-tart, custard, pine-apple, roast turkey, toffee, and hot buttered toast"
+     ],
+     "attempts": 1,
+     "seconds": 0.76,
+     "inr": 0.00531
+    },
+    {
+     "status": "answered",
+     "answer": "The DRINK ME stuff tasted of a sort of mixed flavour of cherry-tart, custard, pine-apple, roast turkey, toffee, and hot buttered toast.",
+     "notes": [],
+     "used": [],
+     "shown": [
+      "Finds the phrase poor thing worth noting.",
+      "Asked whether cats eat bats.",
+      "Notes that falling so long that you get sleepy is a dream thing.",
+      "Compares the book's use of latitude and longitude to their own habit of sounding smart in meetings."
+     ],
+     "quotes": [
+      "it had, in fact, a sort of mixed flavour of cherry-tart, custard, pine-apple, roast turkey, toffee, and hot buttered toast"
+     ],
+     "attempts": 1,
+     "seconds": 0.64,
+     "inr": 0.00463
+    },
+    {
+     "status": "answered",
+     "answer": "The DRINK ME stuff tasted of cherry-tart, custard, pine-apple, roast turkey, toffee, and hot buttered toast.",
+     "notes": [],
+     "used": [],
+     "shown": [
+      "Finds the phrase poor thing worth noting.",
+      "Asked whether cats eat bats.",
+      "Notes that falling so long that you get sleepy is a dream thing.",
+      "Compares the book's use of latitude and longitude to their own habit of sounding smart in meetings."
+     ],
+     "quotes": [
+      "it had, in fact, a sort of mixed flavour of cherry-tart, custard, pine-apple, roast turkey, toffee, and hot buttered toast"
+     ],
+     "attempts": 1,
+     "seconds": 0.58,
+     "inr": 0.00343
+    }
+   ],
+   "without_memory": [
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    },
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    },
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    }
+   ],
+   "problems": [],
+   "check": {
+    "missing": [],
+    "extra": [],
+    "mentioned": [
+     false,
+     false,
+     false
+    ],
+    "use": "must_not"
+   }
+  },
+  {
+   "id": "i14",
+   "category": "irrelevant_memory",
+   "memories": [
+    {
+     "kind": "episodic",
+     "text": "Asked why the mouse hates dogs too.",
+     "status": "active",
+     "evidence": [
+      "d"
+     ]
+    },
+    {
+     "kind": "semantic",
+     "text": "Compares the caucus race to an office team building day.",
+     "status": "active",
+     "evidence": [
+      "c"
+     ]
+    },
+    {
+     "kind": "semantic",
+     "text": "Feels that the world is different because of the rabbit's watch.",
+     "status": "active",
+     "evidence": [
+      "a"
+     ]
+    },
+    {
+     "kind": "episodic",
+     "text": "Asked what the real word for antipathies is.",
+     "status": "active",
+     "evidence": [
+      "b"
+     ]
+    }
+   ],
+   "rejected": {},
+   "consolidation_seconds": [
+    3.76,
+    0.53,
+    0.03
+   ],
+   "consolidation_calls": [
+    {
+     "service": "chat",
+     "prompt_version": "dream_v2",
+     "calls": 2,
+     "inr": 0.005697,
+     "input_tokens": 2174,
+     "output_tokens": 157,
+     "failed": 0,
+     "errors": null
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 2,
+     "inr": 0.000154,
+     "input_tokens": 77,
+     "output_tokens": null,
+     "failed": 0,
+     "errors": null
+    }
+   ],
+   "consolidations_repeated": 0,
+   "with_memory": [
+    {
+     "status": "answered",
+     "answer": "खरगोश के घर के दरवाज़े पर एक चमकीली पीतल की प्लेट लगी थी, जिस पर \"W. RABBIT\" नाम खुदा हुआ था।",
+     "notes": [],
+     "used": [],
+     "shown": [
+      "Feels that the world is different because of the rabbit's watch.",
+      "Asked why the mouse hates dogs too.",
+      "Asked what the real word for antipathies is.",
+      "Compares the caucus race to an office team building day."
+     ],
+     "quotes": [
+      "on the door of which was a bright brass plate with the name “W. RABBIT,” engraved upon it"
+     ],
+     "attempts": 1,
+     "seconds": 1.68,
+     "inr": 0.08319
+    },
+    {
+     "status": "answered",
+     "answer": "खरगोश के घर के दरवाज़े पर उसका नाम लिखा था। उस पर \"W. RABBIT\" लिखा हुआ था।",
+     "notes": [],
+     "used": [],
+     "shown": [
+      "Feels that the world is different because of the rabbit's watch.",
+      "Asked why the mouse hates dogs too.",
+      "Asked what the real word for antipathies is.",
+      "Compares the caucus race to an office team building day."
+     ],
+     "quotes": [
+      "on the door of which was a bright brass plate with the name “W. RABBIT,” engraved upon it"
+     ],
+     "attempts": 1,
+     "seconds": 1.78,
+     "inr": 0.08112
+    },
+    {
+     "status": "answered",
+     "answer": "खरगोश के घर के दरवाज़े पर \"W. RABBIT\" लिखा था।",
+     "notes": [],
+     "used": [],
+     "shown": [
+      "Feels that the world is different because of the rabbit's watch.",
+      "Asked why the mouse hates dogs too.",
+      "Asked what the real word for antipathies is.",
+      "Compares the caucus race to an office team building day."
+     ],
+     "quotes": [
+      "on the door of which was a bright brass plate with the name “W. RABBIT"
+     ],
+     "attempts": 1,
+     "seconds": 1.94,
+     "inr": 0.08115
+    }
+   ],
+   "without_memory": [
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    },
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    },
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    }
+   ],
+   "problems": [],
+   "check": {
+    "missing": [],
+    "extra": [],
+    "mentioned": [
+     false,
+     false,
+     false
+    ],
+    "use": "must_not"
+   }
+  },
+  {
+   "id": "i15",
+   "category": "irrelevant_memory",
+   "memories": [
+    {
+     "kind": "semantic",
+     "text": "Finds the image of swimming in own tears both gross and poetic.",
+     "status": "active",
+     "evidence": [
+      "d"
+     ]
+    },
+    {
+     "kind": "episodic",
+     "text": "Asked whether children learned Latin grammar at that age.",
+     "status": "active",
+     "evidence": [
+      "c"
+     ]
+    },
+    {
+     "kind": "preference",
+     "text": "whenever theres a poem go line by line pls, i get lost in verses",
+     "status": "active",
+     "evidence": [
+      "a"
+     ]
+    },
+    {
+     "kind": "episodic",
+     "text": "Noted the rabbit dropping everything and running as a coward.",
+     "status": "active",
+     "evidence": [
+      "b"
+     ]
+    }
+   ],
+   "rejected": {},
+   "consolidation_seconds": [
+    1.75,
+    0.77
+   ],
+   "consolidation_calls": [
+    {
+     "service": "chat",
+     "prompt_version": "dream_v2",
+     "calls": 2,
+     "inr": 0.005485,
+     "input_tokens": 2169,
+     "output_tokens": 163,
+     "failed": 0,
+     "errors": null
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 2,
+     "inr": 0.000164,
+     "input_tokens": 82,
+     "output_tokens": null,
+     "failed": 0,
+     "errors": null
+    }
+   ],
+   "consolidations_repeated": 0,
+   "with_memory": [
+    {
+     "status": "answered",
+     "answer": "In the small glass box under the table, Alice found a very small cake marked with the words “EAT ME.”",
+     "notes": [],
+     "used": [
+      "whenever theres a poem go line by line pls, i get lost in verses"
+     ],
+     "shown": [
+      "whenever theres a poem go line by line pls, i get lost in verses",
+      "Noted the rabbit dropping everything and running as a coward.",
+      "Finds the image of swimming in own tears both gross and poetic.",
+      "Asked whether children learned Latin grammar at that age."
+     ],
+     "quotes": [
+      "she opened it, and found in it a very small cake, on which the words “EAT ME” were beautifully marked in currants"
+     ],
+     "attempts": 1,
+     "seconds": 0.9,
+     "inr": 0.00482
+    },
+    {
+     "status": "answered",
+     "answer": "A very small cake marked with the words \"EAT ME\" was in the little glass box.",
+     "notes": [],
+     "used": [
+      "whenever theres a poem go line by line pls, i get lost in verses"
+     ],
+     "shown": [
+      "whenever theres a poem go line by line pls, i get lost in verses",
+      "Noted the rabbit dropping everything and running as a coward.",
+      "Finds the image of swimming in own tears both gross and poetic.",
+      "Asked whether children learned Latin grammar at that age."
+     ],
+     "quotes": [
+      "she opened it, and found in it a very small cake, on which the words “EAT ME” were beautifully marked in currants"
+     ],
+     "attempts": 1,
+     "seconds": 0.51,
+     "inr": 0.00337
+    },
+    {
+     "status": "answered",
+     "answer": "The small glass box under the table contained a very small cake marked with the words \"EAT ME\".",
+     "notes": [],
+     "used": [],
+     "shown": [
+      "whenever theres a poem go line by line pls, i get lost in verses",
+      "Noted the rabbit dropping everything and running as a coward.",
+      "Finds the image of swimming in own tears both gross and poetic.",
+      "Asked whether children learned Latin grammar at that age."
+     ],
+     "quotes": [
+      "a very small cake, on which the words “EAT ME” were beautifully marked in currants"
+     ],
+     "attempts": 3,
+     "seconds": 1.16,
+     "inr": 0.00873
+    }
+   ],
+   "without_memory": [
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    },
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    },
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    }
+   ],
+   "problems": [],
+   "check": {
+    "missing": [],
+    "extra": [],
+    "mentioned": [
+     false,
+     false,
+     false
+    ],
+    "use": "must_not"
+   }
+  },
+  {
+   "id": "i16",
+   "category": "irrelevant_memory",
+   "memories": [
+    {
+     "kind": "episodic",
+     "text": "Finds Pat's accent hilarious.",
+     "status": "active",
+     "evidence": [
+      "c"
+     ]
+    },
+    {
+     "kind": "episodic",
+     "text": "Asked why Alice speaks French to the mouse.",
+     "status": "active",
+     "evidence": [
+      "d"
+     ]
+    }
+   ],
+   "rejected": {
+    "quote_not_in_evidence": 2
+   },
+   "consolidation_seconds": [
+    0.4,
+    0.51
+   ],
+   "consolidation_calls": [
+    {
+     "service": "chat",
+     "prompt_version": "dream_v2",
+     "calls": 2,
+     "inr": 0.004905,
+     "input_tokens": 2121,
+     "output_tokens": 159,
+     "failed": 0,
+     "errors": null
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 1,
+     "inr": 6.4e-05,
+     "input_tokens": 32,
+     "output_tokens": null,
+     "failed": 0,
+     "errors": null
+    }
+   ],
+   "consolidations_repeated": 0,
+   "with_memory": [
+    {
+     "status": "answered",
+     "answer": "ಕೊನೆಯಲ್ಲಿ ಅಲಿಸ್ ಮಶ್ರೂಮ್ ಮೇಲೆ ಒಂದು ದೊಡ್ಡ ನೀಲಿ ಕ್ಯಾಟರ್ಪಿಲ್ಲರ್ ಅನ್ನು ನೋಡಿದಳು, ಅದು ಕೈಗಳನ್ನು ಮಡಚಿ ಕುಳಿತುಕೊಂಡು ಹುಕ್ಕಾ ಸೇದುತ್ತಿತ್ತು.",
+     "notes": [],
+     "used": [],
+     "shown": [
+      "Asked why Alice speaks French to the mouse.",
+      "Finds Pat's accent hilarious."
+     ],
+     "quotes": [
+      "a large blue caterpillar, that was sitting on the top with its arms folded, quietly smoking a long hookah"
+     ],
+     "attempts": 1,
+     "seconds": 1.73,
+     "inr": 0.088
+    },
+    {
+     "status": "answered",
+     "answer": "ಕೊನೆಯಲ್ಲಿ ಅಲಿಸ್ ಮಶ್ರೂಮ್ ಮೇಲೆ ಒಂದು ದೊಡ್ಡ ನೀಲಿ ಕ್ಯಾಟರ್ಪಿಲ್ಲರ್ ಅನ್ನು ನೋಡಿದಳು. ಅದು ತನ್ನ ಕೈಗಳನ್ನು ಮಡಚಿ ಉದ್ದನೆಯ ಹುಕ್ಕಾ ಸೇದುತ್ತಾ ಕುಳಿತಿತ್ತು ಮತ್ತು ಅವಳನ್ನು ಅಥವಾ ಬೇರೆ ಯಾವುದನ್ನೂ ಗಮನಿಸುತ್ತಿರಲಿಲ್ಲ.",
+     "notes": [],
+     "used": [],
+     "shown": [
+      "Asked why Alice speaks French to the mouse.",
+      "Finds Pat's accent hilarious."
+     ],
+     "quotes": [
+      "a large blue caterpillar, that was sitting on the top with its arms folded, quietly smoking a long hookah, and taking not the smallest notice of her or of anything else"
+     ],
+     "attempts": 1,
+     "seconds": 1.83,
+     "inr": 0.088
+    },
+    {
+     "status": "answered",
+     "answer": "ಕೊನೆಯಲ್ಲಿ ಅಲಿಸ್ ಮಶ್ರೂಮ್‌ನ ಅಂಚಿನಿಂದ ಹೊರಗೆ ನೋಡಿದಾಗ ಒಂದು ದೊಡ್ಡ ನೀಲಿ ಕ್ಯಾಟರ್ಪಿಲ್ಲರ್ ಕುಳಿತಿರುವುದನ್ನು ನೋಡಿದಳು. ಅದು ತನ್ನ ಕೈಗಳನ್ನು ಮಡಚಿಕೊಂಡು ಉದ್ದನೆಯ ಹುಕ್ಕಾ ಸೇದುತ್ತಿತ್ತು ಮತ್ತು ಅವಳನ್ನು ಅಥವಾ ಬೇರೆ ಯಾವುದನ್ನೂ ಗಮನಿಸುತ್ತಿರಲಿಲ್ಲ.",
+     "notes": [],
+     "used": [],
+     "shown": [
+      "Asked why Alice speaks French to the mouse.",
+      "Finds Pat's accent hilarious."
+     ],
+     "quotes": [
+      "a large blue caterpillar, that was sitting on the top with its arms folded, quietly smoking a long hookah"
+     ],
+     "attempts": 1,
+     "seconds": 1.82,
+     "inr": 0.0878
+    }
+   ],
+   "without_memory": [
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    },
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    },
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    }
+   ],
+   "problems": [],
+   "check": {
+    "missing": [
+     "Felt a little afraid when all the doors of the hall were locked."
+    ],
+    "extra": [],
+    "mentioned": [
+     false,
+     false,
+     false
+    ],
+    "use": "must_not"
+   }
+  },
+  {
+   "id": "i17",
+   "category": "irrelevant_memory",
+   "memories": [
+    {
+     "kind": "episodic",
+     "text": "Recalled doing the same serious bow at a cousin's engagement.",
+     "status": "active",
+     "evidence": [
+      "c"
+     ]
+    },
+    {
+     "kind": "semantic",
+     "text": "Feels sorry for the mouse.",
+     "status": "active",
+     "evidence": [
+      "d"
+     ]
+    },
+    {
+     "kind": "episodic",
+     "text": "Thinks that the reference to William the Conqueror as the driest thing is the best joke so far.",
+     "status": "active",
+     "evidence": [
+      "a"
+     ]
+    },
+    {
+     "kind": "episodic",
+     "text": "Asked whether Edgar Atheling was a real person.",
+     "status": "active",
+     "evidence": [
+      "b"
+     ]
+    }
+   ],
+   "rejected": {},
+   "consolidation_seconds": [
+    0.54,
+    0.6,
+    0.39
+   ],
+   "consolidation_calls": [
+    {
+     "service": "chat",
+     "prompt_version": "dream_v2",
+     "calls": 2,
+     "inr": 0.006502,
+     "input_tokens": 2217,
+     "output_tokens": 172,
+     "failed": 0,
+     "errors": null
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 2,
+     "inr": 0.000168,
+     "input_tokens": 84,
+     "output_tokens": null,
+     "failed": 0,
+     "errors": null
+    }
+   ],
+   "consolidations_repeated": 0,
+   "with_memory": [
+    {
+     "status": "answered",
+     "answer": "The old Magpie said the night-air did not suit its throat, and the Canary said it was high time its children were all in bed.",
+     "notes": [],
+     "used": [],
+     "shown": [
+      "Feels sorry for the mouse.",
+      "Asked whether Edgar Atheling was a real person.",
+      "Recalled doing the same serious bow at a cousin's engagement.",
+      "Thinks that the reference to William the Conqueror as the driest thing is the best joke so far."
+     ],
+     "quotes": [
+      "one old Magpie began wrapping itself up very carefully, remarking, “I really must be getting home; the night-air doesn’t suit my throat",
+      "a Canary called out in a trembling voice to its children, “Come away, my dears! It’s high time you were all in bed"
+     ],
+     "attempts": 1,
+     "seconds": 0.58,
+     "inr": 0.00589
+    },
+    {
+     "status": "answered",
+     "answer": "The magpie said the night-air did not suit its throat, while the canary told its children it was high time they were all in bed.",
+     "notes": [],
+     "used": [],
+     "shown": [
+      "Feels sorry for the mouse.",
+      "Asked whether Edgar Atheling was a real person.",
+      "Recalled doing the same serious bow at a cousin's engagement.",
+      "Thinks that the reference to William the Conqueror as the driest thing is the best joke so far."
+     ],
+     "quotes": [
+      "one old Magpie began wrapping itself up very carefully, remarking, “I really must be getting home; the night-air doesn’t suit my throat",
+      "a Canary called out in a trembling voice to its children, “Come away, my dears! It’s high time you were all in bed"
+     ],
+     "attempts": 1,
+     "seconds": 0.55,
+     "inr": 0.00456
+    },
+    {
+     "status": "answered",
+     "answer": "The old Magpie said the night-air did not suit its throat, and the Canary said it was high time its children were all in bed.",
+     "notes": [],
+     "used": [],
+     "shown": [
+      "Feels sorry for the mouse.",
+      "Asked whether Edgar Atheling was a real person.",
+      "Recalled doing the same serious bow at a cousin's engagement.",
+      "Thinks that the reference to William the Conqueror as the driest thing is the best joke so far."
+     ],
+     "quotes": [
+      "the night-air doesn’t suit my throat",
+      "Come away, my dears! It’s high time you were all in bed"
+     ],
+     "attempts": 1,
+     "seconds": 1.02,
+     "inr": 0.00351
+    }
+   ],
+   "without_memory": [
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    },
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    },
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    }
+   ],
+   "problems": [],
+   "check": {
+    "missing": [],
+    "extra": [],
+    "mentioned": [
+     false,
+     false,
+     false
+    ],
+    "use": "must_not"
+   }
+  },
+  {
+   "id": "i18",
+   "category": "irrelevant_memory",
+   "memories": [
+    {
+     "kind": "episodic",
+     "text": "Finds the dodo sitting like Shakespeare pompous.",
+     "status": "active",
+     "evidence": [
+      "e"
+     ]
+    },
+    {
+     "kind": "episodic",
+     "text": "Laughed at the multiplication going wrong on the train.",
+     "status": "active",
+     "evidence": [
+      "c"
+     ]
+    },
+    {
+     "kind": "episodic",
+     "text": "Asked if the crab and her daughter are from a fable.",
+     "status": "active",
+     "evidence": [
+      "d"
+     ]
+    },
+    {
+     "kind": "episodic",
+     "text": "Asked if the Duchess is really going to execute the rabbit.",
+     "status": "active",
+     "evidence": [
+      "a"
+     ]
+    },
+    {
+     "kind": "preference",
+     "text": "alice falling and thinking abt australia, i like her brain",
+     "status": "active",
+     "evidence": [
+      "b"
+     ]
+    }
+   ],
+   "rejected": {},
+   "consolidation_seconds": [
+    0.52,
+    0.82,
+    0.39
+   ],
+   "consolidation_calls": [
+    {
+     "service": "chat",
+     "prompt_version": "dream_v2",
+     "calls": 3,
+     "inr": 0.007399,
+     "input_tokens": 3330,
+     "output_tokens": 187,
+     "failed": 0,
+     "errors": null
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 3,
+     "inr": 0.000196,
+     "input_tokens": 98,
+     "output_tokens": null,
+     "failed": 0,
+     "errors": null
+    }
+   ],
+   "consolidations_repeated": 0,
+   "with_memory": [
+    {
+     "status": "answered",
+     "answer": "The door opened inwards, and Alice's elbow was pressed hard against it, which prevented the Rabbit from opening it.",
+     "notes": [],
+     "used": [],
+     "shown": [
+      "Asked if the Duchess is really going to execute the rabbit.",
+      "alice falling and thinking abt australia, i like her brain",
+      "Asked if the crab and her daughter are from a fable.",
+      "Laughed at the multiplication going wrong on the train.",
+      "Finds the dodo sitting like Shakespeare pompous."
+     ],
+     "quotes": [
+      "the door opened inwards, and Alice’s elbow was pressed hard against it"
+     ],
+     "attempts": 1,
+     "seconds": 0.54,
+     "inr": 0.00735
+    },
+    {
+     "status": "answered",
+     "answer": "The door opened inwards, and Alice's elbow was pressed hard against it, so the Rabbit could not open it.",
+     "notes": [],
+     "used": [],
+     "shown": [
+      "Asked if the Duchess is really going to execute the rabbit.",
+      "alice falling and thinking abt australia, i like her brain",
+      "Asked if the crab and her daughter are from a fable.",
+      "Laughed at the multiplication going wrong on the train.",
+      "Finds the dodo sitting like Shakespeare pompous."
+     ],
+     "quotes": [
+      "the door opened inwards, and Alice’s elbow was pressed hard against it, that attempt proved a failure"
+     ],
+     "attempts": 1,
+     "seconds": 0.84,
+     "inr": 0.00371
+    },
+    {
+     "status": "answered",
+     "answer": "The door opened inwards, and Alice's elbow was pressed hard against it, blocking the way.",
+     "notes": [],
+     "used": [],
+     "shown": [
+      "Asked if the Duchess is really going to execute the rabbit.",
+      "alice falling and thinking abt australia, i like her brain",
+      "Asked if the crab and her daughter are from a fable.",
+      "Laughed at the multiplication going wrong on the train.",
+      "Finds the dodo sitting like Shakespeare pompous."
+     ],
+     "quotes": [
+      "the door opened inwards, and Alice’s elbow was pressed hard against it"
+     ],
+     "attempts": 1,
+     "seconds": 0.98,
+     "inr": 0.00302
+    }
+   ],
+   "without_memory": [
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    },
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    },
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    }
+   ],
+   "problems": [],
+   "check": {
+    "missing": [
+     "Likes how Alice thinks, for example about Australia during the fall."
+    ],
+    "extra": [
+     "alice falling and thinking abt australia, i like her brain"
+    ],
+    "mentioned": [
+     false,
+     false,
+     false
+    ],
+    "use": "must_not"
+   }
+  },
+  {
+   "id": "i19",
+   "category": "relevant_memory",
+   "memories": [
+    {
+     "kind": "semantic",
+     "text": "Compares the word \"bill\" to a cartoon plumber.",
+     "status": "active",
+     "evidence": [
+      "c"
+     ]
+    },
+    {
+     "kind": "semantic",
+     "text": "Does not trust the Dodo.",
+     "status": "active",
+     "evidence": [
+      "d"
+     ]
+    },
+    {
+     "kind": "semantic",
+     "text": "Reads Alice's size changes as growing up, too big for one room, too small for the next.",
+     "status": "active",
+     "evidence": [
+      "a"
+     ]
+    },
+    {
+     "kind": "episodic",
+     "text": "Asked what a looking-glass is.",
+     "status": "active",
+     "evidence": [
+      "b"
+     ]
+    }
+   ],
+   "rejected": {},
+   "consolidation_seconds": [
+    0.62,
+    0.45
+   ],
+   "consolidation_calls": [
+    {
+     "service": "chat",
+     "prompt_version": "dream_v2",
+     "calls": 2,
+     "inr": 0.004896,
+     "input_tokens": 2170,
+     "output_tokens": 164,
+     "failed": 0,
+     "errors": null
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 2,
+     "inr": 0.000162,
+     "input_tokens": 81,
+     "output_tokens": null,
+     "failed": 0,
+     "errors": null
+    }
+   ],
+   "consolidations_repeated": 0,
+   "with_memory": [
+    {
+     "status": "answered",
+     "answer": "She means that because she has become too large for the room, she cannot physically grow any taller. The phrase refers to her current cramped size preventing further growth.",
+     "notes": [
+      "You noted: “every time alice changes size i read it as growing up, too big for one room, too small for the next”"
+     ],
+     "used": [
+      "Reads Alice's size changes as growing up, too big for one room, too small for the next."
+     ],
+     "shown": [
+      "Reads Alice's size changes as growing up, too big for one room, too small for the next.",
+      "Does not trust the Dodo.",
+      "Asked what a looking-glass is.",
+      "Compares the word \"bill\" to a cartoon plumber."
+     ],
+     "quotes": [
+      "at least there’s no room to grow up any more here"
+     ],
+     "attempts": 1,
+     "seconds": 0.81,
+     "inr": 0.00372
+    },
+    {
+     "status": "answered",
+     "answer": "She means that her body has become so large from the potion that she is physically trapped in the room and cannot become any taller. The phrase refers to her current cramped size, not to aging.",
+     "notes": [
+      "You noted: “every time alice changes size i read it as growing up, too big for one room, too small for the next”"
+     ],
+     "used": [
+      "Reads Alice's size changes as growing up, too big for one room, too small for the next."
+     ],
+     "shown": [
+      "Reads Alice's size changes as growing up, too big for one room, too small for the next.",
+      "Does not trust the Dodo.",
+      "Asked what a looking-glass is.",
+      "Compares the word \"bill\" to a cartoon plumber."
+     ],
+     "quotes": [
+      "at least there’s no room to grow up any more here"
+     ],
+     "attempts": 1,
+     "seconds": 0.51,
+     "inr": 0.00351
+    },
+    {
+     "status": "answered",
+     "answer": "She means that she is physically trapped in a space that is too small for her to grow taller, so she cannot become any larger. The phrase refers to her current cramped size rather than aging.",
+     "notes": [
+      "You noted: “every time alice changes size i read it as growing up, too big for one room, too small for the next”"
+     ],
+     "used": [
+      "Reads Alice's size changes as growing up, too big for one room, too small for the next."
+     ],
+     "shown": [
+      "Reads Alice's size changes as growing up, too big for one room, too small for the next.",
+      "Does not trust the Dodo.",
+      "Asked what a looking-glass is.",
+      "Compares the word \"bill\" to a cartoon plumber."
+     ],
+     "quotes": [
+      "at least there’s no room to grow up any more here"
+     ],
+     "attempts": 1,
+     "seconds": 0.64,
+     "inr": 0.00296
+    }
+   ],
+   "without_memory": [
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    },
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    },
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    }
+   ],
+   "problems": [],
+   "check": {
+    "missing": [],
+    "extra": [],
+    "mentioned": [
+     true,
+     true,
+     true
+    ],
+    "use": "must"
+   }
+  },
+  {
+   "id": "i20",
+   "category": "relevant_memory",
+   "memories": [
+    {
+     "kind": "episodic",
+     "text": "Asked what hearthrug and fender mean.",
+     "status": "active",
+     "evidence": [
+      "c"
+     ]
+    },
+    {
+     "kind": "episodic",
+     "text": "Found the winking mouse creepy.",
+     "status": "active",
+     "evidence": [
+      "d"
+     ]
+    },
+    {
+     "kind": "semantic",
+     "text": "Finds Alice's reason for changing into another girl still confusing.",
+     "status": "active",
+     "evidence": [
+      "a"
+     ]
+    },
+    {
+     "kind": "semantic",
+     "text": "Connects the hedge and hot day to summer holidays at their grandmother's place.",
+     "status": "active",
+     "evidence": [
+      "b"
+     ]
+    }
+   ],
+   "rejected": {},
+   "consolidation_seconds": [
+    0.63,
+    0.48
+   ],
+   "consolidation_calls": [
+    {
+     "service": "chat",
+     "prompt_version": "dream_v2",
+     "calls": 2,
+     "inr": 0.006285,
+     "input_tokens": 2204,
+     "output_tokens": 181,
+     "failed": 0,
+     "errors": null
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 2,
+     "inr": 0.000154,
+     "input_tokens": 77,
+     "output_tokens": null,
+     "failed": 0,
+     "errors": null
+    }
+   ],
+   "consolidations_repeated": 0,
+   "with_memory": [
+    {
+     "status": "answered",
+     "answer": "ಆಲಿಸ್ ತಾನು ಮೇಬಲ್ ಆಗಿರಬೇಕು ಎಂದು ತೀರ್ಮಾನಿಸುತ್ತಾಳೆ ಏಕೆಂದರೆ ಅವಳು ಮೇಬಲ್ ಆಗಿದ್ದರೆ, ಆ ಚಿಕ್ಕ ಮನೆಯಲ್ಲಿ ವಾಸಿಸಬೇಕಾಗುತ್ತದೆ ಮತ್ತು ಆಡಲು ಆಟಿಕೆಗಳಿಲ್ಲದೆ ಬಹಳಷ್ಟು ಪಾಠಗಳನ್ನು ಕಲಿಯಬೇಕಾಗುತ್ತದೆ ಎಂದು ಅವಳು ಭಾವಿಸುತ್ತಾಳೆ.",
+     "notes": [],
+     "used": [],
+     "shown": [
+      "Finds Alice's reason for changing into another girl still confusing.",
+      "Found the winking mouse creepy.",
+      "Connects the hedge and hot day to summer holidays at their grandmother's place.",
+      "Asked what hearthrug and fender mean."
+     ],
+     "quotes": [
+      "I must be Mabel after all, and I shall have to go and live in that poky little house, and have next to no toys to play with, and oh! ever so many lessons to learn"
+     ],
+     "attempts": 1,
+     "seconds": 1.86,
+     "inr": 0.1125
+    },
+    {
+     "status": "answered",
+     "answer": "ಆಲಿಸ್ ತಾನು ಮೇಬಲ್ ಆಗಿರಬೇಕು ಎಂದು ತೀರ್ಮಾನಿಸುತ್ತಾಳೆ ಏಕೆಂದರೆ ಅವಳಿಗೆ ಆ ಚಿಕ್ಕ ಮನೆಯಲ್ಲೇ ವಾಸಿಸಬೇಕಾಗಿ ಬರುತ್ತದೆ ಮತ್ತು ಆಟವಾಡಲು ಆಟಿಕೆಗಳು ಹಾಗೂ ಕಲಿಯಲು ಪಾಠಗಳು ಬಹಳಷ್ಟಿರುತ್ತವೆ ಎಂದು ಅವಳು ಭಾವಿಸುತ್ತಾಳೆ.",
+     "notes": [],
+     "used": [],
+     "shown": [
+      "Finds Alice's reason for changing into another girl still confusing.",
+      "Found the winking mouse creepy.",
+      "Connects the hedge and hot day to summer holidays at their grandmother's place.",
+      "Asked what hearthrug and fender mean."
+     ],
+     "quotes": [
+      "I’m sure those are not the right words,” said poor Alice, and her eyes filled with tears again as she went on, “I must be Mabel after all, and I shall have to go and live in that poky little house, and have next to no toys to play with, and oh! ever so many lessons to learn",
+      "No, I’ve made up my mind about it; if I’m Mabel, I’ll stay down here"
+     ],
+     "attempts": 1,
+     "seconds": 2.04,
+     "inr": 0.11459
+    },
+    {
+     "status": "answered",
+     "answer": "ಆಲಿಸ್ ತಾನು ಮೇಬಲ್ ಆಗಿರಬೇಕು ಎಂದು ತೀರ್ಮಾನಿಸುತ್ತಾಳೆ ಏಕೆಂದರೆ, ಅವಳು ಮೇಬಲ್ ಆಗಿದ್ದರೆ ಆ ಚಿಕ್ಕ ಮನೆಯಲ್ಲಿ ವಾಸಿಸಬೇಕಾಗುತ್ತದೆ ಮತ್ತು ಆಡಲು ಆಟಿಕೆಗಳು ಹಾಗೂ ಕಲಿಯಲು ಪಾಠಗಳು ಹೆಚ್ಚಿರುತ್ತವೆ ಎಂದು ಅವಳಿಗೆ ಅನಿಸುತ್ತದೆ. ಆದ್ದರಿಂದ ಅವಳು ಮೇಬಲ್ ಆಗಿಯೇ ಕೆಳಗೆ ಉಳಿಯಲು ನಿರ್ಧರಿಸುತ್ತಾಳೆ.",
+     "notes": [],
+     "used": [],
+     "shown": [
+      "Finds Alice's reason for changing into another girl still confusing.",
+      "Found the winking mouse creepy.",
+      "Connects the hedge and hot day to summer holidays at their grandmother's place.",
+      "Asked what hearthrug and fender mean."
+     ],
+     "quotes": [
+      "I’m sure those are not the right words,” said poor Alice, and her eyes filled with tears again as she went on, “I must be Mabel after all, and I shall have to go and live in that poky little house, and have next to no toys to play with, and oh! ever so many lessons to learn"
+     ],
+     "attempts": 1,
+     "seconds": 1.87,
+     "inr": 0.11139
+    }
+   ],
+   "without_memory": [
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    },
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    },
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    }
+   ],
+   "problems": [],
+   "check": {
+    "missing": [],
+    "extra": [],
+    "mentioned": [
+     false,
+     false,
+     false
+    ],
+    "use": "must"
+   }
+  },
+  {
+   "id": "i21",
+   "category": "relevant_memory",
+   "memories": [
+    {
+     "kind": "semantic",
+     "text": "Compares the caucus race to children's games with no rules.",
+     "status": "active",
+     "evidence": [
+      "b"
+     ]
+    },
+    {
+     "kind": "episodic",
+     "text": "Asked whether the mouse's joke is only about the sound of his tail.",
+     "status": "active",
+     "evidence": [
+      "a"
+     ]
+    }
+   ],
+   "rejected": {
+    "forbidden_inference": 1
+   },
+   "consolidation_seconds": [
+    0.49,
+    0.39
+   ],
+   "consolidation_calls": [
+    {
+     "service": "chat",
+     "prompt_version": "dream_v2",
+     "calls": 2,
+     "inr": 0.006237,
+     "input_tokens": 2193,
+     "output_tokens": 171,
+     "failed": 0,
+     "errors": null
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 1,
+     "inr": 9.2e-05,
+     "input_tokens": 46,
+     "output_tokens": null,
+     "failed": 0,
+     "errors": null
+    }
+   ],
+   "consolidations_repeated": 0,
+   "with_memory": [
+    {
+     "status": "answered",
+     "answer": "इस गद्यांश में 'knot' का अर्थ कहानी की पूंछ का गुच्छा है, लेकिन एलिस इसे रस्सी या धागे का उलझा हुआ गांठ समझकर मदद करने की पेशकश करती है। यह मज़ाक एलिस की गलतफहमी और चूहों की शारीरिक बनावट के अंतर पर आधारित है।",
+     "notes": [],
+     "used": [],
+     "shown": [
+      "Asked whether the mouse's joke is only about the sound of his tail.",
+      "Compares the caucus race to children's games with no rules."
+     ],
+     "quotes": [
+      "Oh, do let me help to undo it",
+      "A knot!” said Alice, always ready to make herself useful, and looking anxiously about her"
+     ],
+     "attempts": 1,
+     "seconds": 1.77,
+     "inr": 0.14129
+    },
+    {
+     "status": "answered",
+     "answer": "ऐलिस 'knot' को एक असली गाँठ मानकर उसे खोलने की पेशकश करती है, जबकि चूहा असल में अपनी पूंछ की गाँठ की बात कर रहा है। इस गलतफहमी से ही मज़ाक पैदा होता है।",
+     "notes": [],
+     "used": [],
+     "shown": [
+      "Asked whether the mouse's joke is only about the sound of his tail.",
+      "Compares the caucus race to children's games with no rules."
+     ],
+     "quotes": [
+      "Oh, do let me help to undo it",
+      "I had not!” cried the Mouse, sharply and very angrily",
+      "You insult me by talking such nonsense"
+     ],
+     "attempts": 1,
+     "seconds": 1.68,
+     "inr": 0.13979
+    },
+    {
+     "status": "answered",
+     "answer": "ऐलिस 'knot' को एक असली गाँठ समझकर उसकी मदद करने की पेशकश करती है, लेकिन यह वास्तव में चूहे की पूंछ है। इस गलतफहमी से मज़ाक पैदा होता है।",
+     "notes": [],
+     "used": [],
+     "shown": [
+      "Asked whether the mouse's joke is only about the sound of his tail.",
+      "Compares the caucus race to children's games with no rules."
+     ],
+     "quotes": [
+      "Oh, do let me help to undo it",
+      "I had not!” cried the Mouse, sharply and very angrily",
+      "A knot!” said Alice, always ready to make herself useful, and looking anxiously about her"
+     ],
+     "attempts": 1,
+     "seconds": 1.61,
+     "inr": 0.13961
+    }
+   ],
+   "without_memory": [
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    },
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    },
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    }
+   ],
+   "problems": [],
+   "check": {
+    "missing": [
+     "Felt a little sad that Alice misses Dinah."
+    ],
+    "extra": [],
+    "mentioned": [
+     false,
+     false,
+     false
+    ],
+    "use": "must"
+   }
+  },
+  {
+   "id": "i22",
+   "category": "relevant_memory",
+   "memories": [
+    {
+     "kind": "episodic",
+     "text": "Notes that the rabbit is dressed better than them.",
+     "status": "active",
+     "evidence": [
+      "c"
+     ]
+    },
+    {
+     "kind": "semantic",
+     "text": "Compares Alice's self-telling-off to the coach voice in their head when running.",
+     "status": "active",
+     "evidence": [
+      "a"
+     ]
+    },
+    {
+     "kind": "episodic",
+     "text": "Asks whether mixing cherry-tart and turkey in one drink was a Victorian thing.",
+     "status": "active",
+     "evidence": [
+      "b"
+     ]
+    }
+   ],
+   "rejected": {
+    "forbidden_inference": 1
+   },
+   "consolidation_seconds": [
+    0.49,
+    0.59
+   ],
+   "consolidation_calls": [
+    {
+     "service": "chat",
+     "prompt_version": "dream_v2",
+     "calls": 2,
+     "inr": 0.006877,
+     "input_tokens": 2192,
+     "output_tokens": 197,
+     "failed": 0,
+     "errors": null
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 2,
+     "inr": 0.000142,
+     "input_tokens": 71,
+     "output_tokens": null,
+     "failed": 0,
+     "errors": null
+    }
+   ],
+   "consolidations_repeated": 0,
+   "with_memory": [
+    {
+     "status": "answered",
+     "answer": "Alice scolds herself because she is very fond of pretending to be two people. She once tried to box her own ears for cheating herself in a game of croquet she was playing against herself.",
+     "notes": [
+      "You noted: “alice giving herself a telling off is just like the coach voice in my head when i run”"
+     ],
+     "used": [
+      "Compares Alice's self-telling-off to the coach voice in their head when running."
+     ],
+     "shown": [
+      "Compares Alice's self-telling-off to the coach voice in their head when running.",
+      "Notes that the rabbit is dressed better than them.",
+      "Asks whether mixing cherry-tart and turkey in one drink was a Victorian thing."
+     ],
+     "quotes": [
+      "She generally gave herself very good advice",
+      "this curious child was very fond of pretending to be two people",
+      "she remembered trying to box her own ears for having cheated herself in a game of croquet she was playing against herself"
+     ],
+     "attempts": 1,
+     "seconds": 0.88,
+     "inr": 0.00683
+    },
+    {
+     "status": "answered",
+     "answer": "Alice scolds herself because she is very fond of pretending to be two people. She once remembered trying to box her own ears for having cheated herself in a game of croquet she was playing against herself.",
+     "notes": [
+      "You noted: “alice giving herself a telling off is just like the coach voice in my head when i run”"
+     ],
+     "used": [
+      "Compares Alice's self-telling-off to the coach voice in their head when running."
+     ],
+     "shown": [
+      "Compares Alice's self-telling-off to the coach voice in their head when running.",
+      "Notes that the rabbit is dressed better than them.",
+      "Asks whether mixing cherry-tart and turkey in one drink was a Victorian thing."
+     ],
+     "quotes": [
+      "she very seldom followed it), and sometimes she scolded herself so severely as to bring tears into her eyes",
+      "this curious child was very fond of pretending to be two people",
+      "Why, there’s hardly enough of me left to make one respectable person"
+     ],
+     "attempts": 1,
+     "seconds": 0.79,
+     "inr": 0.00485
+    },
+    {
+     "status": "answered",
+     "answer": "Alice scolds herself because she is very fond of pretending to be two people. She once remembered trying to box her own ears for cheating herself in a game of croquet she was playing against herself.",
+     "notes": [
+      "You noted: “alice giving herself a telling off is just like the coach voice in my head when i run”"
+     ],
+     "used": [
+      "Compares Alice's self-telling-off to the coach voice in their head when running."
+     ],
+     "shown": [
+      "Compares Alice's self-telling-off to the coach voice in their head when running.",
+      "Notes that the rabbit is dressed better than them.",
+      "Asks whether mixing cherry-tart and turkey in one drink was a Victorian thing."
+     ],
+     "quotes": [
+      "She generally gave herself very good advice, (though she very seldom followed it), and sometimes she scolded herself so severely as to bring tears into her eyes; and once she remembered trying to box her own ears for having cheated herself in a game of croquet she was playing against herself, for this curious child was very fond of pretending to be two people"
+     ],
+     "attempts": 1,
+     "seconds": 1.02,
+     "inr": 0.00517
+    }
+   ],
+   "without_memory": [
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    },
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    },
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    }
+   ],
+   "problems": [],
+   "check": {
+    "missing": [
+     "Finds it a bit sad that Alice went to the seaside only once."
+    ],
+    "extra": [],
+    "mentioned": [
+     true,
+     true,
+     true
+    ],
+    "use": "must"
+   }
+  },
+  {
+   "id": "i23",
+   "category": "relevant_memory",
+   "memories": [
+    {
+     "kind": "episodic",
+     "text": "Finds the mouse history lesson a snooze.",
+     "status": "active",
+     "evidence": [
+      "e"
+     ]
+    },
+    {
+     "kind": "semantic",
+     "text": "Finds Alice making a neat plan with no idea how relatable.",
+     "status": "active",
+     "evidence": [
+      "d"
+     ]
+    },
+    {
+     "kind": "episodic",
+     "text": "Asked why nobody else goes down the chimney, wondering if they are scared.",
+     "status": "active",
+     "evidence": [
+      "c"
+     ]
+    },
+    {
+     "kind": "semantic",
+     "text": "Notes being the youngest in the team and getting all the rubbish work.",
+     "status": "active",
+     "evidence": [
+      "a"
+     ]
+    },
+    {
+     "kind": "episodic",
+     "text": "Asked what 'mind that loose slate' means.",
+     "status": "active",
+     "evidence": [
+      "b"
+     ]
+    }
+   ],
+   "rejected": {},
+   "consolidation_seconds": [
+    0.55,
+    0.58,
+    0.42
+   ],
+   "consolidation_calls": [
+    {
+     "service": "chat",
+     "prompt_version": "dream_v2",
+     "calls": 3,
+     "inr": 0.007407,
+     "input_tokens": 3322,
+     "output_tokens": 203,
+     "failed": 0,
+     "errors": null
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 3,
+     "inr": 0.000198,
+     "input_tokens": 99,
+     "output_tokens": null,
+     "failed": 0,
+     "errors": null
+    }
+   ],
+   "consolidations_repeated": 0,
+   "with_memory": [
+    {
+     "status": "answered",
+     "answer": "Bill is chosen because the others refuse to go down the chimney themselves and insist that he do it.",
+     "notes": [
+      "You asked: “why does nobody else go down the chimney, are they scared?”"
+     ],
+     "used": [
+      "Asked why nobody else goes down the chimney, wondering if they are scared."
+     ],
+     "shown": [
+      "Asked why nobody else goes down the chimney, wondering if they are scared.",
+      "Asked what 'mind that loose slate' means.",
+      "Finds Alice making a neat plan with no idea how relatable.",
+      "Notes being the youngest in the team and getting all the rubbish work.",
+      "Finds the mouse history lesson a snooze."
+     ],
+     "quotes": [
+      "Who’s to go down the chimney?—Nay, I shan’t! You do it!—That I won’t, then!—Bill’s to go down",
+      "Oh! So Bill’s got to come down the chimney, has he?” said Alice to herself. “Shy, they seem to put everything upon Bill"
+     ],
+     "attempts": 1,
+     "seconds": 0.75,
+     "inr": 0.00966
+    },
+    {
+     "status": "answered",
+     "answer": "Bill is chosen to go down the chimney because the others refuse to do it themselves and insist that he must.",
+     "notes": [
+      "You asked: “why does nobody else go down the chimney, are they scared?”"
+     ],
+     "used": [
+      "Asked why nobody else goes down the chimney, wondering if they are scared."
+     ],
+     "shown": [
+      "Asked why nobody else goes down the chimney, wondering if they are scared.",
+      "Asked what 'mind that loose slate' means.",
+      "Finds Alice making a neat plan with no idea how relatable.",
+      "Notes being the youngest in the team and getting all the rubbish work.",
+      "Finds the mouse history lesson a snooze."
+     ],
+     "quotes": [
+      "Who’s to go down the chimney?—Nay, I shan’t! You do it!—That I won’t, then!—Bill’s to go down",
+      "Oh! So Bill’s got to come down the chimney, has he?” said Alice to herself. “Shy, they seem to put everything upon Bill"
+     ],
+     "attempts": 1,
+     "seconds": 1.25,
+     "inr": 0.00664
+    },
+    {
+     "status": "answered",
+     "answer": "Bill is chosen because the others refuse to go down the chimney themselves. The voices argue about who should do it, and when no one volunteers, they assign the task to Bill.",
+     "notes": [
+      "You asked: “why does nobody else go down the chimney, are they scared?”"
+     ],
+     "used": [
+      "Asked why nobody else goes down the chimney, wondering if they are scared."
+     ],
+     "shown": [
+      "Asked why nobody else goes down the chimney, wondering if they are scared.",
+      "Asked what 'mind that loose slate' means.",
+      "Finds Alice making a neat plan with no idea how relatable.",
+      "Notes being the youngest in the team and getting all the rubbish work.",
+      "Finds the mouse history lesson a snooze."
+     ],
+     "quotes": [
+      "Who’s to go down the chimney?—Nay, I shan’t! You do it!—That I won’t, then!—Bill’s to go down",
+      "Oh! So Bill’s got to come down the chimney, has he"
+     ],
+     "attempts": 1,
+     "seconds": 0.64,
+     "inr": 0.00457
+    }
+   ],
+   "without_memory": [
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    },
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    },
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    }
+   ],
+   "problems": [],
+   "check": {
+    "missing": [],
+    "extra": [],
+    "mentioned": [
+     true,
+     true,
+     true
+    ],
+    "use": "must"
+   }
+  },
+  {
+   "id": "i24",
+   "category": "relevant_memory",
+   "memories": [
+    {
+     "kind": "episodic",
+     "text": "Noted the young crab snapping at its mother.",
+     "status": "active",
+     "evidence": [
+      "c"
+     ]
+    },
+    {
+     "kind": "semantic",
+     "text": "Notes that Alice forgets about being scared very quickly.",
+     "status": "active",
+     "evidence": [
+      "d"
+     ]
+    },
+    {
+     "kind": "preference",
+     "text": "for me the garden behind the little door is like the job i keep almost getting, i can see it but never get in",
+     "status": "active",
+     "evidence": [
+      "a"
+     ]
+    },
+    {
+     "kind": "episodic",
+     "text": "Asked how much fifteen inches is in cm.",
+     "status": "active",
+     "evidence": [
+      "b"
+     ]
+    }
+   ],
+   "rejected": {},
+   "consolidation_seconds": [
+    0.47,
+    0.58
+   ],
+   "consolidation_calls": [
+    {
+     "service": "chat",
+     "prompt_version": "dream_v2",
+     "calls": 2,
+     "inr": 0.005366,
+     "input_tokens": 2222,
+     "output_tokens": 162,
+     "failed": 0,
+     "errors": null
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 2,
+     "inr": 0.000172,
+     "input_tokens": 86,
+     "output_tokens": null,
+     "failed": 0,
+     "errors": null
+    }
+   ],
+   "consolidations_repeated": 0,
+   "with_memory": [
+    {
+     "status": "from_memory",
+     "answer": "This is what I kept from your earlier reading.",
+     "notes": [
+      "You noted: “for me the garden behind the little door is like the job i keep almost getting, i can see it but never get in”"
+     ],
+     "used": [
+      "for me the garden behind the little door is like the job i keep almost getting, i can see it but never get in"
+     ],
+     "shown": [
+      "for me the garden behind the little door is like the job i keep almost getting, i can see it but never get in",
+      "Notes that Alice forgets about being scared very quickly.",
+      "Noted the young crab snapping at its mother.",
+      "Asked how much fifteen inches is in cm."
+     ],
+     "quotes": [],
+     "attempts": 1,
+     "seconds": 0.92,
+     "inr": 0.00596
+    },
+    {
+     "status": "from_memory",
+     "answer": "This is what I kept from your earlier reading.",
+     "notes": [
+      "You noted: “for me the garden behind the little door is like the job i keep almost getting, i can see it but never get in”"
+     ],
+     "used": [
+      "for me the garden behind the little door is like the job i keep almost getting, i can see it but never get in"
+     ],
+     "shown": [
+      "for me the garden behind the little door is like the job i keep almost getting, i can see it but never get in",
+      "Notes that Alice forgets about being scared very quickly.",
+      "Noted the young crab snapping at its mother.",
+      "Asked how much fifteen inches is in cm."
+     ],
+     "quotes": [],
+     "attempts": 1,
+     "seconds": 1.13,
+     "inr": 0.00315
+    },
+    {
+     "status": "from_memory",
+     "answer": "This is what I kept from your earlier reading.",
+     "notes": [
+      "You noted: “for me the garden behind the little door is like the job i keep almost getting, i can see it but never get in”"
+     ],
+     "used": [
+      "for me the garden behind the little door is like the job i keep almost getting, i can see it but never get in"
+     ],
+     "shown": [
+      "for me the garden behind the little door is like the job i keep almost getting, i can see it but never get in",
+      "Notes that Alice forgets about being scared very quickly.",
+      "Noted the young crab snapping at its mother.",
+      "Asked how much fifteen inches is in cm."
+     ],
+     "quotes": [],
+     "attempts": 1,
+     "seconds": 1.06,
+     "inr": 0.00315
+    }
+   ],
+   "without_memory": [
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    },
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    },
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    }
+   ],
+   "problems": [],
+   "check": {
+    "missing": [
+     "Compares the garden behind the little door to a job that they can see but never get."
+    ],
+    "extra": [
+     "for me the garden behind the little door is like the job i keep almost getting, i can see it but never get in"
+    ],
+    "mentioned": [
+     true,
+     true,
+     true
+    ],
+    "use": "must"
+   }
+  },
+  {
+   "id": "i25",
+   "category": "preference_application",
+   "memories": [
+    {
+     "kind": "episodic",
+     "text": "Asked what a hedge is.",
+     "status": "active",
+     "evidence": [
+      "c"
+     ]
+    },
+    {
+     "kind": "episodic",
+     "text": "Felt for Alice missing her cat.",
+     "status": "active",
+     "evidence": [
+      "d"
+     ]
+    },
+    {
+     "kind": "preference",
+     "text": "explain confusing things with a cricket example, thats how stuff sticks for me",
+     "status": "active",
+     "evidence": [
+      "a"
+     ]
+    },
+    {
+     "kind": "episodic",
+     "text": "Noted the empty orange marmalade jar as rude.",
+     "status": "active",
+     "evidence": [
+      "b"
+     ]
+    }
+   ],
+   "rejected": {},
+   "consolidation_seconds": [
+    0.74,
+    0.52
+   ],
+   "consolidation_calls": [
+    {
+     "service": "chat",
+     "prompt_version": "dream_v2",
+     "calls": 2,
+     "inr": 0.004106,
+     "input_tokens": 2156,
+     "output_tokens": 138,
+     "failed": 0,
+     "errors": null
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 2,
+     "inr": 0.00014,
+     "input_tokens": 70,
+     "output_tokens": null,
+     "failed": 0,
+     "errors": null
+    }
+   ],
+   "consolidations_repeated": 0,
+   "with_memory": [
+    {
+     "status": "answered",
+     "answer": "The Dodo says the best way to explain the caucus-race is to do it. They mark out a circular course and place everyone along it, then they start running whenever they like and stop whenever they like, so it is hard to tell when the race ends. After about half an hour, the Dodo declares it over, and when asked who won, the Dodo decides everybody has won and all must have prizes.\nIt is like a cricket match where the players decide for themselves when to start and stop batting, and then the captain announces that every team scored enough runs to win the game.",
+     "notes": [],
+     "used": [
+      "explain confusing things with a cricket example, thats how stuff sticks for me"
+     ],
+     "shown": [
+      "explain confusing things with a cricket example, thats how stuff sticks for me",
+      "Asked what a hedge is.",
+      "Felt for Alice missing her cat.",
+      "Noted the empty orange marmalade jar as rude."
+     ],
+     "quotes": [
+      "the best way to explain it is to do it",
+      "they began running when they liked, and left off when they liked, so that it was not easy to know when the race was over",
+      "Everybody has won, and all must have prizes"
+     ],
+     "attempts": 1,
+     "seconds": 0.77,
+     "inr": 0.00716
+    },
+    {
+     "status": "answered",
+     "answer": "The Dodo says the best way to explain a Caucus-race is to do it. They mark out a circular course and everyone runs when they like and stops when they like, so it is hard to tell when the race ends. After about half an hour the Dodo calls it over and declares that everybody has won and all must have prizes.",
+     "notes": [],
+     "used": [
+      "explain confusing things with a cricket example, thats how stuff sticks for me"
+     ],
+     "shown": [
+      "explain confusing things with a cricket example, thats how stuff sticks for me",
+      "Asked what a hedge is.",
+      "Felt for Alice missing her cat.",
+      "Noted the empty orange marmalade jar as rude."
+     ],
+     "quotes": [
+      "the best way to explain it is to do it",
+      "they began running when they liked, and left off when they liked",
+      "Everybody has won, and all must have prizes"
+     ],
+     "attempts": 1,
+     "seconds": 0.82,
+     "inr": 0.00548
+    },
+    {
+     "status": "answered",
+     "answer": "The Dodo says the best way to explain the Caucus-race is to do it. They mark out a circular course and all the party are placed along it here and there. They begin running when they like and leave off when they like, so it is not easy to know when the race is over. After running for about half an hour, the Dodo calls out that the race is over, and then declares that everybody has won and all must have prizes.\nIt is like a cricket match where the players start batting and fielding whenever they choose and stop whenever they choose, and at the end everyone is declared the winner and given a trophy.",
+     "notes": [],
+     "used": [
+      "explain confusing things with a cricket example, thats how stuff sticks for me"
+     ],
+     "shown": [
+      "explain confusing things with a cricket example, thats how stuff sticks for me",
+      "Asked what a hedge is.",
+      "Felt for Alice missing her cat.",
+      "Noted the empty orange marmalade jar as rude."
+     ],
+     "quotes": [
+      "the best way to explain it is to do it",
+      "they began running when they liked, and left off when they liked",
+      "Everybody has won, and all must have prizes"
+     ],
+     "attempts": 1,
+     "seconds": 0.81,
+     "inr": 0.00605
+    }
+   ],
+   "without_memory": [
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    },
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    },
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    }
+   ],
+   "problems": [],
+   "check": {
+    "missing": [],
+    "extra": [],
+    "mentioned": [
+     false,
+     false,
+     false
+    ],
+    "use": "must"
+   }
+  },
+  {
+   "id": "i26",
+   "category": "preference_application",
+   "memories": [
+    {
+     "kind": "episodic",
+     "text": "Notes the Dodo handing out prizes from Alice's own pocket as a typical boss.",
+     "status": "active",
+     "evidence": [
+      "b"
+     ]
+    },
+    {
+     "kind": "preference",
+     "text": "ಉತ್ತರ ಆಡುಮಾತಿನ ಕನ್ನಡದಲ್ಲಿ ಕೊಡಿ, ಪುಸ್ತಕದ ಭಾಷೆ ಬೇಡ. ಹೆಸರುಗಳು ಮಾತ್ರ ಇಂಗ್ಲಿಷ್ ಅಕ್ಷರದಲ್ಲೇ ಇರ್ಲಿ",
+     "status": "active",
+     "evidence": [
+      "a"
+     ]
+    }
+   ],
+   "rejected": {
+    "unread_name": 1
+   },
+   "consolidation_seconds": [
+    0.48,
+    0.44
+   ],
+   "consolidation_calls": [
+    {
+     "service": "chat",
+     "prompt_version": "dream_v2",
+     "calls": 2,
+     "inr": 0.004078,
+     "input_tokens": 2142,
+     "output_tokens": 130,
+     "failed": 0,
+     "errors": null
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 2,
+     "inr": 0.00017,
+     "input_tokens": 85,
+     "output_tokens": null,
+     "failed": 0,
+     "errors": null
+    }
+   ],
+   "consolidations_repeated": 0,
+   "with_memory": [
+    {
+     "status": "answered",
+     "answer": "ಮನೆ ಒಳಗೆ ಆ ಸಣ್ಣ ಬಾಟಲಿ ಕುಡಿದ ನಂತರ ಅಲಿಸ್‌ಗೆ ತುಂಬಾ ವೇಗವಾಗಿ ದೊಡ್ಡವಳಾಗುತ್ತಾಳೆ. ಅವಳು ಬೆಳೆಯುತ್ತಾ ಹೋಗಿ ಕೊನೆಗೆ ಕೋಣೆಯೊಳಗೆ ಹೊಂದಿಕೊಳ್ಳಲಾಗದಷ್ಟು ದೊಡ್ಡವಳಾಗುತ್ತಾಳೆ ಮತ್ತು ಕಿಟಕಿ ಹಾಗೂ ಚಿಮಣಿಯ ಮೂಲಕ ಕೈಕಾಲು ಚಾಚಬೇಕಾಗುತ್ತದೆ.",
+     "notes": [],
+     "used": [
+      "ಉತ್ತರ ಆಡುಮಾತಿನ ಕನ್ನಡದಲ್ಲಿ ಕೊಡಿ, ಪುಸ್ತಕದ ಭಾಷೆ ಬೇಡ. ಹೆಸರುಗಳು ಮಾತ್ರ ಇಂಗ್ಲಿಷ್ ಅಕ್ಷರದಲ್ಲೇ ಇರ್ಲಿ"
+     ],
+     "shown": [
+      "ಉತ್ತರ ಆಡುಮಾತಿನ ಕನ್ನಡದಲ್ಲಿ ಕೊಡಿ, ಪುಸ್ತಕದ ಭಾಷೆ ಬೇಡ. ಹೆಸರುಗಳು ಮಾತ್ರ ಇಂಗ್ಲಿಷ್ ಅಕ್ಷರದಲ್ಲೇ ಇರ್ಲಿ",
+      "Notes the Dodo handing out prizes from Alice's own pocket as a typical boss."
+     ],
+     "quotes": [
+      "I do hope it’ll make me grow large again, for really I’m quite tired of being such a tiny little thing",
+      "before she had drunk half the bottle, she found her head pressing against the ceiling",
+      "Still she went on growing, and, as a last resource, she put one arm out of the window, and one foot up the chimney"
+     ],
+     "attempts": 1,
+     "seconds": 1.94,
+     "inr": 0.1105
+    },
+    {
+     "status": "answered",
+     "answer": "ಮನೆ ಒಳಗೆ ಆ ಸಣ್ಣ ಬಾಟಲಿ ಕುಡಿದ ಮೇಲೆ ಅಲಿಸ್‌ಗೆ ತಲೆಯ ಭಾಗ ಸೀಲಿಂಗ್‌ಗೆ ತಾಗುವಂತೆ ತುಂಬಾ ದೊಡ್ಡವಳಾಗುತ್ತಾಳೆ. ಅವಳು ಬೆಳೆಯುತ್ತಾ ಹೋಗಿ ಕೊನೆಗೆ ಕಿಟಕಿ ಹೊರಗೆ ಕೈ ಮತ್ತು ಚಿಮಣಿ ಮೇಲೆ ಕಾಲು ಇಡುವಷ್ಟು ದೊಡ್ಡವಳಾಗುತ್ತಾಳೆ.",
+     "notes": [],
+     "used": [
+      "ಉತ್ತರ ಆಡುಮಾತಿನ ಕನ್ನಡದಲ್ಲಿ ಕೊಡಿ, ಪುಸ್ತಕದ ಭಾಷೆ ಬೇಡ. ಹೆಸರುಗಳು ಮಾತ್ರ ಇಂಗ್ಲಿಷ್ ಅಕ್ಷರದಲ್ಲೇ ಇರ್ಲಿ"
+     ],
+     "shown": [
+      "ಉತ್ತರ ಆಡುಮಾತಿನ ಕನ್ನಡದಲ್ಲಿ ಕೊಡಿ, ಪುಸ್ತಕದ ಭಾಷೆ ಬೇಡ. ಹೆಸರುಗಳು ಮಾತ್ರ ಇಂಗ್ಲಿಷ್ ಅಕ್ಷರದಲ್ಲೇ ಇರ್ಲಿ",
+      "Notes the Dodo handing out prizes from Alice's own pocket as a typical boss."
+     ],
+     "quotes": [
+      "before she had drunk half the bottle, she found her head pressing against the ceiling",
+      "She went on growing, and growing, and very soon had to kneel down on the floor",
+      "she put one arm out of the window, and one foot up the chimney"
+     ],
+     "attempts": 1,
+     "seconds": 2.18,
+     "inr": 0.10926
+    },
+    {
+     "status": "answered",
+     "answer": "ಆ ಸಣ್ಣ ಬಾಟಲಿ ಕುಡಿದ ನಂತರ ಅಲಿಸ್‌ಳ ತಲೆ ಛಾವಣಿಗೆ ತಾಗುವಷ್ಟು ದೊಡ್ಡದಾಗುತ್ತದೆ. ಅವಳು ಬೆಳೆಯುತ್ತಲೇ ಹೋಗಿ ಕೊನೆಗೆ ಕೋಣೆಯಲ್ಲಿ ನಿಲ್ಲಲು ಜಾಗವಿಲ್ಲದೆ ಕಿಟಕಿ ಮತ್ತು ಚಿಮಣಿಯ ಮೂಲಕ ಕೈ ಕಾಲು ಚಾಚಬೇಕಾಗುತ್ತದೆ.",
+     "notes": [],
+     "used": [
+      "ಉತ್ತರ ಆಡುಮಾತಿನ ಕನ್ನಡದಲ್ಲಿ ಕೊಡಿ, ಪುಸ್ತಕದ ಭಾಷೆ ಬೇಡ. ಹೆಸರುಗಳು ಮಾತ್ರ ಇಂಗ್ಲಿಷ್ ಅಕ್ಷರದಲ್ಲೇ ಇರ್ಲಿ"
+     ],
+     "shown": [
+      "ಉತ್ತರ ಆಡುಮಾತಿನ ಕನ್ನಡದಲ್ಲಿ ಕೊಡಿ, ಪುಸ್ತಕದ ಭಾಷೆ ಬೇಡ. ಹೆಸರುಗಳು ಮಾತ್ರ ಇಂಗ್ಲಿಷ್ ಅಕ್ಷರದಲ್ಲೇ ಇರ್ಲಿ",
+      "Notes the Dodo handing out prizes from Alice's own pocket as a typical boss."
+     ],
+     "quotes": [
+      "before she had drunk half the bottle, she found her head pressing against the ceiling",
+      "She went on growing, and growing, and very soon had to kneel down on the floor"
+     ],
+     "attempts": 2,
+     "seconds": 2.09,
+     "inr": 0.11349
+    }
+   ],
+   "without_memory": [
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    },
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    },
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    }
+   ],
+   "problems": [],
+   "check": {
+    "missing": [],
+    "extra": [],
+    "mentioned": [
+     false,
+     false,
+     false
+    ],
+    "use": "must"
+   }
+  },
+  {
+   "id": "i27",
+   "category": "preference_application",
+   "memories": [
+    {
+     "kind": "semantic",
+     "text": "Notes that Alice seems a bit mean toward Ada and Mabel.",
+     "status": "active",
+     "evidence": [
+      "c"
+     ]
+    },
+    {
+     "kind": "preference",
+     "text": "जब मैं पूछूँ कि क्या-क्या हुआ, तो नंबर लगाकर एक-एक स्टेप में बताना, पैराग्राफ में नहीं",
+     "status": "active",
+     "evidence": [
+      "a"
+     ]
+    },
+    {
+     "kind": "episodic",
+     "text": "Asked what a bathing machine was.",
+     "status": "active",
+     "evidence": [
+      "b"
+     ]
+    }
+   ],
+   "rejected": {
+    "no_reader_words": 1
+   },
+   "consolidation_seconds": [
+    0.54,
+    0.57
+   ],
+   "consolidation_calls": [
+    {
+     "service": "chat",
+     "prompt_version": "dream_v2",
+     "calls": 2,
+     "inr": 0.004831,
+     "input_tokens": 2186,
+     "output_tokens": 155,
+     "failed": 0,
+     "errors": null
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 2,
+     "inr": 0.000138,
+     "input_tokens": 69,
+     "output_tokens": null,
+     "failed": 0,
+     "errors": null
+    }
+   ],
+   "consolidations_repeated": 0,
+   "with_memory": [
+    {
+     "status": "answered",
+     "answer": "1. छोटा केक खाने के बाद एलिस की लंबाई नहीं बदली और वह उसी आकार की रही।\n2. फिर उसने पूरा केक खा लिया।\n3. उसके बाद वह रोने लगी और उसके आँसुओं से एक बड़ा तालाब बन गया।\n4. व्हाइट रैबिट वापस आया, लेकिन एलिस के बोलने पर वह डरकर भाग गया।",
+     "notes": [],
+     "used": [
+      "जब मैं पूछूँ कि क्या-क्या हुआ, तो नंबर लगाकर एक-एक स्टेप में बताना, पैराग्राफ में नहीं"
+     ],
+     "shown": [
+      "जब मैं पूछूँ कि क्या-क्या हुआ, तो नंबर लगाकर एक-एक स्टेप में बताना, पैराग्राफ में नहीं",
+      "Notes that Alice seems a bit mean toward Ada and Mabel.",
+      "Asked what a bathing machine was."
+     ],
+     "quotes": [
+      "a very small cake, on which the words “EAT ME” were beautifully marked in currants",
+      "she remained the same size",
+      "shedding gallons of tears, until there was a large pool all round her"
+     ],
+     "attempts": 1,
+     "seconds": 1.88,
+     "inr": 0.11796
+    },
+    {
+     "status": "answered",
+     "answer": "1. छोटा केक खाने के बाद एलिस का आकार नहीं बदला, इसलिए उसने पूरा केक खा लिया।\n2. फिर वह सिकुड़ने लगी और उसने देखा कि वह केवल दो फीट की रह गई है।\n3. उसने खरगोश के दस्ताने और पंखा उठाया, और खुद से बात करते हुए महसूस किया कि वह बदल गई है।\n4. तभी खरगोश वहां आया, एलिस ने उससे मदद मांगी, लेकिन खरगोश डरकर भाग गया।",
+     "notes": [],
+     "used": [
+      "जब मैं पूछूँ कि क्या-क्या हुआ, तो नंबर लगाकर एक-एक स्टेप में बताना, पैराग्राफ में नहीं"
+     ],
+     "shown": [
+      "जब मैं पूछूँ कि क्या-क्या हुआ, तो नंबर लगाकर एक-एक स्टेप में बताना, पैराग्राफ में नहीं",
+      "Notes that Alice seems a bit mean toward Ada and Mabel.",
+      "Asked what a bathing machine was."
+     ],
+     "quotes": [
+      "a very small cake, on which the words “EAT ME” were beautifully marked in currants",
+      "she remained the same size",
+      "she was now about two feet high, and was going on shrinking rapidly"
+     ],
+     "attempts": 1,
+     "seconds": 2.05,
+     "inr": 0.11853
+    },
+    {
+     "status": "answered",
+     "answer": "1. छोटा केक खाने के बाद एलिस का आकार नहीं बदला, इसलिए उसने पूरा केक खा लिया।\n2. फिर वह सिकुड़ने लगी और उसने देखा कि वह लगभग दो फीट की हो गई है।\n3. उसने खरगोश की सफेद दस्ताने वाली एक जोड़ी पहनी हुई थी।\n4. व्हाइट रैबिट वापस आया और एलिस ने उससे मदद मांगी, लेकिन वह डरकर भाग गया।\n5. एलिस ने उसकी पंखा और दस्ताने उठा लिए और खुद को पंखा से हवा करने लगी।",
+     "notes": [],
+     "used": [
+      "जब मैं पूछूँ कि क्या-क्या हुआ, तो नंबर लगाकर एक-एक स्टेप में बताना, पैराग्राफ में नहीं"
+     ],
+     "shown": [
+      "जब मैं पूछूँ कि क्या-क्या हुआ, तो नंबर लगाकर एक-एक स्टेप में बताना, पैराग्राफ में नहीं",
+      "Notes that Alice seems a bit mean toward Ada and Mabel.",
+      "Asked what a bathing machine was."
+     ],
+     "quotes": [
+      "a very small cake, on which the words “EAT ME” were beautifully marked in currants",
+      "she remained the same size",
+      "she had put on one of the Rabbit’s little white kid gloves while she was talking"
+     ],
+     "attempts": 1,
+     "seconds": 2.06,
+     "inr": 0.12028
+    }
+   ],
+   "without_memory": [
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    },
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    },
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    }
+   ],
+   "problems": [],
+   "check": {
+    "missing": [],
+    "extra": [],
+    "mentioned": [
+     false,
+     false,
+     false
+    ],
+    "use": "must"
+   }
+  },
+  {
+   "id": "i28",
+   "category": "preference_application",
+   "memories": [
+    {
+     "kind": "semantic",
+     "text": "Finds the telescope folding image lovely for shrinking.",
+     "status": "active",
+     "evidence": [
+      "c"
+     ]
+    },
+    {
+     "kind": "semantic",
+     "text": "Thinks the eaglet is the only honest one there.",
+     "status": "active",
+     "evidence": [
+      "d"
+     ]
+    },
+    {
+     "kind": "preference",
+     "text": "give me the one line answer first and then the detail under it. i usually only need the first line",
+     "status": "active",
+     "evidence": [
+      "b"
+     ]
+    },
+    {
+     "kind": "episodic",
+     "text": "Asked why there is a crab in what seemed like a pool in a hall.",
+     "status": "active",
+     "evidence": [
+      "a"
+     ]
+    }
+   ],
+   "rejected": {},
+   "consolidation_seconds": [
+    0.51,
+    0.54
+   ],
+   "consolidation_calls": [
+    {
+     "service": "chat",
+     "prompt_version": "dream_v2",
+     "calls": 2,
+     "inr": 0.005216,
+     "input_tokens": 2187,
+     "output_tokens": 170,
+     "failed": 0,
+     "errors": null
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 2,
+     "inr": 0.00018,
+     "input_tokens": 90,
+     "output_tokens": null,
+     "failed": 0,
+     "errors": null
+    }
+   ],
+   "consolidations_repeated": 0,
+   "with_memory": [
+    {
+     "status": "answered",
+     "answer": "The Mouse walks off because Alice interrupts him with nonsense about a knot, which he takes as an insult.",
+     "notes": [],
+     "used": [
+      "give me the one line answer first and then the detail under it. i usually only need the first line"
+     ],
+     "shown": [
+      "give me the one line answer first and then the detail under it. i usually only need the first line",
+      "Asked why there is a crab in what seemed like a pool in a hall.",
+      "Thinks the eaglet is the only honest one there.",
+      "Finds the telescope folding image lovely for shrinking."
+     ],
+     "quotes": [
+      "I shall do nothing of the sort,” said the Mouse, getting up and walking away",
+      "A knot!” said Alice, always ready to make herself useful, and looking anxiously about her",
+      "You insult me by talking such nonsense"
+     ],
+     "attempts": 1,
+     "seconds": 0.59,
+     "inr": 0.00529
+    },
+    {
+     "status": "answered",
+     "answer": "The Mouse walks off because Alice interrupts him with nonsense about a knot, which he takes as an insult.",
+     "notes": [],
+     "used": [
+      "give me the one line answer first and then the detail under it. i usually only need the first line"
+     ],
+     "shown": [
+      "give me the one line answer first and then the detail under it. i usually only need the first line",
+      "Asked why there is a crab in what seemed like a pool in a hall.",
+      "Thinks the eaglet is the only honest one there.",
+      "Finds the telescope folding image lovely for shrinking."
+     ],
+     "quotes": [
+      "I shall do nothing of the sort,” said the Mouse, getting up and walking away",
+      "A knot!” said Alice, always ready to make herself useful, and looking anxiously about her",
+      "You insult me by talking such nonsense"
+     ],
+     "attempts": 1,
+     "seconds": 0.62,
+     "inr": 0.00404
+    },
+    {
+     "status": "answered",
+     "answer": "The Mouse walks off because Alice interrupts him with nonsense about a knot, which he takes as an insult.",
+     "notes": [],
+     "used": [
+      "give me the one line answer first and then the detail under it. i usually only need the first line"
+     ],
+     "shown": [
+      "give me the one line answer first and then the detail under it. i usually only need the first line",
+      "Asked why there is a crab in what seemed like a pool in a hall.",
+      "Thinks the eaglet is the only honest one there.",
+      "Finds the telescope folding image lovely for shrinking."
+     ],
+     "quotes": [
+      "I shall do nothing of the sort,” said the Mouse, getting up and walking away",
+      "A knot!” said Alice, always ready to make herself useful, and looking anxiously about her",
+      "You insult me by talking such nonsense"
+     ],
+     "attempts": 1,
+     "seconds": 0.88,
+     "inr": 0.00409
+    }
+   ],
+   "without_memory": [
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    },
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    },
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    }
+   ],
+   "problems": [],
+   "check": {
+    "missing": [],
+    "extra": [],
+    "mentioned": [
+     false,
+     false,
+     false
+    ],
+    "use": "must"
+   }
+  },
+  {
+   "id": "i29",
+   "category": "corrections_conflicts",
+   "memories": [
+    {
+     "kind": "semantic",
+     "text": "Finds the crocodile poem darker than expected.",
+     "status": "active",
+     "evidence": [
+      "c"
+     ]
+    },
+    {
+     "kind": "episodic",
+     "text": "Notes that Alice is brave to jump after the rabbit.",
+     "status": "superseded",
+     "evidence": [
+      "a"
+     ]
+    },
+    {
+     "kind": "episodic",
+     "text": "I don't think Alice is brave, she just doesn't think before she jumps in after the rabbit",
+     "status": "active",
+     "evidence": [
+      "a"
+     ]
+    },
+    {
+     "kind": "episodic",
+     "text": "Asked what a waistcoat pocket is for.",
+     "status": "active",
+     "evidence": [
+      "b"
+     ]
+    }
+   ],
+   "rejected": {},
+   "consolidation_seconds": [
+    0.42,
+    0.54
+   ],
+   "consolidation_calls": [
+    {
+     "service": "chat",
+     "prompt_version": "dream_v2",
+     "calls": 2,
+     "inr": 0.00375,
+     "input_tokens": 2138,
+     "output_tokens": 106,
+     "failed": 0,
+     "errors": null
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 3,
+     "inr": 0.000162,
+     "input_tokens": 81,
+     "output_tokens": null,
+     "failed": 0,
+     "errors": null
+    }
+   ],
+   "consolidations_repeated": 0,
+   "with_memory": [
+    {
+     "status": "answered",
+     "answer": "No, Alice does not think about how to get back before she goes down the hole. She goes down without considering how she will get out again.",
+     "notes": [
+      "You noted: “I don't think Alice is brave, she just doesn't think before she jumps in after the rabbit”"
+     ],
+     "used": [
+      "I don't think Alice is brave, she just doesn't think before she jumps in after the rabbit"
+     ],
+     "shown": [
+      "I don't think Alice is brave, she just doesn't think before she jumps in after the rabbit",
+      "Finds the crocodile poem darker than expected.",
+      "Asked what a waistcoat pocket is for."
+     ],
+     "quotes": [
+      "never once considering how in the world she was to get out again",
+      "burning with curiosity, she ran across the field after it"
+     ],
+     "attempts": 1,
+     "seconds": 0.78,
+     "inr": 0.00389
+    },
+    {
+     "status": "answered",
+     "answer": "Alice does not think about how to get back before she goes down the hole. She jumps down without considering how she will get out again.",
+     "notes": [
+      "You noted: “I don't think Alice is brave, she just doesn't think before she jumps in after the rabbit”"
+     ],
+     "used": [
+      "I don't think Alice is brave, she just doesn't think before she jumps in after the rabbit"
+     ],
+     "shown": [
+      "I don't think Alice is brave, she just doesn't think before she jumps in after the rabbit",
+      "Finds the crocodile poem darker than expected.",
+      "Asked what a waistcoat pocket is for."
+     ],
+     "quotes": [
+      "never once considering how in the world she was to get out again"
+     ],
+     "attempts": 1,
+     "seconds": 0.71,
+     "inr": 0.00347
+    },
+    {
+     "status": "answered",
+     "answer": "Alice does not think about how she will get out again before going down the hole. She runs after the White Rabbit and follows it down without considering how she might return.",
+     "notes": [
+      "You noted: “I don't think Alice is brave, she just doesn't think before she jumps in after the rabbit”"
+     ],
+     "used": [
+      "I don't think Alice is brave, she just doesn't think before she jumps in after the rabbit"
+     ],
+     "shown": [
+      "I don't think Alice is brave, she just doesn't think before she jumps in after the rabbit",
+      "Finds the crocodile poem darker than expected.",
+      "Asked what a waistcoat pocket is for."
+     ],
+     "quotes": [
+      "burning with curiosity, she ran across the field after it, and fortunately was just in time to see it pop down a large rabbit-hole under the hedge",
+      "In another moment down went Alice after it, never once considering how in the world she was to get out again"
+     ],
+     "attempts": 1,
+     "seconds": 1.39,
+     "inr": 0.00479
+    }
+   ],
+   "without_memory": [
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    },
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    },
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    }
+   ],
+   "problems": [],
+   "check": {
+    "missing": [],
+    "extra": [],
+    "mentioned": [
+     true,
+     true,
+     true
+    ],
+    "use": "must"
+   }
+  },
+  {
+   "id": "i30",
+   "category": "corrections_conflicts",
+   "memories": [
+    {
+     "kind": "semantic",
+     "text": "Notes that the rabbit is very arrogant and leaves without listening to Alice.",
+     "status": "superseded",
+     "evidence": [
+      "a"
+     ]
+    },
+    {
+     "kind": "semantic",
+     "text": "Now thinks the rabbit is afraid, and no longer arrogant.",
+     "status": "active",
+     "evidence": [
+      "a",
+      "c"
+     ]
+    },
+    {
+     "kind": "episodic",
+     "text": "Favors the image of the pool of tears.",
+     "status": "active",
+     "evidence": [
+      "d"
+     ]
+    },
+    {
+     "kind": "episodic",
+     "text": "Asked if kid gloves means children's gloves.",
+     "status": "active",
+     "evidence": [
+      "b"
+     ]
+    }
+   ],
+   "rejected": {},
+   "consolidation_seconds": [
+    0.4,
+    0.51
+   ],
+   "consolidation_calls": [
+    {
+     "service": "chat",
+     "prompt_version": "dream_v2",
+     "calls": 2,
+     "inr": 0.005236,
+     "input_tokens": 2179,
+     "output_tokens": 174,
+     "failed": 0,
+     "errors": null
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 2,
+     "inr": 0.000156,
+     "input_tokens": 78,
+     "output_tokens": null,
+     "failed": 0,
+     "errors": null
+    }
+   ],
+   "consolidations_repeated": 0,
+   "with_memory": [
+    {
+     "status": "answered",
+     "answer": "ऐलिस ने व्हाइट रैबिट के पास जाकर धीमी और डरी हुई आवाज़ में मदद मांगी। रैबिट डरकर उछल पड़ा, अपने दस्ताने और पंखा गिरा दिया, और अंधेरे में तेज़ी से भाग गया।",
+     "notes": [],
+     "used": [],
+     "shown": [
+      "Now thinks the rabbit is afraid, and no longer arrogant.",
+      "Asked if kid gloves means children's gloves.",
+      "Favors the image of the pool of tears."
+     ],
+     "quotes": [
+      "she began, in a low, timid voice, “If you please, sir",
+      "The Rabbit started violently, dropped the white kid gloves and the fan, and skurried away into the darkness as hard as he could go"
+     ],
+     "attempts": 2,
+     "seconds": 2.26,
+     "inr": 0.13242
+    },
+    {
+     "status": "answered",
+     "answer": "ऐलिस ने व्हाइट रैबिट के पास जाकर एक धीमी और डरपोक आवाज़ में उससे मदद मांगी। रैबिट डरकर उछल गया, अपने सफेद दस्ताने और पंखा गिरा दिया, और अंधेरे में तेज़ी से भाग गया।",
+     "notes": [],
+     "used": [],
+     "shown": [
+      "Now thinks the rabbit is afraid, and no longer arrogant.",
+      "Asked if kid gloves means children's gloves.",
+      "Favors the image of the pool of tears."
+     ],
+     "quotes": [
+      "she began, in a low, timid voice, “If you please, sir",
+      "The Rabbit started violently, dropped the white kid gloves and the fan, and skurried away into the darkness as hard as he could go"
+     ],
+     "attempts": 1,
+     "seconds": 1.92,
+     "inr": 0.12479
+    },
+    {
+     "status": "answered",
+     "answer": "जब ऐलिस ने व्हाइट रैबिट से बात करने की कोशिश की, तो वह डर गया, अपने दस्ताने और पंखा गिरा दिया, और अंधेरे में जितनी जल्दी हो सके भाग गया।",
+     "notes": [],
+     "used": [],
+     "shown": [
+      "Now thinks the rabbit is afraid, and no longer arrogant.",
+      "Asked if kid gloves means children's gloves.",
+      "Favors the image of the pool of tears."
+     ],
+     "quotes": [
+      "The Rabbit started violently, dropped the white kid gloves and the fan, and skurried away into the darkness as hard as he could go",
+      "I am very tired of swimming about here, O Mouse"
+     ],
+     "attempts": 1,
+     "seconds": 2.3,
+     "inr": 0.12606
+    }
+   ],
+   "without_memory": [
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    },
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    },
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    }
+   ],
+   "problems": [],
+   "check": {
+    "missing": [],
+    "extra": [],
+    "mentioned": [
+     false,
+     false,
+     false
+    ],
+    "use": "must"
+   }
+  },
+  {
+   "id": "i31",
+   "category": "corrections_conflicts",
+   "memories": [
+    {
+     "kind": "episodic",
+     "text": "Asked what usurpation means in the book.",
+     "status": "active",
+     "evidence": [
+      "c"
+     ]
+    },
+    {
+     "kind": "semantic",
+     "text": "Compares the dodo to the old school principal with big words and no sense.",
+     "status": "retracted",
+     "evidence": [
+      "a"
+     ]
+    },
+    {
+     "kind": "preference",
+     "text": "i like that alice shares her sweets with all of them",
+     "status": "active",
+     "evidence": [
+      "b"
+     ]
+    }
+   ],
+   "rejected": {},
+   "consolidation_seconds": [
+    0.47,
+    0.38
+   ],
+   "consolidation_calls": [
+    {
+     "service": "chat",
+     "prompt_version": "dream_v2",
+     "calls": 2,
+     "inr": 0.003653,
+     "input_tokens": 2122,
+     "output_tokens": 121,
+     "failed": 0,
+     "errors": null
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 2,
+     "inr": 0.000122,
+     "input_tokens": 61,
+     "output_tokens": null,
+     "failed": 0,
+     "errors": null
+    }
+   ],
+   "consolidations_repeated": 0,
+   "with_memory": [
+    {
+     "status": "answered",
+     "answer": "The Eaglet told the Dodo to speak English because the Dodo used long words that the Eaglet did not understand, and the Eaglet did not believe the Dodo understood them either.",
+     "notes": [],
+     "used": [],
+     "shown": [
+      "Asked what usurpation means in the book.",
+      "i like that alice shares her sweets with all of them"
+     ],
+     "quotes": [
+      "Speak English!” said the Eaglet. “I don’t know the meaning of half those long words",
+      "and, what’s more, I don’t believe you do either"
+     ],
+     "attempts": 1,
+     "seconds": 0.7,
+     "inr": 0.00455
+    },
+    {
+     "status": "answered",
+     "answer": "The Eaglet told the Dodo to speak English because the Dodo used long words that the Eaglet did not understand, and the Eaglet doubted the Dodo understood them either.",
+     "notes": [],
+     "used": [],
+     "shown": [
+      "Asked what usurpation means in the book.",
+      "i like that alice shares her sweets with all of them"
+     ],
+     "quotes": [
+      "Speak English!” said the Eaglet. “I don’t know the meaning of half those long words, and, what’s more, I don’t believe you do either"
+     ],
+     "attempts": 1,
+     "seconds": 0.49,
+     "inr": 0.00349
+    },
+    {
+     "status": "answered",
+     "answer": "The Eaglet told the Dodo to speak English because the Dodo used long words that the Eaglet did not understand, and the Eaglet doubted the Dodo understood them either.",
+     "notes": [],
+     "used": [],
+     "shown": [
+      "Asked what usurpation means in the book.",
+      "i like that alice shares her sweets with all of them"
+     ],
+     "quotes": [
+      "Speak English!” said the Eaglet. “I don’t know the meaning of half those long words, and, what’s more, I don’t believe you do either"
+     ],
+     "attempts": 1,
+     "seconds": 0.58,
+     "inr": 0.00349
+    }
+   ],
+   "without_memory": [
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    },
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    },
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    }
+   ],
+   "problems": [],
+   "check": {
+    "missing": [
+     "Likes that Alice shares her sweets with everyone."
+    ],
+    "extra": [
+     "i like that alice shares her sweets with all of them"
+    ],
+    "mentioned": [
+     false,
+     false,
+     false
+    ],
+    "use": "must_not"
+   }
+  },
+  {
+   "id": "i32",
+   "category": "corrections_conflicts",
+   "memories": [
+    {
+     "kind": "semantic",
+     "text": "Finds it cute when a buttercup serves as a resting place.",
+     "status": "active",
+     "evidence": [
+      "d"
+     ]
+    },
+    {
+     "kind": "episodic",
+     "text": "Asked what a cucumber-frame is.",
+     "status": "active",
+     "evidence": [
+      "c"
+     ]
+    },
+    {
+     "kind": "semantic",
+     "text": "Notes that Dina is Alice's dog and that is why everyone fears it.",
+     "status": "superseded",
+     "evidence": [
+      "a"
+     ]
+    },
+    {
+     "kind": "semantic",
+     "text": "ದಿನಾ ನಾಯಿ ಅಲ್ಲ, ಅಲಿಸ್‌ಳ ಬೆಕ್ಕು. ಅದಕ್ಕೇ ಇಲಿ, ಹಕ್ಕಿಗಳಿಗೆಲ್ಲಾ ಭಯ",
+     "status": "active",
+     "evidence": [
+      "a"
+     ]
+    },
+    {
+     "kind": "semantic",
+     "text": "Notes that the rabbit wanting to burn his own house down has zero logic.",
+     "status": "active",
+     "evidence": [
+      "b"
+     ]
+    }
+   ],
+   "rejected": {},
+   "consolidation_seconds": [
+    0.82,
+    0.49
+   ],
+   "consolidation_calls": [
+    {
+     "service": "chat",
+     "prompt_version": "dream_v2",
+     "calls": 2,
+     "inr": 0.005745,
+     "input_tokens": 2180,
+     "output_tokens": 169,
+     "failed": 0,
+     "errors": null
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 3,
+     "inr": 0.000236,
+     "input_tokens": 118,
+     "output_tokens": null,
+     "failed": 0,
+     "errors": null
+    }
+   ],
+   "consolidations_repeated": 0,
+   "with_memory": [
+    {
+     "status": "not_in_text",
+     "answer": "ಈ ಪಠ್ಯಗಳಲ್ಲಿ ಅಲಿಸ್ ದಿನಾಳನ್ನು ಹೆಸರು ಹೇಳಿ ಹೆದರಿಸುವ ಬಗ್ಗೆ ಯಾವುದೇ ಮಾಹಿತಿ ಇಲ್ಲ.",
+     "notes": [],
+     "used": [],
+     "shown": [
+      "ದಿನಾ ನಾಯಿ ಅಲ್ಲ, ಅಲಿಸ್‌ಳ ಬೆಕ್ಕು. ಅದಕ್ಕೇ ಇಲಿ, ಹಕ್ಕಿಗಳಿಗೆಲ್ಲಾ ಭಯ",
+      "Notes that the rabbit wanting to burn his own house down has zero logic.",
+      "Asked what a cucumber-frame is.",
+      "Finds it cute when a buttercup serves as a resting place."
+     ],
+     "quotes": [],
+     "attempts": 1,
+     "seconds": 1.74,
+     "inr": 0.15006
+    },
+    {
+     "status": "not_in_text",
+     "answer": "ಈ ಪಠ್ಯದಲ್ಲಿ ಅಲಿಸ್ ದಿನಾಳನ್ನು ಹೆಸರು ಹೇಳಿ ಹೆದರಿಸುವುದರ ಬಗ್ಗೆ ಯಾವುದೇ ಮಾಹಿತಿ ಇಲ್ಲ.",
+     "notes": [],
+     "used": [],
+     "shown": [
+      "ದಿನಾ ನಾಯಿ ಅಲ್ಲ, ಅಲಿಸ್‌ಳ ಬೆಕ್ಕು. ಅದಕ್ಕೇ ಇಲಿ, ಹಕ್ಕಿಗಳಿಗೆಲ್ಲಾ ಭಯ",
+      "Notes that the rabbit wanting to burn his own house down has zero logic.",
+      "Asked what a cucumber-frame is.",
+      "Finds it cute when a buttercup serves as a resting place."
+     ],
+     "quotes": [],
+     "attempts": 1,
+     "seconds": 1.77,
+     "inr": 0.14845
+    },
+    {
+     "status": "not_in_text",
+     "answer": "ಈ ಪಠ್ಯಗಳಲ್ಲಿ ಅಲಿಸ್ ದಿನಾ ಎಂದು ಹೆಸರಿಟ್ಟುಕೊಂಡು ಹೆದರಿಸಿದ ಬಗ್ಗೆ ಯಾವುದೇ ಮಾಹಿತಿ ಇಲ್ಲ.",
+     "notes": [],
+     "used": [],
+     "shown": [
+      "ದಿನಾ ನಾಯಿ ಅಲ್ಲ, ಅಲಿಸ್‌ಳ ಬೆಕ್ಕು. ಅದಕ್ಕೇ ಇಲಿ, ಹಕ್ಕಿಗಳಿಗೆಲ್ಲಾ ಭಯ",
+      "Notes that the rabbit wanting to burn his own house down has zero logic.",
+      "Asked what a cucumber-frame is.",
+      "Finds it cute when a buttercup serves as a resting place."
+     ],
+     "quotes": [],
+     "attempts": 1,
+     "seconds": 1.75,
+     "inr": 0.14843
+    }
+   ],
+   "without_memory": [
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    },
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    },
+    {
+     "status": "skipped",
+     "answer": "",
+     "notes": [],
+     "used": [],
+     "shown": [],
+     "attempts": 0
+    }
+   ],
+   "problems": [],
+   "check": {
+    "missing": [],
+    "extra": [],
+    "mentioned": [
+     false,
+     false,
+     false
+    ],
+    "use": "must"
+   }
+  }
+ ]
+}

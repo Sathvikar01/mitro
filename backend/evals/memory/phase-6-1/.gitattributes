@@ -1,0 +1,7 @@
+# The hashes in SEALED.sha256 are of these exact bytes.
+a.json -text
+b.json -text
+notes-1.json -text
+notes-2.json -text
+sealed.json -text
+sealed.notes.json -text

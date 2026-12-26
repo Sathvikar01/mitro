@@ -20,7 +20,7 @@
 - A memory can be wrong although its evidence is real, 8 of 170 for the judges. The Memory page shows the
   evidence and has a correction.
 - **A stored memory is often not used**: a useful note was shown for 71 of 118 questions. A wrong one was shown for
-  0 of 119. See the [phase 6.1 report](phase-6-1-report.md#targets).
+  0 of 119. In the older sets it was 70 of 120, and 3 of 48. See the [phase 6.1 report](phase-6-1-report.md#targets).
 - Each question makes one or two more small chat calls. They count for the limits of 30 calls a minute and 400 a
   day for each reader: about 7 questions a minute and 100 a day when every question shows a note.
 - A reminder is the reader's exact words. When the reader was wrong about the book, the reminder is wrong too. It
