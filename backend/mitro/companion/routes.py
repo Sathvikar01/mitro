@@ -8,12 +8,12 @@ from typing import Annotated, Any, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Header, Request, Response
-from mitro.auth import Reader
-from mitro.errors import ApiError
-from mitro.events import IdempotencyKey, Language
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
+from mitro.auth import Reader
 from mitro.companion import briefing, connections, plan, replies, settings, telegram
+from mitro.errors import ApiError
+from mitro.events import IdempotencyKey, Language
 
 router = APIRouter(prefix="/api/v1")
 

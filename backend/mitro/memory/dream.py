@@ -14,6 +14,7 @@ from typing import Any, Literal
 from uuid import UUID
 
 import psycopg
+
 from mitro.ai.answers import enforce_limits
 from mitro.ai.prompts import DREAM_PROMPT, load
 from mitro.ai.retrieval import leaked_names
@@ -21,10 +22,9 @@ from mitro.ai.sarvam import CallLog, SarvamClient, SarvamError
 from mitro.ai.validation import latin_names
 from mitro.db import Connection, Database
 from mitro.errors import ApiError
+from mitro.memory import gate, writer
 from mitro.memory.gate import Draft, Evidence, Memory, Proposal, Rejected
 from mitro.memory.recall import LANGUAGE_MEMORY, embed_texts, nearest, open_memories
-
-from mitro.memory import gate, writer
 
 logger = logging.getLogger(__name__)
 

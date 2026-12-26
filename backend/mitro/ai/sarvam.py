@@ -11,6 +11,7 @@ from typing import Any, Literal
 from uuid import UUID, uuid4
 
 import httpx
+
 from mitro.config import Settings
 from mitro.db import Connection
 

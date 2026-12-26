@@ -16,9 +16,8 @@ from mitro.ai.prompts import OWN_WORDS_PROMPT
 from mitro.ai.retrieval import SearchQuery
 from mitro.ai.sarvam import CallLog, SarvamClient, SarvamError
 from mitro.db import Connection
-from mitro.memory.intent import asks_for
-
 from mitro.memory import recall
+from mitro.memory.intent import asks_for
 
 MAX_CHARS = 150
 MAX_SAVED = 8  # The saved words that one call judges.

@@ -10,14 +10,13 @@ import re
 from typing import Any, Literal
 from uuid import UUID
 
+from mitro import events
 from mitro.ai.answers import Question, answer_question
 from mitro.ai.sarvam import SarvamClient
+from mitro.companion import settings
 from mitro.companion.plan import make_plan, minutes_in, plan_text
 from mitro.db import Database
 from mitro.reading.books import get_book
-
-from mitro import events
-from mitro.companion import settings
 
 _STOP = re.compile(
     r"^\W*(?:/stop|stop|unsubscribe|stop (?:the |these |sending )?(?:messages?|reminders?|it)"

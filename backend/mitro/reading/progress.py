@@ -9,10 +9,9 @@ from __future__ import annotations
 from typing import Any, Literal
 from uuid import UUID
 
+from mitro import events
 from mitro.db import Connection
 from mitro.errors import ApiError, not_found
-
-from mitro import events
 
 Movement = Literal["read", "jump", "marked_read"]
 

@@ -13,6 +13,7 @@ import re
 from typing import Any, Literal
 from uuid import UUID
 
+from mitro.ai import retrieval
 from mitro.ai.answers import enforce_limits
 from mitro.ai.prompts import (
     CONNECT_PROMPT,
@@ -33,8 +34,6 @@ from mitro.errors import not_found
 from mitro.memory.own_words import with_own_words
 from mitro.memory.pick import inert
 from mitro.memory.recall import LANGUAGE_MEMORY, is_wish
-
-from mitro.ai import retrieval
 
 MIN_READ = 12  # Passages read in a book before it can take part.
 PAIRS = 6

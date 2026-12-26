@@ -8,8 +8,9 @@ from uuid import UUID
 import jwt
 from fastapi import Depends, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from mitro.errors import ApiError
 from starlette.concurrency import run_in_threadpool
+
+from mitro.errors import ApiError
 
 _bearer = HTTPBearer(auto_error=False)
 

@@ -9,10 +9,9 @@ from mitro.ai.answers import enforce_limits
 from mitro.ai.sarvam import CallLog, SarvamClient
 from mitro.db import Database
 from mitro.errors import ApiError
+from mitro.memory import writer
 from mitro.memory.dream import Result, consolidate
 from mitro.memory.recall import embed_texts, list_memories
-
-from mitro.memory import writer
 
 __all__ = ["catch_up", "correct", "list_memories"]
 

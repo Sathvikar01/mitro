@@ -6,10 +6,11 @@ import io
 import re
 from collections import Counter
 
-from mitro.ingestion.model import Block, IngestionError, ParsedBook, ParsedChapter
-from mitro.ingestion.text import CHAPTER_HEADING, classify, clean
 from pypdf import PdfReader
 from pypdf.errors import PyPdfError
+
+from mitro.ingestion.model import Block, IngestionError, ParsedBook, ParsedChapter
+from mitro.ingestion.text import CHAPTER_HEADING, classify, clean
 
 MAX_PAGES = 1500
 PAGES_PER_FALLBACK_CHAPTER = 15

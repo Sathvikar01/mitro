@@ -10,11 +10,10 @@ from collections.abc import Awaitable, Iterable
 from typing import Any
 from uuid import UUID
 
+from mitro import events
 from mitro.db import Connection
 from mitro.errors import ApiError, not_found
 from mitro.memory.gate import Draft, Kind, Rejected, check_safe
-
-from mitro import events
 
 SCHEMA_VERSION = 1
 MAX_EVIDENCE = 40

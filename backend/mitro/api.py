@@ -6,13 +6,13 @@ from typing import Annotated, Any, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, File, Form, Query, Request, Response, UploadFile
-from mitro.auth import Reader
-from mitro.errors import ApiError
-from mitro.events import IdempotencyKey, Language, Text
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from mitro import events
 from mitro.ai import answers, speech
+from mitro.auth import Reader
+from mitro.errors import ApiError
+from mitro.events import IdempotencyKey, Language, Text
 from mitro.memory import center, writer
 from mitro.reading import books, highlights, history, progress
 

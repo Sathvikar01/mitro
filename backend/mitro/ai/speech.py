@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 from uuid import UUID
 
+from mitro import events
 from mitro.ai.answers import enforce_limits
 from mitro.ai.sarvam import CallLog, SarvamClient, SarvamError
 from mitro.ai.validation import MAX_ANSWER_CHARS
@@ -12,8 +13,6 @@ from mitro.db import Database
 from mitro.errors import ApiError, not_found
 from mitro.memory.own_words import notes_of
 from mitro.reading.books import get_book
-
-from mitro import events
 
 MAX_SECONDS = 30.0
 AUDIO_TYPES = frozenset(

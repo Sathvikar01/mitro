@@ -10,10 +10,11 @@ from __future__ import annotations
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
-from mitro.db import Connection
-from mitro.errors import ApiError
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, TypeAdapter
+
+from mitro.db import Connection
+from mitro.errors import ApiError
 
 SCHEMA_VERSION = 1
 

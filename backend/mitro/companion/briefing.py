@@ -12,6 +12,9 @@ from datetime import date
 from typing import Any
 from uuid import UUID
 
+from psycopg.types.json import Jsonb
+
+from mitro.ai import retrieval
 from mitro.ai.answers import enforce_limits
 from mitro.ai.prompts import BRIEF_PROMPT, brief_system_prompt
 from mitro.ai.retrieval import Passage
@@ -31,9 +34,6 @@ from mitro.errors import ApiError, not_found
 from mitro.memory.own_words import with_own_words
 from mitro.memory.pick import inert
 from mitro.memory.recall import LANGUAGE_MEMORY, is_wish
-from psycopg.types.json import Jsonb
-
-from mitro.ai import retrieval
 
 SCENE_CHARS = 3600
 MAX_EACH_DAY = 6  # Reading on makes the briefing old. After this many, a short one without a model.

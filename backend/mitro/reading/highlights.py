@@ -4,11 +4,10 @@ import hashlib
 from typing import Any
 from uuid import UUID
 
+from mitro import events
 from mitro.db import Connection
 from mitro.errors import ApiError, not_found
 from mitro.reading.text import utf16_slice
-
-from mitro import events
 
 _COLUMNS = "id, book_id, passage_id, start_offset, end_offset, quote, note, created_at, updated_at"
 

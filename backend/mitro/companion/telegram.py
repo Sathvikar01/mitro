@@ -19,15 +19,15 @@ from typing import Any
 from uuid import UUID, uuid5
 
 import httpx
+
+from mitro.ai import speech
 from mitro.ai.sarvam import SarvamClient
+from mitro.companion import settings as prefs
 from mitro.companion.briefing import make_briefing, speak_briefing, spoken_text
 from mitro.companion.replies import reply
 from mitro.config import Settings
 from mitro.db import Connection, Database
 from mitro.errors import ApiError
-
-from mitro.ai import speech
-from mitro.companion import settings as prefs
 
 log = logging.getLogger(__name__)
 # At INFO, httpx logs each address, and an address of Telegram holds the bot token.

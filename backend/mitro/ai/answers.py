@@ -8,6 +8,8 @@ from dataclasses import dataclass, field, replace
 from typing import Any, Literal
 from uuid import UUID
 
+from mitro import events
+from mitro.ai import retrieval
 from mitro.ai.prompts import (
     ANSWER_PROMPT,
     MEMORY_ANSWER_PROMPT,
@@ -29,15 +31,12 @@ from mitro.ai.validation import (
 )
 from mitro.db import Connection, Database
 from mitro.errors import ApiError, not_found
+from mitro.memory import intent, own_words, recall, writer
 from mitro.memory.intent import Judged
 from mitro.memory.pick import by_refs, check, inert, note_blocks
 from mitro.memory.recall import Recalled, asks_for_example
 from mitro.reading.books import get_book
 from mitro.reading.text import utf16_slice
-
-from mitro import events
-from mitro.ai import retrieval
-from mitro.memory import intent, own_words, recall, writer
 
 MAX_GENERATIONS = 2  # One answer, and at most one correction.
 MAX_OUTPUT_TOKENS = 1100

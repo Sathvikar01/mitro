@@ -7,9 +7,8 @@ from uuid import UUID
 
 from mitro.db import Connection
 from mitro.errors import not_found
-from mitro.reading.highlights import list_highlights
-
 from mitro.memory import own_words
+from mitro.reading.highlights import list_highlights
 
 LIMIT = 200
 

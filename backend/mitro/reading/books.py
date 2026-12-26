@@ -5,11 +5,10 @@ import logging
 from typing import Any
 from uuid import UUID
 
+from mitro import events
 from mitro.ai.sarvam import CallLog, SarvamClient, SarvamError
 from mitro.db import Connection, Database
 from mitro.errors import ApiError, not_found
-
-from mitro import events
 from mitro.ingestion import BuiltBook, IngestionError, build_book, parse_file
 
 logger = logging.getLogger(__name__)

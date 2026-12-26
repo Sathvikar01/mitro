@@ -11,9 +11,10 @@ from xml.etree.ElementTree import Element, ParseError
 
 from defusedxml import DefusedXmlException
 from defusedxml import ElementTree as SafeXML
+from selectolax.lexbor import LexborHTMLParser, LexborNode
+
 from mitro.ingestion.model import Block, IngestionError, ParsedBook, ParsedChapter
 from mitro.ingestion.text import classify, clean
-from selectolax.lexbor import LexborHTMLParser, LexborNode
 
 MAX_ENTRIES = 5000
 MAX_UNCOMPRESSED = 80 * 1024 * 1024
