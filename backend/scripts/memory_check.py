@@ -21,8 +21,8 @@ from datetime import UTC, datetime
 from typing import Any
 
 import httpx
-from mitro.config import get_settings
 
+from mitro.config import get_settings
 from scripts.live_check import ALICE_PLACE, ROOT, Check, create_account, delete_account, owner_sql
 
 TABLES = ("memories", "memory_notes", "memory_runs", "memory_checkpoints", "memory_proposals")

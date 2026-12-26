@@ -19,14 +19,14 @@ import psycopg
 import pytest
 from cryptography.hazmat.primitives.asymmetric import ec
 from fastapi.testclient import TestClient
-from mitro.ai.prompts import MEMORY_ANSWER_PROMPT, NOTE_CHECK_PROMPT, OWN_WORDS_PROMPT, load
-from mitro.ai.sarvam import CallLog, SarvamClient
-from mitro.config import Settings
-from mitro.main import create_app
 from psycopg.rows import dict_row
 from pydantic import SecretStr
 
+from mitro.ai.prompts import MEMORY_ANSWER_PROMPT, NOTE_CHECK_PROMPT, OWN_WORDS_PROMPT, load
+from mitro.ai.sarvam import CallLog, SarvamClient
+from mitro.config import Settings
 from mitro.ingestion import build_book, parse_file
+from mitro.main import create_app
 from mitro.memory import recall
 
 ROOT = Path(__file__).resolve().parents[2]

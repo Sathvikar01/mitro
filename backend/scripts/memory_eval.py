@@ -34,18 +34,18 @@ from typing import Any
 from uuid import UUID
 
 import psycopg
+
+from mitro import events
 from mitro.ai.answers import Question, Selection, answer_question
 from mitro.ai.prompts import DREAM_PROMPT, MEMORY_ANSWER_PROMPT
 from mitro.ai.sarvam import CallLog, SarvamClient
 from mitro.config import ROOT, Settings
 from mitro.db import Database
 from mitro.errors import ApiError
-from mitro.memory.dream import consolidate
-from mitro.memory.recall import list_memories
-
-from mitro import events
 from mitro.ingestion import build_book, parse_file
 from mitro.memory import center, recall, writer
+from mitro.memory.dream import consolidate
+from mitro.memory.recall import list_memories
 from mitro.reading import highlights, progress
 
 FOLDER = ROOT / "backend/evals/memory"

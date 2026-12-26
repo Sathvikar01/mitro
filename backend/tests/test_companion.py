@@ -11,6 +11,9 @@ import httpx
 import psycopg
 import pytest
 from conftest import SUPABASE, FakeSarvam, Reader
+from pydantic import SecretStr
+from test_isolation import COMPANION
+
 from mitro.ai.retrieval import Passage
 from mitro.ai.validation import InvalidAnswer
 from mitro.companion.briefing import _spoken, check_brief, mp3_seconds
@@ -18,8 +21,6 @@ from mitro.companion.plan import minutes_in
 from mitro.companion.replies import choose_way
 from mitro.companion.telegram import Telegram
 from mitro.config import Settings
-from pydantic import SecretStr
-from test_isolation import COMPANION
 
 LETTER = "In the morning Meera found a torn letter under the lamp."
 

@@ -6,11 +6,11 @@ import zipfile
 
 import pytest
 from conftest import STORY
-from mitro.ingestion.text import MAX_PASSAGE_CHARS
 from reportlab.lib.pagesizes import A5
 from reportlab.pdfgen import canvas
 
 from mitro.ingestion import IngestionError, build_book, parse_file
+from mitro.ingestion.text import MAX_PASSAGE_CHARS
 
 CONTAINER = (
     '<?xml version="1.0"?><container xmlns="urn:oasis:names:tc:opendocument:xmlns:container">'

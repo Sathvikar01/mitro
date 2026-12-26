@@ -19,10 +19,10 @@ from pathlib import Path
 from typing import Any
 
 import psycopg
+
 from mitro.ai.answers import Question, answer_question
 from mitro.config import Settings
 from mitro.errors import ApiError
-
 from mitro.reading import progress
 from scripts import memory_lab as lab
 

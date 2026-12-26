@@ -4,6 +4,7 @@ import re
 
 import pytest
 from conftest import reply
+
 from mitro.ai.prompts import LANGUAGES, PROMPT_DIR, TASKS, answer_system_prompt
 from mitro.ai.retrieval import is_english
 from mitro.ai.routing import choose_route
@@ -14,7 +15,6 @@ from mitro.ai.validation import (
     locate_quote,
     repeats_memory,
 )
-
 from mitro.memory import intent
 
 SOURCE = (
