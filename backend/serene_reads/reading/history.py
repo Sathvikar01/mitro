@@ -7,6 +7,7 @@ from uuid import UUID
 
 from serene_reads.db import Connection
 from serene_reads.errors import not_found
+from serene_reads.memory import own_words
 from serene_reads.reading.highlights import list_highlights
 
 LIMIT = 200
@@ -51,6 +52,13 @@ async def get_history(conn: Connection, reader_id: UUID) -> dict[str, Any]:
         order by q.created_at desc limit %(limit)s
         """
     )
+    own = await own_words.shown(
+        conn,
+        reader_id,
+        {q["explanation_event_id"]: q["explanation"] for q in questions if q["explanation"]},
+    )
+    for q in questions:
+        q["memories"] += own.get(q["explanation_event_id"], [])
     reflections = await rows(
         """
         select e.event_id, e.created_at, e.event_type, e.book_id, b.title as book_title, e.payload

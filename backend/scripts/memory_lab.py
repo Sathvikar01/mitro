@@ -175,7 +175,12 @@ class Reader(base.Scripted):
             "quotes": [c["quote"] for c in answer["citations"]],
             "shown": [str(m.id) for m in found if not m.wish],
             "wishes": [str(m.id) for m in found if m.wish],
-            "noted": [str(m["memory_id"]) for m in answer["memories"] if m["note"]],
+            # The reader's own words have no memory. The key of the event names them.
+            "noted": [
+                str(m["memory_id"]) if m["memory_id"] else f"event:{self.key_of(m)}"
+                for m in answer["memories"]
+                if m["note"]
+            ],
             "notes": [m["note"] for m in answer["memories"] if m["note"]],
             "attempts": answer["attempts"],
             "seconds": round(time.perf_counter() - started, 3),
@@ -240,6 +245,8 @@ def score(results: list[dict[str, Any]], notes: dict[str, dict[str, Any]]) -> di
             label = labels[ask["id"]]
             right = {i for i, m in active.items() if keys(m["evidence"]) & keys(label["relevant"])}
             near = {i for i, m in active.items() if keys(m["evidence"]) & keys(label["tolerated"])}
+            right |= {f"event:{key}" for key in keys(label["relevant"])}
+            near |= {f"event:{key}" for key in keys(label["tolerated"])}
             for answer in ask["with_memory"]:
                 if answer["status"] == "failed":
                     # No answer is not a clean answer. It is counted alone.
@@ -256,7 +263,7 @@ def score(results: list[dict[str, Any]], notes: dict[str, dict[str, Any]]) -> di
                 }
                 if label["use"] == "must":
                     row |= {
-                        "must_stored": bool(right),
+                        "must_stored": any(not i.startswith("event:") for i in right),
                         "must_shown": bool(right & seen),
                         "must_noted": bool(right & noted),
                     }

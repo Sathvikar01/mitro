@@ -262,7 +262,9 @@ async def _handle(
         return await telegram.send_text(chat_id, str(error))
     # The reader did not see the transcript before it was used, so it is shown now.
     said = f"“{text}”\n\n" if transcript else ""
-    return await telegram.send_text(chat_id, f"{said}{answer['text']}", link)
+    # "This is what I kept from you" is empty without the words themselves.
+    notes = [m["note"] for m in answer.get("answer", {}).get("memories", []) if m["note"]]
+    return await telegram.send_text(chat_id, "\n\n".join([said + answer["text"], *notes]), link)
 
 
 async def _value(conn: Connection, query: str, *params: Any) -> Any:

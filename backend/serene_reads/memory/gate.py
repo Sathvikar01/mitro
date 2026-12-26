@@ -198,9 +198,9 @@ def check(proposal: Proposal, events: dict[str, Evidence], memories: dict[str, M
         text = proposal.text
         check_words(text)
         # "Her sister is right to read such books" is not a taste of the reader.
-        if text.startswith(("Prefers", "Now prefers")) and not _PREFERS.search(
-            sentence_with(quote, source.words)
-        ):
+        if re.match(
+            r"(?:Now )?(?:prefers|likes|loves|enjoys)\b", text, re.IGNORECASE
+        ) and not _PREFERS.search(sentence_with(quote, source.words)):
             raise Rejected("forbidden_inference")
     check_safe(text)
     if target and _plain(text) == _plain(target.text):

@@ -23,7 +23,10 @@
   4 of 117 questions where none belongs. See the [phase 6.1.1 report](phase-6-1-1-report.md#targets).
 - When a note fits, one small chat call checks it. That is about 0.4 calls more for each question. They count for the limits of 30 calls a
   minute and 400 a day for each reader. The median answer takes about 0.4 s longer than without memory.
-- Some questions about the reader's own words are not recognised and get a summary of the book.
+- Some questions about the reader's own words are not recognised or miss the right words: see the
+  [closure report](phase-6-1-closure-report.md). They work only inside one book.
+- After the deletion of a memory, all words of the same reading session that have no active memory stay out of the answers, because the
+  app does not keep which of them the memory came from. The app can then say that it has nothing. The words are still in History.
 - The embedding service allows about 50 calls a minute for the whole project. Above it, the search uses only words.
 - A reminder is the reader's exact words. When the reader was wrong about the book, the reminder is wrong too. It
   is marked as the reader's words.

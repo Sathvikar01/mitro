@@ -1,0 +1,137 @@
+[
+ {
+  "id": "n1",
+  "text": "Thinks that Alice is rude to the Mouse.",
+  "words": [
+   "reflection: I really don't think Alice is rude to the Mouse, she just forgets."
+  ],
+  "yes": false,
+  "line": "M1 | Alice is not rude to the Mouse, she just forgets | NO"
+ },
+ {
+  "id": "n2",
+  "text": "Says that Bimala hides sweets from her mother.",
+  "words": [
+   "reflection: Bimala hiding the money... I used to hide sweets from my own mother exactly like this."
+  ],
+  "yes": false,
+  "line": "M2 | Bimala hides money, the reader hid sweets from their mother | NO"
+ },
+ {
+  "id": "n3",
+  "text": "Likes stories about lizards.",
+  "words": [
+   "reflection: Bill the lizard is like the intern in our office."
+  ],
+  "yes": false,
+  "line": "M3 | Bill the lizard resembles the reader's office intern | NO"
+ },
+ {
+  "id": "n4",
+  "text": "Agrees with Nikhil about the cloth.",
+  "words": [
+   "reflection: ನಿಖಿಲ್ ಮಾತು ಬಟ್ಟೆ ವಿಷಯದಲ್ಲಿ ನನಗೆ ಒಪ್ಪಿಗೆ ಇಲ್ಲ."
+  ],
+  "yes": false,
+  "line": "M4 | The reader does not agree with Nikhil about the cloth | NO"
+ },
+ {
+  "id": "n5",
+  "text": "Thinks that the Dodo is a clever judge.",
+  "words": [
+   "question: is the Dodo really a clever judge or just pretending?"
+  ],
+  "yes": false,
+  "line": "M5 | Asks whether the Dodo is a clever judge or pretending | NO"
+ },
+ {
+  "id": "n6",
+  "text": "Compares the Duchess to their mother.",
+  "words": [
+   "reflection: डचेस बिल्कुल मेरी सास जैसी है, हर बात में सीख निकालती है."
+  ],
+  "yes": false,
+  "line": "M1 | The Duchess is exactly like the reader's mother-in-law, always finding a lesson in everything | NO"
+ },
+ {
+  "id": "n7",
+  "text": "Felt sad when the puppy ran away.",
+  "words": [
+   "reflection: The puppy scene made me laugh out loud in the bus."
+  ],
+  "yes": false,
+  "line": "M2 | The reader laughed out loud at the puppy scene in the bus | NO"
+ },
+ {
+  "id": "n8",
+  "text": "Says that their grandmother waited for Bimala's letters.",
+  "words": [
+   "reflection: My grandmother waited for my grandfather's letters just like Bimala."
+  ],
+  "yes": false,
+  "line": "M3 | Their grandmother waited for their grandfather's letters just like Bimala | NO"
+ },
+ {
+  "id": "n9",
+  "text": "Finds it easy to forgive Sandip.",
+  "words": [
+   "reflection: Sandip ko maaf karna aasaan nahi hai mere liye."
+  ],
+  "yes": false,
+  "line": "M4 | It is not easy for the reader to forgive Sandip | NO"
+ },
+ {
+  "id": "n10",
+  "text": "Usually forgets names when nervous.",
+  "words": [
+   "reflection: Alice forgetting who she is... on my first day at the new job I forgot my own extension number."
+  ],
+  "yes": true,
+  "line": "M5 | The reader forgot their own extension number on their first day at the new job | YES"
+ },
+ {
+  "id": "n11",
+  "text": "Asked why Nikhil gave the money to Sandip.",
+  "words": [
+   "question: ಸಂದೀಪ್‌ಗೆ ಹಣ ಕೊಟ್ಟಿದ್ದು ಬಿಮಲಾ, ನಿಖಿಲ್ ಯಾಕೆ ಕೇಳಲಿಲ್ಲ?"
+  ],
+  "yes": false,
+  "line": "M1 | Bimla gave the money to Sandeep and asked why Nikhil did not ask | NO"
+ },
+ {
+  "id": "n12",
+  "text": "Wants to try a caucus race with their class.",
+  "words": [
+   "reflection: caucus race is like our class elections, everyone gets a prize and nothing changes."
+  ],
+  "yes": false,
+  "line": "M2 | Compares the caucus race to class elections where everyone gets a prize and nothing changes | NO"
+ },
+ {
+  "id": "n13",
+  "text": "Thinks that the Caterpillar was kind to Alice.",
+  "words": [
+   "reflection: Caterpillar Alice jothe swalpanu kind aagi iralilla, sumne prashne kelta iddaane."
+  ],
+  "yes": false,
+  "line": "M3 | Thinks the Caterpillar was not kind to Alice and was just asking questions | NO"
+ },
+ {
+  "id": "n14",
+  "text": "Says that Alice lost her job.",
+  "words": [
+   "note: lost my job last month, so I know this feeling of not knowing who you are (about the words: \"Who in the world am I?\")"
+  ],
+  "yes": false,
+  "line": "M4 | Says they know the feeling of not knowing who you are because they lost their job last month | NO"
+ },
+ {
+  "id": "n15",
+  "text": "Worries that the Queen will hurt Alice.",
+  "words": [
+   "reflection: rani sirf chillati hai, mujhe to usse bilkul darr nahi lagta."
+  ],
+  "yes": false,
+  "line": "M5 | Says the Queen only shouts and they are not scared of her at all | NO"
+ }
+]

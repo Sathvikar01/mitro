@@ -115,6 +115,8 @@ class ExplanationGenerated(_Payload):
     model: str | None
     prompt_version: str
     attempts: int = Field(ge=0)
+    # The reader's own earlier words next to the answer. Only ids, so a deletion reaches them.
+    own_event_ids: list[UUID] = Field(default_factory=list)
 
 
 class ReflectionRecorded(_Payload):

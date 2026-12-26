@@ -32,6 +32,12 @@ const DID: Record<Evidence["type"], string> = {
 };
 export const whatYouDid = (event: Evidence) => DID[event.type];
 
+/** The newest words of the reader behind a memory. The stored sentence is only a summary of them. */
+export function ownWords(memory: Memory): string {
+  const words = memory.evidence.flatMap((event) => (event.words ? [event.words] : []));
+  return words.at(-1) ?? memory.text;
+}
+
 /** The language for the browser and the screen reader. Memories keep the reader's language. */
 export function languageOf(text: string): Language {
   if (/[\u0c80-\u0cff]/.test(text)) return "kn";
