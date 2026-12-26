@@ -130,7 +130,7 @@ flowchart TD
   V -->|fails| X[(memory_proposals: reason code, no text)]
   S --> M[(memories)]
   M --> Q[Recall: the six closest notes]
-  Q --> K[Pick: which of them belong to the question]
+  Q --> K[Pick: which of them belong to the question, then a second check of each one]
   K --> A[Shown next to the answer, in the reader's own words]
   M --> C[Memory page]
   C -->|correct, stop using, delete| S
@@ -188,14 +188,18 @@ comes from. They do not prove that its sentence is right, see the
 A **wish** is about the form of the answers ("use an example", "two sentences"). It applies to every
 answer. A **taste** ("the Mouse is my favourite") is not a wish: like every other memory, it must belong
 to the question. `is_wish` in `memory/recall.py` makes this choice with word lists. For the other
-memories there are two steps (`memory/recall.py`, then `memory/pick.py`):
+memories there are three steps (`memory/recall.py`, then `memory/pick.py`):
 
 1. **Candidates.** The database gives the wishes and the six notes that are closest to the question. Fixed
    rules decide what can be a candidate: active, of this reader, of this book, and not from a page after
    the reader's place. There is no limit on the similarity.
 2. **Choice.** A small model call reads the question and the candidates, and names those that belong to
-   it (`pick_v1`). It runs at the same time as the answer. The code accepts only a reference that it gave,
-   and shows one note at most. When the call fails, no note is shown.
+   it (`pick_v1`). The code accepts only a reference that it gave.
+3. **Check.** A second small call reads the question and the chosen note alone, and says YES or NO
+   (`fits_v1`). Among six notes the model likes to choose one. Alone with a wrong note, it says NO.
+
+Both calls run at the same time as the answer. One note at most is shown. When a call fails, or is not
+ready soon after the answer, no note is shown.
 
 | Rule | Value |
 | --- | --- |
