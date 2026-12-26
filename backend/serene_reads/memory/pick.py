@@ -1,4 +1,4 @@
-"""Choose the notes of the reader that belong to a question. A small model call reads only them.
+"""Choose the notes of the reader that belong to a question. Small model calls read only them.
 
 Similar vectors cannot decide this: two sentences about Alice are always alike. No limit on the
 similarity reached half of the useful notes without wrong ones (docs/phase-6-1-report.md). So the
@@ -7,9 +7,10 @@ vectors only bring the candidates, and the model says which of them belong.
 
 from __future__ import annotations
 
+import asyncio
 import re
 
-from serene_reads.ai.prompts import PICK_PROMPT, load
+from serene_reads.ai.prompts import FITS_PROMPT, PICK_PROMPT, load
 from serene_reads.ai.sarvam import CallLog, SarvamClient, SarvamError
 from serene_reads.memory.recall import Recalled
 
@@ -25,20 +26,27 @@ async def pick(
     candidates: list[Recalled],
     most: int,
 ) -> list[Recalled] | None:
-    """At most `most` of the candidates, or None when the model does not reply."""
+    """At most `most` of the candidates, or None when the model does not reply.
+
+    Among six notes, the model likes to choose one. Alone with a note, it says NO to a wrong one. So
+    each chosen note must also pass this second question.
+    """
     if not candidates:
         return []
-    messages = [
-        {"role": "system", "content": load(PICK_PROMPT)},
-        {"role": "user", "content": user_message(question, selected, candidates)},
-    ]
+
+    async def ask(prompt: str, notes: list[Recalled]) -> str:
+        messages = [
+            {"role": "system", "content": load(prompt)},
+            {"role": "user", "content": user_message(question, selected, notes)},
+        ]
+        return await sarvam.chat(messages, log, prompt_version=prompt, max_tokens=MAX_OUTPUT_TOKENS)
+
     try:
-        raw = await sarvam.chat(
-            messages, log, prompt_version=PICK_PROMPT, max_tokens=MAX_OUTPUT_TOKENS
-        )
+        notes = chosen(await ask(PICK_PROMPT, candidates), candidates)[:most]
+        verdicts = await asyncio.gather(*(ask(FITS_PROMPT, [note]) for note in notes))
     except SarvamError:
         return None
-    return chosen(raw, candidates)[:most]
+    return [n for n, v in zip(notes, verdicts, strict=True) if re.match(r"\W*YES\b", v, re.I)]
 
 
 def chosen(raw: str, candidates: list[Recalled]) -> list[Recalled]:

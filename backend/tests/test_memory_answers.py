@@ -367,6 +367,14 @@ def test_a_choice_that_fails_is_not_the_same_as_nothing_kept(
     assert (response.status_code, response.json()["error"]["code"]) == (503, "answer_unavailable")
 
 
+@pytest.mark.parametrize("fits", ["NO", "NO. YES would be wrong.", "", "The note is nice."])
+def test_a_chosen_note_must_pass_the_second_question(
+    reader: Reader, sarvam: FakeSarvam, book: str, asked: dict[str, Any], fits: str
+) -> None:
+    sarvam.chat, sarvam.pick, sarvam.fits = [DARK], "M1", fits
+    assert ask(reader, book)["memories"] == []
+
+
 def test_a_slow_choice_does_not_hold_back_the_answer(
     reader: Reader, sarvam: FakeSarvam, book: str, asked: dict[str, Any],
     monkeypatch: pytest.MonkeyPatch,
