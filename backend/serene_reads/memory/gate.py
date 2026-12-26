@@ -14,7 +14,7 @@ from datetime import datetime
 from typing import Literal
 from uuid import UUID
 
-from serene_reads.ai.validation import locate_quote
+from serene_reads.ai.validation import locate_joined, locate_quote
 
 Kind = Literal["episodic", "semantic", "preference"]
 KINDS: tuple[Kind, ...] = ("episodic", "semantic", "preference")
@@ -172,6 +172,9 @@ def check(proposal: Proposal, events: dict[str, Evidence], memories: dict[str, M
     evidence = tuple(event for event, _ in proven)
 
     kind: str = proposal.kind or (target.kind if target else "")
+    # The model often copies the type of the event. The event itself decides the kind below.
+    if kind in ("question", "reflection", "annotation"):
+        kind = "semantic"
     if proposal.action == "retract":
         assert target is not None
         if source.event_type not in STATEMENTS:
@@ -240,8 +243,10 @@ def _prove(proposal: Proposal, events: dict[str, Evidence]) -> list[tuple[Eviden
             continue
         # A very short note can be quoted only as a whole.
         shortest = min(8, max(2, len(event.words.strip(" .!?।"))))
-        if found := locate_quote(quote.strip().strip('"“”'), event.words, shortest):
-            if is_order(sentence_with(found, event.words)):
+        found = locate_quote(quote.strip().strip('"“”'), event.words, shortest)
+        context = sentence_with(found, event.words) if found else event.words
+        if found := found or locate_joined(quote, event.words):
+            if is_order(context):
                 orders += 1
             else:
                 proven.setdefault(event.event_id, (event, found))

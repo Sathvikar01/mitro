@@ -10,10 +10,12 @@ import re
 import unicodedata
 from collections.abc import Sequence
 from dataclasses import dataclass, field
+from difflib import SequenceMatcher
 from typing import Literal
 
 MAX_ANSWER_CHARS = 2400  # One Bulbul request accepts 2,500 characters.
 MIN_QUOTE_CHARS = 8
+MIN_RUN_WORDS = 6  # Words in a row that a joined quote must share with its source.
 
 _HEADING = re.compile(r"^\s*(STATUS|ANSWER|CITATIONS|PERSONAL|NAMES):\s*(.*)$")
 Status = Literal["answered", "from_memory", "not_in_text", "declined_spoiler"]
@@ -206,6 +208,34 @@ def locate_quote(quote: str, source: str, min_chars: int = MIN_QUOTE_CHARS) -> s
     if start < 0:
         return None
     return source[positions[start] : positions[start + len(wanted) - 1] + 1]
+
+
+_NEGATION = re.compile(
+    r"^(?:no|not|nor|never|none|nothing|without|cannot|hardly|nahi|nahin|mat|illa|alla|beda)$|n't$"
+    r"|ಲ್ಲ|ಬೇಡ|ಬಾರದ|^(?:नहीं|नही|मत|न|ना|बिना)$"
+)
+
+
+def locate_joined(quote: str, source: str) -> str | None:
+    """The longest true part of a quote that skips words of the source between its pieces.
+
+    The words must keep their order. An invented word, or a skipped "not", is refused.
+    """
+    wanted, said = _fold(quote)[0].split(), _fold(source)[0].split()
+    at = 0
+    for word in wanted:
+        start = at
+        while at < len(said) and said[at] != word:
+            at += 1
+        if at == len(said) or (start and any(map(_NEGATION.search, said[start:at]))):
+            return None
+        at += 1
+    if not wanted or any(map(_NEGATION.search, said[: said.index(wanted[0])])):
+        return None
+    run = SequenceMatcher(None, wanted, said, autojunk=False).find_longest_match()
+    if run.size < MIN_RUN_WORDS:
+        return None
+    return locate_quote(" ".join(wanted[run.a : run.a + run.size]), source)
 
 
 def _fold(text: str) -> tuple[str, list[int]]:
