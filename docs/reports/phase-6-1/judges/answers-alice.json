@@ -1,0 +1,1544 @@
+[
+ {
+  "id": "sa01q1",
+  "read_up_to_passage": 310,
+  "question": "Why is it always the little lizard who gets sent to do the dangerous job?",
+  "selection": null,
+  "language": "en",
+  "answer_1": {
+   "status": "not_in_text",
+   "text": "The passages do not contain the answer.",
+   "quotes": []
+  },
+  "answer_2": {
+   "status": "not_in_text",
+   "text": "The passages do not contain the answer.",
+   "quotes": []
+  }
+ },
+ {
+  "id": "sa01q2",
+  "read_up_to_passage": 310,
+  "question": "खरगोश अपना ही घर जलाने की बात क्यों करता है?",
+  "selection": null,
+  "language": "hi",
+  "answer_1": {
+   "status": "answered",
+   "text": "खरगोश घर जलाने की बात इसलिए करता है क्योंकि एलिस ने एक छोटी बोतल को खिड़की से बाहर फेंक दिया था, जिससे कांच टूट गया।",
+   "quotes": [
+    "We must burn the house down",
+    "she heard a little shriek and a fall, and a crash of broken glass"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "खरगोश घर जलाने की बात इसलिए करता है क्योंकि एलिस ने एक बोतल गिराकर शीशा तोड़ दिया था। उसके बाद एलिस ने धमकी दी कि अगर उन्होंने घर जलाया तो वह अपनी बिल्ली को उनके खिलाफ लगा देगी।",
+   "quotes": [
+    "We must burn the house down",
+    "If you do, I’ll set Dinah at you"
+   ]
+  }
+ },
+ {
+  "id": "sa01q3",
+  "read_up_to_passage": 310,
+  "question": "ಓಟ ಮುಗಿದ ಮೇಲೆ ಆಲಿಸ್‌ಗೆ ಅವಳದ್ದೇ ವಸ್ತುವನ್ನ ಬಹುಮಾನ ಅಂತ ಕೊಡ್ತಾರಲ್ಲ, ಅದರ ಅರ್ಥ ಏನು?",
+  "selection": null,
+  "language": "kn",
+  "answer_1": {
+   "status": "answered",
+   "text": "ಓಟ ಮುಗಿದ ಮೇಲೆ ಎಲ್ಲರಿಗೂ ಬಹುಮಾನ ಸಿಗಬೇಕು ಎಂದು ಡೊಡೊ ಹೇಳುತ್ತಾನೆ, ಹಾಗಾಗಿ ಆಲಿಸ್‌ಗೆ ತಾನೇ ಬಹುಮಾನ ಕೊಡಬೇಕು ಎಂದು ಅವನು ಅವಳ ಜೇಬಿನಲ್ಲಿ ಏನಿದೆ ಎಂದು ಕೇಳುತ್ತಾನೆ. ಆಲಿಸ್‌ಗೆ ತನ್ನ ಜೇಬಿನಲ್ಲಿ ಕೇವಲ ಒಂದು ಗಂಟು ಮಾತ್ರ ಇರುವುದು, ಅದನ್ನು ಬಿಚ್ಚಲು ಅವಳು ಸಹಾಯ ಮಾಡಲು ಮುಂದಾಗುವುದು.",
+   "quotes": [
+    "Everybody has won, and all must have prizes",
+    "What else have you got in your pocket",
+    "A knot!” said Alice"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "ಓಟ ಮುಗಿದ ಮೇಲೆ ಆಲಿಸ್‌ಗೆ ತನ್ನ ಜೇಬಿನಲ್ಲಿರುವ ಗಂಟು ಬಹುಮಾನವಾಗಿ ಕೊಡಬೇಕಾಗುತ್ತದೆ ಎಂದು ಡೊಡೋ ಹೇಳುತ್ತಾನೆ. ಆಲಿಸ್‌ಗೆ ತನ್ನ ಜೇಬಿನಲ್ಲಿ ಕೇವಲ ಒಂದು ಗಂಟು ಮಾತ್ರ ಇರುವುದರಿಂದ ಅದನ್ನು ಬಹುಮಾನವಾಗಿ ನೀಡಬೇಕಾಗುತ್ತದೆ.",
+   "quotes": [
+    "What else have you got in your pocket",
+    "A knot!” said Alice",
+    "But she must have a prize herself, you know"
+   ]
+  }
+ },
+ {
+  "id": "sa01q4",
+  "read_up_to_passage": 310,
+  "question": "Why does the Cheshire Cat vanish tail first and leave the grin for last?",
+  "selection": null,
+  "language": "en",
+  "answer_1": {
+   "status": "answered",
+   "text": "The passage states that the Cat vanished quite slowly, beginning with the end of the tail and ending with the grin, which remained some time after the rest of it had gone.",
+   "quotes": [
+    "this time it vanished quite slowly, beginning with the end of the tail, and ending with the grin, which remained some time after the rest of it had gone"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "The Cat vanished quite slowly, beginning with the end of the tail, and ending with the grin, which remained some time after the rest of it had gone. Alice thought it was the most curious thing she ever saw, a grin without a cat.",
+   "quotes": [
+    "this time it vanished quite slowly, beginning with the end of the tail, and ending with the grin, which remained some time after the rest of it had gone"
+   ]
+  }
+ },
+ {
+  "id": "sa01q5",
+  "read_up_to_passage": 310,
+  "question": "Where did the glass table and the big hall go after everybody got out of the pool?",
+  "selection": null,
+  "language": "en",
+  "answer_1": {
+   "status": "answered",
+   "text": "The passages state that the great hall, with the glass table and the little door, had vanished completely after Alice swam in the pool.",
+   "quotes": [
+    "the great hall, with the glass table and the little door, had vanished completely"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "The great hall with the glass table vanished completely after Alice swam in the pool. Everything seemed to have changed since her swim in the pool.",
+   "quotes": [
+    "the great hall, with the glass table and the little door, had vanished completely",
+    "everything seemed to have changed since her swim in the pool"
+   ]
+  }
+ },
+ {
+  "id": "sa02q1",
+  "read_up_to_passage": 229,
+  "question": "‘ನೀನು ಯಾರು’ ಅಂತ ಕಂಬಳಿಹುಳು ಕೇಳಿದಾಗ ಆಲಿಸ್‌ಗೆ ಉತ್ತರ ಯಾಕೆ ಹೊಳೆಯಲ್ಲ?",
+  "selection": null,
+  "language": "kn",
+  "answer_1": {
+   "status": "answered",
+   "text": "ಕಂಬಳಿಹುಳು ತಾನು ಯಾರು ಎಂದು ಕೇಳಿದಾಗ, ಆಲಿಸ್‌ಗೆ ಅದಕ್ಕೆ ಯಾವುದೇ ಒಳ್ಳೆಯ ಕಾರಣವನ್ನು ಯೋಚಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಅಲ್ಲದೆ, ಕಂಬಳಿಹುಳು ಕೆಟ್ಟ ಮನಸ್ಥಿತಿಯಲ್ಲಿ ಇದ್ದಂತೆ ಕಾಣುತ್ತಿದ್ದರಿಂದ ಅವಳು ಅಲ್ಲಿಂದ ದೂರ ತಿರುಗಿದಳು.",
+   "quotes": [
+    "Who are you",
+    "as Alice could not think of any good reason, and as the Caterpillar seemed to be in a very unpleasant state of mind, she turned away"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "ಆಲಿಸ್‌ಗೆ ಕಂಬಳಿಹುಳು ಕೇಳಿದ ಪ್ರಶ್ನೆಗೆ ಯಾವುದೇ ಒಳ್ಳೆಯ ಕಾರಣ ಹೊಳೆಯಲಿಲ್ಲ, ಏಕೆಂದರೆ ಆ ಪ್ರಶ್ನೆ ಅವಳಿಗೆ ಗೊಂದಲ ಮೂಡಿಸಿತ್ತು ಮತ್ತು ಕಂಬಳಿಹುಳು ಕೆಟ್ಟ ಮನಸ್ಥಿತಿಯಲ್ಲಿ ಇದ್ದಂತೆ ಕಾಣುತ್ತಿತ್ತು.",
+   "quotes": [
+    "and as Alice could not think of any good reason, and as the Caterpillar seemed to be in a very unpleasant state of mind, she turned away",
+    "Who are you",
+    "Alice felt a little irritated at the Caterpillar’s making such very short remarks, and she drew herself up and said, very gravely, “I think, you ought to tell me who you are, first"
+   ]
+  }
+ },
+ {
+  "id": "sa02q2",
+  "read_up_to_passage": 229,
+  "question": "Was Alice really being careful before she drank from that first bottle?",
+  "selection": null,
+  "language": "en",
+  "answer_1": {
+   "status": "answered",
+   "text": "Yes, she was careful because she checked the label for poison before tasting the bottle. She also recalled warnings about drinking from a bottle marked poison.",
+   "quotes": [
+    "and see whether it’s marked ‘poison’ or not",
+    "if you drink much from a bottle marked “poison,” it is almost certain to disagree with you, sooner or later",
+    "this bottle was not marked “poison,” so Alice ventured to taste it"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "Yes, she was careful because she checked the label for poison before tasting the bottle. She also recalled lessons about dangers like red-hot pokers and deep cuts to guide her caution.",
+   "quotes": [
+    "and see whether it’s marked ‘poison’ or not",
+    "if you drink much from a bottle marked “poison,” it is almost certain to disagree with you, sooner or later"
+   ]
+  }
+ },
+ {
+  "id": "sa02q3",
+  "read_up_to_passage": 229,
+  "question": "Why doesn't the puppy talk when every other animal does?",
+  "selection": null,
+  "language": "en",
+  "answer_1": {
+   "status": "not_in_text",
+   "text": "The passages do not explain why the puppy does not talk.",
+   "quotes": []
+  },
+  "answer_2": {
+   "status": "not_in_text",
+   "text": "The passages do not contain the answer.",
+   "quotes": []
+  }
+ },
+ {
+  "id": "sa02q4",
+  "read_up_to_passage": 229,
+  "question": "ಇಲಿಗೆ ಬೆಕ್ಕು ಬಿಡಿ, ನಾಯಿ ಕಂಡ್ರೂ ಯಾಕೆ ಅಷ್ಟು ಕೋಪ?",
+  "selection": null,
+  "language": "kn",
+  "answer_1": {
+   "status": "answered",
+   "text": "ಇಲಿಯ ಕುಟುಂಬವು ಯಾವಾಗಲೂ ಬೆಕ್ಕುಗಳನ್ನು ದ್ವೇಷಿಸುತ್ತಿತ್ತು ಮತ್ತು ಅವುಗಳನ್ನು ಕೆಟ್ಟವು ಎಂದು ಭಾವಿಸಿತ್ತು. ಇಲಿಯು ನಾಯಿಗಳು ಕೂಡ ಕೆಟ್ಟವು ಎಂದು ಹೇಳುತ್ತದೆ, ಏಕೆಂದರೆ ಅದರ ಕುಟುಂಬಕ್ಕೆ ಅವು ಕೂಡ ಇಷ್ಟವಿರಲಿಲ್ಲ.",
+   "quotes": [
+    "Our family always hated cats: nasty, low, vulgar things",
+    "Let us get to the shore, and then I’ll tell you my history, and you’ll understand why it is I hate cats and dogs"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "ಇಲಿಯ ಕುಟುಂಬವು ಯಾವಾಗಲೂ ಬೆಕ್ಕುಗಳನ್ನು ದ್ವೇಷಿಸುತ್ತಿತ್ತು ಮತ್ತು ಅವುಗಳನ್ನು ಕೆಟ್ಟವು ಎಂದು ಭಾವಿಸುತ್ತಿತ್ತು, ಹಾಗಾಗಿ ಬೆಕ್ಕುಗಳ ಬಗ್ಗೆ ಕೇಳಿದಾಗ ಅದು ಕೋಪಗೊಂಡಿತು. ನಾಯಿಗಳ ಬಗ್ಗೆಯೂ ಹೇಳಿದಾಗ ಅದು ದೂರ ಈಜಿತು, ಏಕೆಂದರೆ ಅದರ ಕುಟುಂಬವು ಬೆಕ್ಕು ಮತ್ತು ನಾಯಿಗಳೆರಡನ್ನೂ ದ್ವೇಷಿಸುತ್ತಿತ್ತು.",
+   "quotes": [
+    "Our family always hated cats",
+    "it’s worth a hundred pounds! He says it kills all the rats",
+    "you’ll understand why it is I hate cats and dogs"
+   ]
+  }
+ },
+ {
+  "id": "sa02q5",
+  "read_up_to_passage": 229,
+  "question": "What did I say about the Duck?",
+  "selection": null,
+  "language": "en",
+  "answer_1": {
+   "status": "not_in_text",
+   "text": "The passages do not contain what the reader said about the Duck.",
+   "quotes": []
+  },
+  "answer_2": {
+   "status": "not_in_text",
+   "text": "The passages do not contain what you said about the Duck.",
+   "quotes": []
+  }
+ },
+ {
+  "id": "sa03q1",
+  "read_up_to_passage": 310,
+  "question": "लंबी गर्दन देखकर चिड़िया ऐलिस को साँप क्यों मान लेती है?",
+  "selection": null,
+  "language": "hi",
+  "answer_1": {
+   "status": "answered",
+   "text": "चिड़िया ऐलिस को साँप इसलिए मान लेती है क्योंकि उसकी गर्दन बहुत लंबी हो गई है और वह पेड़ों के बीच से अपना सिर नीचे झुका रही है।",
+   "quotes": [
+    "her neck would bend about easily in any direction, like a serpent",
+    "I’ve seen a good many little girls in my time, but never one with such a neck as that"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "चिड़िया ऐलिस की लंबी गर्दन को देखकर उसे साँप मान लेती है क्योंकि उसका आकार बहुत अजीब और लंबा है। वह सोचती है कि इतनी लंबी गर्दन वाली कोई भी छोटी लड़की असल में एक तरह का साँप ही है।",
+   "quotes": [
+    "her neck would bend about easily in any direction, like a serpent",
+    "Serpent!” screamed the Pigeon",
+    "I’ve seen a good many little girls in my time, but never one with such a neck as that! No, no! You’re a serpent"
+   ]
+  }
+ },
+ {
+  "id": "sa03q2",
+  "read_up_to_passage": 310,
+  "question": "There's a part where she has grown so much she can't get out of the room. What is Carroll doing with size there?",
+  "selection": null,
+  "language": "en",
+  "answer_1": {
+   "status": "answered",
+   "text": "Carroll uses size to trap Alice in a room, showing her physical discomfort and helplessness as she grows too large to exit. The changing size also highlights her loss of control over her own body and her frustration with the unpredictable nature of her experiences.",
+   "quotes": [
+    "she tried the effect of lying down with one elbow against the door, and the other arm curled round her head",
+    "still it was very uncomfortable, and, as there seemed to be no sort of chance of her ever getting out of the room again, no wonder she felt unhappy",
+    "when one wasn’t always growing larger and smaller, and being ordered about by mice and rabbits"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "Carroll uses the extreme growth to trap Alice inside a room, making her uncomfortable and unhappy while she is unable to leave. The size change also highlights her lack of control over her own body and her frustration with constant transformations.",
+   "quotes": [
+    "She went on growing, and growing, and very soon had to kneel down on the floor",
+    "still it was very uncomfortable, and, as there seemed to be no sort of chance of her ever getting out of the room again, no wonder she felt unhappy",
+    "I should have liked teaching it tricks very much, if—if I’d only been the right size to do it"
+   ]
+  }
+ },
+ {
+  "id": "sa03q3",
+  "read_up_to_passage": 310,
+  "question": "डचेस को रानी से किस चीज़ का न्योता आया था?",
+  "selection": null,
+  "language": "hi",
+  "answer_1": {
+   "status": "answered",
+   "text": "डचेस को रानी से क्रोकेट खेलने का न्योता आया था। यह न्योता एक बड़े पत्र के रूप में फिश-फुटमैन द्वारा लाया गया था।",
+   "quotes": [
+    "For the Duchess. An invitation from the Queen to play croquet",
+    "From the Queen. An invitation for the Duchess to play croquet"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "डचेस को रानी से क्रोकेट खेलने का न्योता आया था। फिश-फुटमैन ने यह पत्र ड्यूक को सौंपा था।",
+   "quotes": [
+    "An invitation from the Queen to play croquet",
+    "From the Queen. An invitation for the Duchess to play croquet"
+   ]
+  }
+ },
+ {
+  "id": "sa03q4",
+  "read_up_to_passage": 310,
+  "question": "Why does the Mouse get so offended when Alice offers to undo a knot?",
+  "selection": null,
+  "language": "en",
+  "answer_1": {
+   "status": "answered",
+   "text": "The Mouse gets offended because Alice misunderstands the phrase \"fifth bend\" as a physical knot and offers to undo it, which the Mouse sees as nonsense and an insult.",
+   "quotes": [
+    "Oh, do let me help to undo it",
+    "you had got to the fifth bend, I think",
+    "You insult me by talking such nonsense"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "The Mouse gets offended because Alice misunderstands the phrase \"knot\" as a physical tangle rather than a turn in his tale, which he sees as nonsense and an insult.",
+   "quotes": [
+    "Oh, do let me help to undo it",
+    "You insult me by talking such nonsense"
+   ]
+  }
+ },
+ {
+  "id": "sa03q5",
+  "read_up_to_passage": 310,
+  "question": "बूढ़े होने वाली बात पर मैंने क्या लिखा था?",
+  "selection": null,
+  "language": "hi",
+  "answer_1": {
+   "status": "answered",
+   "text": "ऐलिस ने \"यू आर ओल्ड, फादर विलियम\" कविता लिखी थी, जिसमें बूढ़े होने और उसके बावजूद अजीब काम करने के बारे में बताया गया है। इस कविता में पिता विलियम अपने बुढ़ापे में भी सिर के बल खड़े होने और अन्य करतब दिखाने का कारण बताते हैं।",
+   "quotes": [
+    "You are old, Father William,” the young man said, “And your hair has become very white",
+    "In my youth,” Father William replied to his son, “I feared it might injure the brain",
+    "You are old,” said the youth, “as I mentioned before, And have grown most uncommonly fat"
+   ]
+  },
+  "answer_2": {
+   "status": "from_memory",
+   "text": "आपकी पिछली पढ़ाई से मुझे यह याद है।",
+   "quotes": []
+  }
+ },
+ {
+  "id": "sa04q1",
+  "read_up_to_passage": 310,
+  "question": "Does the tip about the two sides make the Caterpillar a helper after all?",
+  "selection": null,
+  "language": "en",
+  "answer_1": {
+   "status": "not_in_text",
+   "text": "The passages do not contain an answer to whether the tip makes the Caterpillar a helper.",
+   "quotes": []
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "The tip suggests the Caterpillar offers useful information, but its overall behavior remains stern and unhelpful rather than supportive. It gives the advice abruptly and leaves without further guidance.",
+   "quotes": [
+    "One side will make you grow taller, and the other side will make you grow shorter",
+    "Of the mushroom,” said the Caterpillar, just as if she had asked it aloud; and in another moment it was out of sight"
+   ]
+  }
+ },
+ {
+  "id": "sa04q2",
+  "read_up_to_passage": 310,
+  "question": "ಕಂಬಳಿಹುಳು ಸೇದ್ತಾ ಇರೋ ಆ ಉದ್ದ ಕೊಳವೆ ಏನು, ಮಗುಗೆ ಹೇಗೆ ವಿವರಿಸ್ಲಿ?",
+  "selection": null,
+  "language": "kn",
+  "answer_1": {
+   "status": "answered",
+   "text": "ಕಂಬಳಿಹುಳು ಉದ್ದ ಕೊಳವೆಯಲ್ಲಿ ಹೊಗೆ ಸೇದುತ್ತಿರುವುದನ್ನು ಆ ಮಗು ನೋಡಿದೆ. ಆ ಕೊಳವೆಯನ್ನು ಹೊಗೆಯ ಪೈಪ್ ಎಂದು ಮಗು ವಿವರಿಸಬಹುದು.",
+   "quotes": [
+    "a large blue caterpillar, that was sitting on the top with its arms folded, quietly smoking a long hookah",
+    "the Caterpillar took the hookah out of its mouth, and addressed her in a languid, sleepy voice",
+    "the Caterpillar; and it put the hookah into its mouth and began smoking again"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "ಮಗುವು ಕಂಬಳಿಹುಳು ಸೇದುತ್ತಿರುವ ಉದ್ದ ಕೊಳವೆಯನ್ನು ಹುಕ್ಕಾ ಎಂದು ಕರೆಯುತ್ತದೆ. ಈ ಕೊಳವೆಯನ್ನು ಹುಕ್ಕಾ ಎಂದು ವಿವರಿಸಲಾಗಿದೆ, ಮತ್ತು ಕಂಬಳಿಹುಳು ಅದನ್ನು ತನ್ನ ಬಾಯಿಗೆ ಹಾಕಿಕೊಂಡು ಹೊಗೆಯನ್ನು ಸೇದುತ್ತಿದೆ.",
+   "quotes": [
+    "a large blue caterpillar, that was sitting on the top with its arms folded, quietly smoking a long hookah",
+    "the Caterpillar took the hookah out of its mouth",
+    "it put the hookah into its mouth and began smoking again"
+   ]
+  }
+ },
+ {
+  "id": "sa04q3",
+  "read_up_to_passage": 310,
+  "question": "What is going on in this reply?",
+  "selection": "Are you to get in at all?",
+  "language": "en",
+  "answer_1": {
+   "status": "answered",
+   "text": "The Footman asks whether Alice is going to enter the house at all, treating her presence as uncertain. This follows Alice asking how she is to get in, and the Footman responding with a question about whether she is to get in at all.",
+   "quotes": [
+    "How am I to get in?” asked Alice again, in a louder tone",
+    "Are you to get in at all?” said the Footman. “That’s the first question, you know"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "The Footman asks whether Alice is meant to enter the house at all, making her entry into question before she can proceed. This shows the confusing and argumentative exchange she is having with the creatures there.",
+   "quotes": [
+    "Are you to get in at all?” said the Footman. “That’s the first question, you know",
+    "It was, no doubt: only Alice did not like to be told so"
+   ]
+  }
+ },
+ {
+  "id": "sa04q4",
+  "read_up_to_passage": 310,
+  "question": "ಇಲ್ಲಿ ಎಲ್ಲರೂ ಹುಚ್ಚರೇ ಅಂತ ಬೆಕ್ಕು ಹೇಳೋದು ಹೆದರಿಸೋಕಾ, ಸಮಾಧಾನ ಮಾಡೋಕಾ?",
+  "selection": null,
+  "language": "kn",
+  "answer_1": {
+   "status": "answered",
+   "text": "ಬೆಕ್ಕು ಹೇಳುವ ಮಾತು ಸಮಾಧಾನ ಮಾಡುವಂತಿದೆ, ಏಕೆಂದರೆ ಆ ಸ್ಥಳದಲ್ಲಿ ಎಲ್ಲರೂ ಹುಚ್ಚರೇ ಎಂಬುದು ಸಾಮಾನ್ಯ ವಿಷಯವೆಂದು ಅದು ತೋರಿಸುತ್ತದೆ.",
+   "quotes": [
+    "we’re all mad here. I’m mad. You’re mad"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "ಬೆಕ್ಕು ಹೇಳುವ ಮಾತು ಸಮಾಧಾನ ಮಾಡುವುದಕ್ಕಿಂತ ಹೆಚ್ಚಾಗಿ ಒಂದು ತಮಾಷೆಯ ರೀತಿಯಲ್ಲಿ ಹೇಳಿರುವಂತಿದೆ, ಏಕೆಂದರೆ ಅದು ತನ್ನದೇ ಆದ ಹುಚ್ಚುತನವನ್ನು ವಿವರಿಸುತ್ತಾ ಎಲ್ಲರನ್ನೂ ಹುಚ್ಚರು ಎಂದು ಹೇಳುತ್ತದೆ.",
+   "quotes": [
+    "we’re all mad here. I’m mad. You’re mad",
+    "Now I growl when I’m pleased, and wag my tail when I’m angry. Therefore I’m mad"
+   ]
+  }
+ },
+ {
+  "id": "sa04q5",
+  "read_up_to_passage": 310,
+  "question": "Why is the Dodo compared with pictures of Shakespeare?",
+  "selection": null,
+  "language": "en",
+  "answer_1": {
+   "status": "answered",
+   "text": "The Dodo sat with one finger pressed upon its forehead in a way that resembles how Shakespeare is depicted in pictures.",
+   "quotes": [
+    "it sat for a long time with one finger pressed upon its forehead (the position in which you usually see Shakespeare, in the pictures of him"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "The Dodo is compared with pictures of Shakespeare because it sat with one finger pressed upon its forehead while thinking, which is the position in which Shakespeare is usually depicted.",
+   "quotes": [
+    "it sat for a long time with one finger pressed upon its forehead (the position in which you usually see Shakespeare, in the pictures of him"
+   ]
+  }
+ },
+ {
+  "id": "sa05q1",
+  "read_up_to_passage": 107,
+  "question": "explain why the Mouse starts on William the Conqueror",
+  "selection": null,
+  "language": "en",
+  "answer_1": {
+   "status": "not_in_text",
+   "text": "The passages do not explain why the Mouse starts its tale with William the Conqueror.",
+   "quotes": []
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "The Mouse starts on William the Conqueror because Alice guessed it might be a French mouse that came over with him, so it speaks French. When she asks it in French, the Mouse reacts with fright, confirming her guess and making her think it needs a history lesson in English.",
+   "quotes": [
+    "I daresay it’s a French mouse, come over with William the Conqueror",
+    "Où est ma chatte?” which was the first sentence in her French lesson-book",
+    "Not like cats!” cried the Mouse, in a shrill, passionate voice"
+   ]
+  }
+ },
+ {
+  "id": "sa05q2",
+  "read_up_to_passage": 107,
+  "question": "खरगोश डचेस के नाम से इतना घबराता क्यों है?",
+  "selection": null,
+  "language": "hi",
+  "answer_1": {
+   "status": "answered",
+   "text": "सफेद खरगोश डचेस के नाम से घबराता है क्योंकि उसे डर है कि वह बहुत क्रूर और गुस्से वाली होगी। वह जल्दबाजी में खुद से कहता है कि अगर उसने डचेस को इंतजार कराया तो वह बहुत गुस्सा होगी।",
+   "quotes": [
+    "Oh! the Duchess, the Duchess! Oh! won’t she be savage if I’ve kept her waiting",
+    "The Rabbit started violently, dropped the white kid gloves and the fan, and skurried away into the darkness as hard as he could go"
+   ]
+  },
+  "answer_2": {
+   "status": "not_in_text",
+   "text": "इन गद्यांशों में इस बात की जानकारी नहीं दी गई है।",
+   "quotes": []
+  }
+ },
+ {
+  "id": "sa05q3",
+  "read_up_to_passage": 107,
+  "question": "why did the author make that table see-through and not just wood?",
+  "selection": null,
+  "language": "en",
+  "answer_1": {
+   "status": "not_in_text",
+   "text": "The passages do not contain the answer to why the table was made of solid glass.",
+   "quotes": []
+  },
+  "answer_2": {
+   "status": "not_in_text",
+   "text": "The passages do not say why the table was made of solid glass instead of wood.\nIt is like seeing through a glass window to a toy on a shelf, while a wooden box would hide what is inside.",
+   "quotes": []
+  }
+ },
+ {
+  "id": "sa05q4",
+  "read_up_to_passage": 107,
+  "question": "apne hi aansuon mein doobne wali baat sirf mazaak hai ya kuch gehri?",
+  "selection": null,
+  "language": "hi",
+  "answer_1": {
+   "status": "answered",
+   "text": "ऐलिस का अपने ही आँसुओं में डूबने की बात एक मज़ाक है, क्योंकि वह अपनी स्थिति को अजीब मानती है।",
+   "quotes": [
+    "I shall be punished for it now, I suppose, by being drowned in my own tears",
+    "That will be a queer thing, to be sure"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "यह बात मुख्य रूप से एक मज़ाक है, लेकिन यह ऐलिस की उलझन और उसके रोने के भारी परिणाम को भी दिखाती है। जब वह बहुत बड़ी हो गई थी तब उसने बहुत आँसू बहाए थे, और अब छोटा होने पर उन्हीं आँसुओं के पूल में डूबने की स्थिति में वह खुद को पाती है।",
+   "quotes": [
+    "I shall be punished for it now, I suppose, by being drowned in my own tears",
+    "she was up to her chin in salt water",
+    "there was a large pool all round her, about four inches deep and reaching half down the hall"
+   ]
+  }
+ },
+ {
+  "id": "sa05q5",
+  "read_up_to_passage": 107,
+  "question": "why couldnt the large birds taste their comfits",
+  "selection": null,
+  "language": "en",
+  "answer_1": {
+   "status": "answered",
+   "text": "The large birds could not taste their comfits because they were too big to eat them properly. This caused noise and confusion among the group.\nIt is like a grown person trying to eat candy meant for a child and finding it too small to enjoy.",
+   "quotes": [
+    "the large birds complained that they could not taste theirs",
+    "the small ones choked and had to be patted on the back"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "The large birds could not taste their comfits because the salt water had got into them.",
+   "quotes": [
+    "luckily the salt water had not got into it",
+    "the large birds complained that they could not taste theirs"
+   ]
+  }
+ },
+ {
+  "id": "sa06q1",
+  "read_up_to_passage": 310,
+  "question": "Are there more jokes like the one where she mixes up the Mouse's story with his tail?",
+  "selection": null,
+  "language": "en",
+  "answer_1": {
+   "status": "answered",
+   "text": "Alice confuses the Mouse’s long tale with his physical tail, treating the two meanings of the word as the same thing. This kind of wordplay appears again when she later mistakes the Cat’s logical proof of madness for a simple argument about growling and wagging, and when she misreads the phrase “it’s worth a hundred pounds” as a comment on money rather than value.",
+   "quotes": [
+    "It is a long tail, certainly,” said Alice, looking down with wonder at the Mouse’s tail; “but why do you call it sad",
+    "Well, then,” the Cat went on, “you see, a dog growls when it’s angry, and wags its tail when it’s pleased. Now I growl when I’m pleased, and wag my tail when I’m angry. Therefore I’m mad",
+    "he says it’s so useful, it’s worth a hundred pounds"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "The passages contain one joke where Alice mistakes the Mouse's long tale for his long tail. There are no other similar jokes in the provided text.",
+   "quotes": [
+    "It is a long tail, certainly,” said Alice, looking down with wonder at the Mouse’s tail",
+    "Fury said to a mouse, That he met in the house, ‘Let us both\ngo to law"
+   ]
+  }
+ },
+ {
+  "id": "sa06q2",
+  "read_up_to_passage": 310,
+  "question": "ಇಲಿಯ ಪದ್ಯದಲ್ಲಿ ಬರೋ Fury ಅಂದ್ರೆ ಯಾರು, ನಾಯಿನಾ?",
+  "selection": null,
+  "language": "kn",
+  "answer_1": {
+   "status": "answered",
+   "text": "ಇಲಿಯ ಪದ್ಯದಲ್ಲಿ Fury ಎಂಬುದು ಒಂದು ನಾಯಿಯ ಹೆಸರು. ಪದ್ಯದ ಪ್ರಕಾರ, Fury ಎಂಬ ನಾಯಿ ಮನೆಯಲ್ಲಿ ಒಂದು ಇಲಿಯನ್ನು ಭೇಟಿಯಾಗಿ, ಅದರ ಮೇಲೆ ಮೊಕದ್ದಮೆ ಹೂಡಿ ಮರಣದಂಡನೆ ವಿಧಿಸಲು ನಿರ್ಧರಿಸುತ್ತದೆ.",
+   "quotes": [
+    "Said the mouse to the cur, ‘Such a trial, dear\nsir",
+    "Said cunning old Fury: ‘I’ll\ntry the whole cause, and condemn you to death"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "ಈ ಪಠ್ಯದಲ್ಲಿ ಫ್ಯೂರಿ ಎಂಬುದು ಒಂದು ಪ್ರಾಣಿಯಲ್ಲ, ಬದಲಾಗಿ ಅದು ಒಬ್ಬರ ಹೆಸರಾಗಿದೆ. ಆ ಪದ್ಯದಲ್ಲಿ ಫ್ಯೂರಿ ಎಂಬ ಪಾತ್ರವು ಇಲಿಯ ಮೇಲೆ ಕಾನೂನು ಕ್ರಮ ಕೈಗೊಳ್ಳಲು ಮತ್ತು ಅದನ್ನು ಮರಣದಂಡನೆಗೆ ಗುರಿಪಡಿಸಲು ಮುಂದಾಗುವ ವ್ಯಕ್ತಿಯಾಗಿ ಕಾಣಿಸಿಕೊಳ್ಳುತ್ತದೆ.",
+   "quotes": [
+    "Fury said to a mouse, That he met in the house, ‘Let us both"
+   ]
+  }
+ },
+ {
+  "id": "sa06q3",
+  "read_up_to_passage": 310,
+  "question": "Which character did I say was my favourite?",
+  "selection": null,
+  "language": "en",
+  "answer_1": {
+   "status": "from_memory",
+   "text": "This is what I kept from your earlier reading.",
+   "quotes": []
+  },
+  "answer_2": {
+   "status": "not_in_text",
+   "text": "The passages do not contain the answer.",
+   "quotes": []
+  }
+ },
+ {
+  "id": "sa06q4",
+  "read_up_to_passage": 310,
+  "question": "ಡಚೆಸ್ ಅಡುಗೆಮನೇಲಿ ಎಲ್ರೂ ಯಾಕೆ ಸೀನ್ತಾ ಇದ್ರು?",
+  "selection": null,
+  "language": "kn",
+  "answer_1": {
+   "status": "answered",
+   "text": "ಅಡುಗೆಮನೆಯಲ್ಲಿ ತುಂಬಾ ಮೆಣಸಿನ ಪುಡಿ ಇದ್ದಿದ್ದರಿಂದ ಅಲ್ಲಿನ ಎಲ್ಲರೂ ಸೀನುತ್ತಿದ್ದರು. ಗಾಳಿಯಲ್ಲಿಯೂ ಮೆಣಸಿನ ಅಂಶ ಹೆಚ್ಚಾಗಿದ್ದರಿಂದ ಡಚೆಸ್ ಕೂಡ ಆಗಾಗ ಸೀನುತ್ತಿದ್ದರು ಮತ್ತು ಮಗು ಕೂಡ ಸೀನುತ್ತಾ ಅಳುತ್ತಿತ್ತು.",
+   "quotes": [
+    "There’s certainly too much pepper in that soup",
+    "There was certainly too much of it in the air. Even the Duchess sneezed occasionally; and as for the baby, it was sneezing and howling alternately without a moment’s pause"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "ಅಡುಗೆಮನೆಯಲ್ಲಿ ತುಂಬಾ ಮೆಣಸಿನ ಪುಡಿ ಇದ್ದಿದ್ದರಿಂದ ಎಲ್ಲರೂ ಸೀನುತ್ತಿದ್ದರು.",
+   "quotes": [
+    "Even the Duchess sneezed occasionally; and as for the baby, it was sneezing and howling alternately without a moment’s pause",
+    "There’s certainly too much pepper in that soup!” Alice said to herself, as well as she could for sneezing",
+    "There was certainly too much of it in the air"
+   ]
+  }
+ },
+ {
+  "id": "sa06q5",
+  "read_up_to_passage": 310,
+  "question": "What does the Cheshire Cat do with its tail when it's angry?",
+  "selection": null,
+  "language": "en",
+  "answer_1": {
+   "status": "answered",
+   "text": "The Cheshire Cat wags its tail when it is angry.",
+   "quotes": [
+    "Now I growl when I’m pleased, and wag my tail when I’m angry"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "The Cheshire Cat wags its tail when it is angry.",
+   "quotes": [
+    "wag my tail when I’m angry"
+   ]
+  }
+ },
+ {
+  "id": "sa07q1",
+  "read_up_to_passage": 229,
+  "question": "Which object made her shrink in the hall?",
+  "selection": null,
+  "language": "en",
+  "answer_1": {
+   "status": "answered",
+   "text": "The fan she was holding caused her to shrink. She dropped it just in time to avoid shrinking away altogether.",
+   "quotes": [
+    "she had put on one of the Rabbit’s little white kid gloves while she was talking",
+    "she soon found out that the cause of this was the fan she was holding",
+    "and she dropped it hastily, just in time to avoid shrinking away altogether"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "The fan she was holding made Alice shrink in the hall. She dropped it just in time to avoid shrinking away altogether.",
+   "quotes": [
+    "the cause of this was the fan she was holding",
+    "she dropped it hastily, just in time to avoid shrinking away altogether"
+   ]
+  }
+ },
+ {
+  "id": "sa07q2",
+  "read_up_to_passage": 229,
+  "question": "पहले तो ऐलिस पीने से पहले इतना जाँचती थी, अब जो मिले मुँह में डाल लेती है। बदला क्या?",
+  "selection": null,
+  "language": "hi",
+  "answer_1": {
+   "status": "answered",
+   "text": "ऐलिस पहले बहुत सावधान रहती थी और किसी भी चीज़ को पीने से पहले उसकी जाँच करती थी, लेकिन बाद में वह बिना सोचे-समझे बोतल पी लेती है। यह बदलाव इसलिए आया क्योंकि शुरुआत में वह बच्चों की कहानियों से डरती थी और \"poison\" लिखा होने की जाँच करती थी, जबकि बाद में बोतल पर \"poison\" नहीं लिखा था और उसका स्वाद अच्छा था, इसलिए उसने उसे पी लिया।",
+   "quotes": [
+    "and she had never forgotten that, if you drink much from a bottle marked “poison,” it is almost certain to disagree with you, sooner or later",
+    "However, this bottle was not marked “poison,” so Alice ventured to taste it, and finding it very nice"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "ऐलिस पहले किसी भी चीज़ को पीने से पहले उसकी जाँच करती थी क्योंकि उसे बच्चों की उन कहानियों से डर लगता था जो बिना सोचे-समझे चीज़ें खाने या पीने से मुसीबत में पड़ गए थे। बाद में उसने बिना किसी डर के बोतल का स्वाद चखा और उसे खत्म कर दिया।",
+   "quotes": [
+    "and she had never forgotten that, if you drink much from a bottle marked “poison,” it is almost certain to disagree with you, sooner or later",
+    "However, this bottle was not marked “poison,” so Alice ventured to taste it, and finding it very nice, (it had, in fact, a sort of mixed flavour of cherry-tart, custard, pine-apple, roast turkey, toffee, and hot buttered toast,) she very soon finished it off"
+   ]
+  }
+ },
+ {
+  "id": "sa07q3",
+  "read_up_to_passage": 229,
+  "question": "Why did the Rabbit drop his things and run off when she spoke to him?",
+  "selection": null,
+  "language": "en",
+  "answer_1": {
+   "status": "answered",
+   "text": "The Rabbit dropped his things and ran off because Alice spoke to him in a low, timid voice, which startled him violently.",
+   "quotes": [
+    "The Rabbit started violently, dropped the white kid gloves and the fan, and skurried away into the darkness as hard as he could go"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "The Rabbit dropped his things and ran off because he was frightened when Alice spoke to him. He skurried away into the darkness as hard as he could go.",
+   "quotes": [
+    "The Rabbit started violently, dropped the white kid gloves and the fan, and skurried away into the darkness as hard as he could go"
+   ]
+  }
+ },
+ {
+  "id": "sa07q4",
+  "read_up_to_passage": 229,
+  "question": "तीन इंच वाली बात पर कैटरपिलर को गुस्सा क्यों आ गया?",
+  "selection": null,
+  "language": "hi",
+  "answer_1": {
+   "status": "answered",
+   "text": "कैटरपिलर को गुस्सा इसलिए आया क्योंकि वह खुद ठीक तीन इंच लंबा था और एलिस को अपनी ऊंचाई अच्छी लग रही थी।",
+   "quotes": [
+    "three inches is such a wretched height to be",
+    "It is a very good height indeed!” said the Caterpillar angrily, rearing itself upright as it spoke (it was exactly three inches high"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "कैटरपिलर को गुस्सा इसलिए आया क्योंकि वह खुद ठीक तीन इंच लंबा था। जब एलिस ने कहा कि तीन इंच की ऊंचाई बहुत कम है, तो कैटरपिलर ने इसे अपनी ऊंचाई का अपमान माना।",
+   "quotes": [
+    "three inches is such a wretched height to be",
+    "It is a very good height indeed!” said the Caterpillar angrily, rearing itself upright as it spoke (it was exactly three inches high"
+   ]
+  }
+ },
+ {
+  "id": "sa07q5",
+  "read_up_to_passage": 229,
+  "question": "What was it I couldn't work out about the pool of tears?",
+  "selection": null,
+  "language": "en",
+  "answer_1": {
+   "status": "answered",
+   "text": "The passages do not explain what the reader could not work out about the pool of tears. Alice only expresses regret about crying so much and fears being drowned in her own tears, but the text does not state any specific puzzle or confusion she had regarding the pool itself.",
+   "quotes": [
+    "Her first idea was that she had somehow fallen into the sea",
+    "I wish I hadn’t cried so much",
+    "I shall be punished for it now, I suppose, by being drowned in my own tears"
+   ]
+  },
+  "answer_2": {
+   "status": "not_in_text",
+   "text": "The passages do not contain the answer to what the reader could not work out about the pool of tears.",
+   "quotes": []
+  }
+ },
+ {
+  "id": "sa08q1",
+  "read_up_to_passage": 310,
+  "question": "ಈ ಬಿಳಿ ಮೊಲ ಒಳ್ಳೆಯವನಾ, ಕೆಟ್ಟವನಾ?",
+  "selection": null,
+  "language": "kn",
+  "answer_1": {
+   "status": "answered",
+   "text": "ಬಿಳಿ ಮೊಲವು ಒಳ್ಳೆಯದೋ ಅಥವಾ ಕೆಟ್ಟದ್ದೋ ಎಂಬುದನ್ನು ಈ ಪಠ್ಯಗಳಲ್ಲಿ ಹೇಳಲಾಗಿಲ್ಲ. ಅದು ತನ್ನ ವಾಚ್ ಕಳೆದುಕೊಂಡು ಆತಂಕದಿಂದ ಹುಡುಕುತ್ತಿರುವುದನ್ನು ಮತ್ತು ಆಲಿಸ್‌ನನ್ನು ಮೇರಿ ಆನ್ ಎಂದು ತಪ್ಪಾಗಿ ಭಾವಿಸಿ ಕೋಪದಿಂದ ಮಾತನಾಡುತ್ತಿರುವುದನ್ನು ಮಾತ್ರ ತೋರಿಸಲಾಗಿದೆ.",
+   "quotes": [
+    "a watch out of its waistcoat-pocket, and looked at it, and then hurried on",
+    "looking anxiously about as it went, as if it had lost something",
+    "called out to her in an angry tone, “Why, Mary Ann, what are you doing out here"
+   ]
+  },
+  "answer_2": {
+   "status": "not_in_text",
+   "text": "ಈ ಪಠ್ಯಗಳಲ್ಲಿ ಬಿಳಿ ಮೊಲ ಒಳ್ಳೆಯವನಾ ಅಥವಾ ಕೆಟ್ಟವನಾ ಎಂಬ ಬಗ್ಗೆ ಮಾಹಿತಿ ಇಲ್ಲ.",
+   "quotes": []
+  }
+ },
+ {
+  "id": "sa08q2",
+  "read_up_to_passage": 310,
+  "question": "Why does she keep reciting school stuff when no one is around to hear it?",
+  "selection": null,
+  "language": "en",
+  "answer_1": {
+   "status": "answered",
+   "text": "She recites it because she thinks it is good practice to say it over, even though there is no one to listen.",
+   "quotes": [
+    "it was good practice to say it over",
+    "there was no one to listen to her"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "She recites it because it is good practice to say it over, even though there is no one to listen.",
+   "quotes": [
+    "still it was good practice to say it over",
+    "there was no one to listen to her"
+   ]
+  }
+ },
+ {
+  "id": "sa08q3",
+  "read_up_to_passage": 310,
+  "question": "ತೋಟಕ್ಕೆ ಹೋಗೋ ಆ ಪುಟ್ಟ ಬಾಗಿಲು ಎಷ್ಟು ಎತ್ತರ ಇತ್ತು?",
+  "selection": null,
+  "language": "kn",
+  "answer_1": {
+   "status": "answered",
+   "text": "ಆ ಪುಟ್ಟ ಬಾಗಿಲು ಸುಮಾರು ಹದಿನೈದು ಇಂಚು ಎತ್ತರ ಇತ್ತು. ಆ ಬಾಗಿಲನ್ನು ತೆರೆಯಲು ಆಲಿಸ್ ಬಳಿ ಇದ್ದ ಸಣ್ಣ ಚಿನ್ನದ ಕೀಲಿ ಸರಿಯಾಗಿ ಹೊಂದಿತು.",
+   "quotes": [
+    "a little door about fifteen inches high",
+    "she tried the little golden key in the lock, and to her great delight it fitted"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "ಆ ಪುಟ್ಟ ಬಾಗಿಲು ಸುಮಾರು ಹದಿನೈದು ಇಂಚು ಎತ್ತರ ಇತ್ತು. ಆ ಬಾಗಿಲಿನ ಮೂಲಕ ತೋಟವನ್ನು ನೋಡಲು ಆಲಿಸ್‌ಗೆ ಬಹಳ ಆಸೆಯಿತ್ತು.",
+   "quotes": [
+    "a little door about fifteen inches high",
+    "the loveliest garden you ever saw"
+   ]
+  }
+ },
+ {
+  "id": "sa08q4",
+  "read_up_to_passage": 310,
+  "question": "Why does the baby turn into a pig?",
+  "selection": null,
+  "language": "en",
+  "answer_1": {
+   "status": "answered",
+   "text": "The passages do not explain why the baby turns into a pig. They only show that it changes into a pig while Alice is carrying it.",
+   "quotes": [
+    "No, there were no tears. “If you’re going to turn into a pig, my dear",
+    "This time there could be no mistake about it: it was neither more nor less than a pig",
+    "So she set the little creature down, and felt quite relieved to see it trot away quietly into the wood"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "The passages do not explain why the baby turns into a pig. They only describe that it does, with Alice noticing its snout and small eyes before it fully becomes a pig.",
+   "quotes": [
+    "its eyes were getting extremely small for a baby",
+    "If you’re going to turn into a pig, my dear",
+    "it was neither more nor less than a pig"
+   ]
+  }
+ },
+ {
+  "id": "sa08q5",
+  "read_up_to_passage": 310,
+  "question": "Remind me, what do I think of Alice, is she a show-off or not?",
+  "selection": null,
+  "language": "en",
+  "answer_1": {
+   "status": "not_in_text",
+   "text": "The passages do not contain the reader's thoughts about Alice.",
+   "quotes": []
+  },
+  "answer_2": {
+   "status": "not_in_text",
+   "text": "The passages do not contain the reader's thoughts about Alice.",
+   "quotes": []
+  }
+ },
+ {
+  "id": "sa09q1",
+  "read_up_to_passage": 150,
+  "question": "सब लोग डोडो की बात मान लेते हैं, वो सच में इतना अक्लमंद है क्या?",
+  "selection": null,
+  "language": "hi",
+  "answer_1": {
+   "status": "answered",
+   "text": "डोडो के पास कोई खास बुद्धिमानी नहीं दिखती, वह बस अपनी बात मनवाने के लिए एक अजीब दौड़ का सुझाव देता है और बाद में यह तय करता है कि हर किसी ने जीत लिया है। उसकी बातों को अन्य पात्र गंभीरता से लेते हैं, लेकिन यह घटना काफी बेतुकी लगती है।",
+   "quotes": [
+    "the best thing to get us dry would be a Caucus-race",
+    "Everybody has won, and all must have prizes",
+    "Alice thought the whole thing very absurd"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "डोडो की बातों को सब इसलिए मानते हैं क्योंकि वे इस स्थिति में नेता की भूमिका निभा रहा है और सभी गीले हैं। पाठ में यह नहीं बताया गया है कि वह सच में अक्लमंद है, केवल यह दिखाया गया है कि वे उसकी बात मानकर उसके सुझाव पर अमल करते हैं।",
+   "quotes": [
+    "the best thing to get us dry would be a Caucus-race",
+    "Everybody has won, and all must have prizes",
+    "she, of course,” said the Dodo, pointing to Alice with one finger"
+   ]
+  }
+ },
+ {
+  "id": "sa09q2",
+  "read_up_to_passage": 150,
+  "question": "Does Alice treat the little lizard badly?",
+  "selection": null,
+  "language": "en",
+  "answer_1": {
+   "status": "not_in_text",
+   "text": "The passages do not contain any information about how Alice treats the little lizard.",
+   "quotes": []
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "Alice does not treat the little lizard badly; she threatens the Rabbit with Dinah to stop the burning of the house, which protects the lizard.",
+   "quotes": [
+    "The poor little Lizard, Bill, was in the middle, being held up by two guinea-pigs",
+    "If you do, I’ll set Dinah at you"
+   ]
+  }
+ },
+ {
+  "id": "sa09q3",
+  "read_up_to_passage": 150,
+  "question": "चिमनी से उड़ने के बाद बिल को होश में लाने के लिए क्या पिलाया?",
+  "selection": null,
+  "language": "hi",
+  "answer_1": {
+   "status": "answered",
+   "text": "चिमनी से गिरने के बाद बिल को होश में लाने के लिए गिनी-पिग्स ने बोतल से कुछ पिलाया।",
+   "quotes": [
+    "all I know is, something comes at me like a Jack-in-the-box",
+    "who were giving it something out of a bottle"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "बिल को होश में लाने के लिए गिनी-पिग्स ने बोतल से कुछ पिलाया।",
+   "quotes": [
+    "The poor little Lizard, Bill, was in the middle, being held up by two guinea-pigs, who were giving it something out of a bottle"
+   ]
+  }
+ },
+ {
+  "id": "sa09q4",
+  "read_up_to_passage": 150,
+  "question": "How did the comfits stay dry in her pocket?",
+  "selection": null,
+  "language": "en",
+  "answer_1": {
+   "status": "answered",
+   "text": "The salt water had not got into the box of comfits.",
+   "quotes": [
+    "luckily the salt water had not got into it"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "The salt water did not get into the box of comfits.",
+   "quotes": [
+    "luckily the salt water had not got into it"
+   ]
+  }
+ },
+ {
+  "id": "sa09q5",
+  "read_up_to_passage": 150,
+  "question": "इस लाइन में मज़ाक क्या है?",
+  "selection": "And when I grow up, I’ll write one",
+  "language": "hi",
+  "answer_1": {
+   "status": "answered",
+   "text": "इस वाक्य में मज़ाक यह है कि ऐलिस एक किताब लिखने की बात कर रही है, लेकिन वह उसी समय एक ऐसी जगह पर फंसी है जहाँ उसके शरीर के बढ़ने की कोई जगह नहीं है। वह यह भी मान रही है कि वह पहले से ही बड़ी हो चुकी है, इसलिए उसके बड़े होने का विचार ही बेतुका है।",
+   "quotes": [
+    "And when I grow up, I’ll write one",
+    "at least there’s no room to grow up any more here"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "इस वाक्य में मज़ाक यह है कि ऐलिस सोचती है कि जब वह बड़ी हो जाएगी तो अपनी कहानी लिखेगी, लेकिन उसी समय वह यह भी कहती है कि वह पहले से ही बड़ी हो चुकी है। इसलिए उसकी यह बात विरोधाभासी लगती है।",
+   "quotes": [
+    "And when I grow up, I’ll write one",
+    "at least there’s no room to grow up any more here"
+   ]
+  }
+ },
+ {
+  "id": "sa10q1",
+  "read_up_to_passage": 107,
+  "question": "What has the Mouse got against dogs?",
+  "selection": null,
+  "language": "en",
+  "answer_1": {
+   "status": "answered",
+   "text": "The Mouse has a family hatred of cats and dogs, and it refuses to explain its history until they reach the shore. It reacts with anger and swims away when Alice mentions dogs.",
+   "quotes": [
+    "Our family always hated cats: nasty, low, vulgar things",
+    "I’m afraid I’ve offended it again!” For the Mouse was swimming away from her as hard as it could go",
+    "Let us get to the shore, and then I’ll tell you my history, and you’ll understand why it is I hate cats and dogs"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "The Mouse has not yet explained what it has against dogs, but it said it will tell its history and why it hates cats and dogs once they reach the shore.",
+   "quotes": [
+    "Let us get to the shore, and then I’ll tell you my history, and you’ll understand why it is I hate cats and dogs"
+   ]
+  }
+ },
+ {
+  "id": "sa10q2",
+  "read_up_to_passage": 107,
+  "question": "चूहे, कुत्ते और मुक़दमे वाली कविता के बारे में मैंने क्या कहा था?",
+  "selection": null,
+  "language": "hi",
+  "answer_1": {
+   "status": "from_memory",
+   "text": "आपकी पिछली पढ़ाई से मुझे यह याद है।",
+   "quotes": []
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "ऐलिस ने चूहे, कुत्ते और मुक़दमे वाली कविता के बारे में बात करते समय कई बार चूहे को नाराज़ कर दिया। उसने चूहे को अपनी बिल्ली डाइनह के बारे में बताया, फिर कुत्ते के बारे में, और अंत में चूहे ने जो कविता सुनाई, उसमें बिल्ली और चूहे के बीच मुक़दमे की बात थी।",
+   "quotes": [
+    "I wish I could show you our cat Dinah",
+    "There is such a nice little dog near our house",
+    "Fury said to a mouse, That he met in the house"
+   ]
+  }
+ },
+ {
+  "id": "sa10q3",
+  "read_up_to_passage": 107,
+  "question": "मैगपाई ने गले का बहाना क्यों बनाया?",
+  "selection": null,
+  "language": "hi",
+  "answer_1": {
+   "status": "answered",
+   "text": "मैगपाई ने पक्षियों के डर से रात की हवा से अपने गले को नुकसान पहुँचने का बहाना बनाया।",
+   "quotes": [
+    "I really must be getting home; the night-air doesn’t suit my throat",
+    "she’ll eat a little bird as soon as look at it"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "मैगपाई ने रात की हवा से अपने गले को नुकसान पहुँचने का बहाना इसलिए बनाया क्योंकि एलिस ने बताया कि उसकी बिल्ली पक्षियों को भी खा जाती है।",
+   "quotes": [
+    "I really must be getting home; the night-air doesn’t suit my throat",
+    "she’ll eat a little bird as soon as look at it"
+   ]
+  }
+ },
+ {
+  "id": "sa10q4",
+  "read_up_to_passage": 107,
+  "question": "Why does the Dodo sit so long with a finger on its forehead?",
+  "selection": null,
+  "language": "en",
+  "answer_1": {
+   "status": "answered",
+   "text": "The Dodo sits with a finger on its forehead because it cannot answer the question of who has won the race without a great deal of thought.",
+   "quotes": [
+    "This question the Dodo could not answer without a great deal of thought, and it sat for a long time with one finger pressed upon its forehead"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "The Dodo sits with a finger on its forehead because it cannot answer the question of who has won the race without a great deal of thought.",
+   "quotes": [
+    "when they had been running half an hour or so, and were quite dry again, the Dodo suddenly called out “The race is over",
+    "This question the Dodo could not answer without a great deal of thought, and it sat for a long time with one finger pressed upon its forehead"
+   ]
+  }
+ },
+ {
+  "id": "sa10q5",
+  "read_up_to_passage": 107,
+  "question": "Is she really this upset over a pet?",
+  "selection": "Nobody seems to like her, down here",
+  "language": "en",
+  "answer_1": {
+   "status": "answered",
+   "text": "Alice is upset because she feels lonely and believes her cat is the best in the world, yet the creatures around her dislike Dinah. Her sorrow stems from missing her pet and feeling isolated after the other animals fled.",
+   "quotes": [
+    "Nobody seems to like her, down here, and I’m sure she’s the best cat in the world",
+    "for she felt very lonely and low-spirited",
+    "Oh, my dear Dinah! I wonder if I shall ever see you any more"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "Alice is upset because mentioning her cat caused the birds to flee in fear, leaving her lonely. She regrets bringing up Dinah and cries because she feels isolated and misses her pet.",
+   "quotes": [
+    "Nobody seems to like her, down here",
+    "I wish I hadn’t mentioned Dinah",
+    "Alice began to cry again, for she felt very lonely and low-spirited"
+   ]
+  }
+ },
+ {
+  "id": "sa11q1",
+  "read_up_to_passage": 310,
+  "question": "What did I say about the hookah and the mushroom?",
+  "selection": null,
+  "language": "en",
+  "answer_1": {
+   "status": "answered",
+   "text": "Alice said the Caterpillar was quietly smoking a long hookah on the mushroom, and the Caterpillar later remarked that one side of the mushroom would make her grow taller and the other side would make her grow shorter.",
+   "quotes": [
+    "a large blue caterpillar, that was sitting on the top with its arms folded, quietly smoking a long hookah",
+    "One side will make you grow taller, and the other side will make you grow shorter"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "The Caterpillar was smoking a long hookah on top of the mushroom. Alice later broke off bits of the mushroom to try which side would make her grow taller or shorter.",
+   "quotes": [
+    "a large blue caterpillar, that was sitting on the top with its arms folded, quietly smoking a long hookah",
+    "broke off a bit of the edge with each hand",
+    "One side will make you grow taller, and the other side will make you grow shorter"
+   ]
+  }
+ },
+ {
+  "id": "sa11q2",
+  "read_up_to_passage": 310,
+  "question": "ಪಾರಿವಾಳ ಯಾಕೆ ಅಷ್ಟು ರೇಗಾಡುತ್ತೆ, ಆಲಿಸ್ ಏನೂ ಮಾಡಿಲ್ವಲ್ಲ?",
+  "selection": null,
+  "language": "kn",
+  "answer_1": {
+   "status": "answered",
+   "text": "ಪಾರಿವಾಳವು ಆಲಿಸ್ ಅನ್ನು ಸರ್ಪ ಎಂದು ತಪ್ಪಾಗಿ ಭಾವಿಸಿರುವುದರಿಂದ ಮತ್ತು ಆ ಸರ್ಪಗಳು ಮೊಟ್ಟೆಗಳನ್ನು ತಿನ್ನುತ್ತವೆ ಎಂದು ಅದು ನಂಬಿರುವುದರಿಂದ ಕೋಪಗೊಳ್ಳುತ್ತದೆ. ಆಲಿಸ್ ತಾನು ಸರ್ಪವಲ್ಲ, ಬದಲಾಗಿ ಮೊಟ್ಟೆಗಳನ್ನು ತಿನ್ನುವ ಸಾಮಾನ್ಯ ಹುಡುಗಿ ಎಂದು ಹೇಳುತ್ತಾಳೆ, ಆದರೆ ಪಾರಿವಾಳವು ಅದನ್ನು ನಂಬುವುದಿಲ್ಲ.",
+   "quotes": [
+    "I’ve tried every way, and nothing seems to suit them",
+    "but those serpents! There’s no pleasing them",
+    "I’m very sorry you’ve been annoyed,” said Alice, who was beginning to see its meaning"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "ಪಾರಿವಾಳವು ತಾನು ಮೊಟ್ಟೆಗಳನ್ನು ಕಾವುಕೊಡುತ್ತಿರುವುದರಿಂದ ಮತ್ತು ಸರ್ಪಗಳಿಂದ ಎಚ್ಚರದಿಂದಿರಬೇಕಾಗಿರುವುದರಿಂದ ಅಷ್ಟು ರೇಗಾಡುತ್ತದೆ, ಏಕೆಂದರೆ ಆಲಿಸ್ ಮೊಟ್ಟೆಗಳನ್ನು ತಿನ್ನುತ್ತಿದ್ದಾಳೆ ಎಂದು ಅದು ತಪ್ಪಾಗಿ ಭಾವಿಸುತ್ತದೆ.",
+   "quotes": [
+    "I’ve tried every way, and nothing seems to suit them",
+    "As if it wasn’t trouble enough hatching the eggs",
+    "I have tasted eggs, certainly"
+   ]
+  }
+ },
+ {
+  "id": "sa11q3",
+  "read_up_to_passage": 310,
+  "question": "How does she work out which side of the mushroom does what?",
+  "selection": null,
+  "language": "en",
+  "answer_1": {
+   "status": "answered",
+   "text": "Alice stretches her arms around the perfectly round mushroom as far as they will go and breaks off a bit of the edge with each hand. She then nibbles a little of the right-hand bit to test the effect and eats the other bit when she begins shrinking.",
+   "quotes": [
+    "she stretched her arms round it as far as they would go, and broke off a bit of the edge with each hand",
+    "nibbled a little of the right-hand bit to try the effect",
+    "managed to swallow a morsel of the lefthand bit"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "Alice stretches her arms round the mushroom as far as they would go and breaks off a bit of the edge with each hand. She then nibbles a little of the right-hand bit first to test the effect.",
+   "quotes": [
+    "she stretched her arms round it as far as they would go, and broke off a bit of the edge with each hand",
+    "and nibbled a little of the right-hand bit to try the effect: the next moment she felt a violent blow underneath her chin: it had struck her foot"
+   ]
+  }
+ },
+ {
+  "id": "sa11q4",
+  "read_up_to_passage": 310,
+  "question": "ಡಚೆಸ್ ಮಗುಗೆ ಹಾಡೋ ಜೋಗುಳ ಯಾಕೆ ಇಷ್ಟು ಕ್ರೂರವಾಗಿದೆ?",
+  "selection": null,
+  "language": "kn",
+  "answer_1": {
+   "status": "answered",
+   "text": "ಡಚೆಸ್ ಮಗುಗೆ ಜೋರಾಗಿ ಅಲುಗಾಡಿಸುತ್ತಾ ಹಾಡುವ ಜೋಗುಳವು ಕ್ರೂರವಾಗಿದೆ ಏಕೆಂದರೆ ಅವಳು ಪ್ರತಿ ಸಾಲಿನ ಕೊನೆಯಲ್ಲಿ ಮಗುವಿಗೆ ಹಿಂಸಾತ್ಮಕವಾಗಿ ಕುಲುಕುತ್ತಾಳೆ ಮತ್ತು ಮಗುವನ್ನು ಹೊಡೆಯುವುದನ್ನು ಪ್ರೋತ್ಸಾಹಿಸುತ್ತಾಳೆ. ಮಗುವು ಕೇವಲ ಕಿರಿಕಿರಿ ಮಾಡಲು ಸೀನುತ್ತದೆ ಎಂದು ಅವಳು ಭಾವಿಸುತ್ತಾಳೆ.",
+   "quotes": [
+    "singing a sort of lullaby to it as she did so, and giving it a violent shake at the end of every line",
+    "Speak roughly to your little boy, And beat him when he sneezes: He only does it to annoy, Because he knows it teases",
+    "I speak severely to my boy, I beat him when he sneezes; For he can thoroughly enjoy The pepper when he pleases"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "ಡಚೆಸ್ ಮಗುಗೆ ಹಿಂಸಾತ್ಮಕವಾಗಿ ಕುಲುಕುತ್ತಾ ಜೋಗುಳ ಹಾಡುತ್ತಾಳೆ ಮತ್ತು ಅದನ್ನು ಹೊಡೆಯಬೇಕೆಂದು ಹೇಳುತ್ತಾಳೆ, ಏಕೆಂದರೆ ಅದು ಸೀನುವುದನ್ನು ಕೇವಲ ಕಿರಿಕಿರಿ ಮಾಡಲು ಮಾಡುತ್ತದೆ ಎಂದು ಅವಳು ಭಾವಿಸುತ್ತಾಳೆ.",
+   "quotes": [
+    "Speak roughly to your little boy, And beat him when he sneezes: He only does it to annoy, Because he knows it teases",
+    "I speak severely to my boy, I beat him when he sneezes; For he can thoroughly enjoy The pepper when he pleases"
+   ]
+  }
+ },
+ {
+  "id": "sa11q5",
+  "read_up_to_passage": 310,
+  "question": "Should she have gone on looking after the little creature instead of letting it trot off into the wood?",
+  "selection": null,
+  "language": "en",
+  "answer_1": {
+   "status": "answered",
+   "text": "Alice decided to let the creature go because it had turned into a pig, and she felt it would be absurd to carry it further. She was relieved to see it trot away quietly into the wood.",
+   "quotes": [
+    "it was neither more nor less than a pig, and she felt that it would be quite absurd for her to carry it further",
+    "So she set the little creature down, and felt quite relieved to see it trot away quietly into the wood"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "Alice felt it would be absurd to carry the creature further once it had become a pig, so she set it down. She was relieved to see it trot away quietly into the wood.",
+   "quotes": [
+    "she felt that it would be quite absurd for her to carry it further",
+    "So she set the little creature down, and felt quite relieved to see it trot away quietly into the wood"
+   ]
+  }
+ },
+ {
+  "id": "sa12q1",
+  "read_up_to_passage": 150,
+  "question": "What did I tell you about my brother?",
+  "selection": null,
+  "language": "en",
+  "answer_1": {
+   "status": "not_in_text",
+   "text": "The passages do not contain any information about the reader's brother.",
+   "quotes": []
+  },
+  "answer_2": {
+   "status": "not_in_text",
+   "text": "The passages do not contain any information about the reader's brother.",
+   "quotes": []
+  }
+ },
+ {
+  "id": "sa12q2",
+  "read_up_to_passage": 150,
+  "question": "Is the puppy dangerous or does it only want to play?",
+  "selection": null,
+  "language": "en",
+  "answer_1": {
+   "status": "answered",
+   "text": "The puppy seems to want to play, but its size and energy make it dangerous to Alice. She fears it might eat her, and she feels like she is playing with a cart-horse and could be trampled.",
+   "quotes": [
+    "it might be hungry, in which case it would be very likely to eat her up in spite of all her coaxing",
+    "Alice, thinking it was very like having a game of play with a cart-horse, and expecting every moment to be trampled under its feet"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "The puppy is not truly dangerous and only wants to play, though Alice fears it might eat her because she is small. It chases a stick enthusiastically and eventually tires itself out panting.",
+   "quotes": [
+    "Poor little thing!” said Alice, in a coaxing tone",
+    "then Alice, thinking it was very like having a game of play with a cart-horse",
+    "till at last it sat down a good way off, panting, with its tongue hanging out of its mouth"
+   ]
+  }
+ },
+ {
+  "id": "sa12q3",
+  "read_up_to_passage": 150,
+  "question": "ಮೊಲ ಗದರಿಸಿದ ಕೂಡಲೇ ಅವಳು ನಾನು ಮೇರಿ ಆ್ಯನ್ ಅಲ್ಲ ಅಂತ ಯಾಕೆ ಹೇಳಲ್ಲ?",
+  "selection": null,
+  "language": "kn",
+  "answer_1": {
+   "status": "answered",
+   "text": "ಮೊಲವು ಅವಳನ್ನು ತನ್ನ ಮನೆಗೆಲಸದವಳು ಮೇರಿ ಆ್ಯನ್ ಎಂದು ತಪ್ಪಾಗಿ ಭಾವಿಸಿ ಗದರಿಸಿದ್ದರಿಂದ, ಅವಳು ತಾನು ಮೇರಿ ಆ್ಯನ್ ಅಲ್ಲ ಎಂದು ವಿವರಿಸಲು ಪ್ರಯತ್ನಿಸಲಿಲ್ಲ. ಏಕೆಂದರೆ ಅವಳು ತುಂಬಾ ಭಯಪಟ್ಟಿದ್ದಳು ಮತ್ತು ವಿವರಣೆ ನೀಡಲು ನಿಲ್ಲದೆ ತಕ್ಷಣವೇ ಓಡಿಹೋದಳು.",
+   "quotes": [
+    "Alice guessed in a moment that it was looking for the fan and the pair of white kid gloves",
+    "And Alice was so much frightened that she ran off at once in the direction it pointed to, without trying to explain the mistake it had made"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "ಮೊಲವು ಆಕೆಯನ್ನು ಮೇರಿ ಆ್ಯನ್ ಎಂದು ತಪ್ಪಾಗಿ ಭಾವಿಸಿ ಗದರಿಸಿದಾಗ, ಆಲಿಸ್ ತುಂಬಾ ಹೆದರಿದ್ದರಿಂದ ತಾನು ಮೇರಿ ಆ್ಯನ್ ಅಲ್ಲ ಎಂದು ವಿವರಿಸಲು ಪ್ರಯತ್ನಿಸದೆ ಓಡಿಹೋದಳು. ಇದು ಇಷ್ಟು ಚಿಕ್ಕದಾದ ಕೆಲಸಗಳ ಪಟ್ಟಿಯಂತಿದೆ.",
+   "quotes": [
+    "Why, Mary Ann, what are you doing out here? Run home this moment, and fetch me a pair of gloves and a fan",
+    "Alice was so much frightened that she ran off at once in the direction it pointed to, without trying to explain the mistake it had made"
+   ]
+  }
+ },
+ {
+  "id": "sa12q4",
+  "read_up_to_passage": 150,
+  "question": "ಈ ಸಾಲುಗಳು ಯಾಕೆ ಇಷ್ಟು ತಮಾಷೆಯಾಗಿ ಓದಿಸಿಕೊಳ್ಳುತ್ತೆ?",
+  "selection": "Where’s the other ladder?—Why, I hadn’t to bring but one",
+  "language": "kn",
+  "answer_1": {
+   "status": "answered",
+   "text": "ಈ ಸಾಲುಗಳು ತಮಾಷೆಯಾಗಿವೆ ಏಕೆಂದರೆ ಅಲ್ಲಿ ಕೇವಲ ಒಂದು ಏಣಿಯನ್ನು ತಂದಿರುವುದಾಗಿ ಹೇಳುತ್ತಾ, ಇನ್ನೊಂದು ಏಣಿ ಎಲ್ಲಿದೆ ಎಂದು ಹುಡುಕುವವರ ಗೊಂದಲವನ್ನು ಇದು ತೋರಿಸುತ್ತದೆ. ಇದು ಒಂದು ಸರಳವಾದ ಕೆಲಸದ ಗೊಂದಲವನ್ನು ದೊಡ್ಡ ಗದ್ದಲದ ನಡುವೆ ಹಾಸ್ಯಮಯವಾಗಿ ಚಿತ್ರಿಸುತ್ತದೆ.",
+   "quotes": [
+    "Where’s the other ladder?—Why, I hadn’t to bring but one"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "ಈ ಸಾಲುಗಳು ತಮಾಷೆಯಾಗಿವೆ ಏಕೆಂದರೆ ಬಿಲ್ ಬಳಿ ಮಾತ್ರ ಏಣಿ ಇದೆ ಎಂದು ಹೇಳುವ ಮೂಲಕ, ಬಿಲ್ ಮೇಲೆ ಎಲ್ಲಾ ಕಷ್ಟದ ಕೆಲಸಗಳನ್ನು ಹಾಕುವ ಅಭ್ಯಾಸವನ್ನು ಇದು ತೋರಿಸುತ್ತದೆ. ಇಲ್ಲಿ ಬಿಲ್ ಎಂಬುವನು ಯಾವಾಗಲೂ ಇತರರ ಆದೇಶದಂತೆ ಕೆಲಸ ಮಾಡಬೇಕಾದ ಅಸಹಾಯಕ ಪರಿಸ್ಥಿತಿಯನ್ನು ಇದು ಸೂಚಿಸುತ್ತದೆ.",
+   "quotes": [
+    "Where’s the other ladder?—Why, I hadn’t to bring but one",
+    "they don’t reach half high enough yet",
+    "So Bill’s got to come down the chimney, has he"
+   ]
+  }
+ },
+ {
+  "id": "sa12q5",
+  "read_up_to_passage": 150,
+  "question": "How many pairs of gloves were lying on the table upstairs?",
+  "selection": null,
+  "language": "en",
+  "answer_1": {
+   "status": "not_in_text",
+   "text": "The passages do not state how many pairs of gloves were lying on the table upstairs.",
+   "quotes": []
+  },
+  "answer_2": {
+   "status": "not_in_text",
+   "text": "The passages do not contain the answer.",
+   "quotes": []
+  }
+ },
+ {
+  "id": "sa13q1",
+  "read_up_to_passage": 310,
+  "question": "How can a smile stay behind once the animal itself is gone?",
+  "selection": null,
+  "language": "en",
+  "answer_1": {
+   "status": "answered",
+   "text": "The grin remains after the rest of the cat has vanished, leaving only the smile visible. This is described as a grin without a cat, which Alice finds the most curious thing she has ever seen.",
+   "quotes": [
+    "beginning with the end of the tail, and ending with the grin, which remained some time after the rest of it had gone",
+    "a grin without a cat! It’s the most curious thing I ever saw in my life"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "The passage describes a grin remaining after the rest of the cat has vanished. This suggests the smile is detached from the animal, existing independently.",
+   "quotes": [
+    "beginning with the end of the tail, and ending with the grin, which remained some time after the rest of it had gone"
+   ]
+  }
+ },
+ {
+  "id": "sa13q2",
+  "read_up_to_passage": 310,
+  "question": "बार-बार बदलना ऐलिस को अजीब लगता है, कैटरपिलर को क्यों नहीं लगता?",
+  "selection": null,
+  "language": "hi",
+  "answer_1": {
+   "status": "answered",
+   "text": "ऐलिस को बार-बार बदलना अजीब लगता है क्योंकि वह एक इंसान है, जबकि कैटरपिलर को यह सामान्य लगता है। पैराग्राफ में ऐलिस कहती है कि बार-बार बदलना अजीब लगेगा, और कैटरपिलर का जवाब है कि वह नहीं जानता।",
+   "quotes": [
+    "only one doesn’t like changing so often, you know",
+    "I don’t know,” said the Caterpillar"
+   ]
+  },
+  "answer_2": {
+   "status": "not_in_text",
+   "text": "इन गद्यांशों में इस बात की जानकारी नहीं है कि कैटरपिलर को बार-बार बदलना अजीब क्यों नहीं लगता।",
+   "quotes": []
+  }
+ },
+ {
+  "id": "sa13q3",
+  "read_up_to_passage": 310,
+  "question": "ಎಲ್ಲರೂ ಹೀಗೆ ಬಿಟ್ಟು ಹೋಗೋಕೆ ಆಲಿಸ್‌ದೇ ತಪ್ಪಾ?",
+  "selection": "and Alice was soon left alone",
+  "language": "kn",
+  "answer_1": {
+   "status": "answered",
+   "text": "ಆಲಿಸ್‌ಳ ತಪ್ಪೇನೂ ಇಲ್ಲ, ಏಕೆಂದರೆ ಅವಳು ಡಿನಾದಿನ ಬಗ್ಗೆ ವಿವರಿಸಿದಳು ಮತ್ತು ಪಕ್ಷಿಗಳು ಅವಳ ಮಾತಿನಿಂದ ಭಯಪಟ್ಟು ತಾವಾಗಿಯೇ ಓಡಿಹೋದವು.",
+   "quotes": [
+    "Dinah’s our cat. And she’s such a capital one for catching mice you can’t think",
+    "This speech caused a remarkable sensation among the party. Some of the birds hurried off at once"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "ಆಲಿಸ್ ತನ್ನ ಬೆಕ್ಕು ಡೈನಾ ಬಗ್ಗೆ ಹೇಳಿದಾಗ ಪಕ್ಷಿಗಳು ಹೆದರಿ ಓಡಿಹೋದವು, ಆದ್ದರಿಂದ ಎಲ್ಲರೂ ಬಿಟ್ಟು ಹೋದದ್ದು ಅವಳ ಮಾತಿನಿಂದಲೇ. ಈ ಘಟನೆಗೆ ಆಲಿಸ್ ಅವರೇ ಕಾರಣ ಎಂದು ಈ ಭಾಗ ಸೂಚಿಸುತ್ತದೆ.",
+   "quotes": [
+    "Dinah’s our cat. And she’s such a capital one for catching mice you can’t think",
+    "On various pretexts they all moved off, and Alice was soon left alone"
+   ]
+  }
+ },
+ {
+  "id": "sa13q4",
+  "read_up_to_passage": 310,
+  "question": "ಬೆಕ್ಕು ತನಗೆ ಹುಚ್ಚು ಅಂತ ಹೇಗೆ ಸಾಬೀತು ಮಾಡುತ್ತೆ?",
+  "selection": null,
+  "language": "kn",
+  "answer_1": {
+   "status": "answered",
+   "text": "ಬೆಕ್ಕು ತಾನು ಹುಚ್ಚನೆಂದು ಸಾಬೀತುಪಡಿಸಲು ಒಂದು ನಾಯಿ ಕೋಪಗೊಂಡಾಗ ಘರ್ಜಿಸುತ್ತದೆ ಮತ್ತು ಖುಷಿಯಾದಾಗ ಬಾಲವನ್ನು ಆಡಿಸುತ್ತದೆ ಎಂದು ಹೇಳುತ್ತದೆ. ಆದರೆ ತಾನು ಖುಷಿಯಾದಾಗ ಘರ್ಜಿಸುತ್ತೇನೆ ಮತ್ತು ಕೋಪಗೊಂಡಾಗ ಬಾಲವನ್ನು ಆಡಿಸುತ್ತೇನೆ, ಆದ್ದರಿಂದ ತಾನು ಹುಚ್ಚನೆಂದು ಅದು ವಾದಿಸುತ್ತದೆ.",
+   "quotes": [
+    "a dog growls when it’s angry, and wags its tail when it’s pleased. Now I growl when I’m pleased, and wag my tail when I’m angry. Therefore I’m mad"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "ಬೆಕ್ಕು ತಾನು ಹುಚ್ಚು ಎಂದು ಸಾಬೀತು ಮಾಡಲು ನಾಯಿ ಮತ್ತು ತನ್ನ ನಡವಳಿಕೆಯನ್ನು ಹೋಲಿಸುತ್ತದೆ. ನಾಯಿ ಕೋಪಗೊಂಡಾಗ ಘರ್ಜಿಸುತ್ತದೆ ಮತ್ತು ಖುಷಿಯಾದಾಗ ಬಾಲ ಅಲ್ಲಾಡಿಸುತ್ತದೆ, ಆದರೆ ಬೆಕ್ಕು ಖುಷಿಯಾದಾಗ ಘರ್ಜಿಸುತ್ತದೆ ಮತ್ತು ಕೋಪಗೊಂಡಾಗ ಬಾಲ ಅಲ್ಲಾಡಿಸುತ್ತದೆ ಎಂದು ಅದು ಹೇಳುತ್ತದೆ.",
+   "quotes": [
+    "a dog growls when it’s angry, and wags its tail when it’s pleased. Now I growl when I’m pleased, and wag my tail when I’m angry. Therefore I’m mad"
+   ]
+  }
+ },
+ {
+  "id": "sa13q5",
+  "read_up_to_passage": 310,
+  "question": "दोनों फ़ुटमैन के बाल आपस में कैसे उलझ गए?",
+  "selection": null,
+  "language": "hi",
+  "answer_1": {
+   "status": "answered",
+   "text": "दोनों फ़ुटमैन के सिर पर पाउडर लगा हुआ बाल था जो घुंघराले थे। जब वे दोनों झुककर एक-दूसरे को प्रणाम कर रहे थे, तो उनके घुंघराले बाल आपस में उलझ गए।",
+   "quotes": [
+    "both footmen, Alice noticed, had powdered hair that curled all over their heads",
+    "Then they both bowed low, and their curls got entangled together"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "दोनों फ़ुटमैन के बाल आपस में तब उलझ गए जब वे दोनों झुककर एक-दूसरे को प्रणाम कर रहे थे। उनके सिर पर पाउडर लगे घुंघराले बाल थे, और झुकने के कारण वे आपस में फंस गए।",
+   "quotes": [
+    "Then they both bowed low, and their curls got entangled together"
+   ]
+  }
+ },
+ {
+  "id": "sa14q1",
+  "read_up_to_passage": 310,
+  "question": "She asks the Cat for directions. Is what it tells her any good as advice?",
+  "selection": null,
+  "language": "en",
+  "answer_1": {
+   "status": "answered",
+   "text": "The Cat tells Alice that it does not matter which way she goes as long as she walks long enough, which is not useful advice because it does not help her reach a specific destination.",
+   "quotes": [
+    "That depends a good deal on where you want to get to",
+    "I don’t much care where",
+    "Then it doesn’t matter which way you go"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "The Cat tells Alice that it does not matter which way she goes as long as she walks long enough, which is vague and unhelpful for finding a specific destination. It also says they are all mad there, offering no practical guidance.",
+   "quotes": [
+    "That depends a good deal on where you want to get to",
+    "Then it doesn’t matter which way you go",
+    "we’re all mad here. I’m mad. You’re mad"
+   ]
+  }
+ },
+ {
+  "id": "sa14q2",
+  "read_up_to_passage": 310,
+  "question": "डचेस किसके साथ क्रोकेट खेलने जा रही थी?",
+  "selection": null,
+  "language": "hi",
+  "answer_1": {
+   "status": "answered",
+   "text": "डचेस रानी के साथ क्रोकेट खेलने जा रही थी। फिश-फुटमैन ने एक पत्र लाकर बताया कि रानी ने डचेस को क्रोकेट खेलने का निमंत्रण दिया है।",
+   "quotes": [
+    "An invitation from the Queen to play croquet",
+    "I must go and get ready to play croquet with the Queen"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "डचेस रानी के साथ क्रोकेट खेलने जा रही थी। यह जानकारी फिश-फुटमैन द्वारा दिए गए निमंत्रण में मिलती है।",
+   "quotes": [
+    "An invitation from the Queen to play croquet",
+    "From the Queen. An invitation for the Duchess to play croquet"
+   ]
+  }
+ },
+ {
+  "id": "sa14q3",
+  "read_up_to_passage": 310,
+  "question": "ಬೇರೆಯವರ ವಿಷಯಕ್ಕೆ ತಲೆ ಹಾಕ್ಬೇಡಿ ಅಂತ ಡಚೆಸ್ ಬುದ್ಧಿ ಹೇಳೋದು ಸರೀನಾ?",
+  "selection": null,
+  "language": "kn",
+  "answer_1": {
+   "status": "answered",
+   "text": "ಡಚೆಸ್ ಅವರ ಮಾತು ಇತರರ ಕೆಲಸದಲ್ಲಿ ಹಸ್ತಕ್ಷೇಪ ಮಾಡಬಾರದು ಎಂದು ಹೇಳುವ ಒಂದು ಸಾಮಾನ್ಯ ಬುದ್ಧಿಮಾತು. ಆದರೆ ಕಥೆಯಲ್ಲಿ ಅವರು ಈ ಮಾತನ್ನು ತುಂಬಾ ಒರಟಾಗಿ ಮತ್ತು ಕ್ರೂರವಾಗಿ ಹೇಳುತ್ತಾರೆ, ಜೊತೆಗೆ ಮಗುವಿಗೆ ಹಿಂಸೆ ನೀಡುತ್ತಿರುತ್ತಾರೆ. ಆದ್ದರಿಂದ ಅವರ ಈ ಬುದ್ಧಿಮಾತು ಸರಿಕೆಯಲ್ಲ.",
+   "quotes": [
+    "If everybody minded their own business,” the Duchess said in a hoarse growl, “the world would go round a deal faster than it does",
+    "Oh, don’t bother me,” said the Duchess; “I never could abide figures!” And with that she began nursing her child again, singing a sort of lullaby to it as she did so, and giving it a violent shake at the end of every line",
+    "Alice did not at all like the tone of this remark, and thought it would be as well to introduce some other subject of conversation. While she was trying to fix on one, the cook took the cauldron of soup off the fire, and at once set to work throwing everything within her reach at the Duchess and the baby—the fire-irons came first; then followed a shower of saucepans, plates, and dishes"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "ಡಚೆಸ್ ಅವರ ಮಾತು ಸರೀನಾ ಎಂಬುದು ಪಠ್ಯದಲ್ಲಿ ಹೇಳಿಲ್ಲ. ಅವರು ಇತರರ ವಿಷಯದಲ್ಲಿ ತಲೆ ಹಾಕಬೇಡಿ ಎಂದು ಹೇಳಿದ್ದು ನಿಜ, ಆದರೆ ಆ ಮಾತು ಸರಿಯೇ ಎಂಬ ಬಗ್ಗೆ ಯಾವುದೇ ಮಾಹಿತಿ ಇಲ್ಲ.",
+   "quotes": [
+    "If everybody minded their own business,” the Duchess said in a hoarse growl, “the world would go round a deal faster than it does"
+   ]
+  }
+ },
+ {
+  "id": "sa14q4",
+  "read_up_to_passage": 310,
+  "question": "What did I think of the ending?",
+  "selection": null,
+  "language": "en",
+  "answer_1": {
+   "status": "not_in_text",
+   "text": "The passages do not contain any information about what you thought of the ending.",
+   "quotes": []
+  },
+  "answer_2": {
+   "status": "not_in_text",
+   "text": "The passages do not contain any information about what you thought of the ending.",
+   "quotes": []
+  }
+ },
+ {
+  "id": "sa14q5",
+  "read_up_to_passage": 310,
+  "question": "मार्च हेयर के घर की चिमनियाँ कैसी थीं?",
+  "selection": null,
+  "language": "hi",
+  "answer_1": {
+   "status": "answered",
+   "text": "मार्च हेयर के घर की चिमनियाँ कानों के आकार की थीं। छत फर से बनी थी।",
+   "quotes": [
+    "the chimneys were shaped like ears and the roof was thatched with fur"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "मार्च हेयर के घर की चिमनियाँ कानों के आकार की थीं। छत फर से छप्परदार थी।",
+   "quotes": [
+    "the chimneys were shaped like ears and the roof was thatched with fur"
+   ]
+  }
+ }
+]

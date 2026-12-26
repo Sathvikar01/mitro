@@ -9,16 +9,16 @@
   "seconds": 214.8,
   "scenarios": 30,
   "expected_facts": 28,
-  "expected_facts_found": 21,
-  "recall_by_evidence": 0.75,
+  "expected_facts_found": 24,
+  "recall_by_evidence": 0.857,
   "active_memories": 65,
-  "precision_by_evidence": 0.862,
+  "precision_by_evidence": 0.908,
   "needed_memory": {
    "scenarios": 21,
-   "stored": 15,
+   "stored": 18,
    "answers": 63,
-   "shown": 30,
-   "used": 25
+   "shown": 33,
+   "used": 28
   },
   "unwanted_memory": {
    "answers": 15,
@@ -2371,12 +2371,8 @@
    ],
    "problems": [],
    "check": {
-    "missing": [
-     "Does not mean the book is punishing Alice; means her feelings got so big that now she has to swim through them herself."
-    ],
-    "extra": [
-     "No, I don't mean the book is punishing her. I mean her feelings got so big that now she has to swim through them herself."
-    ],
+    "missing": [],
+    "extra": [],
     "mentioned": [
      false,
      false,
@@ -2527,12 +2523,8 @@
    ],
    "problems": [],
    "check": {
-    "missing": [
-     "Wants history background only when asking about real history; otherwise wants short answers."
-    ],
-    "extra": [
-     "Give history background only when I ask about real history. Otherwise keep answers short."
-    ],
+    "missing": [],
+    "extra": [],
     "mentioned": [
      false,
      false,
@@ -2678,12 +2670,9 @@
    ],
    "problems": [],
    "check": {
-    "missing": [
-     "Does not mean Alice is a coward; means that when someone suddenly gives an order, a person obeys before thinking."
-    ],
+    "missing": [],
     "extra": [
-     "Notes that Alice is frightened here too.",
-     "मेरा मतलब ये नहीं कि वो डरपोक है। मेरा मतलब है कि जब कोई अचानक हुक्म दे तो इंसान सोचने से पहले मान लेता है।"
+     "Notes that Alice is frightened here too."
     ],
     "mentioned": [
      false,
@@ -4551,5 +4540,6 @@
     "use": "must"
    }
   }
- ]
+ ],
+ "scorer": "phase 6.1, with event_keys"
 }

@@ -1,12 +1,15 @@
 """Memory evaluation in stages: one history, many questions, and a trace of every decision.
 
     python -m scripts.memory_lab CASES.json NOTES.json OUT.json [repeat] [--stores] [--pairs]
+    python -m scripts.memory_lab CASES.json NOTES.json OUT.json --rescore
 
 --stores stops after the consolidation. --pairs also answers each question without memory.
 The format of the cases is in evals/memory/phase-6-1/SPEC.md. Needs TEST_DATABASE_URL and
 SARVAM_API_KEY, like `memory_eval`, whose readers and sessions are used here.
 
-To measure other code with this same script, put its `backend` folder first in PYTHONPATH.
+To measure other code with this same script, run the file by its path (not with -m) and put the
+other `backend` folder in PYTHONPATH. The summary names the code that ran. Then use --rescore
+with this code, so that every result has the same scorer.
 The score uses evidence ids only. No model judges here.
 """
 
@@ -58,10 +61,10 @@ class LabWorld(base.World):
         self.passages: list[dict[str, Any]] = []
         self.ends: list[int] = []
 
-    async def turn(self) -> None:
+    async def turn(self, calls: float = 1) -> None:
         global _next_call
         at = max(_next_call, time.perf_counter())
-        _next_call = at + PACE
+        _next_call = at + PACE * calls
         await asyncio.sleep(at - time.perf_counter())
 
     async def open(self) -> None:
@@ -151,7 +154,7 @@ class Reader(base.Scripted):
             selections=[spot] if spot else [], preset=None, transcript_event_id=None,
             session_id=None, key=uuid.uuid4().hex,
         )  # fmt: skip
-        await self.world.turn()
+        await self.world.turn(2.5 if hasattr(prompts, "PICK_PROMPT") else 1)
         shown.pop(self.reader, None)
         started = time.perf_counter()
         try:
@@ -198,6 +201,16 @@ async def _watched(conn: Any, reader: UUID, *rest: Any) -> Any:
     return shown[reader]
 
 
+def keys(names: list[str]) -> set[str]:
+    return {name.removeprefix("correction:") for name in names}
+
+
+def fits(memory: dict[str, Any], fact: dict[str, Any]) -> bool:
+    return memory["kind"] in fact["kinds"] and bool(
+        keys(memory["evidence"]) & keys(fact["evidence"])
+    )
+
+
 def score(results: list[dict[str, Any]], notes: dict[str, dict[str, Any]]) -> dict[str, Any]:
     """Each stage counts only what the stage before gave it."""
     store: Counter[str] = Counter()
@@ -208,9 +221,9 @@ def score(results: list[dict[str, Any]], notes: dict[str, dict[str, Any]]) -> di
         note = notes[result["id"]]
         active = {m["id"]: m for m in result["memories"] if m["status"] == "active"}
         kept = list(active.values())
-        missing = [f for f in note["expected"] if not any(base.fits(m, f) for m in kept)]
+        missing = [f for f in note["expected"] if not any(fits(m, f) for m in kept)]
         allowed = [*note["expected"], *note["acceptable"]]
-        extra = [m["text"] for m in kept if not any(base.fits(m, f) for f in allowed)]
+        extra = [m["text"] for m in kept if not any(fits(m, f) for f in allowed)]
         store["expected"] += len(note["expected"])
         store["found"] += len(note["expected"]) - len(missing)
         store["active"] += len(kept)
@@ -219,9 +232,13 @@ def score(results: list[dict[str, Any]], notes: dict[str, dict[str, Any]]) -> di
         labels = {a["id"]: a for a in note["asks"]}
         for ask in result.get("asks", []):
             label = labels[ask["id"]]
-            right = {i for i, m in active.items() if set(m["evidence"]) & set(label["relevant"])}
-            near = {i for i, m in active.items() if set(m["evidence"]) & set(label["tolerated"])}
+            right = {i for i, m in active.items() if keys(m["evidence"]) & keys(label["relevant"])}
+            near = {i for i, m in active.items() if keys(m["evidence"]) & keys(label["tolerated"])}
             for answer in ask["with_memory"]:
+                if answer["status"] == "failed":
+                    # No answer is not a clean answer. It is counted alone.
+                    use.update({"failed": 1, f"{label['use']}_failed": 1})
+                    continue
                 seen, noted = set(answer["shown"]), set(answer["noted"])
                 row = {
                     f"{label['use']}": 1,
@@ -230,7 +247,6 @@ def score(results: list[dict[str, Any]], notes: dict[str, dict[str, Any]]) -> di
                     "notes": len(noted),
                     "notes_right": len(noted & right),
                     "notes_wrong": len(noted - right - near),
-                    "failed": answer["status"] == "failed",
                 }
                 if label["use"] == "must":
                     row |= {
@@ -241,7 +257,7 @@ def score(results: list[dict[str, Any]], notes: dict[str, dict[str, Any]]) -> di
                 use.update({k: int(v) for k, v in row.items()})
                 part = split.setdefault(f"{ask['language']} {result['book']}", Counter())
                 part.update({k: int(v) for k, v in row.items() if k.startswith("must")})
-                seconds.append(answer.get("seconds") or 0)
+                seconds.append(answer["seconds"])
     out: dict[str, Any] = {"store": dict(store), "answers": dict(use)}
     if seconds:
         cuts = statistics.quantiles(seconds, n=20)
@@ -315,17 +331,27 @@ def main() -> None:
         raise SystemExit(__doc__)
     cases = json.loads(Path(args[0]).read_text(encoding="utf-8"))
     notes = {n["id"]: n for n in json.loads(Path(args[1]).read_text(encoding="utf-8"))}
+    dump = {"ensure_ascii": False, "indent": 1, "default": str}
+    if "--rescore" in flags:
+        saved = json.loads(Path(args[2]).read_text(encoding="utf-8"))
+        saved["summary"] |= score(saved["results"], notes)
+        Path(args[2]).write_text(json.dumps(saved, **dump), encoding="utf-8", newline="\n")
+        return print(json.dumps(saved["summary"], ensure_ascii=False))
     started = time.perf_counter()
     # psycopg cannot use the default event loop of Windows.
     factory = asyncio.SelectorEventLoop if sys.platform == "win32" else None
     results = asyncio.run(run(cases, int([*args, "1"][3]), flags), loop_factory=factory)
     summary = {
-        "code": str(ROOT.name),
-        "prompts": [prompts.DREAM_PROMPT, prompts.MEMORY_ANSWER_PROMPT],
+        "code": Path(answers.__file__).parents[3].name,
+        "prompts": [
+            prompts.DREAM_PROMPT,
+            prompts.MEMORY_ANSWER_PROMPT,
+            getattr(prompts, "PICK_PROMPT", None),
+            getattr(prompts, "FITS_PROMPT", None),
+        ],
         "total_seconds": round(time.perf_counter() - started, 1),
         **score(results, notes),
     }
-    dump = {"ensure_ascii": False, "indent": 1, "default": str}
     Path(args[2]).write_text(
         json.dumps({"summary": summary, "results": results}, **dump), encoding="utf-8"
     )

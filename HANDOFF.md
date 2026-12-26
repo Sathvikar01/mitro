@@ -20,6 +20,7 @@ two books that you read.
 | Phase 3: daily briefing, voice replies | Done in the app. Telegram is built, but no bot is connected |
 | Phase 4: links between books | Done. Links are rare |
 | Phase 5: evaluation | Done with synthetic readers and AI judges. [Report](docs/evaluation-report.md) |
+| Phase 6.1: memory quality | Measured on a sealed set. [Report](docs/phase-6-1-report.md) |
 | Largest open point | No real person has used the app in a complete, agreed session |
 
 ## Try it first
@@ -53,7 +54,8 @@ two books that you read.
 | `backend/serene_reads/memory/dream.py` | Reads finished sessions, asks the model for proposals |
 | `backend/serene_reads/memory/gate.py` | Fixed rules that accept or reject a proposal |
 | `backend/serene_reads/memory/writer.py` | **The only code that writes memories** |
-| `backend/serene_reads/memory/recall.py` | Chooses the few memories for one question |
+| `backend/serene_reads/memory/recall.py` | Finds the wishes and the closest notes for one question |
+| `backend/serene_reads/memory/pick.py` | A small model call says which notes belong to the question |
 | `backend/serene_reads/prompts/` | The prompts, each under 100 lines |
 | `web/components/reader/` | The reader and the question panel |
 | `web/app/memory/` | The Memory page |
@@ -62,7 +64,7 @@ two books that you read.
 The path of a memory:
 
 ```text
-reader's words -> dream.py proposes -> gate.py checks -> writer.py stores -> recall.py finds -> answers.py uses
+reader's words -> dream.py proposes -> gate.py checks -> writer.py stores -> recall.py finds -> pick.py chooses -> answers.py shows
 ```
 
 ## Run it

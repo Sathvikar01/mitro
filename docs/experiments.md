@@ -22,6 +22,8 @@ not a person. Raw results stay out of the repository when they hold long model t
 | E9c | More candidates give more links | 12 pairs, not 6 | 3 of 15 places | Rejected |
 | E9d | A check that first says what each passage shows is fairer | `link_check_v1` with a verdict | 12 of 24 ideas pass. By my own reading, about 7 of the 12 are fair | Kept. Four attempts, so tuning stopped here |
 
+Phase 6.1 has its own log, with the counts of each run: [phase 6.1 report](phase-6-1-report.md#experiments).
+
 After the final set, two faults of that run were removed. They were tested on development cases only.
 
 | # | Hypothesis | Change | Result | Decision |

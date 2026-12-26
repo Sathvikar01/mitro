@@ -67,8 +67,12 @@ sequenceDiagram
     A->>S: translate the question to English, embed it
     A->>D: full-text and vector search, only up to the reader's place
   end
-  A->>D: at most five memories of this reader that belong to the question
-  A->>S: Sarvam-105B, one generation
+  A->>D: the wishes and the six closest notes of this reader
+  par at the same time
+    A->>S: Sarvam-105B, one generation, without the notes
+  and
+    A->>S: Sarvam-105B, choose the notes that belong to the question
+  end
   A->>A: check layout, language, quotes, names and notes about the reader
   opt a check fails
     A->>S: one correction
@@ -125,8 +129,9 @@ flowchart TD
   V -->|passes| S[Single writer]
   V -->|fails| X[(memory_proposals: reason code, no text)]
   S --> M[(memories)]
-  M --> Q[Recall for one question]
-  Q --> A[Answer with notes that name their memory]
+  M --> Q[Recall: the six closest notes]
+  Q --> K[Pick: which of them belong to the question, then a second check of each one]
+  K --> A[Shown next to the answer, in the reader's own words]
   M --> C[Memory page]
   C -->|correct, stop using, delete| S
 ```
@@ -178,44 +183,45 @@ and status again, and only the role `memory_writer` can write. These rules prove
 comes from. They do not prove that its sentence is right, see the
 [evaluation](phase-2-report.md#frozen-evaluation).
 
-### Recall
+### Which notes belong to a question
 
-Fixed filters come first: active, this reader, this book or no book, no evidence after the reader's
-place. A **wish** is about the form of the answers ("use an example", "two sentences"). It applies to
-every answer. A **taste** ("the Mouse is my favourite") is not a wish: like every other memory, it
-must belong to the question. `is_wish` in `memory/recall.py` makes this choice with word lists.
+A **wish** is about the form of the answers ("use an example", "two sentences"). It applies to every
+answer. A **taste** ("the Mouse is my favourite") is not a wish: like every other memory, it must belong
+to the question. `is_wish` in `memory/recall.py` makes this choice with word lists. For the other
+memories there are three steps (`memory/recall.py`, then `memory/pick.py`):
 
-The score of a memory is the sum of three parts:
+1. **Candidates.** The database gives the wishes and the six notes that are closest to the question. Fixed
+   rules decide what can be a candidate: active, of this reader, of this book, and not from a page after
+   the reader's place. There is no limit on the similarity.
+2. **Choice.** A small model call reads the question and the candidates, and names those that belong to
+   it (`pick_v1`). The code accepts only a reference that it gave.
+3. **Check.** A second small call reads the question and the chosen note alone, and says YES or NO
+   (`fits_v1`). Among six notes the model likes to choose one. Alone with a wrong note, it says NO.
 
-- the cosine similarity of question and memory,
-- its nearness to the scene: how much closer the memory is to the three passages that fit the question
-  best than to the average passage that the reader has read,
-- 0.04 for each word that the question and the memory share, at most three. Words of the book title
-  do not count.
+Both calls run at the same time as the answer. One note at most is shown. When a call fails, or is not
+ready soon after the answer, no note is shown. Only a question about the reader's own words gives an error
+then, because "nothing is kept" would be wrong.
 
-| Step | Value |
+| Rule | Value |
 | --- | --- |
-| Wishes | At most 3, always used |
-| Other memories | Score of 0.82 or more |
-| Without vectors for the passages | Similarity plus 0.06 for each shared word: 0.72, or 0.78 when no word is shared |
-| Distance from the best one | At most 0.03 |
-| All together | At most 5 memories and 900 characters. Zero is normal |
-| "What did I ...?", "Have I ...?" | No limit on the score or the place: the reader's own words are no spoiler |
+| Wishes | At most 3 and 900 characters, always used |
+| Candidates | 6. For a question about the reader's own words, the wishes too: at most 9 |
+| Notes shown | At most 1. Zero is normal |
+| "What did I ...?", "Have I ...?" | At most 3, and no limit on the place: the reader's own words are no spoiler |
 
-There is no extra model call. How the limit was chosen, and where it is not better than the old one,
-is in the [phase 2.1 report](phase-2-1-report.md#relevance-limit).
+A limit on the similarity cannot do this. Two sentences about Alice are always alike. With 5% wrong
+notes, the best limit found 23 of 43 useful notes ([phase 6.1 report](phase-6-1-report.md)).
 
 ### In the answer
 
-The model gets the passages and the few memories in separate parts of the prompt. It never writes a
-sentence about the reader. When a memory fits, it names only the reference of the memory. The code
-then shows the exact words that the reader once wrote or said, in a fixed frame: *You noted: "..."*.
-So a reminder cannot be translated wrongly, made stronger, or mixed with the book. A sentence of the
-answer that repeats a memory, or that speaks about the reader, is refused. A wrong thought of the
-reader stays a quotation of the reader, and the answer beside it comes from the book.
+The model that answers from the book does not see the notes. So a note cannot change a fact of the book.
+The code shows the exact words that the reader once wrote or said, in a fixed frame: *You noted: "..."*.
+No model writes a sentence about the reader. An answer that speaks about the reader is refused.
 
-When the reader asks for their own words, the quotations are the answer. Without a memory, a fixed
-sentence says that nothing is known. Each quotation links to its memory and its evidence.
+Only a question about the reader's own words ("What did I say about the lamp?") is different. There the
+choice comes first, and the answer model gets the chosen notes (`answer_v4`). The quotations are the
+answer. Without a note, a fixed sentence says that nothing is known. Each quotation links to its memory
+and its evidence.
 
 What a reader can change or delete is in [Privacy](privacy.md).
 
