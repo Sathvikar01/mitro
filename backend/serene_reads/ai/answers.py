@@ -217,7 +217,9 @@ async def _produce(
         """Whether the question asks for the reader's own words, and which saved words fit."""
         query = alone or await _prepare(sarvam, log, question.text)
         async with db.reader_tx(reader_id) as conn:
-            saved = await own_words.saved(conn, reader_id, book_id, query, question_id)
+            saved = await own_words.saved(
+                conn, reader_id, book_id, query, question_id, question.text
+            )
         places = {p.id for p, _ in selected}
         saved = await own_words.closest(sarvam, log, saved, query, places)
         judging = intent.judge(sarvam, log, _with_english(question.text, query), words, saved)

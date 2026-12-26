@@ -7,6 +7,7 @@ grandmother. The saved words of the reader cannot.
 from __future__ import annotations
 
 import math
+import re
 from collections.abc import Sequence
 from typing import Any
 from uuid import UUID
@@ -21,8 +22,13 @@ from serene_reads.memory.intent import asks_for
 MAX_CHARS = 150
 MAX_SAVED = 8  # The saved words that one call judges.
 MAX_READ = 60  # The newest and the closest ones, from which those are taken.
+MAX_NAMED = 15  # Older ones that share a word with the question. They can have no memory.
 VAGUE = 40  # "What does this mean?" says little without the words that the reader selected.
 
+_COMMON = frozenset(
+    "about what when where which that this said asked think thought wrote noted before earlier have"
+    " with from does tell remind maine kaha tha naanu nanna bagge baare".split()
+)
 _FRAMES = {
     "asked": {
         "en": "You asked: “{words}”",
@@ -74,7 +80,12 @@ _SAVED = """select e.event_id, e.event_type, e.created_at, e.passage_id, p.seq,
 
 
 async def saved(
-    conn: Connection, reader_id: UUID, book_id: UUID, query: SearchQuery, before: UUID
+    conn: Connection,
+    reader_id: UUID,
+    book_id: UUID,
+    query: SearchQuery,
+    before: UUID,
+    asked: str = "",
 ) -> list[dict[str, Any]]:
     """What the reader said, asked or marked in this book, also when no memory was made of it.
 
@@ -106,7 +117,11 @@ async def saved(
             "    and a.payload ->> 'question_event_id' = e.event_id::text"
             "    and a.payload ->> 'prompt_version' = %(look_back)s)))"
             " (select * from found order by closeness desc nulls last limit %(half)s)"
-            " union (select * from found order by created_at desc limit %(half)s)",
+            " union (select * from found order by created_at desc limit %(half)s)"
+            " union (select * from found order by created_at limit 1)"  # "My first question".
+            " union (select * from found where lower(words) like any(%(named)s)"
+            "  order by (select count(*) from unnest(%(named)s::text[]) as t"
+            "    where lower(words) like t) desc, created_at desc limit %(most)s)",
             {
                 "reader": reader_id,
                 "book": book_id,
@@ -114,6 +129,8 @@ async def saved(
                 "vector": near,
                 "half": MAX_READ // 2,
                 "look_back": OWN_WORDS_PROMPT,
+                "named": _named(f"{asked} {query.english}"),
+                "most": MAX_NAMED,
             },
         )
     ).fetchall()
@@ -129,6 +146,12 @@ async def saved(
         # Such a question can also have failed, or be older than the marked answers.
         if r["event_type"] != "QUESTION_ASKED" or asks_for([r["words"]], r["words"]) != "mine"
     ]
+
+
+def _named(text: str) -> list[str]:
+    """Patterns for the words of a question. The start of a word survives most of its endings."""
+    words = re.findall(r"[^\W\d_][^\s,.?!:;“”\"()%\\]{3,}", text.lower())
+    return [f"%{w[:6]}%" for w in dict.fromkeys(words) if w not in _COMMON]
 
 
 async def closest(

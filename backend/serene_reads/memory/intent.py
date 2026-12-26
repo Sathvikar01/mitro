@@ -62,13 +62,14 @@ _KEPT = (
     r"|comparison|statements?|feelings?)"
 )
 _MINE = re.compile(
-    rf"\b(?:did|do|have|had|was|were|am) i (?:\w+ ){{0,3}}?(?:{_PAST}|choose|chose|select)"
+    rf"\b(?:did|have|had|was|were) i (?:\w+ ){{0,3}}?(?:{_PAST}|choose|chose|select)"
     rf"|\bmy (?:\w+ ){{0,3}}{_KEPT}\b"
     rf"|^\W*(?:what|which|where|when|how)(?: (?:is|are|was|were))? (?:(?:the|my|all) )?"
     rf"(?:(?:\w+ ){{0,2}}?(?:things?|ones?|lines?|sentences?|passages?|parts?|{_KEPT}) )?"
     rf"(?:that )?i (?:\w+ )?{_PAST}\b(?! (?:mean|say|refer|show|tell|is|are|was|were|does)\b)"
-    r"|\b(?:did|have|had) i\b.*\b(?:before|earlier|previously)\b"
-    r"|\bremind me\b",
+    r"|\b(?:did|have|had) i (?:\w+ )?(?:talk|speak|spoken|discuss|bring|brought)"
+    r"|^\W*(?:what|how) do i (?:\w+ )?(?:think|feel)\b"
+    rf"|\b(?:remind|tell) me (?:what|which|how|where) (?:\w+ ){{0,2}}?i (?:\w+ )?{_PAST}\b",
     re.IGNORECASE,
 )
 _COMPARES = re.compile(
@@ -80,10 +81,16 @@ _COMPARES = re.compile(
 )
 # "Who is the man I asked about?" needs the book, and the earlier words can show which man.
 _REFERS = re.compile(rf"\b(?:the|that|this) (?:\w+ ){{1,4}}?i (?:\w+ )?{_PAST}\b", re.IGNORECASE)
-# "What did I say", in the words of the reader. The English question sometimes loses the "I".
+# "What did I say", in the words of the reader. The English question sometimes loses the "I". All in
+# one clause: "I read that she left, did she come back?" is about the book.
+_H = r"(?:(?! कि )[^,।?.!])*"
+_L = r"(?:(?! ki )[^,?.!])*"
+_K = r"[^,?.!]*"
 _SURE = re.compile(
-    r"मैंने .*(?:क्या|कौन).* (?:था|थी|थे)(?:\W|$)|\bmai?ne\b.*\bkya\b.*\bth[aie]\b"
-    r"|ನಾನ(?:ು|ೇ).*(?:ಏನ|ಯಾವ).*ದ್ದೆ|ನಾನೇನು .*ದ್ದೆ|\bna+nu\b.*\by?enu?\b.*dde\b",
+    rf"मैंने {_H}(?:क्या|कौन){_H} (?:कह|पूछ|सोच|लिख|बोल|बता|चुन|नोट|मार्क|महसूस){_H} (?:था|थी|थे)(?:\W|$)"
+    rf"|\bmai?ne\b{_L}\bkya\b{_L}\b(?:kah|keh|pu+[ck]?ch|soch|likh|bol|bata|chun|note|mark){_L}"
+    r"\bth[aie]\b"
+    rf"|ನಾನ(?:ು|ೇ){_K}(?:ಏನ|ಯಾವ){_K}ದ್ದೆ|ನಾನೇನು {_K}ದ್ದೆ|\bna+nu\b{_K}\by?enu?\b{_K}dde\b",
     re.IGNORECASE,
 )
 _WHOM = re.compile(r"(?:^|\s)(?:जिस|जिन|जो|jis|jin|jo)\w*\s", re.IGNORECASE)  # "The man that I ..."
@@ -134,7 +141,7 @@ async def judge(
     }
     refs = fitting(reply)
     thing = parts_of.get("THING", "")
-    here = [row for row in saved if selected and _same_place(row["about"] or "", selected)]
+    here = [row for row in saved if selected and _same_place(_place(row), selected)]
     if here and any(_POINTS.search(q) for q in questions):
         chosen = here  # "What did I say about this line?"
     elif _NO_THING.search(thing) or not re.search(r"\w", thing):
@@ -164,6 +171,12 @@ def asks_for(questions: list[str], message: str = "") -> Asks:
     if any(mine) or (_SURE.search(message) and not _WHOM.search(message)):
         return "mine"
     return "both" if any(_REFERS.search(_QUOTED.sub(" ", q)) for q in questions) else "book"
+
+
+def _place(row: dict[str, Any]) -> str:
+    """The lines of the book that the row is about. Of a marked line, these are its words."""
+    marked = row["event_type"] == "PASSAGE_HIGHLIGHTED"
+    return str(row["words"] if marked else row["about"] or "")
 
 
 def _same_place(about: str, selected: str) -> bool:

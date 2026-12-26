@@ -745,6 +745,31 @@ def test_an_earlier_question_about_the_book_with_i_in_it_is_found(
     assert status_of(answer) == ("from_memory", ["You asked: “I like the lamp, who carries it?”"])
 
 
+def test_an_old_remark_without_a_memory_is_found_by_its_words(
+    reader: Reader, sarvam: FakeSarvam, book: str
+) -> None:
+    say(reader, "First of all, the steps are cold.", None, book)
+    say(reader, "The lamp is a small brave thing.", None, book)
+    for i in range(35):
+        say(reader, f"The river has colour number {i}.", None, book)
+    ask(reader, book, MINE)
+    assert "a small brave thing" in sarvam.routed[-1]
+    assert "the steps are cold" in sarvam.routed[-1]  # The oldest one.
+
+
+def test_a_marked_line_is_known_when_it_is_selected_again(
+    reader: Reader, sarvam: FakeSarvam, book: str
+) -> None:
+    passage = reader.passages(book)[0]
+    selection = select(passage, passage["content"][:30])
+    body = {**selection, "id": str(uuid.uuid4())}
+    reader.ok("POST", f"/books/{book}/highlights", json=body)
+    sarvam.own = "QUESTION: Did I mark this line?\nTHING: this line\nWHICH: marked"
+    answer = ask(reader, book, "Did I mark this line?", selections=[selection])
+    assert answer["status"] == "from_memory"
+    assert answer["memories"][0]["note"].startswith("You marked: “")
+
+
 def test_a_broken_router_stops_only_a_question_about_the_reader(
     reader: Reader, sarvam: FakeSarvam, book: str
 ) -> None:
