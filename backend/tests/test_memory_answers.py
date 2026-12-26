@@ -357,12 +357,16 @@ def test_a_corrected_memory_is_no_longer_retrieved(
     assert (old["memories"], old["explanation"]["answer"]) == ([], first["answer"])
 
 
+@pytest.mark.parametrize(
+    ("pick", "fits"),
+    [(httpx.Response(500, json={}), "YES"), ("", "YES"), ("M9", "YES"), ("M1", "")],
+)
 def test_a_choice_that_fails_is_not_the_same_as_nothing_kept(
     reader: Reader, sarvam: FakeSarvam, book: str, asked: dict[str, Any],
-    monkeypatch: pytest.MonkeyPatch,
+    monkeypatch: pytest.MonkeyPatch, pick: Any, fits: str,
 ) -> None:  # fmt: skip
     monkeypatch.setattr(sarvam_client, "_retry_delay", lambda response: 0)
-    sarvam.pick = httpx.Response(500, json={})
+    sarvam.pick, sarvam.fits = pick, fits
     response = reader.ask(book, "What did I ask about the lamp?", answer_language="en")
     assert (response.status_code, response.json()["error"]["code"]) == (503, "answer_unavailable")
 
@@ -402,6 +406,20 @@ def test_words_of_a_character_are_not_a_question_about_the_reader(
         answer = ask(reader, book, "Explain this", selections=selected, **more)
         assert answer["status"] == "answered"
         assert "<memory" not in sarvam.prompts[-1]
+
+
+@pytest.mark.parametrize(
+    ("english", "notes"),
+    [('Explain this\n"Did I say so?"', False), ('Explain this "Did I say so?"', False),
+     ('What did I say about this?\n"Did I say so?"', True)],
+)  # fmt: skip
+def test_a_translation_keeps_the_question_apart_from_the_selected_words(
+    reader: Reader, sarvam: FakeSarvam, book: str, asked: dict[str, Any], english: str, notes: bool
+) -> None:
+    passage = next(p for p in reader.passages(book) if "brass lamp" in p["content"])
+    sarvam.chat, sarvam.pick, sarvam.english = [DARK], "M1", english
+    ask(reader, book, "ಇದನ್ನು ವಿವರಿಸಿ", selections=[select(passage, "brass lamp")])
+    assert ("<memory" in sarvam.prompts[-1]) is notes
 
 
 def test_a_note_without_a_vector_is_found_by_its_words(

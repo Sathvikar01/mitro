@@ -199,12 +199,13 @@ memories there are three steps (`memory/recall.py`, then `memory/pick.py`):
    (`fits_v1`). Among six notes the model likes to choose one. Alone with a wrong note, it says NO.
 
 Both calls run at the same time as the answer. One note at most is shown. When a call fails, or is not
-ready soon after the answer, no note is shown.
+ready soon after the answer, no note is shown. Only a question about the reader's own words gives an error
+then, because "nothing is kept" would be wrong.
 
 | Rule | Value |
 | --- | --- |
 | Wishes | At most 3 and 900 characters, always used |
-| Candidates | 6 |
+| Candidates | 6. For a question about the reader's own words, the wishes too: at most 9 |
 | Notes shown | At most 1. Zero is normal |
 | "What did I ...?", "Have I ...?" | At most 3, and no limit on the place: the reader's own words are no spoiler |
 

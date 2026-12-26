@@ -16,16 +16,18 @@
 
 ## Memory
 
-- Not everything is remembered: 84 of 97 expected facts in the evaluation.
+- Not everything is remembered: 112 of 142 expected facts in the sealed set of phase 6.1.
 - A memory can be wrong although its evidence is real, 8 of 170 for the judges. The Memory page shows the
   evidence and has a correction.
-- **A stored memory is often not used**, 67 of 120 times when it was needed. And one that does not help was shown in 6 of
-  48 answers. See the [report](phase-2-1-report.md#targets).
+- **A stored memory is often not used**: a useful note was shown for 71 of 118 questions. A wrong one was shown for
+  0 of 119. See the [phase 6.1 report](phase-6-1-report.md#targets).
+- Each question makes one or two more small chat calls. They count for the limits of 30 calls a minute and 400 a
+  day for each reader: about 7 questions a minute and 100 a day when every question shows a note.
 - A reminder is the reader's exact words. When the reader was wrong about the book, the reminder is wrong too. It
   is marked as the reader's words.
 - Memory reads only finished sessions. A thought from this session is used in the next one.
 - The patterns against judgements and orders are lists in three languages. New wordings can pass.
-- Sarvam limits chat calls to about 60 a minute for the whole project. Above this, consolidation
+- Sarvam limits chat calls to about 60 a minute for the whole project. That is about 20 to 30 questions. Above this, consolidation
   stops and continues later, and an answer gives an error.
 - **All evaluation data is synthetic.** No real reader has used the memory.
 

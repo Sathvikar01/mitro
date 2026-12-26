@@ -191,7 +191,11 @@ async def _produce(
 
     def about_reader(english: str) -> bool:
         # Only the question counts. In the selected words, "I said" belongs to a character.
-        own = question.text if retrieval.is_english(question.text) else english.split("\n")[0]
+        own, line, _ = english.partition("\n")
+        if retrieval.is_english(question.text):
+            own = question.text
+        elif selected and not line:  # The translation joined the question and the selected words.
+            return False
         return question.preset is None and recall.is_about_reader(own)
 
     if selected:

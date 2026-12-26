@@ -26,7 +26,7 @@ async def pick(
     candidates: list[Recalled],
     most: int,
 ) -> list[Recalled] | None:
-    """At most `most` of the candidates, or None when the model does not reply.
+    """At most `most` of the candidates, or None when the model gives no usable reply.
 
     Among six notes, the model likes to choose one. Alone with a note, it says NO to a wrong one. So
     each chosen note must also pass this second question.
@@ -42,9 +42,14 @@ async def pick(
         return await sarvam.chat(messages, log, prompt_version=prompt, max_tokens=MAX_OUTPUT_TOKENS)
 
     try:
-        notes = chosen(await ask(PICK_PROMPT, candidates), candidates)[:most]
+        reply = await ask(PICK_PROMPT, candidates)
+        notes = chosen(reply, candidates)[:most]
+        if not notes and not re.search(r"\bNONE\b", reply, re.I):
+            return None
         verdicts = await asyncio.gather(*(ask(FITS_PROMPT, [note]) for note in notes))
     except SarvamError:
+        return None
+    if not all(v.strip() for v in verdicts):
         return None
     return [n for n, v in zip(notes, verdicts, strict=True) if re.match(r"\W*YES\b", v, re.I)]
 
