@@ -11,11 +11,12 @@ from collections.abc import Sequence
 from typing import Any
 from uuid import UUID
 
+from serene_reads.ai.prompts import OWN_WORDS_PROMPT
 from serene_reads.ai.retrieval import SearchQuery
 from serene_reads.ai.sarvam import CallLog, SarvamClient, SarvamError
 from serene_reads.db import Connection
 from serene_reads.memory import recall
-from serene_reads.memory.intent import can_be_about_reader
+from serene_reads.memory.intent import asks_for
 
 MAX_CHARS = 150
 MAX_SAVED = 8  # The saved words that one call judges.
@@ -97,7 +98,13 @@ async def saved(
             "  and not (e.event_type = 'PASSAGE_HIGHLIGHTED' and exists (select 1"
             "    from reader_events a where a.reader_id = e.reader_id"
             "    and a.event_type = 'ANNOTATION_CREATED'"
-            "    and a.payload ->> 'highlight_id' = e.payload ->> 'highlight_id')))"
+            "    and a.payload ->> 'highlight_id' = e.payload ->> 'highlight_id'))"
+            # An earlier "what did I say about him?" is not an answer to the same question.
+            "  and not (e.event_type = 'QUESTION_ASKED' and exists (select 1"
+            "    from reader_events a where a.reader_id = e.reader_id"
+            "    and a.event_type = 'EXPLANATION_GENERATED'"
+            "    and a.payload ->> 'question_event_id' = e.event_id::text"
+            "    and a.payload ->> 'prompt_version' = %(look_back)s)))"
             " (select * from found order by closeness desc nulls last limit %(half)s)"
             " union (select * from found order by created_at desc limit %(half)s)",
             {
@@ -106,11 +113,11 @@ async def saved(
                 "before": before,
                 "vector": near,
                 "half": MAX_READ // 2,
+                "look_back": OWN_WORDS_PROMPT,
             },
         )
     ).fetchall()
-    # An earlier "what did I say about him?" is not an answer to the same question. The same words
-    # said twice are shown once, as they were said last.
+    # The same words said twice are shown once, as they were said last.
     last = {
         " ".join(r["words"].lower().split()): r
         for r in sorted(rows, key=lambda r: r["created_at"])
@@ -119,7 +126,8 @@ async def saved(
     return [
         r
         for r in last.values()
-        if r["event_type"] != "QUESTION_ASKED" or not can_be_about_reader(r["words"])
+        # Such a question can also have failed, or be older than the marked answers.
+        if r["event_type"] != "QUESTION_ASKED" or asks_for([r["words"]], r["words"]) != "mine"
     ]
 
 

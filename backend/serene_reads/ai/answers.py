@@ -223,6 +223,9 @@ async def _produce(
         judging = intent.judge(sarvam, log, _with_english(question.text, query), words, saved)
         judged = await _within(judging, OWN_WORDS_SECONDS)
         if judged is None:
+            # "I thought she slept, right?" is only about the book, also without the call.
+            if intent.asks_for([question.text, query.english], question.text) == "book":
+                return Judged("book")
             # "Nothing is kept" would be false here.
             raise ApiError(503, "answer_unavailable", UNAVAILABLE)
         return replace(judged, chosen=judged.chosen[-MAX_OWN_WORDS:])
@@ -351,8 +354,11 @@ def _with_english(asked: str, query: SearchQuery) -> str:
 
 
 def _as_note(row: dict[str, Any]) -> Recalled:
-    words = row["words"]
-    return Recalled(row["event_id"], "episodic", words, said=words, words=words, about=row["about"])
+    """`seq` is the first selected passage. More of them can reach further, so they stay out."""
+    words, about = row["words"], row["about"]
+    if about and "\n" in about:
+        about = None
+    return Recalled(row["event_id"], "episodic", words, said=words, words=words, about=about)
 
 
 async def _within[T](checking: Coroutine[Any, Any, T | None], seconds: float) -> T | None:

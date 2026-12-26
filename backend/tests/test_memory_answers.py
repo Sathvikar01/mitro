@@ -735,6 +735,36 @@ def test_a_question_about_the_book_with_i_in_it_goes_to_the_book(
     assert len(sarvam.routed) == 1
 
 
+def test_an_earlier_question_about_the_book_with_i_in_it_is_found(
+    reader: Reader, sarvam: FakeSarvam, book: str
+) -> None:
+    sarvam.own, sarvam.chat = BOOK_REPLY, [DARK]
+    ask(reader, book, "I like the lamp, who carries it?")
+    sarvam.own = None
+    answer = ask(reader, book, MINE)
+    assert status_of(answer) == ("from_memory", ["You asked: “I like the lamp, who carries it?”"])
+
+
+def test_a_broken_router_stops_only_a_question_about_the_reader(
+    reader: Reader, sarvam: FakeSarvam, book: str
+) -> None:
+    sarvam.own, sarvam.chat = "I do not know.", [DARK]
+    answer = ask(reader, book, "I thought that the steps were dark, is that right?")
+    assert status_of(answer) == ("answered", [])
+    assert reader.ask(book, MINE, answer_language="en").status_code == 503
+
+
+def test_the_last_note_is_found_while_other_words_are_selected(
+    reader: Reader, sarvam: FakeSarvam, book: str
+) -> None:
+    say(reader, "The lamp is a small brave thing.", None, book)
+    sarvam.own = "QUESTION: What was my last note?\nTHING: any\nWHICH: last"
+    passage = reader.passages(book)[0]
+    selected = [select(passage, passage["content"][:12])]
+    answer = ask(reader, book, "What was my last note?", selections=selected)
+    assert status_of(answer) == ("from_memory", ["You noted: “The lamp is a small brave thing.”"])
+
+
 def test_a_mixed_question_gets_the_book_and_says_when_nothing_is_kept(
     reader: Reader, sarvam: FakeSarvam, book: str
 ) -> None:

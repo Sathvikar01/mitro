@@ -64,7 +64,9 @@ _KEPT = (
 _MINE = re.compile(
     rf"\b(?:did|do|have|had|was|were|am) i (?:\w+ ){{0,3}}?(?:{_PAST}|choose|chose|select)"
     rf"|\bmy (?:\w+ ){{0,3}}{_KEPT}\b"
-    rf"|^\W*(?:what|which|where|when|how) (?:\w+ ){{0,6}}?i (?:\w+ )?{_PAST}"
+    rf"|^\W*(?:what|which|where|when|how)(?: (?:is|are|was|were))? (?:(?:the|my|all) )?"
+    rf"(?:(?:\w+ ){{0,2}}?(?:things?|ones?|lines?|sentences?|passages?|parts?|{_KEPT}) )?"
+    rf"(?:that )?i (?:\w+ )?{_PAST}\b(?! (?:mean|say|refer|show|tell|is|are|was|were|does)\b)"
     r"|\b(?:did|have|had) i\b.*\b(?:before|earlier|previously)\b"
     r"|\bremind me\b",
     re.IGNORECASE,
@@ -76,12 +78,15 @@ _COMPARES = re.compile(
     r"\b(?:right|wrong|correct|true)\b",
     re.IGNORECASE,
 )
+# "Who is the man I asked about?" needs the book, and the earlier words can show which man.
+_REFERS = re.compile(rf"\b(?:the|that|this) (?:\w+ ){{1,4}}?i (?:\w+ )?{_PAST}\b", re.IGNORECASE)
 # "What did I say", in the words of the reader. The English question sometimes loses the "I".
 _SURE = re.compile(
     r"मैंने .*(?:क्या|कौन).* (?:था|थी|थे)(?:\W|$)|\bmai?ne\b.*\bkya\b.*\bth[aie]\b"
     r"|ನಾನ(?:ು|ೇ).*(?:ಏನ|ಯಾವ).*ದ್ದೆ|ನಾನೇನು .*ದ್ದೆ|\bna+nu\b.*\by?enu?\b.*dde\b",
     re.IGNORECASE,
 )
+_WHOM = re.compile(r"(?:^|\s)(?:जिस|जिन|जो|jis|jin|jo)\w*\s", re.IGNORECASE)  # "The man that I ..."
 # "This" is in the lines that the reader selected.
 _POINTS = re.compile(r"\b(?:this|these|here|(?:the|that) (?:line|sentence|passage|part))\b", re.I)
 _NO_THING = re.compile(
@@ -133,7 +138,8 @@ async def judge(
     if here and any(_POINTS.search(q) for q in questions):
         chosen = here  # "What did I say about this line?"
     elif _NO_THING.search(thing) or not re.search(r"\w", thing):
-        chosen = [] if selected else saved  # "What did I ask before?" names nothing.
+        # "What did I ask before?" names nothing. "What did I say about this?" names the selection.
+        chosen = [] if selected and any(_POINTS.search(q) for q in questions) else saved
     elif refs is None and saved:
         return None  # "Nothing is kept" would be false here.
     else:
@@ -155,7 +161,9 @@ def asks_for(questions: list[str], message: str = "") -> Asks:
     mine = [bool(_MINE.search(_QUOTED.sub(" ", q))) for q in questions]
     if any(_COMPARES.search(q) for q in [*questions, message]) or (any(mine) and not all(mine)):
         return "both"
-    return "mine" if any(mine) or _SURE.search(message) else "book"
+    if any(mine) or (_SURE.search(message) and not _WHOM.search(message)):
+        return "mine"
+    return "both" if any(_REFERS.search(_QUOTED.sub(" ", q)) for q in questions) else "book"
 
 
 def _same_place(about: str, selected: str) -> bool:
