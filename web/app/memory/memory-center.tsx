@@ -79,7 +79,7 @@ export function MemoryCenter() {
       });
       setChecking("yes");
       await check.current();
-    }, "Serene has your words");
+    }, "Mitro has your words");
 
   const old = notInUse(memories);
   const row = { onCorrect: setCorrecting, onDelete: setDeleting, wanted };
@@ -87,7 +87,7 @@ export function MemoryCenter() {
     <>
       <h1 className="font-book text-4xl">Memory</h1>
       <p className="text-ink-soft mt-2 max-w-[56ch] text-pretty">
-        What Serene remembers from your own words, to answer you better. You can correct or delete
+        What Mitro remembers from your own words, to answer you better. You can correct or delete
         each memory.
       </p>
       <p className="mt-2">
@@ -104,7 +104,7 @@ export function MemoryCenter() {
           </>
         )}
         {checking === "failed" &&
-          "Serene could not look at your latest reading now. It tries again later."}
+          "Mitro could not look at your latest reading now. It tries again later."}
       </p>
 
       {memories.length === 0 && checking !== "yes" && (
@@ -113,7 +113,7 @@ export function MemoryCenter() {
           <Link href="/library" className="text-peacock underline underline-offset-4">
             a book
           </Link>
-          . Serene looks at your words when you leave the book.
+          . Mitro looks at your words when you leave the book.
         </p>
       )}
       {KINDS.map(({ id, name, about }) => {
@@ -133,7 +133,7 @@ export function MemoryCenter() {
                   onStop={() =>
                     change(
                       () => send("POST", `/memories/${memory.id}/retraction`),
-                      "Serene does not use this memory now",
+                      "Mitro does not use this memory now",
                     )
                   }
                 />
@@ -151,7 +151,7 @@ export function MemoryCenter() {
             Not in use <span className="text-ink-soft tabular-nums">({old.length})</span>
           </summary>
           <p className="text-ink-soft mt-1 max-w-[56ch] text-[0.9375rem] text-pretty">
-            Answers do not use these. Serene keeps them so that the old version does not come back.
+            Answers do not use these. Mitro keeps them so that the old version does not come back.
           </p>
           <ul className="mt-2">
             {old.map(({ memory, reason }) => (
@@ -171,7 +171,7 @@ export function MemoryCenter() {
               send("POST", `/memories/${memory.id}/correction`, {
                 body: { text, idempotency_key: key },
               }),
-            "Serene now uses your version",
+            "Mitro now uses your version",
           )
         }
       />
@@ -181,7 +181,7 @@ export function MemoryCenter() {
             <DialogTitle>Delete this memory?</DialogTitle>
             <DialogDescription>
               This deletes the memory and its earlier versions. The question or note behind it stays
-              in History, and Serene does not learn from it again. You cannot undo it.
+              in History, and Mitro does not learn from it again. You cannot undo it.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -257,7 +257,7 @@ function Row({
         </p>
         {said !== memory.text && (
           <p className="text-ink-soft mt-1">
-            Serene’s summary, which can be wrong: <span lang="en">{memory.text}</span>
+            Mitro’s summary, which can be wrong: <span lang="en">{memory.text}</span>
           </p>
         )}
         <p className="text-ink-soft mt-1 text-[0.9375rem]">
@@ -359,7 +359,7 @@ function Tell({ onTell }: { onTell: (words: string) => Promise<boolean> }) {
   return (
     <form onSubmit={submit} className="bg-page mt-6 rounded-lg p-5">
       <label htmlFor="tell" className="block">
-        Tell Serene how you like your answers
+        Tell Mitro how you like your answers
       </label>
       <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-end">
         <Textarea
@@ -409,7 +409,7 @@ function Correct({
           <DialogHeader>
             <DialogTitle>Correct this memory</DialogTitle>
             <DialogDescription>
-              Serene remembers: “{memory?.text}” Your version replaces it.
+              Mitro remembers: “{memory?.text}” Your version replaces it.
             </DialogDescription>
           </DialogHeader>
           <Textarea

@@ -22,18 +22,18 @@ from fastapi.testclient import TestClient
 from psycopg.rows import dict_row
 from pydantic import SecretStr
 
-from serene_reads.ai.prompts import (
+from mitro.ai.prompts import (
     MEMORY_ANSWER_PROMPT,
     NOTE_CHECK_PROMPT,
     OWN_WORDS_PROMPT,
     QUERY_PROMPT,
     load,
 )
-from serene_reads.ai.sarvam import CallLog, SarvamClient
-from serene_reads.config import Settings
-from serene_reads.ingestion import build_book, parse_file
-from serene_reads.main import create_app
-from serene_reads.memory import recall
+from mitro.ai.sarvam import CallLog, SarvamClient
+from mitro.config import Settings
+from mitro.ingestion import build_book, parse_file
+from mitro.main import create_app
+from mitro.memory import recall
 
 ROOT = Path(__file__).resolve().parents[2]
 SUPABASE = "https://test.supabase.co"
@@ -86,7 +86,7 @@ def database_url() -> Iterator[str]:
 
         _add_time_zones(Path(pgserver.__file__).parent / "pginstall/share/postgresql/timezone")
         # Not in the temp folder: a cleaner that deletes empty folders there breaks the server.
-        data = Path.home() / ".cache" / "serene-reads-pg"
+        data = Path.home() / ".cache" / "mitro-pg"
         data.mkdir(parents=True, exist_ok=True)  # Parallel test processes start together.
         admin = pgserver.get_server(data, cleanup_mode="stop").get_uri()
         with psycopg.connect(admin, autocommit=True) as conn:

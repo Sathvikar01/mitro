@@ -7,7 +7,7 @@ import { buttonVariants } from "@/components/ui/button";
 const PROMISES = [
   {
     title: "It answers from your pages",
-    text: "Serene looks only at the book up to your place. Each answer shows the words that support it. If the pages do not say, it tells you so.",
+    text: "Mitro looks only at the book up to your place. Each answer shows the words that support it. If the pages do not say, it tells you so.",
   },
   {
     title: "It tries not to spoil the story",
@@ -85,7 +85,7 @@ export default function LandingPage() {
               <SampleAudio />
             </div>
             <p className="text-ink-soft mt-4 text-[0.9375rem]">
-              This is a real answer from Serene, with its real voice.
+              This is a real answer from Mitro, with its real voice.
             </p>
           </aside>
         </section>
@@ -125,8 +125,8 @@ export default function LandingPage() {
       </main>
       <footer className="text-ink-soft mx-auto max-w-6xl px-5 pb-12 text-[0.9375rem] sm:px-8">
         <p className="max-w-[60ch] text-pretty">
-          The book is always in dark ink and Serene is always in blue, so you can see who is
-          speaking. Serene can be wrong. Its language and speech models come from Sarvam AI.
+          The book is always in dark ink and Mitro is always in blue, so you can see who is
+          speaking. Mitro can be wrong. Its language and speech models come from Sarvam AI.
         </p>
       </footer>
     </>

@@ -26,15 +26,15 @@ from typing import Any
 
 import psycopg
 
+from mitro.ai import retrieval
+from mitro.ai.answers import Question, Selection, answer_question
+from mitro.ai.sarvam import CallLog, SarvamError
+from mitro.config import Settings
+from mitro.errors import ApiError
+from mitro.reading import progress
 from scripts import memory_lab as lab
 from scripts.companion_eval import SAME
 from scripts.memory_eval import utf16_length
-from serene_reads.ai import retrieval
-from serene_reads.ai.answers import Question, Selection, answer_question
-from serene_reads.ai.sarvam import CallLog, SarvamError
-from serene_reads.config import Settings
-from serene_reads.errors import ApiError
-from serene_reads.reading import progress
 
 FORMS = ("en", "kn", "hi", "kn-en", "hi-en", "kn-latn", "hi-latn")
 RIGHT = {
@@ -203,7 +203,7 @@ def main() -> None:
     for change in args.set:
         name, value = change.split("=", 1)
         module, constant = name.rsplit(".", 1)
-        target = importlib.import_module(f"serene_reads.{module}")
+        target = importlib.import_module(f"mitro.{module}")
         assert hasattr(target, constant), name
         setattr(target, constant, json.loads(value))
     if args.raw:

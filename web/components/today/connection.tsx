@@ -9,7 +9,7 @@ import { messageOf, send } from "@/lib/api";
 import { placeIn } from "@/lib/today";
 import type { Connection, ConnectionSide } from "@/lib/types";
 
-/** Two books side by side. The books, the reader and Serene each speak in their own ink. */
+/** Two books side by side. The books, the reader and Mitro each speak in their own ink. */
 export function ConnectionView({
   connection,
   onDismissed,
@@ -24,7 +24,7 @@ export function ConnectionView({
     setBusy(true);
     try {
       await send("POST", `/connections/${connection.id}/dismissal`);
-      toast("Removed. Serene will not connect these two passages again.");
+      toast("Removed. Mitro will not connect these two passages again.");
       await onDismissed();
     } catch (problem) {
       toast.error(messageOf(problem));
@@ -56,7 +56,7 @@ export function ConnectionView({
         </div>
       )}
       <div className="border-rule mt-6 border-t pt-5">
-        <h3 className="text-ink-soft text-[0.9375rem]">Serene put these side by side</h3>
+        <h3 className="text-ink-soft text-[0.9375rem]">Mitro put these side by side</h3>
         <p className="mt-1 max-w-[38rem]">
           It is a guess, and neither book says it. Does one passage make you see the other in a new
           way? You decide.

@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { messageOf, send } from "@/lib/api";
 
-/** The reader's own words. They are stored as the reader's statement, never as Serene's. */
+/** The reader's own words. They are stored as the reader's statement, never as Mitro's. */
 export function Reflection(props: { bookId: string; passageId: string; sessionId: string | null }) {
   const [text, setText] = useState("");
   const [state, setState] = useState<"writing" | "saving" | "saved">("writing");

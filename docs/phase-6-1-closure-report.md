@@ -13,7 +13,7 @@ results did not get clearly worse, with one exception: fewer facts were stored i
 | --- | --- |
 | "What did I say about X?" got a summary of the book | A router: plain rules look for signs, one small call (`own_words_v1`) judges. It chooses the book, the reader's words, or both |
 | Words without a memory were not found | The app reads the reader's own events, not only the memories |
-| A stored English sentence can be wrong | The Memory page shows the reader's words first. The sentence stands below as "Serene's summary, which can be wrong" |
+| A stored English sentence can be wrong | The Memory page shows the reader's words first. The sentence stands below as "Mitro's summary, which can be wrong" |
 | Memories with an invented liking | "Likes", "loves", "enjoys" and "prefers" need a stated liking |
 | Nothing fits | A fixed sentence says so. A failed check gives an error, not "nothing kept" |
 

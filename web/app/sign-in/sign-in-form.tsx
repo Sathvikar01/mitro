@@ -99,7 +99,7 @@ export function SignInForm({ next }: { next: string }) {
       </form>
       {!creating && <Forgot />}
       <p className="mt-6">
-        {creating ? "You have an account?" : "New to Serene Reads?"}{" "}
+        {creating ? "You have an account?" : "New to Mitro?"}{" "}
         <button
           type="button"
           className="text-peacock underline underline-offset-4"
@@ -113,9 +113,9 @@ export function SignInForm({ next }: { next: string }) {
       </p>
       {creating && (
         <p className="text-ink-soft mt-6 text-[0.9375rem] text-pretty">
-          Serene Reads saves your place, highlights, notes and questions, so that you can return to
-          them. Your questions and voice recordings go to Sarvam AI to make the answer. We keep the
-          text of a voice question, not the recording.
+          Mitro saves your place, highlights, notes and questions, so that you can return to them.
+          Your questions and voice recordings go to Sarvam AI to make the answer. We keep the text
+          of a voice question, not the recording.
         </p>
       )}
     </>

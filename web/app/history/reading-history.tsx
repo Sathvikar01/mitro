@@ -35,7 +35,7 @@ const NAMES: Record<Entry["type"], string> = {
   question: "question",
   reflection: "reflection",
   highlight: "highlight",
-  wish: "request to Serene",
+  wish: "request to Mitro",
 };
 
 const time = new Intl.DateTimeFormat("en-IN", { hour: "numeric", minute: "2-digit" });
@@ -62,8 +62,8 @@ export function ReadingHistory() {
     <>
       <h1 className="font-book text-4xl">History</h1>
       <p className="text-ink-soft mt-2 max-w-[56ch] text-pretty">
-        Only things that happened while you read. You can delete each one. What Serene remembers
-        from it goes too.
+        Only things that happened while you read. You can delete each one. What Mitro remembers from
+        it goes too.
       </p>
       <fieldset className="mt-6 flex flex-wrap gap-2">
         <legend className="sr-only">Show</legend>
@@ -142,7 +142,7 @@ export function ReadingHistory() {
             <DialogTitle>Delete all history?</DialogTitle>
             <DialogDescription>
               This deletes every session, question, answer, reflection, highlight, everything that
-              Serene remembers, and your place in every book. The books stay. You cannot undo it.
+              Mitro remembers, and your place in every book. The books stay. You cannot undo it.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -208,7 +208,7 @@ function EntryBody({ entry }: { entry: Entry }) {
     return (
       <>
         <p>{entry.item.payload.value}</p>
-        <p className="text-ink-soft">You told Serene to remember this</p>
+        <p className="text-ink-soft">You told Mitro to remember this</p>
       </>
     );
   }
@@ -228,7 +228,7 @@ function EntryBody({ entry }: { entry: Entry }) {
           <FromMemory memories={memories} language={explanation.answer_language} />
         </>
       ) : (
-        <p className="text-ink-soft mt-2">Serene did not give an answer.</p>
+        <p className="text-ink-soft mt-2">Mitro did not give an answer.</p>
       )}
       <Place href={`/read/${book_id}${cited ? `?at=${cited.seq}` : ""}`}>
         {[book_title, cited?.chapter_title].filter(Boolean).join(", ")}
@@ -272,8 +272,8 @@ function YourData({ onClear }: { onClear: () => void }) {
           onChange={(event) => setConsent(event.target.checked)}
         />
         <span className="max-w-[56ch] text-pretty">
-          The Serene Reads team can use my reading history to design and test the next version. I
-          can stop this at any time.
+          The Mitro team can use my reading history to design and test the next version. I can stop
+          this at any time.
         </span>
       </label>
       <Button variant="destructive" size="lg" className="mt-5" onClick={onClear}>

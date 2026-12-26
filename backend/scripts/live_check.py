@@ -25,8 +25,8 @@ from typing import Any
 import httpx
 import psycopg
 
-from serene_reads.ai.sarvam import CallLog, SarvamClient
-from serene_reads.config import ROOT, get_settings
+from mitro.ai.sarvam import CallLog, SarvamClient
+from mitro.config import ROOT, get_settings
 
 ENV = dict(x.split("=", 1) for x in (ROOT / ".env").read_text().splitlines() if "=" in x)
 AUTH = f"{ENV['SUPABASE_URL']}/auth/v1"
@@ -295,7 +295,7 @@ async def main() -> None:
                 httpx.AsyncClient(base_url=target, timeout=60, follow_redirects=False)
             )
         else:
-            from serene_reads.main import create_app
+            from mitro.main import create_app
 
             app = create_app(settings)
             await stack.enter_async_context(app.router.lifespan_context(app))

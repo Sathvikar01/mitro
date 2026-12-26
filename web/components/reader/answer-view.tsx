@@ -63,7 +63,7 @@ export function AnswerView({
   );
 }
 
-/** What Serene knows from the reader, apart from the book and from its own words. */
+/** What Mitro knows from the reader, apart from the book and from its own words. */
 export function FromMemory({ memories, language }: { memories: UsedMemory[]; language: Language }) {
   const notes = memories.filter((memory) => memory.note);
   const wishes = memories.filter((memory) => !memory.note && memory.kind === "preference");

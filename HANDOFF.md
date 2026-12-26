@@ -5,7 +5,7 @@ next. State on 2026-12-26, after phases 2.1 to 5.
 
 ## In one minute
 
-Serene Reads is a reading app. You read a book in English and ask about it in Kannada, Hindi or
+Mitro is a reading app. You read a book in English and ask about it in Kannada, Hindi or
 English, by voice or typing. The answer quotes the book and does not go past your page. Since phase
 2 it also remembers what you said about the book, uses it in later answers, and shows you why. Since
 phase 3 it starts the day with a short audio briefing, takes a spoken reply, and shows links between
@@ -13,7 +13,7 @@ two books that you read.
 
 | | |
 | --- | --- |
-| Live app | https://serene-reads.vercel.app |
+| Live app | https://mitro-reads.vercel.app |
 | Phase 1: reading, questions, voice | Done and live |
 | Phase 2: memory | Done and live |
 | Phase 2.1: does memory harm answers? | Examined. [Report](docs/phase-2-1-report.md) |
@@ -50,17 +50,17 @@ two books that you read.
 
 | Path | What it does |
 | --- | --- |
-| `backend/serene_reads/api.py` | All routes |
-| `backend/serene_reads/ai/answers.py` | One question from start to end: route, search, memory, model, check |
-| `backend/serene_reads/ai/validation.py` | What a reply of the model must obey |
-| `backend/serene_reads/memory/dream.py` | Reads finished sessions, asks the model for proposals |
-| `backend/serene_reads/memory/gate.py` | Fixed rules that accept or reject a proposal |
-| `backend/serene_reads/memory/writer.py` | **The only code that writes memories** |
-| `backend/serene_reads/memory/recall.py` | Finds the wishes and the closest notes for one question |
-| `backend/serene_reads/memory/pick.py` | A small model call checks the notes that the answer call chose |
-| `backend/serene_reads/memory/intent.py` | Is a question about the book, the reader's own words, or both? |
-| `backend/serene_reads/memory/own_words.py` | Loads the reader's own events that may be shown |
-| `backend/serene_reads/prompts/` | The prompts, each under 100 lines |
+| `backend/mitro/api.py` | All routes |
+| `backend/mitro/ai/answers.py` | One question from start to end: route, search, memory, model, check |
+| `backend/mitro/ai/validation.py` | What a reply of the model must obey |
+| `backend/mitro/memory/dream.py` | Reads finished sessions, asks the model for proposals |
+| `backend/mitro/memory/gate.py` | Fixed rules that accept or reject a proposal |
+| `backend/mitro/memory/writer.py` | **The only code that writes memories** |
+| `backend/mitro/memory/recall.py` | Finds the wishes and the closest notes for one question |
+| `backend/mitro/memory/pick.py` | A small model call checks the notes that the answer call chose |
+| `backend/mitro/memory/intent.py` | Is a question about the book, the reader's own words, or both? |
+| `backend/mitro/memory/own_words.py` | Loads the reader's own events that may be shown |
+| `backend/mitro/prompts/` | The prompts, each under 100 lines |
 | `web/components/reader/` | The reader and the question panel |
 | `web/app/memory/` | The Memory page |
 | `supabase/migrations/` | The database, with row level security |
@@ -103,7 +103,7 @@ Test accounts have the mark `is_synthetic`, and the checks delete them.
 5. When the database changes, add a new migration and run `supabase db push` **before** the deployment.
 6. Deploy with `vercel deploy --prod`. A merge does not deploy by itself.
 7. Run the live checks from `backend/`, for example
-   `uv run python -m scripts.memory_check https://serene-reads.vercel.app`. All of them are in the
+   `uv run python -m scripts.memory_check https://mitro-reads.vercel.app`. All of them are in the
    [README](README.md#test).
 
 ## Rules that keep the memory honest
