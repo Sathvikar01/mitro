@@ -197,6 +197,8 @@ class FakeSarvam:
                     "language_probability": 0.97,
                 },
             )
+        if path == "/text-to-speech/stream":
+            return httpx.Response(200, content=b"ID3audio")
         if path == "/text-to-speech":
             return httpx.Response(200, json={"audios": [base64.b64encode(b"ID3audio").decode()]})
         if path == "/translate":

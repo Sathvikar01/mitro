@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import AsyncIterator
 from typing import Any
 from uuid import UUID
 
@@ -86,7 +87,7 @@ def _transcript(event: dict[str, Any]) -> dict[str, Any]:
 
 async def speak_explanation(
     db: Database, sarvam: SarvamClient, reader_id: UUID, event_id: UUID
-) -> bytes:
+) -> AsyncIterator[bytes]:
     """Speak a saved explanation. Free text is not accepted, so this is not an open TTS proxy."""
     async with db.reader_tx(reader_id) as conn:
         event = await (
@@ -103,14 +104,25 @@ async def speak_explanation(
         for memory in await notes_of(conn, reader_id, event_id, event["payload"]):
             if memory["note"] and len(text) + len(memory["note"]) < MAX_ANSWER_CHARS:
                 text = f"{text} {memory['note']}"
-    log = CallLog()
-    audio: bytes | None = None
+    language, log = event["payload"]["answer_language"], CallLog()
+    parts = sarvam.speak(text, language, log)
+    first: bytes | None
     try:
-        audio = await sarvam.synthesize(text, event["payload"]["answer_language"], log)
+        first = await anext(parts)
     except SarvamError:
-        audio = None
+        try:
+            first = await sarvam.synthesize(text, language, log)
+        except SarvamError:
+            first = None
     async with db.reader_tx(reader_id) as conn:
         await log.save(conn, reader_id)
-    if audio is None:
+    if first is None:
         raise ApiError(503, "speech_unavailable", "Audio is not available now. Read the text.")
-    return audio
+    return _joined(first, parts)
+
+
+async def _joined(first: bytes, parts: AsyncIterator[bytes]) -> AsyncIterator[bytes]:
+    """`parts` is at its end already when `first` is the complete speech."""
+    yield first
+    async for part in parts:
+        yield part

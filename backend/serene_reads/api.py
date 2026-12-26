@@ -6,6 +6,7 @@ from typing import Annotated, Any, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, File, Form, Query, Request, Response, UploadFile
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from serene_reads import events
@@ -304,8 +305,9 @@ async def transcribe(
 @router.post("/explanations/{event_id}/audio")
 async def speak(request: Request, reader: Reader, event_id: UUID) -> Response:
     state = request.app.state
-    audio = await speech.speak_explanation(state.db, state.sarvam, reader, event_id)
-    return Response(audio, media_type="audio/mpeg", headers={"cache-control": "private, no-store"})
+    parts = await speech.speak_explanation(state.db, state.sarvam, reader, event_id)
+    headers = {"cache-control": "private, no-store"}
+    return StreamingResponse(parts, media_type="audio/mpeg", headers=headers)
 
 
 @router.post("/statements", status_code=201)

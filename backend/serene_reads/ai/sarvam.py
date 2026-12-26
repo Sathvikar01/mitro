@@ -6,6 +6,7 @@ import asyncio
 import base64
 import binascii
 import time
+from collections.abc import AsyncIterator
 from dataclasses import dataclass, field
 from typing import Any, Literal
 from uuid import UUID, uuid4
@@ -151,13 +152,7 @@ class SarvamClient:
             self.settings.tts_model,
             "/text-to-speech",
             log,
-            json={
-                "model": self.settings.tts_model,
-                "text": text,
-                "language_code": BCP47[language],
-                "speaker": VOICE[language],
-                "output_audio_codec": "mp3",
-            },
+            json=self._speech(text, language),
         )
         row.update(characters=len(text), cost_inr=len(text) * TTS_PER_CHARACTER)
         try:
@@ -204,6 +199,55 @@ class SarvamClient:
             row.update(status="invalid_output", error_code="wrong_vector_count")
             raise SarvamError("embedding", "wrong_vector_count")
         return [item["embedding"] for item in items]
+
+    async def speak(self, text: str, language: str, log: CallLog) -> AsyncIterator[bytes]:
+        """The same speech in parts. The first part comes in about 0.3 s, all of it in 2 s.
+
+        The row of the call is complete when the first part is here, and `latency_ms` is the time
+        to that part: how long the reader waits for the sound.
+        """
+        started, begun, code = time.monotonic(), False, "no_audio"
+        row = log.add(
+            service="tts", model=self.settings.tts_model, prompt_version=None, attempt=1,
+            status="error", error_code=code, latency_ms=0,
+        )  # fmt: skip
+        try:
+            request = self.http.stream(
+                "POST", "/text-to-speech/stream", json=self._speech(text, language)
+            )
+            async with request as response:
+                if response.is_success:
+                    async for part in response.aiter_bytes():
+                        if part and not begun:
+                            begun = True
+                            row.update(
+                                status="ok",
+                                error_code=None,
+                                latency_ms=round((time.monotonic() - started) * 1000),
+                                characters=len(text),
+                                cost_inr=len(text) * TTS_PER_CHARACTER,
+                            )
+                        if part:
+                            yield part
+                else:
+                    code = f"http_{response.status_code}"
+        except httpx.TimeoutException:
+            begun, code = False, "timeout"
+        except httpx.HTTPError:
+            begun, code = False, "network"
+        if not begun:
+            if row["status"] == "error":
+                row.update(error_code=code, latency_ms=round((time.monotonic() - started) * 1000))
+            raise SarvamError("tts", code)
+
+    def _speech(self, text: str, language: str) -> dict[str, str]:
+        return {
+            "model": self.settings.tts_model,
+            "text": text,
+            "language_code": BCP47[language],
+            "speaker": VOICE[language],
+            "output_audio_codec": "mp3",
+        }
 
     async def _post(
         self,

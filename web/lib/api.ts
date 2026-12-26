@@ -48,6 +48,8 @@ export async function send<T>(method: string, path: string, options?: Options): 
 
 export const get = <T>(path: string) => send<T>("GET", path);
 
+export const openAudio = (path: string) => call("POST", path);
+
 export async function getAudio(path: string): Promise<Blob> {
   return (await call("POST", path)).blob();
 }

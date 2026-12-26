@@ -5,8 +5,9 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { getAudio, messageOf } from "@/lib/api";
+import { messageOf } from "@/lib/api";
 import { languageOf } from "@/lib/memory";
+import { speechOf } from "@/lib/speech";
 import type { AnswerKind, AnswerStatus, Citation, Language, UsedMemory } from "@/lib/types";
 
 export type ShownAnswer = {
@@ -37,7 +38,12 @@ export function AnswerView({
         {shown.answer}
       </p>
       <FromMemory memories={shown.memories} language={shown.language} />
-      <Listen explanationId={shown.id} autoPlay={autoPlay} />
+      <Listen
+        key={shown.id}
+        explanationId={shown.id}
+        words={[shown.answer, ...shown.memories.map((m) => m.note)].join("\n")}
+        autoPlay={autoPlay}
+      />
       {shown.citations.length > 0 && (
         <div className="mt-4">
           <h3 className="text-ink-soft text-[0.9375rem]">
@@ -103,7 +109,15 @@ export function FromMemory({ memories, language }: { memories: UsedMemory[]; lan
   );
 }
 
-function Listen({ explanationId, autoPlay }: { explanationId: string; autoPlay: boolean }) {
+function Listen({
+  explanationId,
+  words,
+  autoPlay,
+}: {
+  explanationId: string;
+  words: string;
+  autoPlay: boolean;
+}) {
   const [state, setState] = useState<"idle" | "loading" | "playing">("idle");
   const [problem, setProblem] = useState<string | null>(null);
   const player = useRef<HTMLAudioElement | null>(null);
@@ -114,10 +128,14 @@ function Listen({ explanationId, autoPlay }: { explanationId: string; autoPlay: 
     if (!player.current) {
       setState("loading");
       try {
-        const audio = await getAudio(`/explanations/${explanationId}/audio`);
-        const element = new Audio(URL.createObjectURL(audio));
+        const element = await speechOf(`/explanations/${explanationId}/audio`, words);
         element.onplay = () => setState("playing");
         element.onpause = () => setState("idle");
+        element.onerror = () => {
+          player.current = null;
+          setState("idle");
+          setProblem("The sound stopped. Read the text, or listen again.");
+        };
         player.current = element;
       } catch (error) {
         setProblem(messageOf(error));
@@ -139,8 +157,8 @@ function Listen({ explanationId, autoPlay }: { explanationId: string; autoPlay: 
       clearTimeout(timer);
       wanted.current = false;
       if (player.current) {
+        player.current.onplay = player.current.onpause = player.current.onerror = null;
         player.current.pause();
-        URL.revokeObjectURL(player.current.src);
         player.current = null;
       }
     };
