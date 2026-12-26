@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 from collections.abc import AsyncIterator
 from typing import Any
 from uuid import UUID
@@ -109,11 +110,12 @@ async def speak_explanation(
     first: bytes | None
     try:
         first = await anext(parts)
-    except SarvamError:
-        try:
-            first = await sarvam.synthesize(text, language, log)
-        except SarvamError:
-            first = None
+    except SarvamError as error:
+        first = None
+        # A service that does not reply, or that refuses, does the same again. The reader waits.
+        if error.code != "timeout" and not error.code.startswith("http_4"):
+            with contextlib.suppress(SarvamError):
+                first = await sarvam.synthesize(text, language, log)
     async with db.reader_tx(reader_id) as conn:
         await log.save(conn, reader_id)
     if first is None:

@@ -33,6 +33,10 @@ TTS_PER_CHARACTER = 2 / 1000
 TRANSLATE_PER_CHARACTER = 2 / 1000
 
 
+# The longest wait for the next part of a speech. The browser stops the full request at 90 s.
+STREAM_SECONDS = 8.0
+
+
 class SarvamError(Exception):
     """Sarvam did not give a usable result. `code` is safe to log and to show."""
 
@@ -213,8 +217,9 @@ class SarvamClient:
         )  # fmt: skip
         try:
             request = self.http.stream(
-                "POST", "/text-to-speech/stream", json=self._speech(text, language)
-            )
+                "POST", "/text-to-speech/stream", json=self._speech(text, language),
+                timeout=httpx.Timeout(STREAM_SECONDS, connect=5),
+            )  # fmt: skip
             async with request as response:
                 if response.is_success:
                     async for part in response.aiter_bytes():

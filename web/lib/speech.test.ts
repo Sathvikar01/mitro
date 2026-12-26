@@ -2,7 +2,7 @@
 import { beforeEach, expect, it, vi } from "vitest";
 
 import { openAudio } from "./api";
-import { speechOf } from "./speech";
+import { forgetSpeech, speechOf } from "./speech";
 
 vi.mock("./api", () => ({ openAudio: vi.fn(async () => new Response("sound")) }));
 
@@ -23,6 +23,15 @@ it("makes it again after a memory of the answer is deleted", async () => {
   await speechOf("/explanations/2/audio", "She ran.\nYou laughed at it.");
   await speechOf("/explanations/2/audio", "She ran.");
   expect(openAudio).toHaveBeenCalledTimes(2);
+});
+
+it("forgets the speech when the reader signs out", async () => {
+  HTMLMediaElement.prototype.pause = vi.fn();
+  const first = await speechOf("/explanations/3/audio", "She ran.");
+  forgetSpeech();
+  expect(first.pause).toHaveBeenCalled();
+  expect(URL.revokeObjectURL).toHaveBeenCalledWith(first.src);
+  expect(await speechOf("/explanations/3/audio", "She ran.")).not.toBe(first);
 });
 
 it("keeps only the last few", async () => {

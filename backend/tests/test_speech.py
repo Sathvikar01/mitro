@@ -6,6 +6,7 @@ from collections.abc import AsyncIterator
 from typing import Any
 
 import httpx
+import pytest
 from conftest import FakeSarvam, Reader, reply
 from fastapi.testclient import TestClient
 
@@ -103,6 +104,20 @@ def test_speech_failures_leave_the_text_path_open(
     del sarvam.fail["/text-to-speech"]
     audio = reader.request("POST", f"/explanations/{answer['explanation_event_id']}/audio")
     assert (audio.status_code, audio.content) == (200, b"ID3audio")
+
+
+@pytest.mark.parametrize("failure", [httpx.ReadTimeout("slow"), httpx.Response(402, json={})])
+def test_a_slow_or_refused_stream_does_not_start_a_second_wait(
+    reader: Reader, sarvam: FakeSarvam, failure: Any
+) -> None:
+    book = reader.import_story()
+    reader.read_to(book, "brass lamp")
+    sarvam.chat = [reply("Dark steps.", "P1 | Meera carried a brass lamp")]
+    answer = reader.ask(book, "Why the lamp?", answer_language="en").json()
+    sarvam.fail = {"/text-to-speech/stream": failure}
+    audio = reader.request("POST", f"/explanations/{answer['explanation_event_id']}/audio")
+    assert audio.status_code == 503
+    assert [path for path, _ in sarvam.requests if path == "/text-to-speech"] == []
 
 
 def test_silence_and_wrong_recordings_are_explained(reader: Reader, sarvam: FakeSarvam) -> None:

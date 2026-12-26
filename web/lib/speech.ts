@@ -27,6 +27,15 @@ export async function speechOf(path: string, words: string): Promise<HTMLAudioEl
   return element;
 }
 
+/** The next reader on this computer must not find the speech of this one. */
+export function forgetSpeech() {
+  for (const audio of made.values()) {
+    audio.pause();
+    URL.revokeObjectURL(audio.src);
+  }
+  made.clear();
+}
+
 async function load(response: Response): Promise<HTMLAudioElement> {
   const inParts = "MediaSource" in globalThis && MediaSource.isTypeSupported(TYPE);
   if (!inParts || !response.body) {

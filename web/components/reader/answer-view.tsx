@@ -29,6 +29,7 @@ export function AnswerView({
   autoPlay?: boolean;
   onCitation: (citation: Citation) => void;
 }) {
+  const words = [shown.answer, ...shown.memories.map((m) => m.note)].join("\n");
   return (
     <div>
       <p
@@ -39,9 +40,9 @@ export function AnswerView({
       </p>
       <FromMemory memories={shown.memories} language={shown.language} />
       <Listen
-        key={shown.id}
+        key={`${shown.id}\n${words}`}
         explanationId={shown.id}
-        words={[shown.answer, ...shown.memories.map((m) => m.note)].join("\n")}
+        words={words}
         autoPlay={autoPlay}
       />
       {shown.citations.length > 0 && (
