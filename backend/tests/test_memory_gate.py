@@ -303,3 +303,7 @@ def test_a_feeling_about_a_scene_is_not_a_trait() -> None:
     assert reason(add(text="Feels a little sad that the lamp went out.")) is None
     assert reason(add(text="Feels sad and tired in general.")) == "forbidden_inference"
     assert reason(add(text="Is a sad person.")) == "forbidden_inference"
+
+
+def test_a_liking_that_the_reader_did_not_state_is_not_kept() -> None:
+    assert reason(add(text="Likes promises and lamps.")) == "forbidden_inference"

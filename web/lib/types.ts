@@ -69,13 +69,20 @@ export type Citation = { seq: number; quote: string; passage_id: string; chapter
 export type AnswerStatus = "answered" | "not_in_text" | "declined_spoiler" | "from_memory";
 export type AnswerKind = "explanation" | "translation";
 
-/** One memory that an answer used. `note` is the sentence about the reader in that answer. */
-export type UsedMemory = {
-  memory_id: string;
-  kind: MemoryKind;
-  text: string;
-  note: string | null;
-};
+/**
+ * One memory that an answer used. `note` is the sentence about the reader in that answer.
+ * For a question about the reader's own words there is no memory, but the event with those words.
+ */
+export type UsedMemory = { text: string; note: string | null } & (
+  | { memory_id: string; kind: MemoryKind }
+  | {
+      memory_id: null;
+      kind: "own_words";
+      event_id: string;
+      created_at: string;
+      chapter_title: string | null;
+    }
+);
 
 export type Answer = {
   question_event_id: string;

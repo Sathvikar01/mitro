@@ -32,15 +32,6 @@ LANGUAGE_MEMORY = {
     "hi": "Chose answers in Hindi.",
 }
 
-# "What did I ask about the caterpillar?" The question is in English or translated here.
-_ABOUT_READER = re.compile(
-    r"\b(?:did|have|had|was) i\b"
-    r"|\bi (?:said|asked|thought|wrote|noted|mentioned|told you)\b"
-    r"|\bmy (?:earlier|previous|last|old|own) (?:question|note|thought|reflection|idea)s?\b"
-    r"|\b(?:do you )?remember (?:what|that|when|my|me)\b",
-    re.IGNORECASE,
-)
-
 _STATED = """(m.kind = 'preference' or exists (select 1 from reader_events e
   where e.event_id = any(m.event_ids) and e.event_type = 'MEMORY_CORRECTED')) as stated,
   (select max(e.created_at) from reader_events e
@@ -78,11 +69,6 @@ def is_wish(kind: str, text: str, typed: bool) -> bool:
 
 def asks_for_example(text: str) -> bool:
     return bool(re.search(r"example|compar|ಉದಾಹರಣೆ|ಹೋಲಿ|उदाहरण|तुलना", text, re.IGNORECASE))
-
-
-def is_about_reader(english: str) -> bool:
-    """Whether a question asks for the reader's own earlier words, and not for the book."""
-    return bool(_ABOUT_READER.search(english))
 
 
 async def embed_texts(sarvam: SarvamClient, log: CallLog, texts: list[str]) -> list[str | None]:
@@ -149,15 +135,13 @@ async def recall(
     book_id: UUID,
     limit_seq: int,
     query: SearchQuery,
-    about_reader: bool = False,
 ) -> list[Recalled]:
     """The wishes of the reader, then the candidates that are closest to this question.
 
     Wishes about the answers apply to every answer. A candidate must be about this book and must not
-    come from a page after the reader's place. With `about_reader`, the reader asks what they said
-    before. Then the place does not matter, because their own words cannot spoil the book, and there
-    is no limit on the similarity. Closeness does not mean that a candidate belongs to the question:
-    the answer call and `memory/pick.py` decide that.
+    come from a page after the reader's place. Closeness does not mean that a candidate belongs to
+    the question: the answer call and `memory/pick.py` decide that. A question about the
+    reader's own earlier words does not come here (`memory/own_words.py`).
     """
     rows = await (
         await conn.execute(
@@ -175,10 +159,10 @@ async def recall(
             where m.reader_id = %(reader)s and m.status = 'active'
               and (m.book_id is null or m.book_id = %(book)s)
               and m.text <> all(%(language)s)
-              and (%(own_words)s or not exists (
+              and not exists (
                 select 1 from reader_events e join passages p on p.id = e.passage_id
                 where e.event_id = any(m.event_ids) and p.book_id = %(book)s
-                  and p.seq > %(limit)s))
+                  and p.seq > %(limit)s)
             order by m.embedding operator(extensions.<=>) %(vector)s::extensions.vector nulls last,
               w.shared desc, m.updated_at desc  -- Without vectors, shared words decide.
             limit 500
@@ -187,7 +171,6 @@ async def recall(
                 "reader": reader_id,
                 "book": book_id,
                 "limit": limit_seq,
-                "own_words": about_reader,
                 "english": query.english,
                 "vector": as_vector(query.vector) if query.vector else None,
                 "language": list(LANGUAGE_MEMORY.values()),
@@ -204,9 +187,7 @@ async def recall(
             wishes.append(wish)
     # Without a vector, on either side, the similarity is not known and the note stays.
     far = {
-        r["id"]
-        for r in rows
-        if not about_reader and r["similarity"] is not None and r["similarity"] < MIN_SIMILARITY
+        r["id"] for r in rows if r["similarity"] is not None and r["similarity"] < MIN_SIMILARITY
     }
     closest = [m for m in found if not m.wish and m.id not in far][:MAX_CANDIDATES]
     # A correction that was saved without a vector is found by its words.

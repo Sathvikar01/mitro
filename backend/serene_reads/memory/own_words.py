@@ -6,13 +6,20 @@ grandmother. The saved words of the reader cannot.
 
 from __future__ import annotations
 
+import math
 from collections.abc import Sequence
 from typing import Any
 from uuid import UUID
 
+from serene_reads.ai.retrieval import SearchQuery
+from serene_reads.ai.sarvam import CallLog, SarvamClient, SarvamError
 from serene_reads.db import Connection
+from serene_reads.memory import recall
+from serene_reads.memory.intent import can_be_about_reader
 
 MAX_CHARS = 150
+MAX_SAVED = 8  # The saved words that one call judges.
+MAX_READ = 60  # The newest and the closest ones, from which those are taken.
 VAGUE = 40  # "What does this mean?" says little without the words that the reader selected.
 
 _FRAMES = {
@@ -26,7 +33,167 @@ _FRAMES = {
         "kn": "ನೀವು ಬರೆದ ಮಾತು: “{words}”",
         "hi": "आपने लिखा था: “{words}”",
     },
+    "marked": {
+        "en": "You marked: “{words}”",
+        "kn": "ನೀವು ಗುರುತಿಸಿದ ಸಾಲು: “{words}”",
+        "hi": "आपने यह पंक्ति चुनी थी: “{words}”",
+    },
 }
+
+# The reader's own events that may be shown. An event stays hidden when the reader or a later
+# statement took its memory back, when the reader corrected that memory, and when the reader deleted
+# it. A deleted memory leaves no link to its event. Its run then has an accepted proposal without a
+# memory, so every event of that run is hidden, except those that still have an active memory.
+_ALLOWED = """
+  e.reader_id = %(reader)s and e.author = 'reader' and e.payload ->> 'preset' is null
+  and (e.event_type in ('QUESTION_ASKED', 'REFLECTION_RECORDED', 'ANNOTATION_CREATED',
+      'PASSAGE_HIGHLIGHTED', 'MEMORY_CORRECTED')
+    or (e.event_type = 'PREFERENCE_STATED' and e.payload ->> 'preference' = 'in_own_words'))
+  and not exists (select 1 from memories m
+    where m.reader_id = e.reader_id and m.event_ids @> array[e.event_id]
+      and (m.status = 'retracted' or (m.status = 'superseded' and not exists (
+        select 1 from memories s
+        where s.supersedes_id = m.id and s.event_ids @> array[e.event_id]))))
+  and (exists (select 1 from memories m where m.reader_id = e.reader_id
+      and m.status = 'active' and m.event_ids @> array[e.event_id])
+    or not exists (select 1 from memory_checkpoints c
+      join memory_proposals p on p.run_id = c.run_id
+      where c.event_id = e.event_id and p.outcome = 'accepted' and p.memory_id is null))"""
+
+_SAVED = """select e.event_id, e.event_type, e.created_at, e.passage_id, p.seq,
+    c.title as chapter_title,
+    coalesce(e.payload ->> 'question', e.payload ->> 'text', e.payload ->> 'note',
+      e.payload ->> 'value', e.payload ->> 'quote') as words,
+    case when e.event_type <> 'PASSAGE_HIGHLIGHTED'
+      then coalesce(e.payload ->> 'selection', h.quote) end as about{more}
+  from reader_events e
+  left join passages p on p.id = e.passage_id
+  left join chapters c on c.id = p.chapter_id
+  left join highlights h on h.id::text = e.payload ->> 'highlight_id'"""
+
+
+async def saved(
+    conn: Connection, reader_id: UUID, book_id: UUID, query: SearchQuery, before: UUID
+) -> list[dict[str, Any]]:
+    """What the reader said, asked or marked in this book, also when no memory was made of it.
+
+    `before` is the question of now. The place of the reader does not matter: their own words
+    cannot spoil the book.
+    """
+    near = (
+        "[" + ",".join(f"{x:.6f}" for x in query.english_vector) + "]"
+        if (query.english_vector)
+        else None
+    )
+    more = """, (select max(1 - (m.embedding
+        operator(extensions.<=>) %(vector)s::extensions.vector)) from memories m
+      where m.reader_id = e.reader_id and m.status = 'active'
+        and m.event_ids @> array[e.event_id]) as closeness"""
+    rows = await (
+        await conn.execute(
+            f"with found as ({_SAVED.format(more=more)} where {_ALLOWED}"
+            "  and (e.book_id = %(book)s or e.book_id is null) and e.event_id <> %(before)s"
+            # A note on marked words has two events. The one with the note has both texts.
+            "  and not (e.event_type = 'PASSAGE_HIGHLIGHTED' and exists (select 1"
+            "    from reader_events a where a.reader_id = e.reader_id"
+            "    and a.event_type = 'ANNOTATION_CREATED'"
+            "    and a.payload ->> 'highlight_id' = e.payload ->> 'highlight_id')))"
+            " (select * from found order by closeness desc nulls last limit %(half)s)"
+            " union (select * from found order by created_at desc limit %(half)s)",
+            {
+                "reader": reader_id,
+                "book": book_id,
+                "before": before,
+                "vector": near,
+                "half": MAX_READ // 2,
+            },
+        )
+    ).fetchall()
+    # An earlier "what did I say about him?" is not an answer to the same question. The same words
+    # said twice are shown once, as they were said last.
+    last = {
+        " ".join(r["words"].lower().split()): r
+        for r in sorted(rows, key=lambda r: r["created_at"])
+        if r["words"]
+    }
+    return [
+        r
+        for r in last.values()
+        if r["event_type"] != "QUESTION_ASKED" or not can_be_about_reader(r["words"])
+    ]
+
+
+async def closest(
+    sarvam: SarvamClient,
+    log: CallLog,
+    rows: list[dict[str, Any]],
+    query: SearchQuery,
+    selected: set[UUID],
+) -> list[dict[str, Any]]:
+    """The few that fit the question best, in order of time. The newest one is always there."""
+    rows = sorted(rows, key=lambda r: r["created_at"])
+    if len(rows) <= MAX_SAVED:
+        return rows
+    asked = [v for v in (query.vector, query.english_vector) if v]
+    vectors: list[list[float]] = []
+    if asked:
+        texts = [f"title: none | text: {r['words'][:400]} {(r['about'] or '')[:200]}" for r in rows]
+        try:
+            vectors = await sarvam.embed(texts, log)
+        except SarvamError:
+            vectors = []  # The memories have their own vectors, and the newest words come first.
+
+    def score(i: int) -> float:
+        own = max((_cosine(v, vectors[i]) for v in asked), default=0.0) if vectors else 0.0
+        near = 0.2 if rows[i]["passage_id"] in selected else 0.0
+        return max(own, rows[i]["closeness"] or 0.0) + near
+
+    order = sorted(range(len(rows)), key=lambda i: (score(i), i), reverse=True)
+    kept = [i for i in order if i not in (0, len(rows) - 1)][: MAX_SAVED - 2]
+    return [rows[i] for i in sorted([0, *kept, len(rows) - 1])]
+
+
+def _cosine(a: list[float], b: list[float]) -> float:
+    size = math.hypot(*a) * math.hypot(*b)
+    return sum(x * y for x, y in zip(a, b, strict=True)) / size if size else 0.0
+
+
+async def shown(
+    conn: Connection, reader_id: UUID, answers: dict[UUID, dict[str, Any]]
+) -> dict[UUID, list[dict[str, Any]]]:
+    """The saved words next to each answer, by the id of the answer.
+
+    `answers` holds the payloads. An answer keeps only the ids of the events. So words that the
+    reader deleted, corrected or took back later are gone from the old answers too.
+    """
+    ids = {i for payload in answers.values() for i in payload.get("own_event_ids") or []}
+    if not ids:
+        return {}
+    rows = await (
+        await conn.execute(
+            f"{_SAVED.format(more='')} where {_ALLOWED} and e.event_id = any(%(ids)s::uuid[])"
+            " order by e.created_at",
+            {"reader": reader_id, "ids": list(ids)},
+        )
+    ).fetchall()
+    return {
+        answer: [
+            {
+                "memory_id": None,
+                "event_id": row["event_id"],
+                "kind": "own_words",
+                "text": row["words"],
+                "note": say(
+                    row["words"], row["event_type"], payload["answer_language"], row["about"]
+                ),
+                "created_at": row["created_at"],
+                "chapter_title": row["chapter_title"],
+            }
+            for row in rows
+            if str(row["event_id"]) in payload.get("own_event_ids", [])
+        ]
+        for answer, payload in answers.items()
+    }
 
 
 async def with_own_words(
@@ -59,10 +226,18 @@ async def load(conn: Connection, reader_id: UUID, ids: list[UUID]) -> dict[UUID,
     return {row["id"]: row for row in rows}
 
 
+async def notes_of(
+    conn: Connection, reader_id: UUID, answer_id: UUID, payload: dict[str, Any]
+) -> list[dict[str, Any]]:
+    """What stands next to one answer: the memories behind it, and the reader's own words."""
+    own = await shown(conn, reader_id, {answer_id: payload})
+    return [*(await recall.notes_of(conn, reader_id, answer_id)), *own.get(answer_id, [])]
+
+
 def say(words: str, event_type: str, language: str, about: str | None = None) -> str:
     """`about` is the passage text that the reader had selected."""
     words = _cut(words, MAX_CHARS)
-    kind = "asked" if event_type == "QUESTION_ASKED" else "noted"
+    kind = {"QUESTION_ASKED": "asked", "PASSAGE_HIGHLIGHTED": "marked"}.get(event_type, "noted")
     said = _FRAMES[kind][language].format(words=words)
     return f"{said} (“{_cut(about, 60)}”)" if about and len(words) <= VAGUE else said
 

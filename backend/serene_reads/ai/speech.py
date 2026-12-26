@@ -11,7 +11,7 @@ from serene_reads.ai.sarvam import CallLog, SarvamClient, SarvamError
 from serene_reads.ai.validation import MAX_ANSWER_CHARS
 from serene_reads.db import Database
 from serene_reads.errors import ApiError, not_found
-from serene_reads.memory.recall import notes_of
+from serene_reads.memory.own_words import notes_of
 from serene_reads.reading.books import get_book
 
 MAX_SECONDS = 30.0
@@ -100,7 +100,7 @@ async def speak_explanation(
             raise not_found("This explanation")
         await enforce_limits(conn, reader_id, sarvam)
         text = event["payload"]["answer"]
-        for memory in await notes_of(conn, reader_id, event_id):
+        for memory in await notes_of(conn, reader_id, event_id, event["payload"]):
             if memory["note"] and len(text) + len(memory["note"]) < MAX_ANSWER_CHARS:
                 text = f"{text} {memory['note']}"
     log = CallLog()
