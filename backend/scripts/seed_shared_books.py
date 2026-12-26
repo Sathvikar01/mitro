@@ -8,12 +8,12 @@ import sys
 from pathlib import Path
 
 import psycopg
-from psycopg.rows import dict_row
-
 from mitro.ai.sarvam import CallLog, SarvamClient
 from mitro.config import ROOT, get_settings
-from mitro.ingestion import build_book, parse_file
 from mitro.reading.books import add_embeddings, insert_book
+from psycopg.rows import dict_row
+
+from mitro.ingestion import build_book, parse_file
 
 RIGHTS = {
     "alices-adventures-in-wonderland.epub": "Public domain. Lewis Carroll (1832-1898), 1865.",

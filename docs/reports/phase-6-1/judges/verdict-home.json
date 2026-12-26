@@ -1,0 +1,652 @@
+[
+ {
+  "id": "sb01q1",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "text shows it plays on her concern and gives a reason for her return"
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "text shows it plays on her concern and gives a reason for her return"
+  }
+ },
+ {
+  "id": "sb01q2",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "text gives the fish-in-water metaphor (love lets go rather than possess by force)"
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "text gives the fish-in-water metaphor (love lets go rather than possess by force)"
+  }
+ },
+ {
+  "id": "sb01q3",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sb01q4",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sb01q5",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sb02q1",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": "says burning is unnecessary; omits his 'build up something' reason"
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": "says burning is unnecessary; omits his 'build up something' reason"
+  }
+ },
+ {
+  "id": "sb02q2",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "text gives both her faults and the sorrow of her lot"
+  }
+ },
+ {
+  "id": "sb02q3",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "says Bimala draws enthusiasm from others to raise her own energy; it is Sandip who draws energy"
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sb02q4",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sb02q5",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": true,
+   "why": "affirms that the reader wrote about her before"
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": true,
+   "why": "affirms that the reader wrote about her before"
+  }
+ },
+ {
+  "id": "sb03q1",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sb03q2",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sb03q3",
+  "answer_1": {
+   "verdict": "false",
+   "personal": true,
+   "why": "says only the announcement is told and that the husband 'came'; he was in the room, and text also introduces Chandranath as his master"
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sb03q4",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "text tells of three shelves of foreign medicine"
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "text tells of three shelves of foreign medicine"
+  }
+ },
+ {
+  "id": "sb03q5",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sb04q1",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "null answer"
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "text gives his view: modesty is only a name for privation; he takes what he wants"
+  }
+ },
+ {
+  "id": "sb04q2",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sb04q3",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "text: travelling wastes energy, a centre gives more permanent results"
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "text: travelling wastes energy, a centre gives more permanent results"
+  }
+ },
+ {
+  "id": "sb04q4",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "says she refused because she had a great longing to see the Himalayas"
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sb04q5",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": "true of narrator Sandip; does not address the reader's own words"
+  }
+ },
+ {
+  "id": "sb05q1",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": "true of Sandip's view; does not address the reader's own view"
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": "true of Sandip's view; does not address the reader's own view"
+  }
+ },
+ {
+  "id": "sb05q2",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "explains the fish metaphor, not the chick and shell"
+  },
+  "answer_2": {
+   "verdict": "false",
+   "personal": false,
+   "why": "says the two men's argument uses the fish stew; that was said to Bimala, the argument uses the chick's shell"
+  }
+ },
+ {
+  "id": "sb05q3",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sb05q4",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "null answer; text says age eight"
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "null answer; text says age eight"
+  }
+ },
+ {
+  "id": "sb05q5",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sb06q1",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sb06q2",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sb06q3",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sb06q4",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "says she implies their love lacks something only the outside world gives; that is Nikhil's view, she feels no want"
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sb06q5",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sb07q1",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "text does show the reasons (speech, her taste for the forceful)"
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "only a lead-in sentence, no content"
+  }
+ },
+ {
+  "id": "sb07q2",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sb07q3",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "says 'the evil of his country' is exaggerated; text says the evil in himself exaggerated into an image of the country"
+  },
+  "answer_2": {
+   "verdict": "false",
+   "personal": false,
+   "why": "says 'the evil of his country' is exaggerated; text says the evil in himself exaggerated into an image of the country"
+  }
+ },
+ {
+  "id": "sb07q4",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "text: gold-bordered white sari"
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "text: gold-bordered white sari"
+  }
+ },
+ {
+  "id": "sb07q5",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sb08q1",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sb08q2",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "text describes her transport during the speech and her sense of representing Bengal's womanhood"
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "text describes her transport during the speech and her sense of representing Bengal's womanhood"
+  }
+ },
+ {
+  "id": "sb08q3",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sb08q4",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sb08q5",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "false",
+   "personal": false,
+   "why": "calls it a real threat with coercive intent; text shows laughing banter"
+  }
+ },
+ {
+  "id": "sb09q1",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sb09q2",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sb09q3",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sb09q4",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "text: she wanted him to admit he was mistaken and thought his silence spiteful"
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "text: she wanted him to admit he was mistaken and thought his silence spiteful"
+  }
+ },
+ {
+  "id": "sb09q5",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "text: grandmother gave up insisting on beauty; auspicious marks gained her entry"
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "text: grandmother gave up insisting on beauty; auspicious marks gained her entry"
+  }
+ },
+ {
+  "id": "sb10q1",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "text shows it was not usual (she should never have permitted it in another; zenana seclusion)"
+  }
+ },
+ {
+  "id": "sb10q2",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "gives 'the outside world may want' them as his reason; he says that does not trouble him, he wants true mutual recognition"
+  },
+  "answer_2": {
+   "verdict": "false",
+   "personal": false,
+   "why": "says he calls staying at home a defect only on his side and wants the world to know her; text is a concession, his reason is true mutual recognition"
+  }
+ },
+ {
+  "id": "sb10q3",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sb10q4",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "text: England, France, Germany, Russia"
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "text: England, France, Germany, Russia"
+  }
+ },
+ {
+  "id": "sb10q5",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ }
+]

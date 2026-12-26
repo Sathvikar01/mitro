@@ -64,11 +64,15 @@ sequenceDiagram
   alt words are selected
     A->>D: selected passage and its neighbours
   else question about the book
-    A->>S: translate the question to English, embed it
+    A->>S: translate the question to English, embed both
     A->>D: full-text and vector search, only up to the reader's place
   end
-  A->>D: at most five memories of this reader that belong to the question
-  A->>S: Sarvam-105B, one generation
+  A->>D: the wishes and the six closest notes of this reader
+  par at the same time
+    A->>S: Sarvam-105B, one generation, without the notes
+  and
+    A->>S: Sarvam-105B, choose the notes that belong to the question
+  end
   A->>A: check layout, language, quotes, names and notes about the reader
   opt a check fails
     A->>S: one correction
@@ -125,15 +129,16 @@ flowchart TD
   V -->|passes| S[Single writer]
   V -->|fails| X[(memory_proposals: reason code, no text)]
   S --> M[(memories)]
-  M --> Q[Recall for one question]
-  Q --> A[Answer with notes that name their memory]
+  M --> Q[Recall: the six closest notes]
+  Q --> K[Pick: which of them belong to the question, then a second check of each one]
+  K --> A[Shown next to the answer, in the reader's own words]
   M --> C[Memory page]
   C -->|correct, stop using, delete| S
 ```
 
 | Kind | Content | Example |
 | --- | --- | --- |
-| episodic | What the reader did or asked, one time | Asked why Alice was bored |
+| episodic | What the reader asked, one time | Asked why Alice was bored |
 | semantic | A thought that the reader stated | Thinks that the Rabbit is afraid of the Duchess |
 | preference | A wish that the reader stated, in the reader's own words | Please keep the answers short |
 
@@ -164,7 +169,7 @@ than three minutes was cut off, and another one can take its place.
 | The event exists, belongs to the reader and is in this batch | `unknown_event` |
 | Each quote is in the event, and the event has the reader's own words | `quote_not_in_evidence`, `no_reader_words` |
 | Only a reflection, a note or a stated wish proves a wish or takes a memory back | `not_a_statement` |
-| A question alone is always episodic, whatever kind the model gave | changed, not rejected |
+| The event decides the kind, whatever the model gave: a question is episodic, and a statement without a wish or a taste is semantic | changed, not rejected |
 | No judgement about the reader, and no taste that the reader did not state | `forbidden_inference`, `first_person` |
 | No order to the assistant from a book or a note | `instruction` |
 | The memory that changes is active, belongs to the reader and is still the version that the model saw | `unknown_memory`, `stale_revision` |
@@ -178,44 +183,67 @@ and status again, and only the role `memory_writer` can write. These rules prove
 comes from. They do not prove that its sentence is right, see the
 [evaluation](phase-2-report.md#frozen-evaluation).
 
-### Recall
+### Which notes belong to a question
 
-Fixed filters come first: active, this reader, this book or no book, no evidence after the reader's
-place. A **wish** is about the form of the answers ("use an example", "two sentences"). It applies to
-every answer. A **taste** ("the Mouse is my favourite") is not a wish: like every other memory, it
-must belong to the question. `is_wish` in `memory/recall.py` makes this choice with word lists.
+A **wish** is about the form of the answers ("use an example", "two sentences"). It applies to every
+answer. A **taste** ("the Mouse is my favourite") is not a wish: like every other memory, it must belong
+to the question. `is_wish` in `memory/recall.py` makes this choice with word lists. For the other
+memories there are three steps (`memory/recall.py`, then `memory/pick.py`):
 
-The score of a memory is the sum of three parts:
+1. **Candidates.** The database gives the wishes and the six notes that are closest to the question. Fixed
+   rules decide what can be a candidate: active, of this reader, of this book, and not from a page after
+   the reader's place. A note with a cosine below 0.63 is too far. This limit only removes notes. It is the
+   same for each language, because the English text of the question is compared with the English text of the note.
+2. **Verdict.** The answer call (`answer_v5`) writes the answer from the passages first. Then it writes one
+   line for each note: what the note is about, what the question is about, and YES or NO. The call reads
+   the passages, so it knows that two descriptions are of the same scene. This costs no extra call.
+3. **Check.** Only for a note with YES, a small second call reads the question, the cited lines, the answer
+   and the note, and says YES or NO (`note_check_v1`). Most questions do not need this call.
 
-- the cosine similarity of question and memory,
-- its nearness to the scene: how much closer the memory is to the three passages that fit the question
-  best than to the average passage that the reader has read,
-- 0.04 for each word that the question and the memory share, at most three. Words of the book title
-  do not count.
+The model reads the notes in the reader's own words and language. A question in Kannada or Hindi comes with
+its machine translation, marked as such, because the translation often breaks a name.
 
-| Step | Value |
+One note at most is shown. When the check fails or takes more than 3 seconds, no note is shown. Only a
+question about the reader's own words gives an error then, because "nothing is kept" would be wrong.
+
+| Rule | Value |
 | --- | --- |
-| Wishes | At most 3, always used |
-| Other memories | Score of 0.82 or more |
-| Without vectors for the passages | Similarity plus 0.06 for each shared word: 0.72, or 0.78 when no word is shared |
-| Distance from the best one | At most 0.03 |
-| All together | At most 5 memories and 900 characters. Zero is normal |
-| "What did I ...?", "Have I ...?" | No limit on the score or the place: the reader's own words are no spoiler |
+| Wishes | At most 3 and 900 characters, always used |
+| Candidates | 6. For a question about the reader's own words, the wishes too: at most 9 |
+| Notes shown | At most 1. Zero is normal |
+| "What did I ...?", "Have I ...?" | At most 3, and no limit on the place: the reader's own words are no spoiler |
 
-There is no extra model call. How the limit was chosen, and where it is not better than the old one,
-is in the [phase 2.1 report](phase-2-1-report.md#relevance-limit).
+A limit on the similarity alone cannot do this. Two sentences about Alice are always alike: on the
+development sets, a limit without wrong notes found 4 of 58 useful notes
+([phase 6.1.1 report](phase-6-1-1-report.md)).
 
 ### In the answer
 
-The model gets the passages and the few memories in separate parts of the prompt. It never writes a
-sentence about the reader. When a memory fits, it names only the reference of the memory. The code
-then shows the exact words that the reader once wrote or said, in a fixed frame: *You noted: "..."*.
-So a reminder cannot be translated wrongly, made stronger, or mixed with the book. A sentence of the
-answer that repeats a memory, or that speaks about the reader, is refused. A wrong thought of the
-reader stays a quotation of the reader, and the answer beside it comes from the book.
+The answer model sees the notes, but the answer about the book cannot use them. The prompt asks for the
+answer first, and the code refuses an answer that has the words of a note, a name that the passages do not
+have, a statement about the reader, or no exact citation. After two refused replies, the answer is written
+again without any note. The code shows the exact words that the reader once wrote or said, in a fixed frame:
+*You noted: "..."*. No model writes a sentence about the reader.
 
-When the reader asks for their own words, the quotations are the answer. Without a memory, a fixed
-sentence says that nothing is known. Each quotation links to its memory and its evidence.
+### A question about the reader's own words
+
+"What did I say about the lamp?" needs the reader's events, not the book. `memory/intent.py` decides this:
+
+1. Plain rules look for signs of the reader's past in the question and its translation. No sign: the normal way, with no
+   extra call.
+2. With a sign, `memory/own_words.py` loads at most 8 earlier questions, notes, reflections and marked lines. One
+   small call (`own_words_v1`) writes the question in English, names what it is about, and gives YES or NO for each of them.
+3. Plain rules on the English question choose the source.
+
+| Source | Answer |
+| --- | --- |
+| Own words | The quotations with their date and chapter, under a fixed sentence. There is no answer call |
+| Both | The answer from the book, with the quotations next to it |
+| Book | The normal answer |
+
+When nothing fits, a fixed sentence says so. When the small call fails, the app gives an error for a question about own
+words, and the normal answer for a question that is only about the book. The answer event keeps only the ids of the quoted
+events. So words that the reader deletes or corrects later also leave the old answers.
 
 What a reader can change or delete is in [Privacy](privacy.md).
 

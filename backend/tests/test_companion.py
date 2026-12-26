@@ -11,9 +11,6 @@ import httpx
 import psycopg
 import pytest
 from conftest import SUPABASE, FakeSarvam, Reader
-from pydantic import SecretStr
-from test_isolation import COMPANION
-
 from mitro.ai.retrieval import Passage
 from mitro.ai.validation import InvalidAnswer
 from mitro.companion.briefing import _spoken, check_brief, mp3_seconds
@@ -21,6 +18,8 @@ from mitro.companion.plan import minutes_in
 from mitro.companion.replies import choose_way
 from mitro.companion.telegram import Telegram
 from mitro.config import Settings
+from pydantic import SecretStr
+from test_isolation import COMPANION
 
 LETTER = "In the morning Meera found a torn letter under the lamp."
 
@@ -784,3 +783,13 @@ def test_a_stranger_cannot_touch_the_companion(
             assert conn.execute(f"select * from {table}").fetchall() == []
         with pytest.raises(psycopg.errors.InsufficientPrivilege):
             conn.execute("insert into telegram_links values (%s, 5)", (stranger.id,))
+
+
+def test_telegram_shows_the_own_words_that_the_answer_points_to(
+    reader: Reader, telegram: FakeTelegram, book: str
+) -> None:
+    chat = chat_id()
+    link(reader, chat)
+    send(reader, book, "The lamp makes me think of home")
+    update(reader, chat, text="What did I say about the lamp?")
+    assert "You noted: “The lamp makes me think of home”" in telegram.sent[-1][1]

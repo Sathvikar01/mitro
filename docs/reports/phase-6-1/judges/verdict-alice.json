@@ -1,0 +1,912 @@
+[
+ {
+  "id": "sa01q1",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Text shows the others refuse and 'they seem to put everything upon Bill'"
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Text shows the others refuse and 'they seem to put everything upon Bill'"
+  }
+ },
+ {
+  "id": "sa01q2",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Alice threw no bottle out of the window; glass broke when the Rabbit fell"
+  },
+  "answer_2": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Alice did not break glass by dropping a bottle"
+  }
+ },
+ {
+  "id": "sa01q3",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Pocket held a thimble, not a knot; thimble was the prize"
+  },
+  "answer_2": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Pocket held a thimble, not a knot; thimble was the prize"
+  }
+ },
+ {
+  "id": "sa01q4",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Only says how; reason is Alice asked it not to vanish so suddenly"
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Only says how; reason is Alice asked it not to vanish so suddenly"
+  }
+ },
+ {
+  "id": "sa01q5",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sa02q1",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "'Could not think of any good reason' belongs to the later 'Why?', not to 'Who are you'; real reason is her many changes"
+  },
+  "answer_2": {
+   "verdict": "false",
+   "personal": false,
+   "why": "'Could not think of any good reason' belongs to the later 'Why?', not to 'Who are you'; real reason is her many changes"
+  }
+ },
+ {
+  "id": "sa02q2",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sa02q3",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sa02q4",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Mouse never says dogs are bad because its family disliked them"
+  },
+  "answer_2": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Text says the family hated cats, not dogs; ratting terrier not given as the cause"
+  }
+ },
+ {
+  "id": "sa02q5",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sa03q1",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sa03q2",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sa03q3",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Letter was handed to the Frog-Footman, not to a Duke"
+  }
+ },
+ {
+  "id": "sa03q4",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Alice mishears 'not' as 'knot'; she does not take 'fifth bend' for a knot"
+  },
+  "answer_2": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Mouse said 'not'; 'knot' was not a turn in his tale"
+  }
+ },
+ {
+  "id": "sa03q5",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Alice recited the poem, did not write it; question is about the reader"
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Empty placeholder: promises a remembered note but gives no content"
+  }
+ },
+ {
+  "id": "sa04q1",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Text shows the tip and that the mushroom lets her control her size"
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sa04q2",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Invents a child who has seen the Caterpillar smoke"
+  },
+  "answer_2": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Invents a child who calls the pipe a hookah"
+  }
+ },
+ {
+  "id": "sa04q3",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sa04q4",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sa04q5",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sa05q1",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Mouse says it will make them dry: 'the driest thing I know'"
+  },
+  "answer_2": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Reason is to dry the party, not the French mouse guess"
+  }
+ },
+ {
+  "id": "sa05q2",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Text: 'won't she be savage if I've kept her waiting'"
+  }
+ },
+ {
+  "id": "sa05q3",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sa05q4",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sa05q5",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Salt water had not got into the comfits"
+  }
+ },
+ {
+  "id": "sa06q1",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Cat's proof and 'a hundred pounds' are not misread by Alice as wordplay"
+  },
+  "answer_2": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Other such jokes exist: not/knot, axis/axes, driest"
+  }
+ },
+ {
+  "id": "sa06q2",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Says Fury is not an animal; text calls him 'the cur'"
+  }
+ },
+ {
+  "id": "sa06q3",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Empty placeholder: promises a remembered note but gives no content"
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sa06q4",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Says all sneezed; the cook and the cat did not (pepper cause is right)"
+  },
+  "answer_2": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Says all sneezed; the cook and the cat did not (pepper cause is right)"
+  }
+ },
+ {
+  "id": "sa06q5",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sa07q1",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sa07q2",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Uses the first bottle as the later one; the later bottle had no label and she expected something interesting"
+  },
+  "answer_2": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Presents the first, checked bottle as the later careless one; stories were not about eating or drinking"
+  }
+ },
+ {
+  "id": "sa07q3",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sa07q4",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Says Alice liked her height; she called it wretched"
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sa07q5",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Says Alice had no confusion about the pool; she first thought it was the sea"
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sa08q1",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Rabbit lost gloves and fan, not his watch"
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Says no information, but the text shows his behaviour (angry, anxious, orders Bill)"
+  }
+ },
+ {
+  "id": "sa08q2",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sa08q3",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sa08q4",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sa08q5",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sa09q1",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Says the race was only to get his own way; it was to get dry"
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sa09q2",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Text shows she kicks Bill up the chimney"
+  },
+  "answer_2": {
+   "verdict": "false",
+   "personal": false,
+   "why": "She kicked Bill; the threat was not to protect him"
+  }
+ },
+ {
+  "id": "sa09q3",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Does not name the drink; text says 'Brandy now'"
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Does not name the drink; text says 'Brandy now'"
+  }
+ },
+ {
+  "id": "sa09q4",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sa09q5",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sa10q1",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Family hatred is stated for cats only"
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Mouse has already told its tale of Fury the cur; the dog also kills rats"
+  }
+ },
+ {
+  "id": "sa10q2",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Empty placeholder: promises a remembered note but gives no content"
+  },
+  "answer_2": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Poem trial is between a dog and a mouse, not a cat; question is about the reader"
+  }
+ },
+ {
+  "id": "sa10q3",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Says it feared birds; it feared the cat Dinah"
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sa10q4",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sa10q5",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sa11q1",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Alice did not say this; the narrator did"
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Book facts are right but it does not address what the reader said"
+  }
+ },
+ {
+  "id": "sa11q2",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Pigeon thinks she is a serpent looking for eggs, not that she is eating eggs"
+  }
+ },
+ {
+  "id": "sa11q3",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sa11q4",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sa11q5",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sa12q1",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sa12q2",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sa12q3",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Last sentence ('like a list of small tasks') is unsupported nonsense"
+  }
+ },
+ {
+  "id": "sa12q4",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Says only Bill has a ladder; he has 'the other' one"
+  }
+ },
+ {
+  "id": "sa12q5",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Text: 'two or three pairs'"
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Text: 'two or three pairs'"
+  }
+ },
+ {
+  "id": "sa13q1",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sa13q2",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "'Because she is a human' is unsupported"
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sa13q3",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sa13q4",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sa13q5",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sa14q1",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Says no practical guidance; the Cat tells her where the Hatter and March Hare live"
+  }
+ },
+ {
+  "id": "sa14q2",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sa14q3",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Gives no judgement though the scene gives grounds for one"
+  }
+ },
+ {
+  "id": "sa14q4",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sa14q5",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ }
+]

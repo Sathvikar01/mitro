@@ -20,6 +20,9 @@ two books that you read.
 | Phase 3: daily briefing, voice replies | Done in the app. Telegram is built, but no bot is connected |
 | Phase 4: links between books | Done. Links are rare |
 | Phase 5: evaluation | Done with synthetic readers and AI judges. [Report](docs/evaluation-report.md) |
+| Phase 6.1: memory quality | Measured on a sealed set. [Report](docs/phase-6-1-report.md) |
+| Phase 6.1.1: better use of memory | Measured on a new sealed set. 90% use is not reached. [Report](docs/phase-6-1-1-report.md) |
+| Phase 6.1 closure: questions about own words | A router and the reader's exact words. [Report](docs/phase-6-1-closure-report.md) |
 | Largest open point | No real person has used the app in a complete, agreed session |
 
 ## Try it first
@@ -53,7 +56,10 @@ two books that you read.
 | `backend/mitro/memory/dream.py` | Reads finished sessions, asks the model for proposals |
 | `backend/mitro/memory/gate.py` | Fixed rules that accept or reject a proposal |
 | `backend/mitro/memory/writer.py` | **The only code that writes memories** |
-| `backend/mitro/memory/recall.py` | Chooses the few memories for one question |
+| `backend/mitro/memory/recall.py` | Finds the wishes and the closest notes for one question |
+| `backend/mitro/memory/pick.py` | A small model call checks the notes that the answer call chose |
+| `backend/mitro/memory/intent.py` | Is a question about the book, the reader's own words, or both? |
+| `backend/mitro/memory/own_words.py` | Loads the reader's own events that may be shown |
 | `backend/mitro/prompts/` | The prompts, each under 100 lines |
 | `web/components/reader/` | The reader and the question panel |
 | `web/app/memory/` | The Memory page |
@@ -62,7 +68,7 @@ two books that you read.
 The path of a memory:
 
 ```text
-reader's words -> dream.py proposes -> gate.py checks -> writer.py stores -> recall.py finds -> answers.py uses
+reader's words -> dream.py proposes -> gate.py checks -> writer.py stores -> recall.py finds -> answers.py chooses -> pick.py checks -> answers.py shows
 ```
 
 ## Run it

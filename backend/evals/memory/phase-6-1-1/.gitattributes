@@ -1,0 +1,2 @@
+# The hashes in SEALED.sha256 are of the exact bytes.
+*.json -text

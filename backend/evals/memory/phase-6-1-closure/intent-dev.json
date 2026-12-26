@@ -1,0 +1,85 @@
+{
+"about": "Development questions for the intent router. Written by an AI model (Claude), not by readers. The histories are the development histories of phase 6.1.1. gold: the events that answer the part about the reader. ok: events that are also acceptable. selection: words of the book.",
+"questions": {
+"da01": [
+ ["What did I say about the lizard?", "en", "mine", "j", "", null],
+ ["What did I think of this?", "en", "mine", "d", "", "Oh dear! Oh dear! I shall be late!"],
+ ["Which line did I mark in the first chapter?", "en", "mine", "c", "", null],
+ ["What was the last thing I wrote?", "en", "mine", "l", "", null],
+ ["Did I ever say anything about the Cheshire Cat?", "en", "mine", "", "", null],
+ ["What was my question about the Mouse?", "en", "mine", "h", "", null],
+ ["I compared Bill to someone from an office. Who gets kicked out of the chimney in the book, and what was my comparison?", "en", "both", "j", "", null],
+ ["I think the thimble was a silly prize. Who gives it back to her?", "en", "book", "", "", null],
+ ["Why does Alice keep saying \"I said what I mean\"?", "en", "book", "", "", null],
+ ["ಬಿಲ್ ಹಲ್ಲಿ ಬಗ್ಗೆ ನಾನು ಏನು ಬರೆದಿದ್ದೆ?", "kn", "mine", "j", "", null]
+],
+"da05": [
+ ["What do I think of Alice now?", "en", "mine", "d", "a", null],
+ ["What did I say about this line?", "en", "mine", "e", "", "Then it doesn’t matter which way you go"],
+ ["Did I ask anything about the mouse?", "en", "mine", "b", "", null],
+ ["Was I right about the brass plate, does the Rabbit really have one?", "en", "both", "c", "", null],
+ ["What did I say about the Dormouse?", "en", "mine", "", "", null],
+ ["Which words about the grin did I highlight?", "en", "mine", "f", "", null],
+ ["I felt the Cat was wise. What does he tell her about being mad?", "en", "book", "", "", null],
+ ["brass plate bagge naanu en andidde?", "kn", "mine", "c", "", null],
+ ["mouse ke baare mein maine kya poocha tha?", "hi", "mine", "b", "", null]
+],
+"da06": [
+ ["कॉकस रेस के बारे में अब मेरी क्या राय है?", "hi", "mine", "d", "a", null],
+ ["मैंने चूहे के बारे में क्या पूछा था?", "hi", "mine", "b", "", null],
+ ["Caterpillar ke baare mein maine kya kaha tha?", "hi", "mine", "e", "f", null],
+ ["Caterpillar Alice se kya poochta hai, aur maine uske baare mein kya bola tha?", "hi", "both", "e", "f", null],
+ ["मैंने डचेस के बारे में क्या लिखा था?", "hi", "mine", "", "", null],
+ ["मुझे लगा कि डोडो बहुत होशियार है, क्या वह सच में जीतने वालों को इनाम देता है?", "hi", "book", "", "", null],
+ ["मैंने अभी पढ़ा कि ऐलिस छोटी हो गई, वह छोटी कैसे हुई?", "hi", "book", "", "", null],
+ ["What did I say about the Eaglet?", "en", "mine", "c", "", null]
+],
+"dc02": [
+ ["ऐलिस के जूतों वाली बात पर मैंने क्या लिखा था?", "hi", "mine", "a", "", null],
+ ["यहाँ मुझे क्या लगा था?", "hi", "mine", "b", "", "Who in the world am I?"],
+ ["Magarmacch wali kavita par mera sawaal kya tha?", "hi", "mine", "d", "", null],
+ ["मैंने कौन सी पंक्ति चुनी थी?", "hi", "mine", "g", "b", null],
+ ["क्या मैंने मार्च हेयर के बारे में कुछ कहा था?", "hi", "mine", "", "", null],
+ ["चूहा नाराज़ क्यों होता है, और मैंने ऐलिस की इस आदत पर क्या कहा था?", "hi", "both", "e", "", null],
+ ["ऐलिस ने कहा \"मैं मेबल हूँ\", उसने ऐसा क्यों सोचा था?", "hi", "book", "", "", null]
+],
+"dc05": [
+ ["ಪಾರಿವಾಳದ ಬಗ್ಗೆ ನನ್ನ ಅಭಿಪ್ರಾಯ ಏನಿತ್ತು?", "kn", "mine", "d", "", null],
+ ["ಅಣಬೆ ಬಗ್ಗೆ ನಾನು ಏನು ಕೇಳಿದ್ದೆ?", "kn", "mine", "c", "", null],
+ ["ಇದನ್ನ ಓದಿ ನನಗೆ ಏನು ಅನ್ನಿಸಿತ್ತು?", "kn", "mine", "e", "", "little girls eat eggs quite as much as serpents do"],
+ ["Father William padya bagge naanu en helidde?", "kn", "mine", "f", "", null],
+ ["ಬಿಳಿ ಮೊಲದ ಬಗ್ಗೆ ನಾನು ಏನಾದರೂ ಬರೆದಿದ್ದೆನಾ?", "kn", "mine", "", "", null],
+ ["ಕಂಬಳಿಹುಳು ಆಲಿಸ್‌ಗೆ ಏನು ಕೇಳುತ್ತೆ, ಮತ್ತು ಅದರ ಬಗ್ಗೆ ನಾನು ಏನು ಹೇಳಿದ್ದೆ?", "kn", "both", "ab", "", null],
+ ["ನಾನು ಅಂದುಕೊಂಡೆ ಪಾರಿವಾಳ ಒಳ್ಳೇದು ಅಂತ, ಅದು ಆಲಿಸ್‌ನ ಹಾವು ಅಂತ ಯಾಕೆ ಕರೆಯುತ್ತೆ?", "kn", "book", "", "", null],
+ ["pigeon Alice na yaake haavu ante?", "kn", "book", "", "", null]
+],
+"dd01": [
+ ["ಬಿಮಲಾ ನಮಸ್ಕಾರ ಮಾಡೋದು ಓದಿ ನಾನು ಏನು ಬರೆದಿದ್ದೆ?", "kn", "mine", "a", "", null],
+ ["ಬಟ್ಟೆ ಸುಡೋದರ ಬಗ್ಗೆ ನನ್ನ ಪ್ರಶ್ನೆ ಏನಾಗಿತ್ತು?", "kn", "mine", "d", "", null],
+ ["ಈ ಸಾಲಿನ ಬಗ್ಗೆ ನಾನು ಏನು ಹೇಳಿದ್ದೆ?", "kn", "mine", "b", "", "I kept his letters in a sandalwood box"],
+ ["parade bagge nanna note enu?", "kn", "mine", "f", "", null],
+ ["ಅಮೂಲ್ಯನ ಬಗ್ಗೆ ನಾನು ಏನು ಹೇಳಿದ್ದೆ?", "kn", "mine", "", "", null],
+ ["ನಿಖಿಲ್ ಬಟ್ಟೆ ಸುಡೋದಕ್ಕೆ ಯಾಕೆ ಒಪ್ಪಲ್ಲ? ನಾನು ಇದನ್ನ ಮೊದಲು ಹೇಗೆ ಕೇಳಿದ್ದೆ?", "kn", "both", "d", "", null],
+ ["Which sentence did I underline about the storm?", "en", "mine", "e", "", null],
+ ["ಸಂದೀಪ್ ಭಾಷಣದಲ್ಲಿ ಏನು ಹೇಳಿದ?", "kn", "book", "", "", null]
+],
+"dd02": [
+ ["What did I call Sandip?", "en", "mine", "c", "", null],
+ ["What did I write about this?", "en", "mine", "d", "", "It flowered only that once"],
+ ["Does the book show that Sandip is a fraud like I said?", "en", "both", "c", "", null],
+ ["What did I think about Panchu?", "en", "mine", "", "", null],
+ ["चूज़े और अंडे के छिलके के बारे में मैंने क्या पूछा था?", "hi", "mine", "b", "", null],
+ ["bakri wali ghatna par maine kya likha tha?", "hi", "mine", "f", "", null],
+ ["I noticed Bimala is nervous. Why does she take the money?", "en", "book", "", "", null]
+],
+"dd06": [
+ ["What did I say about the mirror?", "en", "mine", "a", "", null],
+ ["What did I ask about the fish?", "en", "mine", "b", "", null],
+ ["What did my note about this say?", "en", "mine", "c", "", "goodness has a limit"],
+ ["ಖರ್ಜೂರದ ರಸದ ಯಂತ್ರದ ಬಗ್ಗೆ ನಾನು ಏನು ಹೇಳಿದ್ದೆ?", "kn", "mine", "d", "", null],
+ ["Why does she touch his feet, and what was my doubt about it?", "en", "both", "e", "", null],
+ ["What did I say about Sandip's speech?", "en", "mine", "", "", null],
+ ["Did Bimala ever say what I thought she would, that she hates the palace?", "en", "book", "", "", null]
+]
+}
+}

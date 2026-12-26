@@ -1,0 +1,241 @@
+"""The only code that changes memories. Each function needs a connection from `writer_tx`.
+
+The words of a memory never change. A new version is a new row that supersedes the old one, so
+the id is the revision: a change to an id that is no longer active is refused as stale.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Awaitable, Iterable
+from typing import Any
+from uuid import UUID
+
+from mitro.db import Connection
+from mitro.errors import ApiError, not_found
+from mitro.memory.gate import Draft, Kind, Rejected, check_safe
+
+from mitro import events
+
+SCHEMA_VERSION = 1
+MAX_EVIDENCE = 40
+
+
+async def lock(conn: Connection, reader_id: UUID) -> None:
+    """One change at a time for each reader, until the transaction ends."""
+    await conn.execute(
+        "select pg_advisory_xact_lock(hashtextextended('memories:' || %s::text, 0))", (reader_id,)
+    )
+
+
+async def add(
+    conn: Connection,
+    reader_id: UUID,
+    *,
+    kind: Kind,
+    text: str,
+    event_ids: Iterable[UUID],
+    book_id: UUID | None,
+    vector: str | None,
+    supersedes: UUID | None = None,
+) -> UUID:
+    if supersedes:
+        await _close(conn, reader_id, supersedes, "superseded")
+    row = await (
+        await conn.execute(
+            "insert into memories (reader_id, kind, text, event_ids, book_id, supersedes_id,"
+            " schema_version, embedding) values (%s, %s, %s, %s, %s, %s, %s,"
+            " %s::extensions.vector) returning id",
+            (
+                reader_id,
+                kind,
+                text,
+                list(dict.fromkeys(event_ids)),
+                book_id,
+                supersedes,
+                SCHEMA_VERSION,
+                vector,
+            ),
+        )
+    ).fetchone()
+    assert row is not None
+    return row["id"]
+
+
+async def apply(
+    conn: Connection, reader_id: UUID, draft: Draft, book_id: UUID | None, vector: str | None
+) -> UUID:
+    """Write one draft that passed the gate. Return the id of the memory that it made or closed."""
+    if draft.action == "retract":
+        assert draft.target is not None
+        await _close(conn, reader_id, draft.target.id, "retracted")
+        return draft.target.id
+    # A new version keeps the older evidence, also when the two contradict each other.
+    older = draft.target.event_ids if draft.target else []
+    event_ids = [*(e.event_id for e in draft.evidence), *older]
+    return await add(
+        conn,
+        reader_id,
+        kind=draft.kind,
+        text=draft.text,
+        event_ids=event_ids[:MAX_EVIDENCE],
+        book_id=None if draft.kind == "preference" else book_id,
+        vector=vector,
+        supersedes=draft.target.id if draft.target else None,
+    )
+
+
+async def correct(
+    conn: Connection, reader_id: UUID, memory_id: UUID, text: str, key: str, vector: str | None
+) -> UUID:
+    """Replace a memory with the reader's own words. The correction is the new evidence."""
+    await lock(conn, reader_id)
+    done = await events.find(conn, reader_id, f"memory-correction:{key}")
+    if done:
+        row = await (
+            await conn.execute(
+                "select id from memories where reader_id = %s and event_ids @> array[%s::uuid]"
+                " order by created_at limit 1",
+                (reader_id, done["event_id"]),
+            )
+        ).fetchone()
+        if row and done["payload"] == {"memory_id": str(memory_id), "text": text}:
+            return row["id"]
+        raise ApiError(409, "idempotency_conflict", "This action was already saved differently.")
+    try:
+        check_safe(text)
+    except Rejected as error:
+        raise ApiError(
+            422,
+            "not_a_memory",
+            "Mitro can only remember something about you and your reading, not an instruction.",
+        ) from error
+    old = await _get(conn, reader_id, await _newest(conn, reader_id, memory_id))
+    event, _ = await events.record(
+        conn,
+        reader_id,
+        events.MemoryCorrected(memory_id=memory_id, text=text),
+        f"memory-correction:{key}",
+        book_id=old["book_id"],
+        # The correction keeps the place of the old evidence, so the spoiler limit stays.
+        passage_id=old["passage_id"],
+    )
+    return await _or_conflict(
+        add(
+            conn,
+            reader_id,
+            kind=old["kind"],
+            text=text,
+            event_ids=[event["event_id"]],
+            book_id=old["book_id"],
+            vector=vector,
+            supersedes=old["id"],
+        )
+    )
+
+
+async def retract(conn: Connection, reader_id: UUID, memory_id: UUID) -> None:
+    """Stop using a memory, and keep it, so that old evidence cannot bring it back."""
+    await lock(conn, reader_id)
+    memory_id = await _newest(conn, reader_id, memory_id)
+    if (await _get(conn, reader_id, memory_id))["status"] == "retracted":
+        return
+    await _or_conflict(_close(conn, reader_id, memory_id, "retracted"))
+
+
+async def forget(conn: Connection, reader_id: UUID, memory_id: UUID) -> None:
+    """Delete a memory, the versions before it, and the corrections that repeat its words.
+
+    The database deletes the notes that used it. The reader's reflections, notes and questions
+    stay in History. They were read once and are not read again, so nothing comes back from them.
+    """
+    await lock(conn, reader_id)
+    await _get(conn, reader_id, memory_id)
+    rows = await (
+        await conn.execute(
+            "with recursive versions as ("
+            "  select id, supersedes_id, event_ids from memories where id = %s and reader_id = %s"
+            "  union all"
+            "  select m.id, m.supersedes_id, m.event_ids from memories m"
+            "  join versions v on m.id = v.supersedes_id where m.reader_id = %s"
+            ") select id, event_ids from versions",
+            (memory_id, reader_id, reader_id),
+        )
+    ).fetchall()
+    await conn.execute(
+        "delete from memories where reader_id = %s and id = any(%s)",
+        (reader_id, [row["id"] for row in rows]),
+    )
+    await conn.execute(
+        "delete from reader_events where reader_id = %s and event_type = 'MEMORY_CORRECTED'"
+        " and event_id = any(%s)",
+        (reader_id, [event_id for row in rows for event_id in row["event_ids"]]),
+    )
+
+
+async def save_notes(
+    conn: Connection, reader_id: UUID, explanation_id: UUID, notes: dict[UUID, str | None]
+) -> None:
+    """Connect an answer with the memories behind it. A memory that is closed now is left out."""
+    for memory_id, note in notes.items():
+        await conn.execute(
+            "insert into memory_notes (explanation_event_id, memory_id, reader_id, note)"
+            " select %s, m.id, m.reader_id, %s from memories m"
+            " where m.id = %s and m.reader_id = %s and m.status = 'active' on conflict do nothing",
+            (explanation_id, note, memory_id, reader_id),
+        )
+
+
+async def _close(conn: Connection, reader_id: UUID, memory_id: UUID, status: str) -> None:
+    result = await conn.execute(
+        "update memories set status = %s, updated_at = clock_timestamp()"
+        " where id = %s and reader_id = %s and status = 'active'",
+        (status, memory_id, reader_id),
+    )
+    if result.rowcount != 1:
+        raise Rejected("stale_revision")
+
+
+async def _newest(conn: Connection, reader_id: UUID, memory_id: UUID) -> UUID:
+    """The version in use, when the model replaced this one while the reader looked at it.
+
+    A version that the reader wrote, for example in another window, ends the search. Then the
+    change is a conflict, and the reader decides again.
+    """
+    row = await (
+        await conn.execute(
+            "with recursive versions as ("
+            "  select id, status, event_ids from memories where id = %s and reader_id = %s"
+            "  union all"
+            "  select m.id, m.status, m.event_ids from memories m"
+            "  join versions v on m.supersedes_id = v.id where m.reader_id = %s"
+            "    and not exists (select 1 from reader_events e where e.event_id = any(m.event_ids)"
+            "      and e.event_id <> all(v.event_ids) and e.event_type = 'MEMORY_CORRECTED')"
+            ") select id from versions where status = 'active'",
+            (memory_id, reader_id, reader_id),
+        )
+    ).fetchone()
+    return row["id"] if row else memory_id
+
+
+async def _get(conn: Connection, reader_id: UUID, memory_id: UUID) -> dict[str, Any]:
+    row = await (
+        await conn.execute(
+            "select m.id, m.kind, m.status, m.book_id,"
+            " (select p.id from reader_events e join passages p on p.id = e.passage_id"
+            "   where e.event_id = any(m.event_ids) order by p.seq desc limit 1) as passage_id"
+            " from memories m where m.id = %s and m.reader_id = %s",
+            (memory_id, reader_id),
+        )
+    ).fetchone()
+    if row is None:
+        raise not_found("This memory")
+    return row
+
+
+async def _or_conflict[T](change: Awaitable[T]) -> T:
+    try:
+        return await change
+    except Rejected as error:
+        raise ApiError(
+            409, "memory_changed", "This memory changed a moment ago. Look at it again."
+        ) from error

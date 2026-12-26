@@ -19,8 +19,9 @@ What the app keeps about a reader, who can see it, and what a deletion does.
 Row level security applies to each table. The team can use a history only when the reader agrees on
 the History page. Recordings are not stored.
 
-Sarvam receives the question, the passages, the few memories that belong to the question, and, for
-consolidation, the reader's own words of finished sessions. For a briefing it receives the passages
+Sarvam receives the question, the passages, and the wishes of the reader. To choose a note, it receives
+the six memories that are closest to the question, with the words of the reader and of the book behind
+them. When the reader asks for their own words, a small call receives at most 8 of their earlier questions, notes, reflections and marked lines from this book. When there are more, their text also goes to the embedding model. For consolidation it receives the reader's own words of finished sessions. For a briefing it receives the passages
 near the reader's place. It reads the finished text aloud, and this text can hold one sentence of the
 reader. For a link between books it receives passages that the reader has read in both books.
 

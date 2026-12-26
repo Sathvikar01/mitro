@@ -6,9 +6,8 @@ from typing import Any
 import psycopg
 import pytest
 from conftest import Reader
-from pydantic import ValidationError
-
 from mitro.events import AUTHOR, payload_adapter
+from pydantic import ValidationError
 
 REQUIRED = {
     "BOOK_IMPORTED",

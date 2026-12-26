@@ -14,10 +14,10 @@ import sys
 import uuid
 
 import psycopg
-
-from mitro.ai import retrieval
 from mitro.ai.sarvam import CallLog
 from mitro.config import ROOT
+
+from mitro.ai import retrieval
 from scripts.companion_eval import SAME, World
 
 VARIANTS = [(7, 1), (7, 2), (10, 1), (10, 2), (14, 1), (14, 2)]  # Passages, neighbours.

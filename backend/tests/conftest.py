@@ -19,13 +19,15 @@ import psycopg
 import pytest
 from cryptography.hazmat.primitives.asymmetric import ec
 from fastapi.testclient import TestClient
+from mitro.ai.prompts import MEMORY_ANSWER_PROMPT, NOTE_CHECK_PROMPT, OWN_WORDS_PROMPT, load
+from mitro.ai.sarvam import CallLog, SarvamClient
+from mitro.config import Settings
+from mitro.main import create_app
 from psycopg.rows import dict_row
 from pydantic import SecretStr
 
-from mitro.ai.sarvam import CallLog, SarvamClient
-from mitro.config import Settings
 from mitro.ingestion import build_book, parse_file
-from mitro.main import create_app
+from mitro.memory import recall
 
 ROOT = Path(__file__).resolve().parents[2]
 SUPABASE = "https://test.supabase.co"
@@ -131,11 +133,23 @@ def sql(database_url: str) -> Iterator[Callable[..., list[dict[str, Any]]]]:
         yield run
 
 
+# How the router reads "What did I say about the lamp?", and the same with a part about the book.
+MINE_REPLY = "QUESTION: What did I say about the lamp?\nTHING: the lamp\nWHICH: all"
+BOTH_REPLY = f"QUESTION: Why was it dark?\n{MINE_REPLY}"
+BOOK_REPLY = "QUESTION: Why was it dark?"
+
+
 class FakeSarvam:
     """Answers like Sarvam over HTTP. `chat` holds the replies to give, in order."""
 
     def __init__(self) -> None:
         self.chat: list[str | httpx.Response | Callable[[str], str]] = []
+        # The refs of the notes that the answer call finds fitting. A reply in `chat` can also have
+        # its own NOTES part. `check` is the reply of the second look; None says YES to each note.
+        self.pick = ""
+        self.check: str | httpx.Response | None = None
+        # The reply of the router for questions about the reader. None: `mine`, YES to each note.
+        self.own: str | httpx.Response | None = None
         self.fail: dict[str, httpx.Response | Exception] = {}
         self.transcript = "ಮೀರಾ ದೀಪವನ್ನು ಏಕೆ ತಂದಳು?"
         self.transcript_language = "kn-IN"
@@ -153,11 +167,23 @@ class FakeSarvam:
         if failure is not None:
             return failure
         if path == "/v2/chat/completions":
-            reply = self.chat.pop(0)
+            if _is(body, NOTE_CHECK_PROMPT):
+                shown = re.findall(r'<note ref="(M\d+)"', body["messages"][1]["content"])
+                verdicts = "\n".join(f"{ref} | a lamp | YES" for ref in shown)
+                reply = verdicts if self.check is None else self.check
+            elif _is(body, OWN_WORDS_PROMPT):
+                shown = re.findall(r'<note ref="(M\d+)"', body["messages"][1]["content"])
+                verdicts = "\n".join([MINE_REPLY, *(f"{ref} | a lamp | YES" for ref in shown)])
+                reply = verdicts if self.own is None else self.own
+            else:
+                reply = self.chat.pop(0)
             if isinstance(reply, httpx.Response):
                 return reply
             if callable(reply):
                 reply = reply(body["messages"][1]["content"])
+            if _is(body, MEMORY_ANSWER_PROMPT) and "NOTES:" not in reply:
+                refs = "\n".join(f"{ref} | a | b | YES" for ref in self.pick.split())
+                reply = re.sub(r"\n?END\s*$", f"\nNOTES:\n{refs}\nEND", reply)
             usage = {"prompt_tokens": 1000, "completion_tokens": 200}
             return httpx.Response(
                 200, json={"choices": [{"message": {"content": reply}}], "usage": usage}
@@ -185,7 +211,30 @@ class FakeSarvam:
 
     @property
     def prompts(self) -> list[str]:
-        return [c["messages"][1]["content"] for c in self.calls("/v2/chat/completions")]
+        calls = self.calls("/v2/chat/completions")
+        others = (NOTE_CHECK_PROMPT, OWN_WORDS_PROMPT)
+        return [c["messages"][1]["content"] for c in calls if not any(_is(c, p) for p in others)]
+
+    @property
+    def checks(self) -> list[str]:
+        calls = self.calls("/v2/chat/completions")
+        return [c["messages"][1]["content"] for c in calls if _is(c, NOTE_CHECK_PROMPT)]
+
+    @property
+    def routed(self) -> list[str]:
+        calls = self.calls("/v2/chat/completions")
+        return [c["messages"][1]["content"] for c in calls if _is(c, OWN_WORDS_PROMPT)]
+
+
+def _is(body: dict[str, Any], prompt: str) -> bool:
+    # The first lines of a prompt have no field to fill in.
+    return bool(body["messages"][0]["content"].startswith(load(prompt)[:150]))
+
+
+@pytest.fixture(autouse=True)
+def no_similarity_limit(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The limit belongs to the real vectors. Those below say nothing about the meaning."""
+    monkeypatch.setattr(recall, "MIN_SIMILARITY", -1.0)
 
 
 def _vector(text: str) -> list[float]:

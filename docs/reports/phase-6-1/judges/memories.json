@@ -1,0 +1,1304 @@
+[
+ {
+  "id": "sa01-0a685c50",
+  "kind": "episodic",
+  "memory": "Is unsure whether the Caterpillar is rude or trying to teach Alice.",
+  "reader_words": {
+   "k": "question: Is the Caterpillar being rude or trying to teach her something? I cant decide"
+  }
+ },
+ {
+  "id": "sa01-15d81f73",
+  "kind": "semantic",
+  "memory": "Notes the Cheshire Cat as the first to answer what Alice actually asks.",
+  "reader_words": {
+   "n": "reflection: The Cheshire Cat is the first one who answers what she actually asks. Everyone else corrects her or runs away."
+  }
+ },
+ {
+  "id": "sa01-57c1f054",
+  "kind": "episodic",
+  "memory": "Notes Alice walking off relieved after feeling oddly cold.",
+  "reader_words": {
+   "l": "note: Alice is oddly cold here. She just walks off relieved. (about the words: \"it makes rather a handsome pig, I think\")"
+  }
+ },
+ {
+  "id": "sa01-70ee47b5",
+  "kind": "episodic",
+  "memory": "Asked what livery means.",
+  "reader_words": {
+   "m": "question: what does livery mean"
+  }
+ },
+ {
+  "id": "sa01-279d2d2b",
+  "kind": "semantic",
+  "memory": "Notes the crocodile poem is more honest than school moral poems.",
+  "reader_words": {
+   "f": "reflection: The crocodile poem... we had those hard-working-little-bee type poems at school too, all moral. The crocodile version is so much more honest, smiling and eating everyone."
+  }
+ },
+ {
+  "id": "sa01-a1eccf01",
+  "kind": "semantic",
+  "memory": "Compares Alice's thimble prize to employee awards at their company.",
+  "reader_words": {
+   "h": "note: And then her own 'prize' is her own thimble, handed back to her with a speech. That's exactly like the employee awards at my company. (about the words: \"There was exactly one a-piece, all round.\")"
+  }
+ },
+ {
+  "id": "sa01-c041fbc1",
+  "kind": "episodic",
+  "memory": "Felt bad for the Mouse when Alice mentions Dinah.",
+  "reader_words": {
+   "i": "reflection: I felt bad for the Mouse. Alice brings up Dinah as if it's just an awkward slip, but for him it's like praising the man who killed your family."
+  }
+ },
+ {
+  "id": "sa01-ecee81af",
+  "kind": "episodic",
+  "memory": "Asked how the fan made Alice shrink since there was no food or drink.",
+  "reader_words": {
+   "g": "question: How did the fan make her shrink? there was no food or drink that time"
+  }
+ },
+ {
+  "id": "sa01-25f748a3",
+  "kind": "semantic",
+  "memory": "Compares the rabbit to an old boss who checked his watch.",
+  "reader_words": {
+   "a": "reflection: The rabbit reminds me of my old boss. Always checking his watch, always terrified of someone above him and snapping at everyone below."
+  }
+ },
+ {
+  "id": "sa01-434cd462",
+  "kind": "episodic",
+  "memory": "Asked why Alice finds a talking rabbit normal but strange that he has a watch.",
+  "reader_words": {
+   "b": "question: why does Alice not find it strange that the rabbit talks, only that he has a watch?"
+  }
+ },
+ {
+  "id": "sa01-88aaebc5",
+  "kind": "semantic",
+  "memory": "Notes that life is like finally being the right size but the key being elsewhere.",
+  "reader_words": {
+   "d": "reflection: Nobody actually throws Alice out of the garden. A key left on a table is enough. So much of life is like that, you're finally the right size but the key is somewhere else."
+  }
+ },
+ {
+  "id": "sa01-8d2114b8",
+  "kind": "semantic",
+  "memory": "Wishes for a well with bookshelves as a dream apartment.",
+  "reader_words": {
+   "c": "note: a well with bookshelves. honestly my dream apartment lol (about the words: \"here and there she saw maps and pictures hung upon pegs\")"
+  }
+ },
+ {
+  "id": "sa02-4c064e67",
+  "kind": "episodic",
+  "memory": "Asked how the pebbles became cakes.",
+  "reader_words": {
+   "l": "question: how come the pebbles became cakes??"
+  }
+ },
+ {
+  "id": "sa02-b91cbdb0",
+  "kind": "semantic",
+  "memory": "Thinks old people should be allowed to stand on their heads.",
+  "reader_words": {
+   "m": "reflection: Father William is just annoying his son on purpose and I like him for it. Old people should be allowed to stand on their heads."
+  }
+ },
+ {
+  "id": "sa02-fda2b7fe",
+  "kind": "episodic",
+  "memory": "Notes that the puppy part scared them more than anything else because it only wants to play.",
+  "reader_words": {
+   "k": "reflection: The puppy part scared me more than anything else. It only wants to play and that's exactly what makes it dangerous."
+  }
+ },
+ {
+  "id": "sa02-38c74783",
+  "kind": "episodic",
+  "memory": "Thinks the mouse pun is the best in the book so far.",
+  "reader_words": {
+   "g": "reflection: The mouse reading out dry history to dry wet people. Best pun in the book so far."
+  }
+ },
+ {
+  "id": "sa02-92e18051",
+  "kind": "semantic",
+  "memory": "Compares the Dodo's race to an apartment association meeting where everyone goes in circles and everyone wins.",
+  "reader_words": {
+   "j": "reflection: ಈ ಓಟ ನೋಡಿದರೆ ನಮ್ಮ ಅಪಾರ್ಟ್‌ಮೆಂಟ್ ಅಸೋಸಿಯೇಷನ್ ಮೀಟಿಂಗ್ ನೆನಪಾಯ್ತು. ಎಲ್ಲರೂ ಸುತ್ತು ಹೊಡೀತಾರೆ, ಕೊನೆಗೆ ಎಲ್ಲರೂ ಗೆದ್ದರು ಅಂತಾರೆ."
+  }
+ },
+ {
+  "id": "sa02-e1073f47",
+  "kind": "episodic",
+  "memory": "Asked whether the Dodo knew the rules or made the race up as he went.",
+  "reader_words": {
+   "h": "question: Did the Dodo actually know the rules or was he making the race up as he went?"
+  }
+ },
+ {
+  "id": "sa02-39357e7d",
+  "kind": "semantic",
+  "memory": "Interprets Alice's 'who am I' as measuring herself by school memories, and finds it sad.",
+  "reader_words": {
+   "f": "reflection: So for Alice 'who am I' means 'what do I still remember from school'. Thats a sad way to measure yourself. My cousin forgot everything after 10th std and he is still very much himself."
+  }
+ },
+ {
+  "id": "sa02-432ebffe",
+  "kind": "episodic",
+  "memory": "Asked why Alice decides she is Mabel because she got her tables wrong.",
+  "reader_words": {
+   "e": "question: Why does she decide she's Mabel? because she got her tables wrong?"
+  }
+ },
+ {
+  "id": "sa02-5c5bc4ab",
+  "kind": "episodic",
+  "memory": "Felt sorry for Alice here, whereas before it was just funny.",
+  "reader_words": {
+   "d": "note: first time i really felt sorry for her. before that it was just funny (about the words: \"I am so very tired of being all alone here!\")"
+  }
+ },
+ {
+  "id": "sa02-f15445af",
+  "kind": "episodic",
+  "memory": "Asked why an empty marmalade jar is in a well and if it is a joke.",
+  "reader_words": {
+   "b": "question: what is an empty marmalade jar doing in a well, is it a joke?"
+  }
+ },
+ {
+  "id": "sa03-7b51cb56",
+  "kind": "episodic",
+  "memory": "Asked whether the Duchess is actually the baby's mother.",
+  "reader_words": {
+   "m": "question: is the Duchess actually the baby's mother?"
+  }
+ },
+ {
+  "id": "sa03-d712b53f",
+  "kind": "semantic",
+  "memory": "Compares the Pigeon's logic to the logic of the aunty next door.",
+  "reader_words": {
+   "l": "reflection: Pigeon logic: you eat eggs, so you're a snake. The aunty next door works exactly like this."
+  }
+ },
+ {
+  "id": "sa03-e5bd8cd2",
+  "kind": "episodic",
+  "memory": "Found the kitchen scene noisy and tiring, noting the Duchess's indifference to the cook throwing pots.",
+  "reader_words": {
+   "n": "reflection: रसोई वाला सीन पढ़ते-पढ़ते थक गई, इतना शोर! cook बर्तन फेंक रही है और Duchess को फ़र्क ही नहीं पड़ता"
+  }
+ },
+ {
+  "id": "sa03-46a60293",
+  "kind": "semantic",
+  "memory": "Finds it fun that always being a child means always having homework.",
+  "reader_words": {
+   "k": "note: 30 की होने वाली हूँ, ये लाइन चुभ गई। पर हमेशा बच्चा रहना मतलब हमेशा होमवर्क, ये हिसाब मज़ेदार है (about the words: \"never to be an old woman\")"
+  }
+ },
+ {
+  "id": "sa03-9c32c475",
+  "kind": "episodic",
+  "memory": "Asked why everybody goes quiet when she says Dinah's name.",
+  "reader_words": {
+   "j": "question: Why does everybody go quiet the moment she says Dinah's name?"
+  }
+ },
+ {
+  "id": "sa03-fb4f2ff0",
+  "kind": "episodic",
+  "memory": "Notes that being big still means being stuck in the rabbit's house.",
+  "reader_words": {
+   "i": "reflection: Stuck in the rabbit's house with one arm out of the window. She's finally big and it's still no good. Small = can't reach, big = can't leave."
+  }
+ },
+ {
+  "id": "sa03-3ecd7c64",
+  "kind": "episodic",
+  "memory": "Compared the Lory's refusal to state its age to every family function in their life.",
+  "reader_words": {
+   "g": "reflection: The Lory says I am older so I know better, but won't tell its age. Every family function of my life."
+  }
+ },
+ {
+  "id": "sa03-74003e21",
+  "kind": "episodic",
+  "memory": "Finds planning Christmas presents for her own feet a sweet and lonely thing.",
+  "reader_words": {
+   "e": "reflection: Planning christmas presents for her own feet... such a sweet and lonely thing to do"
+  }
+ },
+ {
+  "id": "sa03-76acffc2",
+  "kind": "semantic",
+  "memory": "Finds the Fury in the mouse poem scary because the judge and jury give the mouse no chance.",
+  "reader_words": {
+   "h": "reflection: चूहे वाली कविता में Fury डरावना लगा। वही जज, वही जूरी, चूहे के पास कोई चांस ही नहीं।"
+  }
+ },
+ {
+  "id": "sa03-c9cedd08",
+  "kind": "episodic",
+  "memory": "Asked whether the pool of tears is real or a dream.",
+  "reader_words": {
+   "f": "question: ये आँसुओं का तालाब सच में है या वो सपना देख रही है?"
+  }
+ },
+ {
+  "id": "sa03-5356aa57",
+  "kind": "episodic",
+  "memory": "Laughed at the Antipathies bit and compared it to using big words in a viva.",
+  "reader_words": {
+   "b": "reflection: The Antipathies bit made me laugh, she uses big words just because they sound grand. I did the same in my viva."
+  }
+ },
+ {
+  "id": "sa03-d6624c75",
+  "kind": "semantic",
+  "memory": "Compares Alice climbing the table leg to looking at a box of laddus on a cupboard in childhood.",
+  "reader_words": {
+   "c": "note: बचपन में अलमारी के ऊपर रखे लड्डू के डिब्बे को मैं भी ऐसे ही देखती थी (about the words: \"she tried her best to climb up one of the legs of the table, but it was too slippery\")"
+  }
+ },
+ {
+  "id": "sa03-fa6a485e",
+  "kind": "episodic",
+  "memory": "Asked why Alice is not afraid of falling.",
+  "reader_words": {
+   "a": "question: ऐलिस को गिरते हुए डर क्यों नहीं लगता? मैं होती तो चीख-चीख के आधी हो जाती"
+  }
+ },
+ {
+  "id": "sa04-369fb73e",
+  "kind": "semantic",
+  "memory": "Calls the Frog-Footman a perfect portrait of a government counter.",
+  "reader_words": {
+   "i": "reflection: The Frog-Footman says he will sit there for days and days. Perfect portrait of a government counter: he is posted at the door and has no interest in whether you enter."
+  }
+ },
+ {
+  "id": "sa04-38241e53",
+  "kind": "semantic",
+  "memory": "Finds the Caterpillar's silences more bothersome than his questions.",
+  "reader_words": {
+   "f": "reflection: The Caterpillar's silences bother me more than his questions. He makes her wait, like an examiner who has already decided the marks."
+  }
+ },
+ {
+  "id": "sa04-49bf7be6",
+  "kind": "semantic",
+  "memory": "Reads 'We're all mad here' as a comfort rather than a threat.",
+  "reader_words": {
+   "j": "reflection: 'We're all mad here' reads as a comfort to me, not a threat. If all of them are mad she need not explain herself any longer."
+  }
+ },
+ {
+  "id": "sa04-4a827fd2",
+  "kind": "semantic",
+  "memory": "Now thinks the Caterpillar is kind because he eventually tells Alice about the mushroom.",
+  "reader_words": {
+   "g": "reflection: My daughter disagrees with me, she finds the Caterpillar kind, because in the end he does tell Alice about the mushroom. Fair point. It is the most useful help anyone has given her."
+  }
+ },
+ {
+  "id": "sa04-cc787fae",
+  "kind": "episodic",
+  "memory": "Asked whether the Duchess's lullaby was a parody of a real poem.",
+  "reader_words": {
+   "h": "question: The Duchess's lullaby about beating a child, was it a parody of some real poem?"
+  }
+ },
+ {
+  "id": "sa04-12eb13d8",
+  "kind": "semantic",
+  "memory": "Notes that the golden key was useless until the curtain was noticed.",
+  "reader_words": {
+   "b": "reflection: What strikes me about the golden key is that it was useless until she noticed the curtain. She had the answer first and found the question later."
+  }
+ },
+ {
+  "id": "sa04-7e0244f5",
+  "kind": "semantic",
+  "memory": "Calls eight words about cats the simplest lesson in empathy in a children's book.",
+  "reader_words": {
+   "d": "note: The simplest lesson in empathy I have come across in a children's book. Eight words. (about the words: \"Would you like cats if you were me?\")"
+  }
+ },
+ {
+  "id": "sa04-8b6772cd",
+  "kind": "semantic",
+  "memory": "Read the Caucus-race aloud to a daughter who was outraged by it.",
+  "reader_words": {
+   "a": "reflection: Read this aloud to my daughter tonight. She was outraged by the Caucus-race: 'if everyone wins then nobody wins, Appa.' I told her that might be the joke, but I am not so sure."
+  }
+ },
+ {
+  "id": "sa04-ca3714f6",
+  "kind": "episodic",
+  "memory": "Laughed at the Eaglet telling the Dodo to speak English.",
+  "reader_words": {
+   "e": "reflection: The Eaglet telling the Dodo to speak English is what I would love to shout in half my faculty meetings."
+  }
+ },
+ {
+  "id": "sa05-9ff2b2bf",
+  "kind": "preference",
+  "memory": "explain with examples from daily life, not words like 'motif' or 'symbolism'",
+  "reader_words": {
+   "e": "preference: explain with examples from daily life, not words like 'motif' or 'symbolism'"
+  }
+ },
+ {
+  "id": "sa05-a04d7182",
+  "kind": "episodic",
+  "memory": "Cried a whole pool and nearly drowned in it, comparing it to after every breakup.",
+  "reader_words": {
+   "f": "reflection: cried a whole pool and then nearly drowned in it. me after every breakup"
+  }
+ },
+ {
+  "id": "sa05-46d57420",
+  "kind": "semantic",
+  "memory": "Thinks the self-talk in chapter 1 is the most real part.",
+  "reader_words": {
+   "d": "reflection: when she talks to herself in ch 1, thats the most real part for me"
+  }
+ },
+ {
+  "id": "sa05-49424aed",
+  "kind": "episodic",
+  "memory": "Noted the glass table as a cruel touch because the key is visible through it.",
+  "reader_words": {
+   "c": "reflection: the glass table is such a cruel touch, you can SEE the key through it"
+  }
+ },
+ {
+  "id": "sa05-d4c843c9",
+  "kind": "preference",
+  "memory": "keep it short pls. 2-3 lines max, I read on the metro",
+  "reader_words": {
+   "a": "preference: keep it short pls. 2-3 lines max, I read on the metro"
+  }
+ },
+ {
+  "id": "sa05-dfb76b48",
+  "kind": "episodic",
+  "memory": "Asked why the white rabbit needs gloves.",
+  "reader_words": {
+   "b": "question: why does the white rabbit need gloves at all"
+  }
+ },
+ {
+  "id": "sa06-8503741d",
+  "kind": "semantic",
+  "memory": "Notes that saying \"Do cats eat bats\" fast flips it by itself.",
+  "reader_words": {
+   "f": "note: say it fast ten times, it flips by itself (about the words: \"Do cats eat bats? Do cats eat bats?\")"
+  }
+ },
+ {
+  "id": "sa06-f0ec5a1b",
+  "kind": "preference",
+  "memory": "not into the theories about growing up and psychology, please skip those",
+  "reader_words": {
+   "e": "preference: not into the theories about growing up and psychology, please skip those"
+  }
+ },
+ {
+  "id": "sa06-1be286a7",
+  "kind": "episodic",
+  "memory": "Favours the Mouse for being touchy, dignified, and giving a soggy history lecture.",
+  "reader_words": {
+   "b": "reflection: The Mouse is my favourite so far. So touchy, so dignified, with his soggy little history lecture."
+  }
+ },
+ {
+  "id": "sa06-229c3369",
+  "kind": "preference",
+  "memory": "I love wordplay and silly puns, that's why I picked this book. Point out the ones I may miss!",
+  "reader_words": {
+   "a": "preference: I love wordplay and silly puns, that's why I picked this book. Point out the ones I may miss!"
+  }
+ },
+ {
+  "id": "sa06-81746695",
+  "kind": "episodic",
+  "memory": "Groaned out loud at the tale/tail wordplay on the bus.",
+  "reader_words": {
+   "c": "reflection: tale / tail. I groaned out loud on the bus."
+  }
+ },
+ {
+  "id": "sa06-91b18d14",
+  "kind": "episodic",
+  "memory": "Asked whether sending boots by carrier is a joke about post offices.",
+  "reader_words": {
+   "d": "question: is the thing about sending boots by carrier a joke about post offices?"
+  }
+ },
+ {
+  "id": "sa07-83d4545c",
+  "kind": "semantic",
+  "memory": "Now thinks Alice drank the second bottle because she learned things change but do not kill.",
+  "reader_words": {
+   "e": "question: But why drink the second bottle, in the rabbit's house, with no label at all? she was so careful the first time",
+   "f": "reflection: I think I have my answer about that bottle. By now she's learned that things here change you but don't kill you, so she's bolder."
+  }
+ },
+ {
+  "id": "sa07-439cec2c",
+  "kind": "episodic",
+  "memory": "Laughed at the French book's first sentence about a cat.",
+  "reader_words": {
+   "c": "reflection: Funny that the very first sentence in her French book has to be about a cat. poor mouse"
+  }
+ },
+ {
+  "id": "sa07-ed5c3864",
+  "kind": "episodic",
+  "memory": "Asked when Alice shrank after being nine feet tall.",
+  "reader_words": {
+   "a": "question: I'm lost. how is Alice tiny in the pool if she was nine feet tall when she cried it? when did she shrink?"
+  }
+ },
+ {
+  "id": "sa08-2f5e05b1",
+  "kind": "episodic",
+  "memory": "Did not find the cook throwing pans funny because a baby was in the room.",
+  "reader_words": {
+   "f": "reflection: The cook throwing pans is supposed to be slapstick i guess but i dont find it funny with a baby in the room"
+  }
+ },
+ {
+  "id": "sa08-92f4983f",
+  "kind": "semantic",
+  "memory": "Now thinks Alice is alone and scared, and no longer a show-off.",
+  "reader_words": {
+   "a": "reflection: Alice is honestly a bit of a show-off. Latitude, longitude... who is she trying to impress, there's nobody there",
+   "d": "reflection: I take it back about Alice showing off. She's alone and scared and her lessons are the only thing she has to hold on to. It's like humming in the dark."
+  }
+ },
+ {
+  "id": "sa08-f5c1dae9",
+  "kind": "semantic",
+  "memory": "Now thinks the White Rabbit is a coward who bullies servants.",
+  "reader_words": {
+   "b": "reflection: ಮೊಲ ನೋಡಿದ್ರೆ ಪಾಪ ಅನ್ಸುತ್ತೆ, ಯಾವಾಗ್ಲೂ ಭಯದಲ್ಲೇ ಓಡ್ತಿರುತ್ತೆ.",
+   "e": "reflection: ಮೊಲದ ಮೇಲಿದ್ದ ಕನಿಕರ ಹೋಯ್ತು. ಮೇಲಿನವರಿಗೆ ಹೆದರ್ತಾನೆ, ಮನೆ ಕೆಲಸದವರ ಮೇಲೆ ಕೂಗಾಡ್ತಾನೆ. ಹೇಡಿ."
+  }
+ },
+ {
+  "id": "sa08-65e11d85",
+  "kind": "episodic",
+  "memory": "Asked why the garden is so important to Alice when she has only seen it through a hole.",
+  "reader_words": {
+   "c": "question: Why is that garden so important to her? She's only seen it through a hole"
+  }
+ },
+ {
+  "id": "sa09-05ce98fb",
+  "kind": "semantic",
+  "memory": "Now thinks Alice is not polite and enjoys kicking Bill up the chimney.",
+  "reader_words": {
+   "c": "reflection: I like that Alice stays polite even with rude animals, she's always saying I beg your pardon",
+   "e": "reflection: Also I was wrong, Alice is not that polite. She kicks Bill up the chimney without even seeing who it is, and she enjoys it!"
+  }
+ },
+ {
+  "id": "sa09-5c2eb611",
+  "kind": "semantic",
+  "memory": "Now thinks the Dodo is not sensible and only uses heavy words.",
+  "reader_words": {
+   "a": "reflection: डोडो सबसे समझदार है। उसकी दौड़ से सब सच में सूख गए, चूहे के लेक्चर से कोई नहीं सूखा।",
+   "d": "reflection: नहीं यार, डोडो समझदार-वमझदार कुछ नहीं है, बस भारी-भारी शब्द बोलता है। भागने से तो कोई भी सूख जाता।"
+  }
+ },
+ {
+  "id": "sa09-adf5089b",
+  "kind": "episodic",
+  "memory": "Noted the highlighted line about a book being written about the reader with a cheeky comment.",
+  "reader_words": {
+   "f": "note: cheeky 😄 वो किताब तो मेरे हाथ में है (about the words: \"There ought to be a book written about me, that there ought!\")"
+  }
+ },
+ {
+  "id": "sa09-e8d273be",
+  "kind": "episodic",
+  "memory": "Asked why the task of distributing prizes was put on Alice.",
+  "reader_words": {
+   "b": "question: इनाम बाँटने का काम ऐलिस पर ही क्यों डाल दिया?"
+  }
+ },
+ {
+  "id": "sa10-543bda8b",
+  "kind": "semantic",
+  "memory": "Thinks Alice's tears at the end of chapter 3 are about homesickness, not the cat.",
+  "reader_words": {
+   "e": "reflection: When Alice cries at the end of ch 3 it isn't about the cat I think. It's homesickness, Dinah is just the name she has for home."
+  }
+ },
+ {
+  "id": "sa10-fc6954d2",
+  "kind": "episodic",
+  "memory": "Asked whether the mouse returns in the next chapter.",
+  "reader_words": {
+   "f": "question: does the mouse come back in the next chapter?"
+  }
+ },
+ {
+  "id": "sa10-552ba24a",
+  "kind": "semantic",
+  "memory": "The Mouse's poem is about a dog who wants to be judge and jury and condemn a mouse to death. It explains why he hates dogs, but I don't know if it ever happened to him.",
+  "reader_words": {
+   "a": "reflection: The Mouse hates dogs because a dog took him to court and he lost"
+  }
+ },
+ {
+  "id": "sa10-3b33d4b3",
+  "kind": "episodic",
+  "memory": "Asked who Edwin and Morcar are and whether they existed.",
+  "reader_words": {
+   "c": "question: Who are Edwin and Morcar? Did they exist?"
+  }
+ },
+ {
+  "id": "sa10-4b17bd49",
+  "kind": "preference",
+  "memory": "I enjoy how the narrator talks straight to me, like when he says I might try the race myself some winter day",
+  "reader_words": {
+   "d": "reflection: I enjoy how the narrator talks straight to me, like when he says I might try the race myself some winter day"
+  }
+ },
+ {
+  "id": "sa10-5821fcac",
+  "kind": "episodic",
+  "memory": "Laughed at the Lory losing the argument and sulking, and compared it to a little sister.",
+  "reader_words": {
+   "b": "reflection: lol the Lory. loses the argument so it sulks. my little sister"
+  }
+ },
+ {
+  "id": "sa11-c10f890d",
+  "kind": "semantic",
+  "memory": "Disagrees that Alice is heartless for letting the pig go.",
+  "reader_words": {
+   "e": "reflection: She gets the baby out of that kitchen and then, once it's a pig, lets it go. People call that heartless, I don't. She helped, that's enough. You can't raise everybody's pig."
+  }
+ },
+ {
+  "id": "sa11-e392ca0a",
+  "kind": "episodic",
+  "memory": "Asked why the letter the fish footman carries is so huge.",
+  "reader_words": {
+   "f": "question: why is the letter the fish footman carries so huge"
+  }
+ },
+ {
+  "id": "sa11-02385731",
+  "kind": "episodic",
+  "memory": "Compares themselves to the worn out pigeon mother.",
+  "reader_words": {
+   "b": "reflection: The pigeon is just a worn out mother. Three weeks with no sleep! I was that pigeon two years ago."
+  }
+ },
+ {
+  "id": "sa11-b543cb74",
+  "kind": "episodic",
+  "memory": "Asked how Alice knows the Father William poem by heart.",
+  "reader_words": {
+   "c": "question: How does Alice know the Father William poem by heart?"
+  }
+ },
+ {
+  "id": "sa12-e9d8f4fd",
+  "kind": "preference",
+  "memory": "ನನ್ನ to-do list ಕೂಡ ಇಷ್ಟು ಚಿಕ್ಕದಾಗಿದ್ರೆ!",
+  "reader_words": {
+   "e": "reflection: ಕಾಡಲ್ಲಿ ಆಲಿಸ್ ಪ್ಲಾನ್ ಮಾಡೋ ರೀತಿ ಇಷ್ಟ ಆಯ್ತು: ಮೊದಲು ಸರಿಯಾದ ಗಾತ್ರ, ಆಮೇಲೆ ತೋಟ. ನನ್ನ to-do list ಕೂಡ ಇಷ್ಟು ಚಿಕ್ಕದಾಗಿದ್ರೆ!"
+  }
+ },
+ {
+  "id": "sa12-97ad357b",
+  "kind": "semantic",
+  "memory": "Notes that Alice is conditioned to be a good girl and obeys the first yell.",
+  "reader_words": {
+   "b": "reflection: Alice obeys the second he yells at her. Wrong name, wrong person, and she still runs the errand! Conditioned to be a good girl."
+  }
+ },
+ {
+  "id": "sa12-a3672377",
+  "kind": "episodic",
+  "memory": "Asked if Pat is meant to be Irish because of the way he says arrum.",
+  "reader_words": {
+   "c": "question: Is Pat meant to be Irish? the way he says arrum"
+  }
+ },
+ {
+  "id": "sa12-bbab7eda",
+  "kind": "episodic",
+  "memory": "Compares the commotion outside the house to an old comedy movie.",
+  "reader_words": {
+   "d": "reflection: ಗಾಜು ಒಡೆಯೋ ಸದ್ದು, ಕೂಗಾಟ, ಏಣಿ, ಹಗ್ಗ... ಮನೆ ಹೊರಗಿನ ಈ ಗಲಾಟೆ ಪೂರ್ತಿ ಹಳೇ ಕಾಮಿಡಿ ಸಿನಿಮಾ ತರ ಇದೆ"
+  }
+ },
+ {
+  "id": "sa13-1abc9dd4",
+  "kind": "episodic",
+  "memory": "Compared the footman to a college guard who watched the sky at the gate with zero help.",
+  "reader_words": {
+   "f": "reflection: footman ko dekh ke apne college ka guard yaad aaya, gate pe baitha aasman dekhta rehta tha, madad zero"
+  }
+ },
+ {
+  "id": "sa13-53791dfc",
+  "kind": "episodic",
+  "memory": "Paused at the image of laughter remaining in the room after someone leaves.",
+  "reader_words": {
+   "e": "note: यहाँ रुक गया। जैसे कोई चला जाए और उसकी हँसी कमरे में रह जाए। (about the words: \"but a grin without a cat!\")"
+  }
+ },
+ {
+  "id": "sa13-e9d7de93",
+  "kind": "semantic",
+  "memory": "Thinks both the caterpillar and Alice are right about change being strange.",
+  "reader_words": {
+   "d": "reflection: ಕಂಬಳಿಹುಳುಗೆ ಚಿಟ್ಟೆ ಆಗೋದು ಸಹಜ, ಅದಕ್ಕೆ ಬದಲಾವಣೆ ವಿಚಿತ್ರ ಅನ್ಸಲ್ಲ. ಆಲಿಸ್‌ಗೆ ಹಾಗಲ್ಲ. ನನ್ನ ಪ್ರಕಾರ ಇಬ್ಬರೂ ಸರಿ."
+  }
+ },
+ {
+  "id": "sa13-1133f53e",
+  "kind": "semantic",
+  "memory": "Notes that Alice drives everyone away by talking about her cat Dina, but only because she misses home.",
+  "reader_words": {
+   "b": "reflection: ऐलिस अपनी बिल्ली दीना की बात करके सबको भगा देती है, पर जान-बूझकर नहीं। उसे बस घर की याद आती है।"
+  }
+ },
+ {
+  "id": "sa13-7faae860",
+  "kind": "semantic",
+  "memory": "Notices that the author talks to the reader like the reader's grandmother.",
+  "reader_words": {
+   "a": "reflection: ನನ್ನ ಅಜ್ಜಿ ಕಥೆ ಹೇಳುವಾಗ ನಡುವೆ ನಿಲ್ಲಿಸಿ ‘ನೀನಾಗಿದ್ರೆ ಮಾಡ್ತಿದ್ಯಾ?’ ಅಂತ ಕೇಳ್ತಿದ್ರು. ಈ ಲೇಖಕರೂ ಹಾಗೇ ಓದುಗರನ್ನ ಮಾತಾಡಿಸ್ತಾರೆ."
+  }
+ },
+ {
+  "id": "sa13-a792a754",
+  "kind": "episodic",
+  "memory": "Asked why nobody loses in the race.",
+  "reader_words": {
+   "c": "question: इस दौड़ में कोई हारा क्यों नहीं?"
+  }
+ },
+ {
+  "id": "sa14-99e786e5",
+  "kind": "episodic",
+  "memory": "Asks whether the Cat's advice is wise or lazy.",
+  "reader_words": {
+   "i": "question: If the Cat says any road is fine when you don't care where you end up, is that wise or just lazy?"
+  }
+ },
+ {
+  "id": "sa14-73ee478e",
+  "kind": "episodic",
+  "memory": "Noted the hypocrisy of the Duchess throwing her baby after saying everyone should mind their own business.",
+  "reader_words": {
+   "f": "reflection: The Duchess says everyone should mind their own business, and two minutes later she throws her baby at a stranger. Love the hypocrisy."
+  }
+ },
+ {
+  "id": "sa14-9f83130c",
+  "kind": "episodic",
+  "memory": "Asked what hookah means.",
+  "reader_words": {
+   "d": "question: what does hookah mean"
+  }
+ },
+ {
+  "id": "sb01-81e71336",
+  "kind": "episodic",
+  "memory": "Notes that the rally scene is the real turning point, not the politics.",
+  "reader_words": {
+   "i": "reflection: Chapter two, the rally. She shoves the screen away and nobody notices except Sandip. For me that's the real turning point, not the politics. She gets looked at by someone who wants an audience."
+  }
+ },
+ {
+  "id": "sb01-83f92221",
+  "kind": "semantic",
+  "memory": "Does not believe the horoscope detail about dying before thirty.",
+  "reader_words": {
+   "l": "reflection: I don't buy the horoscope thing. Dying before thirty is such a convenient detail to mention to a woman you're flirting with."
+  }
+ },
+ {
+  "id": "sb01-671f0478",
+  "kind": "episodic",
+  "memory": "Asked why Nikhil pestered Bimala to come out of purdah when she said she was happy.",
+  "reader_words": {
+   "f": "question: If Nikhil wants her free why does he keep pestering her to come out of purdah when she says she's happy?"
+  }
+ },
+ {
+  "id": "sb01-97567a5b",
+  "kind": "semantic",
+  "memory": "Notes that Nikhil decides when Bimala enters the water despite wanting her free.",
+  "reader_words": {
+   "e": "reflection: The fish stew speech annoyed me. He's saying he'd rather lose her than own her, fine, but he's still the one on the bank deciding when the fish goes in the water."
+  }
+ },
+ {
+  "id": "sb01-17d2bbea",
+  "kind": "episodic",
+  "memory": "Was moved by the mother peeling fruit and fanning flies, and now questions who was looking after her.",
+  "reader_words": {
+   "a": "reflection: The bit about her mother peeling fruit and fanning away the flies got me. My nani did exactly that for nana, never sat down till he'd finished. I used to find it sweet, now I'm not sure who was looking after her."
+  }
+ },
+ {
+  "id": "sb01-64e7c392",
+  "kind": "episodic",
+  "memory": "Asked what a zenana is.",
+  "reader_words": {
+   "b": "question: what is a zenana exactly"
+  }
+ },
+ {
+  "id": "sb01-7c32e2e6",
+  "kind": "semantic",
+  "memory": "Notes that Bimala wants the rules of beauty bent only for herself.",
+  "reader_words": {
+   "c": "reflection: Funny how Bimala hates being dark and then is half disappointed that the prince is dark too. She wants the rules of beauty bent only for herself lol"
+  }
+ },
+ {
+  "id": "sb01-85f46d9d",
+  "kind": "semantic",
+  "memory": "Notes that spoilt grandsons get to be progressive while nobody else does.",
+  "reader_words": {
+   "d": "note: so of course he could get away with bringing in an English tutor. spoilt grandsons get to be progressive, nobody else does (about the words: \"My husband was the apple of her eye, the jewel on her bosom.\")"
+  }
+ },
+ {
+  "id": "sb02-276992a7",
+  "kind": "episodic",
+  "memory": "Notes the room's heat dropping when Chandranath Babu stands silently at the door.",
+  "reader_words": {
+   "k": "reflection: ಚಂದ್ರನಾಥ ಬಾಬು ಬಾಗಿಲಲ್ಲಿ ನಿಂತ ತಕ್ಷಣ ಇಡೀ ಕೋಣೆಯ ಬಿಸಿ ಇಳಿದ ಹಾಗಾಯ್ತು. ಒಂದು ಮಾತೂ ಆಡದೆ!"
+  }
+ },
+ {
+  "id": "sb02-8cca0e28",
+  "kind": "episodic",
+  "memory": "Notes Nikhil never tells his wife he is in pain, wondering how she would know otherwise.",
+  "reader_words": {
+   "n": "reflection: ನೋವಾಗ್ತಿದೆ ಅಂತ ನಿಖಿಲ್ ಹೆಂಡತಿಗೆ ಹೇಳೋದೇ ಇಲ್ಲ. ತನ್ನಷ್ಟಕ್ಕೆ ಬರ್ಕೊಂಡ್ರೆ ಅವಳಿಗೆ ಹೇಗೆ ಗೊತ್ತಾಗ್ಬೇಕು ಸ್ವಾಮಿ"
+  }
+ },
+ {
+  "id": "sb02-d6383ad9",
+  "kind": "semantic",
+  "memory": "Calls Sandip's praise a trap to stay in the village by using her as an excuse.",
+  "reader_words": {
+   "l": "note: ಇದು ಹೊಗಳಿಕೆಯ ಬಲೆ. ಊರು ಬಿಟ್ಟು ಹೋಗದೆ ಇಲ್ಲೇ ಉಳಿಯೋಕೆ ಅವಳನ್ನೇ ನೆಪ ಮಾಡ್ಕೊಂಡ. (about the words: \"Such fire I have never beheld in any man.\")"
+  }
+ },
+ {
+  "id": "sb02-fc6a9e2f",
+  "kind": "episodic",
+  "memory": "Remembers Sandip's speech like a loud college debate champion with empty content.",
+  "reader_words": {
+   "j": "reflection: ಸಂದೀಪ್ ಭಾಷಣ ಓದ್ತಾ ಇದ್ರೆ ನಮ್ಮ ಕಾಲೇಜ್ ಡಿಬೇಟ್ ಚಾಂಪಿಯನ್ ನೆನಪಾದ. ದನಿ ಜೋರು, ವಿಷಯ ಖಾಲಿ, ಆದ್ರೂ ಎಲ್ರೂ ಚಪ್ಪಾಳೆ."
+  }
+ },
+ {
+  "id": "sb02-12ebf621",
+  "kind": "semantic",
+  "memory": "Thinks Bimala is harsh and has a stone heart toward the departing teacher.",
+  "reader_words": {
+   "h": "note: ಇಲ್ಲಿ ಬಿಮಲಾ ತುಂಬಾ ಕಠೋರ. ಇಷ್ಟು ದಿನ ಜೊತೆಗಿದ್ದ ಟೀಚರ್ ಅಳ್ತಾ ಹೊರಡ್ತಿದ್ದಾರೆ, ಇವಳದ್ದು ಕಲ್ಲು ಮನಸ್ಸು. (about the words: \"She shed tears when she came to say good-bye, but my mood would not melt.\")"
+  }
+ },
+ {
+  "id": "sb02-5dfb89f1",
+  "kind": "semantic",
+  "memory": "Finds burning foreign clothes wrong when the poor lack clothes.",
+  "reader_words": {
+   "f": "reflection: ವಿದೇಶಿ ಬಟ್ಟೆ ಸುಡೋದು ನನಗೆ ಸರಿ ಕಾಣಲ್ಲ. ಮೈಮೇಲೆ ಬಟ್ಟೆ ಇಲ್ಲದವರು ಅದೇ ಊರಲ್ಲಿ ಎಷ್ಟು ಜನ ಇರ್ತಾರೆ, ಸುಟ್ಟು ಯಾರಿಗೆ ಲಾಭ?"
+  }
+ },
+ {
+  "id": "sb02-74b9d5a8",
+  "kind": "episodic",
+  "memory": "Asked why Nikhil keeps giving Sandip money.",
+  "reader_words": {
+   "g": "question: ನಿಖಿಲ್ ಯಾಕೆ ಸಂದೀಪನಿಗೆ ದುಡ್ಡು ಕೊಡ್ತಾನೇ ಇರ್ತಾನೆ? ಮೋಸ ಹೋಗ್ತಿದ್ದೀನಿ ಅಂತ ಗೊತ್ತಾಗಲ್ವಾ ಅವನಿಗೆ"
+  }
+ },
+ {
+  "id": "sb02-3c83d2d3",
+  "kind": "semantic",
+  "memory": "Notes that the sister-in-law's only weapon in the big house is her tongue.",
+  "reader_words": {
+   "c": "reflection: ಅತ್ತಿಗೆ ಮಾತು ಚುಚ್ಚುತ್ತೆ, ಆದ್ರೆ ನನಗೆ ಅವಳ ಮೇಲೆ ಕೋಪ ಬರಲ್ಲ. ಚಿಕ್ಕ ವಯಸ್ಸಲ್ಲೇ ಗಂಡ ಹೋದ, ಮಕ್ಕಳಿಲ್ಲ. ಆ ದೊಡ್ಡ ಮನೇಲಿ ಅವಳಿಗೆ ಉಳಿದಿರೋ ಆಯುಧ ನಾಲಿಗೆ ಒಂದೇ."
+  }
+ },
+ {
+  "id": "sb02-6269da0a",
+  "kind": "episodic",
+  "memory": "Asked whether Bada Rani is Nikhil's older sister or sister-in-law.",
+  "reader_words": {
+   "b": "question: ಬಡಾ ರಾಣಿ ಅಂದ್ರೆ ನಿಖಿಲ್ ಅಕ್ಕನಾ ಅಥವಾ ಅತ್ತಿಗೆನಾ?"
+  }
+ },
+ {
+  "id": "sb02-6c3c26a4",
+  "kind": "episodic",
+  "memory": "Connected the sandalwood box of letters to a tin box at home holding their father's letters from Dharwad.",
+  "reader_words": {
+   "e": "reflection: sandalwood box of letters!! we have a tin one at home with appa's letters from Dharwad, amma still wont let us open it"
+  }
+ },
+ {
+  "id": "sb02-d5991caa",
+  "kind": "episodic",
+  "memory": "Notes that Bimala's shyness felt very real when her husband laughed while she applied foot powder.",
+  "reader_words": {
+   "a": "reflection: ಪಾದಧೂಳಿ ತಗೊಳ್ಳುವಾಗ ಗಂಡ ಎಚ್ಚರವಾಗಿ ನಕ್ಕಾಗ ಬಿಮಲಾಗೆ ಆದ ನಾಚಿಕೆ ತುಂಬಾ ನಿಜ ಅನ್ನಿಸಿತು. ಪ್ರೀತಿನ ಯಾರಾದ್ರೂ ನೋಡಿಬಿಟ್ಟರೆ ನಾಟಕ ಅಂದ್ಕೋತಾರೇನೋ ಅನ್ನೋ ಭಯ ಅದು."
+  }
+ },
+ {
+  "id": "sb03-074390d5",
+  "kind": "episodic",
+  "memory": "Notes that Bimla forgot her first opinion after going into the crowd.",
+  "reader_words": {
+   "g": "reflection: फोटो देखकर संदीप में जो बात खटकी थी वही सही थी। भीड़ में जाकर बिमला अपनी ही पहली राय भूल गई।"
+  }
+ },
+ {
+  "id": "sb03-6551eb9f",
+  "kind": "episodic",
+  "memory": "Finds the sister-in-law's line about smiling and striking directly the best.",
+  "reader_words": {
+   "h": "note: हाहाहा जेठानी की ये लाइन best है, मुस्कुराकर सीधा वार (about the words: \"I was only thinking that one of those low-necked English bodices would have made it perfect.\")"
+  }
+ },
+ {
+  "id": "sb03-c0c906d5",
+  "kind": "semantic",
+  "memory": "Sides with Nikhil in the debate about treating the country as a goddess.",
+  "reader_words": {
+   "i": "reflection: देश को देवी मानने वाली बहस में मैं निखिल की तरफ हूँ। देवी बना दो तो फिर सवाल कौन पूछेगा"
+  }
+ },
+ {
+  "id": "sb03-e3a3d70e",
+  "kind": "episodic",
+  "memory": "Asked why Sandip has three shelves of foreign medicines despite promoting Swadeshi.",
+  "reader_words": {
+   "j": "question: संदीप के कमरे में विदेशी दवाइयों की तीन अलमारियाँ?? वो तो स्वदेशी का प्रचार करता है ना, फिर ये क्या है"
+  }
+ },
+ {
+  "id": "sb03-e985cd4e",
+  "kind": "episodic",
+  "memory": "Felt angry reading Sandip's 'jo chheen lu wahi mera' part.",
+  "reader_words": {
+   "k": "reflection: sandip ka 'jo chheen lu wahi mera' wala hissa padhke gussa aaya, par sach bolu toh likha mast hai. aise aadmi ko itna confidence dena bhi himmat ka kaam hai"
+  }
+ },
+ {
+  "id": "sb03-510345cc",
+  "kind": "episodic",
+  "memory": "Asked when the Swadeshi movement started.",
+  "reader_words": {
+   "c": "question: स्वदेशी आंदोलन किस साल शुरू हुआ था?"
+  }
+ },
+ {
+  "id": "sb03-96b476e0",
+  "kind": "semantic",
+  "memory": "Compares Bimla's anger at the mirror to her own school habit of muted colors.",
+  "reader_words": {
+   "a": "reflection: बिमला का शीशे से नाराज़ होना... मैं भी स्कूल में यही करती थी। मौसी हर शादी में बोल देती थीं कि रंग दबा हुआ है।"
+  }
+ },
+ {
+  "id": "sb03-a7b040f6",
+  "kind": "semantic",
+  "memory": "Notes that Nikhil teaching Bimla felt like a hobby, lacking a question of what she wanted to learn.",
+  "reader_words": {
+   "b": "reflection: निखिल का बिमला को पढ़ाना भी मुझे थोड़ा शौक जैसा ही लगा। गवर्नेस रख दी, किताबें ला दीं, पर उससे पूछा कब कि तुम्हें क्या सीखना है?"
+  }
+ },
+ {
+  "id": "sb03-cf315aa7",
+  "kind": "episodic",
+  "memory": "Felt it was good that Bimla accepts the real reason for not going to Calcutta is keeping the house keys from her sister-in-law.",
+  "reader_words": {
+   "e": "reflection: कलकत्ता न जाने की असली वजह तो घर का राज है, जेठानी के हाथ में चाबी नहीं देनी। और बिमला खुद मान भी लेती है, ये अच्छा लगा"
+  }
+ },
+ {
+  "id": "sb04-2aa239a7",
+  "kind": "episodic",
+  "memory": "Notes that Nanku was slapped after doing his job.",
+  "reader_words": {
+   "n": "reflection: Nanku did his job and got slapped for it. All that talk about the motherland, and the first poor man who says no to Sandip gets hit."
+  }
+ },
+ {
+  "id": "sb04-60a96df2",
+  "kind": "semantic",
+  "memory": "Thinks that \"Here comes the men's turn\" might be the smartest line so far.",
+  "reader_words": {
+   "o": "reflection: 'Here comes the men's turn' might be the smartest line so far. Sister-in-law sees everything."
+  }
+ },
+ {
+  "id": "sb04-a00244dd",
+  "kind": "semantic",
+  "memory": "Admits to having overdressed like an automaton before office parties and only admitting it in the cab home.",
+  "reader_words": {
+   "p": "reflection: her overdressing 'like an automaton'... I've done that before office parties and only admitted it in the cab home"
+  }
+ },
+ {
+  "id": "sb04-0253a560",
+  "kind": "episodic",
+  "memory": "Notes the marked passage describes a gatecrasher.",
+  "reader_words": {
+   "l": "note: gatecrasher. he's describing a gatecrasher. (about the words: \"The bridegroom in Nature's wedding hall comes unexpected and uninvited.\")"
+  }
+ },
+ {
+  "id": "sb04-1546188d",
+  "kind": "semantic",
+  "memory": "Reads Sandip's section as a man giving himself a pep talk in the mirror.",
+  "reader_words": {
+   "k": "reflection: Sandip's section reads like a man giving himself a pep talk in the mirror. If you really took whatever you wanted without blushing you wouldn't need pages and pages to say so."
+  }
+ },
+ {
+  "id": "sb04-60780063",
+  "kind": "episodic",
+  "memory": "Asked what an avatar means in the book, not the movie.",
+  "reader_words": {
+   "m": "question: what's an avatar here, not the movie"
+  }
+ },
+ {
+  "id": "sb04-b2559cf4",
+  "kind": "semantic",
+  "memory": "Finds Nikhil's pipe water image brutal and wonders if nine years of marriage was just municipal supply.",
+  "reader_words": {
+   "j": "reflection: Nikhil's pipe water image is brutal. He's wondering if nine years of marriage was just the municipal supply."
+  }
+ },
+ {
+  "id": "sb04-07c03885",
+  "kind": "episodic",
+  "memory": "Asked why Bimala is ashamed of eating her dinner fast.",
+  "reader_words": {
+   "i": "question: Why is Bimala so ashamed of eating her dinner fast? is that a class thing or a woman thing"
+  }
+ },
+ {
+  "id": "sb04-173106ee",
+  "kind": "preference",
+  "memory": "I'm reading this for a book club so I like it when you give me something to argue about",
+  "reader_words": {
+   "f": "preference: I'm reading this for a book club so I like it when you give me something to argue about"
+  }
+ },
+ {
+  "id": "sb04-3b750a8c",
+  "kind": "episodic",
+  "memory": "Notes that Noren is thrown out without his side being heard.",
+  "reader_words": {
+   "g": "reflection: noren gets thrown out and we never hear his side. even Bimala says she doesnt care what he actually did. That bugged me more than the insult"
+  }
+ },
+ {
+  "id": "sb04-a569aa25",
+  "kind": "semantic",
+  "memory": "Notes that Nikhil's remark about empires paying is right but useless to an angry crowd.",
+  "reader_words": {
+   "e": "reflection: Rome argument: Nikhil says empires do pay, it's just that nobody notices while it's happening. I think he's right but it's a useless thing to say to an angry crowd."
+  }
+ },
+ {
+  "id": "sb04-2d6d798d",
+  "kind": "semantic",
+  "memory": "Notes that the character's writing shows an argument with herself.",
+  "reader_words": {
+   "a": "reflection: Everyone in my group is going on about feminism, but what I noticed is that she calls surrender 'woman's only salvation' while writing it down as an educated woman. That's an argument with herself."
+  }
+ },
+ {
+  "id": "sb04-6e626377",
+  "kind": "episodic",
+  "memory": "Asked whether vermilion is the same thing as sindoor.",
+  "reader_words": {
+   "b": "question: is vermilion the same thing as sindoor?"
+  }
+ },
+ {
+  "id": "sb04-c9210aca",
+  "kind": "semantic",
+  "memory": "Expects that a marked passage will come back to bite everyone.",
+  "reader_words": {
+   "d": "note: ouch. this one is going to come back and bite everybody (about the words: \"I have often wished that my husband had the manliness to be a little less good.\")"
+  }
+ },
+ {
+  "id": "sb04-ca16bfe1",
+  "kind": "episodic",
+  "memory": "Feels that the letters constitute Nikhil's best love scene.",
+  "reader_words": {
+   "c": "reflection: The letters! A few simple words nearly every day. I think that's Nikhil's best love scene and he isn't even in the room."
+  }
+ },
+ {
+  "id": "sb05-5d3fab29",
+  "kind": "semantic",
+  "memory": "Now thinks staying gentle is the hardest job in the book.",
+  "reader_words": {
+   "a": "reflection: Nikhil is a doormat. His sister-in-law insults his wife daily and his only idea is 'please forgive her'. Grow a spine.",
+   "d": "reflection: I take back the doormat thing. After reading Nikhil's own part I think staying gentle is the hardest job anyone has in this book. He feels every bit of it and still won't use force."
+  }
+ },
+ {
+  "id": "sb05-5da1d08e",
+  "kind": "episodic",
+  "memory": "Laughed out loud at Sandip's stomach obeying Swadeshi pills on the metro.",
+  "reader_words": {
+   "f": "reflection: Sandip's stomach only obeying 'Swadeshi pills' made me laugh out loud on the metro"
+  }
+ },
+ {
+  "id": "sb05-ea68e20c",
+  "kind": "semantic",
+  "memory": "Notes that the chick giving up its shell works on them.",
+  "reader_words": {
+   "e": "note: hmm, and then the chick giving up its shell. okay, that one actually works on me (about the words: \"The strength I believe in is the strength of renouncing.\")"
+  }
+ },
+ {
+  "id": "sb05-5c20e1e5",
+  "kind": "preference",
+  "memory": "I like the old grandmother, scolding everyone for fussing about the money when she's watched the estate go under so many times already",
+  "reader_words": {
+   "b": "reflection: I like the old grandmother, scolding everyone for fussing about the money when she's watched the estate go under so many times already"
+  }
+ },
+ {
+  "id": "sb05-87eceee9",
+  "kind": "episodic",
+  "memory": "Asked what Bara Rani means.",
+  "reader_words": {
+   "c": "question: what does Bara Rani mean?"
+  }
+ },
+ {
+  "id": "sb06-67c84074",
+  "kind": "semantic",
+  "memory": "Notes that so far only Sandip sounds like he expects applause.",
+  "reader_words": {
+   "f": "reflection: Three people telling it, and so far only Sandip sounds like he expects applause."
+  }
+ },
+ {
+  "id": "sb06-d82c28fd",
+  "kind": "episodic",
+  "memory": "Asked why the narrator suddenly changes in chapter 2.",
+  "reader_words": {
+   "e": "question: why does the narrator suddenly change in ch 2?"
+  }
+ },
+ {
+  "id": "sb06-03916730",
+  "kind": "semantic",
+  "memory": "Notes the recurring water metaphor and its earlier occurrence.",
+  "reader_words": {
+   "c": "note: water again. she already said his love overflowed like a flood (about the words: \"the new epoch came in like a flood, breaking down the dykes\")"
+  }
+ },
+ {
+  "id": "sb06-215835d1",
+  "kind": "episodic",
+  "memory": "Is unsure whether the opening line addresses the mother or the husband.",
+  "reader_words": {
+   "a": "question: She says 'Mother' in the first line and later 'My beloved, it was worthy of you'. Is she writing to her mother or her husband? I'm lost"
+  }
+ },
+ {
+  "id": "sb06-ab312351",
+  "kind": "semantic",
+  "memory": "Notes that the story begins with memories, meaning something has already gone wrong.",
+  "reader_words": {
+   "b": "reflection: कहानी शुरू ही यादों से होती है, मतलब कुछ बिगड़ चुका है। 'हमारे सुख के दिनों में' वाली बात पढ़कर डर सा लगा"
+  }
+ },
+ {
+  "id": "sb07-2dd30ba0",
+  "kind": "episodic",
+  "memory": "Asked what Orion means and what the star comparison is.",
+  "reader_words": {
+   "e": "question: ಓರಿಯನ್ ಅಂದ್ರೆ? ಆ ನಕ್ಷತ್ರದ ಹೋಲಿಕೆ ಏನು? (about the words: \"his eyes, like stars in fateful Orion, flashed full on my face\")"
+  }
+ },
+ {
+  "id": "sb07-c6bcfca1",
+  "kind": "episodic",
+  "memory": "Notes that the sister-in-law admitting to eavesdropping was great, and she seems to be the only honest person in the house.",
+  "reader_words": {
+   "d": "reflection: ಕದ್ದು ಕೇಳ್ತಿದ್ದೀನಿ ಅಂತ ಅತ್ತಿಗೆ ನೇರವಾಗಿ ಒಪ್ಪಿಕೊಂಡಿದ್ದು ಸಖತ್! ಈ ಮನೇಲಿ ಸುಳ್ಳು ಹೇಳದವಳು ಇವಳೊಬ್ಬಳೇ ಇರ್ಬೇಕು."
+  }
+ },
+ {
+  "id": "sb07-87a8bf1c",
+  "kind": "semantic",
+  "memory": "ಬಿಮಲಾ ಸಂದೀಪನ ಕಡೆ ಸೆಳೆತಕ್ಕೆ ಒಳಗಾಗಿದ್ದು ಪ್ರೀತಿಯಿಂದಲ್ಲ, ಮೊದಲ ಸಲ ಯಾರೋ ಅವಳನ್ನ ದೇಶಕ್ಕೇ ಮುಖ್ಯ ಅನ್ನೋ ಹಾಗೆ ನೋಡಿದ್ದರಿಂದ.",
+  "reader_words": {
+   "a": "reflection: ಬಿಮಲಾ ಸಂದೀಪನಿಗೆ ಮರುಳಾಗಿದ್ದು ಪ್ರೀತಿಯಿಂದ ಅಂತ ನನಗೆ ಅನ್ನಿಸುತ್ತೆ."
+  }
+ },
+ {
+  "id": "sb07-bb396cb6",
+  "kind": "semantic",
+  "memory": "Notes that worshipping the country as a god is a curse because it makes its spokespeople infallible.",
+  "reader_words": {
+   "c": "note: strong line. if the country is god then whoever speaks for it can't be wrong, that is the curse (about the words: \"To worship my country as a god is to bring a curse upon it.\")"
+  }
+ },
+ {
+  "id": "sb08-bd109e1b",
+  "kind": "semantic",
+  "memory": "Finds that love is meant for those who have not earned it.",
+  "reader_words": {
+   "e": "reflection: The 'unworthy, unworthy, unworthy' bit was hard to read. And then he flips it: love is exactly for the people who haven't earned it. Going on my wall."
+  }
+ },
+ {
+  "id": "sb08-13d090e6",
+  "kind": "semantic",
+  "memory": "Notes that Nikhil sees everything but does not name the thorn.",
+  "reader_words": {
+   "d": "note: निखिल को सब दिख रहा है, बस काँटे का नाम नहीं ले रहा (about the words: \"There is a thorn somewhere pricking in my heart\")"
+  }
+ },
+ {
+  "id": "sb08-4d197ee9",
+  "kind": "episodic",
+  "memory": "Asked why Sandip has stayed in the house so long and why nobody speaks up.",
+  "reader_words": {
+   "c": "question: sandip itne din ghar me kyu tika hua hai, koi kuch bolta kyu nahi"
+  }
+ },
+ {
+  "id": "sb08-ef4d066c",
+  "kind": "semantic",
+  "memory": "Notes that Bimala sees herself as the representative of all Bengal women.",
+  "reader_words": {
+   "b": "reflection: एक भाषण सुना और बिमला खुद को पूरे बंगाल की औरतों की representative समझ बैठी! पर हाँ, भीड़ में ऐसा नशा होता है। पहली बार स्टेडियम में मैच देखा था तब मैं भी मैं नहीं रही थी"
+  }
+ },
+ {
+  "id": "sb09-6488596f",
+  "kind": "semantic",
+  "memory": "Compares the workers rallying to bees never letting the queen leave.",
+  "reader_words": {
+   "f": "note: the workers in a hive never let the queen leave either (about the words: \"we the workers shall rally around you\")"
+  }
+ },
+ {
+  "id": "sb09-f1ed80a7",
+  "kind": "semantic",
+  "memory": "Notes that married people will understand the irritation after the speech.",
+  "reader_words": {
+   "e": "reflection: After the speech he says nothing and that irritates her as much as a fight would have. Married people will get it."
+  }
+ },
+ {
+  "id": "sb09-4792e6d7",
+  "kind": "episodic",
+  "memory": "Felt tearful when Miss Gilby left.",
+  "reader_words": {
+   "b": "reflection: Miss Gilby leaving made me tear up a little. Nikhil taking her to the station himself, in his own carriage, with the whole town sneering. That's courage, whatever his wife says."
+  }
+ },
+ {
+  "id": "sb09-9b53cf65",
+  "kind": "episodic",
+  "memory": "Asked if Sandip is based on a real leader.",
+  "reader_words": {
+   "c": "question: Is Sandip supposed to be based on a real leader?"
+  }
+ },
+ {
+  "id": "sb09-e1b6df5c",
+  "kind": "semantic",
+  "memory": "Compares the palm reader's wedding decision to a cousin's horoscope match being called off.",
+  "reader_words": {
+   "d": "reflection: a palm reader deciding a wedding... my cousin's match got called off over a horoscope in 2019 so don't tell me this is ancient history"
+  }
+ },
+ {
+  "id": "sb10-033dea53",
+  "kind": "episodic",
+  "memory": "Asked who wrote the poem \"Aao paap, sundar paap\".",
+  "reader_words": {
+   "f": "question: 'आओ पाप, सुंदर पाप' वाली कविता किसकी है? संदीप ने खुद बनाई क्या"
+  }
+ },
+ {
+  "id": "sb10-727318bf",
+  "kind": "episodic",
+  "memory": "Felt awkward when Sandip sat beside Bimala like an elder brother.",
+  "reader_words": {
+   "e": "reflection: ಸಂದೀಪ್ ಸೀದಾ ಬಂದು ಪಕ್ಕದಲ್ಲೇ ಕೂತುಬಿಟ್ಟ! ಓದುವಾಗ ನನಗೇ ಕಸಿವಿಸಿ ಆಯ್ತು. ಗಂಡನ ಗೆಳೆಯ, ಅಣ್ಣನ ಹಾಗೆ ಅಂತ ಬಿಮಲಾ ಸುಮ್ನೆ ಸಮಾಧಾನ ಮಾಡ್ಕೋತಾಳೆ."
+  }
+ },
+ {
+  "id": "sb10-7c298548",
+  "kind": "preference",
+  "memory": "मुझे पुराने बंगाल के घरों के रीति-रिवाज़ में बहुत दिलचस्पी है",
+  "reader_words": {
+   "d": "preference: मुझे पुराने बंगाल के घरों के रीति-रिवाज़ में बहुत दिलचस्पी है"
+  }
+ },
+ {
+  "id": "sb10-b263ac7c",
+  "kind": "semantic",
+  "memory": "Compares knowing the meeting time beforehand to the rhythm of poetry.",
+  "reader_words": {
+   "c": "reflection: ಭೇಟಿಯ ಹೊತ್ತು ಮೊದಲೇ ಗೊತ್ತಿದ್ರೆ ಅದಕ್ಕೂ ಒಂದು ಸೊಗಸು, ಪದ್ಯದ ಪ್ರಾಸದ ಹಾಗೆ. ಈಗ ನಾವು ಇಡೀ ದಿನ ಮೆಸೇಜ್ ಮಾಡ್ತೀವಿ, ಕಾಯೋದನ್ನೇ ಮರೆತಿದ್ದೀವಿ."
+  }
+ },
+ {
+  "id": "sb10-cf7321cb",
+  "kind": "semantic",
+  "memory": "Thinks Nikhil's idea that love is true only when both recognize each other outside is good to hear, but questions who demanded this test when Bimala was happy at home.",
+  "reader_words": {
+   "b": "reflection: निखिल कहता है कि प्यार तभी सच्चा है जब दोनों बाहर की दुनिया में एक-दूसरे को पहचानें। सुनने में अच्छा है, पर बिमला तो घर में खुश थी। ये इम्तिहान माँगा किसने था?"
+  }
+ },
+ {
+  "id": "sb10-f55012c7",
+  "kind": "preference",
+  "memory": "ಉತ್ತರ ಚಿಕ್ಕದಾಗಿ ಕೊಡಿ, ಮೂರು ನಾಲ್ಕು ಸಾಲು ಸಾಕು",
+  "reader_words": {
+   "a": "preference: ಉತ್ತರ ಚಿಕ್ಕದಾಗಿ ಕೊಡಿ, ಮೂರು ನಾಲ್ಕು ಸಾಲು ಸಾಕು"
+  }
+ }
+]

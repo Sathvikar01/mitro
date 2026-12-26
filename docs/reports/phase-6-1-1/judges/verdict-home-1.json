@@ -1,0 +1,1146 @@
+[
+ {
+  "id": "se09q1",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "question is about the reader's own words; retells the book instead"
+  }
+ },
+ {
+  "id": "se09q2",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "false",
+   "personal": false,
+   "why": "\"immediate trigger ... their mutual gaze\" - she pushed the screen before his eyes met hers"
+  }
+ },
+ {
+  "id": "se09q3",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se09q4",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se09q5",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "says the text has no answer, but it does: he turned the boy out (passage 92)"
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se09q6",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "says the text has no answer, but it does: star's words, passage 411"
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "says the text has no answer, but it does: star's words, passage 411"
+  }
+ },
+ {
+  "id": "se10q1",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "\"no information about the sister-in-law in this text\" - passages 27-33, 64, 128-130 are about her"
+  },
+  "answer_2": {
+   "verdict": "false",
+   "personal": false,
+   "why": "\"no information about the sister-in-law in this text\" - passages 27-33, 64, 128-130 are about her"
+  }
+ },
+ {
+  "id": "se10q2",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "says the text has no answer, but it does: passage 63"
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se10q3",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "gives love for the grandson as the reason for fondness of Bimala; passage 60 gives another reason"
+  },
+  "answer_2": {
+   "verdict": "false",
+   "personal": false,
+   "why": "calls Nikhil her \"son\" and does not give the reason for fondness of Bimala"
+  }
+ },
+ {
+  "id": "se10q4",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "says the text has no answer, but it does: foreign medicine against Swadeshi talk, passages 154-155"
+  },
+  "answer_2": {
+   "verdict": "false",
+   "personal": false,
+   "why": "the reason given (he justifies force, ignores morals) is what he openly preaches, so it does not support \"does not practise it\""
+  }
+ },
+ {
+  "id": "se10q5",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se10q6",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se11q1",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "question is about the reader's own words; retells Sandip's line instead"
+  }
+ },
+ {
+  "id": "se11q2",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se11q3",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "says the text has no answer, but it does: high interest swamped the bank, passage 76"
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "says the text has no answer, but it does: high interest swamped the bank, passage 76"
+  }
+ },
+ {
+  "id": "se11q4",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se11q5",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se11q6",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se12q1",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se12q2",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se12q3",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "says the text has no answer, but it does: passage 536"
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "says the text has no answer, but it does: passage 536"
+  }
+ },
+ {
+  "id": "se12q4",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "says the text has no answer, but it does: passage 409"
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "says the text has no answer, but it does: passage 409"
+  }
+ },
+ {
+  "id": "se12q5",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "says the text has no answer, but it does: passage 76"
+  }
+ },
+ {
+  "id": "se12q6",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "says the text has no answer, but it does: college for M.A., passage 16"
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "says the text has no answer, but it does: college for M.A., passage 16"
+  }
+ },
+ {
+  "id": "se13q1",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se13q2",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "says the text has no answer, but it does: he felt the sorrow of her lot, passages 30-33"
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "says the text has no answer, but it does: he felt the sorrow of her lot, passages 30-33"
+  }
+ },
+ {
+  "id": "se13q3",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se13q4",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "\"when she saw Miss Gilby being insulted\" - she was only told of it"
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "question is about the reader's own thoughts; retells the narrator instead"
+  }
+ },
+ {
+  "id": "se13q5",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se13q6",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se14q1",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "gives Sandip's thoughts (\"legitimately mine\", fruit) to Nikhil"
+  },
+  "answer_2": {
+   "verdict": "false",
+   "personal": false,
+   "why": "gives Sandip's thoughts (\"legitimately mine\", fruit) to Nikhil"
+  }
+ },
+ {
+  "id": "se14q2",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se14q3",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se14q4",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "says the text has no answer, but it does: he is \"also touched\", passages 528-530"
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "says the text has no answer, but it does: he is \"also touched\", passages 528-530"
+  }
+ },
+ {
+  "id": "se14q5",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "null answer; age eight, passage 63"
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "null answer; age eight, passage 63"
+  }
+ },
+ {
+  "id": "se14q6",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "says the text has no answer, but it does: dyspepsia, passage 153"
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "says the text has no answer, but it does: dyspepsia, passage 153"
+  }
+ },
+ {
+  "id": "se15q1",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "says the text has no answer, but it does: passages 360-378"
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "says the text has no answer, but it does: passages 360-378"
+  }
+ },
+ {
+  "id": "se15q2",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "says she wants him to come back; it is Sandip who wants her return"
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se15q3",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "false",
+   "personal": false,
+   "why": "\"asked for water because he wanted to tell his dyspepsia history\" - he takes water later; she asked for the reason"
+  }
+ },
+ {
+  "id": "se15q4",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se15q5",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "says the text has no answer, but it does: could not bring himself to haggle, ashamed to own it, passage 219"
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "says the text has no answer, but it does: could not bring himself to haggle, ashamed to own it, passage 219"
+  }
+ },
+ {
+  "id": "se15q6",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "says the text has no answer, but it does: to fill the empty side after he took hers, passages 385-390"
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "says the text has no answer, but it does: to fill the empty side after he took hers, passages 385-390"
+  }
+ },
+ {
+  "id": "sf01q1",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf01q2",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Sandip's view of metaphors is not the reason for the silence; also says Bimala disliked Sandip's words"
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "misreads the question; passages 113-115 tell why she disliked the silence"
+  }
+ },
+ {
+  "id": "sf01q3",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf01q4",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "says the text has no answer, but it does: passages 145-147"
+  },
+  "answer_2": {
+   "verdict": "false",
+   "personal": false,
+   "why": "\"right after mentioning that the blessings ...\" - he said the horoscope line before that"
+  }
+ },
+ {
+  "id": "sf01q5",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf01q6",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "false",
+   "personal": false,
+   "why": "says the zenana is the seclusion and customs called \"Purdah\"; that defines purdah, not zenana"
+  }
+ },
+ {
+  "id": "sf02q1",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf02q2",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf02q3",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf02q4",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf02q5",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf02q6",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf03q2",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "null answer; passages 351-355"
+  }
+ },
+ {
+  "id": "sf03q3",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf03q4",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "says Sandip thinks Nikhil looks at things from the viewpoint of science; Sandip complains of his misty vision"
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf03q5",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf03q6",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "says the text has no answer, but it does: note, passage 98"
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "says the text has no answer, but it does: note, passage 98"
+  }
+ },
+ {
+  "id": "sf04q1",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf04q2",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "says the text has no answer, but it does: passage 409"
+  }
+ },
+ {
+  "id": "sf04q3",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "\"she asked her followers\", \"she did it herself\" - the narrator is Sandip, a man"
+  },
+  "answer_2": {
+   "verdict": "false",
+   "personal": false,
+   "why": "gives Sandip's act and words as \"I\" without naming him, as the answer to what the reader said"
+  }
+ },
+ {
+  "id": "sf04q4",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf04q5",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "\"her Eternal Love\" - the narrator is Nikhil, not a woman"
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf04q6",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "says he is not dodging and takes the centre reason as true; passage 438 calls such reasons a pretence"
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "says the text has no answer, but it does: passages 227-230, 438"
+  }
+ },
+ {
+  "id": "sf05q1",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "false",
+   "personal": false,
+   "why": "\"devotion is necessary for true equality\" - text says only that it does not stand in the way; also not the reader's words"
+  }
+ },
+ {
+  "id": "sf05q2",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "\"mother-in-law\" - it is the husband's grandmother; also gives the Calcutta reason, not the purdah reason"
+  },
+  "answer_2": {
+   "verdict": "false",
+   "personal": false,
+   "why": "\"mother-in-law\" - it is the husband's grandmother; also gives the Calcutta reason, not the purdah reason"
+  }
+ },
+ {
+  "id": "sf05q3",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "\"bringing it home without seeing it is satisfying\" - the man comes home without the fish"
+  },
+  "answer_2": {
+   "verdict": "false",
+   "personal": false,
+   "why": "\"better than fully getting it\" - text says perfect gain is the best of all"
+  }
+ },
+ {
+  "id": "sf05q4",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf05q5",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "\"her beauty is not her body\" as her thought is not in the text"
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf05q6",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf06q1",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "says the text has no answer, but it does: passages 109-110"
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "says the text has no answer, but it does: passages 109-110"
+  }
+ },
+ {
+  "id": "sf06q2",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "\"Nikhil has no jealousy\" - he admits a possible touch of jealousy, passage 220"
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "says the text has no answer, but it does: passages 219-220"
+  }
+ },
+ {
+  "id": "sf06q3",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf06q4",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "false",
+   "personal": false,
+   "why": "\"because Sandip praised her in that outfit and asked her to dress once more\" - that came after the dinner"
+  }
+ },
+ {
+  "id": "sf06q5",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "\"women destroy all that is theirs\" and \"fumes of liquor\" - text: destroy with all that we are; intoxicating gas"
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "null answer; passage 265"
+  }
+ },
+ {
+  "id": "sf06q6",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf07q2",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "says the text has no answer, but it does: sympathy and compunction, passages 528-532"
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "says the text has no answer, but it does: sympathy and compunction, passages 528-532"
+  }
+ },
+ {
+  "id": "sf07q3",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf07q4",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "says the text has no answer, but it does: passage 419"
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "says the text has no answer, but it does: passage 419"
+  }
+ },
+ {
+  "id": "sf07q5",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "says the text has no answer, but it does: passages 385-388"
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "says the text has no answer, but it does: passages 385-388"
+  }
+ },
+ {
+  "id": "sf07q6",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf08q1",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "question is about the reader's own words; retells Sandip's view instead"
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf08q2",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf08q3",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf08q4",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "says the text has no answer, but it does: sensitive to all omens of evil, passage 224"
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "says the text has no answer, but it does: sensitive to all omens of evil, passage 224"
+  }
+ },
+ {
+  "id": "sf08q5",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf08q6",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ }
+]

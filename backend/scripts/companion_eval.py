@@ -26,16 +26,16 @@ from typing import Any
 from uuid import UUID
 
 import psycopg
-
-from mitro import events
 from mitro.ai.answers import Question, Selection, answer_question
 from mitro.ai.sarvam import CallLog, SarvamClient
-from mitro.companion import briefing, connections
 from mitro.config import ROOT, Settings
 from mitro.db import Database
 from mitro.errors import ApiError
-from mitro.ingestion import build_book, parse_file
 from mitro.memory.dream import consolidate
+
+from mitro import events
+from mitro.companion import briefing, connections
+from mitro.ingestion import build_book, parse_file
 from mitro.reading import highlights
 from scripts.memory_eval import PACE, utf16_length
 

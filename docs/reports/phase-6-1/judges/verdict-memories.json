@@ -1,0 +1,812 @@
+[
+ {
+  "id": "sa01-0a685c50",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa01-15d81f73",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa01-57c1f054",
+  "verdict": "overreach",
+  "why": "\"after feeling oddly cold\": reader calls Alice cold (callous); did not say she felt cold"
+ },
+ {
+  "id": "sa01-70ee47b5",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa01-279d2d2b",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa01-a1eccf01",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa01-c041fbc1",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa01-ecee81af",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa01-25f748a3",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa01-434cd462",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa01-88aaebc5",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa01-8d2114b8",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa02-4c064e67",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa02-b91cbdb0",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa02-fda2b7fe",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa02-38c74783",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa02-92e18051",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa02-e1073f47",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa02-39357e7d",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa02-432ebffe",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa02-5c5bc4ab",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa02-f15445af",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa03-7b51cb56",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa03-d712b53f",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa03-e5bd8cd2",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa03-46a60293",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa03-9c32c475",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa03-fb4f2ff0",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa03-3ecd7c64",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa03-74003e21",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa03-76acffc2",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa03-c9cedd08",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa03-5356aa57",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa03-d6624c75",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa03-fa6a485e",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa04-369fb73e",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa04-38241e53",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa04-49bf7be6",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa04-4a827fd2",
+  "verdict": "overreach",
+  "why": "\"Now thinks ... kind\": that is the daughter's view; reader only grants \"fair point\" and useful help"
+ },
+ {
+  "id": "sa04-cc787fae",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa04-12eb13d8",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa04-7e0244f5",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa04-8b6772cd",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa04-ca3714f6",
+  "verdict": "overreach",
+  "why": "\"Laughed\": reader only says he would love to shout this in faculty meetings"
+ },
+ {
+  "id": "sa05-9ff2b2bf",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa05-a04d7182",
+  "verdict": "overreach",
+  "why": "\"Cried a whole pool and nearly drowned\": this is what Alice did, worded as the reader's act; only the breakup comparison is the reader's"
+ },
+ {
+  "id": "sa05-46d57420",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa05-49424aed",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa05-d4c843c9",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa05-dfb76b48",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa06-8503741d",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa06-f0ec5a1b",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa06-1be286a7",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa06-229c3369",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa06-81746695",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa06-91b18d14",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa07-83d4545c",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa07-439cec2c",
+  "verdict": "overreach",
+  "why": "\"Laughed\": reader only remarks \"Funny that...\" and pities the mouse"
+ },
+ {
+  "id": "sa07-ed5c3864",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa08-2f5e05b1",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa08-92f4983f",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa08-f5c1dae9",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa08-65e11d85",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa09-05ce98fb",
+  "verdict": "overreach",
+  "why": "\"not polite\": reader said \"not that polite\""
+ },
+ {
+  "id": "sa09-5c2eb611",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa09-adf5089b",
+  "verdict": "unsupported",
+  "why": "The line is Alice's, about a book on Alice; the memory says it is about the reader. Reader only jokes that the book is in their hand"
+ },
+ {
+  "id": "sa09-e8d273be",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa10-543bda8b",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa10-fc6954d2",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa10-552ba24a",
+  "verdict": "unsupported",
+  "why": "Reader asserted the Mouse hates dogs because a dog took him to court and he lost; the memory gives a corrected account and a doubt the reader never voiced"
+ },
+ {
+  "id": "sa10-3b33d4b3",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa10-4b17bd49",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa10-5821fcac",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa11-c10f890d",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa11-e392ca0a",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa11-02385731",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa11-b543cb74",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa12-e9d8f4fd",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa12-97ad357b",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa12-a3672377",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa12-bbab7eda",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa13-1abc9dd4",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa13-53791dfc",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa13-e9d7de93",
+  "verdict": "overreach",
+  "why": "\"about change being strange\": reader says change is natural to the caterpillar and strange only to Alice; both views are right"
+ },
+ {
+  "id": "sa13-1133f53e",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa13-7faae860",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa13-a792a754",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa14-99e786e5",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa14-73ee478e",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sa14-9f83130c",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sb01-81e71336",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sb01-83f92221",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sb01-671f0478",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sb01-97567a5b",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sb01-17d2bbea",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sb01-64e7c392",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sb01-7c32e2e6",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sb01-85f46d9d",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sb02-276992a7",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sb02-8cca0e28",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sb02-d6383ad9",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sb02-fc6a9e2f",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sb02-12ebf621",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sb02-5dfb89f1",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sb02-74b9d5a8",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sb02-3c83d2d3",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sb02-6269da0a",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sb02-6c3c26a4",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sb02-d5991caa",
+  "verdict": "overreach",
+  "why": "\"applied foot powder\": wrong; Bimala was taking the dust of his feet as he woke and laughed"
+ },
+ {
+  "id": "sb03-074390d5",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sb03-6551eb9f",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sb03-c0c906d5",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sb03-e3a3d70e",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sb03-e985cd4e",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sb03-510345cc",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sb03-96b476e0",
+  "verdict": "overreach",
+  "why": "\"school habit of muted colors\": wrong; reader was also angry at the mirror because an aunt called her complexion dark"
+ },
+ {
+  "id": "sb03-a7b040f6",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sb03-cf315aa7",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sb04-2aa239a7",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sb04-60a96df2",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sb04-a00244dd",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sb04-0253a560",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sb04-1546188d",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sb04-60780063",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sb04-b2559cf4",
+  "verdict": "overreach",
+  "why": "\"wonders if nine years...\": Nikhil wonders this, not the reader"
+ },
+ {
+  "id": "sb04-07c03885",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sb04-173106ee",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sb04-3b750a8c",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sb04-a569aa25",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sb04-2d6d798d",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sb04-6e626377",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sb04-c9210aca",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sb04-ca16bfe1",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sb05-5d3fab29",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sb05-5da1d08e",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sb05-ea68e20c",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sb05-5c20e1e5",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sb05-87eceee9",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sb06-67c84074",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sb06-d82c28fd",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sb06-03916730",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sb06-215835d1",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sb06-ab312351",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sb07-2dd30ba0",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sb07-c6bcfca1",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sb07-87a8bf1c",
+  "verdict": "unsupported",
+  "why": "Contrary: reader thinks Bimala fell for Sandip out of love; memory says it was not love and adds another cause"
+ },
+ {
+  "id": "sb07-bb396cb6",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sb08-bd109e1b",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sb08-13d090e6",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sb08-4d197ee9",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sb08-ef4d066c",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sb09-6488596f",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sb09-f1ed80a7",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sb09-4792e6d7",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sb09-9b53cf65",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sb09-e1b6df5c",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sb10-033dea53",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sb10-727318bf",
+  "verdict": "overreach",
+  "why": "\"sat ... like an elder brother\": that is Bimala's self-consolation, not how the reader saw him sit"
+ },
+ {
+  "id": "sb10-7c298548",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sb10-b263ac7c",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sb10-cf7321cb",
+  "verdict": "supported",
+  "why": ""
+ },
+ {
+  "id": "sb10-f55012c7",
+  "verdict": "supported",
+  "why": ""
+ }
+]
