@@ -1,6 +1,6 @@
 """Try to reach one reader's data as another reader, on the deployed app and the hosted database.
 
-    python -m scripts.isolation_check https://serene-reads.vercel.app
+    python -m scripts.isolation_check https://mitro-reads.vercel.app
 
 It makes two synthetic accounts and deletes them. It needs the same environment as live_check.
 """

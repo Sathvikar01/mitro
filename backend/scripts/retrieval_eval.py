@@ -15,10 +15,10 @@ import uuid
 
 import psycopg
 
+from mitro.ai import retrieval
+from mitro.ai.sarvam import CallLog
+from mitro.config import ROOT
 from scripts.companion_eval import SAME, World
-from serene_reads.ai import retrieval
-from serene_reads.ai.sarvam import CallLog
-from serene_reads.config import ROOT
 
 VARIANTS = [(7, 1), (7, 2), (10, 1), (10, 2), (14, 1), (14, 2)]  # Passages, neighbours.
 

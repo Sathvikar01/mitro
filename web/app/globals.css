@@ -4,7 +4,7 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Three voices, three inks: the book is ink, Serene is peacock, the reader's marks are haldi. */
+/* Three voices, three inks: the book is ink, Mitro is peacock, the reader's marks are haldi. */
 :root {
   --ground: #e6eeec;
   --page: #fcfdfc;

@@ -1,14 +1,14 @@
-# Serene Reads
+# Mitro
 
 Read a book in English. Ask about it in Kannada, Hindi or English, by voice or by typing. The
 answer stands in the margin, shows the words of the book that support it, and uses only the part
-that you have read. Serene remembers what you say about the book, and shows you why.
+that you have read. Mitro remembers what you say about the book, and shows you why.
 
 Each day it opens with a short audio briefing: where you stopped, what happened there, and something
 you said yourself. Answer it by voice, for example "I only have ten minutes today", and it marks a stop
 that fits.
 
-**Live:** https://serene-reads.vercel.app
+**Live:** https://mitro-reads.vercel.app
 
 ![The reader with a Kannada voice question and its answer](docs/screenshots/reader-kannada-answer.png)
 
@@ -27,11 +27,11 @@ that fits.
 | [Experiment log](docs/experiments.md) | What was tried, kept and rejected |
 | [Phase 2 report](docs/phase-2-report.md) | Memory: evaluation, live results, cost, defects, blockers |
 | [Phase 1 report](docs/phase-1-report.md) | Reading and questions: tests, live results, cost, latency, defects |
-| [Audit](docs/audit.md) | Serene reuse, Sarvam facts, book rights, hackathon rules |
+| [Audit](docs/audit.md) | Mitro reuse, Sarvam facts, book rights, hackathon rules |
 | [Plan](docs/plan.md) | Implementation plan and acceptance criteria with their state |
 | [Architecture](docs/architecture.md) | Diagram, decisions, spoiler boundary, events |
 | [API](docs/api.md), [Companion API](docs/companion-api.md) | Every endpoint |
-| [Prompt pack](backend/serene_reads/prompts/README.md) | Versioned prompts and their rules |
+| [Prompt pack](backend/mitro/prompts/README.md) | Versioned prompts and their rules |
 | [Limitations](docs/limitations.md) | What does not work, or not well enough |
 | [Demo](docs/demo.md), [Submission drafts](docs/submission.md) | Walkthrough with a scripted reader, texts for the hackathon |
 | [Key rotation](docs/key-rotation.md) | How to replace the old Supabase keys |
@@ -66,7 +66,7 @@ the Supabase CLI and a Sarvam API key.
 3. Start the two parts:
 
    ```bash
-   cd backend && uv run python -m serene_reads      # http://127.0.0.1:8000/api/v1/docs
+   cd backend && uv run python -m mitro      # http://127.0.0.1:8000/api/v1/docs
    cd web && pnpm install && pnpm dev               # http://localhost:3000
    ```
 

@@ -1,7 +1,7 @@
 [project]
-name = "serene-reads"
+name = "mitro"
 version = "0.1.0"
-description = "Serene Reads backend: reading engine, grounded multilingual answers, event ledger"
+description = "Mitro backend: reading engine, grounded multilingual answers, event ledger"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "fastapi>=0.115",

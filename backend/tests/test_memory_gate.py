@@ -8,7 +8,7 @@ from typing import Any
 
 import pytest
 
-from serene_reads.memory.gate import (
+from mitro.memory.gate import (
     BadLayout,
     Draft,
     Evidence,

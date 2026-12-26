@@ -27,24 +27,24 @@ from uuid import UUID
 
 import psycopg
 
+from mitro import events
+from mitro.ai.answers import Question, Selection, answer_question
+from mitro.ai.sarvam import CallLog, SarvamClient
+from mitro.companion import briefing, connections
+from mitro.config import ROOT, Settings
+from mitro.db import Database
+from mitro.errors import ApiError
+from mitro.ingestion import build_book, parse_file
+from mitro.memory.dream import consolidate
+from mitro.reading import highlights
 from scripts.memory_eval import PACE, utf16_length
-from serene_reads import events
-from serene_reads.ai.answers import Question, Selection, answer_question
-from serene_reads.ai.sarvam import CallLog, SarvamClient
-from serene_reads.companion import briefing, connections
-from serene_reads.config import ROOT, Settings
-from serene_reads.db import Database
-from serene_reads.errors import ApiError
-from serene_reads.ingestion import build_book, parse_file
-from serene_reads.memory.dream import consolidate
-from serene_reads.reading import highlights
 
 BOOKS = {
     "alice": "alices-adventures-in-wonderland.epub",
     "home": "the-home-and-the-world.txt",
 }
 AT_ONCE = 6
-VECTORS = Path(tempfile.gettempdir()) / "serene-eval-vectors.json"
+VECTORS = Path(tempfile.gettempdir()) / "mitro-eval-vectors.json"
 SAME = str.maketrans("“”‘’", "\"\"''")
 
 

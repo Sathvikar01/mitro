@@ -36,7 +36,7 @@ const tiroDevanagari = Tiro_Devanagari_Hindi({
 });
 
 export const metadata: Metadata = {
-  title: { default: "Serene Reads", template: "%s | Serene Reads" },
+  title: { default: "Mitro", template: "%s | Mitro" },
   description:
     "Read a book in English and ask about it in Kannada, Hindi or English. Answers use only the pages you have read.",
 };

@@ -1,6 +1,6 @@
 # Phase 2 report: memory
 
-State on 2026-12-25. Live at https://serene-reads.vercel.app.
+State on 2026-12-25. Live at https://mitro-reads.vercel.app.
 
 **Result:** the memory works on the deployed app, and every rule about access, correction and
 deletion holds in the tested cases. The quality is useful but not complete: 4 of 28
@@ -9,7 +9,7 @@ The genuine reading session of phase 1 is still missing.
 
 ## What is new
 
-- Serene remembers what a reader said, asked or wished in finished sessions
+- Mitro remembers what a reader said, asked or wished in finished sessions
 - A later answer can remind the reader of it, in its own block, with a link to the proof
 - A Memory page shows each memory, its book, its state and the events behind it
 - The reader can correct a memory, stop its use, delete it, or state a wish directly

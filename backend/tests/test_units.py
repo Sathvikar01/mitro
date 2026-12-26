@@ -5,10 +5,10 @@ import re
 import pytest
 from conftest import reply
 
-from serene_reads.ai.prompts import LANGUAGES, PROMPT_DIR, TASKS, answer_system_prompt
-from serene_reads.ai.retrieval import is_english
-from serene_reads.ai.routing import choose_route
-from serene_reads.ai.validation import (
+from mitro.ai.prompts import LANGUAGES, PROMPT_DIR, TASKS, answer_system_prompt
+from mitro.ai.retrieval import is_english
+from mitro.ai.routing import choose_route
+from mitro.ai.validation import (
     InvalidAnswer,
     check_answer,
     latin_names,

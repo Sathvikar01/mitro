@@ -13,8 +13,8 @@ from conftest import FakeSarvam, Reader, reply
 from test_answers import KANNADA, cites, select
 from test_memory import block, correct, memories, prefer, say
 
-from serene_reads.memory import own_words
-from serene_reads.memory.recall import is_wish
+from mitro.memory import own_words
+from mitro.memory.recall import is_wish
 
 ASKED = "Asked why Meera brought the brass lamp to the old temple."
 QUESTION = "Why was the brass lamp in the old temple?"

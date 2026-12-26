@@ -1,4 +1,4 @@
--- Serene Reads, Phase 1: reading foundation.
+-- Mitro, Phase 1: reading foundation.
 --
 -- Rules this file enforces (the API enforces them first; this is the second lock):
 --   * every reader-owned row is visible only to its reader (row level security);

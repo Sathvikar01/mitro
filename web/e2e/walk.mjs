@@ -149,12 +149,12 @@ async function desktop() {
       "Alice was beginning to get very tired of sitting by her sister on the bank, and of having nothing to do",
     );
     await pick(page, "Ask");
-    const panel = page.getByRole("region", { name: "Ask Serene" });
+    const panel = page.getByRole("region", { name: "Ask Mitro" });
     await panel.getByLabel("ಕನ್ನಡ").check();
     await panel.getByRole("button", { name: "Speak" }).click();
     await page.waitForTimeout(3600); // The recorded question is about three seconds long.
     await panel.getByRole("button", { name: /^Stop/ }).click();
-    await panel.getByText("This is what Serene heard").waitFor();
+    await panel.getByText("This is what Mitro heard").waitFor();
     const heard = await panel.getByRole("textbox", { name: "Your question" }).inputValue();
     console.log("  heard:", heard);
     expect(/[\u0c80-\u0cff]/.test(heard), "the transcript is not Kannada");
@@ -169,7 +169,7 @@ async function desktop() {
   });
   await step("desktop: citation goes to the passage", async () => {
     await page
-      .getByRole("region", { name: "Ask Serene" })
+      .getByRole("region", { name: "Ask Mitro" })
       .getByRole("listitem")
       .getByRole("button")
       .first()
@@ -180,7 +180,7 @@ async function desktop() {
   await step("desktop: translate to Hindi keeps the original visible", async () => {
     await select(page, "it had no pictures or conversations in it");
     await pick(page, "Translate");
-    const panel = page.getByRole("region", { name: "Ask Serene" });
+    const panel = page.getByRole("region", { name: "Ask Mitro" });
     await panel.getByRole("heading", { name: "The original words" }).waitFor();
     await panel.getByRole("button", { name: "Close", exact: true }).click();
   });
@@ -294,7 +294,7 @@ async function desktop() {
     await kept.getByText("You wrote a reflection").waitFor();
     await kept.getByText(THOUGHT).waitFor();
   });
-  await step("desktop: tell Serene a wish", async () => {
+  await step("desktop: tell Mitro a wish", async () => {
     await page.getByLabel(/how you like your answers/).fill("Please keep the answers short.");
     await page.getByRole("button", { name: "Remember this", exact: true }).click();
     await page.getByRole("heading", { name: "How you like it" }).waitFor();
@@ -305,7 +305,7 @@ async function desktop() {
     await page.getByRole("link", { name: "Continue reading" }).click();
     await page.locator("[data-passage]").first().waitFor();
     await page.getByRole("banner").getByRole("button", { name: "Ask" }).click();
-    const panel = page.getByRole("region", { name: "Ask Serene" });
+    const panel = page.getByRole("region", { name: "Ask Mitro" });
     await panel.getByLabel("English").check();
     await panel
       .getByRole("textbox", { name: "Your question" })
@@ -335,7 +335,7 @@ async function desktop() {
     const old = page.locator("details");
     if ((await old.getAttribute("open")) === null) await old.locator("summary").click();
     await page.getByText("You corrected this").waitFor();
-    await page.getByText("Serene now uses your version").waitFor({ state: "detached" });
+    await page.getByText("Mitro now uses your version").waitFor({ state: "detached" });
     await page.screenshot({ path: path.join(shots, "memory.png"), fullPage: true });
   });
   await step("desktop: delete a memory and its earlier version", async () => {
@@ -387,7 +387,7 @@ async function phone() {
     await page.waitForTimeout(400);
     await shot(page, "reader-phone-selection");
     await pick(page, "Ask");
-    const panel = page.getByRole("region", { name: "Ask Serene" });
+    const panel = page.getByRole("region", { name: "Ask Mitro" });
     await panel
       .getByRole("textbox", { name: "Your question" })
       .fill("What does this sentence mean?");
@@ -467,7 +467,7 @@ async function companion() {
   });
   await step("companion: ten minutes become a plan", async () => {
     await page
-      .getByRole("textbox", { name: "Tell Serene about today" })
+      .getByRole("textbox", { name: "Tell Mitro about today" })
       .fill("I only have ten minutes today");
     await page.getByRole("button", { name: "Send" }).click();
     await page.getByRole("link", { name: "Start reading" }).waitFor();

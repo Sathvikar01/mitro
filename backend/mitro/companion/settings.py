@@ -1,0 +1,97 @@
+"""How and when the companion may speak to a reader."""
+
+from __future__ import annotations
+
+from datetime import date, datetime
+from typing import Any
+from uuid import UUID
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+from mitro.db import Connection
+from mitro.errors import ApiError
+
+
+async def get_settings(conn: Connection, reader_id: UUID) -> dict[str, Any]:
+    row = await (
+        await conn.execute(
+            "select coalesce(s.push_enabled, false) as push_enabled,"
+            " to_char(coalesce(s.brief_at, '08:00'::time), 'HH24:MI') as brief_at,"
+            " coalesce(s.timezone, 'Asia/Kolkata') as timezone,"
+            " coalesce(s.daily_minutes, 15) as daily_minutes, p.answer_language,"
+            " exists (select 1 from telegram_links l where l.reader_id = p.id) as linked"
+            " from profiles p left join companion_settings s on s.reader_id = p.id where p.id = %s",
+            (reader_id,),
+        )
+    ).fetchone()
+    if row is None:
+        raise ApiError(403, "no_profile", "This account has no reader profile.")
+    return row
+
+
+async def update_settings(conn: Connection, reader_id: UUID, changes: dict[str, Any]) -> None:
+    language = changes.pop("answer_language", None)
+    if language:
+        await conn.execute(
+            "update profiles set answer_language = %s, updated_at = now() where id = %s",
+            (language, reader_id),
+        )
+    if "timezone" in changes:
+        name = zone(changes["timezone"]).key
+        # The database computes with the zone too, and its list can be older than that of Python.
+        found = await conn.execute("select 1 from pg_timezone_names where name = %s", (name,))
+        if await found.fetchone() is None:
+            raise ApiError(422, "bad_timezone", "This time zone is not known.")
+    if not changes:
+        return
+    # The names come from the fields of a closed Pydantic model, never from the request.
+    names = list(changes)
+    await conn.execute(
+        f"insert into companion_settings (reader_id, {', '.join(names)})"
+        f" values (%s, {', '.join(['%s'] * len(names))}) on conflict (reader_id) do update set"
+        f" {', '.join(f'{n} = excluded.{n}' for n in names)}, updated_at = now()",
+        [reader_id, *changes.values()],
+    )
+
+
+def zone(name: str) -> ZoneInfo:
+    try:
+        return ZoneInfo(name)
+    except (ZoneInfoNotFoundError, ValueError, OSError) as error:
+        raise ApiError(422, "bad_timezone", "This time zone is not known.") from error
+
+
+def local_day(timezone: str) -> date:
+    return datetime.now(zone(timezone)).date()
+
+
+async def open_book(conn: Connection, reader_id: UUID) -> dict[str, Any] | None:
+    """The book that the reader read last and has not finished."""
+    return await (
+        await conn.execute(
+            "select b.id, b.title, r.current_seq, r.furthest_seq, r.current_passage_id"
+            " from reading_progress r join books b on b.id = r.book_id"
+            " where r.reader_id = %s and r.completed_at is null"
+            " order by r.updated_at desc limit 1",
+            (reader_id,),
+        )
+    ).fetchone()
+
+
+async def week(conn: Connection, reader_id: UUID, timezone: str) -> dict[str, Any]:
+    """The last seven local days: only what the sessions show, and no judgement."""
+    rows = await (
+        await conn.execute(
+            "with days as (select generate_series((now() at time zone %(tz)s)::date - 6,"
+            "  (now() at time zone %(tz)s)::date, interval '1 day')::date as day)"
+            " select days.day, count(s.id) > 0 as read, coalesce(sum(extract(epoch from"
+            "  coalesce(s.ended_at, s.last_activity_at) - s.started_at)), 0)::float as seconds"
+            " from days left join reading_sessions s on s.reader_id = %(reader)s"
+            "  and (s.started_at at time zone %(tz)s)::date = days.day"
+            " group by days.day order by days.day",
+            {"tz": timezone, "reader": reader_id},
+        )
+    ).fetchall()
+    return {
+        "days": [row["read"] for row in rows],
+        "minutes": round(sum(row["seconds"] for row in rows) / 60),
+    }

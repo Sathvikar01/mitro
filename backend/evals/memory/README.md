@@ -55,7 +55,7 @@ A list of 30 objects:
       { "key": "b", "type": "question", "text": "words of the reader", "selection": "words of the book, or null" },
       { "key": "c", "type": "note", "text": "words of the reader", "selection": "words of the book" },
       { "key": "d", "type": "highlight", "selection": "words of the book" },
-      { "key": "e", "type": "preference", "text": "words of the reader, typed into 'Tell Serene what to remember'" },
+      { "key": "e", "type": "preference", "text": "words of the reader, typed into 'Tell Mitro what to remember'" },
       { "key": "f", "type": "button", "preset": "explain", "selection": "words of the book" }
     ] },
     { "action": "correct", "evidence_key": "a", "text": "the corrected memory, in the reader's words" },

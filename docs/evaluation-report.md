@@ -42,7 +42,7 @@ The judges gave the same verdict for 36 of 37 briefing statements and 18 of 20 K
 | --- | --- |
 | Briefing b09, Kannada | The puppy became a baby elephant, and the game with the stick is wrong |
 | Briefing b10, Hindi | The question has a wrong assumption and is hard to understand |
-| Briefings b02, b04, b07, b10 | The voice says "my husband", as if Serene were Bimala |
+| Briefings b02, b04, b07, b10 | The voice says "my husband", as if Mitro were Bimala |
 | Question k14 | The sister-in-law became an aunt, and an explained word was called unexplained |
 | Question k18 | The sentence makes Bimala's husband the husband of Miss Gilby |
 | Links c01, c02, c06 | The explanation says things that the passages do not say |
@@ -102,7 +102,7 @@ stranger's link take over a Telegram chat. Now the person must confirm the accou
 
 ## Checks on the deployment
 
-On https://serene-reads.vercel.app, on 2026-12-26, with synthetic accounts and live models.
+On https://mitro-reads.vercel.app, on 2026-12-26, with synthetic accounts and live models.
 
 | Check | Result |
 | --- | --- |

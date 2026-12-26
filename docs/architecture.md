@@ -254,7 +254,7 @@ end that the reader sees as a line in the book. No model is used.
 suggests one shared idea. A second question checks that both passages show it. Often no idea passes, and
 nothing is shown. The idea itself is only a filter. The reader does not see it, because judges found
 invented content in it. The page keeps three things apart: the words of the books, the words of the
-reader, and the guess of Serene that the two belong together. A link can be dismissed.
+reader, and the guess of Mitro that the two belong together. A link can be dismissed.
 
 **Messages.** Telegram needs a bot token. Without it the same functions are in the app. The link of a
 chat uses a code that works once for ten minutes, and the person confirms the account in the chat.
@@ -282,7 +282,7 @@ set only when the reader agrees on the History page.
 
 ## Interface
 
-Three voices have three inks. The book is dark ink, Serene is peacock blue, and the marks of the
+Three voices have three inks. The book is dark ink, Mitro is peacock blue, and the marks of the
 reader are turmeric yellow. Answers and notes stand in the margin beside their passage, or in a
 sheet on a phone. The typefaces are Tiro and Anek, two Indian families that cover Latin, Kannada and
 Devanagari.

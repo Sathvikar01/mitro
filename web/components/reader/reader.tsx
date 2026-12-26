@@ -473,7 +473,7 @@ export function Reader({ book, at }: { book: BookWithChapters; at: number | null
           className="bg-page max-h-[85dvh] overflow-y-auto rounded-t-xl text-base"
         >
           <SheetTitle className="sr-only">
-            {panel?.type === "note" ? "Your note" : "Serene"}
+            {panel?.type === "note" ? "Your note" : "Mitro"}
           </SheetTitle>
           {!hasMargin && panelContent()}
         </SheetContent>
