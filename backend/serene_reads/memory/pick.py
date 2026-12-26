@@ -24,8 +24,8 @@ async def pick(
     selected: str,
     candidates: list[Recalled],
     most: int,
-) -> list[Recalled]:
-    """At most `most` of the candidates. When the model fails, no note is shown."""
+) -> list[Recalled] | None:
+    """At most `most` of the candidates, or None when the model does not reply."""
     if not candidates:
         return []
     messages = [
@@ -37,7 +37,7 @@ async def pick(
             messages, log, prompt_version=PICK_PROMPT, max_tokens=MAX_OUTPUT_TOKENS
         )
     except SarvamError:
-        return []
+        return None
     return chosen(raw, candidates)[:most]
 
 

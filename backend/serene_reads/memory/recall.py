@@ -145,21 +145,27 @@ async def recall(
     book_id: UUID,
     limit_seq: int,
     query: SearchQuery,
+    about_reader: bool = False,
 ) -> list[Recalled]:
     """The wishes of the reader, then the candidates that are closest to this question.
 
     Wishes about the answers apply to every answer. A candidate must be about this book and must not
-    come from a page after the reader's place. When the reader asks what they said before, the place
-    does not matter: their own words cannot spoil the book. Closeness does not mean that a candidate
-    belongs to the question. `memory/pick.py` decides that.
+    come from a page after the reader's place. With `about_reader`, the reader asks what they said
+    before, and the place does not matter: their own words cannot spoil the book. Closeness does not
+    mean that a candidate belongs to the question. `memory/pick.py` decides that.
     """
     rows = await (
         await conn.execute(
             """
             select m.id, m.kind, m.text,
               exists (select 1 from reader_events e where e.event_id = any(m.event_ids)
-                and e.event_type = 'PREFERENCE_STATED') as typed
-            from memories m
+                and e.event_type = 'PREFERENCE_STATED') as typed,
+              m.embedding is null as bare, w.shared
+            from memories m cross join lateral (
+              select cardinality(array(
+                select unnest(tsvector_to_array(to_tsvector('english', m.text)))
+                intersect
+                select unnest(tsvector_to_array(to_tsvector('english', %(english)s))))) as shared) w
             where m.reader_id = %(reader)s and m.status = 'active'
               and (m.book_id is null or m.book_id = %(book)s)
               and m.text <> all(%(language)s)
@@ -168,19 +174,14 @@ async def recall(
                 where e.event_id = any(m.event_ids) and p.book_id = %(book)s
                   and p.seq > %(limit)s))
             order by m.embedding operator(extensions.<=>) %(vector)s::extensions.vector nulls last,
-              -- Without vectors, the words that both have decide.
-              cardinality(array(
-                select unnest(tsvector_to_array(to_tsvector('english', m.text)))
-                intersect
-                select unnest(tsvector_to_array(to_tsvector('english', %(english)s))))) desc,
-              m.updated_at desc
+              w.shared desc, m.updated_at desc  -- Without vectors, shared words decide.
             limit 500
             """,
             {
                 "reader": reader_id,
                 "book": book_id,
                 "limit": limit_seq,
-                "own_words": is_about_reader(query.english),
+                "own_words": about_reader,
                 "english": query.english,
                 "vector": as_vector(query.vector) if query.vector else None,
                 "language": list(LANGUAGE_MEMORY.values()),
@@ -195,7 +196,11 @@ async def recall(
     for wish in [m for m in found if m.wish][:MAX_PREFERENCES]:
         if sum(len(m.text) for m in [*wishes, wish]) <= MAX_CHARS:
             wishes.append(wish)
-    return [*wishes, *[m for m in found if not m.wish][:MAX_CANDIDATES]]
+    closest = [m for m in found if not m.wish][:MAX_CANDIDATES]
+    # A correction that was saved without a vector is found by its words.
+    worded = {r["id"] for r in rows if r["bare"] and r["shared"] >= 2}
+    late = [m for m in found if m.id in worded and not m.wish and m not in closest][:1]
+    return [*wishes, *closest[: MAX_CANDIDATES - len(late)], *late]
 
 
 async def notes_of(conn: Connection, reader_id: UUID, explanation_id: UUID) -> list[dict[str, Any]]:

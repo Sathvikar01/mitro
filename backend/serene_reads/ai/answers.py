@@ -33,8 +33,11 @@ from serene_reads.reading.text import utf16_slice
 
 MAX_GENERATIONS = 2  # One answer, and at most one correction.
 MAX_OUTPUT_TOKENS = 1100
+NOTE_SECONDS = 2.0  # A choice takes 0.2 s, and it starts with the answer.
+OWN_NOTES_SECONDS = 20.0  # Here the notes are the answer.
 MAX_OWN_NOTES = 3  # For a question about the reader's own words. Every other answer shows one.
 
+UNAVAILABLE = "The answer service did not respond. Your question is saved. Try again."
 SPOILER_ANSWER = {
     "en": "That part is ahead of where you are, so I will not tell you. Read on to find out.",
     "kn": "ಅದು ನೀವು ಇನ್ನೂ ಓದದ ಭಾಗದಲ್ಲಿದೆ, ಆದ್ದರಿಂದ ನಾನು ಹೇಳುವುದಿಲ್ಲ. ಮುಂದೆ ಓದಿ ತಿಳಿದುಕೊಳ್ಳಿ.",
@@ -185,6 +188,12 @@ async def _produce(
     language = question.answer_language
     words = "\n".join(text for _, text in selected)[:400]
     query: SearchQuery | None = None
+
+    def about_reader(english: str) -> bool:
+        # Only the question counts. In the selected words, "I said" belongs to a character.
+        own = question.text if retrieval.is_english(question.text) else english.split("\n")[0]
+        return question.preset is None and recall.is_about_reader(own)
+
     if selected:
         seqs = [p.seq for p, _ in selected]
         first, last = min(seqs), max(seqs)
@@ -204,22 +213,28 @@ async def _produce(
             topic = words if question.preset else f"{question.text}\n{words}"
             query = await _prepare(sarvam, log, topic)
             async with db.reader_tx(reader_id) as conn:
-                found = await _recall(conn, reader_id, book_id, limit, query, language)
+                found = await _recall(
+                    conn, reader_id, book_id, limit, query, language, about_reader(query.english)
+                )
     else:
         query = await _prepare(sarvam, log, question.text)
         async with db.reader_tx(reader_id) as conn:
             passages = await retrieval.search(conn, book_id, limit, query)
             found = (
-                await _recall(conn, reader_id, book_id, limit, query, language)
+                await _recall(
+                    conn, reader_id, book_id, limit, query, language, about_reader(query.english)
+                )
                 if sarvam.settings.memory_enabled
                 else []
             )
 
     english = question.text if query is None else query.english
-    about_reader = recall.is_about_reader(english)
+    own_words_asked = about_reader(english)
     wishes = [m for m in found if m.wish]
-    # "Who did I say I like most?" The answer can be something that the reader typed as a wish.
-    candidates = [replace(m, wish=False) for m in found if m.said and (about_reader or not m.wish)]
+    # "Who did I say I like most?" The answer can be a wish.
+    candidates = [
+        replace(m, wish=False) for m in found if m.said and (own_words_asked or not m.wish)
+    ]
 
     async def write(
         sources: list[Passage], notes: list[Recalled], budget: int
@@ -229,20 +244,25 @@ async def _produce(
             limit, finished, budget=budget,
         )  # fmt: skip
 
-    # The notes are in English. With a question in another language, the model chose more wrong ones.
+    # The notes are in English. With a question in another language, more of the notes were wrong.
     asked = question.text if retrieval.is_english(question.text) else english
     choosing = asyncio.create_task(
         pick(
             sarvam, log, asked, words, candidates,
-            MAX_OWN_NOTES if about_reader else 1,
+            MAX_OWN_NOTES if own_words_asked else 1,
         )
     )  # fmt: skip
     try:
         # The answer about the book is written at the same time and does not see the notes. So a
         # note can never change it. Only a question about the reader's own words needs them.
-        shown = [*wishes, *(await choosing if about_reader else [])]
+        shown = list(wishes)
+        if own_words_asked:
+            own = await _within(choosing, OWN_NOTES_SECONDS)
+            if own is None:  # "Nothing is kept" would be wrong here.
+                raise ApiError(503, "answer_unavailable", UNAVAILABLE)
+            shown += own
         checked, attempts = await write(passages, shown, MAX_GENERATIONS)
-        picked = await choosing
+        picked = await _within(choosing, NOTE_SECONDS) or []
     finally:
         choosing.cancel()
     if checked and checked.status == "not_in_text" and selected and route == "explain_selection":
@@ -255,14 +275,14 @@ async def _produce(
         attempts += more
         if again and again.status != "not_in_text":
             checked, passages = again, merged
-    if about_reader and picked and (checked is None or checked.status == "not_in_text"):
+    if own_words_asked and picked and (checked is None or checked.status == "not_in_text"):
         # The book has no answer to a question about the reader's own words, but a note has.
         checked = CheckedAnswer("from_memory", FROM_MEMORY_ANSWER[language])
     if checked is None and shown:
         # A memory must never cost the reader an answer about the book.
         checked, more = await write(passages, [], 1)
         attempts, wishes, shown = attempts + more, [], []
-    if checked is None and about_reader:
+    if checked is None and own_words_asked:
         # Nothing is remembered, and each reply invented something.
         checked = CheckedAnswer("not_in_text", NOTHING_KEPT_ANSWER[question.answer_language])
     if checked is None:
@@ -276,6 +296,14 @@ async def _produce(
     return Produced(checked, passages, attempts, prompt, wishes, picked[:most])
 
 
+async def _within(
+    choosing: asyncio.Task[list[Recalled] | None], seconds: float
+) -> list[Recalled] | None:
+    """The chosen notes, or None. A slow or broken choice never holds back an answer."""
+    done, _ = await asyncio.wait({choosing}, timeout=seconds)
+    return choosing.result() if done and choosing.exception() is None else None
+
+
 async def _recall(
     conn: Connection,
     reader_id: UUID,
@@ -283,9 +311,10 @@ async def _recall(
     limit: int,
     query: SearchQuery,
     language: str,
+    about_reader: bool,
 ) -> list[Recalled]:
     """The memories that fit, each with what the reader said. Without that, nothing can be shown."""
-    found = await recall.recall(conn, reader_id, book_id, limit, query)
+    found = await recall.recall(conn, reader_id, book_id, limit, query, about_reader)
     own = await own_words.load(conn, reader_id, [m.id for m in found])
     result = []
     for memory in found:
@@ -336,7 +365,7 @@ async def _generate(
             raise ApiError(
                 503,
                 "answer_unavailable",
-                "The answer service did not respond. Your question is saved. Try again.",
+                UNAVAILABLE,
             ) from error
         try:
             checked = check_answer(raw, sources, language, bool(memories), bool(own))

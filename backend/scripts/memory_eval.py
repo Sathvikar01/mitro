@@ -50,7 +50,7 @@ from serene_reads.reading import highlights, progress
 
 FOLDER = ROOT / "backend/evals/memory"
 AT_ONCE = 6
-PACE = 1.3  # Seconds between two model calls. The provider limits calls per minute.
+PACE = 2.2  # Seconds between two questions. Each makes two calls, and the provider has a limit.
 
 
 def load(name: str) -> tuple[list[dict[str, Any]], dict[str, dict[str, Any]]]:
@@ -262,7 +262,9 @@ class World:
 
     def __init__(self, url: str, settings: Settings, repeat: int) -> None:
         self.url, self.repeat = url, repeat
-        self.shown: dict[UUID, list[str]] = {}  # What the model saw for the last question.
+        # What `recall` found for the last question. Since phase 6.1 these are candidates, and only
+        # `noted` tells what the reader saw.
+        self.shown: dict[UUID, list[str]] = {}
         original = recall.recall
 
         async def traced(conn: Any, reader: UUID, *rest: Any) -> Any:

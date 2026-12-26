@@ -7,6 +7,7 @@
 | `answer_v4.md` | Replaces `answer_v2.md` since phase 2.1. The model names a memory and never writes about the reader | the same |
 | `dream_v1.md` | Propose memories after a session | the same |
 | `dream_v2.md` | Replaces `dream_v1.md` since phase 2.1 | the same |
+| `pick_v1.md` | Choose the notes that belong to a question, since phase 6.1. `answer_v4.md` sees a note only when the reader asks for their own words | the same |
 | `brief_v1.md` | The scene and the question of a briefing | the same |
 | `connect_v1.md` | Suggest one link between two books | the same |
 | `link_check_v1.md` | Check that both passages show the link | the same |
@@ -31,4 +32,4 @@
 `evals/memory/dev.json`. The 30 frozen scenarios were run after the last change. `answer_v3.md` was an
 experiment that was never released. `answer_v4.md` and `dream_v2.md` were tuned only on `interference.json`
 and `dev.json`. `brief_v1.md`, `connect_v1.md` and `link_check_v1.md` were tuned only on
-`evals/companion`. See `docs/experiments.md`.
+`evals/companion`. `pick_v1.md` was tuned only on `evals/memory/phase-6-1/dev.json`. See `docs/experiments.md`.
