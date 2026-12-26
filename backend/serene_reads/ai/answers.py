@@ -186,6 +186,9 @@ async def answer_question(
     return _response(event, explanation, saved_notes, log)
 
 
+SHOW_ENGLISH = False
+
+
 async def _produce(
     db: Database,
     sarvam: SarvamClient,
@@ -208,14 +211,22 @@ async def _produce(
     # Only the words of the question count. In the selected words, "I said" belongs to a character.
     can_ask = use_memory and question.preset is None
     signs = can_ask and intent.can_be_about_reader(question.text)
+
+    async def prepare(text: str, about: str = "") -> SearchQuery:
+        names: list[str] = []
+        if text and not retrieval.is_english(text):
+            async with db.reader_tx(reader_id) as conn:
+                names = await retrieval.names_in(conn, book_id, limit)
+        return await retrieval.prepare_query(text, sarvam, log, names, about)
+
     alone: SearchQuery | None = None  # The question without the selected words.
     if signs or not selected:
-        alone = await _prepare(sarvam, log, question.text)
+        alone = await prepare(question.text)
         signs = signs or (can_ask and intent.can_be_about_reader(alone.english))
 
     async def look_back() -> Judged:
         """Whether the question asks for the reader's own words, and which saved words fit."""
-        query = alone or await _prepare(sarvam, log, question.text)
+        query = alone or await prepare(question.text)
         async with db.reader_tx(reader_id) as conn:
             saved = await own_words.saved(
                 conn, reader_id, book_id, query, question_id, question.text
@@ -257,9 +268,7 @@ async def _produce(
             use_memory = use_memory and await recall.has_any(conn, reader_id, book_id)
         if use_memory:
             # A ready-made button has no words of the reader, so the selected words are the topic.
-            query = await _prepare(
-                sarvam, log, words if question.preset else f"{question.text}\n{words}"
-            )
+            query = await prepare("" if question.preset else question.text, words)
             own_line, both_lines, _ = query.english.partition("\n")
             if looked is None and can_ask and both_lines and intent.can_be_about_reader(own_line):
                 looked = await look_back()  # Only the translation shows it.
@@ -278,7 +287,7 @@ async def _produce(
     wishes = [m for m in found if m.wish]
     candidates = [m for m in found if m.said and not m.wish]
     asked = question.text
-    if candidates and query:
+    if (candidates or SHOW_ENGLISH) and query:
         asked = _with_english(asked, query)
     if looked and looked.asks == "both":
         # The saved words are chosen already. The answer call sees them, for "was I right?".
@@ -298,7 +307,7 @@ async def _produce(
     checked, attempts = await write(passages, wishes, candidates, MAX_GENERATIONS)
     if checked and checked.status == "not_in_text" and selected and route == "explain_selection":
         # The selection was not enough. Search the rest of what the reader has read, once.
-        wider_query = alone or await _prepare(sarvam, log, question.text)
+        wider_query = alone or await prepare(question.text)
         async with db.reader_tx(reader_id) as conn:
             wider = await retrieval.search(conn, book_id, limit, wider_query)
         merged = sorted({p.seq: p for p in [*wider, *passages]}.values(), key=lambda p: p.seq)
@@ -348,11 +357,11 @@ async def _produce(
 
 
 def _with_english(asked: str, query: SearchQuery) -> str:
-    """A translation helps the model with the notes, but it often breaks a name."""
+    """The question in English helps the model to compare it with English notes."""
     line = query.english.partition("\n")[0].strip()
     if not line or line == asked.strip() or retrieval.is_english(asked):
         return asked
-    return f"{asked}\n(machine translation, names can be wrong: {line})"
+    return f"{asked}\n(in English, written by a machine: {line})"
 
 
 def _as_note(row: dict[str, Any]) -> Recalled:
@@ -397,10 +406,6 @@ async def _recall(
         elif memory.wish:
             result.append(memory)
     return result
-
-
-async def _prepare(sarvam: SarvamClient, log: CallLog, text: str) -> SearchQuery:
-    return await retrieval.prepare_query(text, retrieval.is_english(text), sarvam, log)
 
 
 async def _generate(

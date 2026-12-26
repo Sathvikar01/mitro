@@ -15,7 +15,7 @@ import httpx
 from serene_reads.config import Settings
 from serene_reads.db import Connection
 
-Service = Literal["chat", "stt", "tts", "translate", "embedding"]
+Service = Literal["chat", "stt", "tts", "embedding"]
 
 BCP47 = {"en": "en-IN", "kn": "kn-IN", "hi": "hi-IN"}
 VOICE = {"en": "chandrika_en_stories", "kn": "chaitra_kn_narration", "hi": "ishita_hi_edtech"}
@@ -29,7 +29,6 @@ CHAT_OUTPUT_PER_TOKEN = 25 / 1_000_000
 EMBEDDING_PER_TOKEN = 2 / 1_000_000
 STT_PER_SECOND = 0.49 / 60
 TTS_PER_CHARACTER = 2 / 1000
-TRANSLATE_PER_CHARACTER = 2 / 1000
 
 
 class SarvamError(Exception):
@@ -168,26 +167,6 @@ class SarvamClient:
             row.update(status="invalid_output", error_code="no_audio")
             raise SarvamError("tts", "no_audio")
         return audio
-
-    async def to_english(self, text: str, log: CallLog) -> str:
-        data, row = await self._post(
-            "translate",
-            "mayura:v1",
-            "/translate",
-            log,
-            json={
-                "model": "mayura:v1",
-                "input": text,
-                "source_language_code": "auto",
-                "target_language_code": "en-IN",
-            },
-        )
-        row.update(characters=len(text), cost_inr=len(text) * TRANSLATE_PER_CHARACTER)
-        translated = data.get("translated_text")
-        if not isinstance(translated, str) or not translated.strip():
-            row.update(status="invalid_output", error_code="empty_translation")
-            raise SarvamError("translate", "empty_translation")
-        return translated.strip()
 
     async def embed(self, texts: list[str], log: CallLog) -> list[list[float]]:
         data, row = await self._post(

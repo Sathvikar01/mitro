@@ -7,20 +7,39 @@ or Hindi ones; the English translation 7 of 14; translation plus embeddings 10 o
 
 from __future__ import annotations
 
+import asyncio
 import re
-from collections import defaultdict
+from collections import Counter, defaultdict
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from typing import Any
 from uuid import UUID
 
+from serene_reads.ai import prompts
 from serene_reads.ai.sarvam import CallLog, SarvamClient, SarvamError
 from serene_reads.db import Connection
 
-MAX_CONTEXT_CHARS = 9000
-TOP_PASSAGES = 7
+MAX_CONTEXT_CHARS = 24000
+TOP_PASSAGES = 20
 WINDOW = 2  # Neighbours on each side.
 _RANK_CONSTANT = 20
+MAX_NAMES = 60  # Names of the read pages that help to write a question in English.
+MAX_QUERY_TOKENS = 300
+QUERY_SECONDS = 4.0  # The usual time is 0.3 s.
+
+# A question in English has these words. Latin letters alone show nothing: "Alice yaake attlu?".
+_ENGLISH = frozenset(
+    "what why who whom whose how does did was were where when which that this these those there and"
+    " but of with for from about it its she he her his him they them their you your can could would"
+    " should will not because after before into explain tell mean means give gave say said says"
+    " think happen happened happens has have had been an describe made make first last right real"
+    " only again time thing things word words out off everyone someone going get really own"
+    " himself herself itself wasn hadn didn isn doesn"
+    " is the to in on a are do i me my at by as be if or so we no".split()
+)
+_INDIC = re.compile(r"[\u0900-\u0dff]")
+_NAME = re.compile(r"(?<=[a-z,;] )[A-Z][a-z’'-]+(?: [A-Z][a-z’'-]+)*")
+_names: dict[tuple[UUID, int], list[str]] = {}
 
 _COLUMNS = "p.id, p.seq, p.content, p.kind, c.title as chapter_title"
 
@@ -69,19 +88,16 @@ class SearchQuery:
 
 
 async def prepare_query(
-    question: str, language_is_english: bool, sarvam: SarvamClient, log: CallLog
+    question: str, sarvam: SarvamClient, log: CallLog, names: Sequence[str] = (), about: str = ""
 ) -> SearchQuery:
-    """Normalise the question for an English book. Either half may fail without stopping it."""
+    """Write the question in English for an English book. Either half may fail without stopping it.
 
-    async def english() -> str:
-        if language_is_english:
-            return question
-        try:
-            return await sarvam.to_english(question, log)
-        except SarvamError:
-            return question
-
-    text = await english()
+    `about` holds the lines of the book that the reader selected. They are in English already.
+    """
+    ready = not question or is_english(question)
+    text = question if ready else await _in_english(question, sarvam, log, names)
+    if about:
+        question, text = f"{question}\n{about}".strip(), f"{text}\n{about}".strip()
     # Two vectors in one call: the service limits the calls for the whole project.
     texts = [question] if text == question else [question, text]
     try:
@@ -91,6 +107,50 @@ async def prepare_query(
     return SearchQuery(text, vectors[0], vectors[-1])
 
 
+async def _in_english(
+    question: str, sarvam: SarvamClient, log: CallLog, names: Sequence[str]
+) -> str:
+    """The answer model knows the names of the book, so it writes them right. A translation service
+    made Diana of Dinah, and "rabbit hole" of the house of the Rabbit."""
+    parts = [
+        f"<names>{', '.join(names)}</names>",
+        f"<question>\n{question.replace('<', '(')}\n</question>",
+    ]
+    messages = [
+        {"role": "system", "content": prompts.load(prompts.QUERY_PROMPT)},
+        {"role": "user", "content": "\n".join(parts if names else parts[1:])},
+    ]
+    try:
+        async with asyncio.timeout(QUERY_SECONDS):
+            reply = await sarvam.chat(
+                messages, log, prompt_version=prompts.QUERY_PROMPT, max_tokens=MAX_QUERY_TOKENS
+            )
+    except (SarvamError, TimeoutError):
+        return question
+    line = next((x.strip() for x in reply.splitlines() if x.strip()), "")
+    return line if line and not _INDIC.search(line) and len(line) <= 600 else question
+
+
+async def names_in(conn: Connection, book_id: UUID, limit_seq: int) -> list[str]:
+    """The names in the read pages, the most frequent ones first. Never a name of a later page."""
+    if (known := _names.get((book_id, limit_seq))) is not None:
+        return known
+    rows = await (
+        await conn.execute(
+            "select content from passages where book_id = %s and seq <= %s",
+            (book_id, limit_seq),
+        )
+    ).fetchall()
+    text = "\n".join(row["content"] for row in rows)
+    ordinary = set(re.findall(r"\b[a-z’'-]+", text))
+    found = Counter(_NAME.findall(text)).most_common()
+    names = [n for n, times in found if times >= 3 or n.lower() not in ordinary][:MAX_NAMES]
+    if len(_names) >= 200:
+        _names.clear()
+    _names[book_id, limit_seq] = names
+    return names
+
+
 def for_notes(query: SearchQuery) -> SearchQuery:
     """The query for the English texts of the memories. One limit on the similarity works for each
     language only when the question is in English too."""
@@ -98,8 +158,12 @@ def for_notes(query: SearchQuery) -> SearchQuery:
 
 
 def is_english(text: str) -> bool:
-    letters = [c for c in text if c.isalpha() or 0x900 <= ord(c) <= 0xDFF]
-    return bool(letters) and all(ord(c) < 0x250 for c in letters)
+    """Kannada and Hindi in Latin letters are not English. When in doubt, it is not English: then
+    the model only repeats the question."""
+    if _INDIC.search(text):
+        return False
+    words = re.findall(r"[a-z]+", text.lower())
+    return sum(w in _ENGLISH for w in words) >= max(1, 0.4 * len(words))
 
 
 async def search(
@@ -107,8 +171,11 @@ async def search(
 ) -> list[Passage]:
     params: dict[str, Any] = {"book": book_id, "limit": limit_seq, "query": query.english}
     rankings = [await (await conn.execute(_LEXICAL, params)).fetchall()]
-    if query.vector:
-        params["vector"] = "[" + ",".join(f"{x:.6f}" for x in query.vector) + "]"
+    vectors = [query.vector]
+    if query.english_vector != query.vector:
+        vectors.append(query.english_vector)
+    for vector in filter(None, vectors):
+        params["vector"] = "[" + ",".join(f"{x:.6f}" for x in vector) + "]"
         rankings.append(await (await conn.execute(_SEMANTIC, params)).fetchall())
     scores: dict[int, float] = defaultdict(float)
     for ranking in rankings:

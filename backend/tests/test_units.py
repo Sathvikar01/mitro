@@ -93,7 +93,14 @@ def test_routing_is_deterministic(question: str, selection: bool, route: str) ->
 
 def test_language_and_name_detection() -> None:
     assert is_english("Who is Zoë?")
+    assert is_english("Does Sandip really leave for Rangpur in the morning?")
     assert not is_english("Alice ಯಾರು?")
+    for latin in (
+        "Alice yaake attlu?",
+        "sandip subah nikal jata hai kya",
+        'Bimala "apple of her eye" artha enu?',
+    ):
+        assert not is_english(latin)
     assert latin_names("She met the White Rabbit and later Bill. Then Dinah slept.") == [
         "Bill",
         "Dinah",

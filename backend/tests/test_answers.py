@@ -76,8 +76,8 @@ def test_kannada_question_finds_english_text_without_a_selection(
     sarvam.chat = [cites("written in green ink", "ಶಾಯಿ ಹಸಿರು ಬಣ್ಣದ್ದಾಗಿತ್ತು.")]
     answer = reader.ask(book, "ಪತ್ರದ ಶಾಯಿ ಯಾವ ಬಣ್ಣದ್ದಾಗಿತ್ತು?").json()
     assert answer["citations"][0]["quote"] == "written in green ink"
-    assert sarvam.calls("/translate")[0]["input"] == "ಪತ್ರದ ಶಾಯಿ ಯಾವ ಬಣ್ಣದ್ದಾಗಿತ್ತು?"
-    # Translation is only for the search. The model sees the reader's own words.
+    assert "ಪತ್ರದ ಶಾಯಿ ಯಾವ ಬಣ್ಣದ್ದಾಗಿತ್ತು?" in sarvam.rewritten[0]
+    # The question in English is only for the search. The model sees the reader's own words.
     assert "ಪತ್ರದ ಶಾಯಿ" in sarvam.prompts[0]
 
 
@@ -87,11 +87,24 @@ def test_search_still_works_when_translation_or_embedding_fails(
     book = reader.import_story()
     reader.read_to(book, "three mangoes")
     down = httpx.Response(500, json={"error": {"code": "internal_server_error"}})
-    for broken in ("/translate", "/v2/embeddings"):
-        sarvam.fail = {broken: down}
+    for english, fail in ((down, {}), ("", {}), ("Which ink?", {"/v2/embeddings": down})):
+        sarvam.english, sarvam.fail = english, fail
         sarvam.chat = [cites("written in green ink", "The ink was green.")]
-        answer = reader.ask(book, "Which ink colour, green?", answer_language="en")
+        answer = reader.ask(book, "green ink yaake?", answer_language="en")
         assert answer.status_code == 200, answer.text
+
+
+def test_only_names_of_the_read_pages_help_to_write_the_question_in_english(
+    reader: Reader, sarvam: FakeSarvam
+) -> None:
+    book = reader.import_story()
+    reader.read_to(book, "written in green ink")
+    sarvam.chat = [reply("ಓದಿದ ಭಾಗದಲ್ಲಿ ಇದು ಇಲ್ಲ.", status="not_in_text")] * 4
+    reader.ask(book, "meera deepa yaake tandalu?")
+    assert "Meera" in sarvam.rewritten[0]
+    assert "Basava" not in sarvam.rewritten[0]
+    reader.ask(book, "Why did Meera bring the lamp?", answer_language="en")
+    assert len(sarvam.rewritten) == 1, "a question in English needs no call"
 
 
 def test_unread_text_never_reaches_the_model(reader: Reader, sarvam: FakeSarvam) -> None:
@@ -262,7 +275,8 @@ def test_service_failure_keeps_the_question_and_logs_every_attempt(
     assert (failed.status_code, failed.json()["error"]["code"]) == (503, "answer_unavailable")
     rows = sql(
         "select attempt, status, error_code from model_calls"
-        " where reader_id = %s and service = 'chat' order by attempt",
+        " where reader_id = %s and service = 'chat' and prompt_version <> 'query_v1'"
+        " order by attempt",
         reader.id,
     )
     assert [(r["attempt"], r["status"], r["error_code"]) for r in rows] == [
@@ -283,14 +297,15 @@ def test_wrong_api_key_is_not_retried(reader: Reader, sarvam: FakeSarvam) -> Non
     sarvam.requests.clear()
     sarvam.fail = {CHAT: httpx.Response(403, json={"error": {"code": "invalid_api_key_error"}})}
     assert reader.ask(book, QUESTION).status_code == 503
-    assert len(sarvam.calls(CHAT)) == 1
+    # One call for the question in English, one for the answer.
+    assert len(sarvam.calls(CHAT)) == 2
 
 
 def test_cost_latency_and_tokens_are_recorded(reader: Reader, sarvam: FakeSarvam, sql: Any) -> None:
     book = reader.import_story()
     reader.read_to(book, "brass lamp")
-    sarvam.chat = [cites("carried a brass lamp")]
-    answer = reader.ask(book, QUESTION).json()
+    sarvam.chat = [cites("carried a brass lamp", "The steps were dark.")]
+    answer = reader.ask(book, "Why did Meera bring the lamp?", answer_language="en").json()
     row = sql(
         "select * from model_calls where request_id = %s and service = 'chat'", answer["request_id"]
     )[0]
