@@ -25,7 +25,7 @@ note although none belongs. The totals differ a little, because a failed reply i
 
 The limit is one number for all languages. It removes a third of the notes and keeps 87 of 91 useful ones.
 
-The check gives the same verdict when it runs again (8 of 245 pairs differ). Temperature 0 and two or three votes
+The check gives the same verdict when it runs again (7 of 245 pairs differ). Temperature 0 and two or three votes
 give no gain, so they are rejected.
 
 Live runs of the candidate on the set of 6.1.1, with small corrections between them:
