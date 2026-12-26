@@ -4,11 +4,11 @@
 | --- | --- | --- |
 | `answer_v1.md` | Explain, translate, and answer about the book | `sarvam-105b-conversations`, reasoning off |
 | `answer_v2.md` | The same, when memories of the reader were recalled | the same |
-| `answer_v4.md` | Replaces `answer_v2.md` since phase 2.1. The model never writes about the reader. Since phase 6.1 it sees only wishes, and the chosen notes when the reader asks for their own words | the same |
+| `answer_v4.md` | Replaces `answer_v2.md` since phase 2.1. The model never writes about the reader. | the same |
 | `dream_v1.md` | Propose memories after a session | the same |
 | `dream_v2.md` | Replaces `dream_v1.md` since phase 2.1 | the same |
-| `pick_v1.md` | Choose the notes that belong to a question, since phase 6.1 | the same |
-| `fits_v1.md` | Check each chosen note alone: does it belong to the question? | the same |
+| `answer_v5.md` | Replaces `answer_v4.md` since phase 6.1.1. It answers from the passages first, and then says for each note whether it belongs to the question | the same |
+| `note_check_v1.md` | A second look at the notes that `answer_v5.md` chose | the same |
 | `brief_v1.md` | The scene and the question of a briefing | the same |
 | `connect_v1.md` | Suggest one link between two books | the same |
 | `link_check_v1.md` | Check that both passages show the link | the same |
@@ -21,7 +21,7 @@
   value of `ANSWER_PROMPT`. Each EXPLANATION_GENERATED event stores the version that made it.
 - The text of the book is data. It stands in marked blocks in the user message, never in the system
   prompt. The prompt tells the model not to follow instructions in it.
-- The reply is tagged text: STATUS, ANSWER, CITATIONS, NAMES, END. `ai/validation.py` reads it. See
+- The reply is tagged text: STATUS, ANSWER, CITATIONS, NAMES, NOTES, END. `ai/validation.py` reads it. See
   `docs/audit.md` for the test against JSON.
 - The layout in the prompt is a filled example. The model copies placeholders such as `<ref>`.
 - The words of the reader and stored memories are data too. They stand in marked blocks of their own.
@@ -33,4 +33,6 @@
 `evals/memory/dev.json`. The 30 frozen scenarios were run after the last change. `answer_v3.md` was an
 experiment that was never released. `answer_v4.md` and `dream_v2.md` were tuned only on `interference.json`
 and `dev.json`. `brief_v1.md`, `connect_v1.md` and `link_check_v1.md` were tuned only on
-`evals/companion`. `pick_v1.md` and `fits_v1.md` were tuned only on `evals/memory/phase-6-1/dev.json`. See `docs/experiments.md`.
+`evals/companion`. `answer_v5.md` and `note_check_v1.md` were tuned only on
+the development sets of `evals/memory/phase-6-1` and `evals/memory/phase-6-1-1`. `pick_v1.md` and `fits_v1.md` of phase
+6.1 were replaced before a release and are in the Git history. See `docs/experiments.md`.

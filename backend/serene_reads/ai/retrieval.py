@@ -7,11 +7,10 @@ or Hindi ones; the English translation 7 of 14; translation plus embeddings 10 o
 
 from __future__ import annotations
 
-import asyncio
 import re
 from collections import defaultdict
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 from uuid import UUID
 
@@ -66,6 +65,7 @@ class Passage:
 class SearchQuery:
     english: str
     vector: list[float] | None
+    english_vector: list[float] | None = None
 
 
 async def prepare_query(
@@ -81,14 +81,20 @@ async def prepare_query(
         except SarvamError:
             return question
 
-    async def vector() -> list[float] | None:
-        try:
-            return (await sarvam.embed([f"task: search result | query: {question}"], log))[0]
-        except SarvamError:
-            return None
+    text = await english()
+    # Two vectors in one call: the service limits the calls for the whole project.
+    texts = [question] if text == question else [question, text]
+    try:
+        vectors = await sarvam.embed([f"task: search result | query: {t}" for t in texts], log)
+    except SarvamError:
+        return SearchQuery(text, None)
+    return SearchQuery(text, vectors[0], vectors[-1])
 
-    text, embedding = await asyncio.gather(english(), vector())
-    return SearchQuery(text, embedding)
+
+def for_notes(query: SearchQuery) -> SearchQuery:
+    """The query for the English texts of the memories. One limit on the similarity works for each
+    language only when the question is in English too."""
+    return replace(query, vector=query.english_vector)
 
 
 def is_english(text: str) -> bool:
@@ -148,6 +154,21 @@ async def load(
         used += len(passage.content)
         chosen.append(passage)
     return sorted(chosen, key=lambda p: p.seq)
+
+
+async def not_in_book(
+    conn: Connection, book_id: UUID, limit_seq: int, names: list[str]
+) -> list[str]:
+    """The names that the read part of the book does not have."""
+    rows = await (
+        await conn.execute(
+            "select n.name from unnest(%s::text[]) as n(name)"
+            " where not exists (select 1 from passages p where p.book_id = %s and p.seq <= %s"
+            "   and position(lower(n.name) in lower(p.content)) > 0)",
+            (names, book_id, limit_seq),
+        )
+    ).fetchall()
+    return [row["name"] for row in rows]
 
 
 async def leaked_names(

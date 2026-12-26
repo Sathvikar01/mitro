@@ -64,7 +64,7 @@ sequenceDiagram
   alt words are selected
     A->>D: selected passage and its neighbours
   else question about the book
-    A->>S: translate the question to English, embed it
+    A->>S: translate the question to English, embed both
     A->>D: full-text and vector search, only up to the reader's place
   end
   A->>D: the wishes and the six closest notes of this reader
@@ -192,15 +192,19 @@ memories there are three steps (`memory/recall.py`, then `memory/pick.py`):
 
 1. **Candidates.** The database gives the wishes and the six notes that are closest to the question. Fixed
    rules decide what can be a candidate: active, of this reader, of this book, and not from a page after
-   the reader's place. There is no limit on the similarity.
-2. **Choice.** A small model call reads the question and the candidates, and names those that belong to
-   it (`pick_v1`). The code accepts only a reference that it gave.
-3. **Check.** A second small call reads the question and the chosen note alone, and says YES or NO
-   (`fits_v1`). Among six notes the model likes to choose one. Alone with a wrong note, it says NO.
+   the reader's place. A note with a cosine below 0.63 is too far. This limit only removes notes. It is the
+   same for each language, because the English text of the question is compared with the English text of the note.
+2. **Verdict.** The answer call (`answer_v5`) writes the answer from the passages first. Then it writes one
+   line for each note: what the note is about, what the question is about, and YES or NO. The call reads
+   the passages, so it knows that two descriptions are of the same scene. This costs no extra call.
+3. **Check.** Only for a note with YES, a small second call reads the question, the cited lines, the answer
+   and the note, and says YES or NO (`note_check_v1`). Most questions do not need this call.
 
-Both calls run at the same time as the answer. One note at most is shown. When a call fails, or is not
-ready soon after the answer, no note is shown. Only a question about the reader's own words gives an error
-then, because "nothing is kept" would be wrong.
+The model reads the notes in the reader's own words and language. A question in Kannada or Hindi comes with
+its machine translation, marked as such, because the translation often breaks a name.
+
+One note at most is shown. When the check fails or takes more than 3 seconds, no note is shown. Only a
+question about the reader's own words gives an error then, because "nothing is kept" would be wrong.
 
 | Rule | Value |
 | --- | --- |
@@ -209,19 +213,21 @@ then, because "nothing is kept" would be wrong.
 | Notes shown | At most 1. Zero is normal |
 | "What did I ...?", "Have I ...?" | At most 3, and no limit on the place: the reader's own words are no spoiler |
 
-A limit on the similarity cannot do this. Two sentences about Alice are always alike. With 5% wrong
-notes, the best limit found 23 of 43 useful notes ([phase 6.1 report](phase-6-1-report.md)).
+A limit on the similarity alone cannot do this. Two sentences about Alice are always alike: on the
+development sets, a limit without wrong notes found 4 of 58 useful notes
+([phase 6.1.1 report](phase-6-1-1-report.md)).
 
 ### In the answer
 
-The model that answers from the book does not see the notes. So a note cannot change a fact of the book.
-The code shows the exact words that the reader once wrote or said, in a fixed frame: *You noted: "..."*.
-No model writes a sentence about the reader. An answer that speaks about the reader is refused.
+The answer model sees the notes, but the answer about the book cannot use them. The prompt asks for the
+answer first, and the code refuses an answer that has the words of a note, a name that the passages do not
+have, a statement about the reader, or no exact citation. After two refused replies, the answer is written
+again without any note. The code shows the exact words that the reader once wrote or said, in a fixed frame:
+*You noted: "..."*. No model writes a sentence about the reader.
 
-Only a question about the reader's own words ("What did I say about the lamp?") is different. There the
-choice comes first, and the answer model gets the chosen notes (`answer_v4`). The quotations are the
-answer. Without a note, a fixed sentence says that nothing is known. Each quotation links to its memory
-and its evidence.
+For a question about the reader's own words ("What did I say about the lamp?") the quotations are the answer,
+under a fixed sentence. Without a note, a fixed sentence says that nothing is known. Each quotation links to
+its memory and its evidence.
 
 What a reader can change or delete is in [Privacy](privacy.md).
 

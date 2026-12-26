@@ -22,11 +22,12 @@ from fastapi.testclient import TestClient
 from psycopg.rows import dict_row
 from pydantic import SecretStr
 
-from serene_reads.ai.prompts import FITS_PROMPT, PICK_PROMPT, load
+from serene_reads.ai.prompts import MEMORY_ANSWER_PROMPT, NOTE_CHECK_PROMPT, load
 from serene_reads.ai.sarvam import CallLog, SarvamClient
 from serene_reads.config import Settings
 from serene_reads.ingestion import build_book, parse_file
 from serene_reads.main import create_app
+from serene_reads.memory import recall
 
 ROOT = Path(__file__).resolve().parents[2]
 SUPABASE = "https://test.supabase.co"
@@ -137,9 +138,10 @@ class FakeSarvam:
 
     def __init__(self) -> None:
         self.chat: list[str | httpx.Response | Callable[[str], str]] = []
-        # The choice of the notes runs next to the answer, so it does not take from `chat`.
-        self.pick: str | httpx.Response = "NONE"
-        self.fits: str | httpx.Response = "YES"
+        # The refs of the notes that the answer call finds fitting. A reply in `chat` can also have
+        # its own NOTES part. `check` is the reply of the second look; None says YES to each note.
+        self.pick = ""
+        self.check: str | httpx.Response | None = None
         self.fail: dict[str, httpx.Response | Exception] = {}
         self.transcript = "ಮೀರಾ ದೀಪವನ್ನು ಏಕೆ ತಂದಳು?"
         self.transcript_language = "kn-IN"
@@ -157,16 +159,19 @@ class FakeSarvam:
         if failure is not None:
             return failure
         if path == "/v2/chat/completions":
-            if _is(body, PICK_PROMPT):
-                reply = self.pick
-            elif _is(body, FITS_PROMPT):
-                reply = self.fits
+            if _is(body, NOTE_CHECK_PROMPT):
+                shown = re.findall(r'<note ref="(M\d+)"', body["messages"][1]["content"])
+                verdicts = "\n".join(f"{ref} | a lamp | YES" for ref in shown)
+                reply = verdicts if self.check is None else self.check
             else:
                 reply = self.chat.pop(0)
             if isinstance(reply, httpx.Response):
                 return reply
             if callable(reply):
                 reply = reply(body["messages"][1]["content"])
+            if _is(body, MEMORY_ANSWER_PROMPT) and "NOTES:" not in reply:
+                refs = "\n".join(f"{ref} | a | b | YES" for ref in self.pick.split())
+                reply = re.sub(r"\n?END\s*$", f"\nNOTES:\n{refs}\nEND", reply)
             usage = {"prompt_tokens": 1000, "completion_tokens": 200}
             return httpx.Response(
                 200, json={"choices": [{"message": {"content": reply}}], "usage": usage}
@@ -195,16 +200,23 @@ class FakeSarvam:
     @property
     def prompts(self) -> list[str]:
         calls = self.calls("/v2/chat/completions")
-        return [c["messages"][1]["content"] for c in calls if not _is(c, PICK_PROMPT, FITS_PROMPT)]
+        return [c["messages"][1]["content"] for c in calls if not _is(c, NOTE_CHECK_PROMPT)]
 
     @property
-    def picks(self) -> list[str]:
+    def checks(self) -> list[str]:
         calls = self.calls("/v2/chat/completions")
-        return [c["messages"][1]["content"] for c in calls if _is(c, PICK_PROMPT)]
+        return [c["messages"][1]["content"] for c in calls if _is(c, NOTE_CHECK_PROMPT)]
 
 
-def _is(body: dict[str, Any], *prompts: str) -> bool:
-    return body["messages"][0]["content"] in map(load, prompts)
+def _is(body: dict[str, Any], prompt: str) -> bool:
+    # The first lines of a prompt have no field to fill in.
+    return bool(body["messages"][0]["content"].startswith(load(prompt)[:150]))
+
+
+@pytest.fixture(autouse=True)
+def no_similarity_limit(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The limit belongs to the real vectors. Those below say nothing about the meaning."""
+    monkeypatch.setattr(recall, "MIN_SIMILARITY", -1.0)
 
 
 def _vector(text: str) -> list[float]:
