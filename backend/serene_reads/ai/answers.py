@@ -276,8 +276,6 @@ async def _produce(
         # Without any verdict in the reply, each note is still open.
         judged = checked.fitting is not None
         fitting = by_refs(checked.fitting or [], candidates) if judged else candidates
-        if from_memory and not fitting:  # The status and the verdicts disagree.
-            fitting = candidates
         if from_memory or (own_words_asked and checked.status == "not_in_text"):
             picked = await _own_notes(sarvam, log, asked, words, checked, fitting)
             if picked:  # The book has no answer to such a question, but a note has.
