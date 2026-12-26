@@ -1,0 +1,207 @@
+[
+ [
+  "da01q5",
+  2,
+  "QUESTION: jar she picks up on the way down\nNOTE: putting the marmalade jar back while falling\nSAME: YES"
+ ],
+ [
+  "da02q3",
+  2,
+  "QUESTION: whether the Caterpillar helps or is rude\nNOTE: the Caterpillar making Alice think\nSAME: YES"
+ ],
+ [
+  "da02q4",
+  0,
+  "QUESTION: Where the caterpillar goes after mushroom\nNOTE: Caterpillar making Alice think\nSAME: NO"
+ ],
+ [
+  "da04q2",
+  1,
+  "QUESTION: Footman staring up at the sky\nNOTE: Footmen bowing to government offices\nSAME: NO"
+ ],
+ [
+  "da04q5",
+  2,
+  "QUESTION: child's original or later form\nNOTE: baby being a pig originally\nSAME: YES"
+ ],
+ [
+  "da05q1",
+  2,
+  "QUESTION: whether Alice is a likeable girl\nNOTE: the reader's changed opinion of Alice\nSAME: YES"
+ ],
+ [
+  "da06q1",
+  2,
+  "QUESTION: point to running around on bank\nNOTE: Caucus Race being sensible part\nSAME: YES"
+ ],
+ [
+  "da06q3",
+  2,
+  "QUESTION: why the Caterpillar got angry\nNOTE: Caterpillar getting angry at being called short\nSAME: YES"
+ ],
+ [
+  "da07q1",
+  2,
+  "QUESTION: Why Alice is in tears\nNOTE: Why Alice cries so much\nSAME: YES"
+ ],
+ [
+  "da07q3",
+  2,
+  "QUESTION: Why Pat does not do assigned work\nNOTE: Pat stalling due to fear\nSAME: YES"
+ ],
+ [
+  "da07q4",
+  2,
+  "QUESTION: reason for Alice's crying\nNOTE: reason for Alice's crying\nSAME: YES"
+ ],
+ [
+  "da08q1",
+  0,
+  "QUESTION: Alice trusting the Cheshire Cat\nNOTE: The grin staying after the cat leaves\nSAME: NO"
+ ],
+ [
+  "da08q2",
+  0,
+  "QUESTION: whether the Cat is good or bad\nNOTE: how the grin stays when the cat is gone\nSAME: NO"
+ ],
+ [
+  "da08q3",
+  2,
+  "QUESTION: how the grin stays without the cat\nNOTE: how the grin stays when the cat is gone\nSAME: YES"
+ ],
+ [
+  "da08q4",
+  2,
+  "QUESTION: cook using pepper as a weapon\nNOTE: cook using pepper as a weapon\nSAME: YES"
+ ],
+ [
+  "da09q4",
+  2,
+  "QUESTION: egg-eating snake and argument\nNOTE: Pigeon's logic and brother's arguing\nSAME: NO"
+ ],
+ [
+  "da10q1",
+  2,
+  "QUESTION: inability to enter the garden\nNOTE: unreachable garden causing personal distress\nSAME: YES"
+ ],
+ [
+  "da10q2",
+  2,
+  "QUESTION: kind of lullaby the Duchess sings\nNOTE: Duchess's lullaby being terrible\nSAME: YES"
+ ],
+ [
+  "da10q4",
+  2,
+  "QUESTION: how a cat proves it is mad\nNOTE: why a cat uses a dog as an example\nSAME: NO"
+ ],
+ [
+  "da11q2",
+  2,
+  "QUESTION: Lori's unwillingness to share her age\nNOTE: Lory's refusal to state its age\nSAME: YES"
+ ],
+ [
+  "da11q3",
+  0,
+  "QUESTION: big birds frowning while eating camfits\nNOTE: asking meaning of comfits\nSAME: NO"
+ ],
+ [
+  "db01q3",
+  2,
+  "QUESTION: Sandeep's claim about dying before thirty\nNOTE: Sandip's claim about dying before thirty\nSAME: YES"
+ ],
+ [
+  "db01q5",
+  2,
+  "QUESTION: comparison of wife to a fish\nNOTE: comparing wife to a fish\nSAME: YES"
+ ],
+ [
+  "db02q1",
+  2,
+  "QUESTION: why Nikhil said not to burn clothes\nNOTE: why Bimala insists on burning foreign clothes\nSAME: NO"
+ ],
+ [
+  "db02q3",
+  2,
+  "QUESTION: Does Sandip practise what he preaches?\nNOTE: Sandip arriving on a chair carried by ten boys\nSAME: NO"
+ ],
+ [
+  "db02q5",
+  1,
+  "QUESTION: Who won the argument between Nikhil and Sandeep\nNOTE: Whether Tagore sides with Nikhil or is fair\nSAME: NO"
+ ],
+ [
+  "db03q1",
+  2,
+  "QUESTION: Why Nikhil hides pain from Bimla\nNOTE: Nikhil's silence being worse than shouting\nSAME: NO"
+ ],
+ [
+  "db03q2",
+  1,
+  "QUESTION: Sandip's royal nickname to Bimala\nNOTE: Sandip's love for Bimala versus winning\nSAME: NO"
+ ],
+ [
+  "db04q2",
+  2,
+  "QUESTION: line about love and the unworthy\nNOTE: love not given by merit\nSAME: YES"
+ ],
+ [
+  "db04q2",
+  2,
+  "QUESTION: what Nikhil meant by love being reserved\nNOTE: what Nikhil means by love being reserved\nSAME: YES"
+ ],
+ [
+  "db04q5",
+  2,
+  "QUESTION: Bimala refusing to give up her seat\nNOTE: Leaving one's place in the household\nSAME: NO"
+ ],
+ [
+  "db05q1",
+  2,
+  "QUESTION: whether Nikhil is a weak man\nNOTE: Nikhil's strength versus spinelessness\nSAME: YES"
+ ],
+ [
+  "db05q2",
+  2,
+  "QUESTION: reader's current opinion of Nikhil\nNOTE: reader's revised opinion of Nikhil's strength\nSAME: YES"
+ ],
+ [
+  "db05q3",
+  0,
+  "QUESTION: Sandeep's view on affinity between thousands\nNOTE: Sandip's belief that nature prefers robbers\nSAME: NO"
+ ],
+ [
+  "db06q1",
+  2,
+  "QUESTION: Bimala's shame when caught worshipping\nNOTE: Bimala secretly taking dust of his feet\nSAME: YES"
+ ],
+ [
+  "db06q2",
+  2,
+  "QUESTION: How Swadeshi spread suddenly without pause\nNOTE: Swadeshi compared to sudden college crazes\nSAME: YES"
+ ],
+ [
+  "db07q3",
+  2,
+  "QUESTION: Nikhil's problem saying 'get lost' directly\nNOTE: Nikhil telling Sandip to go home\nSAME: YES"
+ ],
+ [
+  "db08q1",
+  2,
+  "QUESTION: Why did Nikhil's savings scheme collapse\nNOTE: Good intentions need calculation\nSAME: NO"
+ ],
+ [
+  "db08q2",
+  2,
+  "QUESTION: Nikhil's view on country versus right\nNOTE: Nikhil's idea that right is above country\nSAME: YES"
+ ],
+ [
+  "db09q1",
+  2,
+  "QUESTION: who did I like most\nNOTE: old grandmother is my favourite\nSAME: YES"
+ ],
+ [
+  "db09q2",
+  2,
+  "QUESTION: Sandeep admitting Bimala's statement correct\nNOTE: Sandip seeking Bimala's advice or flattering\nSAME: NO"
+ ]
+]
