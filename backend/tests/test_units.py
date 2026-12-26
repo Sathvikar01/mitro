@@ -204,6 +204,9 @@ def test_a_quote_needs_the_words_and_not_the_marks() -> None:
         (["I thought she slept, right?"], "", "book"),
         (["What happened to the man?"], "मैंने जिस आदमी के बारे में पूछा था उसका क्या हुआ था?", "book"),
         (["What is the gate about?"], "gate bagge naanu en andidde?", "mine"),
+        (["What comment did I make on the gate?"], "", "mine"),
+        (["What opinion did I give about Meera before?"], "", "mine"),
+        (["What was said about the gate?"], "gate bagge naan en helidde", "mine"),
         (["What was said about the gate?"], "गेट के बारे में मैंने क्या कहा था?", "mine"),
     ],
 )
@@ -218,6 +221,8 @@ def test_the_source_of_an_answer(questions: list[str], message: str, asks: str) 
         ("ನಾಯಿಮರಿ ಬಗ್ಗೆ ನಾನು ಏನು ಹೇಳಿದ್ದೆ?", True),
         ("Dodo ke baare mein maine kya kaha tha?", True),
         ("caterpillar bagge naanu modlu en helidde?", True),
+        ("When she burned the letter, what comment did I make?", True),
+        ("What was the comment I already made about Bill?", True),
         ("Why is the Rabbit afraid?", False),
         ("ಮೊಲ ಯಾಕೆ ಹೆದರಿದೆ?", False),
         ("खरगोश क्यों डरता है?", False),
@@ -227,3 +232,14 @@ def test_the_source_of_an_answer(questions: list[str], message: str, asks: str) 
 )
 def test_only_a_question_with_a_sign_pays_for_the_router(question: str, sign: bool) -> None:
     assert intent.can_be_about_reader(question) is sign
+
+
+def test_a_draft_before_the_status_is_not_shown() -> None:
+    raw = (
+        "She was tired.\n"
+        + "STATUS: answered\nANSWER: She was bored.\nCITATIONS:\nP1 | Meera carried a lamp\nEND"
+    )
+    checked = check_answer(raw, {"P1": "Meera carried a lamp"}, "en")
+    assert checked.answer == "She was bored."
+    with pytest.raises(InvalidAnswer):
+        check_answer("She was tired.", {"P1": "Meera carried a lamp"}, "en")

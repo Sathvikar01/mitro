@@ -34,6 +34,7 @@ _SIGNS = (
     rf"\bi(?:'ve|'d| have| had| was| did)?(?: \w+)?? (?:{_PAST})\b",
     r"\bmy (?:\w+ ){0,2}(?:questions?|notes?|thoughts?|reflections?|ideas?|opinions?|views?"
     r"|comments?|remarks?|words|guess|theory|highlights?|impressions?|reactions?|take|doubts?)\b",
+    r"\b(?:comment|remark|opinion|view|note|guess)s? (?:(?:did|have|had|that) )?i\b",
     r"\b(?:do you )?remember (?:what|that|when|my|me)\b",
     r"\b(?:remind me|told you|tell you)\b",
     # Hindi, also in English letters
@@ -67,6 +68,8 @@ _MINE = re.compile(
     rf"|^\W*(?:what|which|where|when|how)(?: (?:is|are|was|were))? (?:(?:the|my|all) )?"
     rf"(?:(?:\w+ ){{0,2}}?(?:things?|ones?|lines?|sentences?|passages?|parts?|{_KEPT}) )?"
     rf"(?:that )?i (?:\w+ )?{_PAST}\b(?! (?:mean|say|refer|show|tell|is|are|was|were|does)\b)"
+    r"|\bwhat (?:\w+ )?(?:comment|remark|opinion|note|guess)s? (?:did|have|had) i"
+    r" (?:\w+ )?(?:make|made|give|given|leave|left|share|shared)\b"
     r"|\b(?:did|have|had) i (?:\w+ )?(?:talk|speak|spoken|discuss|bring|brought)"
     r"|^\W*(?:what|how) do i (?:\w+ )?(?:think|feel)\b"
     rf"|\b(?:remind|tell) me (?:what|which|how|where) (?:\w+ ){{0,2}}?i (?:\w+ )?{_PAST}\b",
@@ -90,7 +93,7 @@ _SURE = re.compile(
     rf"मैंने {_H}(?:क्या|कौन){_H} (?:कह|पूछ|सोच|लिख|बोल|बता|चुन|नोट|मार्क|महसूस){_H} (?:था|थी|थे)(?:\W|$)"
     rf"|\bmai?ne\b{_L}\bkya\b{_L}\b(?:kah|keh|pu+[ck]?ch|soch|likh|bol|bata|chun|note|mark){_L}"
     r"\bth[aie]\b"
-    rf"|ನಾನ(?:ು|ೇ){_K}(?:ಏನ|ಯಾವ){_K}ದ್ದೆ|ನಾನೇನು {_K}ದ್ದೆ|\bna+nu\b{_K}\by?enu?\b{_K}dde\b",
+    rf"|ನಾನ(?:ು|ೇ){_K}(?:ಏನ|ಯಾವ){_K}ದ್ದೆ|ನಾನೇನು {_K}ದ್ದೆ|\bna+nu?\b{_K}\by?enu?\b{_K}dde\b",
     re.IGNORECASE,
 )
 _WHOM = re.compile(r"(?:^|\s)(?:जिस|जिन|जो|jis|jin|jo)\w*\s", re.IGNORECASE)  # "The man that I ..."
