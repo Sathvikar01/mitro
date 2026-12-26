@@ -19,9 +19,9 @@ Read on 2026-12-25 from https://www.sarvam.ai/year-end-hackathon and its registr
 ## Decisions for the owner
 
 1. Read #rules on Discord. Confirm the track, the form and the time.
-2. Decide about the repository. It is private. Judges may need access, and the leaderboard asks for a
-   public one. Before you make it public, replace the old Supabase keys
-   ([key rotation](key-rotation.md)). A scan found no key in the git history.
+2. The repository is public since 2026-12-26: https://github.com/Sathvikar01/mitro. A scan of all
+   branches, pull requests and CI logs found no key. The old Supabase keys must still be replaced
+   ([key rotation](key-rotation.md)).
 3. Record a video with [the walkthrough](demo.md).
 4. Send the form.
 
