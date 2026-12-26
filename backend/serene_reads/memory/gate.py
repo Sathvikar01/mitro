@@ -346,7 +346,7 @@ _PREFERS = re.compile(
     r"|\b(?:prefer|favou?rite|please|pls|more|fewer|less|no more|don'?t)\b.*"
     r"\b(?:answers?|explanations?|examples?|words?|language|kannada|hindi|english|stories|books)\b"
     r"|ಇಷ್ಟ|ಬೇಕು|ಬೇಡ|ಆಸಕ್ತಿ|ಬಯಸ|ಮೆಚ್ಚ|ದಯವಿಟ್ಟು"
-    r"|पसंद|पसन्द|(?:मुझे|हमें|जवाब|उत्तर|उदाहरण)[^.?!।]{0,60}चाहि"
+    r"|पसंद|पसन्द|(?:मुझे(?! लग)|हमें|जवाब|उत्तर|उदाहरण|व्याख्या|वाक्य)[^.?!।]{0,60}चाहि(?:ए|ये)(?! थ)"
     r"|चाहत|चाहूँ|चाहू|रुचि|दिलचस्पी|अच्छ\S* लग|कृपया|मत\b",
     re.IGNORECASE,
 )

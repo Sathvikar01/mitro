@@ -283,11 +283,14 @@ def test_an_update_is_not_a_duplicate_of_its_own_target() -> None:
 def test_a_duty_is_not_a_wish_of_the_reader() -> None:
     events = {
         "E1": event("ANNOTATION_CREATED", "यह लाइन तो दीवार पर लगा देनी चाहिए।"),
+        "E3": event("ANNOTATION_CREATED", "मुझे लगता है कि रानी को माफ़ कर देना चाहिए।"),
         "E2": event("REFLECTION_RECORDED", "मुझे इस किताब में और नक्शे चाहिए।"),
     }
     duty = add(
         events=("E1",), quote="यह लाइन तो दीवार पर", kind="preference", text="Wants to pin it."
     )
+    assert check(duty, events, {}).kind == "semantic"
+    duty = add(events=("E3",), quote="रानी को माफ़", kind="preference", text="Would forgive her.")
     assert check(duty, events, {}).kind == "semantic"
     wish = add(events=("E2",), quote="और नक्शे चाहिए", kind="preference", text="Wants maps.")
     assert check(wish, events, {}).kind == "preference"
