@@ -154,7 +154,9 @@ class Reader(base.Scripted):
             selections=[spot] if spot else [], preset=None, transcript_event_id=None,
             session_id=None, key=uuid.uuid4().hex,
         )  # fmt: skip
-        await self.world.turn(2.5 if hasattr(prompts, "PICK_PROMPT") else 1)
+        # Chat calls per question: 6.1, 6.1.1, and the version before them.
+        calls = {"PICK_PROMPT": 2.5, "NOTE_CHECK_PROMPT": 1.5}
+        await self.world.turn(next((n for p, n in calls.items() if hasattr(prompts, p)), 1))
         shown.pop(self.reader, None)
         started = time.perf_counter()
         try:
@@ -348,6 +350,7 @@ def main() -> None:
             prompts.MEMORY_ANSWER_PROMPT,
             getattr(prompts, "PICK_PROMPT", None),
             getattr(prompts, "FITS_PROMPT", None),
+            getattr(prompts, "NOTE_CHECK_PROMPT", None),
         ],
         "total_seconds": round(time.perf_counter() - started, 1),
         **score(results, notes),
