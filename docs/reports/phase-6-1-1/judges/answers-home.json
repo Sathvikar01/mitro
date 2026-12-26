@@ -1,0 +1,1863 @@
+[
+ {
+  "id": "se09q1",
+  "read_up_to_passage": 542,
+  "question": "What did I say about the orchid in her room?",
+  "selection": null,
+  "language": "en",
+  "answer_1": {
+   "status": "not_in_text",
+   "text": "I have nothing about this from your earlier reading.",
+   "quotes": []
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "The narrator said she has kept watering the orchid from force of habit, and it is still green. She also mentioned it flowered only once when her husband brought it home after his M.A. examination, and they decided to hang it over the window.",
+   "quotes": [
+    "Curiously enough I have kept on watering it these days, from force of habit, and it is still green",
+    "We decided, together, to hang it here, over this window",
+    "From beneath these few little leaves sprang such a cascade of blossoms"
+   ]
+  }
+ },
+ {
+  "id": "se09q2",
+  "read_up_to_passage": 542,
+  "question": "When Bimala pushes the screen aside at the meeting, is it the country that moves her or the man?",
+  "selection": null,
+  "language": "en",
+  "answer_1": {
+   "status": "answered",
+   "text": "Bimala is moved by both the man and the country. She feels she is no longer just the lady of the Rajah's house but the sole representative of Bengal's womanhood, and she sees Sandip as the champion of Bengal.",
+   "quotes": [
+    "I found I had impatiently pushed away the screen from before me and had fixed my gaze upon him",
+    "I was no longer the lady of the Rajah's house, but the sole representative of Bengal's womanhood. And he was the champion of Bengal"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "The passage indicates that Bimala is moved by the man himself, as she fixes her gaze upon Sandip Babu and feels the fire in his words flame up more fiercely after he catches sight of her. While she later sees herself as a representative of Bengal's womanhood, the immediate trigger for pushing the screen aside is his presence and their mutual gaze.",
+   "quotes": [
+    "I found I had impatiently pushed away the screen from before me and had fixed my gaze upon him",
+    "It seemed clear to me that, since he had caught sight of me, the fire in his words had flamed up more fiercely"
+   ]
+  }
+ },
+ {
+  "id": "se09q3",
+  "read_up_to_passage": 542,
+  "question": "What did Bimala wear for the dinner with Sandip, and why was her sister-in-law laughing?",
+  "selection": null,
+  "language": "en",
+  "answer_1": {
+   "status": "answered",
+   "text": "Bimala wore a gold-bordered white sari and a short-sleeve muslin jacket, with her hair tied in a loose knot bound by a red silk ribbon. Her sister-in-law laughed because she thought a low-necked English bodice would have made the outfit perfect.",
+   "quotes": [
+    "I put on a gold-bordered white sari, and my short-sleeve muslin jacket was also gold-bordered",
+    "I am admiring your get-up",
+    "I was only thinking that one of those low-necked English bodices would have made it perfect"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "Bimala wore a gold-bordered white sari with a short-sleeve muslin jacket also gold-bordered, and her hair was tied in a loose knot with a red silk ribbon. Her sister-in-law laughed because she thought a low-necked English bodice would have made the outfit perfect.",
+   "quotes": [
+    "I put on a gold-bordered white sari, and my short-sleeve muslin jacket was also gold-bordered",
+    "It's superb,\" she said. \"I was only thinking that one of those low-necked English bodices would have made it perfect"
+   ]
+  }
+ },
+ {
+  "id": "se09q4",
+  "read_up_to_passage": 542,
+  "question": "Why does it bother Nikhil when she puts flowers in front of his photo?",
+  "selection": null,
+  "language": "en",
+  "answer_1": {
+   "status": "answered",
+   "text": "Nikhil chides Bimal for placing flowers before his photograph because he feels it puts him on a height he does not belong to. He says this shames him to see her worship him in that way.",
+   "quotes": [
+    "If I happen to look that way I have to lower my eyes",
+    "It shames me to see you place me on a height to which I do not belong"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "Nikhil says it shames him to see himself placed on a height to which he does not belong.",
+   "quotes": [
+    "My husband has often chided me over this",
+    "It shames me to see you place me on a height to which I do not belong"
+   ]
+  }
+ },
+ {
+  "id": "se09q5",
+  "read_up_to_passage": 542,
+  "question": "मिस गिल्बी का अपमान करने वाले लड़के के साथ निखिल ने क्या किया?",
+  "selection": null,
+  "language": "hi",
+  "answer_1": {
+   "status": "not_in_text",
+   "text": "किताब के दिए गए अंशों में इस बात की जानकारी नहीं है कि निखिल ने मिस गिल्बी का अपमान करने वाले लड़के के साथ क्या किया।",
+   "quotes": []
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "निखिल ने उस लड़के को घर से बाहर निकाल दिया।",
+   "quotes": [
+    "My husband turned him out of the house",
+    "Nanku, the guard, has insulted Sandip Babu,\" said Bee to Nikhil"
+   ]
+  }
+ },
+ {
+  "id": "se09q6",
+  "read_up_to_passage": 542,
+  "question": "निखिल को खिड़की से जो तारा दिखा, वो उससे क्या कहता है?",
+  "selection": null,
+  "language": "hi",
+  "answer_1": {
+   "status": "not_in_text",
+   "text": "दिए गए अंशों में इस बारे में कोई जानकारी नहीं है।",
+   "quotes": []
+  },
+  "answer_2": {
+   "status": "not_in_text",
+   "text": "दिए गए अंशों में इस बात की कोई जानकारी नहीं है।",
+   "quotes": []
+  }
+ },
+ {
+  "id": "se10q1",
+  "read_up_to_passage": 256,
+  "question": "ಬಿಮಲಾಳ ವಾರಗಿತ್ತಿ ಬಗ್ಗೆ ನಾನು ಏನಾದ್ರೂ ಬರೆದಿದ್ನಾ?",
+  "selection": null,
+  "language": "kn",
+  "answer_1": {
+   "status": "not_in_text",
+   "text": "ಈ ಪಠ್ಯದಲ್ಲಿ ಬಿಮಲಾಳ ವಾರಗಿತ್ತಿಯ ಬಗ್ಗೆ ಯಾವುದೇ ಮಾಹಿತಿ ಇಲ್ಲ.",
+   "quotes": []
+  },
+  "answer_2": {
+   "status": "not_in_text",
+   "text": "ಈ ಪಠ್ಯದಲ್ಲಿ ಬಿಮಲಾಳ ವಾರಗಿತ್ತಿ ಬಗ್ಗೆ ಯಾವುದೇ ಮಾಹಿತಿ ಇಲ್ಲ.",
+   "quotes": []
+  }
+ },
+ {
+  "id": "se10q2",
+  "read_up_to_passage": 256,
+  "question": "ಅಜ್ಜಿ ತೀರಿಕೊಂಡ ಮೇಲೆ ಬಿಮಲಾ ಮನೆ ಬಿಟ್ಟು ಕಲ್ಕತ್ತಾಗೆ ಹೋದ್ಲಾ?",
+  "selection": null,
+  "language": "kn",
+  "answer_1": {
+   "status": "not_in_text",
+   "text": "ಈ ಪಠ್ಯಗಳಲ್ಲಿ ಬಿಮಲಾ ಅಜ್ಜಿ ತೀರಿಕೊಂಡ ನಂತರ ಕಲ್ಕತ್ತಾಗೆ ಹೋದ ಬಗ್ಗೆ ಮಾಹಿತಿ ಇಲ್ಲ.",
+   "quotes": []
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "ಇಲ್ಲ, ಬಿಮಲಾ ತನ್ನ ಗಂಡನೊಂದಿಗೆ ಕಲ್ಕತ್ತಾಗೆ ಹೋಗಲು ಒಪ್ಪಲಿಲ್ಲ. ಅಜ್ಜಿಯ ಮರಣದ ನಂತರ ಗಂಡನು ಕಲ್ಕತ್ತಾಗೆ ಹೋಗಿ ವಾಸಿಸಲು ಬಯಸಿದನು, ಆದರೆ ತಾನು ಆ ಮನೆಯನ್ನು ಬಿಟ್ಟು ಹೋಗಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ ಎಂದು ಅವಳು ಹೇಳುತ್ತಾಳೆ.",
+   "quotes": [
+    "After his grandmother's death, my husband wanted me to go and live with him in Calcutta. But I could not bring myself to do that",
+    "Was not this our House, which she had kept under her sheltering care through all her trials and troubles"
+   ]
+  }
+ },
+ {
+  "id": "se10q3",
+  "read_up_to_passage": 256,
+  "question": "ಅಜ್ಜಿಗೆ ಬಿಮಲಾ ಮೇಲೆ ಅಷ್ಟು ಅಕ್ಕರೆ ಯಾಕೆ?",
+  "selection": null,
+  "language": "kn",
+  "answer_1": {
+   "status": "answered",
+   "text": "ಅಜ್ಜಿಗೆ ಬಿಮಲಾ ಮೇಲೆ ಅಷ್ಟು ಅಕ್ಕರೆ ಇತ್ತು ಏಕೆಂದರೆ ಅವಳ ಗಂಡ ಅಜ್ಜಿಯ ಕಣ್ಣಿನ ಮಣಿ ಮತ್ತು ಅವಳ ಎದೆಯ ಮೇಲಿನ ರತ್ನವಾಗಿದ್ದನು, ಹಾಗಾಗಿ ಅವನು ಯಾವುದೇ ಹಳೆಯ ಪದ್ಧತಿಗಳನ್ನು ಮೀರಿ ಹೋದರೂ ಅಜ್ಜಿಗೆ ಯಾವುದೇ ತೊಂದರೆ ಆಗುತ್ತಿರಲಿಲ್ಲ.",
+   "quotes": [
+    "his old grandmother was mistress of the house",
+    "the jewel on her bosom",
+    "overstepping any of the ancient usages"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "ಅಜ್ಜಿ ಮನೆಯು ಹಳೆಯ ಕಾಲದ ಸಂಪ್ರದಾಯಗಳನ್ನು ಹೊಂದಿದ್ದರೂ, ಅವಳ ಮಗ ಆಧುನಿಕ ಶಿಕ್ಷಣ ಪಡೆದಿದ್ದನು ಮತ್ತು ಕೆಟ್ಟ ಅಭ್ಯಾಸಗಳಿಂದ ದೂರವಿದ್ದನು. ಹೀಗಾಗಿ ಅಜ್ಜಿ ಅವನನ್ನು ತುಂಬಾ ಪ್ರೀತಿಸುತ್ತಿದ್ದಳು ಮತ್ತು ಮನೆಯ ಹಳೆಯ ಪದ್ಧತಿಗಳನ್ನು ಅವನು ಸುಲಭವಾಗಿ ಮೀರಿಸುತ್ತಿದ್ದನು.",
+   "quotes": [
+    "His elder brother had died young, of drink, and had left no children",
+    "My husband did not drink and was not given to dissipation",
+    "his old grandmother was mistress of the house. My husband was the apple of her eye, the jewel on her bosom"
+   ]
+  }
+ },
+ {
+  "id": "se10q4",
+  "read_up_to_passage": 256,
+  "question": "ಸಂದೀಪ ಹೇಳೋದನ್ನ ತಾನೇ ಪಾಲಿಸ್ತಾನಾ?",
+  "selection": null,
+  "language": "kn",
+  "answer_1": {
+   "status": "not_in_text",
+   "text": "ಈ ಭಾಗಗಳಲ್ಲಿ ಸಂದೀಪ್ ತನ್ನ ಮಾತುಗಳನ್ನು ಪಾಲಿಸುತ್ತಾನೆಯೇ ಎಂಬ ಬಗ್ಗೆ ಮಾಹಿತಿ ಇಲ್ಲ.",
+   "quotes": []
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "ಸಂದೀಪನು ತಾನು ಹೇಳಿದ ಮಾತುಗಳನ್ನು ಪಾಲಿಸುವುದಿಲ್ಲ, ಏಕೆಂದರೆ ಅವನು ತನ್ನ ಸ್ವಂತ ಲಾಭಕ್ಕಾಗಿ ಬಲಪ್ರಯೋಗವನ್ನು ಸಮರ್ಥಿಸಿಕೊಳ್ಳುತ್ತಾನೆ ಮತ್ತು ತನ್ನ ಕಾರ್ಯಗಳಲ್ಲಿ ನೈತಿಕತೆಯನ್ನು ಕಡೆಗಣಿಸುತ್ತಾನೆ.",
+   "quotes": [
+    "That is really mine which I can snatch away",
+    "We must be unswervingly, unreasoningly brutal. We must sin",
+    "Down with that righteousness, which cannot smilingly bring rack and ruin"
+   ]
+  }
+ },
+ {
+  "id": "se10q5",
+  "read_up_to_passage": 256,
+  "question": "ರಂಗಪುರಕ್ಕೆ ಹೋಗ್ಬೇಕಿದ್ದ ಸಂದೀಪ ಇಲ್ಲೇ ಉಳ್ಕೊಂಡಿದ್ದು ಯಾಕೆ?",
+  "selection": null,
+  "language": "kn",
+  "answer_1": {
+   "status": "answered",
+   "text": "ಸಂದೀಪನು ರಂಗಪುರಕ್ಕೆ ಹೋಗುವ ಬದಲು ಇಲ್ಲಿಯೇ ಉಳಿಯಲು ನಿರ್ಧರಿಸಿದನು, ಏಕೆಂದರೆ ಅವನು ಒಂದು ಕೇಂದ್ರದಿಂದ ಕೆಲಸ ಮಾಡಿ ಹೆಚ್ಚು ಶಾಶ್ವತ ಫಲಿತಾಂಶಗಳನ್ನು ಸಾಧಿಸಬಹುದು ಎಂದು ಭಾವಿಸಿದನು. ಅವನು ಬಿಮಲಾರನ್ನು ದೇಶದ ಸ್ಫೂರ್ತಿಯ ಕೇಂದ್ರ ಮತ್ತು ರಾಣಿ ಜೇನುನೊಣ ಎಂದು ಕರೆದನು.",
+   "quotes": [
+    "that this wandering up and down means a tremendous waste of energy",
+    "I shall be able to spread the fire of enthusiasm in my country by borrowing it from you"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "ಸಂದೀಪನು ರಂಗಪುರಕ್ಕೆ ಹೋಗುವ ಬದಲು ಇಲ್ಲೇ ಉಳಿದುಕೊಂಡಿದ್ದಕ್ಕೆ ಕಾರಣ, ಅವನು ಒಂದು ಕೇಂದ್ರದಿಂದ ಕೆಲಸ ಮಾಡಿ ಹೆಚ್ಚು ಶಾಶ್ವತ ಫಲಿತಾಂಶಗಳನ್ನು ಸಾಧಿಸಬಹುದು ಎಂದು ಭಾವಿಸಿದ್ದನು. ಜೊತೆಗೆ, ಬಿಮಲಾಳನ್ನು ತನ್ನ ಸ್ಫೂರ್ತಿಯ ಕೇಂದ್ರವಾಗಿ ಮತ್ತು ರಾಣಿ ಜೇನಿನಂತೆ ಪರಿಗಣಿಸಿ, ಅವಳಿಂದ ಉತ್ಸಾಹವನ್ನು ಪಡೆಯಬಹುದು ಎಂದು ಅವನು ಆಶಿಸಿದ್ದನು.",
+   "quotes": [
+    "this wandering up and down means a tremendous waste of energy",
+    "You are the Queen Bee of our hive, and we the workers shall rally around you"
+   ]
+  }
+ },
+ {
+  "id": "se10q6",
+  "read_up_to_passage": 256,
+  "question": "Bimala love genuine aa antha Nikhil ge doubt yaake banthu?",
+  "selection": null,
+  "language": "kn",
+  "answer_1": {
+   "status": "answered",
+   "text": "ನಿಖಿಲ್ ತನ್ನ ಪತ್ನಿಯ ಪ್ರೀತಿಯು ಸಮಾಜದ ಸಂಪ್ರದಾಯದಿಂದ ಬಂದಿದೆಯೇ ಅಥವಾ ಅವಳ ಹೃದಯದ ಆಳದಿಂದ ಬಂದಿದೆಯೇ ಎಂದು ಅನುಮಾನಿಸುತ್ತಾನೆ, ಏಕೆಂದರೆ ಅವನು ಅವಳನ್ನು ಕೇವಲ ಸಣ್ಣ ಕರ್ತವ್ಯಗಳಿಗೆ ಸೀಮಿತವಾದವಳಾಗಿ ನೋಡಿದ್ದನು. ಅವಳನ್ನು ಹೊರಗಿನ ಜಗತ್ತಿನಲ್ಲಿ ಮುಕ್ತವಾಗಿ ನೋಡಲು ಬಯಸಿದರೂ, ಅವಳ ಸ್ವಭಾವವು ಬಲವಂತದ ಅಧಿಕಾರದ ಕಡೆಗೆ ಆಕರ್ಷಿತವಾಗಿದೆ ಎಂದು ಅವನಿಗೆ ಅನಿಸುತ್ತದೆ.",
+   "quotes": [
+    "Up till now Bimala was my home-made Bimala, the product of the confined space and the daily routine of small duties",
+    "Bimala has no patience with patience. She loves to find in men the turbulent, the angry, the unjust",
+    "Her love is for the boisterous. From the tip of her tongue to the pit of her stomach she must tingle with red pepper"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "ನಿಖಿಲ್ ಗೆ ಬಿಮಲಾಳ ಪ್ರೀತಿ ನಿಜವಾದದ್ದೋ ಅಥವಾ ಸಮಾಜದ ಒತ್ತಡದಿಂದ ಬಂದದ್ದೋ ಎಂಬ ಅನುಮಾನ ಮೂಡಿತು, ಏಕೆಂದರೆ ಅವಳು ಕೇವಲ ಮನೆಯ ಸೀಮಿತ ವಾತಾವರಣದಲ್ಲಿ ಬೆಳೆದಿದ್ದಳು ಮತ್ತು ಅವಳ ಪ್ರೀತಿ ಸಮಾಜದ ದಿನನಿತ್ಯದ ದಿನಚರಿಯಂತೆ ಇರಬಹುದು ಎಂದು ಅವನು ಭಾವಿಸಿದನು.",
+   "quotes": [
+    "Up till now Bimala was my home-made Bimala, the product of the confined space and the daily routine of small duties. Did the love which I received from her, I asked myself, come from the deep spring of her heart, or was it merely like the daily provision of pipe water pumped up by the municipal steam-engine of society"
+   ]
+  }
+ },
+ {
+  "id": "se11q1",
+  "read_up_to_passage": 390,
+  "question": "photo frame wali baat pe maine kya bola tha?",
+  "selection": null,
+  "language": "hi",
+  "answer_1": {
+   "status": "not_in_text",
+   "text": "इसके बारे में आपकी पिछली पढ़ाई से मेरे पास कुछ नहीं है।",
+   "quotes": []
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "फोटोग्राफ के खाली हिस्से के बारे में बताते हुए कथाकार ने कहा कि चोरी केवल कंजूसी के कारण आवश्यक हो जाती है, इसलिए इसका पाप कंजूस और चोर के बीच बाँटा जाना चाहिए।",
+   "quotes": [
+    "Theft becomes necessary only because of miserliness, so its sin must be divided between the miser and the thief"
+   ]
+  }
+ },
+ {
+  "id": "se11q2",
+  "read_up_to_passage": 390,
+  "question": "Nanku ko hataya kyun gaya, uski koi galti thi kya?",
+  "selection": null,
+  "language": "hi",
+  "answer_1": {
+   "status": "answered",
+   "text": "ननकु को किसी गलती के कारण नहीं हटाया गया। उसे इसलिए भेजा गया था ताकि बी अपनी बहन-इन-लॉ से बदला ले सके, जबकि निखिल न्याय के पक्ष में थे।",
+   "quotes": [
+    "It was not my fault,\" Nanku repeated sullenly. \"I had my orders",
+    "On inquiry, I learnt that he had been sent off to some other part of the estates, and that his wages had not suffered by such transfer"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "नंकू को इसलिए हटा दिया गया क्योंकि वह बारा रानी माँ के आदेश का पालन कर रहा था और उसने सैंडिप बाबू को रोकने की कोशिश की, जिससे बी को ठेस पहुँची। उसकी कोई व्यक्तिगत गलती नहीं थी, वह केवल अपने आदेशों का पालन कर रहा था।",
+   "quotes": [
+    "What! To be touched by a flunkey! I snatched away my arm and gave the man a sounding blow",
+    "It was not my fault,\" Nanku repeated sullenly. \"I had my orders",
+    "The Bara Rani Mother"
+   ]
+  }
+ },
+ {
+  "id": "se11q3",
+  "read_up_to_passage": 390,
+  "question": "Nikhil ka bank kaise doob gaya?",
+  "selection": null,
+  "language": "hi",
+  "answer_1": {
+   "status": "not_in_text",
+   "text": "इस गद्यांश में इस बारे में कोई जानकारी नहीं दी गई है कि निखिल का बैंक कैसे डूबा।",
+   "quotes": []
+  },
+  "answer_2": {
+   "status": "not_in_text",
+   "text": "इन गद्यांशों में इस बात की जानकारी नहीं दी गई है।",
+   "quotes": []
+  }
+ },
+ {
+  "id": "se11q4",
+  "read_up_to_passage": 390,
+  "question": "Miss Gilby ko ghar se nikalne ki zid Bimala ko achanak kyun chadhi?",
+  "selection": null,
+  "language": "hi",
+  "answer_1": {
+   "status": "answered",
+   "text": "बिमला को अचानक मिस गिलबी के विदेशी होने का एहसास हुआ, जिसके कारण उसने अपने पति से उसे घर से निकालने की जिद की। पहले उसने कभी इस बात पर ध्यान नहीं दिया था, लेकिन बाद में यह बात उसके मन में घर कर गई।",
+   "quotes": [
+    "I had never bothered myself before as to whether Miss Gilby was European or Indian, but I began to do so now",
+    "We must get rid of Miss Gilby"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "बिमला को अचानक यह चिंता सताने लगी कि मिस गिलबी यूरोपीय है या भारतीय। इस वजह से उसने अपने पति से मिस गिलबी को घर से निकालने की जिद की।",
+   "quotes": [
+    "I had never bothered myself before as to whether Miss Gilby was European or Indian, but I began to do so now",
+    "I said to my husband: \"We must get rid of Miss Gilby"
+   ]
+  }
+ },
+ {
+  "id": "se11q5",
+  "read_up_to_passage": 390,
+  "question": "चंद्रनाथ बाबू काँटों वाली बात से संदीप को क्या समझाना चाह रहे थे?",
+  "selection": null,
+  "language": "hi",
+  "answer_1": {
+   "status": "answered",
+   "text": "चंद्रनाथ बाबू काँटों के बारे में यह समझाना चाह रहे थे कि काँटों से केवल दूसरों को ही नुकसान नहीं होता, बल्कि वे अपने पैरों को भी चोट पहुँचाते हैं।",
+   "quotes": [
+    "They have a way of hurting one's own feet"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "चंद्रनाथ बाबू यह समझाना चाह रहे थे कि कांटों के चुनाव से केवल दूसरों को ही नहीं, बल्कि खुद को भी नुकसान पहुँचता है। वे संदीप के विचारों के परिणामों की ओर इशारा कर रहे थे।",
+   "quotes": [
+    "They have a way of hurting one's own feet"
+   ]
+  }
+ },
+ {
+  "id": "se11q6",
+  "read_up_to_passage": 390,
+  "question": "विदेशी कपड़े जलाने की बात पर निखिल ने क्या जवाब दिया था?",
+  "selection": null,
+  "language": "hi",
+  "answer_1": {
+   "status": "answered",
+   "text": "निखिल ने कहा कि विदेशी कपड़े न पहनने के लिए उन्हें जलाने की कोई जरूरत नहीं है। उन्होंने यह भी पूछा कि इस तरह आग लगाने का क्या मतलब है।",
+   "quotes": [
+    "Why burn them?\" said he. \"You need not wear them as long as you please",
+    "Very well, do not wear them for the rest of your life, then. But why this bonfire business"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "विदेशी कपड़े न पहनने की बात पर निखिल ने कहा कि वह उन्हें जीवन भर न पहनने दें। लेकिन उन्होंने कपड़े जलाने की बात को अनुचित बताया।",
+   "quotes": [
+    "Why burn them?\" said he. \"You need not wear them as long as you please",
+    "Very well, do not wear them for the rest of your life, then. But why this bonfire business"
+   ]
+  }
+ },
+ {
+  "id": "se12q1",
+  "read_up_to_passage": 542,
+  "question": "What is Sandip trying to say when he brings up Sita and the Asoka garden?",
+  "selection": null,
+  "language": "en",
+  "answer_1": {
+   "status": "answered",
+   "text": "Sandip uses the story of Ravana and Sita to say that waiting too long or showing weakness, such as keeping Sita in the Asoka garden instead of taking her straight into his harem, leads to ruin. He presents this as a lesson about how a hidden soft spot can undo an otherwise grand plan.",
+   "quotes": [
+    "That is exactly how Ravana, whom I look upon as the real hero of the Ramayana, met with his doom. He kept Sita in his Asoka garden, awaiting her pleasure, instead of taking her straight into his harem",
+    "This weak spot in his otherwise grand character made the whole of the abduction episode futile"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "Sandip is using Ravana’s restraint in keeping Sita in the Asoka garden as an example of a fatal weakness, arguing that hesitating to take what one wants leads to ruin. He implies that failing to act decisively and forcefully, as Ravana did by waiting for Sita’s pleasure instead of seizing her, causes a grand character to meet disaster.",
+   "quotes": [
+    "That is exactly how Ravana, whom I look upon as the real hero of the Ramayana, met with his doom. He kept Sita in his Asoka garden, awaiting her pleasure, instead of taking her straight into his harem",
+    "This weak spot in his otherwise grand character made the whole of the abduction episode futile"
+   ]
+  }
+ },
+ {
+  "id": "se12q2",
+  "read_up_to_passage": 542,
+  "question": "Is Bimala being unfair to her husband by keeping that other photograph in her jewel case?",
+  "selection": null,
+  "language": "en",
+  "answer_1": {
+   "status": "answered",
+   "text": "Bimala keeps Sandip's portrait hidden in her jewel case and looks at it in secret, which suggests a betrayal of her husband's trust. She feels she should burn it but instead hides it among her gems, indicating she knows her action is wrong.",
+   "quotes": [
+    "To this portrait I have no flowers of worship to offer, but it remains hidden away under my gems",
+    "every night I heave a sigh and smother it again in my pearls and diamonds"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "Bimala hides Sandip's portrait in her jewel case alongside her husband's photograph, which suggests a betrayal of her marital trust. She feels guilt and contemplates destroying the image but keeps it secret, indicating she recognizes the unfairness of her actions.",
+   "quotes": [
+    "For now there is another photograph in my jewel case",
+    "To this portrait I have no flowers of worship to offer, but it remains hidden away under my gems",
+    "I look at it now and then with doors closed"
+   ]
+  }
+ },
+ {
+  "id": "se12q3",
+  "read_up_to_passage": 542,
+  "question": "Why does Sandip say he would rather avoid Nikhil these days?",
+  "selection": null,
+  "language": "en",
+  "answer_1": {
+   "status": "not_in_text",
+   "text": "The passages do not contain the answer.",
+   "quotes": []
+  },
+  "answer_2": {
+   "status": "not_in_text",
+   "text": "The passages do not contain why Sandip would rather avoid Nikhil these days.",
+   "quotes": []
+  }
+ },
+ {
+  "id": "se12q4",
+  "read_up_to_passage": 542,
+  "question": "Nikhil yaake raathri eradu ganTe varegu ecchara irthane?",
+  "selection": null,
+  "language": "kn",
+  "answer_1": {
+   "status": "not_in_text",
+   "text": "ಈ ಭಾಗಗಳಲ್ಲಿ ನಿಕಿಲ್ ರಾತ್ರಿ ಎರಡು ಗಂಟೆ ವರೆಗೆ ಎಚ್ಚರವಾಗಿರುವ ಬಗ್ಗೆ ಯಾವುದೇ ಮಾಹಿತಿ ಇಲ್ಲ.",
+   "quotes": []
+  },
+  "answer_2": {
+   "status": "not_in_text",
+   "text": "ಈ ಪಠ್ಯಗಳಲ್ಲಿ ನಿಖಿಲ್ ರಾತ್ರಿ ಎರಡು ಗಂಟೆಯವರೆಗೆ ಎಚ್ಚರವಾಗಿರುವುದಕ್ಕೆ ಕಾರಣವನ್ನು ಹೇಳಲಾಗಿಲ್ಲ.",
+   "quotes": []
+  }
+ },
+ {
+  "id": "se12q5",
+  "read_up_to_passage": 542,
+  "question": "date tree inda sakkare maado Nikhil plan yenaythu?",
+  "selection": null,
+  "language": "kn",
+  "answer_1": {
+   "status": "answered",
+   "text": "ನಿಖಿಲ್ ಅವರು ತಮ್ಮ ಜಿಲ್ಲೆಯ ಖರ್ಜೂರದ ಮರಗಳಿಂದ ರಸ ತೆಗೆದು ಸಕ್ಕರೆ ಮತ್ತು ಬೆಲ್ಲ ಮಾಡುವ ಉಪಕರಣವನ್ನು ಕಂಡುಹಿಡಿದಿದ್ದರು. ಆದರೆ ಅದು ರಸಕ್ಕಿಂತ ಹೆಚ್ಚು ಹಣವನ್ನು ತೆಗೆಯಿತು ಮತ್ತು ಅವರ ಪ್ರಯತ್ನಗಳು ಯಶಸ್ವಿಯಾಗಲಿಲ್ಲ.",
+   "quotes": [
+    "He tried to invent an apparatus for extracting the juice and boiling it into sugar and treacle",
+    "only it extracted more money than juice",
+    "our attempts at reviving our industries were not succeeding"
+   ]
+  },
+  "answer_2": {
+   "status": "not_in_text",
+   "text": "ಈ ಪಠ್ಯಗಳಲ್ಲಿ ಈ ಪ್ರಶ್ನೆಗೆ ಉತ್ತರವಿಲ್ಲ.",
+   "quotes": []
+  }
+ },
+ {
+  "id": "se12q6",
+  "read_up_to_passage": 542,
+  "question": "Nikhil Calcutta dalli yaake irbekagithu, maduve aad hosadralli?",
+  "selection": null,
+  "language": "kn",
+  "answer_1": {
+   "status": "not_in_text",
+   "text": "ಈ ಭಾಗಗಳಲ್ಲಿ ನಿಕೋಲ್ ಕಲ್ಕತ್ತಾದಲ್ಲಿ ಮದುವೆಯಾದ ಹೊಸತರಲ್ಲಿ ಏಕೆ ಇದ್ದನು ಎಂಬ ಮಾಹಿತಿ ಇಲ್ಲ.",
+   "quotes": []
+  },
+  "answer_2": {
+   "status": "not_in_text",
+   "text": "ಈ ಪಠ್ಯಗಳಲ್ಲಿ ನಿಖಿಲ್ ಕಲ್ಕತ್ತಾದಲ್ಲಿ ಏಕೆ ಇರಬೇಕಾಗಿತ್ತು ಎಂಬುದರ ಬಗ್ಗೆ ಯಾವುದೇ ಮಾಹಿತಿ ಇಲ್ಲ.",
+   "quotes": []
+  }
+ },
+ {
+  "id": "se13q1",
+  "read_up_to_passage": 100,
+  "question": "बिमला के नए कपड़ों पर जेठानी इतना क्यों सुनाती थी?",
+  "selection": null,
+  "language": "hi",
+  "answer_1": {
+   "status": "answered",
+   "text": "जेठानी को बिमला के आधुनिक और रंग-बिरंगे कपड़ों से जलन होती थी। वह बिमला को एक दिखावा करने वाली लड़की मानती थी।",
+   "quotes": [
+    "The many-coloured garments of modern fashion with which my husband loved to adorn me roused jealous wrath",
+    "Is not she ashamed to make a show-window of herself--and with her looks, too"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "बिमला की जेठानी उनके नए कपड़ों पर इसलिए सुनाती थी क्योंकि उन आधुनिक और रंग-बिरंगे कपड़ों से उसे ईर्ष्या और क्रोध आता था।",
+   "quotes": [
+    "The many-coloured garments of modern fashion with which my husband loved to adorn me roused jealous wrath",
+    "Is not she ashamed to make a show-window of herself--and with her looks, too"
+   ]
+  }
+ },
+ {
+  "id": "se13q2",
+  "read_up_to_passage": 100,
+  "question": "जेठानी जो माँगे निखिल वो दे क्यों देता था?",
+  "selection": null,
+  "language": "hi",
+  "answer_1": {
+   "status": "not_in_text",
+   "text": "इन गद्यांशों में इस बात की जानकारी नहीं है कि जेठानी जो मांगे वह निखिल क्यों दे देता था।",
+   "quotes": []
+  },
+  "answer_2": {
+   "status": "not_in_text",
+   "text": "इस पुस्तक के दिए गए अंशों में यह जानकारी नहीं है कि निखिल अपनी जेठानी की माँगें क्यों पूरी करता था।",
+   "quotes": []
+  }
+ },
+ {
+  "id": "se13q3",
+  "read_up_to_passage": 100,
+  "question": "निखिल बिमला को ज़बरदस्ती बाहर क्यों नहीं ले आता, बस इंतज़ार क्यों करता है?",
+  "selection": null,
+  "language": "hi",
+  "answer_1": {
+   "status": "answered",
+   "text": "निखिल बिमला को ज़बरदस्ती बाहर नहीं ले आते क्योंकि वे उनके फैसले का सम्मान करते हैं और ज़ेनाना छोड़ने की उनकी इच्छा का इंतज़ार करते हैं। वे मानते हैं कि अगर बिमला खुद नहीं जाना चाहतीं, तो उन्हें मजबूर नहीं करना चाहिए।",
+   "quotes": [
+    "I never liked the way my husband had of talking on this subject, but that is not the reason why I refused to leave the zenana",
+    "What do you want with that seat?\" my husband would say. \"Are there not more precious things in life",
+    "If there be any drawback here to our full recognition of each other, then I have nothing to say. But as for myself, I feel no want"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "निखिल बिमला को ज़बरदस्ती बाहर नहीं ले आते क्योंकि वे उनके मन की बात जानने के लिए इंतज़ार करते हैं। वे मानते हैं कि अगर परफेक्ट बात संभव न हो, तो इंतज़ार करना या पीछे हटना ही सही है।",
+   "quotes": [
+    "the man who loves the fish wants to enjoy it in the water; and if that is impossible he waits on the bank",
+    "Perfect gain is the best of all; but if that is impossible, then the next best gain is perfect losing"
+   ]
+  }
+ },
+ {
+  "id": "se13q4",
+  "read_up_to_passage": 100,
+  "question": "मैंने मिस गिल्बी को लेकर क्या सोचा था?",
+  "selection": null,
+  "language": "hi",
+  "answer_1": {
+   "status": "answered",
+   "text": "शुरुआत में कथाकार ने मिस गिल्बी के यूरोपीय या भारतीय होने के बारे में नहीं सोचा था। बाद में जब उसने मिस गिल्बी को अपमानित होते देखा, तो उसने अपने पति द्वारा उस लड़के को घर से निकालने का विरोध किया, लेकिन मिस गिल्बी के जाने पर उसका मन नहीं पिघला।",
+   "quotes": [
+    "I had never bothered myself before as to whether Miss Gilby was European or Indian",
+    "This was a boy whom we were supporting. My husband turned him out of the house",
+    "To slander the poor boy so--and such a fine boy, too, who would forget his daily bath and food in his enthusiasm for Swadeshi"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "शुरू में कथाकार को मिस गिल्बी के यूरोपीय या भारतीय होने से कोई फर्क नहीं पड़ता था। बाद में उसने अपने पति से मिस गिल्बी को घर से निकालने के लिए कहा। लेकिन जब मिस गिल्बी चली गईं, तो कथाकार का मूड नरम नहीं हुआ।",
+   "quotes": [
+    "I had never bothered myself before as to whether Miss Gilby was European or Indian, but I began to do so now",
+    "We must get rid of Miss Gilby",
+    "This time Miss Gilby left of her own accord. She shed tears when she came to say good-bye, but my mood would not melt"
+   ]
+  }
+ },
+ {
+  "id": "se13q5",
+  "read_up_to_passage": 100,
+  "question": "निखिल ने जो बैंक खोला था उसका क्या हुआ?",
+  "selection": null,
+  "language": "hi",
+  "answer_1": {
+   "status": "answered",
+   "text": "निखिल ने एक छोटा बैंक खोला था जिसका ब्याज बहुत अधिक था। गाँव वालों ने उत्साह में आकर पैसा जमा किया, लेकिन अंत में यह बैंक डूब गया।",
+   "quotes": [
+    "Its high rate of interest, which made the villagers flock so enthusiastically to put in their money, ended by swamping the bank altogether"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "निखिल द्वारा शुरू किया गया बैंक अपने ऊंचे ब्याज दर के कारण डूब गया। गाँव वालों ने उत्साह से पैसा लगाया, लेकिन अंत में बैंक पूरी तरह से डूब गया।",
+   "quotes": [
+    "Its high rate of interest, which made the villagers flock so enthusiastically to put in their money, ended by swamping the bank altogether"
+   ]
+  }
+ },
+ {
+  "id": "se13q6",
+  "read_up_to_passage": 100,
+  "question": "shaadi se pehle jyotishi ne Bimala ka haath dekh ke kya kaha tha?",
+  "selection": null,
+  "language": "hi",
+  "answer_1": {
+   "status": "answered",
+   "text": "शादी से पहले ज्योतिषी ने बिमला का हाथ देखकर कहा कि इस लड़की के संकेत अच्छे हैं और वह एक आदर्श पत्नी बनेगी।",
+   "quotes": [
+    "This girl has good signs. She will become an ideal wife"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "शादी से पहले ज्योतिषी ने बिमला का हाथ देखकर कहा कि इस लड़की में अच्छे संकेत हैं और यह एक आदर्श पत्नी बनेगी।",
+   "quotes": [
+    "This girl has good signs. She will become an ideal wife"
+   ]
+  }
+ },
+ {
+  "id": "se14q1",
+  "read_up_to_passage": 542,
+  "question": "ಬಿಮಲಾಳ ಬದುಕಲ್ಲಿ ತನ್ನ ಜಾಗ ಏನು ಅಂತ ನಿಖಿಲ್ ಅಂದ್ಕೊತಾನೆ?",
+  "selection": null,
+  "language": "kn",
+  "answer_1": {
+   "status": "answered",
+   "text": "ನಿಖಿಲ್ ತನ್ನ ಆಸೆಯ ವಸ್ತುವಾಗಿ ಬಿಮಲಾಳನ್ನು ನ್ಯಾಯಸಮ್ಮತವಾಗಿ ತನ್ನವಳೆಂದು ಭಾವಿಸುತ್ತಾನೆ. ಅವಳ ಸಿಹಿಯೆಲ್ಲಾ ತನಗಾಗಿ ಸಂಗ್ರಹವಾಗಿದೆ ಮತ್ತು ಅವಳನ್ನು ಕೀಳುವುದು ತನ್ನ ಸ್ವಭಾವ ಹಾಗೂ ನೈತಿಕತೆ ಎಂದು ಅವನು ಹೇಳುತ್ತಾನೆ.",
+   "quotes": [
+    "It is only too clear how she wants me, and so I look on her as quite legitimately mine",
+    "All its sweetness has been accumulated for me; to surrender itself to my hand is the reason of its existence, its very nature, its true morality"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "ನಿಖಿಲ್ ತನ್ನನ್ನು ತಾನು ಬಿಮಲಾಳ ಬದುಕಿನಲ್ಲಿ ಒಂದು ಆಕಸ್ಮಿಕ ಎಂದು ಭಾವಿಸುತ್ತಾನೆ. ಬಿಮಲಾ ಅವನನ್ನು ಬಯಸುತ್ತಾಳೆ ಮತ್ತು ಅವಳು ಅವನಿಗೆ ಸಂಪೂರ್ಣವಾಗಿ ಸೇರಿದ್ದಾಳೆ ಎಂದು ಅವನು ಭಾವಿಸುತ್ತಾನೆ, ಆದರೆ ಅವನು ಅವಳ ಜೀವನದಲ್ಲಿ ಕೇವಲ ಒಂದು ಆಕಸ್ಮಿಕವಾಗಿ ಉಳಿದಿದ್ದಾನೆ.",
+   "quotes": [
+    "I look on her as quite legitimately mine. The fruit hangs on the branch by the stem, but that is no reason why the claim of the stem should be eternal",
+    "All its sweetness has been accumulated for me; to surrender itself to my hand is the reason of its existence, its very nature, its true morality"
+   ]
+  }
+ },
+ {
+  "id": "se14q2",
+  "read_up_to_passage": 542,
+  "question": "ಖೇಮಾ ಅಳ್ತಾ ಓಡಿ ಬಂದಿದ್ದು ನಿಜವಾಗ್ಲೂ ಆಕಸ್ಮಿಕಾನಾ?",
+  "selection": null,
+  "language": "kn",
+  "answer_1": {
+   "status": "answered",
+   "text": "ಖೇಮಾ ಓಡಿ ಬಂದಿದ್ದು ಆಕಸ್ಮಿಕವಾಗಿರಲಿಲ್ಲ. ಅದು ಬರ ರಾಣಿ ತಾಯಿಯ ಸೇವಕಿ ಥಾಕೋ ಉದ್ದೇಶಪೂರ್ವಕವಾಗಿ ಮಾಡಿದ ಕೆಲಸವಾಗಿತ್ತು.",
+   "quotes": [
+    "Give me my wages and let me go,\" she screamed. \"Never in all my life have I been so",
+    "Thako, the Bara Rani's maid, it appeared, had for no rhyme or reason reviled her in unmeasured terms",
+    "My sister-in-law was absorbed in her betel-nuts, the suspicion of a smile playing about her lips, as if nothing untoward had happened"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "ಖೇಮಾ ಓಡಿ ಬಂದಿದ್ದು ಆಕಸ್ಮಿಕವಾಗಿರಲಿಲ್ಲ. ಅದು ಬಾರಾ ರಾಣಿಯ ಸೇವಕಿ ಥಾಕೋ ಉದ್ದೇಶಪೂರ್ವಕವಾಗಿ ಮಾಡಿದ ಕೃತ್ಯವಾಗಿತ್ತು.",
+   "quotes": [
+    "Give me my wages and let me go,\" she screamed",
+    "Thako, the Bara Rani's maid, it appeared, had for no rhyme or reason reviled her in unmeasured terms"
+   ]
+  }
+ },
+ {
+  "id": "se14q3",
+  "read_up_to_passage": 542,
+  "question": "ಪಿಕ್ನಿಕ್‌ನಲ್ಲಿ ಮೇಕೆ ವಿಷಯ ಆದ್ಮೇಲೆ ಶಿಷ್ಯರು ಸಂದೀಪನ್ನ ಹೇಗೆ ನೋಡಿದ್ರು?",
+  "selection": null,
+  "language": "kn",
+  "answer_1": {
+   "status": "answered",
+   "text": "ಸಂದೀಪನು ಮೇಕೆಯ ಕಾಲನ್ನು ಜೀವಂತವಾಗಿಯೇ ಕತ್ತರಿಸಿ ತಂದಾಗ ಅವನ ಶಿಷ್ಯರು ಅವನನ್ನು ಎಲ್ಲ ಮಾನವ ದೌರ್ಬಲ್ಯಗಳಿಗಿಂತ ಮೇಲಿರುವವನೆಂದು ಭಾವಿಸಿದರು ಮತ್ತು ಅವನ ಪಾದದ ಧೂಳನ್ನು ತೆಗೆದುಕೊಂಡರು.",
+   "quotes": [
+    "Who is there among you that can cut off a leg of that goat, alive, with this knife, and bring it to me",
+    "they took the dust of my feet, saying that I was above all human weaknesses"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "ಪಿಕ್ನಿಕ್‌ನಲ್ಲಿ ಒಂದು ಮೇಕೆಯ ಕಾಲನ್ನು ಜೀವಂತವಾಗಿಯೇ ಕತ್ತರಿಸಲು ಸಂದೀಪನು ತನ್ನ ಶಿಷ್ಯರನ್ನು ಕೇಳಿದನು. ಅವರು ಹಿಂಜರಿದರು, ಆದರೆ ಸಂದೀಪನು ತಾನೇ ಅದನ್ನು ಮಾಡಿ ತೋರಿಸಿದನು. ಅವನನ್ನು ನೋಡಿ ಒಬ್ಬ ಶಿಷ್ಯನು ಮೂರ್ಛೆ ಹೋದನು, ಉಳಿದವರು ಅವನ ಪಾದದ ಧೂಳನ್ನು ತೆಗೆದುಕೊಂಡರು ಮತ್ತು ಅವನನ್ನು ಎಲ್ಲಾ ಮಾನವ ದೌರ್ಬಲ್ಯಗಳಿಗಿಂತ ಮೇಲ್ಪಟ್ಟವನೆಂದು ಭಾವಿಸಿದರು.",
+   "quotes": [
+    "One of them fainted at the sight. But when they saw me unmoved they took the dust of my feet, saying that I was above all human weaknesses"
+   ]
+  }
+ },
+ {
+  "id": "se14q4",
+  "read_up_to_passage": 542,
+  "question": "ಸಂದೀಪನಿಗೆ ಬಿಮಲಾ ಮೇಲೆ ಕನಿಕರ ಇದೆಯಾ, ಇಲ್ಲಾ ಬರೀ ಆಸೆನಾ?",
+  "selection": null,
+  "language": "kn",
+  "answer_1": {
+   "status": "not_in_text",
+   "text": "ಈ ಪಠ್ಯಗಳಲ್ಲಿ ಸಂದೀಪನಿಗೆ ಬಿಮಲಾ ಮೇಲೆ ಕನಿಕರ ಇದೆಯೋ ಅಥವಾ ಬರೀ ಆಸೆ ಇದೆಯೋ ಎಂಬ ಬಗ್ಗೆ ಯಾವುದೇ ಮಾಹಿತಿ ಇಲ್ಲ.",
+   "quotes": []
+  },
+  "answer_2": {
+   "status": "not_in_text",
+   "text": "ಈ ಪಠ್ಯದಲ್ಲಿ ಸಂದೀಪನಿಗೆ ಬಿಮಲಾ ಮೇಲೆ ಕನಿಕರ ಇದೆಯೋ ಅಥವಾ ಬರೀ ಆಸೆ ಇದೆಯೋ ಎಂಬ ಬಗ್ಗೆ ಮಾಹಿತಿ ಇಲ್ಲ.",
+   "quotes": []
+  }
+ },
+ {
+  "id": "se14q5",
+  "read_up_to_passage": 542,
+  "question": "ಅಜ್ಜಿ ಎಷ್ಟನೇ ವಯಸ್ಸಲ್ಲಿ ಆ ಮನೆಗೆ ಸೊಸೆಯಾಗಿ ಬಂದಿದ್ರು?",
+  "selection": null,
+  "language": "kn",
+  "answer_1": {
+   "status": "failed",
+   "text": null,
+   "quotes": null
+  },
+  "answer_2": {
+   "status": "failed",
+   "text": null,
+   "quotes": null
+  }
+ },
+ {
+  "id": "se14q6",
+  "read_up_to_passage": 542,
+  "question": "What illness does Sandip talk about at that first dinner?",
+  "selection": null,
+  "language": "en",
+  "answer_1": {
+   "status": "not_in_text",
+   "text": "The passages do not contain the answer.",
+   "quotes": []
+  },
+  "answer_2": {
+   "status": "not_in_text",
+   "text": "The passages do not contain any mention of an illness that Sandip talks about at the first dinner.",
+   "quotes": []
+  }
+ },
+ {
+  "id": "se15q1",
+  "read_up_to_passage": 390,
+  "question": "उस अंग्रेज़ी किताब को लेकर निखिल और संदीप की बहस किस बात पर हुई?",
+  "selection": null,
+  "language": "hi",
+  "answer_1": {
+   "status": "not_in_text",
+   "text": "इन गद्यांशों में निखिल और संदीप के बीच किसी बहस का उल्लेख नहीं है।",
+   "quotes": []
+  },
+  "answer_2": {
+   "status": "not_in_text",
+   "text": "इन गद्यांशों में यह नहीं बताया गया है कि निखिल और संदीप के बीच अंग्रेज़ी किताब को लेकर क्या बहस हुई।",
+   "quotes": []
+  }
+ },
+ {
+  "id": "se15q2",
+  "read_up_to_passage": 390,
+  "question": "तीस साल से पहले मरने वाली बात संदीप ने बिमला को ही क्यों बताई?",
+  "selection": null,
+  "language": "hi",
+  "answer_1": {
+   "status": "answered",
+   "text": "संदीप ने बिमला को अपनी मृत्यु के बारे में इसलिए बताया ताकि वह उसके मन को प्रभावित कर सके और उसके पास वापस आने के लिए उसे मना सके। उसने यह भी कहा कि उसकी चिंता का कारण यह है कि वह चाहती है कि वह वापस आए ताकि उसका ताबीज आज से काम करना शुरू कर सके।",
+   "quotes": [
+    "None of my forefathers have survived their thirtieth year. I am now twenty-seven",
+    "Then the blessings of the country must be voiced by its goddess. This is the reason for my anxiety that you should return, so that my talisman may begin to work from today"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "संदीप ने बिमला को अपने तीस साल से पहले मरने की बात इसलिए बताई क्योंकि वह चाहता था कि वह उसकी ओर आकर्षित हो और उसकी ताबीज के रूप में काम करे। उसने यह बात इसलिए कही ताकि बिमला उसकी ओर खिंचे और वह देश की देवी के रूप में उसके पास लौट आए।",
+   "quotes": [
+    "My horoscope tells me I am to die early. None of my forefathers have survived their thirtieth year. I am now twenty-seven",
+    "Then the blessings of the country must be voiced by its goddess. This is the reason for my anxiety that you should return, so that my talisman may begin to work from today",
+    "His nature was so sensitive to all omens of evil that he had at once understood. He was not easily moved, but that day he felt the dark shadow of trouble ahead"
+   ]
+  }
+ },
+ {
+  "id": "se15q3",
+  "read_up_to_passage": 390,
+  "question": "संदीप ने खाने के बाद पानी क्यों माँगा था?",
+  "selection": null,
+  "language": "hi",
+  "answer_1": {
+   "status": "answered",
+   "text": "संदीप बाबू ने खाने के बाद पानी इसलिए माँगा था क्योंकि वह अपने भोजन के साथ पानी नहीं पीते थे और बाद में पीना पसंद करते थे। उन्होंने बताया कि उन्होंने अपने भोजन के समय कोई पानी नहीं पिया था।",
+   "quotes": [
+    "It's merely a glass of water. You might have noticed that I did not drink any water with my dinner. I take it a little later"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "संदीप बाबू ने पानी इसलिए माँगा क्योंकि वे अपने अपच के इतिहास के बारे में बताना चाहते थे। वे यह भी बताना चाहते थे कि उनके स्वास्थ्य में सुधार स्वदेशी गोलियों से हुआ है।",
+   "quotes": [
+    "It's merely a glass of water. You might have noticed that I did not drink any water with my dinner",
+    "He began to give the history of his dyspepsia. I was told how he had been a martyr to it for seven months",
+    "God has built even my infirmities in such a manner that they yield only under the bombardment of Swadeshi pills"
+   ]
+  }
+ },
+ {
+  "id": "se15q4",
+  "read_up_to_passage": 390,
+  "question": "दादी को यूरोपियन कपड़े पसंद नहीं थे, फिर उनकी पसंद बदली कैसे?",
+  "selection": null,
+  "language": "hi",
+  "answer_1": {
+   "status": "answered",
+   "text": "दादी को शुरुआत में यूरोपीय कपड़े और आभूषण पसंद नहीं थे, लेकिन बाद में आधुनिक युग के प्रभाव के कारण उनकी पसंद बदल गई और वे अंग्रेजी किताबों की कहानियाँ सुनने के इच्छुक हो गईं।",
+   "quotes": [
+    "Men will have some absurd hobby or other, which is sure to be expensive",
+    "The influence of the modern age fell so strongly upon her, that her evenings refused to pass if I did not tell her stories out of English books"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "दादी को शुरुआत में यूरोपियन कपड़े पसंद नहीं थे। बाद में आधुनिक युग के प्रभाव से उनकी पसंद बदल गई और वे कथाकार से अंग्रेजी किताबों की कहानियाँ सुनाने की मांग करने लगीं।",
+   "quotes": [
+    "His grandmother did not like the dresses and ornaments my husband brought from European shops to deck me with",
+    "Thus it came about that it was her taste which changed. The influence of the modern age fell so strongly upon her, that her evenings refused to pass if I did not tell her stories out of English books"
+   ]
+  }
+ },
+ {
+  "id": "se15q5",
+  "read_up_to_passage": 390,
+  "question": "Nikhil jaanta tha Sandip uska fayda utha raha hai, phir bhi chup kyun raha?",
+  "selection": null,
+  "language": "hi",
+  "answer_1": {
+   "status": "not_in_text",
+   "text": "इन गद्यांशों में इस बात का उत्तर नहीं दिया गया है कि निखिल क्यों चुप रहा।",
+   "quotes": []
+  },
+  "answer_2": {
+   "status": "not_in_text",
+   "text": "उपन्यास के दिए गए अंशों में यह स्पष्ट रूप से नहीं बताया गया है कि निखिल को संदीप के शोषण का पता होने पर भी वह चुप क्यों रहा।",
+   "quotes": []
+  }
+ },
+ {
+  "id": "se15q6",
+  "read_up_to_passage": 390,
+  "question": "Sandip apni khud ki photo frame mein kyun laga deta hai?",
+  "selection": null,
+  "language": "hi",
+  "answer_1": {
+   "status": "not_in_text",
+   "text": "इन गद्यांशों में इस बात का उत्तर नहीं दिया गया है।",
+   "quotes": []
+  },
+  "answer_2": {
+   "status": "not_in_text",
+   "text": "इस पुस्तक के दिए गए अंशों में इस बात की जानकारी नहीं है कि संदीप अपनी खुद की फोटो फ्रेम में क्यों लगाता है।",
+   "quotes": []
+  }
+ },
+ {
+  "id": "sf01q1",
+  "read_up_to_passage": 256,
+  "question": "What does the sandalwood box tell us about the early years of this marriage?",
+  "selection": null,
+  "language": "en",
+  "answer_1": {
+   "status": "answered",
+   "text": "The narrator kept her husband's letters in a sandalwood box and covered them daily with flowers she gathered in the garden, showing her tender devotion and joy in his absence.",
+   "quotes": [
+    "I kept his letters in a sandalwood box and covered them every day with the flowers I gathered in the garden"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "The sandalwood box shows that the narrator kept her husband's daily letters and covered them with flowers, revealing a tender, devoted, and affectionate early phase of their marriage.",
+   "quotes": [
+    "I kept his letters in a sandalwood box and covered them every day with the flowers I gathered in the garden"
+   ]
+  }
+ },
+ {
+  "id": "sf01q2",
+  "read_up_to_passage": 256,
+  "question": "Meeting inda bandmele Nikhil yaake ondu maatu aadlilla? Bimala ge adu yaake ishta aaglilla?",
+  "selection": null,
+  "language": "kn",
+  "answer_1": {
+   "status": "answered",
+   "text": "ಸಂದೀಪ್ ಬಾರಾಯಿಸಿದ ನಂತರ ನಿಖಿಲ್ ಏನೂ ಹೇಳಲಿಲ್ಲ ಏಕೆಂದರೆ ಅವರು ರೂಪಕಗಳಲ್ಲಿ ಮಾತನಾಡಲು ಇಷ್ಟಪಡುತ್ತಾರೆ ಮತ್ತು ವಾಸ್ತವವನ್ನು ಒಪ್ಪಿಕೊಳ್ಳುವುದಿಲ್ಲ ಎಂದು ಸಂದೀಪ್ ಭಾವಿಸುತ್ತಾರೆ. ಸಂದೀಪ್ ಅವರ ಮಾತುಗಳನ್ನು ಬಿಮಲಾ ಇಷ್ಟಪಡಲಿಲ್ಲ ಏಕೆಂದರೆ ಅವರು ಸಂದೀಪ್ ಅವರ ಉಗ್ರ ಮತ್ತು ಅನ್ಯಾಯದ ಸ್ವಭಾವವನ್ನು ಮೆಚ್ಚುತ್ತಾರೆ ಮತ್ತು ನಿಖಿಲ್ ಅವರ ಶಾಂತ ಸ್ವಭಾವವನ್ನು ದುರ್ಬಲ ಎಂದು ಭಾವಿಸುತ್ತಾರೆ.",
+   "quotes": [
+    "When once Nikhil gets on to metaphor, there is no hope of making him see that he is merely dealing with words, not with realities",
+    "Bimala has no patience with patience. She loves to find in men the turbulent, the angry, the unjust",
+    "But now I feel sure that this infatuation is deep down in her nature. Her love is for the boisterous"
+   ]
+  },
+  "answer_2": {
+   "status": "not_in_text",
+   "text": "ಈ ಭಾಗಗಳಲ್ಲಿ ನಿಕುಲ್ ಮತ್ತು ಬಿಮಲಾ ಭೇಟಿಯಾದ ನಂತರ ನಿಕುಲ್ ಒಂದು ಮಾತು ಕೂಡ ಆಡಲಿಲ್ಲ ಎಂಬುದಕ್ಕೆ ಕಾರಣವನ್ನು ನೀಡಿಲ್ಲ, ಹಾಗೆಯೇ ಬಿಮಲಾಗೆ ಅದು ಏಕೆ ಇಷ್ಟವಾಗಲಿಲ್ಲ ಎಂಬುದೂ ಅಲ್ಲಿಲ್ಲ.",
+   "quotes": []
+  }
+ },
+ {
+  "id": "sf01q3",
+  "read_up_to_passage": 256,
+  "question": "Why did Nikhil's little bank collapse?",
+  "selection": null,
+  "language": "en",
+  "answer_1": {
+   "status": "answered",
+   "text": "Nikhil started a small bank with a high rate of interest to encourage thrift and pave the way for a national bank. The high rate caused villagers to flock enthusiastically to deposit their money, which ended by swamping the bank altogether.",
+   "quotes": [
+    "Its high rate of interest, which made the villagers flock so enthusiastically to put in their money, ended by swamping the bank altogether"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "Nikhil's bank collapsed because its high rate of interest attracted villagers to deposit their money, which ultimately swamped the bank.",
+   "quotes": [
+    "Its high rate of interest, which made the villagers flock so enthusiastically to put in their money, ended by swamping the bank altogether"
+   ]
+  }
+ },
+ {
+  "id": "sf01q4",
+  "read_up_to_passage": 256,
+  "question": "Sandip says none of his forefathers lived past thirty. Why does he bring that up right when she wants to leave the room?",
+  "selection": null,
+  "language": "en",
+  "answer_1": {
+   "status": "not_in_text",
+   "text": "The passages do not contain the answer.",
+   "quotes": []
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "Sandip brings up his horoscope and early death to make the woman stay and return, linking his anxiety to his talisman beginning to work from that day. He says this right after mentioning that the blessings of the country must be voiced by its goddess, which is the reason for his anxiety that she should return.",
+   "quotes": [
+    "My horoscope tells me I am to die early. None of my forefathers have survived their thirtieth year. I am now twenty-seven",
+    "Then the blessings of the country must be voiced by its goddess. This is the reason for my anxiety that you should return, so that my talisman may begin to work from today"
+   ]
+  }
+ },
+ {
+  "id": "sf01q5",
+  "read_up_to_passage": 256,
+  "question": "Miss Gilby ge avamaana maadida hudugana hesru Noren alva? Nikhil avnanna mane inda horage haakiddu sari na?",
+  "selection": null,
+  "language": "kn",
+  "answer_1": {
+   "status": "answered",
+   "text": "ಮಿಸ್ ಗಿಲ್ಬಿ ಅವರನ್ನು ಅವಮಾನಿಸಿದ ಹುಡುಗನ ಹೆಸರು ನೊರೆನ್. ನಖಿಲ್ ಆತನನ್ನು ಮನೆಯಿಂದ ಹೊರಹಾಕಿದ್ದು ಸರಿಯೇ ಎಂಬುದು ನಿರೂಪಕಿಯ ಅಭಿಪ್ರಾಯದಲ್ಲಿ ಸರಿಯಲ್ಲ, ಏಕೆಂದರೆ ಆಕೆ ಅದನ್ನು ಹೇಡಿತನ ಎಂದು ಭಾವಿಸುತ್ತಾಳೆ.",
+   "quotes": [
+    "This was a boy whom we were supporting",
+    "My husband turned him out of the house",
+    "I should have refused to damp the spirit which prompted young Noren"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "ಹೌದು, ಆ ಹುಡುಗನ ಹೆಸರು ನೊರೆನ್. ನೊರೆನ್‌ನನ್ನು ಮನೆಯಿಂದ ಹೊರಹಾಕಿದ್ದು ಸರಿಯೇ ಎಂಬ ಬಗ್ಗೆ ಪಠ್ಯದಲ್ಲಿ ಖಚಿತವಾದ ಅಭಿಪ್ರಾಯವಿಲ್ಲ, ಏಕೆಂದರೆ ನಿರೂಪಕಿಗೆ ಆ ನಿರ್ಧಾರವು ಹೇಡಿತನವೆಂದು ತೋರುತ್ತದೆ ಮತ್ತು ಆಕೆಯ ಗಂಡನ ಕಾರ್ಯದ ಬಗ್ಗೆ ಆಕೆಗೆ ಮುಜುಗರವಾಗುತ್ತದೆ.",
+   "quotes": [
+    "This was a boy whom we were supporting. My husband turned him out of the house",
+    "I should have refused to damp the spirit which prompted young Noren to defy the Englishwoman"
+   ]
+  }
+ },
+ {
+  "id": "sf01q6",
+  "read_up_to_passage": 256,
+  "question": "What is a zenana?",
+  "selection": null,
+  "language": "en",
+  "answer_1": {
+   "status": "answered",
+   "text": "A zenana is a place of seclusion for women, and the husband does not ordinarily go into it except at particular hours for meals or rest.",
+   "quotes": [
+    "except at particular hours for meals or rest",
+    "The seclusion of the zenana, and all the customs peculiar to it, are designated by the general term \"Purdah\", which means Screen"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "The zenana is the seclusion of women, and all the customs peculiar to it, designated by the general term \"Purdah\", which means Screen.",
+   "quotes": [
+    "The seclusion of the zenana, and all the customs peculiar to it, are designated by the general term \"Purdah\", which means Screen"
+   ]
+  }
+ },
+ {
+  "id": "sf02q1",
+  "read_up_to_passage": 542,
+  "question": "बिमला उस सूखे-से पौधे को अब भी पानी क्यों देती रहती है, जबकि फूल तो आते नहीं?",
+  "selection": null,
+  "language": "hi",
+  "answer_1": {
+   "status": "answered",
+   "text": "बिमला आदत के कारण उस ऑर्किड को अभी भी पानी देती रहती है, भले ही वह अब फूल नहीं देता।",
+   "quotes": [
+    "from force of habit, and it is still green"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "बिमला उस पौधे को आदत के कारण अब भी पानी देती रहती है।",
+   "quotes": [
+    "Curiously enough I have kept on watering it these days, from force of habit, and it is still green"
+   ]
+  }
+ },
+ {
+  "id": "sf02q2",
+  "read_up_to_passage": 542,
+  "question": "नानकू को किसके कहने पर दरवाज़े पर खड़ा किया गया था?",
+  "selection": null,
+  "language": "hi",
+  "answer_1": {
+   "status": "answered",
+   "text": "नanku को बारा रानी माँ के कहने पर दरवाज़े पर खड़ा किया गया था।",
+   "quotes": [
+    "The Bara Rani Mother"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "नानकू को बारा रानी माँ के आदेश पर दरवाज़े पर खड़ा किया गया था।",
+   "quotes": [
+    "The Bara Rani Mother",
+    "I had my orders",
+    "He said he had orders"
+   ]
+  }
+ },
+ {
+  "id": "sf02q3",
+  "read_up_to_passage": 542,
+  "question": "Nikhil ne Bimala ko Calcutta le jaane ke liye force kyun nahi kiya?",
+  "selection": null,
+  "language": "hi",
+  "answer_1": {
+   "status": "answered",
+   "text": "निखिल ने बल का प्रयोग नहीं किया क्योंकि उसके पास शक्ति होने के बावजूद उसने अपनी शक्ति का उपयोग नहीं किया।",
+   "quotes": [
+    "He did not use his power, just because he had it"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "निजीक ने बिमला को कलकत्ता जाने के लिए मजबूर नहीं किया क्योंकि उसके पास शक्ति होने के बावजूद उसने उसका उपयोग नहीं किया।",
+   "quotes": [
+    "He did not use his power, just because he had it"
+   ]
+  }
+ },
+ {
+  "id": "sf02q4",
+  "read_up_to_passage": 542,
+  "question": "संदीप ने पिकनिक पर उस बकरी के साथ इतनी बेरहमी क्यों की?",
+  "selection": null,
+  "language": "hi",
+  "answer_1": {
+   "status": "answered",
+   "text": "संदीप ने अपने अनुयायियों की क्रूरता की परीक्षा लेने के लिए उस बकरी के साथ बेरहमी की। वह यह देखना चाहता था कि उनमें से कौन जीवित बकरी का पैर काट सकता है।",
+   "quotes": [
+    "I asked them: \"Who is there among you that can cut off a leg of that goat, alive, with this knife, and bring it to me",
+    "While they all hesitated, I went myself and did it"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "संदीप ने पिकनिक पर उस बकरी का पैर काट दिया ताकि वह अपने अनुयायियों की क्रूरता की परीक्षा ले सके। जब वे हिचकिचाए, तो उसने खुद ऐसा किया।",
+   "quotes": [
+    "One day we went on a picnic. A goat was grazing by. I asked them: \"Who is there among you that can cut off a leg of that goat, alive, with this knife, and bring it to me",
+    "While they all hesitated, I went myself and did it"
+   ]
+  }
+ },
+ {
+  "id": "sf02q5",
+  "read_up_to_passage": 542,
+  "question": "बिमला ने संदीप की फ़ोटो गहनों के नीचे क्यों छुपा रखी है, जला क्यों नहीं देती?",
+  "selection": null,
+  "language": "hi",
+  "answer_1": {
+   "status": "answered",
+   "text": "बिमला को उस फ़ोटो में बहुत आकर्षण महसूस होता है, इसलिए वह इसे पूरी तरह से नष्ट नहीं करना चाहती। वह इसे जलाने का विचार करती है, लेकिन हर बार इसे फिर से गहनों के बीच छुपा देती है।",
+   "quotes": [
+    "To this portrait I have no flowers of worship to offer, but it remains hidden away under my gems",
+    "And every night I think of burning it in the flame of the lamp, to be done with it for ever; but every night I heave a sigh and smother it again in my pearls and diamonds"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "बिमला ने संदीप की तस्वीर को अपने गहनों के नीचे इसलिए छिपा रखा है क्योंकि उसमें एक गुप्त आकर्षण है। वह रात में अकेले बैठकर उसे देखती है, लेकिन उसे जलाने की सोचकर भी वह हर बार आह भरते हुए उसे फिर से छिपा देती है।",
+   "quotes": [
+    "To this portrait I have no flowers of worship to offer, but it remains hidden away under my gems",
+    "And every night I think of burning it in the flame of the lamp, to be done with it for ever; but every night I heave a sigh and smother it again in my pearls and diamonds"
+   ]
+  }
+ },
+ {
+  "id": "sf02q6",
+  "read_up_to_passage": 542,
+  "question": "Khema roti hui kyun aayi thi, usko kisne daanta?",
+  "selection": null,
+  "language": "hi",
+  "answer_1": {
+   "status": "answered",
+   "text": "खेमा रोती हुई इसलिए आई थी क्योंकि थको ने बिना किसी कारण के उसे बहुत बुरी-भली बातें कहकर डांटा था।",
+   "quotes": [
+    "Give me my wages and let me go",
+    "Thako, the Bara Rani's maid, it appeared, had for no rhyme or reason reviled her in unmeasured terms"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "खेमा रोते हुए इसलिए अंदर आई क्योंकि थको ने बिना किसी कारण के उसे बहुत बुरी तरह से गाली दी थी।",
+   "quotes": [
+    "Give me my wages and let me go,\" she screamed. \"Never in all my life have I been so",
+    "Thako, the Bara Rani's maid, it appeared, had for no rhyme or reason reviled her in unmeasured terms"
+   ]
+  }
+ },
+ {
+  "id": "sf03q2",
+  "read_up_to_passage": 390,
+  "question": "ಸಂದೀಪ 'ನಮಗೆ ಹಣ್ಣು ಬೇಡ' ಅಂತಾನಲ್ಲ, ಮತ್ತೆ ಅವನಿಗೆ ಬೇಕಿರೋದಾದ್ರೂ ಏನು?",
+  "selection": null,
+  "language": "kn",
+  "answer_1": {
+   "status": "answered",
+   "text": "ಸಂದೀಪನು ತನಗೆ ಹಣ್ಣು ಬೇಡ ಎಂದು ಹೇಳುತ್ತಾನೆ, ಏಕೆಂದರೆ ಅವನು ಕೇವಲ ಕೆಲಸವನ್ನು ಮಾತ್ರ ಮುಖ್ಯವೆಂದು ಭಾವಿಸುತ್ತಾನೆ. ಅವನಿಗೆ ಬೇಕಾಗಿರುವುದು ಮುಳ್ಳುಗಳು, ಏಕೆಂದರೆ ಅವು ನೆಡಲು ಏನೂ ಖರ್ಚಾಗುವುದಿಲ್ಲ.",
+   "quotes": [
+    "Thorns!\" I exclaimed, \"which cost nothing to plant"
+   ]
+  },
+  "answer_2": {
+   "status": "failed",
+   "text": null,
+   "quotes": null
+  }
+ },
+ {
+  "id": "sf03q3",
+  "read_up_to_passage": 390,
+  "question": "ರಾಣಿ ಜೇನು ಅಂತ ಕರೆಸ್ಕೊಂಡ್ಮೇಲೆ ಬಿಮಲಾಗೆ ತಾನೇ ಇಡೀ ಬಂಗಾಳ ಅನ್ಸೋಕೆ ಶುರುವಾಯ್ತಲ್ಲ, ಯಾಕೆ ಹಾಗೆ?",
+  "selection": null,
+  "language": "kn",
+  "answer_1": {
+   "status": "answered",
+   "text": "ಬಿಮಲಾಳಿಗೆ ತಾನು ಬಂಗಾಳದ ಏಕೈಕ ಪ್ರತಿನಿಧಿಯೆಂದು ಅನಿಸಿತು ಏಕೆಂದರೆ ಸ೦ದೀಪ್ ಬಾಬು ಅವಳನ್ನು ಕ್ವೀನ್ ಬೀ ಎಂದು ಕರೆದು ಇಡೀ ದೇಶದ ಅಗತ್ಯ ಅವಳಿಗಿದೆ ಎಂದು ಹೇಳಿದನು, ಇದರಿಂದ ಅವಳಿಗೆ ತಾನು ಬಂಗಾಳದ ಸ್ಪ್ಲೆಂಡರ್ ಹೊಂದಿದ್ದೇನೆ ಎಂದು ಅನಿಸಿತು.",
+   "quotes": [
+    "I was acclaimed with a chorus of praise by all our patriot workers",
+    "I who before had been of no account now felt in myself all the splendour of Bengal itself",
+    "It seemed to belong to me, and yet to transcend me. It comprehended the whole of Bengal"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "ಬಿಮಲಾಗೆ ತಾನು ಇಡೀ ಬಂಗಾಳದ ಪ್ರತಿನಿಧಿಯೆಂದು ಅನಿಸಲು ಶುರುವಾಯಿತು ಏಕೆಂದರೆ ಆಕೆಗೆ ತಾನು ಎಲ್ಲವನ್ನೂ ಮಾಡುವ ಶಕ್ತಿ ಬಂದಿದೆ ಮತ್ತು ಆ ಶಕ್ತಿ ಬಂಗಾಳವನ್ನು ಒಳಗೊಂಡಿದೆ ಎಂದು ಅನಿಸಿತು. ಆಕೆಗೆ ದೈವಿಕ ಶಕ್ತಿ ಬಂದಿದೆ ಮತ್ತು ಅದು ಇಡೀ ಬಂಗಾಳವನ್ನು ಒಳಗೊಂಡಿದೆ ಎಂದು ಆಕೆ ಭಾವಿಸಿದಳು.",
+   "quotes": [
+    "I who before was plain had become suddenly beautiful. I who before had been of no account now felt in myself all the splendour of Bengal itself",
+    "It seemed to belong to me, and yet to transcend me. It comprehended the whole of Bengal"
+   ]
+  }
+ },
+ {
+  "id": "sf03q4",
+  "read_up_to_passage": 390,
+  "question": "Sandip aa English book na Nikhil ge yaake odu antha helthane?",
+  "selection": null,
+  "language": "kn",
+  "answer_1": {
+   "status": "answered",
+   "text": "ಸಂದಿಪ್ ಆ ಪುಸ್ತಕವನ್ನು ನಿಖಿಲ್ ಓದುವುದನ್ನು ಬಯಸುತ್ತಾನೆ ಏಕೆಂದರೆ ನಿಖಿಲ್ ವಿಜ್ಞಾನದ ದೃಷ್ಟಿಕೋನದಿಂದ ವಿಷಯಗಳನ್ನು ನೋಡುವವನೆಂದು ಅವನು ಭಾವಿಸುತ್ತಾನೆ ಮತ್ತು ಆ ಪುಸ್ತಕವು ಮನುಷ್ಯನ ಬಗ್ಗೆ ಇರುವ ಸತ್ಯವನ್ನು ತಿಳಿಸುತ್ತದೆ ಎಂದು ಅವನು ನಂಬುತ್ತಾನೆ. ನಿಖಿಲ್ ಆ ಪುಸ್ತಕವನ್ನು ಓದಿ ತನ್ನ ಅಭಿಪ್ರಾಯವನ್ನು ತಿಳಿಸಬೇಕೆಂದು ಅವನು ಬಯಸುತ್ತಾನೆ.",
+   "quotes": [
+    "If I could read the book, why not Bimala too",
+    "I wish you would read it"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "ಸಂದಿಪ್ ಆ ಪುಸ್ತಕವನ್ನು ನಿಖಿಲ್ ಓದಲೇಬೇಕು ಎಂದು ಹೇಳುತ್ತಾನೆ ಏಕೆಂದರೆ ಆ ಬರಹಗಾರರು ಪ್ರಪಂಚದ ಮೇಲಿನ ದೂಳನ್ನು ಗುಡಿಸುತ್ತಿದ್ದಾರೆ ಮತ್ತು ನಿಖಿಲ್ ಅದನ್ನು ಓದಬೇಕು ಎಂದು ಅವನು ಬಯಸುತ್ತಾನೆ. ನಿಖಿಲ್ ಕೂಡ ಅದನ್ನು ಓದಬಹುದಾದರೆ ಬೀಮಾಳಿಗೂ ಓದಲು ಅವಕಾಶವಿದೆ ಎಂದು ನಿಖಿಲ್ ಹೇಳುತ್ತಾನೆ.",
+   "quotes": [
+    "So, as I was saying, I wish you would read it",
+    "What harm?\" said Nikhil. \"If I could read the book, why not Bimala too"
+   ]
+  }
+ },
+ {
+  "id": "sf03q5",
+  "read_up_to_passage": 390,
+  "question": "ನಿಖಿಲ್‌ನ ಅಜ್ಜಿ ಬಿಮಲಾನ ಅಷ್ಟೊಂದು ಯಾಕೆ ಹಚ್ಕೊಂಡಿದ್ರು?",
+  "selection": null,
+  "language": "kn",
+  "answer_1": {
+   "status": "answered",
+   "text": "ನಿಖಿಲ್‌ನ ಅಜ್ಜಿ ಬಿಮಲಾನ ಬಹಳ ಹಚ್ಚಿಕೊಂಡಿದ್ದರು ಏಕೆಂದರೆ ಬಿಮಲಳು ತನ್ನ ಮೊಮ್ಮಗನ ಪ್ರೀತಿಯನ್ನು ಸೆಳೆಯುವಲ್ಲಿ ಯಶಸ್ವಿಯಾಗಿದ್ದಳು ಮತ್ತು ಅವನನ್ನು ಕೆಟ್ಟ ದಾರಿಯಿಂದ ತಪ್ಪಿಸಿದ್ದಳು ಎಂದು ಅವರು ನಂಬಿದ್ದರು. ಆ ಅಜ್ಜಿಯವರ ಪ್ರೀತಿಯ ಹಿಂದೆ ತನ್ನ ಮೊಮ್ಮಗನ ಪ್ರೀತಿಯನ್ನು ಉಳಿಸಿಕೊಂಡಿದ್ದಾಳೆ ಎಂಬ ಆಲೋಚನೆಯಿತ್ತು.",
+   "quotes": [
+    "with the conspiracy of favourable stars which attended me, I had been able to attract my husband's love",
+    "She believed that I had been the means of extinguishing this fire, so deadly to the men of the family"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "ನಿಖಿಲ್‌ನ ಅಜ್ಜಿಗೆ ಬಿಮಲಾ ಮೇಲೆ ಬಹಳ ಪ್ರೀತಿ ಇತ್ತು, ಏಕೆಂದರೆ ಬಿಮಲಾ ತನ್ನ ಮೊಮ್ಮಗನ ಪ್ರೀತಿಯನ್ನು ಸೆಳೆದುಕೊಂಡಿದ್ದಾಳೆ ಮತ್ತು ಅವನನ್ನು ಕೆಟ್ಟ ದಾರಿಯಲ್ಲಿ ಹೋಗದಂತೆ ತಡೆದಿದ್ದಾಳೆ ಎಂದು ಅಜ್ಜಿ ನಂಬಿದ್ದಳು.",
+   "quotes": [
+    "with the conspiracy of favourable stars which attended me, I had been able to attract my husband's love",
+    "She believed that I had been the means of extinguishing this fire, so deadly to the men of the family"
+   ]
+  }
+ },
+ {
+  "id": "sf03q6",
+  "read_up_to_passage": 390,
+  "question": "ಸ್ವದೇಶಿ ಚಳವಳಿ ಅಂದ್ರೆ ಏನು, ಸ್ವಲ್ಪ ಹೇಳು",
+  "selection": null,
+  "language": "kn",
+  "answer_1": {
+   "status": "not_in_text",
+   "text": "ಈ ಪಠ್ಯದಲ್ಲಿ ಸ್ವದೇಶಿ ಚಳವಳಿಯ ಬಗ್ಗೆ ಯಾವುದೇ ವಿವರಣೆ ಇಲ್ಲ.",
+   "quotes": []
+  },
+  "answer_2": {
+   "status": "not_in_text",
+   "text": "ಈ ಭಾಗಗಳಲ್ಲಿ ಸ್ವದೇಶಿ ಚಳವಳಿಯ ಅರ್ಥವನ್ನು ವಿವರಿಸಲಾಗಿಲ್ಲ.",
+   "quotes": []
+  }
+ },
+ {
+  "id": "sf04q1",
+  "read_up_to_passage": 542,
+  "question": "How do Nikhil and Sandip actually know each other?",
+  "selection": null,
+  "language": "en",
+  "answer_1": {
+   "status": "not_in_text",
+   "text": "The passages do not contain the answer.",
+   "quotes": []
+  },
+  "answer_2": {
+   "status": "not_in_text",
+   "text": "The passages do not say how Nikhil and Sandip actually know each other.",
+   "quotes": []
+  }
+ },
+ {
+  "id": "sf04q2",
+  "read_up_to_passage": 542,
+  "question": "Nikhil raat ko itni der tak jaagta kyun hai, sone kyun nahi jaata?",
+  "selection": null,
+  "language": "hi",
+  "answer_1": {
+   "status": "answered",
+   "text": "निखिल रात को देर तक इसलिए जागता है क्योंकि दिन में वे मिलते हैं और बातचीत करते हैं, लेकिन रात की खामोशी में अकेले होने पर उसे शर्म महसूस होती है।",
+   "quotes": [
+    "it has become so difficult for me to go to bed till late--till Bimal is fast asleep",
+    "in the silence of the night?--so ashamed do I feel in mind and body"
+   ]
+  },
+  "answer_2": {
+   "status": "not_in_text",
+   "text": "किताब के दिए गए अंशों में इस बात की कोई जानकारी नहीं है कि निखिल रात को देर तक क्यों जागता है और सोता क्यों नहीं।",
+   "quotes": []
+  }
+ },
+ {
+  "id": "sf04q3",
+  "read_up_to_passage": 542,
+  "question": "What did I say about the picnic with the goat?",
+  "selection": null,
+  "language": "en",
+  "answer_1": {
+   "status": "answered",
+   "text": "The narrator describes going on a picnic where a goat was grazing, and she asked her followers to cut off a leg of the goat alive with a knife. When they hesitated, she did it herself, and one of them fainted at the sight.",
+   "quotes": [
+    "One day we went on a picnic. A goat was grazing by. I asked them: \"Who is there among you that can cut off a leg of that goat, alive, with this knife, and bring it to me",
+    "While they all hesitated, I went myself and did it. One of them fainted at the sight"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "I described going on a picnic where I asked my followers to cut off a leg of a grazing goat alive with a knife. When they hesitated, I did it myself, and one of them fainted at the sight.",
+   "quotes": [
+    "One day we went on a picnic. A goat was grazing by",
+    "I asked them: \"Who is there among you that can cut off a leg of that goat, alive, with this knife, and bring it to me",
+    "While they all hesitated, I went myself and did it"
+   ]
+  }
+ },
+ {
+  "id": "sf04q4",
+  "read_up_to_passage": 542,
+  "question": "'Meri wife' bolne se bhi Nikhil ko problem kyun hai yaar?",
+  "selection": null,
+  "language": "hi",
+  "answer_1": {
+   "status": "answered",
+   "text": "निखिल को 'मेरी पत्नी' कहने में समस्या है क्योंकि उनका मानना है कि यह शब्द किसी व्यक्ति की पूरी पहचान और व्यक्तित्व को कैद नहीं कर सकता। उनका विचार है कि एक पत्नी कोई वस्तु या नाम नहीं है जिसे अपने अधिकार में रखा जा सके, और यदि वह खुद को स्वतंत्र मानती है, तो उसे जबरदस्ती अपना मानना गलत है।",
+   "quotes": [
+    "Can one imprison a whole personality within that name",
+    "If she says: \"No, I am myself\"--am I to reply: \"How can that be? Are you not mine"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "निखिल को \"मेरी पत्नी\" कहने से समस्या है क्योंकि उनका मानना है कि इस नाम में किसी पूरी व्यक्तित्व को कैद नहीं किया जा सकता। उनके अनुसार यह कोई तर्क या सच नहीं है कि पत्नी को केवल अपने अधिकार में रखा जा सके।",
+   "quotes": [
+    "Can one imprison a whole personality within that name",
+    "If she says: \"No, I am myself\"--am I to reply: \"How can that be",
+    "My wife\"--Does that amount to an argument, much less the truth"
+   ]
+  }
+ },
+ {
+  "id": "sf04q5",
+  "read_up_to_passage": 542,
+  "question": "Does the star at the window really promise him something, or is he making it up?",
+  "selection": null,
+  "language": "en",
+  "answer_1": {
+   "status": "answered",
+   "text": "The passage presents the star as a symbol of the everlasting lamp of the bridal night, suggesting it represents an eternal, spiritual promise rather than a literal prediction. The narrator treats it as a meaningful sign of her Eternal Love waiting steadfastly behind material things.",
+   "quotes": [
+    "a big star shine through. It seemed to say to me: \"Dreamland ties are made, and dreamland ties are broken, but I am here for ever--the everlasting lamp of the bridal night",
+    "my Eternal Love was steadfastly waiting for me through the ages, behind the veil of material things"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "The star seems to promise him that the eternal is always present, but he also questions whether this multitude of children is quieted with only a lie, suggesting he may be comforting himself.",
+   "quotes": [
+    "a big star shine through. It seemed to say to me: \"Dreamland ties are made, and dreamland ties are broken, but I am here for ever--the everlasting lamp of the bridal night",
+    "Can it be that all this multitude is quieted with only a lie? No, my Eternal Love cannot deceive me, for she is true"
+   ]
+  }
+ },
+ {
+  "id": "sf04q6",
+  "read_up_to_passage": 542,
+  "question": "Sandip Rangpur jaane se kyun taal raha hai, centre wali baat sach hai kya?",
+  "selection": null,
+  "language": "hi",
+  "answer_1": {
+   "status": "answered",
+   "text": "संदीप रंगपुर जाने से इसलिए नहीं टाल रहा है, बल्कि वह एक केंद्र से काम करना चाहता है। वह मानता है कि एक जगह रहकर काम करने से अधिक स्थायी परिणाम मिलेंगे। बिमला ने भी दोनों तरीकों को अच्छा बताया है।",
+   "quotes": [
+    "that this wandering up and down means a tremendous waste of energy",
+    "Both ways seem good --to do the work from a centre, as well as by travelling about"
+   ]
+  },
+  "answer_2": {
+   "status": "not_in_text",
+   "text": "इन गद्यांशों में इस बात का उत्तर नहीं दिया गया है कि सैंडिप रंगपुर जाने से क्यों टाल रहा है या केंद्र वाली बात सच है या नहीं।",
+   "quotes": []
+  }
+ },
+ {
+  "id": "sf05q1",
+  "read_up_to_passage": 100,
+  "question": "शादी वाले हिस्से पर मैंने क्या कहा था?",
+  "selection": null,
+  "language": "hi",
+  "answer_1": {
+   "status": "not_in_text",
+   "text": "इसके बारे में आपकी पिछली पढ़ाई से मेरे पास कुछ नहीं है।",
+   "quotes": []
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "शादी वाले हिस्से में यह बताया गया है कि पति और पत्नी प्रेम में समान हैं, लेकिन सच्ची समानता के लिए भक्ति आवश्यक है। इसमें यह भी कहा गया है कि महिला का उद्धार केवल अपने गर्व को समर्पण में बदलने में है।",
+   "quotes": [
+    "man and wife are equal in love because of their equal claim on each other",
+    "devotion never stands in the way of true equality; it only raises the level of the ground of meeting",
+    "To surrender one's pride in devotion is woman's only salvation"
+   ]
+  }
+ },
+ {
+  "id": "sf05q2",
+  "read_up_to_passage": 100,
+  "question": "बिमला पर्दे से बाहर आने को तैयार क्यों नहीं होती?",
+  "selection": null,
+  "language": "hi",
+  "answer_1": {
+   "status": "answered",
+   "text": "बिमला पर्दे से बाहर आने को इसलिए तैयार नहीं है क्योंकि वह अपने पुराने घर और अपनी सास की यादों से गहराई से जुड़ी है। वह इस घर को पवित्र मानती है और डरती है कि कलकत्ता जाने पर उन यादों और इस घर से उसका नाता टूट जाएगा।",
+   "quotes": [
+    "Was not this our House, which she had kept under her sheltering care through all her trials and troubles",
+    "What should I do in the dust of Calcutta, away from it"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "बिमला पुराने घर को छोड़ने से हिचकिचाती है क्योंकि यह उसकी सास की यादों और आँसुओं से पवित्र है। उसे डर है कि कलकत्ता जाने पर इस घर पर श्राप आएगा और उसकी जगह उसकी ननद को मिल जाएगी।",
+   "quotes": [
+    "Would not a curse come upon me if I deserted it and went off to town",
+    "This great house was hallowed with her tears",
+    "She had worried my life out, she ill brooked my husband's happiness, and for this she was to be rewarded"
+   ]
+  }
+ },
+ {
+  "id": "sf05q3",
+  "read_up_to_passage": 100,
+  "question": "निखिल 'खो देना भी एक तरह का पाना है' जैसी बात क्यों करता है?",
+  "selection": null,
+  "language": "hi",
+  "answer_1": {
+   "status": "answered",
+   "text": "निखिल का मानना है कि अगर किसी चीज़ को पूरी तरह पाना असंभव हो, तो उसे सुरक्षित रखना और बिना देखे घर लौट आना भी एक तरह का लाभ है। वह मछली के उदाहरण से समझाते हैं कि जिसे सच में प्यार किया जाए, उसे उसके प्राकृतिक माहौल में ही रहने देना चाहिए, और उसे बिना देखे घर लाना भी संतोषजनक है।",
+   "quotes": [
+    "Perfect gain is the best of all; but if that is impossible, then the next best gain is perfect losing",
+    "The greedy man who is fond of his fish stew has no compunction in cutting up the fish according to his need"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "निखिल यह विचार व्यक्त करते हैं कि किसी चीज़ को उसकी प्राकृतिक अवस्था में सुरक्षित रखना, उसे पूरी तरह से प्राप्त करने से बेहतर है। वे मछली के उदाहरण से समझाते हैं कि मछली को पानी में सुरक्षित देखना, उसे पकड़कर घर ले जाने से अधिक मूल्यवान है।",
+   "quotes": [
+    "The greedy man who is fond of his fish stew has no compunction in cutting up the fish according to his need",
+    "But the man who loves the fish wants to enjoy it in the water",
+    "Perfect gain is the best of all; but if that is impossible, then the next best gain is perfect losing"
+   ]
+  }
+ },
+ {
+  "id": "sf05q4",
+  "read_up_to_passage": 100,
+  "question": "Nikhil ka swadeshi business plan itna flop kyun gaya?",
+  "selection": null,
+  "language": "hi",
+  "answer_1": {
+   "status": "answered",
+   "text": "निखिल ने स्वदेशी उद्योगों को बढ़ावा देने के लिए एक बैंक शुरू किया था। उसका ब्याज दर बहुत अधिक था, जिसके कारण ग्रामीण अपना पैसा जमा करने के लिए उमड़ पड़े और अंततः बैंक डूब गया।",
+   "quotes": [
+    "Its high rate of interest, which made the villagers flock so enthusiastically to put in their money, ended by swamping the bank altogether"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "निखिल का स्वदेशी व्यवसाय विफल हो गया क्योंकि उनके द्वारा शुरू किए गए बैंक का ब्याज दर बहुत अधिक था। इससे गाँव वाले उत्साह से पैसा जमा करने दौड़े, लेकिन अंततः बैंक डूब गया।",
+   "quotes": [
+    "Its high rate of interest, which made the villagers flock so enthusiastically to put in their money, ended by swamping the bank altogether"
+   ]
+  }
+ },
+ {
+  "id": "sf05q5",
+  "read_up_to_passage": 100,
+  "question": "बिमला को अपनी माँ जैसी दिखने पर गुस्सा क्यों आता था?",
+  "selection": null,
+  "language": "hi",
+  "answer_1": {
+   "status": "answered",
+   "text": "बिमला को अपनी माँ जैसी दिखने पर गुस्सा आता था क्योंकि उसका चेहरा सांवला था। उसे लगता था कि यह भगवान की नाइंसाफी है और उसकी सुंदरता उसकी देह नहीं है। वह एक आदर्श महिला बनना चाहती थी, लेकिन सांवले रंग के कारण उसे अपने आईने से चिढ़ होती थी।",
+   "quotes": [
+    "In my childhood I used to resent this. It made me angry with my mirror. I thought that it was God's unfairness which was wrapped round my limbs--that my dark features were not my due, but had come to me by some misunderstanding",
+    "All that remained for me to ask of my God in reparation was, that I might grow up to be a model of what woman should be, as one reads it in some epic poem"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "बिमला को अपनी माँ जैसी दिखने पर गुस्सा आता था क्योंकि उसके अपने रूप-रंग गहरे थे। वह इसे ईश्वर की अनुचितता मानती थी और सोचती थी कि उसकी यह शक्ल किसी गलती का नतीजा है।",
+   "quotes": [
+    "In my childhood I used to resent this. It made me angry with my mirror",
+    "that my dark features were not my due, but had come to me by some misunderstanding"
+   ]
+  }
+ },
+ {
+  "id": "sf05q6",
+  "read_up_to_passage": 100,
+  "question": "नॉरेन वाले झगड़े में बिमला ने पति का साथ क्यों नहीं दिया?",
+  "selection": null,
+  "language": "hi",
+  "answer_1": {
+   "status": "answered",
+   "text": "बिम्ला ने अपने पति का साथ नहीं दिया क्योंकि उसे लगा कि पति ने युवा नरेन को घर से निकालना गलत था। उसका मानना था कि नरेन स्वदेशी आंदोलन के प्रति सच्चा था और उसने अंग्रेजी महिला का अपमान नहीं किया होगा। पति का यह कदम उसे कायरता लगा।",
+   "quotes": [
+    "I could not but look upon it as a sign of cowardice in my husband, that he should fail to understand this simple thing"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "बिमाला को लगा कि उसके पति ने युवा नोरेन को गलत ठहराकर कायरता दिखाई। उसने स्वदेशी के उत्साह को दबाया और अंग्रेजी महिला का पक्ष लिया, इसलिए उसने उसका साथ नहीं दिया।",
+   "quotes": [
+    "There was not a single soul, that day, who could forgive my husband for that act",
+    "I could not but look upon it as a sign of cowardice in my husband"
+   ]
+  }
+ },
+ {
+  "id": "sf06q1",
+  "read_up_to_passage": 390,
+  "question": "ಪರದೆ ಸರಿಸಿ ನಿಂತಾಗ ಬಿಮಲಾಗೆ ಅದು ಗೊತ್ತೇ ಆಗ್ಲಿಲ್ವಾ?",
+  "selection": null,
+  "language": "kn",
+  "answer_1": {
+   "status": "not_in_text",
+   "text": "ಈ ಪಠ್ಯದಲ್ಲಿ ಬಿಮಲಾಗೆ ಅದು ಗೊತ್ತಾಗಲಿಲ್ಲವೇ ಎಂಬುದರ ಬಗ್ಗೆ ಮಾಹಿತಿ ಇಲ್ಲ.",
+   "quotes": []
+  },
+  "answer_2": {
+   "status": "not_in_text",
+   "text": "ಈ ಪಠ್ಯದಲ್ಲಿ ಬಿಮಲಾ ಪರದೆ ಸರಿಸಿ ನಿಂತ ಬಗ್ಗೆ ಯಾವುದೇ ಮಾಹಿತಿ ಇಲ್ಲ.",
+   "quotes": []
+  }
+ },
+ {
+  "id": "sf06q2",
+  "read_up_to_passage": 390,
+  "question": "ನಿಖಿಲ್‌ಗೆ ಸಂದೀಪನ ಮೇಲೆ ಹೊಟ್ಟೆಕಿಚ್ಚಾ, ಇಲ್ಲಾ ನಿಜವಾಗ್ಲೂ ಸಿದ್ಧಾಂತಾನಾ?",
+  "selection": null,
+  "language": "kn",
+  "answer_1": {
+   "status": "answered",
+   "text": "ನಿಖಿಲ್‌ಗೆ ಸಂದೀಪನ ಮೇಲೆ ಹೊಟ್ಟೆಕಿಚ್ಚು ಇಲ್ಲ, ಬದಲಾಗಿ ಅವನ ಸಿದ್ಧಾಂತದ ವಿರುದ್ಧದ ನ್ಯಾಯದ ಪ್ರಜ್ಞೆಯೇ ಅವನನ್ನು ಪ್ರೇರೇಪಿಸುತ್ತದೆ. ಸಂದೀಪನು ಅನ್ಯಾಯವನ್ನು ಕರ್ತವ್ಯವೆಂದು ಹೇಳುವುದನ್ನು ನಿಖಿಲ್ ವಿರೋಧಿಸುತ್ತಾನೆ ಮತ್ತು ಸತ್ಯವನ್ನು ಕಾಪಾಡಲು ಸಿದ್ಧನಾಗಿದ್ದಾನೆ.",
+   "quotes": [
+    "It is my feelings that are outraged, whenever you try to pass off injustice as a duty",
+    "man may be wounded unto death, but he will not die. This is the reason why I am ready to suffer all, knowing all, with eyes open"
+   ]
+  },
+  "answer_2": {
+   "status": "not_in_text",
+   "text": "ಈ ಭಾಗಗಳಲ್ಲಿ ನಿಖಿಲ್‌ಗೆ ಸಂದೀಪನ ಮೇಲೆ ಹೊಟ್ಟೆಕಿಚ್ಚು ಅಥವಾ ನಿಜವಾದ ಸಿದ್ಧಾಂತದ ಬಗ್ಗೆ ಮಾಹಿತಿ ಇಲ್ಲ.",
+   "quotes": []
+  }
+ },
+ {
+  "id": "sf06q3",
+  "read_up_to_passage": 390,
+  "question": "ಸಂದೀಪನ ಕೋಣೇಲಿರೋ ವಿದೇಶಿ ಔಷಧಿ ಬಗ್ಗೆ ನಿಖಿಲ್ ಯಾಕೆ ಕಾಲೆಳೀತಾನೆ?",
+  "selection": null,
+  "language": "kn",
+  "answer_1": {
+   "status": "answered",
+   "text": "ನಿಖಿಲ್ ಸಂದೀಪನ ಕೋಣೆಯಲ್ಲಿರುವ ವಿದೇಶಿ ಔಷಧಿಗಳನ್ನು ಟೀಕಿಸುತ್ತಾನೆ ಏಕೆಂದರೆ ಸಂದೀಪನು ವಿದೇಶಿ ಔಷಧಿಗೆ ಆಕರ್ಷಿತನಾಗಿದ್ದಾನೆ ಎಂದು ಅವನು ಹೇಳುತ್ತಾನೆ, ಮತ್ತು ಸಂದೀಪನು ವಿದೇಶಿ ಔಷಧಿಯನ್ನು ದಂಡನಾತ್ಮಕ ಪೊಲೀಸರಿಗೆ ಹೋಲಿಸುತ್ತಾನೆ.",
+   "quotes": [
+    "God has built even my infirmities in such a manner that they yield only under the bombardment of Swadeshi pills",
+    "you have as immense an attraction for foreign medicine as the earth has for meteors",
+    "They are the punitive police"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "ನಿಖಿಲ್ ಸಂದೀಪನ ಕೋಣೆಯಲ್ಲಿರುವ ವಿದೇಶಿ ಔಷಧಿಗಳನ್ನು ಟೀಕಿಸುತ್ತಾನೆ ಏಕೆಂದರೆ ಸಂದೀಪನು ವಿದೇಶಿ ಔಷಧಿಯ ಬಗ್ಗೆ ಅಪಾರ ಆಕರ್ಷಣೆಯನ್ನು ಹೊಂದಿದ್ದಾನೆ ಎಂದು ಅವನು ಹೇಳುತ್ತಾನೆ. ಸಂದೀಪನು ವಿದೇಶಿ ಔಷಧಿಯ ಬಗ್ಗೆ ಅಪಾರ ಆಕರ್ಷಣೆಯನ್ನು ಹೊಂದಿದ್ದಾನೆ ಎಂದು ನಿಖಿಲ್ ಹೇಳುತ್ತಾನೆ.",
+   "quotes": [
+    "God has built even my infirmities in such a manner that they yield only under the bombardment of Swadeshi pills",
+    "You must confess,\" said he, \"that you have as immense an attraction for foreign medicine as the earth has for meteors. You have three shelves in your sitting-room full of"
+   ]
+  }
+ },
+ {
+  "id": "sf06q4",
+  "read_up_to_passage": 390,
+  "question": "Why does Bimala dress up in the gold-bordered sari for that dinner?",
+  "selection": null,
+  "language": "en",
+  "answer_1": {
+   "status": "answered",
+   "text": "Bimala dresses in a gold-bordered white sari and ties her hair with a red silk ribbon because Sandip Babu is coming to dinner and she hopes to appear as a goddess of the country, worthy of his admiration. She wants him to see her as the Shakti of the Motherland rather than an ordinary domestic woman.",
+   "quotes": [
+    "That day I reproached my Creator because he had not made me surpassingly beautiful",
+    "I put on a gold-bordered white sari, and my short-sleeve muslin jacket was also gold-bordered",
+    "when I first saw our Queen Bee, she was sitting there so demurely in her gold- bordered sari"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "Bimala dresses in the gold-bordered sari because Sandip Babu praised her appearance in that outfit and asked her to dress once more as a living flame. She also wants to appear beautiful and powerful to him, hoping to be seen as the Shakti of the Motherland.",
+   "quotes": [
+    "I reproached my Creator because he had not made me surpassingly beautiful",
+    "I put on a gold-bordered white sari, and my short-sleeve muslin jacket was also gold-bordered",
+    "That is the flame we want, visible fire! Look here, Queen Bee, you really must do us the favour of dressing once more as a living flame"
+   ]
+  }
+ },
+ {
+  "id": "sf06q5",
+  "read_up_to_passage": 390,
+  "question": "ಸಮುದ್ರದ ಅಲೆ, ದಡ ಒಡೆಯೋದು ಅಂತೆಲ್ಲಾ ಬಿಮಲಾ ಯಾಕೆ ತನ್ನ ಬಗ್ಗೆ ಹೇಳ್ಕೊತಾಳೆ?",
+  "selection": null,
+  "language": "kn",
+  "answer_1": {
+   "status": "answered",
+   "text": "ಬಿಮಲಾ ತನ್ನ ಜೀವನದ ಅತ್ಯಂತ ಆಪ್ತ ಸಂಬಂಧವು ಮುರಿಯುತ್ತಿರುವಾಗ ತಾನು ಅನುಭವಿಸಿದ ಭಾವನೆಗಳನ್ನು ವಿವರಿಸುತ್ತಾಳೆ. ತನ್ನ ಮನಸ್ಸು ಮದ್ಯದ ಹೊಗೆಯಿಂದ ಆವೃತವಾಗಿತ್ತು ಮತ್ತು ತಾನು ಏನು ಮಾಡುತ್ತಿದ್ದೇನೆ ಎಂಬ ಅರಿವು ಇರಲಿಲ್ಲ ಎಂದು ಅವಳು ಹೇಳುತ್ತಾಳೆ. ಮಹಿಳೆಯರು ನದಿಯ ದಡವನ್ನು ಮೀರಿ ಹರಿಯುವಾಗ ತಮ್ಮ ಎಲ್ಲವನ್ನೂ ನಾಶಮಾಡುತ್ತಾರೆ ಎಂದು ಅವಳು ಭಾವಿಸುತ್ತಾಳೆ.",
+   "quotes": [
+    "When her passion is roused she loses her sensibility for all that is outside it. When, like the river, we women keep to our banks, we give nourishment with all that we have: when we overflow them we destroy with all that we are"
+   ]
+  },
+  "answer_2": {
+   "status": "failed",
+   "text": null,
+   "quotes": null
+  }
+ },
+ {
+  "id": "sf06q6",
+  "read_up_to_passage": 390,
+  "question": "ನಿಖಿಲ್ ಡಾರ್ಜಿಲಿಂಗ್‌ಗೆ ಹೋಗೋಣ್ವಾ ಅಂದಾಗ ಬಿಮಲಾ ಬೇಡ ಅಂದಿದ್ದು ಯಾಕೆ?",
+  "selection": null,
+  "language": "kn",
+  "answer_1": {
+   "status": "answered",
+   "text": "ಬಿಮಲಾ ದೇಶಭಕ್ತಿಯ ಕಾರಣಕ್ಕಾಗಿ ಡಾರ್ಜಿಲಿಂಗ್‌ಗೆ ಹೋಗಲು ನಿರಾಕರಿಸಿದಳು.",
+   "quotes": [
+    "The country's Cause, I suppose"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "ಬಿಮಲಾ ಡಾರ್ಜಿಲಿಂಗ್‌ಗೆ ಹೋಗುವುದನ್ನು ನಿರಾಕರಿಸಿದಳು ಏಕೆಂದರೆ ಅವಳಿಗೆ ದೇಶದ ಉದ್ದೇಶದ ಬಗ್ಗೆ ಕಾಳಜಿ ಇತ್ತು ಎಂದು ನಿಖಿಲ್ ಊಹಿಸುತ್ತಾನೆ.",
+   "quotes": [
+    "The country's Cause, I suppose"
+   ]
+  }
+ },
+ {
+  "id": "sf07q2",
+  "read_up_to_passage": 542,
+  "question": "Sandip keeps hesitating instead of closing in on Bimala. What's stopping him?",
+  "selection": null,
+  "language": "en",
+  "answer_1": {
+   "status": "not_in_text",
+   "text": "The passages do not say what stops Sandip from closing in on Bimala.",
+   "quotes": []
+  },
+  "answer_2": {
+   "status": "not_in_text",
+   "text": "The passages do not contain the answer.",
+   "quotes": []
+  }
+ },
+ {
+  "id": "sf07q3",
+  "read_up_to_passage": 542,
+  "question": "Why won't Nikhil say Bande Mataram with everyone else?",
+  "selection": null,
+  "language": "en",
+  "answer_1": {
+   "status": "answered",
+   "text": "Nikhil does not worship his country as a god, believing that doing so brings a curse upon it. He reserves his worship for Right, which he considers greater than his country, and he fears using hypnotic texts of patriotism.",
+   "quotes": [
+    "Only he had not been able whole-heartedly to accept the spirit of Bande Mataram",
+    "To worship my country as a god is to bring a curse upon it",
+    "I would know my country in its frank reality, and for this I am both afraid and ashamed to make use of hypnotic texts of patriotism"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "Nikhil does not worship his country as a god and believes Right is greater than country, so he refuses to join in the chant.",
+   "quotes": [
+    "Only he had not been able whole-heartedly to accept the spirit of Bande Mataram",
+    "To worship my country as a god is to bring a curse upon it"
+   ]
+  }
+ },
+ {
+  "id": "sf07q4",
+  "read_up_to_passage": 542,
+  "question": "Bara Rani raat ko do baje Nikhil ke kamre mein kyun aati hai, usko sach mein fikar hai kya?",
+  "selection": null,
+  "language": "hi",
+  "answer_1": {
+   "status": "not_in_text",
+   "text": "इन गद्यांशों में इस बात की कोई जानकारी नहीं है कि बारा रानी रात को दो बजे निखिल के कमरे में क्यों आती है या उसे सच में फिकर है या नहीं।",
+   "quotes": []
+  },
+  "answer_2": {
+   "status": "not_in_text",
+   "text": "इन परिच्छेदों में रात के दो बजे बारा रानी के निखिल के कमरे में आने या उसकी चिंता का कोई उल्लेख नहीं है।",
+   "quotes": []
+  }
+ },
+ {
+  "id": "sf07q5",
+  "read_up_to_passage": 542,
+  "question": "Why did Sandip slip the photograph out of the double frame?",
+  "selection": null,
+  "language": "en",
+  "answer_1": {
+   "status": "not_in_text",
+   "text": "The passages do not contain the answer.",
+   "quotes": []
+  },
+  "answer_2": {
+   "status": "not_in_text",
+   "text": "The passages do not say why Sandip took the photograph out of the double frame.",
+   "quotes": []
+  }
+ },
+ {
+  "id": "sf07q6",
+  "read_up_to_passage": 542,
+  "question": "What does Sandip mean when he says a great man must be unjust?",
+  "selection": null,
+  "language": "en",
+  "answer_1": {
+   "status": "answered",
+   "text": "Sandip means that achieving greatness requires delivering injustice, because successful cruelty and injustice are the forces that build power for individuals or nations. He views injustice as a necessary fire that must keep burning something to avoid becoming ashes.",
+   "quotes": [
+    "Injustice is the fire which must keep on burning something in order to save itself from becoming ashes",
+    "Successful injustice and genuine cruelty have been the only forces by which individual or nation has become millionaire or monarch",
+    "Deliverance is based upon injustice"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "Sandip means that being just is for ordinary people, while great individuals must be unjust and cruel to achieve greatness. He argues that successful injustice and cruelty are the forces that make an individual or nation powerful.",
+   "quotes": [
+    "the Great is cruel To be just is for ordinary men--it is reserved for the great to be unjust",
+    "Successful injustice and genuine cruelty have been the only forces by which individual or nation has become millionaire or monarch"
+   ]
+  }
+ },
+ {
+  "id": "sf08q1",
+  "read_up_to_passage": 256,
+  "question": "Maine Nikhil ke baare mein kya kya bola tha ab tak?",
+  "selection": null,
+  "language": "hi",
+  "answer_1": {
+   "status": "answered",
+   "text": "अब तक कथाकार ने निखिल के बारे में कहा है कि वह बल के बजाय त्याग की शक्ति में विश्वास करते हैं, और उनके अनुसार सच्ची शक्ति त्यागने में है। कथाकार उनके विचारों को केवल शब्दों की खेल मानते हैं और खुद को यथार्थवादी बताते हुए उनकी रूपक-कथाओं को नकारते हैं।",
+   "quotes": [
+    "Nikhil lives this kind of life, if life it may be called",
+    "The strength I believe in is the strength of renouncing",
+    "Well, well, let him be happy with his metaphors"
+   ]
+  },
+  "answer_2": {
+   "status": "not_in_text",
+   "text": "इसके बारे में आपकी पिछली पढ़ाई से मेरे पास कुछ नहीं है।",
+   "quotes": []
+  }
+ },
+ {
+  "id": "sf08q2",
+  "read_up_to_passage": 256,
+  "question": "बिमला ये क्यों कहती है कि हर देश का इतिहास चोरी का इतिहास है?",
+  "selection": null,
+  "language": "hi",
+  "answer_1": {
+   "status": "answered",
+   "text": "बिमला यह इसलिए कहती है क्योंकि वह मानती है कि इंग्लैंड, फ्रांस, जर्मनी या रूस जैसे हर देश का इतिहास अपने देश के लिए चोरी करने का इतिहास रहा है।",
+   "quotes": [
+    "whether England, France, Germany, or Russia, the history of stealing for the sake of one's own country"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "बिमला यह तर्क देती है कि हर देश ने अपने फायदे के लिए चोरी की है। वह इंग्लैंड, फ्रांस, जर्मनी और रूस के इतिहास का उदाहरण देकर यह बात कहती है।",
+   "quotes": [
+    "whether England, France, Germany, or Russia, the history of stealing for the sake of one's own country",
+    "why should we not follow suit? Let us first fill our country's coffers with stolen goods"
+   ]
+  }
+ },
+ {
+  "id": "sf08q3",
+  "read_up_to_passage": 256,
+  "question": "Bhabhi window ke paas chhup ke kya kar rahi thi?",
+  "selection": null,
+  "language": "hi",
+  "answer_1": {
+   "status": "answered",
+   "text": "भाभी खिड़की के पास खड़ी होकर वेनेशियन शटर के बीच से रिसेप्शन रूम में झांक रही थीं।",
+   "quotes": [
+    "As I came out into the passage leading to the zenana I found my sister-in-law",
+    "standing near a window overlooking the reception rooms, peeping through the venetian shutter"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "भाभी खिड़की के पास वेनेशियन शटर के माध्यम से झांक रही थीं।",
+   "quotes": [
+    "peeping through the venetian shutter",
+    "Eavesdropping"
+   ]
+  }
+ },
+ {
+  "id": "sf08q4",
+  "read_up_to_passage": 256,
+  "question": "निखिल के गुरुजी को आते ही ख़तरे की भनक कैसे लग गई?",
+  "selection": null,
+  "language": "hi",
+  "answer_1": {
+   "status": "not_in_text",
+   "text": "इन परिच्छेदों में इस बात की जानकारी नहीं है।",
+   "quotes": []
+  },
+  "answer_2": {
+   "status": "not_in_text",
+   "text": "दिए गए अंशों में इस बात की कोई जानकारी नहीं है कि निखिल के गुरुजी को खतरे की भनक कैसे लगी।",
+   "quotes": []
+  }
+ },
+ {
+  "id": "sf08q5",
+  "read_up_to_passage": 256,
+  "question": "Nikhil ko kyun lagta hai Bimala ka pyaar sirf aadat ya rivaaj ho sakta hai?",
+  "selection": null,
+  "language": "hi",
+  "answer_1": {
+   "status": "answered",
+   "text": "निखिल को लगता है कि बिमला का प्यार उसकी गहरी भावनाओं का परिणाम नहीं, बल्कि समाज की दिनचर्या और सीमित दायरे का उत्पाद है। उसने सोचा कि क्या उसे मिलने वाला प्यार उसके दिल की गहराई से आया है, या केवल समाज के पाइप से आने वाले पानी की तरह है।",
+   "quotes": [
+    "Up till now Bimala was my home-made Bimala, the product of the confined space and the daily routine of small duties. Did the love which I received from her, I asked myself, come from the deep spring of her heart, or was it merely like the daily provision of pipe water pumped up by the municipal steam-engine of society"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "निखिल को लगता है कि बिमला का प्यार उसकी आदतों और समाज की दिनचर्या का परिणाम हो सकता है, न कि उसके दिल की सच्ची भावना।",
+   "quotes": [
+    "Up till now Bimala was my home-made Bimala, the product of the confined space and the daily routine of small duties",
+    "Did the love which I received from her, I asked myself, come from the deep spring of her heart, or was it merely like the daily provision of pipe water pumped up by the municipal steam-engine of society"
+   ]
+  }
+ },
+ {
+  "id": "sf08q6",
+  "read_up_to_passage": 256,
+  "question": "संदीप खाने के बाद ही पानी क्यों माँगता है?",
+  "selection": null,
+  "language": "hi",
+  "answer_1": {
+   "status": "answered",
+   "text": "संदीप बाबू ने कहा कि उन्होंने रात के खाने के साथ कोई पानी नहीं पिया था, इसलिए वे बाद में पानी लेना चाहते थे। उन्होंने बताया कि वे अपने अपच के इलाज के लिए कुछ समय बाद पानी पीते हैं।",
+   "quotes": [
+    "It's merely a glass of water. You might have noticed that I did not drink any water with my dinner",
+    "He began to give the history of his dyspepsia"
+   ]
+  },
+  "answer_2": {
+   "status": "answered",
+   "text": "संदीप बाबू ने बताया कि उन्होंने रात के खाने के साथ पानी नहीं पिया। वे पानी थोड़ी देर बाद लेना पसंद करते हैं, इसलिए उन्होंने खाने के बाद ही पानी मांगा।",
+   "quotes": [
+    "Don't be alarmed,\" he said. \"It's merely a glass of water",
+    "You might have noticed that I did not drink any water with my dinner",
+    "I take it a little later"
+   ]
+  }
+ }
+]

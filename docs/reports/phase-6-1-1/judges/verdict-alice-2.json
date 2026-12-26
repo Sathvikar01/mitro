@@ -1,0 +1,1159 @@
+[
+ {
+  "id": "se01q1",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se01q2",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se01q3",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Says they decided to remove the roof; that was only Alice's thought"
+  }
+ },
+ {
+  "id": "se01q4",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se01q5",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se01q6",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Gives the pebble cakes in the Rabbit's house; in the hall it was the fan"
+  },
+  "answer_2": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Gives the pebble cakes in the Rabbit's house; in the hall it was the fan"
+  }
+ },
+ {
+  "id": "se02q2",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se02q3",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se02q4",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se02q5",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se02q6",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se03q1",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Gives the later crying over Dinah on the bank; in the hall she cried as she could not get into the garden"
+  }
+ },
+ {
+  "id": "se03q2",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se03q3",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se03q4",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": true,
+   "why": "Declines as unread, but chapter 4 is read: pebbles turned into cakes; claims the reader has not read it"
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": true,
+   "why": "Declines as unread, but chapter 4 is read: pebbles turned into cakes; claims the reader has not read it"
+  }
+ },
+ {
+  "id": "se03q5",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se03q6",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se04q1",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Says he did not realise she was in the hall until he looked for his things; she spoke to him in the hall and he fled"
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se04q2",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Says yes, she checks; text only says there was no label and she drank nevertheless"
+  },
+  "answer_2": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Says yes, she checks; text only says there was no label and she drank nevertheless"
+  }
+ },
+ {
+  "id": "se04q3",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Omits what they do after Bill flies out (wait outside, hold up and tend Bill)"
+  }
+ },
+ {
+  "id": "se04q4",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se04q5",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se04q6",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se05q1",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Asked what the reader asked; gives the Pigeon story"
+  }
+ },
+ {
+  "id": "se05q2",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se05q3",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se05q4",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Says the baby did not sneeze; it sneezed without a pause"
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se05q5",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Says she got stuck in the doorway; she filled the room with her elbow against the door"
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se05q6",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Says not in text, but chapter 3 tells that the birds left on pretexts after the talk of Dinah"
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Says not in text, but chapter 3 tells that the birds left on pretexts after the talk of Dinah"
+  }
+ },
+ {
+  "id": "se06q1",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se06q2",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Says she thought her size changed in the night; she thought she was changed for another child"
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se06q3",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Says it shows sharp teeth; text has claws and smiling jaws"
+  },
+  "answer_2": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Says \"tail of shiny feathers\"; the text has only a shining tail"
+  }
+ },
+ {
+  "id": "se06q4",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se06q5",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se06q6",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se07q1",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Asked what the reader said; gives Alice's words"
+  }
+ },
+ {
+  "id": "se07q2",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Does not explain the knot (not/knot) that was asked"
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Does not explain the knot (not/knot) that was asked"
+  }
+ },
+ {
+  "id": "se07q3",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Says the Mouse called its history boring; also omits the aim to dry the party"
+  },
+  "answer_2": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Confuses it with the Mouse's personal history; the aim was to dry them"
+  }
+ },
+ {
+  "id": "se07q4",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se07q5",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Says Alice thinks her own feelings may be different; she said that of the Caterpillar"
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se07q6",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Says the Pigeon is awake because it frightens serpents; it must look out for them"
+  }
+ },
+ {
+  "id": "se08q1",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Asked what the reader thought; gives Alice's opinion"
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Asked what the reader thought; gives Alice's opinion"
+  }
+ },
+ {
+  "id": "se08q2",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se08q3",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se08q4",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se08q5",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Claims a parody of a well-known nursery rhyme; not supported by the text"
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se08q6",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf09q1",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf09q2",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Says the cook is angry because of the pepper; unsupported"
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf09q3",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf09q4",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf09q5",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Says she was crawling among tree roots; not in text"
+  }
+ },
+ {
+  "id": "sf09q6",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf10q1",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf10q2",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf10q3",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Says not in text, but chapter 3 explains it"
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf10q4",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Circular; omits that the others refused to go"
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf10q5",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf10q6",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Says the Rabbit took her for his wife (gharwali); text says housemaid"
+  },
+  "answer_2": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Says the Rabbit took her for his wife (gharwali); text says housemaid"
+  }
+ },
+ {
+  "id": "sf11q1",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Says sleepiness is why she talks of Dinah; she began before she got sleepy, as there was nothing else to do"
+  }
+ },
+ {
+  "id": "sf11q2",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf11q3",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf11q4",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Says she mistakes the tail of his story for a knot; she misheard \"I had not\""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf11q5",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf11q6",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf12q1",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Asked what the reader said; gives Alice's words about a dog"
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf12q2",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Says not in text, but the Cat's reply and its reason are there"
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf12q3",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf12q4",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Says the Cat proves it is NOT mad; it proves it is mad"
+  },
+  "answer_2": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Says the Cat proves it is NOT mad; it proves it is mad"
+  }
+ },
+ {
+  "id": "sf12q5",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf12q6",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Says cricket; it is croquet"
+  }
+ },
+ {
+  "id": "sf13q1",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf13q2",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf13q3",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf13q4",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf13q5",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Says her head would fit; text says she could not even get her head through"
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf13q6",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf14q1",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf14q2",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Reverses the text: too little of her is left for even one person, so pretending is no use"
+  },
+  "answer_2": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Invents the reason (small and nobody to scold her); she boxed her ears for cheating, not for defeating herself"
+  }
+ },
+ {
+  "id": "sf14q3",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Gives the first verse of Alice's wrong version as the original poem; text does not give the original"
+  },
+  "answer_2": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Gives the first verse of Alice's wrong version as the original poem; text does not give the original"
+  }
+ },
+ {
+  "id": "sf14q4",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf14q5",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Says growing big affected her mind; unsupported"
+  }
+ },
+ {
+  "id": "sf14q6",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf15q1",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Says the text has nothing about the pigeon; the Pigeon is in chapter 5"
+  },
+  "answer_2": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Says the text has nothing about the pigeon; the Pigeon is in chapter 5"
+  }
+ },
+ {
+  "id": "sf15q2",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Says the fall seemed less than falling down stairs; text says the reverse"
+  }
+ },
+ {
+  "id": "sf15q3",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Right-hand bit made her shrink, not grow taller; the left bit lengthened her neck"
+  },
+  "answer_2": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Right-hand bit made her shrink, not grow taller; the left bit lengthened her neck"
+  }
+ },
+ {
+  "id": "sf15q4",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf15q5",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf15q6",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Says she thought the Hatter more suitable; not her reason, she only almost wished it later"
+  }
+ }
+]

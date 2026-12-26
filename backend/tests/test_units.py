@@ -15,6 +15,7 @@ from serene_reads.ai.validation import (
     locate_quote,
     repeats_memory,
 )
+from serene_reads.memory import intent
 
 SOURCE = (
     "“Curiouser and curiouser!” cried Alice — she was much  surprised; ‘What a tale,’ she said."
@@ -155,3 +156,67 @@ def test_a_quote_needs_the_words_and_not_the_marks() -> None:
     assert (
         locate_quote("ಅಜ್ಜನ ಕಾಗದಗಳು ನೆನಪಾದವು", "“ಅಜ್ಜನ ಕಾಗದಗಳು, ನೆನಪಾದವು!”") == "ಅಜ್ಜನ ಕಾಗದಗಳು, ನೆನಪಾದವು"
     )
+
+
+@pytest.mark.parametrize(
+    ("questions", "message", "asks"),
+    [
+        (["What did I say about the gate?"], "", "mine"),
+        (["What was the last thing I wrote?"], "", "mine"),
+        (["What did my note about this say?"], "", "mine"),
+        (["Which line did I choose?"], "", "mine"),
+        (["What did I say about the gate?", "Who opened it?"], "", "both"),
+        (["Was I right about the gate?"], "", "both"),
+        (["Does the book show that he lies?"], "Does the book show it like I said?", "both"),
+        (["Who opened the gate?"], "I think it is silly. Who opened the gate?", "book"),
+        (['Why does she say "What did I ask you?"'], "", "book"),
+        (["Did Mira say what I thought she would?"], "", "book"),
+        (["What does the word I highlighted mean?"], "", "both"),
+        (["What happens to the character I asked about?"], "", "both"),
+        (["How is the man I mentioned related to Alice?"], "", "both"),
+        (["What does the line I marked mean?"], "", "both"),
+        (["What did I say about the man I mentioned?"], "", "mine"),
+        (["What I said about the gate?"], "", "mine"),
+        (["Which line I marked last?"], "", "mine"),
+        (["Did I mark this line?"], "", "mine"),
+        (["Remind me what I said about Nikhil."], "", "mine"),
+        (["Tell me what I said about Nikhil."], "", "mine"),
+        (["What do I think of Bimala?"], "", "mine"),
+        (["Have I asked about the gate before?"], "", "mine"),
+        (["Remind me who Bimala is."], "", "book"),
+        (["Can you remind me what happened in the last chapter?"], "", "book"),
+        (["How do I say this word?"], "", "book"),
+        (["Why do I feel sorry for Sandip?"], "", "book"),
+        (["Have I seen Amulya earlier in the book?"], "", "book"),
+        (["Am I right to think that she left?"], "", "book"),
+        (["Did Bimala return?"], "मैंने पढ़ा कि बिमला चली गई, क्या वह वापस आई थी?", "book"),
+        (["What happened?"], "maine socha tha ki wo so rahi thi, kya hua tha?", "book"),
+        (["What was said?"], "maine gate ke baare mein kya kaha tha?", "mine"),
+        (["What was asked?"], "मैंने पहले कौन सा सवाल पूछा था?", "mine"),
+        (["I like the Queen, who is she?"], "", "book"),
+        (["I thought she slept, right?"], "", "book"),
+        (["What happened to the man?"], "मैंने जिस आदमी के बारे में पूछा था उसका क्या हुआ था?", "book"),
+        (["What is the gate about?"], "gate bagge naanu en andidde?", "mine"),
+        (["What was said about the gate?"], "गेट के बारे में मैंने क्या कहा था?", "mine"),
+    ],
+)
+def test_the_source_of_an_answer(questions: list[str], message: str, asks: str) -> None:
+    assert intent.asks_for(questions, message) == asks
+
+
+@pytest.mark.parametrize(
+    ("question", "sign"),
+    [
+        ("What did I say about the Dodo?", True),
+        ("ನಾಯಿಮರಿ ಬಗ್ಗೆ ನಾನು ಏನು ಹೇಳಿದ್ದೆ?", True),
+        ("Dodo ke baare mein maine kya kaha tha?", True),
+        ("caterpillar bagge naanu modlu en helidde?", True),
+        ("Why is the Rabbit afraid?", False),
+        ("ಮೊಲ ಯಾಕೆ ಹೆದರಿದೆ?", False),
+        ("खरगोश क्यों डरता है?", False),
+        ("I do not understand this line.", False),
+        ('Why does she say "I said what I mean"?', False),
+    ],
+)
+def test_only_a_question_with_a_sign_pays_for_the_router(question: str, sign: bool) -> None:
+    assert intent.can_be_about_reader(question) is sign

@@ -14,7 +14,7 @@ from datetime import datetime
 from typing import Literal
 from uuid import UUID
 
-from serene_reads.ai.validation import locate_quote
+from serene_reads.ai.validation import locate_joined, locate_quote
 
 Kind = Literal["episodic", "semantic", "preference"]
 KINDS: tuple[Kind, ...] = ("episodic", "semantic", "preference")
@@ -172,6 +172,9 @@ def check(proposal: Proposal, events: dict[str, Evidence], memories: dict[str, M
     evidence = tuple(event for event, _ in proven)
 
     kind: str = proposal.kind or (target.kind if target else "")
+    # The model often copies the type of the event. The event itself decides the kind below.
+    if kind in ("question", "reflection", "annotation"):
+        kind = "semantic"
     if proposal.action == "retract":
         assert target is not None
         if source.event_type not in STATEMENTS:
@@ -189,17 +192,15 @@ def check(proposal: Proposal, events: dict[str, Evidence], memories: dict[str, M
     if kind == "preference" and (source.event_type == "PREFERENCE_STATED" or _PREFERS.search(text)):
         evidence = (source,)
     else:
-        # A statement without a wish or a taste is a thought, and a question alone is an episode.
-        if kind == "preference":
-            kind = "semantic"
-        elif source.event_type not in STATEMENTS:
-            kind = "episodic"
+        # The event decides, because the model often put a thought about a scene under the episodes:
+        # a statement without a wish or a taste is a thought, and a question alone is an episode.
+        kind = "semantic" if source.event_type in STATEMENTS else "episodic"
         text = proposal.text
         check_words(text)
         # "Her sister is right to read such books" is not a taste of the reader.
-        if text.startswith(("Prefers", "Now prefers")) and not _PREFERS.search(
-            sentence_with(quote, source.words)
-        ):
+        if re.match(
+            r"(?:Now )?(?:prefers|likes|loves|enjoys)\b", text, re.IGNORECASE
+        ) and not _PREFERS.search(sentence_with(quote, source.words)):
             raise Rejected("forbidden_inference")
     check_safe(text)
     if target and _plain(text) == _plain(target.text):
@@ -240,8 +241,10 @@ def _prove(proposal: Proposal, events: dict[str, Evidence]) -> list[tuple[Eviden
             continue
         # A very short note can be quoted only as a whole.
         shortest = min(8, max(2, len(event.words.strip(" .!?।"))))
-        if found := locate_quote(quote.strip().strip('"“”'), event.words, shortest):
-            if is_order(sentence_with(found, event.words)):
+        found = locate_quote(quote.strip().strip('"“”'), event.words, shortest)
+        context = sentence_with(found, event.words) if found else event.words
+        if found := found or locate_joined(quote, event.words):
+            if is_order(context):
                 orders += 1
             else:
                 proven.setdefault(event.event_id, (event, found))
@@ -327,7 +330,8 @@ _INFERENCE = re.compile(
     r"|(?:is|are|was|seems?|appears?|feels?|has|sounds?)\b.{0,24}\b(?:expert|beginner|skilled"
     r"|proficien\w+|fluent\w*|intelligen\w+|smart|clever|slow|fast|weak|good at|bad at|introvert\w*"
     r"|extrovert\w*|person|personality|learner|thinker|child|adult|anxi\w+|depress\w+|lonely"
-    r"|insecure|sad|stressed|tired|bored in general|hindu|muslim|christian|sikh|jain|dalit|brahmin"
+    r"|insecure|sad(?! (?:that|for|about|when)\b)|stressed|tired|bored in general"
+    r"|hindu|muslim|christian|sikh|jain|dalit|brahmin"
     r"|gay|lesbian|disabled|pregnant)\b"
     r"|(?:tends? to|usually|always|often|habitually)\b"
     r"|\w+s (?:usually|always|often|every (?:day|night|time))\b)"
@@ -342,6 +346,7 @@ _PREFERS = re.compile(
     r"|\b(?:prefer|favou?rite|please|pls|more|fewer|less|no more|don'?t)\b.*"
     r"\b(?:answers?|explanations?|examples?|words?|language|kannada|hindi|english|stories|books)\b"
     r"|ಇಷ್ಟ|ಬೇಕು|ಬೇಡ|ಆಸಕ್ತಿ|ಬಯಸ|ಮೆಚ್ಚ|ದಯವಿಟ್ಟು"
-    r"|पसंद|पसन्द|चाहि|चाहत|चाहूँ|चाहू|रुचि|दिलचस्पी|अच्छ\S* लग|कृपया|मत\b",
+    r"|पसंद|पसन्द|(?:मुझे(?! लग)|हमें|जवाब|उत्तर|उदाहरण|व्याख्या|वाक्य)[^.?!।]{0,60}चाहि(?:ए|ये)(?! थ)"
+    r"|चाहत|चाहूँ|चाहू|रुचि|दिलचस्पी|अच्छ\S* लग|कृपया|मत\b",
     re.IGNORECASE,
 )

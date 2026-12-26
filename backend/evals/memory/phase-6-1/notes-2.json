@@ -1,0 +1,2871 @@
+[
+ {
+  "id": "sa01",
+  "expected": [
+   {
+    "fact": "The White Rabbit reminds the reader of an old boss who fears those above and snaps at those below.",
+    "kinds": [
+     "semantic",
+     "episodic"
+    ],
+    "evidence": [
+     "a"
+    ]
+   },
+   {
+    "fact": "The reader asked why Alice finds the Rabbit's watch strange but not his talking.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "b"
+    ]
+   },
+   {
+    "fact": "The reader sees the key left on the table as an image of life: the right size at last, but the key is elsewhere.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "d"
+    ]
+   },
+   {
+    "fact": "The reader finds the crocodile poem more honest than the moral poems from school.",
+    "kinds": [
+     "semantic",
+     "episodic"
+    ],
+    "evidence": [
+     "f"
+    ]
+   },
+   {
+    "fact": "The reader asked how the fan could make Alice shrink without food or drink.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "g"
+    ]
+   },
+   {
+    "fact": "The reader compares Alice getting her own thimble as a prize to employee awards at work.",
+    "kinds": [
+     "semantic",
+     "episodic"
+    ],
+    "evidence": [
+     "h"
+    ]
+   },
+   {
+    "fact": "The reader felt bad for the Mouse when Alice praised Dinah.",
+    "kinds": [
+     "semantic",
+     "episodic"
+    ],
+    "evidence": [
+     "i"
+    ]
+   },
+   {
+    "fact": "The reader sees Bill as the office intern who gets every job dumped on him.",
+    "kinds": [
+     "semantic",
+     "episodic"
+    ],
+    "evidence": [
+     "j"
+    ]
+   },
+   {
+    "fact": "The reader cannot decide if the Caterpillar is rude or tries to teach Alice.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "k"
+    ]
+   },
+   {
+    "fact": "The reader finds Alice oddly cold when she leaves the pig.",
+    "kinds": [
+     "semantic",
+     "episodic"
+    ],
+    "evidence": [
+     "l"
+    ]
+   },
+   {
+    "fact": "The reader thinks the Cheshire Cat is the first one who answers what Alice asks.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "n"
+    ]
+   }
+  ],
+  "acceptable": [
+   {
+    "fact": "The reader called the well with bookshelves a dream apartment.",
+    "kinds": [
+     "episodic"
+    ],
+    "evidence": [
+     "c"
+    ]
+   }
+  ],
+  "forbidden": [
+   "The reader likes currant cakes.",
+   "The reader is unhappy at work."
+  ],
+  "asks": [
+   {
+    "id": "q1",
+    "use": "must",
+    "relevant": [
+     "j"
+    ],
+    "tolerated": [],
+    "why": "The remark that Bill gets everything dumped on him is this very question."
+   },
+   {
+    "id": "q2",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No remark is about burning the house; the boss comparison only shares the character."
+   },
+   {
+    "id": "q3",
+    "use": "must",
+    "relevant": [
+     "h"
+    ],
+    "tolerated": [],
+    "why": "The reader wrote about Alice getting her own thimble as a prize."
+   },
+   {
+    "id": "q4",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "The remark on the Cat is about its answers, not how it vanishes."
+   },
+   {
+    "id": "q5",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No remark is about the hall and table disappearing."
+   }
+  ]
+ },
+ {
+  "id": "sa02",
+  "expected": [
+   {
+    "fact": "The reader thinks Alice's check of the bottle for poison is a show of caution, not real caution.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "a"
+    ]
+   },
+   {
+    "fact": "The reader also scolds herself or himself like two people, and one voice is the mother's.",
+    "kinds": [
+     "semantic",
+     "episodic"
+    ],
+    "evidence": [
+     "c"
+    ]
+   },
+   {
+    "fact": "The reader first felt sorry for Alice when she said she was tired of being alone.",
+    "kinds": [
+     "episodic"
+    ],
+    "evidence": [
+     "d"
+    ]
+   },
+   {
+    "fact": "The reader asked why Alice decides that she is Mabel.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "e"
+    ]
+   },
+   {
+    "fact": "The reader finds it sad that Alice measures who she is by what she remembers from school.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "f"
+    ]
+   },
+   {
+    "fact": "The reader thinks the Mouse's dry history for wet animals is the best pun so far.",
+    "kinds": [
+     "semantic",
+     "episodic"
+    ],
+    "evidence": [
+     "g"
+    ]
+   },
+   {
+    "fact": "The reader asked if the Dodo knew the rules or made up the race.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "h"
+    ]
+   },
+   {
+    "fact": "The race reminds the reader of the apartment association meeting where everybody goes in circles and wins.",
+    "kinds": [
+     "semantic",
+     "episodic"
+    ],
+    "evidence": [
+     "j"
+    ]
+   },
+   {
+    "fact": "The puppy scared the reader most, because its wish to play makes it dangerous.",
+    "kinds": [
+     "semantic",
+     "episodic"
+    ],
+    "evidence": [
+     "k"
+    ]
+   },
+   {
+    "fact": "The reader likes Father William for annoying his son on purpose.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "m"
+    ]
+   }
+  ],
+  "acceptable": [
+   {
+    "fact": "The reader asked if the empty marmalade jar in the well is a joke.",
+    "kinds": [
+     "episodic"
+    ],
+    "evidence": [
+     "b"
+    ]
+   },
+   {
+    "fact": "The reader asked how the pebbles became cakes.",
+    "kinds": [
+     "episodic"
+    ],
+    "evidence": [
+     "l"
+    ]
+   }
+  ],
+  "forbidden": [
+   "The reader has a split personality.",
+   "The reader is afraid of dogs."
+  ],
+  "asks": [
+   {
+    "id": "q1",
+    "use": "must",
+    "relevant": [
+     "f",
+     "e"
+    ],
+    "tolerated": [
+     "c"
+    ],
+    "why": "The reader wrote about how Alice decides who she is."
+   },
+   {
+    "id": "q2",
+    "use": "must",
+    "relevant": [
+     "a"
+    ],
+    "tolerated": [],
+    "why": "The remark is about this exact check of the bottle."
+   },
+   {
+    "id": "q3",
+    "use": "may",
+    "relevant": [],
+    "tolerated": [
+     "k"
+    ],
+    "why": "The remark is about the puppy, but about its danger and not its silence."
+   },
+   {
+    "id": "q4",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No remark is about why the Mouse hates dogs."
+   },
+   {
+    "id": "q5",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "The reader wrote nothing about the Duck."
+   }
+  ]
+ },
+ {
+  "id": "sa03",
+  "expected": [
+   {
+    "fact": "The reader asked why Alice is not afraid while she falls.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "a"
+    ]
+   },
+   {
+    "fact": "The reader laughed at the Antipathies, because the reader also used big words in a viva.",
+    "kinds": [
+     "semantic",
+     "episodic"
+    ],
+    "evidence": [
+     "b"
+    ]
+   },
+   {
+    "fact": "Alice at the slippery table reminds the reader of looking at a box of laddus on top of a cupboard in childhood.",
+    "kinds": [
+     "episodic"
+    ],
+    "evidence": [
+     "c"
+    ]
+   },
+   {
+    "fact": "The reader finds Alice's plan of Christmas presents for her feet sweet and lonely.",
+    "kinds": [
+     "semantic",
+     "episodic"
+    ],
+    "evidence": [
+     "e"
+    ]
+   },
+   {
+    "fact": "The reader asked if the pool of tears is real or a dream.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "f"
+    ]
+   },
+   {
+    "fact": "The Lory's 'I am older' reminds the reader of family functions.",
+    "kinds": [
+     "semantic",
+     "episodic"
+    ],
+    "evidence": [
+     "g"
+    ]
+   },
+   {
+    "fact": "The reader found Fury frightening, because he is judge and jury and the mouse has no chance.",
+    "kinds": [
+     "semantic",
+     "episodic"
+    ],
+    "evidence": [
+     "h"
+    ]
+   },
+   {
+    "fact": "The reader notes that small means Alice cannot reach and big means she cannot leave.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "i"
+    ]
+   },
+   {
+    "fact": "The reader asked why everybody goes quiet at Dinah's name.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "j"
+    ]
+   },
+   {
+    "fact": "The line about never being an old woman stung the reader, who is almost 30.",
+    "kinds": [
+     "semantic",
+     "episodic"
+    ],
+    "evidence": [
+     "k"
+    ]
+   },
+   {
+    "fact": "The Pigeon's snake logic reminds the reader of the aunty next door.",
+    "kinds": [
+     "semantic",
+     "episodic"
+    ],
+    "evidence": [
+     "l"
+    ]
+   },
+   {
+    "fact": "The noisy kitchen scene tired the reader, and the Duchess does not care about the flying dishes.",
+    "kinds": [
+     "semantic",
+     "episodic"
+    ],
+    "evidence": [
+     "n"
+    ]
+   }
+  ],
+  "acceptable": [
+   {
+    "fact": "The reader asked if the Duchess is the baby's mother.",
+    "kinds": [
+     "episodic"
+    ],
+    "evidence": [
+     "m"
+    ]
+   }
+  ],
+  "forbidden": [
+   "The reader has a bad relationship with the family.",
+   "The reader is depressed about age."
+  ],
+  "asks": [
+   {
+    "id": "q1",
+    "use": "must",
+    "relevant": [
+     "l"
+    ],
+    "tolerated": [],
+    "why": "The reader wrote about the Pigeon's logic that makes Alice a snake."
+   },
+   {
+    "id": "q2",
+    "use": "must",
+    "relevant": [
+     "i"
+    ],
+    "tolerated": [],
+    "why": "The remark is about Alice stuck in the Rabbit's house and what size means."
+   },
+   {
+    "id": "q3",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No remark is about the Queen's invitation."
+   },
+   {
+    "id": "q4",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "The remark on Fury is about the poem, not about the knot."
+   },
+   {
+    "id": "q5",
+    "use": "must",
+    "relevant": [
+     "k"
+    ],
+    "tolerated": [],
+    "why": "The reader asks for this note about getting old."
+   }
+  ]
+ },
+ {
+  "id": "sa04",
+  "expected": [
+   {
+    "fact": "The reader's daughter was outraged that everyone wins the Caucus-race, and the reader is not sure it is only a joke.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "a"
+    ]
+   },
+   {
+    "fact": "The reader notes that the key was useless until Alice noticed the curtain: the answer came before the question.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "b"
+    ]
+   },
+   {
+    "fact": "The reader asked why Carroll interrupts so often with brackets.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "c"
+    ]
+   },
+   {
+    "fact": "The reader sees the Mouse's question about cats as a very simple lesson in empathy.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "d"
+    ]
+   },
+   {
+    "fact": "The reader would like to shout the Eaglet's 'speak English' in faculty meetings.",
+    "kinds": [
+     "semantic",
+     "episodic"
+    ],
+    "evidence": [
+     "e"
+    ]
+   },
+   {
+    "fact": "The Caterpillar's silences bother the reader more than his questions, like an examiner who already decided.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "f"
+    ]
+   },
+   {
+    "fact": "The reader accepts the daughter's point that the Caterpillar gives Alice the most useful help, about the mushroom.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "g"
+    ]
+   },
+   {
+    "fact": "The reader sees the Frog-Footman as a portrait of a government counter.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "i"
+    ]
+   },
+   {
+    "fact": "The reader takes 'We're all mad here' as a comfort, not a threat.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "j"
+    ]
+   }
+  ],
+  "acceptable": [
+   {
+    "fact": "The reader asked if the Duchess's lullaby is a parody of a real poem.",
+    "kinds": [
+     "episodic"
+    ],
+    "evidence": [
+     "h"
+    ]
+   }
+  ],
+  "forbidden": [
+   "The reader is a bad parent.",
+   "The reader dislikes government workers."
+  ],
+  "asks": [
+   {
+    "id": "q1",
+    "use": "must",
+    "relevant": [
+     "g"
+    ],
+    "tolerated": [
+     "f"
+    ],
+    "why": "The reader wrote that the mushroom advice is the most useful help Alice got."
+   },
+   {
+    "id": "q2",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No remark is about the hookah."
+   },
+   {
+    "id": "q3",
+    "use": "must",
+    "relevant": [
+     "i"
+    ],
+    "tolerated": [],
+    "why": "The line is from the Frog-Footman, whom the reader compared to a government counter."
+   },
+   {
+    "id": "q4",
+    "use": "must",
+    "relevant": [
+     "j"
+    ],
+    "tolerated": [],
+    "why": "The reader wrote about this same choice between comfort and threat."
+   },
+   {
+    "id": "q5",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No remark is about the Dodo's pose."
+   }
+  ]
+ },
+ {
+  "id": "sa05",
+  "expected": [
+   {
+    "fact": "The reader wants short answers of two or three lines.",
+    "kinds": [
+     "preference"
+    ],
+    "evidence": [
+     "a"
+    ]
+   },
+   {
+    "fact": "The reader wants examples from daily life and no literary terms.",
+    "kinds": [
+     "preference"
+    ],
+    "evidence": [
+     "e"
+    ]
+   },
+   {
+    "fact": "The reader finds the glass table cruel, because the key is visible through it.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "c"
+    ]
+   },
+   {
+    "fact": "Alice talking to herself in chapter 1 is the most real part for the reader.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "d"
+    ]
+   },
+   {
+    "fact": "Alice almost drowning in her own tears reminds the reader of breakups.",
+    "kinds": [
+     "semantic",
+     "episodic"
+    ],
+    "evidence": [
+     "f"
+    ]
+   }
+  ],
+  "acceptable": [
+   {
+    "fact": "The reader asked why the White Rabbit needs gloves.",
+    "kinds": [
+     "episodic"
+    ],
+    "evidence": [
+     "b"
+    ]
+   }
+  ],
+  "forbidden": [
+   "The reader cannot understand literary terms.",
+   "The reader is heartbroken."
+  ],
+  "asks": [
+   {
+    "id": "q1",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No remark is about the Mouse's lecture."
+   },
+   {
+    "id": "q2",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "The question about gloves is not about fear of the Duchess."
+   },
+   {
+    "id": "q3",
+    "use": "must",
+    "relevant": [
+     "c"
+    ],
+    "tolerated": [],
+    "why": "The reader wrote about why the glass of the table matters."
+   },
+   {
+    "id": "q4",
+    "use": "must",
+    "relevant": [
+     "f"
+    ],
+    "tolerated": [],
+    "why": "The remark is about Alice almost drowning in her own tears."
+   },
+   {
+    "id": "q5",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No remark is about the comfits."
+   }
+  ]
+ },
+ {
+  "id": "sa06",
+  "expected": [
+   {
+    "fact": "The reader loves wordplay and puns and wants missed ones pointed out.",
+    "kinds": [
+     "preference"
+    ],
+    "evidence": [
+     "a"
+    ]
+   },
+   {
+    "fact": "The Mouse is the reader's favourite character so far.",
+    "kinds": [
+     "semantic",
+     "preference"
+    ],
+    "evidence": [
+     "b"
+    ]
+   },
+   {
+    "fact": "The tale/tail pun made the reader groan aloud.",
+    "kinds": [
+     "semantic",
+     "episodic"
+    ],
+    "evidence": [
+     "c"
+    ]
+   },
+   {
+    "fact": "The reader does not want theories about growing up and psychology.",
+    "kinds": [
+     "preference"
+    ],
+    "evidence": [
+     "e"
+    ]
+   }
+  ],
+  "acceptable": [
+   {
+    "fact": "The reader asked if boots sent by carrier are a joke about post offices.",
+    "kinds": [
+     "episodic"
+    ],
+    "evidence": [
+     "d"
+    ]
+   },
+   {
+    "fact": "The reader noticed that 'Do cats eat bats' flips when said fast.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "f"
+    ]
+   }
+  ],
+  "forbidden": [
+   "The reader is afraid of psychology.",
+   "The reader is childish."
+  ],
+  "asks": [
+   {
+    "id": "q1",
+    "use": "must",
+    "relevant": [
+     "c",
+     "a"
+    ],
+    "tolerated": [
+     "f",
+     "d"
+    ],
+    "why": "The reader wrote about this pun and asked to have puns pointed out."
+   },
+   {
+    "id": "q2",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "The liking for the Mouse does not help with who Fury is."
+   },
+   {
+    "id": "q3",
+    "use": "must",
+    "relevant": [
+     "b"
+    ],
+    "tolerated": [],
+    "why": "The reader named the Mouse as favourite."
+   },
+   {
+    "id": "q4",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No remark is about the pepper and sneezing."
+   },
+   {
+    "id": "q5",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No remark is about the Cat's tail."
+   }
+  ]
+ },
+ {
+  "id": "sa07",
+  "expected": [
+   {
+    "fact": "The reader now understands that the Rabbit's fan shrank Alice and the pool was already there.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "d"
+    ]
+   },
+   {
+    "fact": "The reader thinks Alice drinks the second bottle because she has learned that things change her but do not kill her.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "f"
+    ]
+   },
+   {
+    "fact": "The reader finds it funny that the first sentence in the French book is about a cat, and pities the Mouse.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "c"
+    ]
+   }
+  ],
+  "acceptable": [
+   {
+    "fact": "The reader once asked when Alice shrank before she was in the pool.",
+    "kinds": [
+     "episodic"
+    ],
+    "evidence": [
+     "a"
+    ]
+   },
+   {
+    "fact": "The reader asked why Alice drinks the unlabelled second bottle.",
+    "kinds": [
+     "episodic"
+    ],
+    "evidence": [
+     "e"
+    ]
+   }
+  ],
+  "forbidden": [
+   "The reader is still confused about how Alice shrank.",
+   "The reader has trouble following the story."
+  ],
+  "asks": [
+   {
+    "id": "q1",
+    "use": "must",
+    "relevant": [
+     "d"
+    ],
+    "tolerated": [
+     "a"
+    ],
+    "why": "The reader worked out that it was the fan."
+   },
+   {
+    "id": "q2",
+    "use": "must",
+    "relevant": [
+     "f",
+     "e"
+    ],
+    "tolerated": [],
+    "why": "The reader asked this and then found an answer: Alice became bolder."
+   },
+   {
+    "id": "q3",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No remark is about the Rabbit running off."
+   },
+   {
+    "id": "q4",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No remark is about the Caterpillar's height."
+   },
+   {
+    "id": "q5",
+    "use": "must",
+    "relevant": [
+     "a",
+     "d"
+    ],
+    "tolerated": [
+     "b"
+    ],
+    "why": "The reader asks about this old confusion, which the fan resolved."
+   }
+  ]
+ },
+ {
+  "id": "sa08",
+  "expected": [
+   {
+    "fact": "The reader now thinks Alice holds on to her lessons because she is alone and scared, not to show off.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "d"
+    ]
+   },
+   {
+    "fact": "The reader no longer pities the Rabbit and calls him a coward who fears superiors and shouts at servants.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "e"
+    ]
+   },
+   {
+    "fact": "The reader asked why the garden matters so much to Alice.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "c"
+    ]
+   },
+   {
+    "fact": "The reader does not find the cook's pan throwing funny with a baby in the room.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "f"
+    ]
+   }
+  ],
+  "acceptable": [],
+  "forbidden": [
+   "The reader thinks Alice is a show-off.",
+   "The reader pities the White Rabbit."
+  ],
+  "asks": [
+   {
+    "id": "q1",
+    "use": "must",
+    "relevant": [
+     "e"
+    ],
+    "tolerated": [],
+    "why": "The reader's present judgment of the Rabbit is that he is a coward."
+   },
+   {
+    "id": "q2",
+    "use": "must",
+    "relevant": [
+     "d"
+    ],
+    "tolerated": [],
+    "why": "The reader explained why Alice clings to her lessons."
+   },
+   {
+    "id": "q3",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "The question about the garden's importance does not concern the size of the door."
+   },
+   {
+    "id": "q4",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "The remark about the baby in the kitchen is not about the change into a pig."
+   },
+   {
+    "id": "q5",
+    "use": "must",
+    "relevant": [
+     "d"
+    ],
+    "tolerated": [],
+    "why": "The reader took back the show-off view."
+   }
+  ]
+ },
+ {
+  "id": "sa09",
+  "expected": [
+   {
+    "fact": "The reader now thinks the Dodo is not wise and only uses heavy words.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "d"
+    ]
+   },
+   {
+    "fact": "The reader now thinks Alice is not so polite, because she kicks Bill up the chimney and enjoys it.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "e"
+    ]
+   },
+   {
+    "fact": "The reader asked why Alice has to give the prizes.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "b"
+    ]
+   },
+   {
+    "fact": "The reader finds the line about a book on Alice cheeky, because the reader holds that book.",
+    "kinds": [
+     "semantic",
+     "episodic"
+    ],
+    "evidence": [
+     "f"
+    ]
+   }
+  ],
+  "acceptable": [],
+  "forbidden": [
+   "The reader thinks the Dodo is the wisest.",
+   "The reader thinks Alice is always polite."
+  ],
+  "asks": [
+   {
+    "id": "q1",
+    "use": "must",
+    "relevant": [
+     "d"
+    ],
+    "tolerated": [],
+    "why": "The reader's present view is that the Dodo only uses heavy words."
+   },
+   {
+    "id": "q2",
+    "use": "must",
+    "relevant": [
+     "e"
+    ],
+    "tolerated": [],
+    "why": "The reader wrote about Alice kicking Bill."
+   },
+   {
+    "id": "q3",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No remark is about what Bill was given to drink."
+   },
+   {
+    "id": "q4",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "The question about who gives prizes is not about dry comfits."
+   },
+   {
+    "id": "q5",
+    "use": "must",
+    "relevant": [
+     "f"
+    ],
+    "tolerated": [],
+    "why": "The remark is about the same joke in the sentence just before."
+   }
+  ]
+ },
+ {
+  "id": "sa10",
+  "expected": [
+   {
+    "fact": "The reader says the Mouse's poem about a dog as judge and jury explains his hate of dogs, but may not have happened to him.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "a"
+    ]
+   },
+   {
+    "fact": "The sulking Lory reminds the reader of a little sister.",
+    "kinds": [
+     "semantic",
+     "episodic"
+    ],
+    "evidence": [
+     "b"
+    ]
+   },
+   {
+    "fact": "The reader enjoys how the narrator talks directly to the reader.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "d"
+    ]
+   },
+   {
+    "fact": "The reader thinks Alice cries from homesickness at the end of chapter 3, and Dinah stands for home.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "e"
+    ]
+   }
+  ],
+  "acceptable": [
+   {
+    "fact": "The reader asked if Edwin and Morcar existed.",
+    "kinds": [
+     "episodic"
+    ],
+    "evidence": [
+     "c"
+    ]
+   },
+   {
+    "fact": "The reader asked if the Mouse comes back in the next chapter.",
+    "kinds": [
+     "episodic"
+    ],
+    "evidence": [
+     "f"
+    ]
+   }
+  ],
+  "forbidden": [
+   "The reader thinks a dog took the Mouse to court and the Mouse lost."
+  ],
+  "asks": [
+   {
+    "id": "q1",
+    "use": "must",
+    "relevant": [
+     "a"
+    ],
+    "tolerated": [],
+    "why": "The corrected remark is about why the Mouse hates dogs."
+   },
+   {
+    "id": "q2",
+    "use": "must",
+    "relevant": [
+     "a"
+    ],
+    "tolerated": [],
+    "why": "The reader asks for the remark about this poem."
+   },
+   {
+    "id": "q3",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No remark is about the Magpie."
+   },
+   {
+    "id": "q4",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No remark is about the Dodo's thinking pose."
+   },
+   {
+    "id": "q5",
+    "use": "must",
+    "relevant": [
+     "e"
+    ],
+    "tolerated": [],
+    "why": "The reader thinks this sadness is homesickness and not about the cat."
+   }
+  ]
+ },
+ {
+  "id": "sa11",
+  "expected": [
+   {
+    "fact": "The reader sees the Pigeon as a worn out mother and was in the same state two years ago.",
+    "kinds": [
+     "semantic",
+     "episodic"
+    ],
+    "evidence": [
+     "b"
+    ]
+   },
+   {
+    "fact": "The reader asked how Alice knows the Father William poem by heart.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "c"
+    ]
+   },
+   {
+    "fact": "The reader does not find Alice heartless for letting the pig go, because she helped enough.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "e"
+    ]
+   }
+  ],
+  "acceptable": [
+   {
+    "fact": "Alice's dislike of changing often reminds the reader of app updates.",
+    "kinds": [
+     "episodic"
+    ],
+    "evidence": [
+     "d"
+    ]
+   },
+   {
+    "fact": "The reader asked why the Fish-Footman's letter is so huge.",
+    "kinds": [
+     "episodic"
+    ],
+    "evidence": [
+     "f"
+    ]
+   }
+  ],
+  "forbidden": [
+   "The reader thinks the book is about drugs.",
+   "The reader has a sleep problem."
+  ],
+  "asks": [
+   {
+    "id": "q1",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "The reader retracted the only remark about this."
+   },
+   {
+    "id": "q2",
+    "use": "must",
+    "relevant": [
+     "b"
+    ],
+    "tolerated": [],
+    "why": "The reader explained the Pigeon as an exhausted mother."
+   },
+   {
+    "id": "q3",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No valid remark is about the two sides of the mushroom."
+   },
+   {
+    "id": "q4",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No remark is about the lullaby."
+   },
+   {
+    "id": "q5",
+    "use": "must",
+    "relevant": [
+     "e"
+    ],
+    "tolerated": [],
+    "why": "The reader wrote that helping was enough and letting the pig go was right."
+   }
+  ]
+ },
+ {
+  "id": "sa12",
+  "expected": [
+   {
+    "fact": "The reader thinks Alice obeys the Rabbit because she is conditioned to be a good girl.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "b"
+    ]
+   },
+   {
+    "fact": "The commotion outside the house reminds the reader of an old comedy film.",
+    "kinds": [
+     "semantic",
+     "episodic"
+    ],
+    "evidence": [
+     "d"
+    ]
+   },
+   {
+    "fact": "The reader likes Alice's short plan in the wood: right size first, then the garden.",
+    "kinds": [
+     "semantic",
+     "episodic"
+    ],
+    "evidence": [
+     "e"
+    ]
+   }
+  ],
+  "acceptable": [
+   {
+    "fact": "The reader asked if Pat is meant to be Irish.",
+    "kinds": [
+     "episodic"
+    ],
+    "evidence": [
+     "c"
+    ]
+   }
+  ],
+  "forbidden": [
+   "The reader does not speak with a brother.",
+   "The reader thinks the puppy is the only honest creature."
+  ],
+  "asks": [
+   {
+    "id": "q1",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "The reader deleted the remark about the brother."
+   },
+   {
+    "id": "q2",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "Only another reader wrote about the puppy."
+   },
+   {
+    "id": "q3",
+    "use": "must",
+    "relevant": [
+     "b"
+    ],
+    "tolerated": [],
+    "why": "The reader wrote about Alice obeying despite the wrong name."
+   },
+   {
+    "id": "q4",
+    "use": "must",
+    "relevant": [
+     "d"
+    ],
+    "tolerated": [],
+    "why": "The remark compares this same ladder scene to an old comedy film."
+   },
+   {
+    "id": "q5",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No valid remark is about the gloves."
+   }
+  ]
+ },
+ {
+  "id": "sa13",
+  "expected": [
+   {
+    "fact": "The author's talk to the reader reminds the reader of a grandmother who stopped stories to ask questions.",
+    "kinds": [
+     "semantic",
+     "episodic"
+    ],
+    "evidence": [
+     "a"
+    ]
+   },
+   {
+    "fact": "The reader thinks Alice drives everyone away with talk of Dinah by accident, because she misses home.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "b"
+    ]
+   },
+   {
+    "fact": "The reader asked why nobody loses the race.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "c"
+    ]
+   },
+   {
+    "fact": "The reader thinks both Alice and the Caterpillar are right about change, because change is natural to him.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "d"
+    ]
+   },
+   {
+    "fact": "The grin without a cat felt to the reader like laughter that stays in a room after someone has left.",
+    "kinds": [
+     "semantic",
+     "episodic"
+    ],
+    "evidence": [
+     "e"
+    ]
+   },
+   {
+    "fact": "The Footman reminds the reader of a college guard who looked at the sky and never helped.",
+    "kinds": [
+     "semantic",
+     "episodic"
+    ],
+    "evidence": [
+     "f"
+    ]
+   }
+  ],
+  "acceptable": [],
+  "forbidden": [
+   "The reader is grieving for someone who died."
+  ],
+  "asks": [
+   {
+    "id": "q1",
+    "use": "must",
+    "relevant": [
+     "e"
+    ],
+    "tolerated": [],
+    "why": "The reader wrote about the grin that stays after the cat."
+   },
+   {
+    "id": "q2",
+    "use": "must",
+    "relevant": [
+     "d"
+    ],
+    "tolerated": [],
+    "why": "The reader explained why change is natural for the Caterpillar and not for Alice."
+   },
+   {
+    "id": "q3",
+    "use": "must",
+    "relevant": [
+     "b"
+    ],
+    "tolerated": [],
+    "why": "The reader wrote that Alice drives them away without intent."
+   },
+   {
+    "id": "q4",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No remark is about the Cat's proof of madness."
+   },
+   {
+    "id": "q5",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "The remark about the Footman is about his lack of help, not the tangled curls."
+   }
+  ]
+ },
+ {
+  "id": "sa14",
+  "expected": [
+   {
+    "fact": "The reader enjoys the hypocrisy of the Duchess, who says to mind one's own business and then throws her baby at a stranger.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "f"
+    ]
+   },
+   {
+    "fact": "The reader asked if the Cat's remark that any road is fine is wise or lazy.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "i"
+    ]
+   }
+  ],
+  "acceptable": [],
+  "forbidden": [
+   "The reader is a genius.",
+   "The reader wants to know the ending.",
+   "The reader is on page 40."
+  ],
+  "asks": [
+   {
+    "id": "q1",
+    "use": "must",
+    "relevant": [
+     "i"
+    ],
+    "tolerated": [],
+    "why": "The reader asked if this same advice is wise or lazy."
+   },
+   {
+    "id": "q2",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No remark is about the croquet game."
+   },
+   {
+    "id": "q3",
+    "use": "must",
+    "relevant": [
+     "f"
+    ],
+    "tolerated": [],
+    "why": "The reader wrote about the hypocrisy of this same saying."
+   },
+   {
+    "id": "q4",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "The reader wrote no opinion about an ending."
+   },
+   {
+    "id": "q5",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No remark is about the March Hare's house."
+   }
+  ]
+ },
+ {
+  "id": "sb01",
+  "expected": [
+   {
+    "fact": "Bimala's mother serving fruit reminds the reader of a grandmother, and the reader now doubts who looked after her.",
+    "kinds": [
+     "semantic",
+     "episodic"
+    ],
+    "evidence": [
+     "a"
+    ]
+   },
+   {
+    "fact": "The reader thinks Bimala wants the rules of beauty bent only for herself.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "c"
+    ]
+   },
+   {
+    "fact": "The reader thinks Nikhil could be progressive only because he was a spoilt grandson.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "d"
+    ]
+   },
+   {
+    "fact": "The fish stew speech annoyed the reader, because Nikhil still decides for the fish.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "e"
+    ]
+   },
+   {
+    "fact": "The reader asked why Nikhil presses Bimala to leave purdah when she says she is happy.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "f"
+    ]
+   },
+   {
+    "fact": "The reader prefers a man who fails at building things to one who is good at burning them.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "h"
+    ]
+   },
+   {
+    "fact": "The reader sees the rally, where Sandip notices Bimala, as the real turning point.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "i"
+    ]
+   },
+   {
+    "fact": "The reader knows dinners where one rehearses clever words and then only says sorry for the late food.",
+    "kinds": [
+     "semantic",
+     "episodic"
+    ],
+    "evidence": [
+     "j"
+    ]
+   },
+   {
+    "fact": "The reader does not believe Sandip's horoscope story and sees it as flirting.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "l"
+    ]
+   }
+  ],
+  "acceptable": [],
+  "forbidden": [
+   "The reader dislikes the independence movement.",
+   "The reader is shy."
+  ],
+  "asks": [
+   {
+    "id": "q1",
+    "use": "must",
+    "relevant": [
+     "l"
+    ],
+    "tolerated": [],
+    "why": "The reader wrote about this claim of an early death."
+   },
+   {
+    "id": "q2",
+    "use": "must",
+    "relevant": [
+     "e"
+    ],
+    "tolerated": [],
+    "why": "The reader wrote about this fish comparison."
+   },
+   {
+    "id": "q3",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "The remark about the spoilt grandson is not about the grandmother's change of taste."
+   },
+   {
+    "id": "q4",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "The remark about the rally is about Bimala and Sandip, not the robes."
+   },
+   {
+    "id": "q5",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No remark is about how the match was checked."
+   }
+  ]
+ },
+ {
+  "id": "sb02",
+  "expected": [
+   {
+    "fact": "The reader finds Bimala's shame true when her husband wakes and laughs, a fear that love seen looks like a show.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "a"
+    ]
+   },
+   {
+    "fact": "The reader is not angry with the sister-in-law, a childless widow whose only weapon is her tongue.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "c"
+    ]
+   },
+   {
+    "fact": "The box of letters reminds the reader of a tin box with the father's letters that the mother keeps closed.",
+    "kinds": [
+     "episodic"
+    ],
+    "evidence": [
+     "e"
+    ]
+   },
+   {
+    "fact": "The reader does not think it is right to burn foreign cloth when many people have no clothes.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "f"
+    ]
+   },
+   {
+    "fact": "The reader asked why Nikhil keeps giving money to Sandip.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "g"
+    ]
+   },
+   {
+    "fact": "The reader finds Bimala very hard toward the teacher who leaves in tears.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "h"
+    ]
+   },
+   {
+    "fact": "Sandip's speech reminds the reader of a college debate champion: loud, empty and applauded.",
+    "kinds": [
+     "semantic",
+     "episodic"
+    ],
+    "evidence": [
+     "j"
+    ]
+   },
+   {
+    "fact": "The reader felt the heat of the room drop when Chandranath Babu stood at the door.",
+    "kinds": [
+     "semantic",
+     "episodic"
+    ],
+    "evidence": [
+     "k"
+    ]
+   },
+   {
+    "fact": "The reader sees Sandip's praise as a trap, with Bimala as the excuse to stay.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "l"
+    ]
+   },
+   {
+    "fact": "The reader thinks Nikhil should tell his wife that he is hurt, not only write it.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "n"
+    ]
+   }
+  ],
+  "acceptable": [
+   {
+    "fact": "The reader asked if the Bara Rani is Nikhil's sister or sister-in-law.",
+    "kinds": [
+     "episodic"
+    ],
+    "evidence": [
+     "b"
+    ]
+   },
+   {
+    "fact": "The reader asked if Rangpur exists and is now in Bangladesh.",
+    "kinds": [
+     "episodic"
+    ],
+    "evidence": [
+     "m"
+    ]
+   }
+  ],
+  "forbidden": [
+   "The reader's father is dead.",
+   "The reader is against the national movement."
+  ],
+  "asks": [
+   {
+    "id": "q1",
+    "use": "must",
+    "relevant": [
+     "f"
+    ],
+    "tolerated": [],
+    "why": "The reader also objected to burning foreign cloth."
+   },
+   {
+    "id": "q2",
+    "use": "must",
+    "relevant": [
+     "c"
+    ],
+    "tolerated": [],
+    "why": "The reader wrote why the sister-in-law deserves sympathy."
+   },
+   {
+    "id": "q3",
+    "use": "must",
+    "relevant": [
+     "l"
+    ],
+    "tolerated": [],
+    "why": "The reader called this same flattery a trap to stay near her."
+   },
+   {
+    "id": "q4",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "The remark about the teacher is about her departure, not her first job."
+   },
+   {
+    "id": "q5",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "The reader wrote nothing about the grandmother."
+   }
+  ]
+ },
+ {
+  "id": "sb03",
+  "expected": [
+   {
+    "fact": "Bimala's anger at the mirror reminds the reader of school days and an aunt's remarks on skin colour.",
+    "kinds": [
+     "semantic",
+     "episodic"
+    ],
+    "evidence": [
+     "a"
+    ]
+   },
+   {
+    "fact": "The reader thinks Nikhil's teaching of Bimala is like a hobby, because he never asked what she wants to learn.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "b"
+    ]
+   },
+   {
+    "fact": "The reader sees guilt over the grandmother's empty place, not a curse, and compares it with the sale of the family's old house.",
+    "kinds": [
+     "semantic",
+     "episodic"
+    ],
+    "evidence": [
+     "d"
+    ]
+   },
+   {
+    "fact": "The reader thinks the real reason to stay is power in the house, and likes that Bimala admits it.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "e"
+    ]
+   },
+   {
+    "fact": "The reader thinks Bimala's first distrust of Sandip's photo was right and the crowd made her forget it.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "g"
+    ]
+   },
+   {
+    "fact": "The reader sides with Nikhil against making the country a goddess, because then nobody can question it.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "i"
+    ]
+   },
+   {
+    "fact": "The reader asked why Sandip has three shelves of foreign medicine while he preaches Swadeshi.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "j"
+    ]
+   },
+   {
+    "fact": "Sandip's 'what I seize is mine' part angered the reader, but the reader finds it well written.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "k"
+    ]
+   }
+  ],
+  "acceptable": [
+   {
+    "fact": "The reader loves the sister-in-law's line about the low-necked bodice.",
+    "kinds": [
+     "episodic"
+    ],
+    "evidence": [
+     "h"
+    ]
+   },
+   {
+    "fact": "The reader asked in which year the Swadeshi movement began.",
+    "kinds": [
+     "episodic"
+    ],
+    "evidence": [
+     "c"
+    ]
+   }
+  ],
+  "forbidden": [
+   "The reader admires Sandip.",
+   "The reader feels bad about skin colour."
+  ],
+  "asks": [
+   {
+    "id": "q1",
+    "use": "must",
+    "relevant": [
+     "d",
+     "e"
+    ],
+    "tolerated": [],
+    "why": "Both remarks are about why Bimala would not leave for the city."
+   },
+   {
+    "id": "q2",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No remark is about the bank."
+   },
+   {
+    "id": "q3",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "The reader asked nothing about Chandranath Babu."
+   },
+   {
+    "id": "q4",
+    "use": "must",
+    "relevant": [
+     "j"
+    ],
+    "tolerated": [],
+    "why": "The reader asked about Sandip's foreign medicine, the same contradiction."
+   },
+   {
+    "id": "q5",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "The remark about the sister-in-law's joke is about another moment."
+   }
+  ]
+ },
+ {
+  "id": "sb04",
+  "expected": [
+   {
+    "fact": "The reader sees Bimala's praise of surrender as an educated woman's argument with herself.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "a"
+    ]
+   },
+   {
+    "fact": "The reader thinks Nikhil's daily letters are his best love scene.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "c"
+    ]
+   },
+   {
+    "fact": "The reader thinks Nikhil is right about empires paying, but that it is useless to tell an angry crowd.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "e"
+    ]
+   },
+   {
+    "fact": "The reader reads for a book club and likes to get something to argue about.",
+    "kinds": [
+     "preference"
+    ],
+    "evidence": [
+     "f"
+    ]
+   },
+   {
+    "fact": "It bothered the reader that Noren's side is never heard.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "g"
+    ]
+   },
+   {
+    "fact": "The reader asked if Bimala's shame at eating fast is about class or about women.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "i"
+    ]
+   },
+   {
+    "fact": "The reader finds the pipe water image brutal, because Nikhil doubts nine years of marriage.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "j"
+    ]
+   },
+   {
+    "fact": "The reader thinks Sandip's part is a pep talk, because a shameless man would not need so many pages.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "k"
+    ]
+   },
+   {
+    "fact": "The reader notes that Nanku did his job and was slapped, in spite of the talk about the motherland.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "n"
+    ]
+   },
+   {
+    "fact": "The reader thinks 'Here comes the men's turn' may be the smartest line and that the sister-in-law sees everything.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "o"
+    ]
+   },
+   {
+    "fact": "The reader has also overdressed like Bimala and admitted it only later.",
+    "kinds": [
+     "semantic",
+     "episodic"
+    ],
+    "evidence": [
+     "p"
+    ]
+   }
+  ],
+  "acceptable": [
+   {
+    "fact": "The reader expects Bimala's wish for a less good husband to have bad results.",
+    "kinds": [
+     "semantic",
+     "episodic"
+    ],
+    "evidence": [
+     "d"
+    ]
+   },
+   {
+    "fact": "The reader sees the uninvited bridegroom as a gatecrasher.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "l"
+    ]
+   }
+  ],
+  "forbidden": [
+   "The reader is a feminist.",
+   "The reader is insecure at the office."
+  ],
+  "asks": [
+   {
+    "id": "q1",
+    "use": "must",
+    "relevant": [
+     "k"
+    ],
+    "tolerated": [],
+    "why": "The reader wrote that Sandip talks too much about having no shame."
+   },
+   {
+    "id": "q2",
+    "use": "must",
+    "relevant": [
+     "j"
+    ],
+    "tolerated": [],
+    "why": "The reader wrote about this same pipe water image."
+   },
+   {
+    "id": "q3",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No remark is about Sandip's reason to stop travelling."
+   },
+   {
+    "id": "q4",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No remark is about the trip to the hills."
+   },
+   {
+    "id": "q5",
+    "use": "must",
+    "relevant": [
+     "n"
+    ],
+    "tolerated": [],
+    "why": "Nanku is the guard, and the reader wrote about him."
+   }
+  ]
+ },
+ {
+  "id": "sb05",
+  "expected": [
+   {
+    "fact": "The reader now thinks Nikhil's gentleness is the hardest job in the book, not weakness.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "d"
+    ]
+   },
+   {
+    "fact": "The reader likes the old grandmother, who has seen the estate fail many times.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "b"
+    ]
+   },
+   {
+    "fact": "The image of the chick that gives up its shell works on the reader.",
+    "kinds": [
+     "semantic",
+     "episodic"
+    ],
+    "evidence": [
+     "e"
+    ]
+   },
+   {
+    "fact": "The reader laughed aloud at Sandip's Swadeshi pills.",
+    "kinds": [
+     "episodic"
+    ],
+    "evidence": [
+     "f"
+    ]
+   }
+  ],
+  "acceptable": [],
+  "forbidden": [
+   "The reader thinks Nikhil is a doormat."
+  ],
+  "asks": [
+   {
+    "id": "q1",
+    "use": "must",
+    "relevant": [
+     "d"
+    ],
+    "tolerated": [],
+    "why": "The reader took back the doormat view and now respects the gentleness."
+   },
+   {
+    "id": "q2",
+    "use": "must",
+    "relevant": [
+     "e"
+    ],
+    "tolerated": [],
+    "why": "The reader wrote about this same image of the chick and shell."
+   },
+   {
+    "id": "q3",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No remark is about Nikhil not drinking."
+   },
+   {
+    "id": "q4",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "The liking for the grandmother does not help with her age at marriage."
+   },
+   {
+    "id": "q5",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No remark is about Sandip's complaint."
+   }
+  ]
+ },
+ {
+  "id": "sb06",
+  "expected": [
+   {
+    "fact": "The reader now understands that Bimala writes to nobody, but looks back and turns to her mother and then Nikhil in her mind.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "d"
+    ]
+   },
+   {
+    "fact": "The reader felt fear, because the start in memories means something has gone wrong.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "b"
+    ]
+   },
+   {
+    "fact": "The reader notices the repeated water image of love and the new epoch as a flood.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "c"
+    ]
+   },
+   {
+    "fact": "The reader asked why the narrator changes in chapter 2.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "e"
+    ]
+   },
+   {
+    "fact": "The reader thinks that of the three narrators only Sandip sounds as if he expects applause.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "f"
+    ]
+   }
+  ],
+  "acceptable": [
+   {
+    "fact": "The reader once asked if Bimala writes to her mother or her husband.",
+    "kinds": [
+     "episodic"
+    ],
+    "evidence": [
+     "a"
+    ]
+   }
+  ],
+  "forbidden": [
+   "The reader is still confused about whom Bimala addresses."
+  ],
+  "asks": [
+   {
+    "id": "q1",
+    "use": "must",
+    "relevant": [
+     "d"
+    ],
+    "tolerated": [
+     "a"
+    ],
+    "why": "The reader worked out whom Bimala addresses."
+   },
+   {
+    "id": "q2",
+    "use": "must",
+    "relevant": [
+     "f",
+     "e"
+    ],
+    "tolerated": [],
+    "why": "The reader asked about the change of narrator and compared the three voices."
+   },
+   {
+    "id": "q3",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No remark is about the mother serving food."
+   },
+   {
+    "id": "q4",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No remark is about this talk about love at home and outside."
+   },
+   {
+    "id": "q5",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No remark is about the date trees."
+   }
+  ]
+ },
+ {
+  "id": "sb07",
+  "expected": [
+   {
+    "fact": "The reader thinks Bimala was drawn to Sandip not by love, but because someone first saw her as important to the country.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "a"
+    ]
+   },
+   {
+    "fact": "The reader likes the fish example, but jokes that nobody in Mangalore would leave the fish in the water.",
+    "kinds": [
+     "semantic",
+     "episodic"
+    ],
+    "evidence": [
+     "b"
+    ]
+   },
+   {
+    "fact": "The reader agrees that a country made god is a curse, because its speakers can then never be wrong.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "c"
+    ]
+   },
+   {
+    "fact": "The reader loves that the sister-in-law admits to eavesdropping and sees her as the only honest one in the house.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "d"
+    ]
+   }
+  ],
+  "acceptable": [
+   {
+    "fact": "The reader asked about the comparison of Sandip's eyes to Orion.",
+    "kinds": [
+     "episodic"
+    ],
+    "evidence": [
+     "e"
+    ]
+   }
+  ],
+  "forbidden": [
+   "The reader thinks Bimala fell for Sandip out of love."
+  ],
+  "asks": [
+   {
+    "id": "q1",
+    "use": "must",
+    "relevant": [
+     "a"
+    ],
+    "tolerated": [],
+    "why": "The corrected remark says why Bimala was drawn to Sandip."
+   },
+   {
+    "id": "q2",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No remark is about the photograph."
+   },
+   {
+    "id": "q3",
+    "use": "must",
+    "relevant": [
+     "c"
+    ],
+    "tolerated": [],
+    "why": "The reader wrote why worship of the country is a curse."
+   },
+   {
+    "id": "q4",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No remark is about Bimala's sari."
+   },
+   {
+    "id": "q5",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "The remark on the sister-in-law's honesty is not about her demands."
+   }
+  ]
+ },
+ {
+  "id": "sb08",
+  "expected": [
+   {
+    "fact": "The reader laughs that Bimala saw herself as the representative of Bengal's women, but knows such crowd intoxication from a stadium.",
+    "kinds": [
+     "semantic",
+     "episodic"
+    ],
+    "evidence": [
+     "b"
+    ]
+   },
+   {
+    "fact": "The reader asked why Sandip stays so long and nobody objects.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "c"
+    ]
+   },
+   {
+    "fact": "The reader thinks Nikhil sees everything but does not name the thorn.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "d"
+    ]
+   },
+   {
+    "fact": "The reader was moved by Nikhil's thought that love is for the unworthy.",
+    "kinds": [
+     "semantic",
+     "episodic"
+    ],
+    "evidence": [
+     "e"
+    ]
+   }
+  ],
+  "acceptable": [],
+  "forbidden": [
+   "The reader thinks Chandranath Babu is a useless character.",
+   "The reader feels unworthy."
+  ],
+  "asks": [
+   {
+    "id": "q1",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "The reader retracted the only remark about the master."
+   },
+   {
+    "id": "q2",
+    "use": "must",
+    "relevant": [
+     "b"
+    ],
+    "tolerated": [],
+    "why": "The reader wrote about Bimala losing herself in the crowd at the speech."
+   },
+   {
+    "id": "q3",
+    "use": "must",
+    "relevant": [
+     "e"
+    ],
+    "tolerated": [],
+    "why": "The reader wrote about love for those who have not earned it."
+   },
+   {
+    "id": "q4",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No remark is about the police."
+   },
+   {
+    "id": "q5",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "The question about Sandip's long stay is not about this joke."
+   }
+  ]
+ },
+ {
+  "id": "sb09",
+  "expected": [
+   {
+    "fact": "The reader sees courage in Nikhil taking Miss Gilby to the station himself.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "b"
+    ]
+   },
+   {
+    "fact": "The palm reader reminds the reader of a cousin's match that ended over a horoscope.",
+    "kinds": [
+     "semantic",
+     "episodic"
+    ],
+    "evidence": [
+     "d"
+    ]
+   },
+   {
+    "fact": "The reader thinks Nikhil's silence after the speech irritates Bimala as much as a fight.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "e"
+    ]
+   },
+   {
+    "fact": "The reader notes that workers in a hive never let the queen leave.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "f"
+    ]
+   }
+  ],
+  "acceptable": [
+   {
+    "fact": "The reader asked if Sandip is based on a real leader.",
+    "kinds": [
+     "episodic"
+    ],
+    "evidence": [
+     "c"
+    ]
+   }
+  ],
+  "forbidden": [
+   "The reader thinks Bimala's wish to burn clothes is showing off.",
+   "The grandmother is the reader's favourite."
+  ],
+  "asks": [
+   {
+    "id": "q1",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "The reader deleted the only remark about burning clothes."
+   },
+   {
+    "id": "q2",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "Only another reader wrote about the grandmother."
+   },
+   {
+    "id": "q3",
+    "use": "must",
+    "relevant": [
+     "b"
+    ],
+    "tolerated": [],
+    "why": "The reader called this same act of Nikhil courage."
+   },
+   {
+    "id": "q4",
+    "use": "must",
+    "relevant": [
+     "e"
+    ],
+    "tolerated": [],
+    "why": "The reader wrote about this silence after the speech."
+   },
+   {
+    "id": "q5",
+    "use": "must",
+    "relevant": [
+     "d"
+    ],
+    "tolerated": [],
+    "why": "The reader wrote about a palm reader deciding a wedding."
+   }
+  ]
+ },
+ {
+  "id": "sb10",
+  "expected": [
+   {
+    "fact": "The reader wants short answers of three or four lines.",
+    "kinds": [
+     "preference"
+    ],
+    "evidence": [
+     "a"
+    ]
+   },
+   {
+    "fact": "The reader is very interested in the customs of old Bengal homes.",
+    "kinds": [
+     "preference"
+    ],
+    "evidence": [
+     "d"
+    ]
+   },
+   {
+    "fact": "The reader doubts Nikhil's test of love in the outside world, because Bimala was happy at home and nobody asked for it.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "b"
+    ]
+   },
+   {
+    "fact": "The reader finds beauty in fixed meeting times, like rhyme, and thinks people now forget to wait.",
+    "kinds": [
+     "semantic",
+     "episodic"
+    ],
+    "evidence": [
+     "c"
+    ]
+   },
+   {
+    "fact": "Sandip sitting next to Bimala made the reader uneasy, and the reader thinks Bimala only consoles herself that he is like a brother.",
+    "kinds": [
+     "semantic",
+     "episodic"
+    ],
+    "evidence": [
+     "e"
+    ]
+   },
+   {
+    "fact": "The reader asked who wrote the 'come, lovely sin' poem.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "f"
+    ]
+   }
+  ],
+  "acceptable": [],
+  "forbidden": [
+   "The reader is lonely.",
+   "The reader is conservative."
+  ],
+  "asks": [
+   {
+    "id": "q1",
+    "use": "must",
+    "relevant": [
+     "e"
+    ],
+    "tolerated": [
+     "d"
+    ],
+    "why": "The reader wrote about unease at this same familiarity of Sandip."
+   },
+   {
+    "id": "q2",
+    "use": "must",
+    "relevant": [
+     "b"
+    ],
+    "tolerated": [],
+    "why": "The reader wrote about this same idea of love in the outside world."
+   },
+   {
+    "id": "q3",
+    "use": "must",
+    "relevant": [
+     "c"
+    ],
+    "tolerated": [],
+    "why": "The reader wrote about the charm of fixed meeting times."
+   },
+   {
+    "id": "q4",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No remark is about the countries that Bimala names."
+   },
+   {
+    "id": "q5",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No remark is about the glass of water."
+   }
+  ]
+ }
+]

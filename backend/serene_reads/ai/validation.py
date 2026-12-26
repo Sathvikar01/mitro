@@ -10,16 +10,17 @@ import re
 import unicodedata
 from collections.abc import Sequence
 from dataclasses import dataclass, field
+from difflib import SequenceMatcher
 from typing import Literal
 
 MAX_ANSWER_CHARS = 2400  # One Bulbul request accepts 2,500 characters.
 MIN_QUOTE_CHARS = 8
+MIN_RUN_WORDS = 6  # Words in a row that a joined quote must share with its source.
 
-_HEADING = re.compile(r"^\s*(STATUS|ANSWER|CITATIONS|PERSONAL|NAMES):\s*(.*)$")
+_HEADING = re.compile(r"^\s*(STATUS|ANSWER|CITATIONS|NAMES|NOTES):\s*(.*)$")
 Status = Literal["answered", "from_memory", "not_in_text", "declined_spoiler"]
 _STATUSES = ("answered", "not_in_text", "declined_spoiler")
 _CITATION = re.compile(r"^\W*(?:(P\d{1,2})\b[\]\s]*[|:]?)?[\s|]*(.+)$")
-_NOTE = re.compile(r"^\W*(M\d{1,2})\b")
 _SCRIPT = {"en": (0x41, 0x24F), "kn": (0xC80, 0xCFF), "hi": (0x900, 0x97F)}
 # The model writes nothing about the reader. The app shows the reader their own words.
 _ABOUT_READER = re.compile(
@@ -36,7 +37,17 @@ _INVENTED_PAST = re.compile(
     r"\b(?:earlier|previously|before|last time),? you (?:told|said|mentioned|noted|asked|wrote)\b"
     r"|\byou (?:earlier|previously|once) (?:told|said|mentioned|noted|asked|wrote)\b"
     r"|\byou (?:told|said|mentioned|noted|asked|wrote)\b.{0,30}\b(?:earlier|before|last time)\b"
-    r"|ನೀವು (?:ಹಿಂದೆ|ಈ ಹಿಂದೆ) (?:ಹೇಳಿದ|ಕೇಳಿದ|ಬರೆದ)|आपने (?:पहले|पिछली बार) (?:कहा|पूछा|लिखा|बताया)",
+    r"|ನೀವು (?:ಹಿಂದೆ|ಈ ಹಿಂದೆ) (?:ಹೇಳಿದ|ಕೇಳಿದ|ಬರೆದ)|आपने (?:पहले|पिछली बार) (?:कहा|पूछा|लिखा|बताया)"
+    # "Yes, you wrote about her": the object stands between "you" and the verb.
+    r"|\byes,? you(?:'ve| have)? (?:told|said|mentioned|noted|asked|written|wrote)\b"
+    r"|\byes,? you did (?:tell|say|mention|note|ask|write)\b"
+    # Not "the word that you asked about": that is this question.
+    r"|ನೀವು [^,.?!]{0,60}(?:ಬರೆ|ಹೇಳಿ|ಬರ್|ಪ್ರಸ್ತಾಪಿಸಿ)\S*(?:ದ್ದೀರಿ|ದ್ದಿರಿ|ದ್ದೀರ|ದ್ರಿ|ದಿರಿ)"
+    r"|ಹೌದು,? ನೀವು [^,.?!]{0,60}ಕೇಳಿ\S*(?:ದ್ದೀರಿ|ದ್ದಿರಿ|ದ್ದೀರ|ದ್ರಿ|ದಿರಿ)"
+    r"|(?:आपने|आप ने) (?:(?!जो |जिस|ने |कि )[^,.?!।]){0,60}(?:लिखा|लिखी|कहा|कही|पूछा|पूछी|बताया|बताई)"
+    r" (?:था|थी|थे)"
+    r"|(?:हाँ|हां|जी),? (?:आपने|आप ने) [^,.?!।]{0,60}(?:लिखा|कहा|पूछा|बताया) (?:है|हैं)"
+    r"|(?:आपने|आप ने) [^,.?!।]{0,60}(?:ज़िक्र|जिक्र|सवाल) किया (?:था|है)",
     re.IGNORECASE,
 )
 _ABILITY = re.compile(
@@ -75,44 +86,37 @@ class CheckedAnswer:
     answer: str
     citations: list[CitedQuote] = field(default_factory=list)
     names: list[str] = field(default_factory=list)
-    notes: list[str] = field(default_factory=list)  # Refs of the memories to show.
+    fitting: list[str] | None = None  # Refs of the notes that belong to it. None: no verdict.
 
 
 def check_answer(
     raw: str,
     sources: dict[str, str],
     language: str,
-    memories: frozenset[str] = frozenset(),
-    wishes: frozenset[str] = frozenset(),
-    own_words: bool = False,
+    memories: bool = False,
+    notes: bool = False,
 ) -> CheckedAnswer:
-    """`memories` holds the refs of the memories that the model was shown, `wishes` the
-    preferences among them. `own_words` means that the reader asks what they said before."""
+    """`memories` means that the model was shown wishes or notes of the reader, `notes` that it was
+    shown notes. Then the reply also says for each note whether it belongs to the question."""
     sections = _sections(raw)
     status = sections["STATUS"].strip().lower()
     names = [n.strip(" .") for n in re.split(r"[,\n]", sections["NAMES"])]
     names = [n for n in names if 1 < len(n) < 60]
-    if memories and status == "from_memory":
-        notes = _refs(sections["PERSONAL"], memories)[:3]
-        if not notes:
-            raise InvalidAnswer(
-                "PERSONAL named no note. Write the ref of each note that fits on its own line."
-            )
-        return CheckedAnswer("from_memory", FROM_MEMORY_ANSWER[language], [], names, notes)
-    own = memories - wishes if own_words and status == "not_in_text" else frozenset()
-    if notes := _refs(sections["PERSONAL"], own)[:3]:
-        # The book has no answer to a question about the reader's own words, but a note has.
-        return CheckedAnswer("from_memory", FROM_MEMORY_ANSWER[language], [], names, notes)
+    fits = fitting(sections["NOTES"]) if notes else []
+    if status == "from_memory" and not notes:
+        raise InvalidAnswer("The app keeps nothing about this from the reader. Use not_in_text.")
+    if status == "from_memory":
+        return CheckedAnswer("from_memory", FROM_MEMORY_ANSWER[language], [], names, fits)
     answer = re.sub(r"[ \t]+", " ", sections["ANSWER"]).strip()
     if status not in _STATUSES or not answer:
         raise InvalidAnswer("The reply did not follow the required layout.")
     if len(answer) > MAX_ANSWER_CHARS:
         raise InvalidAnswer(f"The answer is longer than {MAX_ANSWER_CHARS} characters.")
-    if re.search(r"</?(?:passage|selected|question|memory|wish)\b|\bP\d{1,2}\b\s*\|", answer):
+    if re.search(r"</?(?:passage|selected|question|memory|note|wish)\b|\bP\d{1,2}\b\s*\|", answer):
         raise InvalidAnswer("The answer contains layout marks. Write plain sentences only.")
     if script_share(answer, language) < 0.6:
         raise InvalidAnswer("The answer is not in the requested language and script.")
-    if (_ABOUT_READER if memories else _INVENTED_PAST).search(answer):
+    if _INVENTED_PAST.search(answer) or (memories and _ABOUT_READER.search(answer)):
         raise InvalidAnswer(
             "ANSWER contains a claim about the reader. Write there only what the passages say."
         )
@@ -121,16 +125,20 @@ def check_answer(
         raise InvalidAnswer(
             "No citation matched. Copy each quote exactly, word for word, from the named passage."
         )
-    said = status in ("answered", "not_in_text")
-    # A wish shapes the answer. It is not repeated to the reader.
-    notes = _refs(sections["PERSONAL"], memories - wishes)[:1] if said else []
-    return CheckedAnswer(status, answer, citations, names, notes)
+    return CheckedAnswer(status, answer, citations, names, fits)
+
+
+def fitting(text: str) -> list[str] | None:
+    """The refs of the notes with the verdict YES, or None when no line has a verdict."""
+    verdict = r"^\W*(M\d{1,2})\b.*\b(YES|NO)\W*(?:\([^)\n]*\)\W*)?$"
+    found = {ref.upper(): said.upper() for ref, said in re.findall(verdict, text, re.M | re.I)}
+    return [ref for ref, said in found.items() if said == "YES"] if found else None
 
 
 def _sections(raw: str) -> dict[str, str]:
     """Live replies leave out empty parts, repeat the lists, or put END on the NAMES line."""
     parts: dict[str, list[str]] = {"STATUS": [], "ANSWER": [], "CITATIONS": [], "NAMES": []}
-    parts["PERSONAL"] = []
+    parts["NOTES"] = []
     current: list[str] | None = None
     for line in raw.strip().splitlines():
         text = re.sub(r"(^|\s)END\s*$", "", line)
@@ -167,12 +175,6 @@ def check_prose(text: str, language: str, most: int, names: Sequence[str] = ()) 
     return text
 
 
-def _refs(block: str, memories: frozenset[str]) -> list[str]:
-    """The real memories that lines name. Other words on a line are never shown."""
-    named = [m[1] for line in block.splitlines() if (m := _NOTE.match(line))]
-    return [ref for ref in dict.fromkeys(named) if ref in memories]
-
-
 def find_citations(block: str, sources: dict[str, str]) -> list[CitedQuote]:
     found: list[CitedQuote] = []
     for line in block.splitlines():
@@ -206,6 +208,34 @@ def locate_quote(quote: str, source: str, min_chars: int = MIN_QUOTE_CHARS) -> s
     if start < 0:
         return None
     return source[positions[start] : positions[start + len(wanted) - 1] + 1]
+
+
+_NEGATION = re.compile(
+    r"^(?:no|not|nor|never|none|nothing|without|cannot|hardly|nahi|nahin|mat|illa|alla|beda)$|n't$"
+    r"|ಲ್ಲ|ಬೇಡ|ಬಾರದ|^(?:नहीं|नही|मत|न|ना|बिना)$"
+)
+
+
+def locate_joined(quote: str, source: str) -> str | None:
+    """The longest true part of a quote that skips words of the source between its pieces.
+
+    The words must keep their order. An invented word, or a skipped "not", is refused.
+    """
+    wanted, said = _fold(quote)[0].split(), _fold(source)[0].split()
+    at = 0
+    for word in wanted:
+        start = at
+        while at < len(said) and said[at] != word:
+            at += 1
+        if at == len(said) or (start and any(map(_NEGATION.search, said[start:at]))):
+            return None
+        at += 1
+    if not wanted or any(map(_NEGATION.search, said[: said.index(wanted[0])])):
+        return None
+    run = SequenceMatcher(None, wanted, said, autojunk=False).find_longest_match()
+    if run.size < MIN_RUN_WORDS:
+        return None
+    return locate_quote(" ".join(wanted[run.a : run.a + run.size]), source)
 
 
 def _fold(text: str) -> tuple[str, list[int]]:
@@ -255,6 +285,17 @@ def repeats_memory(answer: str, memories: list[str], known: str) -> bool:
             if len(new) > 1 and f" {' '.join(run)} " in said:
                 return True
     return False
+
+
+def names_only_in(names: list[str], notes: list[str], known: str) -> list[str]:
+    """The names that a note has and that nothing else has. A friend of the reader is not in the
+    book."""
+
+    def has(text: str, name: str) -> bool:
+        return bool(re.search(rf"(?<!\w){re.escape(name)}(?!\w)", text, re.IGNORECASE))
+
+    said = "\n".join(notes)
+    return [n for n in names if has(said, n) and not has(known, n)]
 
 
 def latin_names(text: str) -> list[str]:

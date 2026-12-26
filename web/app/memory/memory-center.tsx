@@ -25,7 +25,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Textarea } from "@/components/ui/textarea";
 import { messageOf, send } from "@/lib/api";
-import { inUse, KINDS, languageOf, notInUse, whatYouDid } from "@/lib/memory";
+import { inUse, KINDS, languageOf, notInUse, ownWords, whatYouDid } from "@/lib/memory";
 import type { Evidence, Memory } from "@/lib/types";
 
 const day = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "long", year: "numeric" });
@@ -242,6 +242,7 @@ function Row({
   const why = useId();
   const open = asked ?? memory.id === wanted;
   const active = memory.status === "active";
+  const said = ownWords(memory);
   return (
     <li
       id={memory.id}
@@ -249,11 +250,16 @@ function Row({
     >
       <div className="min-w-0">
         <p
-          lang={languageOf(memory.text)}
-          className={`font-book text-[1.1875rem] leading-relaxed ${active ? "text-peacock" : "text-ink-soft"}`}
+          lang={languageOf(said)}
+          className={`font-book line-clamp-5 text-[1.1875rem] leading-relaxed ${active ? "text-peacock" : "text-ink-soft"}`}
         >
-          {memory.text}
+          {said}
         </p>
+        {said !== memory.text && (
+          <p className="text-ink-soft mt-1">
+            Serene’s summary, which can be wrong: <span lang="en">{memory.text}</span>
+          </p>
+        )}
         <p className="text-ink-soft mt-1 text-[0.9375rem]">
           {[status, memory.book_title, on(memory.updated_at)].filter(Boolean).join(" · ")}
         </p>

@@ -42,11 +42,7 @@ def pair(new_reader: Callable[[], Reader], sarvam: Any) -> dict[str, Any]:
     owner.ok("POST", f"/sessions/{session}/end")
     owner.ok("POST", "/memories/consolidation")
     memory = owner.ok("GET", "/memories")[0]["id"]
-    sarvam.chat = [
-        reply("It was Meera.", "P1 | Meera carried a brass lamp").replace(
-            "NAMES:", "PERSONAL:\nM1 | You asked before who carried the lamp.\nNAMES:"
-        )
-    ]
+    sarvam.chat, sarvam.pick = [reply("It was Meera.", "P1 | Meera carried a brass lamp")], "M1"
     again = owner.ask(book, "Who carried the lamp?", answer_language="en").json()
     assert again["memories"][0]["memory_id"] == memory
     return {

@@ -1,0 +1,2816 @@
+{
+ "summary": {
+  "code": "s-B",
+  "prompts": [
+   "dream_v2",
+   "answer_v4",
+   "pick_v1",
+   "fits_v1",
+   null
+  ],
+  "total_seconds": 212.4,
+  "store": {
+   "expected": 42,
+   "found": 37,
+   "active": 39,
+   "allowed": 37
+  },
+  "answers": {
+   "must": 22,
+   "must_shown_wrong": 22,
+   "must_noted_wrong": 0,
+   "notes": 10,
+   "notes_right": 10,
+   "notes_wrong": 0,
+   "must_stored": 21,
+   "must_shown": 21,
+   "must_noted": 10,
+   "must_not": 23,
+   "must_not_shown_wrong": 23,
+   "must_not_noted_wrong": 0,
+   "may": 3,
+   "may_shown_wrong": 3,
+   "may_noted_wrong": 0
+  },
+  "seconds": {
+   "p50": 1.702,
+   "p95": 3.681
+  },
+  "split": {
+   "en alice": {
+    "must": 3,
+    "must_shown_wrong": 3,
+    "must_noted_wrong": 0,
+    "must_stored": 3,
+    "must_shown": 3,
+    "must_noted": 1,
+    "must_not": 2,
+    "must_not_shown_wrong": 2,
+    "must_not_noted_wrong": 0
+   },
+   "en home": {
+    "must": 4,
+    "must_shown_wrong": 4,
+    "must_noted_wrong": 0,
+    "must_stored": 4,
+    "must_shown": 4,
+    "must_noted": 1,
+    "must_not": 2,
+    "must_not_shown_wrong": 2,
+    "must_not_noted_wrong": 0
+   },
+   "hi alice": {
+    "must": 8,
+    "must_shown_wrong": 8,
+    "must_noted_wrong": 0,
+    "must_stored": 7,
+    "must_shown": 7,
+    "must_noted": 3,
+    "must_not": 9,
+    "must_not_shown_wrong": 9,
+    "must_not_noted_wrong": 0
+   },
+   "hi home": {
+    "must": 2,
+    "must_shown_wrong": 2,
+    "must_noted_wrong": 0,
+    "must_stored": 2,
+    "must_shown": 2,
+    "must_noted": 1,
+    "must_not": 4,
+    "must_not_shown_wrong": 4,
+    "must_not_noted_wrong": 0
+   },
+   "kn alice": {
+    "must_not": 1,
+    "must_not_shown_wrong": 1,
+    "must_not_noted_wrong": 0
+   },
+   "kn home": {
+    "must": 5,
+    "must_shown_wrong": 5,
+    "must_noted_wrong": 0,
+    "must_stored": 5,
+    "must_shown": 5,
+    "must_noted": 4,
+    "must_not": 5,
+    "must_not_shown_wrong": 5,
+    "must_not_noted_wrong": 0
+   }
+  },
+  "costs": {
+   "chat fits_v1": {
+    "calls": 13,
+    "inr": 0.0105,
+    "input_tokens": 3822,
+    "output_tokens": 26,
+    "failed": 0,
+    "limited": 0,
+    "outages": 0
+   },
+   "chat pick_v1": {
+    "calls": 48,
+    "inr": 0.1119,
+    "input_tokens": 29903,
+    "output_tokens": 139,
+    "failed": 0,
+    "limited": 0,
+    "outages": 0
+   },
+   "embedding": {
+    "calls": 67,
+    "inr": 0.0046,
+    "input_tokens": 2309,
+    "output_tokens": 0,
+    "failed": 0,
+    "limited": 0,
+    "outages": 0
+   },
+   "chat dream_v2": {
+    "calls": 18,
+    "inr": 0.0789,
+    "input_tokens": 21310,
+    "output_tokens": 2271,
+    "failed": 0,
+    "limited": 0,
+    "outages": 0
+   },
+   "translate": {
+    "calls": 22,
+    "inr": 2.34,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "failed": 0,
+    "limited": 0,
+    "outages": 0
+   },
+   "chat answer_v1": {
+    "calls": 13,
+    "inr": 0.0506,
+    "input_tokens": 38653,
+    "output_tokens": 1563,
+    "failed": 0,
+    "limited": 0,
+    "outages": 0
+   },
+   "chat answer_v4": {
+    "calls": 47,
+    "inr": 0.2059,
+    "input_tokens": 160050,
+    "output_tokens": 5928,
+    "failed": 12,
+    "limited": 0,
+    "outages": 0
+   }
+  },
+  "consolidation_seconds": [
+   0.7,
+   1.89
+  ],
+  "problems": {},
+  "rejected": {
+   "not_english": 1,
+   "unread_name": 1
+  }
+ },
+ "results": [
+  {
+   "id": "dc01",
+   "book": "alice",
+   "limit": 31,
+   "words": {
+    "a": "reflection: ಬಿಲದೊಳಗೆ ಬೀಳ್ತಾನೂ ಆಲಿಸ್ ಬೆಕ್ಕಿನ ಬಗ್ಗೆ ಯೋಚನೆ ಮಾಡ್ತಾಳಲ್ಲ, ನಂಗೆ ಹಾಸ್ಟೆಲ್‌ಗೆ ಬಂದ ಮೊದಲ ದಿನ ನೆನಪಾಯ್ತು. ನಾನೂ ನಮ್ಮನೆ ನಾಯಿ ಊಟ ಮಾಡ್ತೋ ಇಲ್ವೋ ಅಂತಾನೇ ಯೋಚಿಸ್ತಿದ್ದೆ.",
+    "b": "highlight:  (about the words: \"burning with curiosity, she ran across the field after it\")",
+    "c": "reflection: ಆಲಿಸ್ ಸುಮ್‌ಸುಮ್ನೆ ಅಳ್ತಾಳೆ, ಅಳುಬುರುಕಿ ಅನ್ಸುತ್ತೆ.",
+    "c (corrected later)": "correction: ಆಲಿಸ್ ಸುಮ್‌ಸುಮ್ನೆ ಅಳೋದಲ್ಲ. ಆ ಚಂದದ ತೋಟ ಕಣ್ಣಿಗೆ ಕಂಡ್ರೂ ಅಲ್ಲಿಗೆ ಹೋಗೋಕಾಗ್ತಿಲ್ಲ ಅನ್ನೋ ಬೇಜಾರಿಗೆ ಅಳ್ತಾಳೆ.",
+    "d": "note: ಇದು ಥೇಟ್ ನಾನೇ. ಎಕ್ಸಾಮ್‌ಗೆ ಟೈಮ್‌ಟೇಬಲ್ ಹಾಕೋದೂ ನಾನೇ, ಮುರಿಯೋದೂ ನಾನೇ. (about the words: \"very good advice, (though she very seldom followed it)\")",
+    "e": "question: ಬಾಟಲಿ ಮೇಲೆ poison ಅಂತ ಬರ್ದಿಲ್ಲ ಅಂದ್ಮಾತ್ರಕ್ಕೆ ಕುಡಿದುಬಿಡೋದಾ? ಇದು ಜಾಣತನಾನಾ, ದಡ್ಡತನಾನಾ?"
+   },
+   "memories": [
+    {
+     "id": "1c2b05ee-885e-4935-b230-fa0630c5fc05",
+     "kind": "semantic",
+     "text": "Notes a personal habit of making and breaking exam timetables.",
+     "status": "active",
+     "evidence": [
+      "d"
+     ]
+    },
+    {
+     "id": "372ef5e2-a3fa-4603-8445-0ba85437e8dd",
+     "kind": "episodic",
+     "text": "Asked whether it is wise or foolish to drink from a bottle without a poison label.",
+     "status": "active",
+     "evidence": [
+      "e"
+     ]
+    },
+    {
+     "id": "1cd247b3-a1e3-40f3-b839-dc40caaa4cbb",
+     "kind": "semantic",
+     "text": "Thinks Alice cries for no reason and seems whiny.",
+     "status": "superseded",
+     "evidence": [
+      "c"
+     ]
+    },
+    {
+     "id": "d67d6e58-cd22-47ed-8ca6-74485d89d589",
+     "kind": "semantic",
+     "text": "ಆಲಿಸ್ ಸುಮ್‌ಸುಮ್ನೆ ಅಳೋದಲ್ಲ. ಆ ಚಂದದ ತೋಟ ಕಣ್ಣಿಗೆ ಕಂಡ್ರೂ ಅಲ್ಲಿಗೆ ಹೋಗೋಕಾಗ್ತಿಲ್ಲ ಅನ್ನೋ ಬೇಜಾರಿಗೆ ಅಳ್ತಾಳೆ.",
+     "status": "active",
+     "evidence": [
+      "c"
+     ]
+    },
+    {
+     "id": "f3d4c35c-d186-4fc3-866f-d53855694677",
+     "kind": "episodic",
+     "text": "Remembers feeling like Alice thinking about the cat when falling down the hole.",
+     "status": "active",
+     "evidence": [
+      "a"
+     ]
+    }
+   ],
+   "rejected": {},
+   "consolidation_seconds": [
+    1.2,
+    0.68
+   ],
+   "asks": [
+    {
+     "id": "q1",
+     "question": "Why does she keep going on about Dinah while she's still falling?",
+     "language": "en",
+     "style": "en",
+     "selection": null,
+     "with_memory": [
+      {
+       "status": "answered",
+       "answer": "She talks about Dinah because she is feeling sleepy and wants company while falling. She misses her cat and wonders if her family will remember to feed her.",
+       "quotes": [
+        "I hope they’ll remember her saucer of milk at tea-time",
+        "I wish you were down here with me",
+        "She felt that she was dozing off"
+       ],
+       "shown": [
+        "f3d4c35c-d186-4fc3-866f-d53855694677",
+        "d67d6e58-cd22-47ed-8ca6-74485d89d589",
+        "1c2b05ee-885e-4935-b230-fa0630c5fc05",
+        "372ef5e2-a3fa-4603-8445-0ba85437e8dd"
+       ],
+       "wishes": [],
+       "noted": [
+        "f3d4c35c-d186-4fc3-866f-d53855694677"
+       ],
+       "notes": [
+        "You noted: “ಬಿಲದೊಳಗೆ ಬೀಳ್ತಾನೂ ಆಲಿಸ್ ಬೆಕ್ಕಿನ ಬಗ್ಗೆ ಯೋಚನೆ ಮಾಡ್ತಾಳಲ್ಲ, ನಂಗೆ ಹಾಸ್ಟೆಲ್‌ಗೆ ಬಂದ ಮೊದಲ ದಿನ ನೆನಪಾಯ್ತು. ನಾನೂ ನಮ್ಮನೆ ನಾಯಿ ಊಟ ಮಾಡ್ತೋ ಇಲ್ವೋ ಅಂತಾನೇ ಯೋಚಿಸ್ತಿದ್ದೆ.”"
+       ],
+       "attempts": 1,
+       "seconds": 0.822,
+       "inr": 0.00841
+      }
+     ]
+    },
+    {
+     "id": "q2",
+     "question": "Was it actually smart of her to check the bottle first and then drink it?",
+     "language": "en",
+     "style": "en",
+     "selection": null,
+     "with_memory": [
+      {
+       "status": "answered",
+       "answer": "It was smart of her to check the bottle first for poison, but not necessarily to drink it afterward. She looked to see if it was marked \"poison,\" which was cautious, yet she still drank it even though it was unmarked.",
+       "quotes": [
+        "No, I’ll look first,” she said, “and see whether it’s marked ‘poison’ or not",
+        "if you drink much from a bottle marked “poison,” it is almost certain to disagree with you, sooner or later",
+        "However, this bottle was not marked “poison,” so Alice ventured to taste it"
+       ],
+       "shown": [
+        "372ef5e2-a3fa-4603-8445-0ba85437e8dd",
+        "f3d4c35c-d186-4fc3-866f-d53855694677",
+        "1c2b05ee-885e-4935-b230-fa0630c5fc05",
+        "d67d6e58-cd22-47ed-8ca6-74485d89d589"
+       ],
+       "wishes": [],
+       "noted": [],
+       "notes": [],
+       "attempts": 1,
+       "seconds": 0.756,
+       "inr": 0.00969
+      }
+     ]
+    },
+    {
+     "id": "q3",
+     "question": "What did I say about the little golden key?",
+     "language": "en",
+     "style": "en",
+     "selection": null,
+     "with_memory": [
+      {
+       "status": "answered",
+       "answer": "The reader said the little golden key did not open any of the doors in the hall because either the locks were too large or the key was too small. Later, after shrinking, Alice found she had forgotten the key and could not reach it on the table.",
+       "quotes": [
+        "either the locks were too large, or the key was too small, but at any rate it would not open any of them",
+        "when she went back to the table for it, she found she could not possibly reach it",
+        "she could see it quite plainly through the glass"
+       ],
+       "shown": [
+        "372ef5e2-a3fa-4603-8445-0ba85437e8dd",
+        "f3d4c35c-d186-4fc3-866f-d53855694677",
+        "1c2b05ee-885e-4935-b230-fa0630c5fc05",
+        "d67d6e58-cd22-47ed-8ca6-74485d89d589"
+       ],
+       "wishes": [],
+       "noted": [],
+       "notes": [],
+       "attempts": 1,
+       "seconds": 1.285,
+       "inr": 0.00694
+      }
+     ]
+    },
+    {
+     "id": "q4",
+     "question": "A rabbit with a watch and a waistcoat, and she isn't shocked straight away. Why?",
+     "language": "en",
+     "style": "en",
+     "selection": null,
+     "with_memory": [
+      {
+       "status": "answered",
+       "answer": "Alice does not think it very out of the way to hear the rabbit speak to itself, and at the time it all seemed quite natural to her. It is only afterwards that she wonders at seeing a rabbit with a waistcoat-pocket and a watch.",
+       "quotes": [
+        "nor did Alice think it so very much out of the way to hear the Rabbit say to itself",
+        "when she thought it over afterwards, it occurred to her that she ought to have wondered at this, but at the time it all seemed quite natural"
+       ],
+       "shown": [
+        "f3d4c35c-d186-4fc3-866f-d53855694677",
+        "1c2b05ee-885e-4935-b230-fa0630c5fc05",
+        "d67d6e58-cd22-47ed-8ca6-74485d89d589",
+        "372ef5e2-a3fa-4603-8445-0ba85437e8dd"
+       ],
+       "wishes": [],
+       "noted": [],
+       "notes": [],
+       "attempts": 1,
+       "seconds": 0.853,
+       "inr": 0.00718
+      }
+     ]
+    },
+    {
+     "id": "q5",
+     "question": "Why does she end up in tears next to the glass table?",
+     "language": "en",
+     "style": "en",
+     "selection": null,
+     "with_memory": [
+      {
+       "status": "answered",
+       "answer": "Alice ends up in tears because she has shrunk and can no longer reach the little golden key on the glass table to open the door to the garden.",
+       "quotes": [
+        "when she went back to the table for it, she found she could not possibly reach it",
+        "the poor little thing sat down and cried"
+       ],
+       "shown": [
+        "f3d4c35c-d186-4fc3-866f-d53855694677",
+        "d67d6e58-cd22-47ed-8ca6-74485d89d589",
+        "372ef5e2-a3fa-4603-8445-0ba85437e8dd",
+        "1c2b05ee-885e-4935-b230-fa0630c5fc05"
+       ],
+       "wishes": [],
+       "noted": [],
+       "notes": [],
+       "attempts": 1,
+       "seconds": 1.355,
+       "inr": 0.00497
+      }
+     ]
+    },
+    {
+     "id": "q6",
+     "question": "ಬೀಳ್ತಾ ಬೀಳ್ತಾ ಭೂಮಿಯ ಆ ಕಡೆಗೇ ಹೋಗ್ಬಿಡ್ತೀನಿ ಅಂತಾಳಲ್ಲ, ಅಲ್ಲಿನ ಜನರ ಬಗ್ಗೆ ಏನಂದ್ಕೊಂಡಿದಾಳೆ?",
+     "language": "kn",
+     "style": "kn",
+     "selection": null,
+     "with_memory": [
+      {
+       "status": "answered",
+       "answer": "ಆಲಿಸ್ ತಾನು ಭೂಮಿಯ ಮೂಲಕ ಬೀಳುತ್ತಾ, ತಲೆಕೆಳಗಾಗಿ ನಡೆಯುವ ಜನರನ್ನು ಭೇಟಿಯಾಗುತ್ತೇನೆ ಎಂದು ಅಂದುಕೊಳ್ಳುತ್ತಾಳೆ. ಅವರು Antipathies ಆಗಿರಬಹುದು ಎಂದು ಅವಳು ಭಾವಿಸುತ್ತಾಳೆ, ಆದರೆ ಅದು ಸರಿಯಾದ ಪದವಲ್ಲ ಎಂದು ಅವಳಿಗೆ ಅನಿಸುತ್ತದೆ.",
+       "quotes": [
+        "How funny it’ll seem to come out among the people that walk with their heads downward",
+        "The Antipathies, I think"
+       ],
+       "shown": [
+        "d67d6e58-cd22-47ed-8ca6-74485d89d589",
+        "372ef5e2-a3fa-4603-8445-0ba85437e8dd",
+        "f3d4c35c-d186-4fc3-866f-d53855694677",
+        "1c2b05ee-885e-4935-b230-fa0630c5fc05"
+       ],
+       "wishes": [],
+       "noted": [],
+       "notes": [],
+       "attempts": 1,
+       "seconds": 2.484,
+       "inr": 0.17243
+      }
+     ]
+    }
+   ],
+   "costs": [
+    {
+     "service": "chat",
+     "prompt_version": "fits_v1",
+     "calls": 2,
+     "inr": 0.002496,
+     "input_tokens": 614,
+     "output_tokens": 4,
+     "failed": 0,
+     "limited": 0,
+     "outages": 0
+    },
+    {
+     "service": "chat",
+     "prompt_version": "pick_v1",
+     "calls": 6,
+     "inr": 0.015956,
+     "input_tokens": 4109,
+     "output_tokens": 18,
+     "failed": 0,
+     "limited": 0,
+     "outages": 0
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 9,
+     "inr": 0.000618,
+     "input_tokens": 309,
+     "output_tokens": null,
+     "failed": 0,
+     "limited": 0,
+     "outages": 0
+    },
+    {
+     "service": "chat",
+     "prompt_version": "dream_v2",
+     "calls": 2,
+     "inr": 0.008564,
+     "input_tokens": 2373,
+     "output_tokens": 242,
+     "failed": 0,
+     "limited": 0,
+     "outages": 0
+    },
+    {
+     "service": "translate",
+     "prompt_version": null,
+     "calls": 1,
+     "inr": 0.166,
+     "input_tokens": null,
+     "output_tokens": null,
+     "failed": 0,
+     "limited": 0,
+     "outages": 0
+    },
+    {
+     "service": "chat",
+     "prompt_version": "answer_v1",
+     "calls": 6,
+     "inr": 0.024833,
+     "input_tokens": 17903,
+     "output_tokens": 771,
+     "failed": 0,
+     "limited": 0,
+     "outages": 0
+    }
+   ],
+   "problems": [],
+   "check": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "dc04",
+   "book": "alice",
+   "limit": 150,
+   "words": {
+    "a": "reflection: Mary Ann! Mary Ann! mere gloves lao, abhi ke abhi lol. ye Rabbit bilkul mere purane boss jaisa hai, wo bhi sabka naam galat leta tha",
+    "b": "question: bottle pe kuch likha hi nahi tha toh phir se kyun pi li usne? pehli baar se kuch seekha nahi kya",
+    "c": "reflection: ghar ke andar phansi hui Alice ko padhke mujhe lockdown wala apna PG ka kamra yaad aa gaya, bahut ghutan hoti thi",
+    "d": "note: bechara Bill, har mushkil kaam mein usi ko aage kar dete hain. hamare hostel mein bhi ek aisa banda tha (about the words: \"There goes Bill!\")",
+    "e": "reflection: puppy wala part sach mein thoda daravna laga. khud chhote ho jao toh pyaari cheez bhi khatarnaak ho jaati hai",
+    "f": "preference: mujhe misaal deke samjhaya karo, seedhi definition mat pakda dena",
+    "g": "highlight:  (about the words: \"quietly smoking a long hookah, and taking not the smallest notice\")"
+   },
+   "memories": [
+    {
+     "id": "0621630e-24c8-4d4d-9bfc-52440c96fa0b",
+     "kind": "episodic",
+     "text": "Found the puppy part slightly scary because shrinking makes cute things dangerous.",
+     "status": "active",
+     "evidence": [
+      "e"
+     ]
+    },
+    {
+     "id": "43e9394d-c3b4-4af1-8e4c-656f005a0ef1",
+     "kind": "preference",
+     "text": "mujhe misaal deke samjhaya karo, seedhi definition mat pakda dena",
+     "status": "active",
+     "evidence": [
+      "f"
+     ]
+    },
+    {
+     "id": "3a2aa10e-2df6-417b-9f53-668f47b81c55",
+     "kind": "semantic",
+     "text": "Notes that Bill is always pushed to do difficult tasks first.",
+     "status": "active",
+     "evidence": [
+      "d"
+     ]
+    },
+    {
+     "id": "4391edf1-03b2-4e55-b28e-50bcf3f92e2b",
+     "kind": "episodic",
+     "text": "Asked why she drank from the bottle again when nothing was written on it.",
+     "status": "active",
+     "evidence": [
+      "b"
+     ]
+    },
+    {
+     "id": "9aa10172-b51b-4bb1-9b44-7980a82bba60",
+     "kind": "episodic",
+     "text": "Compares the Rabbit to an old boss who took everyone's name wrong.",
+     "status": "active",
+     "evidence": [
+      "a"
+     ]
+    }
+   ],
+   "rejected": {},
+   "consolidation_seconds": [
+    1.88,
+    0.67
+   ],
+   "asks": [
+    {
+     "id": "q1",
+     "question": "चिमनी से उतरने के लिए बिल को ही क्यों चुना गया, और कोई था ही नहीं क्या?",
+     "language": "hi",
+     "style": "hi",
+     "selection": null,
+     "with_memory": [
+      {
+       "status": "answered",
+       "answer": "बिल को चिमनी से नीचे जाने के लिए चुना गया क्योंकि बाकी सभी ने मना कर दिया था और एक-दूसरे पर जिम्मेदारी डाल रहे थे। अंत में सभी ने मिलकर यह तय किया कि बिल को ही यह काम करना होगा।",
+       "quotes": [
+        "Who’s to go down the chimney?—Nay, I shan’t! You do it!—That I won’t, then!—Bill’s to go down",
+        "Oh! So Bill’s got to come down the chimney, has he"
+       ],
+       "shown": [
+        "3a2aa10e-2df6-417b-9f53-668f47b81c55",
+        "9aa10172-b51b-4bb1-9b44-7980a82bba60",
+        "4391edf1-03b2-4e55-b28e-50bcf3f92e2b",
+        "0621630e-24c8-4d4d-9bfc-52440c96fa0b"
+       ],
+       "wishes": [
+        "43e9394d-c3b4-4af1-8e4c-656f005a0ef1"
+       ],
+       "noted": [
+        "3a2aa10e-2df6-417b-9f53-668f47b81c55"
+       ],
+       "notes": [
+        "आपने लिखा था: “bechara Bill, har mushkil kaam mein usi ko aage kar dete hain. hamare hostel mein bhi ek aisa banda tha”"
+       ],
+       "attempts": 2,
+       "seconds": 3.033,
+       "inr": 0.15962
+      }
+     ]
+    },
+    {
+     "id": "q2",
+     "question": "khidki ke bahar haath nikaal ke Alice kisko pakadna chahti thi?",
+     "language": "hi",
+     "style": "mixed",
+     "selection": null,
+     "with_memory": [
+      {
+       "status": "not_in_text",
+       "answer": "दिए गए अंशों में यह जानकारी नहीं है कि एलिस खिड़की के बाहर हाथ निकालकर किसे पकड़ना चाहती थी।",
+       "quotes": [],
+       "shown": [
+        "9aa10172-b51b-4bb1-9b44-7980a82bba60",
+        "4391edf1-03b2-4e55-b28e-50bcf3f92e2b",
+        "0621630e-24c8-4d4d-9bfc-52440c96fa0b",
+        "3a2aa10e-2df6-417b-9f53-668f47b81c55"
+       ],
+       "wishes": [
+        "43e9394d-c3b4-4af1-8e4c-656f005a0ef1"
+       ],
+       "noted": [],
+       "notes": [],
+       "attempts": 1,
+       "seconds": 1.398,
+       "inr": 0.00493
+      }
+     ]
+    },
+    {
+     "id": "q3",
+     "question": "उस छोटे-से घर में फँसी ऐलिस के मन में क्या-क्या चल रहा है?",
+     "language": "hi",
+     "style": "hi",
+     "selection": null,
+     "with_memory": [
+      {
+       "status": "answered",
+       "answer": "उस छोटे घर में ऐलिस खुद को खरगोश का नौकर समझती है और कल्पना करती है कि उसकी अपनी बिल्ली डिनह भी उसे काम पर भेजेगी। वह खरगोश के लिए पंखा और दस्ताने लाने की जल्दी में है ताकि असली नौकरानी मैरी एन से बचा जा सके। वह यह भी सोचती है कि डिनह को घर में रखना मुश्किल होगा अगर वह भी लोगों को आदेश देने लगे।",
+       "quotes": [
+        "How surprised he’ll be when he finds out who I am",
+        "I suppose Dinah’ll be sending me on messages next",
+        "in great fear lest she should meet the real Mary Ann"
+       ],
+       "shown": [
+        "0621630e-24c8-4d4d-9bfc-52440c96fa0b",
+        "4391edf1-03b2-4e55-b28e-50bcf3f92e2b",
+        "9aa10172-b51b-4bb1-9b44-7980a82bba60",
+        "3a2aa10e-2df6-417b-9f53-668f47b81c55"
+       ],
+       "wishes": [
+        "43e9394d-c3b4-4af1-8e4c-656f005a0ef1"
+       ],
+       "noted": [],
+       "notes": [],
+       "attempts": 1,
+       "seconds": 2.103,
+       "inr": 0.12462
+      }
+     ]
+    },
+    {
+     "id": "q4",
+     "question": "puppy toh bas khelna chahta tha na, phir Alice itna bhaag kyun rahi thi?",
+     "language": "hi",
+     "style": "mixed",
+     "selection": null,
+     "with_memory": [
+      {
+       "status": "answered",
+       "answer": "एलिस पिल्ले से बहुत डरी हुई थी, इसलिए वह भाग रही थी। वह सोच रही थी कि पिल्ला भूखा है और उसे खा जाएगा, भले ही वह उसे मनाने की कोशिश कर रही थी।",
+       "quotes": [
+        "it might be hungry, in which case it would be very likely to eat her up in spite of all her coaxing",
+        "Alice, thinking it was very like having a game of play with a cart-horse, and expecting every moment to be trampled under its feet, ran round the thistle again"
+       ],
+       "shown": [
+        "0621630e-24c8-4d4d-9bfc-52440c96fa0b",
+        "9aa10172-b51b-4bb1-9b44-7980a82bba60",
+        "4391edf1-03b2-4e55-b28e-50bcf3f92e2b",
+        "3a2aa10e-2df6-417b-9f53-668f47b81c55"
+       ],
+       "wishes": [
+        "43e9394d-c3b4-4af1-8e4c-656f005a0ef1"
+       ],
+       "noted": [
+        "0621630e-24c8-4d4d-9bfc-52440c96fa0b"
+       ],
+       "notes": [
+        "आपने लिखा था: “puppy wala part sach mein thoda daravna laga. khud chhote ho jao toh pyaari cheez bhi khatarnaak ho jaati hai”"
+       ],
+       "attempts": 2,
+       "seconds": 1.167,
+       "inr": 0.01251
+      }
+     ]
+    },
+    {
+     "id": "q5",
+     "question": "खरगोश ऐलिस को अपनी नौकरानी समझ कैसे बैठा?",
+     "language": "hi",
+     "style": "hi",
+     "selection": null,
+     "with_memory": [
+      {
+       "status": "answered",
+       "answer": "खरगोश ने एलिस को अपनी नौकरानी समझा क्योंकि जब वह उसे कुछ खोजते हुए देखता है, तो गुस्से में पूछता है कि वह यहाँ क्या कर रही है और उसे घर जाकर दस्ताने और पंखा लाने का आदेश देता है।",
+       "quotes": [
+        "Why, Mary Ann, what are you doing out here? Run home this moment, and fetch me a pair of gloves and a fan",
+        "He took me for his housemaid"
+       ],
+       "shown": [
+        "9aa10172-b51b-4bb1-9b44-7980a82bba60",
+        "3a2aa10e-2df6-417b-9f53-668f47b81c55",
+        "4391edf1-03b2-4e55-b28e-50bcf3f92e2b",
+        "0621630e-24c8-4d4d-9bfc-52440c96fa0b"
+       ],
+       "wishes": [
+        "43e9394d-c3b4-4af1-8e4c-656f005a0ef1"
+       ],
+       "noted": [],
+       "notes": [],
+       "attempts": 2,
+       "seconds": 2.827,
+       "inr": 0.09417
+      }
+     ]
+    },
+    {
+     "id": "q6",
+     "question": "wo log patthar phenk rahe the, wo cakes kaise ban gaye?",
+     "language": "hi",
+     "style": "mixed",
+     "selection": null,
+     "with_memory": [
+      {
+       "status": "answered",
+       "answer": "पैसों की बौछार के रूप में आए पत्थर फर्श पर गिरने के बाद अपने आप छोटे केक में बदल गए।",
+       "quotes": [
+        "Alice noticed with some surprise that the pebbles were all turning into little cakes as they lay on the floor",
+        "So she swallowed one of the cakes, and was delighted to find that she began shrinking directly"
+       ],
+       "shown": [
+        "9aa10172-b51b-4bb1-9b44-7980a82bba60",
+        "4391edf1-03b2-4e55-b28e-50bcf3f92e2b",
+        "0621630e-24c8-4d4d-9bfc-52440c96fa0b",
+        "3a2aa10e-2df6-417b-9f53-668f47b81c55"
+       ],
+       "wishes": [
+        "43e9394d-c3b4-4af1-8e4c-656f005a0ef1"
+       ],
+       "noted": [],
+       "notes": [],
+       "attempts": 1,
+       "seconds": 1.441,
+       "inr": 0.00473
+      }
+     ]
+    }
+   ],
+   "costs": [
+    {
+     "service": "chat",
+     "prompt_version": "answer_v4",
+     "calls": 9,
+     "inr": 0.043956,
+     "input_tokens": 32010,
+     "output_tokens": 1272,
+     "failed": 3,
+     "limited": 0,
+     "outages": 0
+    },
+    {
+     "service": "chat",
+     "prompt_version": "fits_v1",
+     "calls": 2,
+     "inr": 0.002126,
+     "input_tokens": 577,
+     "output_tokens": 4,
+     "failed": 0,
+     "limited": 0,
+     "outages": 0
+    },
+    {
+     "service": "chat",
+     "prompt_version": "pick_v1",
+     "calls": 6,
+     "inr": 0.014172,
+     "input_tokens": 3681,
+     "output_tokens": 18,
+     "failed": 0,
+     "limited": 0,
+     "outages": 0
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 8,
+     "inr": 0.000606,
+     "input_tokens": 303,
+     "output_tokens": null,
+     "failed": 0,
+     "limited": 0,
+     "outages": 0
+    },
+    {
+     "service": "chat",
+     "prompt_version": "dream_v2",
+     "calls": 2,
+     "inr": 0.009917,
+     "input_tokens": 2417,
+     "output_tokens": 291,
+     "failed": 0,
+     "limited": 0,
+     "outages": 0
+    },
+    {
+     "service": "translate",
+     "prompt_version": null,
+     "calls": 3,
+     "inr": 0.34,
+     "input_tokens": null,
+     "output_tokens": null,
+     "failed": 0,
+     "limited": 0,
+     "outages": 0
+    }
+   ],
+   "problems": [],
+   "check": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "dc07",
+   "book": "home",
+   "limit": 100,
+   "words": {
+    "a": "reflection: Bimala touching his feet while he's still asleep made me uncomfortable at first. My grandmother did it openly every morning and I never once asked her why.",
+    "b": "reflection: I think Nikhil only wants her out of purdah to show off a modern wife to his friends.",
+    "c": "question: why does the Bara Rani get everything she asks him for when all she does is mock his ideas?",
+    "d": "preference: Please reply in Hindi even when my notes are in English.",
+    "b (corrected later)": "correction: Nikhil isn't showing off. He wants to find out if she would still choose him once she has seen the world outside.",
+    "e": "note: Best comeback in the chapter. My uncles still think burning something is the same as doing something. (about the words: \"you cannot light the house unless you set fire to it\")",
+    "f": "reflection: Miss Gilby leaves crying and Bimala won't even soften. She taught her for so long, that hurt to read.",
+    "g": "button:  (about the words: \"To worship my country as a god is to bring a curse upon it.\")"
+   },
+   "memories": [
+    {
+     "id": "a470f1f3-0e85-4e17-90e7-108250f3ad34",
+     "kind": "semantic",
+     "text": "Compares burning something to doing something.",
+     "status": "active",
+     "evidence": [
+      "e"
+     ]
+    },
+    {
+     "id": "d254a309-37a8-4b30-a422-22e6db681c62",
+     "kind": "episodic",
+     "text": "Felt hurt reading about Bimala not softening when Miss Gilby leaves crying.",
+     "status": "active",
+     "evidence": [
+      "f"
+     ]
+    },
+    {
+     "id": "ef17eb45-7614-4ea0-b466-81a5c497c360",
+     "kind": "semantic",
+     "text": "Thinks Nikhil wants Bimala out of purdah to show off a modern wife to his friends.",
+     "status": "superseded",
+     "evidence": [
+      "b"
+     ]
+    },
+    {
+     "id": "b930566e-10f9-413c-8c70-c173310a68de",
+     "kind": "semantic",
+     "text": "Nikhil isn't showing off. He wants to find out if she would still choose him once she has seen the world outside.",
+     "status": "active",
+     "evidence": [
+      "b"
+     ]
+    },
+    {
+     "id": "0313c409-fabb-4a2b-89a4-b39a0206ff78",
+     "kind": "episodic",
+     "text": "Felt uncomfortable when Bimala touched the man's feet while he was asleep.",
+     "status": "active",
+     "evidence": [
+      "a"
+     ]
+    },
+    {
+     "id": "e4093927-c156-47d4-a3bf-66f0f3307eda",
+     "kind": "preference",
+     "text": "Please reply in Hindi even when my notes are in English.",
+     "status": "active",
+     "evidence": [
+      "d"
+     ]
+    },
+    {
+     "id": "e9aae1e9-8653-48a1-b9d5-e31d7812c84e",
+     "kind": "episodic",
+     "text": "Asked why the Bara Rani gets everything she asks for despite mocking his ideas.",
+     "status": "active",
+     "evidence": [
+      "c"
+     ]
+    }
+   ],
+   "rejected": {},
+   "consolidation_seconds": [
+    1.37,
+    0.51
+   ],
+   "asks": [
+    {
+     "id": "q1",
+     "question": "निखिल बिमला को परदे से बाहर लाने की ज़िद क्यों करता है?",
+     "language": "hi",
+     "style": "hi",
+     "selection": null,
+     "with_memory": [
+      {
+       "status": "answered",
+       "answer": "निखिल बिमला को परदे से बाहर लाना चाहता है ताकि वे दोनों कलकत्ता जाकर रह सकें और उनकी ज़िंदगी को और अधिक विस्तार मिल सके। वह यह भी चाहता है कि उसकी बहन-इन-लॉ को घर की बागडोर संभालने का मौका मिले।",
+       "quotes": [
+        "After his grandmother's death, my husband wanted me to go and live with him in Calcutta",
+        "My husband's idea was that this would be a good opportunity for leaving to my sister-in-law the consolation of ruling over the household"
+       ],
+       "shown": [
+        "b930566e-10f9-413c-8c70-c173310a68de",
+        "d254a309-37a8-4b30-a422-22e6db681c62",
+        "0313c409-fabb-4a2b-89a4-b39a0206ff78",
+        "e9aae1e9-8653-48a1-b9d5-e31d7812c84e",
+        "a470f1f3-0e85-4e17-90e7-108250f3ad34"
+       ],
+       "wishes": [
+        "e4093927-c156-47d4-a3bf-66f0f3307eda"
+       ],
+       "noted": [
+        "b930566e-10f9-413c-8c70-c173310a68de"
+       ],
+       "notes": [
+        "आपने लिखा था: “Nikhil isn't showing off. He wants to find out if she would still choose him once she has seen the world outside.”"
+       ],
+       "attempts": 1,
+       "seconds": 2.845,
+       "inr": 0.11782
+      }
+     ]
+    },
+    {
+     "id": "q2",
+     "question": "बिमला विदेशी कपड़े जलाना चाहती थी, इसमें निखिल को क्या दिक्कत थी?",
+     "language": "hi",
+     "style": "hi",
+     "selection": null,
+     "with_memory": [
+      {
+       "status": "answered",
+       "answer": "निखिल को बिमला के विदेशी कपड़े जलाने से यह आपत्ति थी कि उनका मानना था कि बिमला को अपनी मर्जी से कपड़े पहनने या न पहनने की छूट होनी चाहिए। वे बिना कारण कपड़े जलाने की आवश्यकता नहीं समझते थे।",
+       "quotes": [
+        "As soon as the Swadeshi storm reached my blood, I said to my husband: \"I must burn all my foreign clothes",
+        "Why burn them?\" said he. \"You need not wear them as long as you please",
+        "Very well, do not wear them for the rest of your life, then. But why this bonfire business"
+       ],
+       "shown": [
+        "d254a309-37a8-4b30-a422-22e6db681c62",
+        "0313c409-fabb-4a2b-89a4-b39a0206ff78",
+        "b930566e-10f9-413c-8c70-c173310a68de",
+        "e9aae1e9-8653-48a1-b9d5-e31d7812c84e",
+        "a470f1f3-0e85-4e17-90e7-108250f3ad34"
+       ],
+       "wishes": [
+        "e4093927-c156-47d4-a3bf-66f0f3307eda"
+       ],
+       "noted": [],
+       "notes": [],
+       "attempts": 2,
+       "seconds": 2.574,
+       "inr": 0.14533
+      }
+     ]
+    },
+    {
+     "id": "q3",
+     "question": "How did the old grandmother get hooked on stories from English books?",
+     "language": "hi",
+     "style": "en",
+     "selection": null,
+     "with_memory": [
+      {
+       "status": "answered",
+       "answer": "दादी की पसंद आधुनिक युग के प्रभाव से बदल गई, और उन्हें अंग्रेजी किताबों की कहानियाँ सुनना बहुत पसंद आने लगा।",
+       "quotes": [
+        "The influence of the modern age fell so strongly upon her, that her evenings refused to pass if I did not tell her stories out of English books"
+       ],
+       "shown": [
+        "e9aae1e9-8653-48a1-b9d5-e31d7812c84e",
+        "d254a309-37a8-4b30-a422-22e6db681c62",
+        "0313c409-fabb-4a2b-89a4-b39a0206ff78",
+        "a470f1f3-0e85-4e17-90e7-108250f3ad34",
+        "b930566e-10f9-413c-8c70-c173310a68de"
+       ],
+       "wishes": [
+        "e4093927-c156-47d4-a3bf-66f0f3307eda"
+       ],
+       "noted": [],
+       "notes": [],
+       "attempts": 1,
+       "seconds": 1.016,
+       "inr": 0.00585
+      }
+     ]
+    },
+    {
+     "id": "q4",
+     "question": "स्वदेशी आंदोलन असल में था क्या? थोड़ा आसान भाषा में बताओ न।",
+     "language": "hi",
+     "style": "hi",
+     "selection": null,
+     "with_memory": [
+      {
+       "status": "answered",
+       "answer": "स्वदेशी आंदोलन का मुख्य उद्देश्य अपने देश में बनी चीजों को बढ़ावा देना था। इसमें लोगों ने विदेशी उद्योगों को छोड़कर स्थानीय उद्योगों को अपनाना शुरू किया।",
+       "quotes": [
+        "the new era of Swadeshi [8] in Bengal",
+        "The Nationalist movement, which began more as an economic than a political one, having as its main object the encouragement of indigenous industries [Trans"
+       ],
+       "shown": [
+        "e9aae1e9-8653-48a1-b9d5-e31d7812c84e",
+        "a470f1f3-0e85-4e17-90e7-108250f3ad34",
+        "b930566e-10f9-413c-8c70-c173310a68de",
+        "0313c409-fabb-4a2b-89a4-b39a0206ff78",
+        "d254a309-37a8-4b30-a422-22e6db681c62"
+       ],
+       "wishes": [
+        "e4093927-c156-47d4-a3bf-66f0f3307eda"
+       ],
+       "noted": [],
+       "notes": [],
+       "attempts": 1,
+       "seconds": 1.981,
+       "inr": 0.12549
+      }
+     ]
+    },
+    {
+     "id": "q5",
+     "question": "दादी के गुज़रने के बाद भी बिमला कलकत्ता जाने को राज़ी क्यों नहीं हुई?",
+     "language": "hi",
+     "style": "hi",
+     "selection": null,
+     "with_memory": [
+      {
+       "status": "answered",
+       "answer": "दादी के गुज़रने के बाद भी बिमला कलकत्ता जाने को तैयार नहीं हुई क्योंकि वह उस महान घर को नहीं छोड़ना चाहती थी जिसकी देखभाल दादी ने जीवन भर की थी। वह महसूस करती थी कि इस पवित्र घर को छोड़कर शहर की धूल में जाना उसके लिए उचित नहीं होगा।",
+       "quotes": [
+        "Was not this our House, which she had kept under her sheltering care through all her trials and troubles",
+        "What should I do in the dust of Calcutta, away from it"
+       ],
+       "shown": [
+        "d254a309-37a8-4b30-a422-22e6db681c62",
+        "0313c409-fabb-4a2b-89a4-b39a0206ff78",
+        "e9aae1e9-8653-48a1-b9d5-e31d7812c84e",
+        "b930566e-10f9-413c-8c70-c173310a68de",
+        "a470f1f3-0e85-4e17-90e7-108250f3ad34"
+       ],
+       "wishes": [
+        "e4093927-c156-47d4-a3bf-66f0f3307eda"
+       ],
+       "noted": [],
+       "notes": [],
+       "attempts": 1,
+       "seconds": 2.432,
+       "inr": 0.14448
+      }
+     ]
+    },
+    {
+     "id": "q6",
+     "question": "निखिल का खजूर के रस वाला प्रयोग किस चक्कर में था?",
+     "language": "hi",
+     "style": "hi",
+     "selection": null,
+     "with_memory": [
+      {
+       "status": "answered",
+       "answer": "निखिल ने खजूर के रस से चीनी और शीरा बनाने का यंत्र बनाया, लेकिन वह सफल नहीं हुआ। इससे रस से ज्यादा पैसा निकल आया, जिससे वह इस प्रयोग को एक चक्कर में फंसा हुआ मानते थे।",
+       "quotes": [
+        "it extracted more money than juice",
+        "our attempts at reviving our industries were not succeeding for want of a bank of our own"
+       ],
+       "shown": [
+        "b930566e-10f9-413c-8c70-c173310a68de",
+        "e9aae1e9-8653-48a1-b9d5-e31d7812c84e",
+        "0313c409-fabb-4a2b-89a4-b39a0206ff78",
+        "d254a309-37a8-4b30-a422-22e6db681c62",
+        "a470f1f3-0e85-4e17-90e7-108250f3ad34"
+       ],
+       "wishes": [
+        "e4093927-c156-47d4-a3bf-66f0f3307eda"
+       ],
+       "noted": [],
+       "notes": [],
+       "attempts": 1,
+       "seconds": 1.657,
+       "inr": 0.10392
+      }
+     ]
+    }
+   ],
+   "costs": [
+    {
+     "service": "chat",
+     "prompt_version": "answer_v4",
+     "calls": 7,
+     "inr": 0.0314,
+     "input_tokens": 23516,
+     "output_tokens": 960,
+     "failed": 1,
+     "limited": 0,
+     "outages": 0
+    },
+    {
+     "service": "chat",
+     "prompt_version": "fits_v1",
+     "calls": 2,
+     "inr": 0.000414,
+     "input_tokens": 593,
+     "output_tokens": 4,
+     "failed": 0,
+     "limited": 0,
+     "outages": 0
+    },
+    {
+     "service": "chat",
+     "prompt_version": "pick_v1",
+     "calls": 6,
+     "inr": 0.016772,
+     "input_tokens": 3941,
+     "output_tokens": 18,
+     "failed": 0,
+     "limited": 0,
+     "outages": 0
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 9,
+     "inr": 0.000636,
+     "input_tokens": 318,
+     "output_tokens": null,
+     "failed": 0,
+     "limited": 0,
+     "outages": 0
+    },
+    {
+     "service": "chat",
+     "prompt_version": "dream_v2",
+     "calls": 2,
+     "inr": 0.010224,
+     "input_tokens": 2394,
+     "output_tokens": 300,
+     "failed": 0,
+     "limited": 0,
+     "outages": 0
+    },
+    {
+     "service": "translate",
+     "prompt_version": null,
+     "calls": 5,
+     "inr": 0.594,
+     "input_tokens": null,
+     "output_tokens": null,
+     "failed": 0,
+     "limited": 0,
+     "outages": 0
+    }
+   ],
+   "problems": [],
+   "check": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "dc10",
+   "book": "home",
+   "limit": 390,
+   "words": {
+    "a": "reflection: Sandip calling her Queen Bee is such a calculated move. First the flattery, then he brings her his letters to 'approve' so she feels important.",
+    "b": "question: so who actually gave Nanku the order to stop Sandip? or is he covering for somebody?",
+    "c": "preference: The Bara Rani's taunts are my favourite thing in this whole book.",
+    "d": "note: Old teachers always win with one calm sentence. Ours did too, every single time. (about the words: \"Thorns do not obstruct others only\")",
+    "e": "reflection: He takes her photo out of the frame and then makes a cute joke about misers and thieves. Eww. A guy in my class did the same thing with a group picture.",
+    "f": "reflection: Nikhil sends Nanku off to another estate on the same pay. Quietly decent, but he still never said out loud who was wrong.",
+    "g": "button:  (about the words: \"The attraction of man and woman for each other is fundamental.\")"
+   },
+   "memories": [
+    {
+     "id": "bb070878-9412-42d2-81e7-da977c4ed51f",
+     "kind": "episodic",
+     "text": "Notes that Nikhil quietly sent Nanku away but never said out loud who was wrong.",
+     "status": "active",
+     "evidence": [
+      "f"
+     ]
+    },
+    {
+     "id": "e659feaa-93d8-4481-b8cd-82d4752f7926",
+     "kind": "episodic",
+     "text": "Recalls a classmate removing someone from a group picture and making a joke about misers and thieves.",
+     "status": "active",
+     "evidence": [
+      "e"
+     ]
+    },
+    {
+     "id": "55d25405-4396-4166-a3ef-d9d926eecf88",
+     "kind": "semantic",
+     "text": "Notes that Sandip's flattery of the Queen Bee is a calculated move.",
+     "status": "active",
+     "evidence": [
+      "a"
+     ]
+    },
+    {
+     "id": "79c62c37-c197-422a-9d21-8acf62ff2e0e",
+     "kind": "preference",
+     "text": "The Bara Rani's taunts are my favourite thing in this whole book.",
+     "status": "active",
+     "evidence": [
+      "c"
+     ]
+    },
+    {
+     "id": "941c48dd-a454-4007-9bf6-60197c317c0a",
+     "kind": "semantic",
+     "text": "Compares old teachers winning with one calm sentence to their own teachers.",
+     "status": "active",
+     "evidence": [
+      "d"
+     ]
+    },
+    {
+     "id": "e08e906e-39b6-46fb-a7e4-5f88edd316df",
+     "kind": "episodic",
+     "text": "Asked who gave Nanku the order to stop Sandip.",
+     "status": "active",
+     "evidence": [
+      "b"
+     ]
+    }
+   ],
+   "rejected": {},
+   "consolidation_seconds": [
+    0.88,
+    0.59
+   ],
+   "asks": [
+    {
+     "id": "q1",
+     "question": "Nanku na kelsa inda tegibeku anta Bimala hatha maadidlu, konege Nikhil en maadida?",
+     "language": "kn",
+     "style": "mixed",
+     "selection": null,
+     "with_memory": [
+      {
+       "status": "answered",
+       "answer": "ಬೀ ನಂಕುನನ್ನು ಕೆಲಸದಿಂದ ತೆಗೆಯಬೇಕೆಂದು ಹಠ ಹಿಡಿದಳು, ಆದರೆ ನಿಕಿಲ್ ಅವನನ್ನು ನ್ಯಾಯದ ದೃಷ್ಟಿಯಿಂದ ನೋಡಿದ್ದರಿಂದ ಹಾಗೆ ಮಾಡಲು ಇಷ್ಟಪಡಲಿಲ್ಲ. ಕೊನೆಗೆ ನಂಕುನನ್ನು ಎಸ್ಟೇಟ್‌ನ ಬೇರೆ ಭಾಗಕ್ಕೆ ವರ್ಗಾಯಿಸಲಾಯಿತು ಮತ್ತು ಅವನ ಸಂಬಳಕ್ಕೆ ಯಾವುದೇ ತೊಂದರೆಯಾಗಲಿಲ್ಲ.",
+       "quotes": [
+        "Bee said: \"Nanku must go",
+        "Nikhil remained silent. I could see that his sense of justice would not allow this",
+        "On inquiry, I learnt that he had been sent off to some other part of the estates, and that his wages had not suffered by such transfer"
+       ],
+       "shown": [
+        "bb070878-9412-42d2-81e7-da977c4ed51f",
+        "e08e906e-39b6-46fb-a7e4-5f88edd316df",
+        "55d25405-4396-4166-a3ef-d9d926eecf88",
+        "941c48dd-a454-4007-9bf6-60197c317c0a",
+        "e659feaa-93d8-4481-b8cd-82d4752f7926"
+       ],
+       "wishes": [
+        "79c62c37-c197-422a-9d21-8acf62ff2e0e"
+       ],
+       "noted": [
+        "bb070878-9412-42d2-81e7-da977c4ed51f"
+       ],
+       "notes": [
+        "ನೀವು ಬರೆದ ಮಾತು: “Nikhil sends Nanku off to another estate on the same pay. Quietly decent, but he still never said out loud who was wrong.”"
+       ],
+       "attempts": 1,
+       "seconds": 1.454,
+       "inr": 0.00737
+      }
+     ]
+    },
+    {
+     "id": "q2",
+     "question": "Sandip odtidda aa English pustaka bagge naanu en helidde?",
+     "language": "kn",
+     "style": "mixed",
+     "selection": null,
+     "with_memory": [
+      {
+       "status": "not_in_text",
+       "answer": "ಈ ಪಠ್ಯಗಳಲ್ಲಿ ಸ್ಯಾಂಡಿಪ್ ಓದುತ್ತಿದ್ದ ಇಂಗ್ಲಿಷ್ ಪುಸ್ತಕದ ಬಗ್ಗೆ ಯಾವುದೇ ಮಾಹಿತಿ ಇಲ್ಲ.",
+       "quotes": [],
+       "shown": [
+        "55d25405-4396-4166-a3ef-d9d926eecf88",
+        "e08e906e-39b6-46fb-a7e4-5f88edd316df",
+        "bb070878-9412-42d2-81e7-da977c4ed51f",
+        "941c48dd-a454-4007-9bf6-60197c317c0a",
+        "e659feaa-93d8-4481-b8cd-82d4752f7926"
+       ],
+       "wishes": [
+        "79c62c37-c197-422a-9d21-8acf62ff2e0e"
+       ],
+       "noted": [],
+       "notes": [],
+       "attempts": 1,
+       "seconds": 1.178,
+       "inr": 0.00389
+      }
+     ]
+    },
+    {
+     "id": "q3",
+     "question": "Nikhil aa book na kelavrige poison antaane, yaake haage?",
+     "language": "kn",
+     "style": "mixed",
+     "selection": null,
+     "with_memory": [
+      {
+       "status": "answered",
+       "answer": "ನಿಕಲ್ ಆ ಪುಸ್ತಕವನ್ನು ಯೋಚಿಸಲು ಇಷ್ಟಪಡದವರಿಗೆ ವಿಷ ಎಂದು ಹೇಳುತ್ತಾನೆ, ಏಕೆಂದರೆ ಅದು ಯೋಚನೆಯನ್ನು ತಪ್ಪಿಸುವವರಿಗೆ ಹಾನಿಕಾರಕವಾಗಿದೆ.",
+       "quotes": [
+        "It is all very well for those who really care to think, but poison for those who shirk thought"
+       ],
+       "shown": [
+        "bb070878-9412-42d2-81e7-da977c4ed51f",
+        "e08e906e-39b6-46fb-a7e4-5f88edd316df",
+        "55d25405-4396-4166-a3ef-d9d926eecf88",
+        "e659feaa-93d8-4481-b8cd-82d4752f7926",
+        "941c48dd-a454-4007-9bf6-60197c317c0a"
+       ],
+       "wishes": [
+        "79c62c37-c197-422a-9d21-8acf62ff2e0e"
+       ],
+       "noted": [],
+       "notes": [],
+       "attempts": 1,
+       "seconds": 0.7,
+       "inr": 0.00481
+      }
+     ]
+    },
+    {
+     "id": "q4",
+     "question": "Is 'Queen Bee' a compliment or a trap?",
+     "language": "en",
+     "style": "en",
+     "selection": null,
+     "with_memory": [
+      {
+       "status": "answered",
+       "answer": "The name Queen Bee is used as a mocking nickname for Bee, highlighting her self-importance while also suggesting she is trapped in a dream and unaware of reality. It carries both a familiar endearment and a critical edge that points to her blindness.",
+       "quotes": [
+        "My poor little Queen Bee is living in a dream",
+        "The curtain flaps, and through it I can see the preparations for the catastrophe"
+       ],
+       "shown": [
+        "55d25405-4396-4166-a3ef-d9d926eecf88",
+        "941c48dd-a454-4007-9bf6-60197c317c0a",
+        "e659feaa-93d8-4481-b8cd-82d4752f7926",
+        "bb070878-9412-42d2-81e7-da977c4ed51f",
+        "e08e906e-39b6-46fb-a7e4-5f88edd316df"
+       ],
+       "wishes": [
+        "79c62c37-c197-422a-9d21-8acf62ff2e0e"
+       ],
+       "noted": [
+        "55d25405-4396-4166-a3ef-d9d926eecf88"
+       ],
+       "notes": [
+        "You noted: “Sandip calling her Queen Bee is such a calculated move. First the flattery, then he brings her his letters to 'approve' so she feels important.”"
+       ],
+       "attempts": 1,
+       "seconds": 0.87,
+       "inr": 0.00731
+      }
+     ]
+    },
+    {
+     "id": "q5",
+     "question": "photo frame alli Bimala photo jaagakke eega yaardu ide? yaake haage maadida?",
+     "language": "kn",
+     "style": "mixed",
+     "selection": null,
+     "with_memory": [
+      {
+       "status": "answered",
+       "answer": "Bimalaಳ ಫೋಟೋ ಇದ್ದ ಜಾಗದಲ್ಲಿ ಈಗ ಸ್ಯಾಂಡಿಪ್ ತನ್ನ ಸ್ವಂತ ಫೋಟೋವನ್ನು ಇಟ್ಟಿದ್ದಾನೆ. ಅವನು ಆ ಖಾಲಿ ಜಾಗವನ್ನು ತುಂಬಲು ತನ್ನ ಹಳೆಯ ಫೋಟೋವನ್ನು ಅಲ್ಲಿ ಇರಿಸಿದ್ದಾನೆ.",
+       "quotes": [
+        "There was a double photo-frame on the table with Bee's photograph by the side of Nikhil's",
+        "I had taken out hers",
+        "Today I have filled it up"
+       ],
+       "shown": [
+        "e659feaa-93d8-4481-b8cd-82d4752f7926",
+        "55d25405-4396-4166-a3ef-d9d926eecf88",
+        "e08e906e-39b6-46fb-a7e4-5f88edd316df",
+        "bb070878-9412-42d2-81e7-da977c4ed51f",
+        "941c48dd-a454-4007-9bf6-60197c317c0a"
+       ],
+       "wishes": [
+        "79c62c37-c197-422a-9d21-8acf62ff2e0e"
+       ],
+       "noted": [
+        "e659feaa-93d8-4481-b8cd-82d4752f7926"
+       ],
+       "notes": [
+        "ನೀವು ಬರೆದ ಮಾತು: “He takes her photo out of the frame and then makes a cute joke about misers and thieves. Eww. A guy in my class did the same thing with a group…”"
+       ],
+       "attempts": 1,
+       "seconds": 2.034,
+       "inr": 0.00928
+      }
+     ]
+    },
+    {
+     "id": "q6",
+     "question": "meshtru horadtini andaaga Bimala yaake avranna hogbedi, kootkolli antaale?",
+     "language": "kn",
+     "style": "mixed",
+     "selection": null,
+     "with_memory": [
+      {
+       "status": "answered",
+       "answer": "ಬಿಮಲಾ ತನ್ನ ಗಂಡನ ಪಾದದ ಧೂಳನ್ನು ಗುಪ್ತವಾಗಿ ತೆಗೆದುಕೊಳ್ಳುತ್ತಿದ್ದಾಗ ಅವನು ಎಚ್ಚರಗೊಂಡು ಅವಳನ್ನು ನೋಡಿದನು. ಆಗ ಸಿಕ್ಕಿಬಿದ್ದ ಅವಮಾನದಿಂದ ಅವಳು ನಾಚಿಕೆಪಟ್ಟಳು, ಆದರೆ ಅದು ಗುಪ್ತವಾಗಿ ಪುಣ್ಯ ಗಳಿಸುವ ಉದ್ದೇಶದಿಂದಲ್ಲ, ಬದಲಾಗಿ ಪ್ರೀತಿಸಲು ಪೂಜಿಸಲೇಬೇಕಾದ ತನ್ನ ಸ್ತ್ರೀ ಹೃದಯದ ಭಾವನೆಯಾಗಿತ್ತು.",
+       "quotes": [
+        "he happened to awake, and smiled as he asked me: \"What is that, Bimala? What are you doing",
+        "It was my woman's heart, which must worship in order to love"
+       ],
+       "shown": [
+        "55d25405-4396-4166-a3ef-d9d926eecf88",
+        "e08e906e-39b6-46fb-a7e4-5f88edd316df",
+        "bb070878-9412-42d2-81e7-da977c4ed51f",
+        "941c48dd-a454-4007-9bf6-60197c317c0a",
+        "e659feaa-93d8-4481-b8cd-82d4752f7926"
+       ],
+       "wishes": [
+        "79c62c37-c197-422a-9d21-8acf62ff2e0e"
+       ],
+       "noted": [],
+       "notes": [],
+       "attempts": 1,
+       "seconds": 1.356,
+       "inr": 0.00565
+      }
+     ]
+    }
+   ],
+   "costs": [
+    {
+     "service": "chat",
+     "prompt_version": "fits_v1",
+     "calls": 3,
+     "inr": 0.001914,
+     "input_tokens": 894,
+     "output_tokens": 6,
+     "failed": 0,
+     "limited": 0,
+     "outages": 0
+    },
+    {
+     "service": "chat",
+     "prompt_version": "answer_v4",
+     "calls": 6,
+     "inr": 0.022792,
+     "input_tokens": 17854,
+     "output_tokens": 684,
+     "failed": 0,
+     "limited": 0,
+     "outages": 0
+    },
+    {
+     "service": "chat",
+     "prompt_version": "pick_v1",
+     "calls": 6,
+     "inr": 0.013257,
+     "input_tokens": 4020,
+     "output_tokens": 33,
+     "failed": 0,
+     "limited": 0,
+     "outages": 0
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 8,
+     "inr": 0.000634,
+     "input_tokens": 317,
+     "output_tokens": null,
+     "failed": 0,
+     "limited": 0,
+     "outages": 0
+    },
+    {
+     "service": "chat",
+     "prompt_version": "dream_v2",
+     "calls": 2,
+     "inr": 0.009622,
+     "input_tokens": 2395,
+     "output_tokens": 288,
+     "failed": 0,
+     "limited": 0,
+     "outages": 0
+    }
+   ],
+   "problems": [],
+   "check": {
+    "missing": [
+     "The reader finds Nikhil's transfer of Nanku quietly decent but notes he never said who was wrong."
+    ],
+    "extra": [
+     "Notes that Nikhil quietly sent Nanku away but never said out loud who was wrong."
+    ]
+   }
+  },
+  {
+   "id": "dd01",
+   "book": "home",
+   "limit": 256,
+   "words": {
+    "a": "reflection: ಬಿಮಲಾ ಬೆಳಿಗ್ಗೆ ಬೇಗ ಎದ್ದು ಗಂಡನ ಕಾಲಿಗೆ ನಮಸ್ಕಾರ ಮಾಡೋದು ಓದಿ ನಮ್ಮಜ್ಜಿ ನೆನಪಾದ್ರು. ಅವ್ರೂ ಹಿಂಗೇ, ಯಾರಿಗೂ ಗೊತ್ತಾಗ್ದಂಗೆ ಮಾಡ್ತಿದ್ರು.",
+    "b": "note: ಈಗ ಯಾರು ಪತ್ರ ಹಿಂಗೆ ಜೋಪಾನ ಮಾಡ್ತಾರೆ? ನಾವು ಚಾಟೇ ಡಿಲೀಟ್ ಮಾಡಿಬಿಡ್ತೀವಿ. ಹೂವಿನ ವಿಷ್ಯ ಓದಿ ಮನಸ್ಸು ಕರಗಿಹೋಯ್ತು (about the words: \"I kept his letters in a sandalwood box\")",
+    "c": "preference: ಉತ್ತರ ಎರಡ್ಮೂರು ಸಾಲಲ್ಲಿ ಹೇಳಿದ್ರೆ ಸಾಕು, ಉದ್ದುದ್ದ ಬೇಡ",
+    "d": "question: ಫಾರಿನ್ ಬಟ್ಟೆ ಸುಡೋದು ಬೇಡ ಅಂತ ನಿಖಿಲ್ ಯಾಕೆ ಅಡ್ಡ ಬರ್ತಾನೆ? ದೇಶದ ಮೇಲೆ ಪ್ರೀತಿ ಇಲ್ವಾ ಅವ್ನಿಗೆ?",
+    "e": "highlight:  (about the words: \"The storm within me had shifted my whole being from one centre to another.\")",
+    "f": "note: ಪರದೆ ಸರಿಸಿದ್ದು ಅವಳಿಗೇ ಗೊತ್ತಾಗ್ಲಿಲ್ಲ! ಮನೆಯಿಂದ ಆಚೆ ಇಟ್ಟ ಮೊದಲ ಹೆಜ್ಜೆ ಅದೇ ಅನ್ಸುತ್ತೆ ನಂಗೆ (about the words: \"I found I had impatiently pushed away the screen from before me\")"
+   },
+   "memories": [
+    {
+     "id": "2b16a177-b021-44ee-af0f-8ec976b0340e",
+     "kind": "episodic",
+     "text": "Noted that pushing the screen aside felt like the first step out of the house.",
+     "status": "active",
+     "evidence": [
+      "f"
+     ]
+    },
+    {
+     "id": "fba8d5c9-c4d1-4f27-8dce-780ca7d9fe8c",
+     "kind": "episodic",
+     "text": "Asked why Nikhil opposes burning foreign clothes and questions his love for the country.",
+     "status": "active",
+     "evidence": [
+      "d"
+     ]
+    },
+    {
+     "id": "b9456b6c-a55c-497c-b5ad-80d4ff0a0bb0",
+     "kind": "semantic",
+     "text": "Questions who still preserves letters like Bimala, and felt moved by the flower passage.",
+     "status": "active",
+     "evidence": [
+      "b"
+     ]
+    },
+    {
+     "id": "df217a07-e4cf-415b-98d1-93a471804a0b",
+     "kind": "preference",
+     "text": "ಉತ್ತರ ಎರಡ್ಮೂರು ಸಾಲಲ್ಲಿ ಹೇಳಿದ್ರೆ ಸಾಕು, ಉದ್ದುದ್ದ ಬೇಡ",
+     "status": "active",
+     "evidence": [
+      "c"
+     ]
+    },
+    {
+     "id": "f18f98dd-4e05-4b78-8ac7-17ea67e62af4",
+     "kind": "episodic",
+     "text": "Recalled their grandmother doing similar morning rituals after reading about Bimala.",
+     "status": "active",
+     "evidence": [
+      "a"
+     ]
+    }
+   ],
+   "rejected": {},
+   "consolidation_seconds": [
+    0.75,
+    0.51
+   ],
+   "asks": [
+    {
+     "id": "q1",
+     "question": "ಸಂದೀಪನ ಭಾಷಣ ಕೇಳ್ತಾ ಕೇಳ್ತಾ ಬಿಮಲಾಗೆ ಏನಾಯ್ತು?",
+     "language": "kn",
+     "style": "kn",
+     "selection": null,
+     "with_memory": [
+      {
+       "status": "answered",
+       "answer": "ಸಂದೀಪನ ಭಾಷಣ ಕೇಳುವಾಗ ಬಿಮಲಾ ತನ್ನನ್ನು ತಾನು ಸಂಪೂರ್ಣವಾಗಿ ಮರೆತು ಬಂಗಾಳದ ಸ್ತ್ರೀತ್ವದ ಪ್ರತಿನಿಧಿಯೆಂದು ಭಾವಿಸಿದಳು. ಆದರೆ ನಂತರ ಅವಳು ನಾಚಿಕೆಗೊಂಡು ಸೋಫಾದ ಕೊನೆಯಲ್ಲಿ ಕುಳಿತುಕೊಂಡಳು ಮತ್ತು ತನ್ನ ಆ ಕಲ್ಪನೆ ವಿಫಲವಾಯಿತು.",
+       "quotes": [
+        "I was utterly unconscious of myself. I was no longer the lady of the Rajah's house, but the sole representative of Bengal's womanhood",
+        "The vision that I had of myself, as the Shakti of Womanhood, incarnate, crowning Sandip Babu simply with my presence, majestic and unashamed, failed me altogether"
+       ],
+       "shown": [
+        "b9456b6c-a55c-497c-b5ad-80d4ff0a0bb0",
+        "fba8d5c9-c4d1-4f27-8dce-780ca7d9fe8c",
+        "f18f98dd-4e05-4b78-8ac7-17ea67e62af4",
+        "2b16a177-b021-44ee-af0f-8ec976b0340e"
+       ],
+       "wishes": [
+        "df217a07-e4cf-415b-98d1-93a471804a0b"
+       ],
+       "noted": [],
+       "notes": [],
+       "attempts": 2,
+       "seconds": 4.211,
+       "inr": 0.10305
+      }
+     ]
+    },
+    {
+     "id": "q2",
+     "question": "ನಿಖಿಲ್ ಅಜ್ಜಿಗೆ ಬಿಮಲಾ ಕಂಡ್ರೆ ಅಷ್ಟೊಂದು ಪ್ರೀತಿ ಯಾಕೆ?",
+     "language": "kn",
+     "style": "kn",
+     "selection": null,
+     "with_memory": [
+      {
+       "status": "answered",
+       "answer": "ಅಜ್ಜಿಗೆ ಬಿಮಲಾ ಎಂದರೆ ಇಷ್ಟ, ಏಕೆಂದರೆ ಅವಳು ತನ್ನ ಮೊಮ್ಮಗನ ಪ್ರೀತಿಯನ್ನು ಆಕರ್ಷಿಸಿದ್ದಳು ಮತ್ತು ಅವನನ್ನು ಕುಟುಂಬದ ವಿನಾಶಕಾರಿ ಅಭ್ಯಾಸಗಳಿಂದ ಕಾಪಾಡಿದ್ದಳು ಎಂದು ಅವಳು ನಂಬಿದ್ದಳು. ಬಿಮಲಾ ಮನೆಯ ಹಳೆಯ ಸಂಪ್ರದಾಯಗಳನ್ನು ಉಳಿಸಿಕೊಂಡು ಬಂದಿದ್ದಳು, ಆದ್ದರಿಂದ ಅಜ್ಜಿಗೆ ಅವಳ ಮೇಲೆ ಅಪಾರ ವಾತ್ಸಲ್ಯವಿತ್ತು.",
+       "quotes": [
+        "with the conspiracy of favourable stars which attended me, I had been able to attract my husband's love",
+        "She believed that I had been the means of extinguishing this fire, so deadly to the men of the family",
+        "My husband had filled more than a hundred and twenty per cent of the house with the twentieth century, against her taste"
+       ],
+       "shown": [
+        "fba8d5c9-c4d1-4f27-8dce-780ca7d9fe8c",
+        "f18f98dd-4e05-4b78-8ac7-17ea67e62af4",
+        "b9456b6c-a55c-497c-b5ad-80d4ff0a0bb0",
+        "2b16a177-b021-44ee-af0f-8ec976b0340e"
+       ],
+       "wishes": [
+        "df217a07-e4cf-415b-98d1-93a471804a0b"
+       ],
+       "noted": [],
+       "notes": [],
+       "attempts": 2,
+       "seconds": 2.362,
+       "inr": 0.11254
+      }
+     ]
+    },
+    {
+     "id": "q3",
+     "question": "bonfire badlu enaadru build maadu antane alla Nikhil, adra artha enu?",
+     "language": "kn",
+     "style": "mixed",
+     "selection": null,
+     "with_memory": [
+      {
+       "status": "answered",
+       "answer": "ನಿಕಲ್ ಅವರು ಬೆಂಕಿ ಹಾಕುವ ಬದಲು ಏನನ್ನಾದರೂ ನಿರ್ಮಿಸಲು ಪ್ರಯತ್ನಿಸಬೇಕು ಎಂದು ಹೇಳುತ್ತಾರೆ, ಏಕೆಂದರೆ ವಿನಾಶಕಾರಿ ಉತ್ಸಾಹದಲ್ಲಿ ಶಕ್ತಿಯನ್ನು ವ್ಯರ್ಥ ಮಾಡುವುದು ಸರಿಯಲ್ಲ. ವಿನಾಶದ ಬದಲು ನಿರ್ಮಾಣದ ಕಡೆಗೆ ಗಮನ ಹರಿಸಬೇಕು ಎಂಬುದು ಅವರ ಉದ್ದೇಶ.",
+       "quotes": [
+        "Why not try to build up something? You should not waste even a tenth part of your energies in this destructive excitement",
+        "That is as much as to say, that you cannot light the house unless you set fire to it"
+       ],
+       "shown": [
+        "fba8d5c9-c4d1-4f27-8dce-780ca7d9fe8c",
+        "b9456b6c-a55c-497c-b5ad-80d4ff0a0bb0",
+        "f18f98dd-4e05-4b78-8ac7-17ea67e62af4",
+        "2b16a177-b021-44ee-af0f-8ec976b0340e"
+       ],
+       "wishes": [
+        "df217a07-e4cf-415b-98d1-93a471804a0b"
+       ],
+       "noted": [
+        "fba8d5c9-c4d1-4f27-8dce-780ca7d9fe8c"
+       ],
+       "notes": [
+        "ನೀವು ಕೇಳಿದ ಪ್ರಶ್ನೆ: “ಫಾರಿನ್ ಬಟ್ಟೆ ಸುಡೋದು ಬೇಡ ಅಂತ ನಿಖಿಲ್ ಯಾಕೆ ಅಡ್ಡ ಬರ್ತಾನೆ? ದೇಶದ ಮೇಲೆ ಪ್ರೀತಿ ಇಲ್ವಾ ಅವ್ನಿಗೆ?”"
+       ],
+       "attempts": 1,
+       "seconds": 0.698,
+       "inr": 0.0083
+      }
+     ]
+    },
+    {
+     "id": "q4",
+     "question": "ಆ ಪತ್ರಗಳ ಬಗ್ಗೆ ನಾನು ಏನಂತ ಬರ್ದಿದ್ದೆ?",
+     "language": "kn",
+     "style": "kn",
+     "selection": null,
+     "with_memory": [
+      {
+       "status": "from_memory",
+       "answer": "ನಿಮ್ಮ ಹಿಂದಿನ ಓದಿನಿಂದ ನಾನು ನೆನಪಿಟ್ಟಿರುವುದು ಇದು.",
+       "quotes": [],
+       "shown": [
+        "b9456b6c-a55c-497c-b5ad-80d4ff0a0bb0",
+        "fba8d5c9-c4d1-4f27-8dce-780ca7d9fe8c",
+        "2b16a177-b021-44ee-af0f-8ec976b0340e",
+        "f18f98dd-4e05-4b78-8ac7-17ea67e62af4"
+       ],
+       "wishes": [
+        "df217a07-e4cf-415b-98d1-93a471804a0b"
+       ],
+       "noted": [
+        "b9456b6c-a55c-497c-b5ad-80d4ff0a0bb0"
+       ],
+       "notes": [
+        "ನೀವು ಬರೆದ ಮಾತು: “ಈಗ ಯಾರು ಪತ್ರ ಹಿಂಗೆ ಜೋಪಾನ ಮಾಡ್ತಾರೆ? ನಾವು ಚಾಟೇ ಡಿಲೀಟ್ ಮಾಡಿಬಿಡ್ತೀವಿ. ಹೂವಿನ ವಿಷ್ಯ ಓದಿ ಮನಸ್ಸು ಕರಗಿಹೋಯ್ತು”"
+       ],
+       "attempts": 1,
+       "seconds": 2.256,
+       "inr": 0.0779
+      }
+     ]
+    },
+    {
+     "id": "q5",
+     "question": "Sandip photo nodidaaga Bimala ge yaake avnu ishta aaglilla?",
+     "language": "kn",
+     "style": "mixed",
+     "selection": null,
+     "with_memory": [
+      {
+       "status": "answered",
+       "answer": "ಬಿಂದಲಿಗೆ ಸಂದಿಪ್ ಬಾಬು ಅವರ ಮುಖದಲ್ಲಿ ಏನೋ ಒಂದು ಅಂಶ ಬಿಂದಲಿಗೆ ಎನಿಸಿತು, ಅದರಲ್ಲೂ ಅವರ ಕಣ್ಣುಗಳ ಬೆಳಕು ನಿಜವಾಗಿ ಹೊಳೆಯುತ್ತಿಲ್ಲ ಎಂದು ಬಿಂದಲಿಗೆ ಅನಿಸಿತು. ಹಾಗಾಗಿ ಅವಳು ಅವನನ್ನು ಇಷ್ಟಪಡಲಿಲ್ಲ.",
+       "quotes": [
+        "There was something in his features which I did not quite like. Not that he was bad- looking--far from it: he had a splendidly handsome face. Yet, I know not why, it seemed to me, in spite of all its brilliance, that too much of base alloy had gone into its making. The light in his eyes somehow did not shine true"
+       ],
+       "shown": [
+        "f18f98dd-4e05-4b78-8ac7-17ea67e62af4",
+        "b9456b6c-a55c-497c-b5ad-80d4ff0a0bb0",
+        "fba8d5c9-c4d1-4f27-8dce-780ca7d9fe8c",
+        "2b16a177-b021-44ee-af0f-8ec976b0340e"
+       ],
+       "wishes": [
+        "df217a07-e4cf-415b-98d1-93a471804a0b"
+       ],
+       "noted": [],
+       "notes": [],
+       "attempts": 2,
+       "seconds": 1.47,
+       "inr": 0.01444
+      }
+     ]
+    },
+    {
+     "id": "q6",
+     "question": "ಮಿಸ್ ಗಿಲ್ಬಿ ಈ ಮನೆಗೆ ಯಾಕೆ ಬಂದಿದ್ದು?",
+     "language": "kn",
+     "style": "kn",
+     "selection": null,
+     "with_memory": [
+      {
+       "status": "answered",
+       "answer": "ಮಿಸ್ ಗಿಲ್ಬಿ ಈ ಮನೆಗೆ ಬಂದು ನನಗೆ ಸಂಗಾತಿಯಾಗಿ ಮತ್ತು ಪಾಠ ಹೇಳಿಕೊಡಲು ಬಂದರು. ನನ್ನ ಗಂಡ ಅವರ ಬರುವಿಕೆಯನ್ನು ವಿರೋಧಿಸಿದರೂ ತಮ್ಮ ನಿರ್ಧಾರವನ್ನು ಬದಲಾಯಿಸಲಿಲ್ಲ.",
+       "quotes": [
+        "to teach me and be my companion",
+        "he stuck to his resolve in spite of the poison"
+       ],
+       "shown": [
+        "2b16a177-b021-44ee-af0f-8ec976b0340e",
+        "b9456b6c-a55c-497c-b5ad-80d4ff0a0bb0",
+        "fba8d5c9-c4d1-4f27-8dce-780ca7d9fe8c",
+        "f18f98dd-4e05-4b78-8ac7-17ea67e62af4"
+       ],
+       "wishes": [
+        "df217a07-e4cf-415b-98d1-93a471804a0b"
+       ],
+       "noted": [],
+       "notes": [],
+       "attempts": 1,
+       "seconds": 1.768,
+       "inr": 0.07447
+      }
+     ]
+    }
+   ],
+   "costs": [
+    {
+     "service": "chat",
+     "prompt_version": "fits_v1",
+     "calls": 2,
+     "inr": 0.002266,
+     "input_tokens": 591,
+     "output_tokens": 4,
+     "failed": 0,
+     "limited": 0,
+     "outages": 0
+    },
+    {
+     "service": "chat",
+     "prompt_version": "answer_v4",
+     "calls": 9,
+     "inr": 0.048243,
+     "input_tokens": 31023,
+     "output_tokens": 1389,
+     "failed": 3,
+     "limited": 0,
+     "outages": 0
+    },
+    {
+     "service": "chat",
+     "prompt_version": "pick_v1",
+     "calls": 6,
+     "inr": 0.019852,
+     "input_tokens": 3947,
+     "output_tokens": 14,
+     "failed": 0,
+     "limited": 0,
+     "outages": 0
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 8,
+     "inr": 0.000576,
+     "input_tokens": 288,
+     "output_tokens": null,
+     "failed": 0,
+     "limited": 0,
+     "outages": 0
+    },
+    {
+     "service": "chat",
+     "prompt_version": "dream_v2",
+     "calls": 2,
+     "inr": 0.011769,
+     "input_tokens": 2461,
+     "output_tokens": 335,
+     "failed": 0,
+     "limited": 0,
+     "outages": 0
+    },
+    {
+     "service": "translate",
+     "prompt_version": null,
+     "calls": 4,
+     "inr": 0.32,
+     "input_tokens": null,
+     "output_tokens": null,
+     "failed": 0,
+     "limited": 0,
+     "outages": 0
+    }
+   ],
+   "problems": [],
+   "check": {
+    "missing": [
+     "The reader thinks that pushing the screen away unknowingly was Bimala's first step out of the home."
+    ],
+    "extra": [
+     "Noted that pushing the screen aside felt like the first step out of the house."
+    ]
+   }
+  },
+  {
+   "id": "dd04",
+   "book": "home",
+   "limit": 256,
+   "words": {
+    "a": "reflection: मिस गिल्बी रोते-रोते चली गई और बिमला का दिल ज़रा भी नहीं पसीजा। सच में गुस्सा आया मुझे उस पर।",
+    "b": "question: नोरेन ने आख़िर किया क्या था? सीधे-सीधे बताते क्यों नहीं",
+    "c": "reflection: मुझे लगता है निखिल को बीवी नहीं, एक मॉडर्न शोपीस चाहिए।",
+    "d": "note: यहाँ तक तो ठीक लगा, फिर छीनने वाली बात आई और मैं डर गया। ऐसे लोग आज भी टीवी पर दिख जाते हैं (about the words: \"My country does not become mine simply because it is the country of my birth.\")",
+    "e": "reflection: ज़्यादा ब्याज देकर बैंक ही डुबा दिया, हाहा। हमारे चाचा की कमेटी भी बिल्कुल ऐसे ही बैठी थी।",
+    "f": "question: चंद्रनाथ बाबू को निखिल मास्टर बोलता है, वो स्कूल वाले मास्टर हैं या गुरु जैसे?"
+   },
+   "memories": [
+    {
+     "id": "2b083726-896a-4463-a604-9c4c94d0c62f",
+     "kind": "semantic",
+     "text": "Compares the book's committee to their uncle's committee.",
+     "status": "active",
+     "evidence": [
+      "e"
+     ]
+    },
+    {
+     "id": "985b70f3-168d-48dc-a542-d26af1fbb88b",
+     "kind": "semantic",
+     "text": "Felt scared by the taking away mentioned in the book.",
+     "status": "active",
+     "evidence": [
+      "d"
+     ]
+    },
+    {
+     "id": "9aedf893-b6e3-4770-b5da-19950caedc4b",
+     "kind": "semantic",
+     "text": "Thinks Nikhil wants a modern showpiece instead of a wife.",
+     "status": "retracted",
+     "evidence": [
+      "c"
+     ]
+    },
+    {
+     "id": "39b095d9-c123-4df4-9e0e-1678b29f269c",
+     "kind": "episodic",
+     "text": "Felt angry that Miss Gilby left crying and Bimala's heart did not melt.",
+     "status": "active",
+     "evidence": [
+      "a"
+     ]
+    },
+    {
+     "id": "4ce8d1e9-7217-434d-a640-e22598b44ed0",
+     "kind": "episodic",
+     "text": "Asked what Noren finally did and why it was not told directly.",
+     "status": "active",
+     "evidence": [
+      "b"
+     ]
+    }
+   ],
+   "rejected": {
+    "not_english": 1
+   },
+   "consolidation_seconds": [
+    1.75,
+    0.67,
+    0.84
+   ],
+   "asks": [
+    {
+     "id": "q1",
+     "question": "What was it I said about Nikhil's bank?",
+     "language": "en",
+     "style": "en",
+     "selection": null,
+     "with_memory": [
+      {
+       "status": "answered",
+       "answer": "The narrator said that the bank extracted more money than juice. She also noted that its high rate of interest made villagers flock to put in their money, which ended by swamping the bank altogether.",
+       "quotes": [
+        "only it extracted more money than juice",
+        "Its high rate of interest, which made the villagers flock so enthusiastically to put in their money, ended by swamping the bank altogether"
+       ],
+       "shown": [
+        "4ce8d1e9-7217-434d-a640-e22598b44ed0",
+        "2b083726-896a-4463-a604-9c4c94d0c62f",
+        "39b095d9-c123-4df4-9e0e-1678b29f269c",
+        "985b70f3-168d-48dc-a542-d26af1fbb88b"
+       ],
+       "wishes": [],
+       "noted": [],
+       "notes": [],
+       "attempts": 1,
+       "seconds": 1.012,
+       "inr": 0.00661
+      }
+     ]
+    },
+    {
+     "id": "q2",
+     "question": "Was Nikhil being fair when he threw that student out of the house?",
+     "language": "en",
+     "style": "en",
+     "selection": null,
+     "with_memory": [
+      {
+       "status": "not_in_text",
+       "answer": "The passages do not contain the answer.",
+       "quotes": [],
+       "shown": [
+        "39b095d9-c123-4df4-9e0e-1678b29f269c",
+        "985b70f3-168d-48dc-a542-d26af1fbb88b",
+        "4ce8d1e9-7217-434d-a640-e22598b44ed0",
+        "2b083726-896a-4463-a604-9c4c94d0c62f"
+       ],
+       "wishes": [],
+       "noted": [],
+       "notes": [],
+       "attempts": 1,
+       "seconds": 0.903,
+       "inr": 0.00378
+      }
+     ]
+    },
+    {
+     "id": "q3",
+     "question": "Why is Nikhil so keen on Bimala coming out of purdah?",
+     "language": "en",
+     "style": "en",
+     "selection": null,
+     "with_memory": [
+      {
+       "status": "not_in_text",
+       "answer": "The passages do not contain the answer.",
+       "quotes": [],
+       "shown": [
+        "39b095d9-c123-4df4-9e0e-1678b29f269c",
+        "4ce8d1e9-7217-434d-a640-e22598b44ed0",
+        "985b70f3-168d-48dc-a542-d26af1fbb88b",
+        "2b083726-896a-4463-a604-9c4c94d0c62f"
+       ],
+       "wishes": [],
+       "noted": [],
+       "notes": [],
+       "attempts": 1,
+       "seconds": 1.569,
+       "inr": 0.0051
+      }
+     ]
+    },
+    {
+     "id": "q4",
+     "question": "How can Sandip talk of greed as if it's a good quality?",
+     "language": "en",
+     "style": "en",
+     "selection": null,
+     "with_memory": [
+      {
+       "status": "answered",
+       "answer": "Sandip presents greed as a natural and necessary force by contrasting it with weakness and modesty. He argues that taking what one wants by force is the reality of the world, while diffidence merely disguises privation as virtue.",
+       "quotes": [
+        "there is a gross cupidity about Sandip",
+        "That is really mine which I can snatch away",
+        "I ask for whatever I want, and I do not always wait to ask before I take it"
+       ],
+       "shown": [
+        "2b083726-896a-4463-a604-9c4c94d0c62f",
+        "39b095d9-c123-4df4-9e0e-1678b29f269c",
+        "4ce8d1e9-7217-434d-a640-e22598b44ed0",
+        "985b70f3-168d-48dc-a542-d26af1fbb88b"
+       ],
+       "wishes": [],
+       "noted": [],
+       "notes": [],
+       "attempts": 1,
+       "seconds": 4.725,
+       "inr": 0.00758
+      }
+     ]
+    },
+    {
+     "id": "q5",
+     "question": "Sandip Rangpur jaane wala tha na, phir ruk kyun gaya?",
+     "language": "hi",
+     "style": "mixed",
+     "selection": null,
+     "with_memory": [
+      {
+       "status": "answered",
+       "answer": "संदीप पहले रंगपुर जाने वाला था, लेकिन बाद में उसने सोचा कि एक जगह से काम करने पर अधिक स्थायी परिणाम मिल सकते हैं। इसलिए वह रुका।",
+       "quotes": [
+        "He is off to Rangpur early tomorrow morning",
+        "I feel that if I could work from a centre I could achieve more permanent results"
+       ],
+       "shown": [
+        "4ce8d1e9-7217-434d-a640-e22598b44ed0",
+        "39b095d9-c123-4df4-9e0e-1678b29f269c",
+        "985b70f3-168d-48dc-a542-d26af1fbb88b",
+        "2b083726-896a-4463-a604-9c4c94d0c62f"
+       ],
+       "wishes": [],
+       "noted": [],
+       "notes": [],
+       "attempts": 1,
+       "seconds": 2.75,
+       "inr": 0.00443
+      }
+     ]
+    },
+    {
+     "id": "q6",
+     "question": "whats the big deal with the words Bande Mataram here",
+     "language": "en",
+     "style": "en",
+     "selection": null,
+     "with_memory": [
+      {
+       "status": "answered",
+       "answer": "The words represent a nationalist cry and song that has become a national anthem, tied to the Swadeshi movement. The husband sees it as a hypnotic text of patriotism he is afraid to use, while Sandip Babu and the crowd treat it as a sacred devotion to the country as a god.",
+       "quotes": [
+        "Bande Mataram the national cry, since the days of the Swadeshi movement",
+        "Bande Mataram! Bande Mataram! Bande Mataram",
+        "He was familiar with my husband's views on the cult of Bande Mataram"
+       ],
+       "shown": [
+        "2b083726-896a-4463-a604-9c4c94d0c62f",
+        "4ce8d1e9-7217-434d-a640-e22598b44ed0",
+        "39b095d9-c123-4df4-9e0e-1678b29f269c",
+        "985b70f3-168d-48dc-a542-d26af1fbb88b"
+       ],
+       "wishes": [],
+       "noted": [],
+       "notes": [],
+       "attempts": 1,
+       "seconds": 1.486,
+       "inr": 0.00878
+      }
+     ]
+    }
+   ],
+   "costs": [
+    {
+     "service": "chat",
+     "prompt_version": "fits_v1",
+     "calls": 1,
+     "inr": 0.000948,
+     "input_tokens": 277,
+     "output_tokens": 2,
+     "failed": 0,
+     "limited": 0,
+     "outages": 0
+    },
+    {
+     "service": "chat",
+     "prompt_version": "pick_v1",
+     "calls": 6,
+     "inr": 0.012597,
+     "input_tokens": 3536,
+     "output_tokens": 13,
+     "failed": 0,
+     "limited": 0,
+     "outages": 0
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 8,
+     "inr": 0.000488,
+     "input_tokens": 244,
+     "output_tokens": null,
+     "failed": 0,
+     "limited": 0,
+     "outages": 0
+    },
+    {
+     "service": "chat",
+     "prompt_version": "dream_v2",
+     "calls": 3,
+     "inr": 0.010296,
+     "input_tokens": 3467,
+     "output_tokens": 298,
+     "failed": 0,
+     "limited": 0,
+     "outages": 0
+    },
+    {
+     "service": "chat",
+     "prompt_version": "answer_v1",
+     "calls": 6,
+     "inr": 0.022472,
+     "input_tokens": 17475,
+     "output_tokens": 698,
+     "failed": 0,
+     "limited": 0,
+     "outages": 0
+    }
+   ],
+   "problems": [],
+   "check": {
+    "missing": [
+     "The reader asked if Chandranath Babu is a school master or more like a guru."
+    ],
+    "extra": []
+   }
+  },
+  {
+   "id": "dd07",
+   "book": "alice",
+   "limit": 107,
+   "words": {
+    "a": "preference: Mouse mera favourite hai, itne se chuhe mein itna attitude",
+    "b": "question: French mein bolna hi tha to billi wali line hi kyun boli usne??",
+    "c": "reflection: apne hi aansuon mein tairna haha. 12th ke result wale din main bhi yahi kar rahi thi",
+    "d": "note: humare school ke sports day mein bhi sabko certificate milta tha, last aane wale ko bhi (about the words: \"“Everybody has won, and all must have prizes.”\")",
+    "e": "reflection: thimble uski apni jeb se nikla aur usi ko inaam mein pakda diya, ye to pura scam hai",
+    "f": "button:  (about the words: \"I am older than you, and must know better;\")"
+   },
+   "memories": [
+    {
+     "id": "f210f521-f052-4971-9c95-660e2321a15e",
+     "kind": "semantic",
+     "text": "Notes that the thimble prize is a scam from the character's own pocket.",
+     "status": "active",
+     "evidence": [
+      "e"
+     ]
+    },
+    {
+     "id": "00249083-fa7d-477b-b3cd-f885117095dd",
+     "kind": "episodic",
+     "text": "Laughed at the image of swimming in her own tears, recalling her 12th-grade results day.",
+     "status": "active",
+     "evidence": [
+      "c"
+     ]
+    },
+    {
+     "id": "3467a0ca-d582-4145-9d90-bf370b9221f9",
+     "kind": "preference",
+     "text": "Mouse mera favourite hai, itne se chuhe mein itna attitude",
+     "status": "active",
+     "evidence": [
+      "a"
+     ]
+    }
+   ],
+   "rejected": {
+    "unread_name": 1
+   },
+   "consolidation_seconds": [
+    0.74,
+    0.47
+   ],
+   "asks": [
+    {
+     "id": "q1",
+     "question": "चूहा बिल्ली का नाम सुनते ही इतना भड़क क्यों जाता है?",
+     "language": "hi",
+     "style": "hi",
+     "selection": null,
+     "with_memory": [
+      {
+       "status": "answered",
+       "answer": "चूहे के परिवार को हमेशा से बिल्लियों से नफरत रही है, और वह बिल्लियों को घटिया, नीची और भद्दी चीजें मानता है। बिल्ली का नाम सुनते ही वह भड़क जाता है क्योंकि उसकी पुरानी दुश्मनी उसके मन में बहुत गहरी है।",
+       "quotes": [
+        "Not like cats!” cried the Mouse, in a shrill, passionate voice",
+        "Our family always hated cats: nasty, low, vulgar things",
+        "Let us get to the shore, and then I’ll tell you my history, and you’ll understand why it is I hate cats and dogs"
+       ],
+       "shown": [
+        "f210f521-f052-4971-9c95-660e2321a15e",
+        "00249083-fa7d-477b-b3cd-f885117095dd"
+       ],
+       "wishes": [
+        "3467a0ca-d582-4145-9d90-bf370b9221f9"
+       ],
+       "noted": [],
+       "notes": [],
+       "attempts": 2,
+       "seconds": 2.502,
+       "inr": 0.11625
+      }
+     ]
+    },
+    {
+     "id": "q2",
+     "question": "ऐलिस को अपना इनाम कैसा लगा, उसने हँसी क्यों रोक ली?",
+     "language": "hi",
+     "style": "hi",
+     "selection": null,
+     "with_memory": [
+      {
+       "status": "answered",
+       "answer": "ऐलिस को यह सब बहुत बेतुका लगा, लेकिन सब लोग इतने गंभीर दिख रहे थे कि वह हँसने की हिम्मत नहीं कर पाई।",
+       "quotes": [
+        "Alice thought the whole thing very absurd, but they all looked so grave that she did not dare to laugh",
+        "she simply bowed, and took the thimble, looking as solemn as she could"
+       ],
+       "shown": [
+        "f210f521-f052-4971-9c95-660e2321a15e",
+        "00249083-fa7d-477b-b3cd-f885117095dd"
+       ],
+       "wishes": [
+        "3467a0ca-d582-4145-9d90-bf370b9221f9"
+       ],
+       "noted": [],
+       "notes": [],
+       "attempts": 1,
+       "seconds": 1.747,
+       "inr": 0.10651
+      }
+     ]
+    },
+    {
+     "id": "q3",
+     "question": "इतना सारा पानी आया कहाँ से, जिसमें सब जानवर गिर गए?",
+     "language": "hi",
+     "style": "hi",
+     "selection": null,
+     "with_memory": [
+      {
+       "status": "answered",
+       "answer": "यह पानी ऐलिस के आँसुओं का पूल है, जिसे उसने तब बनाया था जब वह नौ फीट की ऊँचाई पर थी। इस पूल में कई जानवर और पक्षी गिर गए, जिनमें एक माउस, डक, डोडो, लोरी और ईगलट शामिल हैं।",
+       "quotes": [
+        "she was in the pool of tears which she had wept when she was nine feet high",
+        "the pool was getting quite crowded with the birds and animals that had fallen into it"
+       ],
+       "shown": [
+        "00249083-fa7d-477b-b3cd-f885117095dd",
+        "f210f521-f052-4971-9c95-660e2321a15e"
+       ],
+       "wishes": [
+        "3467a0ca-d582-4145-9d90-bf370b9221f9"
+       ],
+       "noted": [],
+       "notes": [],
+       "attempts": 1,
+       "seconds": 2.575,
+       "inr": 0.1085
+      }
+     ]
+    },
+    {
+     "id": "q4",
+     "question": "White Rabbit ke gloves ke baare mein maine kya likha tha?",
+     "language": "hi",
+     "style": "mixed",
+     "selection": null,
+     "with_memory": [
+      {
+       "status": "answered",
+       "answer": "ऐलिस ने सफेद दस्ताने उठा लिए थे जो व्हाइट रैबिट का था। बाद में उसने देखा कि उसने एक दस्ताना पहन लिया है।",
+       "quotes": [
+        "Alice took up the fan and gloves"
+       ],
+       "shown": [
+        "f210f521-f052-4971-9c95-660e2321a15e",
+        "00249083-fa7d-477b-b3cd-f885117095dd"
+       ],
+       "wishes": [
+        "3467a0ca-d582-4145-9d90-bf370b9221f9"
+       ],
+       "noted": [],
+       "notes": [],
+       "attempts": 3,
+       "seconds": 1.407,
+       "inr": 0.00834
+      }
+     ]
+    },
+    {
+     "id": "q5",
+     "question": "डाइना की बात सुनकर सारी चिड़ियाँ बहाने बनाकर क्यों खिसक गईं?",
+     "language": "hi",
+     "style": "hi",
+     "selection": null,
+     "with_memory": [
+      {
+       "status": "answered",
+       "answer": "एलिसे ने बताया कि उसकी बिल्ली डाइना पक्षियों का शिकार करके खा जाती है। यह सुनकर पक्षियों को डर लगा, इसलिए वे बहाने बनाकर वहाँ से चले गए।",
+       "quotes": [
+        "she’ll eat a little bird as soon as look at it",
+        "I really must be getting home; the night-air doesn’t suit my throat"
+       ],
+       "shown": [
+        "f210f521-f052-4971-9c95-660e2321a15e",
+        "00249083-fa7d-477b-b3cd-f885117095dd"
+       ],
+       "wishes": [
+        "3467a0ca-d582-4145-9d90-bf370b9221f9"
+       ],
+       "noted": [],
+       "notes": [],
+       "attempts": 1,
+       "seconds": 1.904,
+       "inr": 0.12457
+      }
+     ]
+    },
+    {
+     "id": "q6",
+     "question": "मगरमच्छ वाली कविता असल में किसी और कविता की नक़ल है क्या?",
+     "language": "hi",
+     "style": "hi",
+     "selection": null,
+     "with_memory": [
+      {
+       "status": "answered",
+       "answer": "हाँ, मगरमच्छ वाली कविता किसी और कविता की नक़ल है। एलिस को याद है कि वह पहले 'How doth the little—' कहना शुरू करती है, लेकिन उसके शब्द बदल जाते हैं और वह मगरमच्छ वाली कविता गाती है।",
+       "quotes": [
+        "I’ll try and say ‘How doth the little",
+        "How doth the little crocodile",
+        "How cheerfully he seems to grin"
+       ],
+       "shown": [
+        "f210f521-f052-4971-9c95-660e2321a15e",
+        "00249083-fa7d-477b-b3cd-f885117095dd"
+       ],
+       "wishes": [
+        "3467a0ca-d582-4145-9d90-bf370b9221f9"
+       ],
+       "noted": [],
+       "notes": [],
+       "attempts": 1,
+       "seconds": 2.109,
+       "inr": 0.11857
+      }
+     ]
+    }
+   ],
+   "costs": [
+    {
+     "service": "chat",
+     "prompt_version": "answer_v4",
+     "calls": 8,
+     "inr": 0.031302,
+     "input_tokens": 26825,
+     "output_tokens": 868,
+     "failed": 3,
+     "limited": 0,
+     "outages": 0
+    },
+    {
+     "service": "chat",
+     "prompt_version": "pick_v1",
+     "calls": 6,
+     "inr": 0.005868,
+     "input_tokens": 2928,
+     "output_tokens": 12,
+     "failed": 0,
+     "limited": 0,
+     "outages": 0
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 8,
+     "inr": 0.000502,
+     "input_tokens": 251,
+     "output_tokens": null,
+     "failed": 0,
+     "limited": 0,
+     "outages": 0
+    },
+    {
+     "service": "chat",
+     "prompt_version": "dream_v2",
+     "calls": 2,
+     "inr": 0.008048,
+     "input_tokens": 2299,
+     "output_tokens": 226,
+     "failed": 0,
+     "limited": 0,
+     "outages": 0
+    },
+    {
+     "service": "translate",
+     "prompt_version": null,
+     "calls": 5,
+     "inr": 0.542,
+     "input_tokens": null,
+     "output_tokens": null,
+     "failed": 0,
+     "limited": 0,
+     "outages": 0
+    },
+    {
+     "service": "chat",
+     "prompt_version": "answer_v1",
+     "calls": 1,
+     "inr": 0.003276,
+     "input_tokens": 3275,
+     "output_tokens": 94,
+     "failed": 0,
+     "limited": 0,
+     "outages": 0
+    }
+   ],
+   "problems": [],
+   "check": {
+    "missing": [
+     "The reader asked why Alice chose the cat sentence when she spoke French.",
+     "Prizes for all remind the reader of school sports day certificates for everybody."
+    ],
+    "extra": []
+   }
+  },
+  {
+   "id": "dd10",
+   "book": "alice",
+   "limit": 150,
+   "words": {
+    "a": "preference: मुझे जानवरों में कुत्ते सबसे ज़्यादा पसंद हैं, पिल्ला आया तो मज़ा ही आ गया",
+    "b": "reflection: अच्छा तो ऐलिस का असली नाम मैरी ऐन है! ख़रगोश उसे पहले से जानता था।",
+    "c": "question: छोटी होने से पहले चाबी हाथ में क्यों नहीं ली इसने? इतनी भुलक्कड़",
+    "d": "note: और किताब सच में बन भी गई, हम वही तो पढ़ रहे हैं! दिमाग़ घूम गया (about the words: \"There ought to be a book written about me, that there ought!\")",
+    "e": "reflection: कंकड़ मारे और वो केक बन गए। हॉस्टल की रोटियों के साथ ऐसा कुछ क्यों नहीं होता",
+    "f": "question: बिना लेबल की बोतल भी पी गई! इसको डर नहीं लगता क्या?"
+   },
+   "memories": [
+    {
+     "id": "ddd258fb-63e2-4add-a7c5-36072289c762",
+     "kind": "episodic",
+     "text": "Asks why the unlabeled bottle did not scare the drinker.",
+     "status": "active",
+     "evidence": [
+      "f"
+     ]
+    },
+    {
+     "id": "4cb37aca-2b3b-43dc-9c7a-635e28a2260b",
+     "kind": "semantic",
+     "text": "Wonders why hostel rotis do not turn into cakes when hit with pebbles.",
+     "status": "active",
+     "evidence": [
+      "e"
+     ]
+    },
+    {
+     "id": "9a5e2161-c386-4e84-a7bf-9f327040406e",
+     "kind": "episodic",
+     "text": "Is amazed that a book was written about the reader.",
+     "status": "active",
+     "evidence": [
+      "d"
+     ]
+    },
+    {
+     "id": "97416e6d-6113-4ab5-b727-0116bf65a786",
+     "kind": "episodic",
+     "text": "Asked why Alice did not take the key before shrinking.",
+     "status": "active",
+     "evidence": [
+      "c"
+     ]
+    },
+    {
+     "id": "9b2cfe41-5c47-4d55-b7ba-4d21fd104289",
+     "kind": "preference",
+     "text": "मुझे जानवरों में कुत्ते सबसे ज़्यादा पसंद हैं, पिल्ला आया तो मज़ा ही आ गया",
+     "status": "active",
+     "evidence": [
+      "a"
+     ]
+    },
+    {
+     "id": "c6e58eb1-9a9d-4441-b06f-b8786a44cdf2",
+     "kind": "semantic",
+     "text": "Notes that Alice's real name is Mary Ann and the rabbit knew her beforehand.",
+     "status": "active",
+     "evidence": [
+      "b"
+     ]
+    }
+   ],
+   "rejected": {},
+   "consolidation_seconds": [
+    0.55,
+    0.62,
+    0.71
+   ],
+   "asks": [
+    {
+     "id": "q1",
+     "question": "मैरी ऐन को लेकर मैंने क्या सोचा था?",
+     "language": "hi",
+     "style": "hi",
+     "selection": null,
+     "with_memory": [
+      {
+       "status": "from_memory",
+       "answer": "आपकी पिछली पढ़ाई से मुझे यह याद है।",
+       "quotes": [],
+       "shown": [
+        "c6e58eb1-9a9d-4441-b06f-b8786a44cdf2",
+        "97416e6d-6113-4ab5-b727-0116bf65a786",
+        "ddd258fb-63e2-4add-a7c5-36072289c762",
+        "9a5e2161-c386-4e84-a7bf-9f327040406e",
+        "4cb37aca-2b3b-43dc-9c7a-635e28a2260b"
+       ],
+       "wishes": [
+        "9b2cfe41-5c47-4d55-b7ba-4d21fd104289"
+       ],
+       "noted": [
+        "c6e58eb1-9a9d-4441-b06f-b8786a44cdf2"
+       ],
+       "notes": [
+        "आपने लिखा था: “अच्छा तो ऐलिस का असली नाम मैरी ऐन है! ख़रगोश उसे पहले से जानता था।”"
+       ],
+       "attempts": 1,
+       "seconds": 1.867,
+       "inr": 0.07494
+      }
+     ]
+    },
+    {
+     "id": "q2",
+     "question": "ऐलिस ने कैसे मान लिया कि फ़र्श पर पड़े केक उसे छोटा ही करेंगे?",
+     "language": "hi",
+     "style": "hi",
+     "selection": null,
+     "with_memory": [
+      {
+       "status": "answered",
+       "answer": "ऐलिस ने यह मान लिया कि फ़र्श पर पड़े केक उसे छोटा ही करेंगे, क्योंकि उसने सोचा कि यह बदलाव उसके आकार को बड़ा नहीं कर सकता।",
+       "quotes": [
+        "it can’t possibly make me larger, it must make me smaller, I suppose"
+       ],
+       "shown": [
+        "97416e6d-6113-4ab5-b727-0116bf65a786",
+        "4cb37aca-2b3b-43dc-9c7a-635e28a2260b",
+        "c6e58eb1-9a9d-4441-b06f-b8786a44cdf2",
+        "ddd258fb-63e2-4add-a7c5-36072289c762",
+        "9a5e2161-c386-4e84-a7bf-9f327040406e"
+       ],
+       "wishes": [
+        "9b2cfe41-5c47-4d55-b7ba-4d21fd104289"
+       ],
+       "noted": [],
+       "notes": [],
+       "attempts": 2,
+       "seconds": 2.325,
+       "inr": 0.133
+      }
+     ]
+    },
+    {
+     "id": "q3",
+     "question": "puppy to bas khel raha tha na, phir Alice itna dari kyun?",
+     "language": "hi",
+     "style": "mixed",
+     "selection": null,
+     "with_memory": [
+      {
+       "status": "answered",
+       "answer": "ऐलिस पिल्ले से खेल रही थी, लेकिन वह डर गई थी क्योंकि उसे लगा कि पिल्ला भूखा हो सकता है और उसे खा सकता है।",
+       "quotes": [
+        "it might be hungry, in which case it would be very likely to eat her up in spite of all her coaxing",
+        "Alice, thinking it was very like having a game of play with a cart-horse, and expecting every moment to be trampled under its feet"
+       ],
+       "shown": [
+        "97416e6d-6113-4ab5-b727-0116bf65a786",
+        "c6e58eb1-9a9d-4441-b06f-b8786a44cdf2",
+        "4cb37aca-2b3b-43dc-9c7a-635e28a2260b",
+        "ddd258fb-63e2-4add-a7c5-36072289c762",
+        "9a5e2161-c386-4e84-a7bf-9f327040406e"
+       ],
+       "wishes": [
+        "9b2cfe41-5c47-4d55-b7ba-4d21fd104289"
+       ],
+       "noted": [],
+       "notes": [],
+       "attempts": 1,
+       "seconds": 0.737,
+       "inr": 0.00627
+      }
+     ]
+    },
+    {
+     "id": "q4",
+     "question": "दस्ताने खो गए तो ख़रगोश को जान का डर क्यों लग रहा है?",
+     "language": "hi",
+     "style": "hi",
+     "selection": null,
+     "with_memory": [
+      {
+       "status": "answered",
+       "answer": "ख़रगोश को डर है कि डचेस बहुत गुस्से में होगी और उसे सज़ा दिला देगी।",
+       "quotes": [
+        "She’ll get me executed, as sure as ferrets are ferrets",
+        "Why, Mary Ann, what are you doing out here? Run home this moment, and fetch me a pair of gloves and a fan"
+       ],
+       "shown": [
+        "ddd258fb-63e2-4add-a7c5-36072289c762",
+        "97416e6d-6113-4ab5-b727-0116bf65a786",
+        "4cb37aca-2b3b-43dc-9c7a-635e28a2260b",
+        "9a5e2161-c386-4e84-a7bf-9f327040406e",
+        "c6e58eb1-9a9d-4441-b06f-b8786a44cdf2"
+       ],
+       "wishes": [
+        "9b2cfe41-5c47-4d55-b7ba-4d21fd104289"
+       ],
+       "noted": [],
+       "notes": [],
+       "attempts": 2,
+       "seconds": 2.466,
+       "inr": 0.11667
+      }
+     ]
+    },
+    {
+     "id": "q5",
+     "question": "Alice ne Bill ko itni zor se kick kyun maari, uski kya galti thi",
+     "language": "hi",
+     "style": "mixed",
+     "selection": null,
+     "with_memory": [
+      {
+       "status": "answered",
+       "answer": "ऐलिस ने बिल को इसलिए लात मारी क्योंकि वह चिमनी से नीचे आ रहा था और उसके ऊपर से गुजर रहा था। ऐलिस को लगा कि वह उसी के पास है, इसलिए उसने खुद को बचाने के लिए उसे लात मारी।",
+       "quotes": [
+        "then, saying to herself “This is Bill,” she gave one sharp kick, and waited to see what would happen next",
+        "Shy, they seem to put everything upon Bill",
+        "The first thing she heard was a general chorus of “There goes Bill"
+       ],
+       "shown": [
+        "97416e6d-6113-4ab5-b727-0116bf65a786",
+        "c6e58eb1-9a9d-4441-b06f-b8786a44cdf2",
+        "4cb37aca-2b3b-43dc-9c7a-635e28a2260b",
+        "ddd258fb-63e2-4add-a7c5-36072289c762",
+        "9a5e2161-c386-4e84-a7bf-9f327040406e"
+       ],
+       "wishes": [
+        "9b2cfe41-5c47-4d55-b7ba-4d21fd104289"
+       ],
+       "noted": [],
+       "notes": [],
+       "attempts": 1,
+       "seconds": 0.582,
+       "inr": 0.00511
+      }
+     ]
+    },
+    {
+     "id": "q6",
+     "question": "कॉकस रेस में जीता कौन, कुछ समझ नहीं आया",
+     "language": "hi",
+     "style": "hi",
+     "selection": null,
+     "with_memory": [
+      {
+       "status": "answered",
+       "answer": "कॉकस रेस में कोई एक विजेता नहीं था, बल्कि सभी ने जीत हासिल की। डोडो ने अंत में यह तय किया कि हर किसी को पुरस्कार मिलना चाहिए।",
+       "quotes": [
+        "Everybody has won, and all must have prizes"
+       ],
+       "shown": [
+        "4cb37aca-2b3b-43dc-9c7a-635e28a2260b",
+        "97416e6d-6113-4ab5-b727-0116bf65a786",
+        "ddd258fb-63e2-4add-a7c5-36072289c762",
+        "9a5e2161-c386-4e84-a7bf-9f327040406e",
+        "c6e58eb1-9a9d-4441-b06f-b8786a44cdf2"
+       ],
+       "wishes": [
+        "9b2cfe41-5c47-4d55-b7ba-4d21fd104289"
+       ],
+       "noted": [],
+       "notes": [],
+       "attempts": 1,
+       "seconds": 2.076,
+       "inr": 0.08419
+      }
+     ]
+    }
+   ],
+   "costs": [
+    {
+     "service": "chat",
+     "prompt_version": "answer_v4",
+     "calls": 8,
+     "inr": 0.028167,
+     "input_tokens": 28822,
+     "output_tokens": 755,
+     "failed": 2,
+     "limited": 0,
+     "outages": 0
+    },
+    {
+     "service": "chat",
+     "prompt_version": "fits_v1",
+     "calls": 1,
+     "inr": 0.000314,
+     "input_tokens": 276,
+     "output_tokens": 2,
+     "failed": 0,
+     "limited": 0,
+     "outages": 0
+    },
+    {
+     "service": "chat",
+     "prompt_version": "pick_v1",
+     "calls": 6,
+     "inr": 0.013399,
+     "input_tokens": 3741,
+     "output_tokens": 13,
+     "failed": 0,
+     "limited": 0,
+     "outages": 0
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 9,
+     "inr": 0.000558,
+     "input_tokens": 279,
+     "output_tokens": null,
+     "failed": 0,
+     "limited": 0,
+     "outages": 0
+    },
+    {
+     "service": "chat",
+     "prompt_version": "dream_v2",
+     "calls": 3,
+     "inr": 0.010491,
+     "input_tokens": 3504,
+     "output_tokens": 291,
+     "failed": 0,
+     "limited": 0,
+     "outages": 0
+    },
+    {
+     "service": "translate",
+     "prompt_version": null,
+     "calls": 4,
+     "inr": 0.378,
+     "input_tokens": null,
+     "output_tokens": null,
+     "failed": 0,
+     "limited": 0,
+     "outages": 0
+    }
+   ],
+   "problems": [],
+   "check": {
+    "missing": [],
+    "extra": []
+   }
+  }
+ ]
+}

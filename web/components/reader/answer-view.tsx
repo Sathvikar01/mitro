@@ -74,15 +74,28 @@ export function FromMemory({ memories, language }: { memories: UsedMemory[]; lan
         {notes.length > 0 ? "From your earlier reading" : "The way you asked for"}
       </h3>
       <ul className="mt-1 space-y-2">
-        {[...notes, ...wishes].map(({ memory_id, note, text }) => (
-          <li key={memory_id}>
+        {[...notes, ...wishes].map((used) => (
+          <li key={used.memory_id ?? used.event_id}>
             <Link
-              href={`/memory#${memory_id}`}
-              lang={note ? language : languageOf(text)}
+              href={used.memory_id ? `/memory#${used.memory_id}` : "/history"}
+              lang={used.note ? language : languageOf(used.text)}
               className="hover:decoration-haldi underline decoration-transparent decoration-2 underline-offset-4"
             >
-              {note ?? `You asked: ${text}`}
+              {used.note ?? `You asked: ${used.text}`}
             </Link>
+            {used.memory_id === null && (
+              <p className="text-ink-soft text-[0.9375rem]">
+                {[
+                  new Date(used.created_at).toLocaleDateString("en-IN", {
+                    day: "numeric",
+                    month: "long",
+                  }),
+                  used.chapter_title,
+                ]
+                  .filter(Boolean)
+                  .join(", ")}
+              </p>
+            )}
           </li>
         ))}
       </ul>

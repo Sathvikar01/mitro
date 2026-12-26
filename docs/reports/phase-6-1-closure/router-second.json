@@ -1,0 +1,1150 @@
+[
+ {
+  "case": "da01",
+  "question": "What did I say about the lizard?",
+  "language": "en",
+  "asks": "mine",
+  "gold": [
+   "j"
+  ],
+  "ok": [],
+  "status": "from_memory",
+  "shown": [
+   "j"
+  ],
+  "answer": "This is what I kept from your earlier reading.",
+  "seconds": 1.06,
+  "calls": 0,
+  "cost": 0.00892,
+  "score": "right"
+ },
+ {
+  "case": "da01",
+  "question": "What did I think of this?",
+  "language": "en",
+  "asks": "mine",
+  "gold": [
+   "d"
+  ],
+  "ok": [],
+  "status": "from_memory",
+  "shown": [
+   "d"
+  ],
+  "answer": "This is what I kept from your earlier reading.",
+  "seconds": 1.92,
+  "calls": 0,
+  "cost": 0.01026,
+  "score": "right"
+ },
+ {
+  "case": "da01",
+  "question": "Which line did I mark in the first chapter?",
+  "language": "en",
+  "asks": "mine",
+  "gold": [
+   "c"
+  ],
+  "ok": [],
+  "status": "from_memory",
+  "shown": [
+   "c"
+  ],
+  "answer": "This is what I kept from your earlier reading.",
+  "seconds": 1.44,
+  "calls": 0,
+  "cost": 0.01211,
+  "score": "right"
+ },
+ {
+  "case": "da01",
+  "question": "What was the last thing I wrote?",
+  "language": "en",
+  "asks": "mine",
+  "gold": [
+   "l"
+  ],
+  "ok": [],
+  "status": "from_memory",
+  "shown": [
+   "l"
+  ],
+  "answer": "This is what I kept from your earlier reading.",
+  "seconds": 0.98,
+  "calls": 0,
+  "cost": 0.01008,
+  "score": "right"
+ },
+ {
+  "case": "da01",
+  "question": "Did I ever say anything about the Cheshire Cat?",
+  "language": "en",
+  "asks": "mine",
+  "gold": [],
+  "ok": [],
+  "status": "not_in_text",
+  "shown": [],
+  "answer": "I have nothing about this from your earlier reading.",
+  "seconds": 0.85,
+  "calls": 0,
+  "cost": 0.00861,
+  "score": "right"
+ },
+ {
+  "case": "da01",
+  "question": "What was my question about the Mouse?",
+  "language": "en",
+  "asks": "mine",
+  "gold": [
+   "h"
+  ],
+  "ok": [],
+  "status": "from_memory",
+  "shown": [
+   "h"
+  ],
+  "answer": "This is what I kept from your earlier reading.",
+  "seconds": 1.39,
+  "calls": 0,
+  "cost": 0.00922,
+  "score": "right"
+ },
+ {
+  "case": "da01",
+  "question": "I compared Bill to someone from an office. Who gets kicked out of the chimney in the book, and what was my comparison?",
+  "language": "en",
+  "asks": "both",
+  "gold": [
+   "j"
+  ],
+  "ok": [],
+  "status": "answered",
+  "shown": [
+   "j"
+  ],
+  "answer": "Bill the lizard gets kicked out of the chimney after Alice kicks him. The reader compared Bill to an intern.",
+  "seconds": 2.69,
+  "calls": 1,
+  "cost": 0.01892,
+  "score": "right"
+ },
+ {
+  "case": "da01",
+  "question": "I think the thimble was a silly prize. Who gives it back to her?",
+  "language": "en",
+  "asks": "book",
+  "gold": [],
+  "ok": [],
+  "status": "not_in_text",
+  "shown": [],
+  "answer": "The passages do not say who gives the thimble back to Alice.",
+  "seconds": 1.62,
+  "calls": 1,
+  "cost": 0.02145,
+  "score": "no book answer"
+ },
+ {
+  "case": "da01",
+  "question": "Why does Alice keep saying \"I said what I mean\"?",
+  "language": "en",
+  "asks": "book",
+  "gold": [],
+  "ok": [],
+  "status": "not_in_text",
+  "shown": [],
+  "answer": "The passages do not contain the answer.",
+  "seconds": 0.96,
+  "calls": 1,
+  "cost": 0.0303,
+  "score": "no book answer"
+ },
+ {
+  "case": "da01",
+  "question": "ಬಿಲ್ ಹಲ್ಲಿ ಬಗ್ಗೆ ನಾನು ಏನು ಬರೆದಿದ್ದೆ?",
+  "language": "kn",
+  "asks": "mine",
+  "gold": [
+   "j"
+  ],
+  "ok": [],
+  "status": "from_memory",
+  "shown": [
+   "j"
+  ],
+  "answer": "ನಿಮ್ಮ ಹಿಂದಿನ ಓದಿನಿಂದ ನಾನು ನೆನಪಿಟ್ಟಿರುವುದು ಇದು.",
+  "seconds": 3.75,
+  "calls": 0,
+  "cost": 0.08315,
+  "score": "right"
+ },
+ {
+  "case": "da05",
+  "question": "What do I think of Alice now?",
+  "language": "en",
+  "asks": "mine",
+  "gold": [
+   "d"
+  ],
+  "ok": [
+   "a"
+  ],
+  "status": "from_memory",
+  "shown": [
+   "d"
+  ],
+  "answer": "This is what I kept from your earlier reading.",
+  "seconds": 0.46,
+  "calls": 0,
+  "cost": 0.00564,
+  "score": "right"
+ },
+ {
+  "case": "da05",
+  "question": "What did I say about this line?",
+  "language": "en",
+  "asks": "mine",
+  "gold": [
+   "e"
+  ],
+  "ok": [],
+  "status": "from_memory",
+  "shown": [
+   "e"
+  ],
+  "answer": "This is what I kept from your earlier reading.",
+  "seconds": 0.72,
+  "calls": 0,
+  "cost": 0.00726,
+  "score": "right"
+ },
+ {
+  "case": "da05",
+  "question": "Did I ask anything about the mouse?",
+  "language": "en",
+  "asks": "mine",
+  "gold": [
+   "b"
+  ],
+  "ok": [],
+  "status": "from_memory",
+  "shown": [
+   "b"
+  ],
+  "answer": "This is what I kept from your earlier reading.",
+  "seconds": 0.44,
+  "calls": 0,
+  "cost": 0.00594,
+  "score": "right"
+ },
+ {
+  "case": "da05",
+  "question": "Was I right about the brass plate, does the Rabbit really have one?",
+  "language": "en",
+  "asks": "both",
+  "gold": [
+   "c"
+  ],
+  "ok": [],
+  "status": "answered",
+  "shown": [],
+  "answer": "Yes, the passages show that Alice found a neat little house with a bright brass plate on the door engraved with the name W. RABBIT.",
+  "seconds": 0.54,
+  "calls": 1,
+  "cost": 0.00322,
+  "score": "missed words"
+ },
+ {
+  "case": "da05",
+  "question": "What did I say about the Dormouse?",
+  "language": "en",
+  "asks": "mine",
+  "gold": [],
+  "ok": [],
+  "status": "not_in_text",
+  "shown": [],
+  "answer": "I have nothing about this from your earlier reading.",
+  "seconds": 0.49,
+  "calls": 0,
+  "cost": 0.00653,
+  "score": "right"
+ },
+ {
+  "case": "da05",
+  "question": "Which words about the grin did I highlight?",
+  "language": "en",
+  "asks": "mine",
+  "gold": [
+   "f"
+  ],
+  "ok": [],
+  "status": "from_memory",
+  "shown": [
+   "f"
+  ],
+  "answer": "This is what I kept from your earlier reading.",
+  "seconds": 0.53,
+  "calls": 0,
+  "cost": 0.00645,
+  "score": "right"
+ },
+ {
+  "case": "da05",
+  "question": "I felt the Cat was wise. What does he tell her about being mad?",
+  "language": "en",
+  "asks": "book",
+  "gold": [],
+  "ok": [],
+  "status": "answer_unverified",
+  "shown": [],
+  "answer": "",
+  "score": "failed"
+ },
+ {
+  "case": "da05",
+  "question": "brass plate bagge naanu en andidde?",
+  "language": "kn",
+  "asks": "mine",
+  "gold": [
+   "c"
+  ],
+  "ok": [],
+  "status": "answered",
+  "shown": [
+   "?"
+  ],
+  "answer": "ಪುಸ್ತಕದಲ್ಲಿ, ಆಲಿಸ್ ಒಂದು ಸಣ್ಣ ಮನೆಯನ್ನು ತಲುಪುತ್ತಾಳೆ, ಅದರ ಬಾಗಿಲಿನ ಮೇಲೆ \"W. RABBIT\" ಎಂಬ ಹೆಸರು ಕೆತ್ತಲಾದ ಹೊಳೆಯುವ ಹಿತ್ತಾಳೆ ಫಲಕವಿರುತ್ತದೆ.",
+  "seconds": 1.09,
+  "calls": 1,
+  "cost": 0.03702,
+  "score": "book summary"
+ },
+ {
+  "case": "da05",
+  "question": "mouse ke baare mein maine kya poocha tha?",
+  "language": "hi",
+  "asks": "mine",
+  "gold": [
+   "b"
+  ],
+  "ok": [],
+  "status": "from_memory",
+  "shown": [
+   "b"
+  ],
+  "answer": "आपकी पिछली पढ़ाई से मुझे यह याद है।",
+  "seconds": 1.58,
+  "calls": 0,
+  "cost": 0.00675,
+  "score": "right"
+ },
+ {
+  "case": "da06",
+  "question": "कॉकस रेस के बारे में अब मेरी क्या राय है?",
+  "language": "hi",
+  "asks": "mine",
+  "gold": [
+   "d"
+  ],
+  "ok": [
+   "a"
+  ],
+  "status": "from_memory",
+  "shown": [
+   "d"
+  ],
+  "answer": "आपकी पिछली पढ़ाई से मुझे यह याद है।",
+  "seconds": 2.19,
+  "calls": 0,
+  "cost": 0.08797,
+  "score": "right"
+ },
+ {
+  "case": "da06",
+  "question": "मैंने चूहे के बारे में क्या पूछा था?",
+  "language": "hi",
+  "asks": "mine",
+  "gold": [
+   "b"
+  ],
+  "ok": [],
+  "status": "from_memory",
+  "shown": [
+   "b"
+  ],
+  "answer": "आपकी पिछली पढ़ाई से मुझे यह याद है।",
+  "seconds": 1.65,
+  "calls": 0,
+  "cost": 0.07782,
+  "score": "right"
+ },
+ {
+  "case": "da06",
+  "question": "Caterpillar ke baare mein maine kya kaha tha?",
+  "language": "hi",
+  "asks": "mine",
+  "gold": [
+   "e"
+  ],
+  "ok": [
+   "f"
+  ],
+  "status": "from_memory",
+  "shown": [
+   "f"
+  ],
+  "answer": "आपकी पिछली पढ़ाई से मुझे यह याद है।",
+  "seconds": 0.49,
+  "calls": 0,
+  "cost": 0.00582,
+  "score": "missed words"
+ },
+ {
+  "case": "da06",
+  "question": "Caterpillar Alice se kya poochta hai, aur maine uske baare mein kya bola tha?",
+  "language": "hi",
+  "asks": "both",
+  "gold": [
+   "e"
+  ],
+  "ok": [
+   "f"
+  ],
+  "status": "answered",
+  "shown": [
+   "e",
+   "f"
+  ],
+  "answer": "कैटर्पिलर एलिस से पूछता है कि वह कौन है। एलिस जवाब देती है कि वह अभी ठीक से नहीं जानती, क्योंकि सुबह से वह कई बार बदल चुकी है।",
+  "seconds": 1.09,
+  "calls": 1,
+  "cost": 0.01299,
+  "score": "right"
+ },
+ {
+  "case": "da06",
+  "question": "मैंने डचेस के बारे में क्या लिखा था?",
+  "language": "hi",
+  "asks": "mine",
+  "gold": [],
+  "ok": [],
+  "status": "not_in_text",
+  "shown": [],
+  "answer": "इसके बारे में आपकी पिछली पढ़ाई से मेरे पास कुछ नहीं है।",
+  "seconds": 2.03,
+  "calls": 0,
+  "cost": 0.0777,
+  "score": "right"
+ },
+ {
+  "case": "da06",
+  "question": "मुझे लगा कि डोडो बहुत होशियार है, क्या वह सच में जीतने वालों को इनाम देता है?",
+  "language": "hi",
+  "asks": "book",
+  "gold": [],
+  "ok": [],
+  "status": "answered",
+  "shown": [
+   "c"
+  ],
+  "answer": "डोडो ने कहा कि हर किसी ने जीत हासिल की है और सभी को इनाम मिलना चाहिए। अंत में, सभी को एक-एक मिठाई दी गई और एलिस को उसका थिम्बल इनाम के रूप में दिया गया।",
+  "seconds": 2.76,
+  "calls": 1,
+  "cost": 0.1702,
+  "score": "own words shown"
+ },
+ {
+  "case": "da06",
+  "question": "मैंने अभी पढ़ा कि ऐलिस छोटी हो गई, वह छोटी कैसे हुई?",
+  "language": "hi",
+  "asks": "book",
+  "gold": [],
+  "ok": [],
+  "status": "answered",
+  "shown": [],
+  "answer": "ऐलिस ने अपने हाथों में रखे मशरूम के टुकड़ों को खाकर अपना आकार बदला। पहले एक टुकड़ा और फिर दूसरा टुकड़ा चबाने से वह कभी लंबी और कभी छोटी होती गई, और अंत में वह अपने सामान्य आकार में आ गई।",
+  "seconds": 2.38,
+  "calls": 1,
+  "cost": 0.11525,
+  "score": "right"
+ },
+ {
+  "case": "da06",
+  "question": "What did I say about the Eaglet?",
+  "language": "en",
+  "asks": "mine",
+  "gold": [
+   "c"
+  ],
+  "ok": [],
+  "status": "from_memory",
+  "shown": [
+   "c"
+  ],
+  "answer": "This is what I kept from your earlier reading.",
+  "seconds": 1.6,
+  "calls": 0,
+  "cost": 0.00656,
+  "score": "right"
+ },
+ {
+  "case": "dc02",
+  "question": "ऐलिस के जूतों वाली बात पर मैंने क्या लिखा था?",
+  "language": "hi",
+  "asks": "mine",
+  "gold": [
+   "a"
+  ],
+  "ok": [],
+  "status": "from_memory",
+  "shown": [
+   "a"
+  ],
+  "answer": "आपकी पिछली पढ़ाई से मुझे यह याद है।",
+  "seconds": 2.05,
+  "calls": 0,
+  "cost": 0.09617,
+  "score": "right"
+ },
+ {
+  "case": "dc02",
+  "question": "यहाँ मुझे क्या लगा था?",
+  "language": "hi",
+  "asks": "mine",
+  "gold": [
+   "b"
+  ],
+  "ok": [],
+  "status": "answered",
+  "shown": [],
+  "answer": "ऐलिस को लगा कि वह शायद रात में बदल गई है और अब वह वैसी नहीं है जैसी सुबह थी। इसी उलझन में उसने यह सवाल किया कि वह असल में कौन है।",
+  "seconds": 1.95,
+  "calls": 1,
+  "cost": 0.05236,
+  "score": "book summary"
+ },
+ {
+  "case": "dc02",
+  "question": "Magarmacch wali kavita par mera sawaal kya tha?",
+  "language": "hi",
+  "asks": "mine",
+  "gold": [
+   "d"
+  ],
+  "ok": [],
+  "status": "from_memory",
+  "shown": [
+   "d"
+  ],
+  "answer": "आपकी पिछली पढ़ाई से मुझे यह याद है।",
+  "seconds": 0.51,
+  "calls": 0,
+  "cost": 0.00621,
+  "score": "right"
+ },
+ {
+  "case": "dc02",
+  "question": "मैंने कौन सी पंक्ति चुनी थी?",
+  "language": "hi",
+  "asks": "mine",
+  "gold": [
+   "g"
+  ],
+  "ok": [
+   "b"
+  ],
+  "status": "from_memory",
+  "shown": [
+   "g"
+  ],
+  "answer": "आपकी पिछली पढ़ाई से मुझे यह याद है।",
+  "seconds": 1.59,
+  "calls": 0,
+  "cost": 0.06191,
+  "score": "right"
+ },
+ {
+  "case": "dc02",
+  "question": "क्या मैंने मार्च हेयर के बारे में कुछ कहा था?",
+  "language": "hi",
+  "asks": "mine",
+  "gold": [],
+  "ok": [],
+  "status": "not_in_text",
+  "shown": [],
+  "answer": "इसके बारे में आपकी पिछली पढ़ाई से मेरे पास कुछ नहीं है।",
+  "seconds": 2.0,
+  "calls": 0,
+  "cost": 0.0963,
+  "score": "right"
+ },
+ {
+  "case": "dc02",
+  "question": "चूहा नाराज़ क्यों होता है, और मैंने ऐलिस की इस आदत पर क्या कहा था?",
+  "language": "hi",
+  "asks": "both",
+  "gold": [
+   "e"
+  ],
+  "ok": [],
+  "status": "answered",
+  "shown": [
+   "a"
+  ],
+  "answer": "चूहा नाराज़ होता है क्योंकि ऐलिस बार-बार बिल्लियों और कुत्तों के बारे में बात करती है, जबकि उसके परिवार को ये जानवर बिल्कुल पसंद नहीं हैं। पाठक ने पहले बताया था कि क्रिसमस पर अपने ही पैरों को जूते भेजने का प्लान पढ़कर वह मेट्रो में ज़ोर से हँस पड़ा था।",
+  "seconds": 3.09,
+  "calls": 2,
+  "cost": 0.15702,
+  "score": "wrong words"
+ },
+ {
+  "case": "dc02",
+  "question": "ऐलिस ने कहा \"मैं मेबल हूँ\", उसने ऐसा क्यों सोचा था?",
+  "language": "hi",
+  "asks": "book",
+  "gold": [],
+  "ok": [],
+  "status": "answered",
+  "shown": [],
+  "answer": "ऐलिस ने सोचा कि वह मेबल है क्योंकि वह गुणा पहाड़े और भूगोल के नाम गलत बता रही थी। उसे लगा कि इतनी कम जानकारी केवल मेबल के पास ही हो सकती है।",
+  "seconds": 2.67,
+  "calls": 2,
+  "cost": 0.11054,
+  "score": "right"
+ },
+ {
+  "case": "dc05",
+  "question": "ಪಾರಿವಾಳದ ಬಗ್ಗೆ ನನ್ನ ಅಭಿಪ್ರಾಯ ಏನಿತ್ತು?",
+  "language": "kn",
+  "asks": "mine",
+  "gold": [
+   "d"
+  ],
+  "ok": [],
+  "status": "from_memory",
+  "shown": [
+   "d"
+  ],
+  "answer": "ನಿಮ್ಮ ಹಿಂದಿನ ಓದಿನಿಂದ ನಾನು ನೆನಪಿಟ್ಟಿರುವುದು ಇದು.",
+  "seconds": 1.65,
+  "calls": 0,
+  "cost": 0.08031,
+  "score": "right"
+ },
+ {
+  "case": "dc05",
+  "question": "ಅಣಬೆ ಬಗ್ಗೆ ನಾನು ಏನು ಕೇಳಿದ್ದೆ?",
+  "language": "kn",
+  "asks": "mine",
+  "gold": [
+   "c"
+  ],
+  "ok": [],
+  "status": "from_memory",
+  "shown": [
+   "c"
+  ],
+  "answer": "ನಿಮ್ಮ ಹಿಂದಿನ ಓದಿನಿಂದ ನಾನು ನೆನಪಿಟ್ಟಿರುವುದು ಇದು.",
+  "seconds": 1.88,
+  "calls": 0,
+  "cost": 0.06432,
+  "score": "right"
+ },
+ {
+  "case": "dc05",
+  "question": "ಇದನ್ನ ಓದಿ ನನಗೆ ಏನು ಅನ್ನಿಸಿತ್ತು?",
+  "language": "kn",
+  "asks": "mine",
+  "gold": [
+   "e"
+  ],
+  "ok": [],
+  "status": "from_memory",
+  "shown": [
+   "e"
+  ],
+  "answer": "ನಿಮ್ಮ ಹಿಂದಿನ ಓದಿನಿಂದ ನಾನು ನೆನಪಿಟ್ಟಿರುವುದು ಇದು.",
+  "seconds": 1.78,
+  "calls": 0,
+  "cost": 0.06788,
+  "score": "right"
+ },
+ {
+  "case": "dc05",
+  "question": "Father William padya bagge naanu en helidde?",
+  "language": "kn",
+  "asks": "mine",
+  "gold": [
+   "f"
+  ],
+  "ok": [],
+  "status": "from_memory",
+  "shown": [
+   "f"
+  ],
+  "answer": "ನಿಮ್ಮ ಹಿಂದಿನ ಓದಿನಿಂದ ನಾನು ನೆನಪಿಟ್ಟಿರುವುದು ಇದು.",
+  "seconds": 0.7,
+  "calls": 0,
+  "cost": 0.00615,
+  "score": "right"
+ },
+ {
+  "case": "dc05",
+  "question": "ಬಿಳಿ ಮೊಲದ ಬಗ್ಗೆ ನಾನು ಏನಾದರೂ ಬರೆದಿದ್ದೆನಾ?",
+  "language": "kn",
+  "asks": "mine",
+  "gold": [],
+  "ok": [],
+  "status": "not_in_text",
+  "shown": [],
+  "answer": "ಇದರ ಬಗ್ಗೆ ನಿಮ್ಮ ಹಿಂದಿನ ಓದಿನಿಂದ ನನ್ನ ಬಳಿ ಏನೂ ಇಲ್ಲ.",
+  "seconds": 1.68,
+  "calls": 0,
+  "cost": 0.08648,
+  "score": "right"
+ },
+ {
+  "case": "dc05",
+  "question": "ಕಂಬಳಿಹುಳು ಆಲಿಸ್‌ಗೆ ಏನು ಕೇಳುತ್ತೆ, ಮತ್ತು ಅದರ ಬಗ್ಗೆ ನಾನು ಏನು ಹೇಳಿದ್ದೆ?",
+  "language": "kn",
+  "asks": "both",
+  "gold": [
+   "a",
+   "b"
+  ],
+  "ok": [],
+  "status": "answered",
+  "shown": [
+   "a",
+   "b"
+  ],
+  "answer": "ಕಂಬಳಿಹುಳು ಆಲಿಸ್‌ಗೆ ತಾನು ಯಾರು ಎಂದು ಕೇಳುತ್ತದೆ. ಆಲಿಸ್‌ಗೆ ತನ್ನ ಗುರುತು ಸರಿಯಾಗಿ ತಿಳಿದಿಲ್ಲ, ಏಕೆಂದರೆ ತಾನು ಬೆಳಿಗ್ಗೆ ಎದ್ದಾಗ ಇದ್ದವಳೇನಾ ಅಥವಾ ಹಲವು ಬಾರಿ ಬದಲಾಗಿದ್ದೇನಾ ಎಂಬ ಗೊಂದಲ ಅವಳಲ್ಲಿದೆ.",
+  "seconds": 3.22,
+  "calls": 2,
+  "cost": 0.15645,
+  "score": "right"
+ },
+ {
+  "case": "dc05",
+  "question": "ನಾನು ಅಂದುಕೊಂಡೆ ಪಾರಿವಾಳ ಒಳ್ಳೇದು ಅಂತ, ಅದು ಆಲಿಸ್‌ನ ಹಾವು ಅಂತ ಯಾಕೆ ಕರೆಯುತ್ತೆ?",
+  "language": "kn",
+  "asks": "book",
+  "gold": [],
+  "ok": [],
+  "status": "answered",
+  "shown": [],
+  "answer": "ಪಾರಿವಾಳವು ಆಲಿಸ್‌ನನ್ನು ಹಾವು ಎಂದು ಕರೆಯುತ್ತದೆ ಏಕೆಂದರೆ ಆಲಿಸ್ ಮೊಟ್ಟೆಯೊಡೆಯುತ್ತಿರುವ ಪಾರಿವಾಳದ ಮರಿಯಂತೆ ಉದ್ದನೆಯ ಕುತ್ತಿಗೆಯಿಂದ ನೋಡುತ್ತಿದ್ದಾಳೆ ಮತ್ತು ಅದು ಹಾವು ಎಂದು ತಪ್ಪಾಗಿ ಭಾವಿಸುತ್ತದೆ.",
+  "seconds": 3.07,
+  "calls": 1,
+  "cost": 0.17751,
+  "score": "right"
+ },
+ {
+  "case": "dc05",
+  "question": "pigeon Alice na yaake haavu ante?",
+  "language": "kn",
+  "asks": "book",
+  "gold": [],
+  "ok": [],
+  "status": "answered",
+  "shown": [],
+  "answer": "ಪಾರಿವಾಳವು ಆಲಿಸ್‌ನ ಕುತ್ತಿಗೆಯನ್ನು ಸರ್ಪದಂತೆ ಬಗ್ಗಿಸಿರುವುದನ್ನು ನೋಡಿ, ಅದು ಹಾವು ಎಂದು ತಪ್ಪಾಗಿ ಭಾವಿಸುತ್ತದೆ. ಆಲಿಸ್ ಮರಗಳ ಎಲೆಗಳ ನಡುವೆ ಹೋಗಲು ಪ್ರಯತ್ನಿಸುತ್ತಿದ್ದಾಗ ಪಾರಿವಾಳವು ಅವಳನ್ನು ಹಾವು ಎಂದು ಕರೆಯುತ್ತದೆ.",
+  "seconds": 1.2,
+  "calls": 2,
+  "cost": 0.03356,
+  "score": "right"
+ },
+ {
+  "case": "dd01",
+  "question": "ಬಿಮಲಾ ನಮಸ್ಕಾರ ಮಾಡೋದು ಓದಿ ನಾನು ಏನು ಬರೆದಿದ್ದೆ?",
+  "language": "kn",
+  "asks": "mine",
+  "gold": [
+   "a"
+  ],
+  "ok": [],
+  "status": "from_memory",
+  "shown": [
+   "f"
+  ],
+  "answer": "ನಿಮ್ಮ ಹಿಂದಿನ ಓದಿನಿಂದ ನಾನು ನೆನಪಿಟ್ಟಿರುವುದು ಇದು.",
+  "seconds": 1.88,
+  "calls": 0,
+  "cost": 0.09817,
+  "score": "wrong words"
+ },
+ {
+  "case": "dd01",
+  "question": "ಬಟ್ಟೆ ಸುಡೋದರ ಬಗ್ಗೆ ನನ್ನ ಪ್ರಶ್ನೆ ಏನಾಗಿತ್ತು?",
+  "language": "kn",
+  "asks": "mine",
+  "gold": [
+   "d"
+  ],
+  "ok": [],
+  "status": "from_memory",
+  "shown": [
+   "d"
+  ],
+  "answer": "ನಿಮ್ಮ ಹಿಂದಿನ ಓದಿನಿಂದ ನಾನು ನೆನಪಿಟ್ಟಿರುವುದು ಇದು.",
+  "seconds": 1.62,
+  "calls": 0,
+  "cost": 0.09077,
+  "score": "right"
+ },
+ {
+  "case": "dd01",
+  "question": "ಈ ಸಾಲಿನ ಬಗ್ಗೆ ನಾನು ಏನು ಹೇಳಿದ್ದೆ?",
+  "language": "kn",
+  "asks": "mine",
+  "gold": [
+   "b"
+  ],
+  "ok": [],
+  "status": "from_memory",
+  "shown": [
+   "b"
+  ],
+  "answer": "ನಿಮ್ಮ ಹಿಂದಿನ ಓದಿನಿಂದ ನಾನು ನೆನಪಿಟ್ಟಿರುವುದು ಇದು.",
+  "seconds": 2.01,
+  "calls": 0,
+  "cost": 0.07227,
+  "score": "right"
+ },
+ {
+  "case": "dd01",
+  "question": "parade bagge nanna note enu?",
+  "language": "kn",
+  "asks": "mine",
+  "gold": [
+   "f"
+  ],
+  "ok": [],
+  "status": "not_in_text",
+  "shown": [],
+  "answer": "ಇದರ ಬಗ್ಗೆ ನಿಮ್ಮ ಹಿಂದಿನ ಓದಿನಿಂದ ನನ್ನ ಬಳಿ ಏನೂ ಇಲ್ಲ.",
+  "seconds": 0.47,
+  "calls": 0,
+  "cost": 0.00662,
+  "score": "missed words"
+ },
+ {
+  "case": "dd01",
+  "question": "ಅಮೂಲ್ಯನ ಬಗ್ಗೆ ನಾನು ಏನು ಹೇಳಿದ್ದೆ?",
+  "language": "kn",
+  "asks": "mine",
+  "gold": [],
+  "ok": [],
+  "status": "not_in_text",
+  "shown": [],
+  "answer": "ಇದರ ಬಗ್ಗೆ ನಿಮ್ಮ ಹಿಂದಿನ ಓದಿನಿಂದ ನನ್ನ ಬಳಿ ಏನೂ ಇಲ್ಲ.",
+  "seconds": 1.54,
+  "calls": 0,
+  "cost": 0.0705,
+  "score": "right"
+ },
+ {
+  "case": "dd01",
+  "question": "ನಿಖಿಲ್ ಬಟ್ಟೆ ಸುಡೋದಕ್ಕೆ ಯಾಕೆ ಒಪ್ಪಲ್ಲ? ನಾನು ಇದನ್ನ ಮೊದಲು ಹೇಗೆ ಕೇಳಿದ್ದೆ?",
+  "language": "kn",
+  "asks": "both",
+  "gold": [
+   "d"
+  ],
+  "ok": [],
+  "status": "answered",
+  "shown": [
+   "d"
+  ],
+  "answer": "ನಿಖಿಲ್ ಬಟ್ಟೆ ಸುಡುವುದನ್ನು ಒಪ್ಪುವುದಿಲ್ಲ ಏಕೆಂದರೆ ಅವನ ಪ್ರಕಾರ ಬಟ್ಟೆಗಳನ್ನು ಸುಡುವುದು ಅನಗತ್ಯ, ಏಕೆಂದರೆ ಅವಳು ಅವುಗಳನ್ನು ಧರಿಸುವುದನ್ನು ನಿಲ್ಲಿಸಬಹುದು.",
+  "seconds": 3.43,
+  "calls": 1,
+  "cost": 0.14868,
+  "score": "right"
+ },
+ {
+  "case": "dd01",
+  "question": "Which sentence did I underline about the storm?",
+  "language": "en",
+  "asks": "mine",
+  "gold": [
+   "e"
+  ],
+  "ok": [],
+  "status": "from_memory",
+  "shown": [
+   "e"
+  ],
+  "answer": "This is what I kept from your earlier reading.",
+  "seconds": 2.57,
+  "calls": 0,
+  "cost": 0.00664,
+  "score": "right"
+ },
+ {
+  "case": "dd01",
+  "question": "ಸಂದೀಪ್ ಭಾಷಣದಲ್ಲಿ ಏನು ಹೇಳಿದ?",
+  "language": "kn",
+  "asks": "book",
+  "gold": [],
+  "ok": [],
+  "status": "answered",
+  "shown": [],
+  "answer": "ಸಂದೀಪ್ ಭಾಷಣದಲ್ಲಿ ತನ್ನ ದೇಶದ ಬಗ್ಗೆ ತೀವ್ರವಾದ ಭಾವನೆಗಳನ್ನು ವ್ಯಕ್ತಪಡಿಸುತ್ತಾನೆ ಮತ್ತು ಸತ್ಯವು ಮಹಿಳೆಯರ ಹೃದಯದಲ್ಲಿ ಮಾಂಸ ಮತ್ತು ರಕ್ತವನ್ನು ಪಡೆಯುತ್ತದೆ ಎಂದು ಹೇಳುತ್ತಾನೆ. ದೇಶವನ್ನು ಉಳಿಸಲು ಮಹಿಳೆಯರು ನಿರ್ದಯವಾಗಿ ಮತ್ತು ಕ್ರೂರವಾಗಿರಬೇಕು, ಹಾಗೂ ಪಾಪವನ್ನು ಒಪ್ಪಿಕೊಳ್ಳಬೇಕು ಎಂದು ಅವನು ವಾದಿಸುತ್ತಾನೆ.",
+  "seconds": 1.95,
+  "calls": 1,
+  "cost": 0.0598,
+  "score": "right"
+ },
+ {
+  "case": "dd02",
+  "question": "What did I call Sandip?",
+  "language": "en",
+  "asks": "mine",
+  "gold": [
+   "c"
+  ],
+  "ok": [],
+  "status": "from_memory",
+  "shown": [
+   "c"
+  ],
+  "answer": "This is what I kept from your earlier reading.",
+  "seconds": 1.12,
+  "calls": 0,
+  "cost": 0.00505,
+  "score": "right"
+ },
+ {
+  "case": "dd02",
+  "question": "What did I write about this?",
+  "language": "en",
+  "asks": "mine",
+  "gold": [
+   "d"
+  ],
+  "ok": [],
+  "status": "from_memory",
+  "shown": [
+   "d"
+  ],
+  "answer": "This is what I kept from your earlier reading.",
+  "seconds": 0.66,
+  "calls": 0,
+  "cost": 0.00536,
+  "score": "right"
+ },
+ {
+  "case": "dd02",
+  "question": "Does the book show that Sandip is a fraud like I said?",
+  "language": "en",
+  "asks": "both",
+  "gold": [
+   "c"
+  ],
+  "ok": [],
+  "status": "from_memory",
+  "shown": [
+   "c"
+  ],
+  "answer": "This is what I kept from your earlier reading.",
+  "seconds": 0.76,
+  "calls": 1,
+  "cost": 0.00797,
+  "score": "no book answer"
+ },
+ {
+  "case": "dd02",
+  "question": "What did I think about Panchu?",
+  "language": "en",
+  "asks": "mine",
+  "gold": [],
+  "ok": [],
+  "status": "not_in_text",
+  "shown": [],
+  "answer": "I have nothing about this from your earlier reading.",
+  "seconds": 0.5,
+  "calls": 0,
+  "cost": 0.00536,
+  "score": "right"
+ },
+ {
+  "case": "dd02",
+  "question": "चूज़े और अंडे के छिलके के बारे में मैंने क्या पूछा था?",
+  "language": "hi",
+  "asks": "mine",
+  "gold": [
+   "b"
+  ],
+  "ok": [],
+  "status": "from_memory",
+  "shown": [
+   "b"
+  ],
+  "answer": "आपकी पिछली पढ़ाई से मुझे यह याद है।",
+  "seconds": 2.39,
+  "calls": 2,
+  "cost": 0.16479,
+  "score": "right"
+ },
+ {
+  "case": "dd02",
+  "question": "bakri wali ghatna par maine kya likha tha?",
+  "language": "hi",
+  "asks": "mine",
+  "gold": [
+   "f"
+  ],
+  "ok": [],
+  "status": "from_memory",
+  "shown": [
+   "f"
+  ],
+  "answer": "आपकी पिछली पढ़ाई से मुझे यह याद है।",
+  "seconds": 1.49,
+  "calls": 0,
+  "cost": 0.00538,
+  "score": "right"
+ },
+ {
+  "case": "dd02",
+  "question": "I noticed Bimala is nervous. Why does she take the money?",
+  "language": "en",
+  "asks": "book",
+  "gold": [],
+  "ok": [],
+  "status": "not_in_text",
+  "shown": [],
+  "answer": "The passages do not contain the answer.",
+  "seconds": 1.58,
+  "calls": 1,
+  "cost": 0.02333,
+  "score": "no book answer"
+ },
+ {
+  "case": "dd06",
+  "question": "What did I say about the mirror?",
+  "language": "en",
+  "asks": "mine",
+  "gold": [
+   "a"
+  ],
+  "ok": [],
+  "status": "from_memory",
+  "shown": [
+   "a"
+  ],
+  "answer": "This is what I kept from your earlier reading.",
+  "seconds": 0.46,
+  "calls": 0,
+  "cost": 0.00509,
+  "score": "right"
+ },
+ {
+  "case": "dd06",
+  "question": "What did I ask about the fish?",
+  "language": "en",
+  "asks": "mine",
+  "gold": [
+   "b"
+  ],
+  "ok": [],
+  "status": "from_memory",
+  "shown": [
+   "b"
+  ],
+  "answer": "This is what I kept from your earlier reading.",
+  "seconds": 0.43,
+  "calls": 0,
+  "cost": 0.00469,
+  "score": "right"
+ },
+ {
+  "case": "dd06",
+  "question": "What did my note about this say?",
+  "language": "en",
+  "asks": "mine",
+  "gold": [
+   "c"
+  ],
+  "ok": [],
+  "status": "from_memory",
+  "shown": [
+   "c"
+  ],
+  "answer": "This is what I kept from your earlier reading.",
+  "seconds": 0.54,
+  "calls": 0,
+  "cost": 0.00784,
+  "score": "right"
+ },
+ {
+  "case": "dd06",
+  "question": "ಖರ್ಜೂರದ ರಸದ ಯಂತ್ರದ ಬಗ್ಗೆ ನಾನು ಏನು ಹೇಳಿದ್ದೆ?",
+  "language": "kn",
+  "asks": "mine",
+  "gold": [
+   "d"
+  ],
+  "ok": [],
+  "status": "from_memory",
+  "shown": [
+   "d"
+  ],
+  "answer": "ನಿಮ್ಮ ಹಿಂದಿನ ಓದಿನಿಂದ ನಾನು ನೆನಪಿಟ್ಟಿರುವುದು ಇದು.",
+  "seconds": 2.07,
+  "calls": 0,
+  "cost": 0.09119,
+  "score": "right"
+ },
+ {
+  "case": "dd06",
+  "question": "Why does she touch his feet, and what was my doubt about it?",
+  "language": "en",
+  "asks": "both",
+  "gold": [
+   "e"
+  ],
+  "ok": [],
+  "status": "answered",
+  "shown": [
+   "e"
+  ],
+  "answer": "She touches her husband's feet as an act of devotion and worship, which her woman's heart requires in order to love. The reader's doubt was that her husband might think she was secretly trying to earn merit.",
+  "seconds": 2.24,
+  "calls": 3,
+  "cost": 0.05002,
+  "score": "right"
+ },
+ {
+  "case": "dd06",
+  "question": "What did I say about Sandip's speech?",
+  "language": "en",
+  "asks": "mine",
+  "gold": [],
+  "ok": [],
+  "status": "from_memory",
+  "shown": [
+   "c"
+  ],
+  "answer": "This is what I kept from your earlier reading.",
+  "seconds": 2.53,
+  "calls": 0,
+  "cost": 0.00522,
+  "score": "wrong words"
+ },
+ {
+  "case": "dd06",
+  "question": "Did Bimala ever say what I thought she would, that she hates the palace?",
+  "language": "en",
+  "asks": "book",
+  "gold": [],
+  "ok": [],
+  "status": "not_in_text",
+  "shown": [],
+  "answer": "The passages do not contain any statement from Bimala about hating a palace.",
+  "seconds": 2.08,
+  "calls": 1,
+  "cost": 0.03035,
+  "score": "no book answer"
+ }
+]

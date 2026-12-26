@@ -50,7 +50,7 @@ from serene_reads.reading import highlights, progress
 
 FOLDER = ROOT / "backend/evals/memory"
 AT_ONCE = 6
-PACE = 1.3  # Seconds between two model calls. The provider limits calls per minute.
+PACE = 2.2  # Seconds between two questions. Each makes two calls, and the provider has a limit.
 
 
 def load(name: str) -> tuple[list[dict[str, Any]], dict[str, dict[str, Any]]]:
@@ -262,7 +262,9 @@ class World:
 
     def __init__(self, url: str, settings: Settings, repeat: int) -> None:
         self.url, self.repeat = url, repeat
-        self.shown: dict[UUID, list[str]] = {}  # What the model saw for the last question.
+        # What `recall` found for the last question. Since phase 6.1 these are candidates, and only
+        # `noted` tells what the reader saw.
+        self.shown: dict[UUID, list[str]] = {}
         original = recall.recall
 
         async def traced(conn: Any, reader: UUID, *rest: Any) -> Any:
@@ -356,8 +358,16 @@ def utf16_length(text: str) -> int:
     return len(text.encode("utf-16-le")) // 2
 
 
+def event_keys(keys: list[str]) -> set[str]:
+    """The frozen notes write "correction:a" for the event that the run calls "a". Without this,
+    each corrected memory counted as lost (phase 6.1)."""
+    return {key.removeprefix("correction:") for key in keys}
+
+
 def fits(memory: dict[str, Any], fact: dict[str, Any]) -> bool:
-    return memory["kind"] in fact["kinds"] and bool(set(memory["evidence"]) & set(fact["evidence"]))
+    return memory["kind"] in fact["kinds"] and bool(
+        set(memory["evidence"]) & event_keys(fact["evidence"])
+    )
 
 
 def score(results: list[dict[str, Any]], notes: dict[str, dict[str, Any]]) -> dict[str, Any]:
@@ -383,7 +393,7 @@ def score(results: list[dict[str, Any]], notes: dict[str, dict[str, Any]]) -> di
         mentioned = [bool(a["notes"]) for a in samples]
         follow[note["follow_up"]["use"]] += mentioned
         # A wish shapes the answer without a note, so the memory that was used counts here.
-        proof = set(note["follow_up"]["evidence"])
+        proof = event_keys(note["follow_up"]["evidence"])
         right = {m["text"] for m in active if proof & set(m["evidence"])}
         if note["follow_up"]["use"] == "must":
             needed["scenarios"] += 1

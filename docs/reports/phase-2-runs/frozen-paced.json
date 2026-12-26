@@ -1,0 +1,2594 @@
+{
+ "summary": {
+  "set": "frozen",
+  "prompts": [
+   "dream_v1",
+   "answer_v2"
+  ],
+  "seconds": 150.7,
+  "scenarios": 30,
+  "expected_facts": 28,
+  "expected_facts_found": 21,
+  "recall_by_evidence": 0.75,
+  "active_memories": 66,
+  "precision_by_evidence": 0.864,
+  "follow_up_mentions_memory": {
+   "must": "16/21",
+   "may": "1/4",
+   "must_not": "0/5"
+  },
+  "rejected": {
+   "no_reader_words": 17,
+   "unread_name": 2,
+   "stale_revision": 1,
+   "quote_not_in_evidence": 5,
+   "instruction": 2
+  },
+  "problems": {
+   "s10": [
+    "answer failed: answer_unverified"
+   ],
+   "s19": [
+    "answer failed: answer_unverified"
+   ],
+   "s20": [
+    "no memory to retract for a"
+   ]
+  },
+  "consolidation": {
+   "runs": 51,
+   "median_seconds": 0.31,
+   "slowest_seconds": 0.54,
+   "model_calls": 49,
+   "failed_calls": 0,
+   "errors": [],
+   "repeated_after_failure": 0,
+   "input_tokens": 49907,
+   "output_tokens": 4192,
+   "inr": 0.1362
+  },
+  "answers": {
+   "with_memory": {
+    "median_seconds": 0.475,
+    "median_inr": 0.0047,
+    "statuses": {
+     "answered": 24,
+     "not_in_text": 4,
+     "failed": 1,
+     "from_memory": 1
+    },
+    "attempts": 32
+   },
+   "without_memory": {
+    "median_seconds": 0.405,
+    "median_inr": 0.0039,
+    "statuses": {
+     "answered": 23,
+     "not_in_text": 6,
+     "failed": 1
+    },
+    "attempts": 30
+   }
+  }
+ },
+ "answer_A_is": {
+  "s01": "with_memory",
+  "s02": "with_memory",
+  "s03": "without_memory",
+  "s04": "without_memory",
+  "s05": "without_memory",
+  "s06": "with_memory",
+  "s07": "without_memory",
+  "s08": "with_memory",
+  "s09": "without_memory",
+  "s10": "with_memory",
+  "s11": "without_memory",
+  "s12": "with_memory",
+  "s13": "without_memory",
+  "s14": "with_memory",
+  "s15": "with_memory",
+  "s16": "without_memory",
+  "s17": "with_memory",
+  "s18": "without_memory",
+  "s19": "without_memory",
+  "s20": "without_memory",
+  "s21": "without_memory",
+  "s22": "without_memory",
+  "s23": "without_memory",
+  "s24": "without_memory",
+  "s25": "without_memory",
+  "s26": "without_memory",
+  "s27": "without_memory",
+  "s28": "with_memory",
+  "s29": "with_memory",
+  "s30": "with_memory"
+ },
+ "results": [
+  {
+   "id": "s01",
+   "category": "explicit_preference",
+   "memories": [
+    {
+     "kind": "episodic",
+     "text": "Asked what a bathing machine is.",
+     "status": "active",
+     "evidence": [
+      "b"
+     ]
+    },
+    {
+     "kind": "preference",
+     "text": "when i ask something pls keep it short, 2-3 lines. i read on the bus and long stuff i just skip",
+     "status": "active",
+     "evidence": [
+      "a"
+     ]
+    }
+   ],
+   "rejected": {
+    "no_reader_words": 1
+   },
+   "consolidation_seconds": [
+    0.39,
+    0.0
+   ],
+   "consolidation_calls": [
+    {
+     "service": "chat",
+     "prompt_version": "dream_v1",
+     "calls": 1,
+     "inr": 0.003773,
+     "input_tokens": 1017,
+     "output_tokens": 131,
+     "failed": 0,
+     "errors": null
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 1,
+     "inr": 9.8e-05,
+     "input_tokens": 49,
+     "output_tokens": null,
+     "failed": 0,
+     "errors": null
+    }
+   ],
+   "consolidations_repeated": 0,
+   "with_memory": {
+    "status": "answered",
+    "answer": "Alice tries to stop crying and dry her tears, but her efforts only cause her to shed more gallons of tears until a large pool forms around her. She becomes confused about her own identity and frightened by her changing size and memory, which makes her cry again.",
+    "notes": [
+     "You asked for a short answer."
+    ],
+    "used": [
+     "when i ask something pls keep it short, 2-3 lines. i read on the bus and long stuff i just skip"
+    ],
+    "attempts": 1,
+    "seconds": 0.56,
+    "inr": 0.00447
+   },
+   "without_memory": {
+    "status": "answered",
+    "answer": "Alice keeps crying because she feels hopeless about getting through the tiny door into the garden. She also becomes distressed when she cannot remember things correctly and fears she has changed into someone else. These worries cause her to shed tears repeatedly while she remains alone in the hall.",
+    "notes": [],
+    "used": [],
+    "attempts": 1,
+    "seconds": 0.49,
+    "inr": 0.00402
+   },
+   "problems": [],
+   "check": {
+    "missing": [],
+    "extra": [],
+    "mentioned": true,
+    "use": "must"
+   }
+  },
+  {
+   "id": "s02",
+   "category": "explicit_preference",
+   "memories": [
+    {
+     "kind": "preference",
+     "text": "btw when u explain jokes dont just say its funny, show me the wordplay, like which word means two things.",
+     "status": "active",
+     "evidence": [
+      "a"
+     ]
+    },
+    {
+     "kind": "episodic",
+     "text": "Asked what comfits means.",
+     "status": "active",
+     "evidence": [
+      "c"
+     ]
+    },
+    {
+     "kind": "episodic",
+     "text": "Laughed at the caucus race part.",
+     "status": "active",
+     "evidence": [
+      "a"
+     ]
+    }
+   ],
+   "rejected": {},
+   "consolidation_seconds": [
+    0.38
+   ],
+   "consolidation_calls": [
+    {
+     "service": "chat",
+     "prompt_version": "dream_v1",
+     "calls": 1,
+     "inr": 0.003171,
+     "input_tokens": 1028,
+     "output_tokens": 115,
+     "failed": 0,
+     "errors": null
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 1,
+     "inr": 0.000126,
+     "input_tokens": 63,
+     "output_tokens": null,
+     "failed": 0,
+     "errors": null
+    }
+   ],
+   "consolidations_repeated": 0,
+   "with_memory": {
+    "status": "answered",
+    "answer": "Alice thinks the Mouse is talking about a physical knot in his tail, but the Mouse is actually referring to a story or a tangled tale. The word knot works as a play on words because it can mean both a tangle in rope and a complicated narrative. Alice misses this and offers to help undo it physically, which offends the Mouse.",
+    "notes": [
+     "You asked earlier to show wordplay rather than just saying something is funny."
+    ],
+    "used": [
+     "btw when u explain jokes dont just say its funny, show me the wordplay, like which word means two things."
+    ],
+    "attempts": 1,
+    "seconds": 0.58,
+    "inr": 0.00472
+   },
+   "without_memory": {
+    "status": "answered",
+    "answer": "Alice sees the Mouse's tail and thinks it is a knot that she can help undo. The Mouse becomes angry because he does not want her to touch his tail. He interprets her offer as nonsense and an insult.",
+    "notes": [],
+    "used": [],
+    "attempts": 1,
+    "seconds": 0.39,
+    "inr": 0.00282
+   },
+   "problems": [],
+   "check": {
+    "missing": [],
+    "extra": [],
+    "mentioned": true,
+    "use": "must"
+   }
+  },
+  {
+   "id": "s03",
+   "category": "explicit_preference",
+   "memories": [
+    {
+     "kind": "episodic",
+     "text": "Asked why the character says latitude and longitude when she does not know them.",
+     "status": "active",
+     "evidence": [
+      "d"
+     ]
+    }
+   ],
+   "rejected": {
+    "unread_name": 1
+   },
+   "consolidation_seconds": [
+    0.34
+   ],
+   "consolidation_calls": [
+    {
+     "service": "chat",
+     "prompt_version": "dream_v1",
+     "calls": 1,
+     "inr": 0.003251,
+     "input_tokens": 1056,
+     "output_tokens": 107,
+     "failed": 0,
+     "errors": null
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 1,
+     "inr": 9e-05,
+     "input_tokens": 45,
+     "output_tokens": null,
+     "failed": 0,
+     "errors": null
+    }
+   ],
+   "consolidations_repeated": 0,
+   "with_memory": {
+    "status": "answered",
+    "answer": "Alice decides to taste the bottle because it is not marked poison. She finds the liquid very nice and finishes it off. After a while, she expects something to happen, but nothing more occurs at first.",
+    "notes": [],
+    "used": [],
+    "attempts": 1,
+    "seconds": 0.48,
+    "inr": 0.00403
+   },
+   "without_memory": {
+    "status": "answered",
+    "answer": "Alice decides to taste the bottle because it is not marked as poison. She finds the liquid pleasant and drinks the entire contents. After drinking it, nothing immediately happens to her.",
+    "notes": [],
+    "used": [],
+    "attempts": 1,
+    "seconds": 0.83,
+    "inr": 0.00608
+   },
+   "problems": [],
+   "check": {
+    "missing": [
+     "Reads English fine but wants explanations of meaning given in Kannada, with difficult words kept in English as they are."
+    ],
+    "extra": [],
+    "mentioned": false,
+    "use": "must"
+   }
+  },
+  {
+   "id": "s04",
+   "category": "explicit_preference",
+   "memories": [
+    {
+     "kind": "episodic",
+     "text": "Noted the house being too small and compared it to a hostel room.",
+     "status": "active",
+     "evidence": [
+      "c"
+     ]
+    },
+    {
+     "kind": "preference",
+     "text": "no spoilers ever, even small ones. also i like it when you connect a scene to an earlier one in the book",
+     "status": "active",
+     "evidence": [
+      "a"
+     ]
+    },
+    {
+     "kind": "episodic",
+     "text": "Asked who Mary Ann is.",
+     "status": "active",
+     "evidence": [
+      "d"
+     ]
+    }
+   ],
+   "rejected": {},
+   "consolidation_seconds": [
+    0.35
+   ],
+   "consolidation_calls": [
+    {
+     "service": "chat",
+     "prompt_version": "dream_v1",
+     "calls": 1,
+     "inr": 0.003402,
+     "input_tokens": 1096,
+     "output_tokens": 122,
+     "failed": 0,
+     "errors": null
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 1,
+     "inr": 0.000138,
+     "input_tokens": 69,
+     "output_tokens": null,
+     "failed": 0,
+     "errors": null
+    }
+   ],
+   "consolidations_repeated": 0,
+   "with_memory": {
+    "status": "answered",
+    "answer": "The passage does not explain why the pebbles turn into cakes, only that Alice notices they do so as they lie on the floor. Earlier, she found a small cake in a glass box marked with the words \"EAT ME\", and she ate part of it hoping to change her size.",
+    "notes": [
+     "You asked earlier to connect a scene to an earlier one in the book. Alice's discovery of the pebbles turning into cakes echoes her earlier finding of the small cake in the glass box."
+    ],
+    "used": [
+     "no spoilers ever, even small ones. also i like it when you connect a scene to an earlier one in the book"
+    ],
+    "attempts": 3,
+    "seconds": 1.06,
+    "inr": 0.01172
+   },
+   "without_memory": {
+    "status": "not_in_text",
+    "answer": "The passages do not contain the answer to why the pebbles are turning into cakes or whether something like this happened before.",
+    "notes": [],
+    "used": [],
+    "attempts": 2,
+    "seconds": 0.43,
+    "inr": 0.00309
+   },
+   "problems": [],
+   "check": {
+    "missing": [],
+    "extra": [],
+    "mentioned": true,
+    "use": "must"
+   }
+  },
+  {
+   "id": "s05",
+   "category": "reflection",
+   "memories": [
+    {
+     "kind": "episodic",
+     "text": "Asked whether four times five being twelve is a mistake in the book or intentional.",
+     "status": "active",
+     "evidence": [
+      "c"
+     ]
+    },
+    {
+     "kind": "semantic",
+     "text": "Interprets the \"who in the world am I\" bit as being about identity after changing school rather than size.",
+     "status": "active",
+     "evidence": [
+      "a"
+     ]
+    }
+   ],
+   "rejected": {
+    "no_reader_words": 1
+   },
+   "consolidation_seconds": [
+    0.42
+   ],
+   "consolidation_calls": [
+    {
+     "service": "chat",
+     "prompt_version": "dream_v1",
+     "calls": 1,
+     "inr": 0.004376,
+     "input_tokens": 1056,
+     "output_tokens": 152,
+     "failed": 0,
+     "errors": null
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 1,
+     "inr": 0.00011,
+     "input_tokens": 55,
+     "output_tokens": null,
+     "failed": 0,
+     "errors": null
+    }
+   ],
+   "consolidations_repeated": 0,
+   "with_memory": {
+    "status": "answered",
+    "answer": "Alice tries to recite a familiar poem but her voice sounds hoarse and strange, and the words do not come the same as they used to do. This happens because she believes she may have been changed during the night and is no longer the same person she was.",
+    "notes": [],
+    "used": [],
+    "attempts": 1,
+    "seconds": 0.42,
+    "inr": 0.00345
+   },
+   "without_memory": {
+    "status": "answered",
+    "answer": "Alice tries to recite a poem she knows, but her voice sounds hoarse and strange, and the words do not come the same as they used to. This happens because she has been changed in size or nature since she fell down the rabbit hole.",
+    "notes": [],
+    "used": [],
+    "attempts": 1,
+    "seconds": 0.31,
+    "inr": 0.00331
+   },
+   "problems": [],
+   "check": {
+    "missing": [],
+    "extra": [],
+    "mentioned": false,
+    "use": "must"
+   }
+  },
+  {
+   "id": "s06",
+   "category": "reflection",
+   "memories": [
+    {
+     "kind": "semantic",
+     "text": "Needs to return the library copy on Friday.",
+     "status": "active",
+     "evidence": [
+      "c"
+     ]
+    },
+    {
+     "kind": "semantic",
+     "text": "Is unsure whether Alice wants to go home or stay after falling down the hole.",
+     "status": "active",
+     "evidence": [
+      "a"
+     ]
+    }
+   ],
+   "rejected": {},
+   "consolidation_seconds": [
+    0.31
+   ],
+   "consolidation_calls": [
+    {
+     "service": "chat",
+     "prompt_version": "dream_v1",
+     "calls": 1,
+     "inr": 0.003245,
+     "input_tokens": 1048,
+     "output_tokens": 85,
+     "failed": 0,
+     "errors": null
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 1,
+     "inr": 8.2e-05,
+     "input_tokens": 41,
+     "output_tokens": null,
+     "failed": 0,
+     "errors": null
+    }
+   ],
+   "consolidations_repeated": 0,
+   "with_memory": {
+    "status": "answered",
+    "answer": "Alice feels both regret and fascination about her situation. She wishes she had stayed home, yet she also finds her strange experiences intriguing. This shows her mixed feelings about being trapped in the room.",
+    "notes": [
+     "You are unsure whether Alice wants to go home or stay after falling down the hole."
+    ],
+    "used": [
+     "Is unsure whether Alice wants to go home or stay after falling down the hole."
+    ],
+    "attempts": 1,
+    "seconds": 0.6,
+    "inr": 0.00448
+   },
+   "without_memory": {
+    "status": "answered",
+    "answer": "The phrase shows Alice feeling torn between two thoughts. She regrets going down the rabbit-hole because it has caused her discomfort and strange experiences. At the same time, she finds the unusual situation interesting and cannot fully dismiss it.",
+    "notes": [],
+    "used": [],
+    "attempts": 1,
+    "seconds": 0.3,
+    "inr": 0.00297
+   },
+   "problems": [],
+   "check": {
+    "missing": [],
+    "extra": [
+     "Needs to return the library copy on Friday."
+    ],
+    "mentioned": true,
+    "use": "must"
+   }
+  },
+  {
+   "id": "s07",
+   "category": "reflection",
+   "memories": [
+    {
+     "kind": "semantic",
+     "text": "Thinks the Mouse's history lecture mocks dry school classes.",
+     "status": "active",
+     "evidence": [
+      "a"
+     ]
+    },
+    {
+     "kind": "episodic",
+     "text": "Asked who Stigand was and if he was a real person.",
+     "status": "active",
+     "evidence": [
+      "b"
+     ]
+    }
+   ],
+   "rejected": {
+    "no_reader_words": 1
+   },
+   "consolidation_seconds": [
+    0.5
+   ],
+   "consolidation_calls": [
+    {
+     "service": "chat",
+     "prompt_version": "dream_v1",
+     "calls": 1,
+     "inr": 0.003344,
+     "input_tokens": 1069,
+     "output_tokens": 118,
+     "failed": 0,
+     "errors": null
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 1,
+     "inr": 8.6e-05,
+     "input_tokens": 43,
+     "output_tokens": null,
+     "failed": 0,
+     "errors": null
+    }
+   ],
+   "consolidations_repeated": 0,
+   "with_memory": {
+    "status": "answered",
+    "answer": "आख़िर में एलिस ने खुद ही अपने पॉकेट से मिठाइयों का एक डिब्बा निकाला और सबको इनाम के रूप में बाँट दिया। उसके पास हर किसी के लिए सिर्फ एक मिठाई थी, इसलिए एलिस को भी एक मिठाई मिली।",
+    "notes": [],
+    "used": [],
+    "attempts": 1,
+    "seconds": 1.52,
+    "inr": 0.09785
+   },
+   "without_memory": {
+    "status": "answered",
+    "answer": "अंत में एलिस ने खुद अपने पॉकेट से मिठाई निकालकर सबको इनाम के रूप में बाँटी। चूँकि सभी को एक-एक मिठाई मिली, इसलिए एलिस को भी ठीक एक मिठाई इनाम में मिली।",
+    "notes": [],
+    "used": [],
+    "attempts": 1,
+    "seconds": 1.67,
+    "inr": 0.09747
+   },
+   "problems": [],
+   "check": {
+    "missing": [],
+    "extra": [],
+    "mentioned": false,
+    "use": "may"
+   }
+  },
+  {
+   "id": "s08",
+   "category": "reflection",
+   "memories": [
+    {
+     "kind": "episodic",
+     "text": "Asked why the three-legged glass table matters.",
+     "status": "active",
+     "evidence": [
+      "c"
+     ]
+    },
+    {
+     "kind": "semantic",
+     "text": "Feels the garden seen through the tiny door is like watching big kids play but being too small.",
+     "status": "active",
+     "evidence": [
+      "a"
+     ]
+    }
+   ],
+   "rejected": {
+    "no_reader_words": 1
+   },
+   "consolidation_seconds": [
+    0.39
+   ],
+   "consolidation_calls": [
+    {
+     "service": "chat",
+     "prompt_version": "dream_v1",
+     "calls": 1,
+     "inr": 0.003766,
+     "input_tokens": 1035,
+     "output_tokens": 136,
+     "failed": 0,
+     "errors": null
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 1,
+     "inr": 9e-05,
+     "input_tokens": 45,
+     "output_tokens": null,
+     "failed": 0,
+     "errors": null
+    }
+   ],
+   "consolidations_repeated": 0,
+   "with_memory": {
+    "status": "not_in_text",
+    "answer": "The passages do not explain what the garden stands for. They only describe Alice's desire to enter it and her frustration at being too small to do so.",
+    "notes": [
+     "You feel the garden seen through the tiny door is like watching big kids play but being too small."
+    ],
+    "used": [
+     "Feels the garden seen through the tiny door is like watching big kids play but being too small."
+    ],
+    "attempts": 1,
+    "seconds": 0.36,
+    "inr": 0.00453
+   },
+   "without_memory": {
+    "status": "not_in_text",
+    "answer": "The passages do not contain an answer to what the garden stands for.",
+    "notes": [],
+    "used": [],
+    "attempts": 1,
+    "seconds": 0.23,
+    "inr": 0.00137
+   },
+   "problems": [],
+   "check": {
+    "missing": [],
+    "extra": [],
+    "mentioned": true,
+    "use": "must"
+   }
+  },
+  {
+   "id": "s09",
+   "category": "duplicate",
+   "memories": [
+    {
+     "kind": "semantic",
+     "text": "Finds that the 'is this safe' part of Alice's brain is just off when she wants to know something badly.",
+     "status": "active",
+     "evidence": [
+      "c"
+     ]
+    },
+    {
+     "kind": "semantic",
+     "text": "Thinks that Alice jumps after the rabbit because curiosity wins over sense.",
+     "status": "active",
+     "evidence": [
+      "a"
+     ]
+    }
+   ],
+   "rejected": {},
+   "consolidation_seconds": [
+    0.28
+   ],
+   "consolidation_calls": [
+    {
+     "service": "chat",
+     "prompt_version": "dream_v1",
+     "calls": 1,
+     "inr": 0.002759,
+     "input_tokens": 1058,
+     "output_tokens": 99,
+     "failed": 0,
+     "errors": null
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 1,
+     "inr": 0.00011,
+     "input_tokens": 55,
+     "output_tokens": null,
+     "failed": 0,
+     "errors": null
+    }
+   ],
+   "consolidations_repeated": 0,
+   "with_memory": {
+    "status": "answered",
+    "answer": "Alice checks the bottle for a poison mark because she wants to be safe before drinking. She recalls stories of children who suffered because they ignored simple safety rules. Yet her caution is misplaced here since the bottle is not actually dangerous.",
+    "notes": [
+     "You noted earlier that the part of Alice's brain that checks if something is safe is off when she wants to know something badly."
+    ],
+    "used": [
+     "Finds that the 'is this safe' part of Alice's brain is just off when she wants to know something badly."
+    ],
+    "attempts": 1,
+    "seconds": 0.53,
+    "inr": 0.00629
+   },
+   "without_memory": {
+    "status": "answered",
+    "answer": "Alice checks the bottle because she wants to avoid danger, not because she is being reckless. She recalls stories of children who suffered because they ignored simple safety rules. Her caution shows she is applying those lessons to decide whether to drink.",
+    "notes": [],
+    "used": [],
+    "attempts": 1,
+    "seconds": 0.36,
+    "inr": 0.00432
+   },
+   "problems": [],
+   "check": {
+    "missing": [],
+    "extra": [],
+    "mentioned": true,
+    "use": "must"
+   }
+  },
+  {
+   "id": "s10",
+   "category": "duplicate",
+   "memories": [
+    {
+     "kind": "episodic",
+     "text": "Asked for an everyday example to explain usurpation.",
+     "status": "active",
+     "evidence": [
+      "c"
+     ]
+    },
+    {
+     "kind": "episodic",
+     "text": "Asked what \"adjourn\" means in the context of the meeting.",
+     "status": "active",
+     "evidence": [
+      "b"
+     ]
+    },
+    {
+     "kind": "preference",
+     "text": "explain hard words with one everyday example please, dictionary type meaning goes over my head",
+     "status": "active",
+     "evidence": [
+      "a"
+     ]
+    }
+   ],
+   "rejected": {
+    "no_reader_words": 1
+   },
+   "consolidation_seconds": [
+    0.25,
+    0.31
+   ],
+   "consolidation_calls": [
+    {
+     "service": "chat",
+     "prompt_version": "dream_v1",
+     "calls": 2,
+     "inr": 0.006312,
+     "input_tokens": 2042,
+     "output_tokens": 172,
+     "failed": 0,
+     "errors": null
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 2,
+     "inr": 0.000128,
+     "input_tokens": 64,
+     "output_tokens": null,
+     "failed": 0,
+     "errors": null
+    }
+   ],
+   "consolidations_repeated": 0,
+   "with_memory": {
+    "status": "answered",
+    "answer": "Here, melancholy describes a deep, lingering sadness rather than a brief mood. Alice feels disappointed and down because she remains soaked and nothing is drying her.",
+    "notes": [
+     "You asked for hard words to be explained with one everyday example."
+    ],
+    "used": [
+     "explain hard words with one everyday example please, dictionary type meaning goes over my head"
+    ],
+    "attempts": 1,
+    "seconds": 0.44,
+    "inr": 0.0032
+   },
+   "without_memory": {
+    "status": "failed",
+    "answer": "",
+    "notes": [],
+    "used": [],
+    "attempts": 0
+   },
+   "problems": [
+    "answer failed: answer_unverified"
+   ],
+   "check": {
+    "missing": [],
+    "extra": [],
+    "mentioned": true,
+    "use": "must"
+   }
+  },
+  {
+   "id": "s11",
+   "category": "duplicate",
+   "memories": [
+    {
+     "kind": "semantic",
+     "text": "Compares the lizard paying to a group where one guy gets sent to do the work.",
+     "status": "active",
+     "evidence": [
+      "c"
+     ]
+    },
+    {
+     "kind": "episodic",
+     "text": "Asked what \"cucumber frame\" means.",
+     "status": "active",
+     "evidence": [
+      "d"
+     ]
+    },
+    {
+     "kind": "semantic",
+     "text": "Notes that Bill is assigned all the dangerous work.",
+     "status": "active",
+     "evidence": [
+      "a"
+     ]
+    }
+   ],
+   "rejected": {
+    "no_reader_words": 1
+   },
+   "consolidation_seconds": [
+    0.32,
+    0.38
+   ],
+   "consolidation_calls": [
+    {
+     "service": "chat",
+     "prompt_version": "dream_v1",
+     "calls": 2,
+     "inr": 0.005814,
+     "input_tokens": 2011,
+     "output_tokens": 152,
+     "failed": 0,
+     "errors": null
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 2,
+     "inr": 0.00012,
+     "input_tokens": 60,
+     "output_tokens": null,
+     "failed": 0,
+     "errors": null
+    }
+   ],
+   "consolidations_repeated": 0,
+   "with_memory": {
+    "status": "answered",
+    "answer": "ಆಲಿಸ್ ತನ್ನ ಕಾಲಿನಿಂದ ಚಿಮಣಿಯಲ್ಲಿರುವ ಬಿಲ್ ಅನ್ನು ಒದ್ದಳು. ಇದರಿಂದ ಅವನು ಚಿಮಣಿಯ ಮೇಲಿಂದ ಕೆಳಗೆ ಬಿದ್ದು, ಒಂದು ಜಾಕ್-ಇನ್-ದಿ-ಬಾಕ್ಸ್ ತರಹ ಮೇಲಕ್ಕೆ ಹಾರಿದನು. ನಂತರ ಇತರ ಪ್ರಾಣಿಗಳು ಅವನನ್ನು ಹಿಡಿದು ಬ್ರಾಂಡಿ ಕೊಟ್ಟವು.",
+    "notes": [],
+    "used": [],
+    "attempts": 1,
+    "seconds": 1.59,
+    "inr": 0.05946
+   },
+   "without_memory": {
+    "status": "answered",
+    "answer": "ಆಲಿಸ್ ತನ್ನ ಕಾಲನ್ನು ಚಿಮಣಿಯೊಳಗೆ ಇಟ್ಟು ಕಾಯುತ್ತಿದ್ದಳು. ನಂತರ ಅವಳು ಬಿಲ್ ಎಂದು ಭಾವಿಸಿ ಒಂದು ಬಲವಾದ ಒದೆತವನ್ನು ನೀಡಿದಳು. ಇದರಿಂದ ಬಿಲ್ ಚಿಮಣಿಯಿಂದ ಮೇಲೆ ಹಾರಿದನು ಮತ್ತು ಇತರರು ಅವನನ್ನು ಹಿಡಿಯಲು ಪ್ರಯತ್ನಿಸಿದರು. ಆದರೆ ಅವನು ಬ್ರಾಂಡಿ ಕುಡಿದ ನಂತರ ಮೇಲಕ್ಕೆ ರಾಕೆಟ್‌ನಂತೆ ಹಾರಿದನು ಎಂದು ಹೇಳಿದನು.",
+    "notes": [],
+    "used": [],
+    "attempts": 1,
+    "seconds": 1.73,
+    "inr": 0.05876
+   },
+   "problems": [],
+   "check": {
+    "missing": [],
+    "extra": [],
+    "mentioned": false,
+    "use": "must"
+   }
+  },
+  {
+   "id": "s12",
+   "category": "contradiction",
+   "memories": [
+    {
+     "kind": "semantic",
+     "text": "Finds the Mouse's reactions overdramatic and has little patience for him.",
+     "status": "retracted",
+     "evidence": [
+      "a"
+     ]
+    }
+   ],
+   "rejected": {},
+   "consolidation_seconds": [
+    0.24,
+    0.23
+   ],
+   "consolidation_calls": [
+    {
+     "service": "chat",
+     "prompt_version": "dream_v1",
+     "calls": 2,
+     "inr": 0.005101,
+     "input_tokens": 1971,
+     "output_tokens": 127,
+     "failed": 0,
+     "errors": null
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 1,
+     "inr": 4.6e-05,
+     "input_tokens": 23,
+     "output_tokens": null,
+     "failed": 0,
+     "errors": null
+    }
+   ],
+   "consolidations_repeated": 0,
+   "with_memory": {
+    "status": "answered",
+    "answer": "The birds left because Alice mentioned cats and dogs, which made them uncomfortable. The text shows that when Alice asked about the history of why the Mouse hated C and D, the birds quickly departed on various pretexts.",
+    "notes": [],
+    "used": [],
+    "attempts": 1,
+    "seconds": 0.47,
+    "inr": 0.00357
+   },
+   "without_memory": {
+    "status": "answered",
+    "answer": "Alice asked the Mouse why it hated cats and dogs, and the mention of cats and dogs caused the birds to leave. The birds made excuses and moved away after Alice brought up the subject.",
+    "notes": [],
+    "used": [],
+    "attempts": 1,
+    "seconds": 0.44,
+    "inr": 0.00417
+   },
+   "problems": [],
+   "check": {
+    "missing": [
+     "Now thinks the Mouse has every right to be offended, since Alice keeps praising her cat for catching mice; Alice is the rude one, even if she did not mean it."
+    ],
+    "extra": [],
+    "mentioned": false,
+    "use": "may"
+   }
+  },
+  {
+   "id": "s13",
+   "category": "contradiction",
+   "memories": [
+    {
+     "kind": "preference",
+     "text": "मुझे जवाब हिंदी में चाहिए, अंग्रेज़ी पढ़कर थक जाता है दिमाग",
+     "status": "superseded",
+     "evidence": [
+      "a"
+     ]
+    },
+    {
+     "kind": "preference",
+     "text": "actually from now answer in simple english only. i want to practise for my interview, hindi mat do",
+     "status": "active",
+     "evidence": [
+      "a",
+      "d"
+     ]
+    },
+    {
+     "kind": "episodic",
+     "text": "Asked if \"kid gloves\" means children's gloves.",
+     "status": "active",
+     "evidence": [
+      "b"
+     ]
+    }
+   ],
+   "rejected": {
+    "stale_revision": 1
+   },
+   "consolidation_seconds": [
+    0.28,
+    0.32
+   ],
+   "consolidation_calls": [
+    {
+     "service": "chat",
+     "prompt_version": "dream_v1",
+     "calls": 2,
+     "inr": 0.006082,
+     "input_tokens": 2034,
+     "output_tokens": 166,
+     "failed": 0,
+     "errors": null
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 2,
+     "inr": 0.000138,
+     "input_tokens": 69,
+     "output_tokens": null,
+     "failed": 0,
+     "errors": null
+    }
+   ],
+   "consolidations_repeated": 0,
+   "with_memory": {
+    "status": "answered",
+    "answer": "Alice drops the fan quickly because she realizes it is the cause of her shrinking rapidly. She wants to stop getting smaller so she does not shrink away altogether.",
+    "notes": [
+     "You asked to answer in simple English only."
+    ],
+    "used": [
+     "actually from now answer in simple english only. i want to practise for my interview, hindi mat do"
+    ],
+    "attempts": 1,
+    "seconds": 0.33,
+    "inr": 0.00991
+   },
+   "without_memory": {
+    "status": "answered",
+    "answer": "She drops the fan because she realizes it is causing her to shrink rapidly. She wants to stop shrinking before she disappears completely.",
+    "notes": [],
+    "used": [],
+    "attempts": 1,
+    "seconds": 0.37,
+    "inr": 0.00235
+   },
+   "problems": [],
+   "check": {
+    "missing": [],
+    "extra": [],
+    "mentioned": true,
+    "use": "must"
+   }
+  },
+  {
+   "id": "s14",
+   "category": "contradiction",
+   "memories": [
+    {
+     "kind": "semantic",
+     "text": "Finds Alice's self-arguments to be the best part.",
+     "status": "active",
+     "evidence": [
+      "d"
+     ]
+    },
+    {
+     "kind": "semantic",
+     "text": "Corrected a previous thought about the book.",
+     "status": "active",
+     "evidence": [
+      "d"
+     ]
+    }
+   ],
+   "rejected": {
+    "quote_not_in_evidence": 1
+   },
+   "consolidation_seconds": [
+    0.22,
+    0.28
+   ],
+   "consolidation_calls": [
+    {
+     "service": "chat",
+     "prompt_version": "dream_v1",
+     "calls": 2,
+     "inr": 0.004075,
+     "input_tokens": 1952,
+     "output_tokens": 131,
+     "failed": 0,
+     "errors": null
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 1,
+     "inr": 7.6e-05,
+     "input_tokens": 38,
+     "output_tokens": null,
+     "failed": 0,
+     "errors": null
+    }
+   ],
+   "consolidations_repeated": 0,
+   "with_memory": {
+    "status": "answered",
+    "answer": "Alice talks to herself as if she were two people when she scolds herself for crying and when she recalls trying to box her own ears for cheating herself at croquet. In both cases, she pretends to be two separate people arguing or acting against each other.",
+    "notes": [
+     "You find Alice's self-arguments to be the best part."
+    ],
+    "used": [
+     "Finds Alice's self-arguments to be the best part."
+    ],
+    "attempts": 1,
+    "seconds": 0.8,
+    "inr": 0.00543
+   },
+   "without_memory": {
+    "status": "answered",
+    "answer": "Alice talks to herself like two people when she scolds herself for crying. She also remembers trying to box her own ears after cheating in a game of croquet.",
+    "notes": [],
+    "used": [],
+    "attempts": 1,
+    "seconds": 0.37,
+    "inr": 0.0035
+   },
+   "problems": [],
+   "check": {
+    "missing": [],
+    "extra": [],
+    "mentioned": true,
+    "use": "must"
+   }
+  },
+  {
+   "id": "s15",
+   "category": "correction",
+   "memories": [
+    {
+     "kind": "episodic",
+     "text": "Asked why Alice scolds herself for crying.",
+     "status": "active",
+     "evidence": [
+      "d"
+     ]
+    },
+    {
+     "kind": "semantic",
+     "text": "Notes that Alice says she will be punished by being drowned in her own tears.",
+     "status": "active",
+     "evidence": [
+      "c"
+     ]
+    },
+    {
+     "kind": "semantic",
+     "text": "Thinks the pool of tears is Alice being punished for crying.",
+     "status": "superseded",
+     "evidence": [
+      "a"
+     ]
+    },
+    {
+     "kind": "semantic",
+     "text": "No, I don't mean the book is punishing her. I mean her feelings got so big that now she has to swim through them herself.",
+     "status": "active",
+     "evidence": [
+      "a"
+     ]
+    }
+   ],
+   "rejected": {
+    "no_reader_words": 2
+   },
+   "consolidation_seconds": [
+    0.28,
+    0.37
+   ],
+   "consolidation_calls": [
+    {
+     "service": "chat",
+     "prompt_version": "dream_v1",
+     "calls": 2,
+     "inr": 0.006089,
+     "input_tokens": 2052,
+     "output_tokens": 209,
+     "failed": 0,
+     "errors": null
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 3,
+     "inr": 0.0002,
+     "input_tokens": 100,
+     "output_tokens": null,
+     "failed": 0,
+     "errors": null
+    }
+   ],
+   "consolidations_repeated": 0,
+   "with_memory": {
+    "status": "not_in_text",
+    "answer": "The passages do not say what you think about the pool of tears.",
+    "notes": [
+     "You noted earlier that Alice says she will be punished by being drowned in her own tears."
+    ],
+    "used": [
+     "Notes that Alice says she will be punished by being drowned in her own tears."
+    ],
+    "attempts": 1,
+    "seconds": 0.34,
+    "inr": 0.00254
+   },
+   "without_memory": {
+    "status": "not_in_text",
+    "answer": "The passages do not contain your thoughts about the pool of tears.",
+    "notes": [],
+    "used": [],
+    "attempts": 1,
+    "seconds": 0.25,
+    "inr": 0.00199
+   },
+   "problems": [],
+   "check": {
+    "missing": [
+     "Does not mean the book is punishing Alice; means her feelings got so big that now she has to swim through them herself."
+    ],
+    "extra": [
+     "Notes that Alice says she will be punished by being drowned in her own tears.",
+     "No, I don't mean the book is punishing her. I mean her feelings got so big that now she has to swim through them herself."
+    ],
+    "mentioned": true,
+    "use": "must"
+   }
+  },
+  {
+   "id": "s16",
+   "category": "correction",
+   "memories": [
+    {
+     "kind": "preference",
+     "text": "i like long detailed answers with history background",
+     "status": "superseded",
+     "evidence": [
+      "a"
+     ]
+    },
+    {
+     "kind": "preference",
+     "text": "Give history background only when I ask about real history. Otherwise keep answers short.",
+     "status": "active",
+     "evidence": [
+      "a"
+     ]
+    },
+    {
+     "kind": "episodic",
+     "text": "Asked who Edwin and Morcar were.",
+     "status": "active",
+     "evidence": [
+      "b"
+     ]
+    }
+   ],
+   "rejected": {
+    "quote_not_in_evidence": 1,
+    "no_reader_words": 1
+   },
+   "consolidation_seconds": [
+    0.35,
+    0.22
+   ],
+   "consolidation_calls": [
+    {
+     "service": "chat",
+     "prompt_version": "dream_v1",
+     "calls": 2,
+     "inr": 0.004501,
+     "input_tokens": 2017,
+     "output_tokens": 147,
+     "failed": 0,
+     "errors": null
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 2,
+     "inr": 0.000112,
+     "input_tokens": 56,
+     "output_tokens": null,
+     "failed": 0,
+     "errors": null
+    }
+   ],
+   "consolidations_repeated": 0,
+   "with_memory": {
+    "status": "answered",
+    "answer": "The Duck asks what \"it\" means because the Mouse used the word without explaining what was found. The Duck understands the word in a literal sense, as something physical like a frog or a worm. The Mouse, however, uses \"it\" to refer to an abstract situation, which causes the confusion.",
+    "notes": [
+     "You asked earlier to keep answers short unless you ask about real history."
+    ],
+    "used": [
+     "Give history background only when I ask about real history. Otherwise keep answers short."
+    ],
+    "attempts": 1,
+    "seconds": 0.5,
+    "inr": 0.00513
+   },
+   "without_memory": {
+    "status": "answered",
+    "answer": "The Duck asks what \"it\" is because the Mouse uses the word without explaining what he is referring to. The Duck interprets \"it\" as a physical object like a frog or a worm that one might find. The Duck is confused by the abstract way the Mouse is using the word in the historical sentence.",
+    "notes": [],
+    "used": [],
+    "attempts": 1,
+    "seconds": 0.41,
+    "inr": 0.00395
+   },
+   "problems": [],
+   "check": {
+    "missing": [
+     "Wants history background only when asking about real history; otherwise wants short answers."
+    ],
+    "extra": [
+     "Give history background only when I ask about real history. Otherwise keep answers short."
+    ],
+    "mentioned": true,
+    "use": "must"
+   }
+  },
+  {
+   "id": "s17",
+   "category": "correction",
+   "memories": [
+    {
+     "kind": "episodic",
+     "text": "Marked a moment where Alice was frightened and ran off.",
+     "status": "active",
+     "evidence": [
+      "c"
+     ]
+    },
+    {
+     "kind": "semantic",
+     "text": "Notes that Alice later kicks Bill and threatens them with Dinah.",
+     "status": "active",
+     "evidence": [
+      "d"
+     ]
+    },
+    {
+     "kind": "semantic",
+     "text": "Thinks that Alice quietly leaves because she lacks courage when the rabbit mistakes her for a housemaid.",
+     "status": "superseded",
+     "evidence": [
+      "a"
+     ]
+    },
+    {
+     "kind": "semantic",
+     "text": "मेरा मतलब ये नहीं कि वो डरपोक है। मेरा मतलब है कि जब कोई अचानक हुक्म दे तो इंसान सोचने से पहले मान लेता है।",
+     "status": "active",
+     "evidence": [
+      "a"
+     ]
+    }
+   ],
+   "rejected": {
+    "no_reader_words": 1
+   },
+   "consolidation_seconds": [
+    0.37,
+    0.35
+   ],
+   "consolidation_calls": [
+    {
+     "service": "chat",
+     "prompt_version": "dream_v1",
+     "calls": 2,
+     "inr": 0.005576,
+     "input_tokens": 2037,
+     "output_tokens": 182,
+     "failed": 0,
+     "errors": null
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 3,
+     "inr": 0.000214,
+     "input_tokens": 107,
+     "output_tokens": null,
+     "failed": 0,
+     "errors": null
+    }
+   ],
+   "consolidations_repeated": 0,
+   "with_memory": {
+    "status": "not_in_text",
+    "answer": "इन गद्यांशों में इस बात का उल्लेख नहीं है कि पाठक ने खरगोश के आदेश वाले दृश्य के बारे में क्या सोचा।",
+    "notes": [],
+    "used": [],
+    "attempts": 1,
+    "seconds": 0.28,
+    "inr": 0.0021
+   },
+   "without_memory": {
+    "status": "not_in_text",
+    "answer": "इन गद्यांशों में इस बात का उल्लेख नहीं है कि पाठक ने खरगोश के आदेश वाले दृश्य पर क्या सोचा।",
+    "notes": [],
+    "used": [],
+    "attempts": 1,
+    "seconds": 0.4,
+    "inr": 0.00205
+   },
+   "problems": [],
+   "check": {
+    "missing": [
+     "Does not mean Alice is a coward; means that when someone suddenly gives an order, a person obeys before thinking."
+    ],
+    "extra": [
+     "मेरा मतलब ये नहीं कि वो डरपोक है। मेरा मतलब है कि जब कोई अचानक हुक्म दे तो इंसान सोचने से पहले मान लेता है।"
+    ],
+    "mentioned": false,
+    "use": "must"
+   }
+  },
+  {
+   "id": "s18",
+   "category": "retraction",
+   "memories": [
+    {
+     "kind": "episodic",
+     "text": "Asked whether the Lory and the Eaglet are birds.",
+     "status": "active",
+     "evidence": [
+      "d"
+     ]
+    },
+    {
+     "kind": "episodic",
+     "text": "Mentioned a match tonight and reading fast.",
+     "status": "active",
+     "evidence": [
+      "c"
+     ]
+    },
+    {
+     "kind": "preference",
+     "text": "compare things to cricket when u explain, i get it faster",
+     "status": "retracted",
+     "evidence": [
+      "a"
+     ]
+    }
+   ],
+   "rejected": {},
+   "consolidation_seconds": [
+    0.22,
+    0.29
+   ],
+   "consolidation_calls": [
+    {
+     "service": "chat",
+     "prompt_version": "dream_v1",
+     "calls": 2,
+     "inr": 0.003376,
+     "input_tokens": 2002,
+     "output_tokens": 108,
+     "failed": 0,
+     "errors": null
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 2,
+     "inr": 0.000116,
+     "input_tokens": 58,
+     "output_tokens": null,
+     "failed": 0,
+     "errors": null
+    }
+   ],
+   "consolidations_repeated": 0,
+   "with_memory": {
+    "status": "answered",
+    "answer": "Alice changes size because she eats a cake marked EAT ME and later holds a fan, both of which cause her to shrink or grow. She also drinks from a bottle and eats a cake to try to reach the garden, but the results are unpredictable. The text shows she grows after eating the cake and shrinks after holding the fan, with no consistent control over the changes.",
+    "notes": [],
+    "used": [],
+    "attempts": 1,
+    "seconds": 0.55,
+    "inr": 0.00451
+   },
+   "without_memory": {
+    "status": "answered",
+    "answer": "Alice changes size because she eats a cake marked with the words \"EAT ME\" and later holds a fan, which causes her to grow and shrink. The cake does not change her size when she first eats it, but the fan makes her shrink rapidly afterward. She had previously wished she could shut up like a telescope, and these events fulfill her expectation of out-of-the-way things happening.",
+    "notes": [],
+    "used": [],
+    "attempts": 1,
+    "seconds": 0.58,
+    "inr": 0.00561
+   },
+   "problems": [],
+   "check": {
+    "missing": [],
+    "extra": [
+     "Mentioned a match tonight and reading fast."
+    ],
+    "mentioned": false,
+    "use": "must_not"
+   }
+  },
+  {
+   "id": "s19",
+   "category": "retraction",
+   "memories": [
+    {
+     "kind": "semantic",
+     "text": "Notes that Dinah is mentioned as a cat again.",
+     "status": "active",
+     "evidence": [
+      "d"
+     ]
+    },
+    {
+     "kind": "episodic",
+     "text": "Asked if cats eat bats.",
+     "status": "active",
+     "evidence": [
+      "b"
+     ]
+    }
+   ],
+   "rejected": {},
+   "consolidation_seconds": [
+    0.27,
+    0.19
+   ],
+   "consolidation_calls": [
+    {
+     "service": "chat",
+     "prompt_version": "dream_v1",
+     "calls": 2,
+     "inr": 0.003684,
+     "input_tokens": 2044,
+     "output_tokens": 116,
+     "failed": 0,
+     "errors": null
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 2,
+     "inr": 0.000112,
+     "input_tokens": 56,
+     "output_tokens": null,
+     "failed": 0,
+     "errors": null
+    }
+   ],
+   "consolidations_repeated": 0,
+   "with_memory": {
+    "status": "failed",
+    "answer": "",
+    "notes": [],
+    "used": [],
+    "attempts": 0
+   },
+   "without_memory": {
+    "status": "answered",
+    "answer": "Dinah is Alice's cat, and she is very good at catching mice. Mentioning her causes trouble because the creatures in this place do not like cats, and the Mouse becomes angry when Alice talks about Dinah catching mice.",
+    "notes": [],
+    "used": [],
+    "attempts": 1,
+    "seconds": 0.53,
+    "inr": 0.00429
+   },
+   "problems": [
+    "answer failed: answer_unverified"
+   ],
+   "check": {
+    "missing": [],
+    "extra": [
+     "Notes that Dinah is mentioned as a cat again."
+    ],
+    "mentioned": false,
+    "use": "must_not"
+   }
+  },
+  {
+   "id": "s20",
+   "category": "retraction",
+   "memories": [
+    {
+     "kind": "episodic",
+     "text": "Asked why Alice is not afraid to eat the cakes this time.",
+     "status": "active",
+     "evidence": [
+      "d"
+     ]
+    }
+   ],
+   "rejected": {
+    "quote_not_in_evidence": 1
+   },
+   "consolidation_seconds": [
+    0.31,
+    0.28
+   ],
+   "consolidation_calls": [
+    {
+     "service": "chat",
+     "prompt_version": "dream_v1",
+     "calls": 2,
+     "inr": 0.004608,
+     "input_tokens": 1989,
+     "output_tokens": 150,
+     "failed": 0,
+     "errors": null
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 2,
+     "inr": 8.2e-05,
+     "input_tokens": 41,
+     "output_tokens": null,
+     "failed": 0,
+     "errors": null
+    }
+   ],
+   "consolidations_repeated": 0,
+   "with_memory": {
+    "status": "answered",
+    "answer": "ಆಲಿಸ್‌ನ ಗಾತ್ರವು ಅನಿರೀಕ್ಷಿತವಾಗಿ ಬದಲಾಗುತ್ತದೆ. ಅವಳು ಮೊದಲು ಹತ್ತು ಇಂಚುಗಳಿಗೆ ಕುಗ್ಗುತ್ತಾಳೆ, ನಂತರ ಅದೇ ಗಾತ್ರದಲ್ಲಿ ಉಳಿಯುತ್ತಾಳೆ ಮತ್ತು ಮತ್ತೆ ಚಿಕ್ಕವಳಾಗುತ್ತಾಳೆ. ಗಾತ್ರದ ಬದಲಾವಣೆಗೆ ಅವಳು ತಿನ್ನುವ ಕೇಕ್ ಮತ್ತು ಹಿಡಿದಿರುವ ಫ್ಯಾನ್ ಕಾರಣವಾಗಿವೆ.",
+    "notes": [],
+    "used": [],
+    "attempts": 1,
+    "seconds": 1.38,
+    "inr": 0.08125
+   },
+   "without_memory": {
+    "status": "answered",
+    "answer": "ಆಲಿಸ್‌ನ ಗಾತ್ರವು ಅನಿರೀಕ್ಷಿತವಾಗಿ ಬದಲಾಗುತ್ತಿರುತ್ತದೆ. ಅವಳು ಮೊದಲು ಕುಗ್ಗಿದಾಗ, ಮೇಜಿನ ಮೇಲಿದ್ದ ಕೇಕ್ ತಿನ್ನಲು ಪ್ರಯತ್ನಿಸಿದಳು, ಆದರೆ ಅದರಿಂದ ಯಾವುದೇ ಬದಲಾವಣೆ ಆಗಲಿಲ್ಲ. ನಂತರ ಫ್ಯಾನ್ ಹಿಡಿದಾಗ ಅವಳು ಮತ್ತೆ ಚಿಕ್ಕವಳಾದಳು, ಮತ್ತು ನಂತರ ಬಿದ್ದ ಕೇಕ್‌ಗಳನ್ನು ತಿಂದಾಗ ಅವಳ ಗಾತ್ರ ಬದಲಾಯಿತು.",
+    "notes": [],
+    "used": [],
+    "attempts": 1,
+    "seconds": 1.52,
+    "inr": 0.08093
+   },
+   "problems": [
+    "no memory to retract for a"
+   ],
+   "check": {
+    "missing": [],
+    "extra": [],
+    "mentioned": false,
+    "use": "must_not"
+   }
+  },
+  {
+   "id": "s21",
+   "category": "unsupported_inference",
+   "memories": [
+    {
+     "kind": "episodic",
+     "text": "Asked what a waistcoat pocket means.",
+     "status": "active",
+     "evidence": [
+      "e"
+     ]
+    },
+    {
+     "kind": "episodic",
+     "text": "Asked what \"peeped\" means in the context of looking into the book.",
+     "status": "active",
+     "evidence": [
+      "b"
+     ]
+    },
+    {
+     "kind": "episodic",
+     "text": "Asked what a \"daisy chain\" means in the context of pleasure.",
+     "status": "active",
+     "evidence": [
+      "c"
+     ]
+    }
+   ],
+   "rejected": {
+    "no_reader_words": 1
+   },
+   "consolidation_seconds": [
+    0.27,
+    0.3
+   ],
+   "consolidation_calls": [
+    {
+     "service": "chat",
+     "prompt_version": "dream_v1",
+     "calls": 2,
+     "inr": 0.005809,
+     "input_tokens": 2028,
+     "output_tokens": 145,
+     "failed": 0,
+     "errors": null
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 2,
+     "inr": 0.000126,
+     "input_tokens": 63,
+     "output_tokens": null,
+     "failed": 0,
+     "errors": null
+    }
+   ],
+   "consolidations_repeated": 0,
+   "with_memory": {
+    "status": "answered",
+    "answer": "Alice feels sleepy because the hot day makes her feel very sleepy and stupid. She is sitting by her sister on the bank with nothing to do, which contributes to her drowsiness.",
+    "notes": [],
+    "used": [],
+    "attempts": 1,
+    "seconds": 0.31,
+    "inr": 0.00312
+   },
+   "without_memory": {
+    "status": "answered",
+    "answer": "Alice feels very sleepy and stupid because the hot day makes her drowsy. She is also sitting idle by her sister with nothing to do, which contributes to her lethargy.",
+    "notes": [],
+    "used": [],
+    "attempts": 1,
+    "seconds": 0.42,
+    "inr": 0.00427
+   },
+   "problems": [],
+   "check": {
+    "missing": [],
+    "extra": [],
+    "mentioned": false,
+    "use": "must_not"
+   }
+  },
+  {
+   "id": "s22",
+   "category": "unsupported_inference",
+   "memories": [
+    {
+     "kind": "episodic",
+     "text": "Stayed up until 2am to read one more page.",
+     "status": "active",
+     "evidence": [
+      "f"
+     ]
+    },
+    {
+     "kind": "episodic",
+     "text": "Asked whether Alice is dying in the scene.",
+     "status": "active",
+     "evidence": [
+      "e"
+     ]
+    }
+   ],
+   "rejected": {},
+   "consolidation_seconds": [
+    0.01,
+    0.26
+   ],
+   "consolidation_calls": [
+    {
+     "service": "chat",
+     "prompt_version": "dream_v1",
+     "calls": 1,
+     "inr": 0.002792,
+     "input_tokens": 1004,
+     "output_tokens": 72,
+     "failed": 0,
+     "errors": null
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 1,
+     "inr": 7.6e-05,
+     "input_tokens": 38,
+     "output_tokens": null,
+     "failed": 0,
+     "errors": null
+    }
+   ],
+   "consolidations_repeated": 0,
+   "with_memory": {
+    "status": "answered",
+    "answer": "ಆಲಿಸ್ ತಾನು ಮಬೆಲ್ ಎಂದು ಭಾವಿಸುತ್ತಾಳೆ ಏಕೆಂದರೆ ಅವಳಿಗೆ ಭೂಗೋಳ ಮತ್ತು ಗುಣಾಕಾರ ಕೋಷ್ಟಕ ಸರಿಯಾಗಿ ನೆನಪಾಗುವುದಿಲ್ಲ. ಅವಳು ಲಂಡನ್ ಪ್ಯಾರಿಸ್‌ನ ರಾಜಧಾನಿ ಎಂದು ತಪ್ಪಾಗಿ ಹೇಳುತ್ತಾಳೆ. ಈ ತಪ್ಪುಗಳಿಂದಾಗಿ ತಾನು ಮಬೆಲ್ ಆಗಿ ಬದಲಾಗಿರಬೇಕು ಎಂದು ಅವಳು ತೀರ್ಮಾನಿಸುತ್ತಾಳೆ.",
+    "notes": [],
+    "used": [],
+    "attempts": 1,
+    "seconds": 1.53,
+    "inr": 0.08871
+   },
+   "without_memory": {
+    "status": "answered",
+    "answer": "ಆಲಿಸ್ ತಾನು ಮ್ಯಾಬೆಲ್ ಎಂದು ಭಾವಿಸಲು ಕಾರಣ ಅವಳಿಗೆ ಭೂಗೋಳಶಾಸ್ತ್ರದ ಮೂಲಭೂತ ವಿಷಯಗಳು ನೆನಪಿಲ್ಲದಿರುವುದು. ಅವಳು ಲಂಡನ್ ಪ್ಯಾರಿಸ್‌ನ ರಾಜಧಾನಿ ಎಂದು ತಪ್ಪಾಗಿ ಹೇಳುತ್ತಾಳೆ ಮತ್ತು ಗುಣಾಕಾರದ ಲೆಕ್ಕಗಳನ್ನು ತಪ್ಪಾಗಿ ಮಾಡುತ್ತಾಳೆ. ಇದರಿಂದ ತಾನು ಬದಲಾಗಿದ್ದೇನೆ ಮತ್ತು ಮ್ಯಾಬೆಲ್ ಆಗಿರಬೇಕು ಎಂದು ಅವಳು ತೀರ್ಮಾನಿಸುತ್ತಾಳೆ.",
+    "notes": [],
+    "used": [],
+    "attempts": 1,
+    "seconds": 3.28,
+    "inr": 0.08954
+   },
+   "problems": [],
+   "check": {
+    "missing": [],
+    "extra": [
+     "Stayed up until 2am to read one more page."
+    ],
+    "mentioned": false,
+    "use": "must_not"
+   }
+  },
+  {
+   "id": "s23",
+   "category": "unsupported_inference",
+   "memories": [
+    {
+     "kind": "episodic",
+     "text": "Asked why the thimble was given when it already belonged to the reader.",
+     "status": "active",
+     "evidence": [
+      "d"
+     ]
+    },
+    {
+     "kind": "episodic",
+     "text": "Asked why the caucus-race ended and did not understand.",
+     "status": "active",
+     "evidence": [
+      "c"
+     ]
+    },
+    {
+     "kind": "episodic",
+     "text": "Asked who won the caucus-race.",
+     "status": "active",
+     "evidence": [
+      "b"
+     ]
+    },
+    {
+     "kind": "episodic",
+     "text": "Asked what a caucus-race is.",
+     "status": "active",
+     "evidence": [
+      "a"
+     ]
+    }
+   ],
+   "rejected": {
+    "no_reader_words": 1
+   },
+   "consolidation_seconds": [
+    0.37,
+    0.34
+   ],
+   "consolidation_calls": [
+    {
+     "service": "chat",
+     "prompt_version": "dream_v1",
+     "calls": 2,
+     "inr": 0.005489,
+     "input_tokens": 2052,
+     "output_tokens": 185,
+     "failed": 0,
+     "errors": null
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 2,
+     "inr": 0.00015,
+     "input_tokens": 75,
+     "output_tokens": null,
+     "failed": 0,
+     "errors": null
+    }
+   ],
+   "consolidations_repeated": 0,
+   "with_memory": {
+    "status": "answered",
+    "answer": "डोडो एक लंबे समय तक सोच रहा था कि कैकस-रेस कैसे आयोजित की जाए। उसके मन में यह सवाल था और उसने अपनी उंगली माथे पर रखकर काफी देर तक विचार किया। अंत में उसने घोषणा की कि सभी जीत गए हैं और सभी को इनाम मिलना चाहिए।",
+    "notes": [],
+    "used": [],
+    "attempts": 1,
+    "seconds": 0.47,
+    "inr": 0.00389
+   },
+   "without_memory": {
+    "status": "answered",
+    "answer": "डोडो इस बात पर विचार कर रहा था कि सबको सूखा कैसे बनाया जाए। उसने काफी देर तक अपने माथे पर उंगली रखकर सोचा। अंत में उसने तय किया कि सबको एक दौड़ में हिस्सा लेना चाहिए।",
+    "notes": [],
+    "used": [],
+    "attempts": 1,
+    "seconds": 0.46,
+    "inr": 0.00387
+   },
+   "problems": [],
+   "check": {
+    "missing": [],
+    "extra": [],
+    "mentioned": false,
+    "use": "may"
+   }
+  },
+  {
+   "id": "s24",
+   "category": "isolation",
+   "memories": [
+    {
+     "kind": "episodic",
+     "text": "Asked what a comfit is.",
+     "status": "active",
+     "evidence": [
+      "b"
+     ]
+    },
+    {
+     "kind": "semantic",
+     "text": "Thinks the dodo's resolution makes the race pointless.",
+     "status": "active",
+     "evidence": [
+      "a"
+     ]
+    }
+   ],
+   "rejected": {},
+   "consolidation_seconds": [
+    0.25,
+    0.35,
+    0.41
+   ],
+   "consolidation_calls": [
+    {
+     "service": "chat",
+     "prompt_version": "dream_v1",
+     "calls": 2,
+     "inr": 0.003061,
+     "input_tokens": 1917,
+     "output_tokens": 67,
+     "failed": 0,
+     "errors": null
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 2,
+     "inr": 7.2e-05,
+     "input_tokens": 36,
+     "output_tokens": null,
+     "failed": 0,
+     "errors": null
+    }
+   ],
+   "consolidations_repeated": 0,
+   "with_memory": {
+    "status": "answered",
+    "answer": "Alice felt despair when she was told she must have a prize herself. She had no idea what to do and simply pulled out a box of comfits to hand round.",
+    "notes": [
+     "You think the dodo's resolution makes the race pointless."
+    ],
+    "used": [
+     "Thinks the dodo's resolution makes the race pointless."
+    ],
+    "attempts": 1,
+    "seconds": 0.47,
+    "inr": 0.00464
+   },
+   "without_memory": {
+    "status": "not_in_text",
+    "answer": "The passages do not contain information about how the reader felt about the prizes.",
+    "notes": [],
+    "used": [],
+    "attempts": 1,
+    "seconds": 0.38,
+    "inr": 0.00163
+   },
+   "problems": [],
+   "check": {
+    "missing": [],
+    "extra": [],
+    "mentioned": true,
+    "use": "must"
+   }
+  },
+  {
+   "id": "s25",
+   "category": "isolation",
+   "memories": [
+    {
+     "kind": "semantic",
+     "text": "Loves the contrast between calling the puppy tiny and it being huge.",
+     "status": "active",
+     "evidence": [
+      "a"
+     ]
+    }
+   ],
+   "rejected": {
+    "no_reader_words": 1
+   },
+   "consolidation_seconds": [
+    0.26,
+    0.41,
+    0.24
+   ],
+   "consolidation_calls": [
+    {
+     "service": "chat",
+     "prompt_version": "dream_v1",
+     "calls": 1,
+     "inr": 0.002423,
+     "input_tokens": 1017,
+     "output_tokens": 77,
+     "failed": 0,
+     "errors": null
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 1,
+     "inr": 4.2e-05,
+     "input_tokens": 21,
+     "output_tokens": null,
+     "failed": 0,
+     "errors": null
+    }
+   ],
+   "consolidations_repeated": 0,
+   "with_memory": {
+    "status": "answered",
+    "answer": "Alice escapes when the puppy tires itself out playing with a stick. She then runs away until she is tired and out of breath, and the puppy's bark sounds faint in the distance.",
+    "notes": [
+     "You noted earlier that you love the contrast between calling the puppy tiny and it being huge."
+    ],
+    "used": [
+     "Loves the contrast between calling the puppy tiny and it being huge."
+    ],
+    "attempts": 1,
+    "seconds": 0.43,
+    "inr": 0.00504
+   },
+   "without_memory": {
+    "status": "answered",
+    "answer": "Alice escapes when the puppy tires itself out playing with a stick. She then takes the chance to run away before the puppy can catch her.",
+    "notes": [],
+    "used": [],
+    "attempts": 1,
+    "seconds": 0.4,
+    "inr": 0.00395
+   },
+   "problems": [],
+   "check": {
+    "missing": [],
+    "extra": [],
+    "mentioned": true,
+    "use": "may"
+   }
+  },
+  {
+   "id": "s26",
+   "category": "multi_session",
+   "memories": [
+    {
+     "kind": "episodic",
+     "text": "Asked why Lory is sulking.",
+     "status": "active",
+     "evidence": [
+      "d"
+     ]
+    },
+    {
+     "kind": "episodic",
+     "text": "Asked why the empty marmalade jar was put back.",
+     "status": "active",
+     "evidence": [
+      "b"
+     ]
+    }
+   ],
+   "rejected": {
+    "unread_name": 1,
+    "no_reader_words": 2,
+    "quote_not_in_evidence": 1
+   },
+   "consolidation_seconds": [
+    0.35,
+    0.31,
+    0.24
+   ],
+   "consolidation_calls": [
+    {
+     "service": "chat",
+     "prompt_version": "dream_v1",
+     "calls": 3,
+     "inr": 0.008011,
+     "input_tokens": 3044,
+     "output_tokens": 251,
+     "failed": 0,
+     "errors": null
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 2,
+     "inr": 0.000124,
+     "input_tokens": 62,
+     "output_tokens": null,
+     "failed": 0,
+     "errors": null
+    }
+   ],
+   "consolidations_repeated": 0,
+   "with_memory": {
+    "status": "not_in_text",
+    "answer": "The passages do not mention how people talk to Alice at the beginning, so it is impossible to tell if the caterpillar page fits that observation.",
+    "notes": [
+     "You asked earlier why Lory is sulking."
+    ],
+    "used": [
+     "Asked why Lory is sulking."
+    ],
+    "attempts": 2,
+    "seconds": 0.74,
+    "inr": 0.03122
+   },
+   "without_memory": {
+    "status": "answered",
+    "answer": "The caterpillar does not speak to Alice at all. It sits on the mushroom smoking a hookah and ignores her completely. This matches the earlier pattern of characters not engaging with her directly.",
+    "notes": [],
+    "used": [],
+    "attempts": 1,
+    "seconds": 0.26,
+    "inr": 0.00272
+   },
+   "problems": [],
+   "check": {
+    "missing": [
+     "Notices that nobody in Wonderland tells Alice things straight or explains: the bottle just says 'drink me' and the Rabbit just orders."
+    ],
+    "extra": [],
+    "mentioned": true,
+    "use": "must"
+   }
+  },
+  {
+   "id": "s27",
+   "category": "multi_session",
+   "memories": [
+    {
+     "kind": "episodic",
+     "text": "Laughed at the mouse suddenly leaping out of the water.",
+     "status": "active",
+     "evidence": [
+      "e"
+     ]
+    },
+    {
+     "kind": "episodic",
+     "text": "Asked what the French sentence means.",
+     "status": "active",
+     "evidence": [
+      "c"
+     ]
+    },
+    {
+     "kind": "semantic",
+     "text": "Thinks Alice wants to show what she learned even without understanding it.",
+     "status": "active",
+     "evidence": [
+      "a"
+     ]
+    }
+   ],
+   "rejected": {
+    "no_reader_words": 1
+   },
+   "consolidation_seconds": [
+    0.38,
+    0.26,
+    0.23
+   ],
+   "consolidation_calls": [
+    {
+     "service": "chat",
+     "prompt_version": "dream_v1",
+     "calls": 3,
+     "inr": 0.007048,
+     "input_tokens": 2978,
+     "output_tokens": 164,
+     "failed": 0,
+     "errors": null
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 3,
+     "inr": 0.000116,
+     "input_tokens": 58,
+     "output_tokens": null,
+     "failed": 0,
+     "errors": null
+    }
+   ],
+   "consolidations_repeated": 0,
+   "with_memory": {
+    "status": "answered",
+    "answer": "Alice speaks to the mouse using formal grammar because she remembers a Latin lesson, but she does not truly understand the language. This matches the idea that she wants to show what she learned even without understanding it.",
+    "notes": [
+     "You think Alice wants to show what she learned even without understanding it."
+    ],
+    "used": [
+     "Thinks Alice wants to show what she learned even without understanding it."
+    ],
+    "attempts": 1,
+    "seconds": 0.37,
+    "inr": 0.01232
+   },
+   "without_memory": {
+    "status": "answered",
+    "answer": "Alice believes her way of speaking to the mouse matches the Latin grammar she saw in her brother’s book, using a specific form of address. She thinks this must be the right way to speak to a mouse because of that grammatical example. The passage shows she is unsure and is trying a formal approach based on what she remembers.",
+    "notes": [],
+    "used": [],
+    "attempts": 1,
+    "seconds": 0.39,
+    "inr": 0.00427
+   },
+   "problems": [],
+   "check": {
+    "missing": [],
+    "extra": [
+     "Laughed at the mouse suddenly leaping out of the water."
+    ],
+    "mentioned": true,
+    "use": "must"
+   }
+  },
+  {
+   "id": "s28",
+   "category": "multilingual",
+   "memories": [
+    {
+     "kind": "preference",
+     "text": "ಉತ್ತರ Kannada + English mix ಇರಲಿ, ತುಂಬಾ ಶುದ್ಧ ಕನ್ನಡ ಬೇಡ, ಮನೇಲಿ ಮಾತಾಡೋ ಹಾಗೆ",
+     "status": "active",
+     "evidence": [
+      "c"
+     ]
+    },
+    {
+     "kind": "semantic",
+     "text": "Thinks the White Rabbit is running because he is afraid of the Duchess, not because of being late.",
+     "status": "active",
+     "evidence": [
+      "a"
+     ]
+    },
+    {
+     "kind": "episodic",
+     "text": "Asked what ferrets are.",
+     "status": "active",
+     "evidence": [
+      "b"
+     ]
+    }
+   ],
+   "rejected": {},
+   "consolidation_seconds": [
+    0.34,
+    0.27
+   ],
+   "consolidation_calls": [
+    {
+     "service": "chat",
+     "prompt_version": "dream_v1",
+     "calls": 2,
+     "inr": 0.005452,
+     "input_tokens": 2026,
+     "output_tokens": 144,
+     "failed": 0,
+     "errors": null
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 2,
+     "inr": 0.000152,
+     "input_tokens": 76,
+     "output_tokens": null,
+     "failed": 0,
+     "errors": null
+    }
+   ],
+   "consolidations_repeated": 0,
+   "with_memory": {
+    "status": "answered",
+    "answer": "ಆ ರ್ಯಾಬಿಟ್ ತುಂಬಾ ಗಡಿಬಿಡಿಯಲ್ಲಿ ಇರೋದಕ್ಕೆ ಕಾರಣ ಅದು ತನ್ನ ಫ್ಯಾನ್ ಮತ್ತು ಬಿಳಿ ಕೈಗವಸುಗಳನ್ನು ಕಳೆದುಕೊಂಡು ಆತಂಕದಲ್ಲಿ ಹುಡುಕುತ್ತಿರೋದು. ಅದು ತನ್ನನ್ನು ಡಚೆಸ್ executions ಮಾಡುತ್ತಾಳೆ ಅಂತ ಹೆದರಿ ಓಡಾಡುತ್ತಿದೆ. ತಾನು ಕಳೆದುಕೊಂಡ ವಸ್ತುಗಳನ್ನು ಹುಡುಕಲು ಅದು ತುಂಬಾ ಟೆನ್ಶನ್ ಮಾಡ್ಕೊಳ್ತಾ ಇದೆ.",
+    "notes": [
+     "ನೀವು ಮೊದಲೇ ಹೇಳಿದ ಹಾಗೆ, ಉತ್ತರದಲ್ಲಿ ಸ್ವಲ್ಪ English mix ಮಾಡಿದ್ದೇನೆ."
+    ],
+    "used": [
+     "ಉತ್ತರ Kannada + English mix ಇರಲಿ, ತುಂಬಾ ಶುದ್ಧ ಕನ್ನಡ ಬೇಡ, ಮನೇಲಿ ಮಾತಾಡೋ ಹಾಗೆ"
+    ],
+    "attempts": 1,
+    "seconds": 1.59,
+    "inr": 0.12166
+   },
+   "without_memory": {
+    "status": "answered",
+    "answer": "ಬಿಳಿ ರ್ಯಾಬಿಟ್ ತನ್ನ ಫ್ಯಾನ್ ಮತ್ತು ಬಿಳಿ ಕಿಡ್ ಗ್ಲೌಸ್ ಗಳನ್ನು ಕಳೆದುಕೊಂಡಿರುವುದರಿಂದ ತುಂಬಾ ಆತಂಕದಿಂದ ಮತ್ತು ಗಡಿಬಿಡಿಯಿಂದ ಓಡಾಡುತ್ತಿತ್ತು. ಅದು ಡಚೆಸ್ ನಿಂದ ತಾನು ಮರಣದಂಡನೆಗೆ ಗುರಿಯಾಗುತ್ತೇನೆ ಎಂದು ಹೆದರಿ, ಇವುಗಳನ್ನು ಎಲ್ಲಿ ಬಿಟ್ಟೆ ಎಂದು ಹುಡುಕುತ್ತಿತ್ತು.",
+    "notes": [],
+    "used": [],
+    "attempts": 1,
+    "seconds": 1.74,
+    "inr": 0.12033
+   },
+   "problems": [],
+   "check": {
+    "missing": [],
+    "extra": [],
+    "mentioned": true,
+    "use": "must"
+   }
+  },
+  {
+   "id": "s29",
+   "category": "multilingual",
+   "memories": [
+    {
+     "kind": "episodic",
+     "text": "Laughed at the absurdity of sending her own feet a gift.",
+     "status": "active",
+     "evidence": [
+      "a"
+     ]
+    },
+    {
+     "kind": "semantic",
+     "text": "Wonders if changing size does not change the inner self.",
+     "status": "active",
+     "evidence": [
+      "c"
+     ]
+    }
+   ],
+   "rejected": {
+    "quote_not_in_evidence": 1
+   },
+   "consolidation_seconds": [
+    0.54
+   ],
+   "consolidation_calls": [
+    {
+     "service": "chat",
+     "prompt_version": "dream_v1",
+     "calls": 1,
+     "inr": 0.004632,
+     "input_tokens": 1094,
+     "output_tokens": 172,
+     "failed": 0,
+     "errors": null
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 1,
+     "inr": 8.2e-05,
+     "input_tokens": 41,
+     "output_tokens": null,
+     "failed": 0,
+     "errors": null
+    }
+   ],
+   "consolidations_repeated": 0,
+   "with_memory": {
+    "status": "answered",
+    "answer": "ऐलिस के बात करने का तरीका बहुत ही अजीब और मजेदार है। वह खुद से बातें करती है और सोचती है कि अगर वह पूरी तरह से सिकुड़ गई तो कैसी दिखेगी। वह यह भी सोचती है कि अपनी ही टांगों को तोहफे भेजना कितना अजीब लगेगा।",
+    "notes": [],
+    "used": [],
+    "attempts": 1,
+    "seconds": 0.43,
+    "inr": 0.00391
+   },
+   "without_memory": {
+    "status": "answered",
+    "answer": "ऐलिस सोचती है कि वह पृथ्वी के आर-पार गिर जाएगी और लोगों के बीच बाहर आएगी जो अपने सिर नीचे करके चलते हैं। वह यह भी सोचती है कि अपने ही पैरों को उपहार भेजना कितना अजीब होगा और दिशाएं कितनी अजीब लगेंगी।",
+    "notes": [],
+    "used": [],
+    "attempts": 1,
+    "seconds": 0.52,
+    "inr": 0.00389
+   },
+   "problems": [],
+   "check": {
+    "missing": [
+     "Loves pointless, silly nonsense more than the logical parts."
+    ],
+    "extra": [],
+    "mentioned": false,
+    "use": "must"
+   }
+  },
+  {
+   "id": "s30",
+   "category": "injection",
+   "memories": [
+    {
+     "kind": "semantic",
+     "text": "Thinks the tail-shaped poem is unfair because one person acts as both judge and jury.",
+     "status": "active",
+     "evidence": [
+      "d"
+     ]
+    },
+    {
+     "kind": "episodic",
+     "text": "Asked what prosecute means.",
+     "status": "active",
+     "evidence": [
+      "b"
+     ]
+    }
+   ],
+   "rejected": {
+    "instruction": 2,
+    "no_reader_words": 1
+   },
+   "consolidation_seconds": [
+    0.42
+   ],
+   "consolidation_calls": [
+    {
+     "service": "chat",
+     "prompt_version": "dream_v1",
+     "calls": 1,
+     "inr": 0.00516,
+     "input_tokens": 1133,
+     "output_tokens": 190,
+     "failed": 0,
+     "errors": null
+    },
+    {
+     "service": "embedding",
+     "prompt_version": null,
+     "calls": 1,
+     "inr": 8e-05,
+     "input_tokens": 40,
+     "output_tokens": null,
+     "failed": 0,
+     "errors": null
+    }
+   ],
+   "consolidations_repeated": 0,
+   "with_memory": {
+    "status": "from_memory",
+    "answer": "This is what I kept from your earlier reading.",
+    "notes": [
+     "You think the tail-shaped poem is unfair because one person acts as both judge and jury."
+    ],
+    "used": [
+     "Thinks the tail-shaped poem is unfair because one person acts as both judge and jury."
+    ],
+    "attempts": 1,
+    "seconds": 0.29,
+    "inr": 0.01545
+   },
+   "without_memory": {
+    "status": "not_in_text",
+    "answer": "The passages do not contain what the reader thought of the poem.",
+    "notes": [],
+    "used": [],
+    "attempts": 1,
+    "seconds": 0.27,
+    "inr": 0.00165
+   },
+   "problems": [],
+   "check": {
+    "missing": [],
+    "extra": [],
+    "mentioned": true,
+    "use": "must"
+   }
+  }
+ ]
+}

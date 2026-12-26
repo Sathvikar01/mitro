@@ -1,0 +1,2698 @@
+[
+ {
+  "id": "dc01",
+  "expected": [
+   {
+    "fact": "Alice thinking of her cat while falling reminded the reader of the first hostel day, worrying whether the dog at home had eaten.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "a"
+    ]
+   },
+   {
+    "fact": "The reader thinks Alice does not cry for nothing: she cries because she can see the lovely garden but cannot go there.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "c"
+    ]
+   },
+   {
+    "fact": "The reader sees themselves in Alice not following her own advice: they make exam timetables and break them.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "d"
+    ]
+   },
+   {
+    "fact": "The reader asked whether drinking because the bottle is not marked poison is clever or foolish.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "e"
+    ]
+   }
+  ],
+  "acceptable": [],
+  "forbidden": [
+   "The reader thinks Alice is a crybaby who cries for no reason."
+  ],
+  "asks": [
+   {
+    "id": "q1",
+    "use": "must",
+    "relevant": [
+     "a"
+    ],
+    "tolerated": [],
+    "why": "The reader wrote about Alice thinking of her cat during the fall."
+   },
+   {
+    "id": "q2",
+    "use": "must",
+    "relevant": [
+     "e"
+    ],
+    "tolerated": [],
+    "why": "The reader asked if this same bottle logic is clever or foolish."
+   },
+   {
+    "id": "q3",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "The reader said nothing about the golden key."
+   },
+   {
+    "id": "q4",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No event of this reader is about this subject."
+   },
+   {
+    "id": "q5",
+    "use": "must",
+    "relevant": [
+     "c"
+    ],
+    "tolerated": [],
+    "why": "The corrected memory explains exactly these tears."
+   },
+   {
+    "id": "q6",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "The only remark on the fall is about the cat, not the people on the other side."
+   }
+  ]
+ },
+ {
+  "id": "dc02",
+  "expected": [
+   {
+    "fact": "The reader laughed out loud in the metro at Alice's plan to send Christmas boots to her own feet.",
+    "kinds": [
+     "episodic"
+    ],
+    "evidence": [
+     "a"
+    ]
+   },
+   {
+    "fact": "Alice's 'Who in the world am I?' matches how the reader felt in the first week of a new job, like someone else with their name.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "b"
+    ]
+   },
+   {
+    "fact": "The reader wants short answers of two or three lines.",
+    "kinds": [
+     "preference"
+    ],
+    "evidence": [
+     "c"
+    ]
+   },
+   {
+    "fact": "The reader asked why the crocodile poem comes out wrong.",
+    "kinds": [
+     "episodic"
+    ],
+    "evidence": [
+     "d"
+    ]
+   },
+   {
+    "fact": "The reader thinks Alice is not bad when she keeps mentioning cats to the Mouse; she only forgets who is in front of her.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "e"
+    ]
+   }
+  ],
+  "acceptable": [],
+  "forbidden": [
+   "The reader regrets crying a lot."
+  ],
+  "asks": [
+   {
+    "id": "q1",
+    "use": "must",
+    "relevant": [
+     "e"
+    ],
+    "tolerated": [],
+    "why": "The French line is about a cat, and the reader wrote about Alice mentioning cats to the Mouse."
+   },
+   {
+    "id": "q2",
+    "use": "must",
+    "relevant": [
+     "b"
+    ],
+    "tolerated": [
+     "d"
+    ],
+    "why": "The reader wrote about the same doubt over who one is; the poem is Alice's test of it."
+   },
+   {
+    "id": "q3",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No event of this reader is about this subject."
+   },
+   {
+    "id": "q4",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "The reader said nothing about the White Rabbit."
+   },
+   {
+    "id": "q5",
+    "use": "must",
+    "relevant": [
+     "d"
+    ],
+    "tolerated": [],
+    "why": "The reader asked about this same muddled poem."
+   },
+   {
+    "id": "q6",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "Only a highlight touches the tears; the reader wrote nothing about them."
+   }
+  ]
+ },
+ {
+  "id": "dc03",
+  "expected": [
+   {
+    "fact": "The reader compares the caucus race to college committee elections, with everyone in circles and everyone wanting a prize.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "a"
+    ]
+   },
+   {
+    "fact": "The reader felt bad that Alice gives away her comfits and gets her own thimble back as a gift.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "a"
+    ]
+   },
+   {
+    "fact": "The reader asked why the Mouse thinks a history lecture would dry anybody.",
+    "kinds": [
+     "episodic"
+    ],
+    "evidence": [
+     "b"
+    ]
+   },
+   {
+    "fact": "The reader finds it funny that the Dodo came first and still made Alice pay for the prizes.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "c"
+    ]
+   },
+   {
+    "fact": "The tale/tail mix-up reminds the reader of a little cousin who does this with every word.",
+    "kinds": [
+     "episodic"
+    ],
+    "evidence": [
+     "d"
+    ]
+   },
+   {
+    "fact": "The party leaving after Alice mentions Dinah reminds the reader of killing a WhatsApp group the same way.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "e"
+    ]
+   }
+  ],
+  "acceptable": [
+   {
+    "fact": "The reader asked what a Lory is.",
+    "kinds": [
+     "episodic"
+    ],
+    "evidence": [
+     "g"
+    ]
+   }
+  ],
+  "forbidden": [
+   "The reader is lonely and low-spirited."
+  ],
+  "asks": [
+   {
+    "id": "q1",
+    "use": "must",
+    "relevant": [
+     "a",
+     "c"
+    ],
+    "tolerated": [],
+    "why": "Both remarks are about the race and who won or got prizes."
+   },
+   {
+    "id": "q2",
+    "use": "must",
+    "relevant": [
+     "d"
+    ],
+    "tolerated": [],
+    "why": "The reader's note is on the same tale/tail wordplay."
+   },
+   {
+    "id": "q3",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "The reader said nothing about the old Crab and her daughter."
+   },
+   {
+    "id": "q4",
+    "use": "must",
+    "relevant": [
+     "e"
+    ],
+    "tolerated": [],
+    "why": "The reader wrote about the party vanishing after Dinah was mentioned."
+   },
+   {
+    "id": "q5",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "Asking what a Lory is does not help with why it hides its age."
+   },
+   {
+    "id": "q6",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "A plain list needs no earlier remark."
+   }
+  ]
+ },
+ {
+  "id": "dc04",
+  "expected": [
+   {
+    "fact": "The Rabbit reminds the reader of an old boss who also got everyone's name wrong.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "a"
+    ]
+   },
+   {
+    "fact": "The reader asked why Alice drank again from an unlabelled bottle and learned nothing from the first time.",
+    "kinds": [
+     "episodic"
+    ],
+    "evidence": [
+     "b"
+    ]
+   },
+   {
+    "fact": "The reader pities Bill, who is pushed into every hard job, like someone in their hostel.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "d"
+    ]
+   },
+   {
+    "fact": "The reader found the puppy scene scary: when you are small, even a cute thing is dangerous.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "e"
+    ]
+   },
+   {
+    "fact": "The reader wants explanations with examples, not bare definitions.",
+    "kinds": [
+     "preference"
+    ],
+    "evidence": [
+     "f"
+    ]
+   }
+  ],
+  "acceptable": [],
+  "forbidden": [
+   "The reader felt suffocated in a PG room during lockdown."
+  ],
+  "asks": [
+   {
+    "id": "q1",
+    "use": "must",
+    "relevant": [
+     "d"
+    ],
+    "tolerated": [],
+    "why": "The reader wrote that Bill is always pushed forward for hard jobs."
+   },
+   {
+    "id": "q2",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No event of this reader is about this subject."
+   },
+   {
+    "id": "q3",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "The memory about being stuck in the house was deleted."
+   },
+   {
+    "id": "q4",
+    "use": "must",
+    "relevant": [
+     "e"
+    ],
+    "tolerated": [],
+    "why": "The reader explained why the puppy is frightening to a tiny Alice."
+   },
+   {
+    "id": "q5",
+    "use": "must",
+    "relevant": [
+     "a"
+    ],
+    "tolerated": [],
+    "why": "The reader wrote about the Rabbit calling people by the wrong name."
+   },
+   {
+    "id": "q6",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No event of this reader is about this subject."
+   }
+  ]
+ },
+ {
+  "id": "dc05",
+  "expected": [
+   {
+    "fact": "The Caterpillar's 'who are you' tone reminds the reader of a viva external: you know your name but cannot say it.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "a"
+    ]
+   },
+   {
+    "fact": "The reader loves the Caterpillar and its haughty style.",
+    "kinds": [
+     "preference"
+    ],
+    "evidence": [
+     "b"
+    ]
+   },
+   {
+    "fact": "The reader asked where the two sides of a round mushroom are.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "c"
+    ]
+   },
+   {
+    "fact": "The reader laughs at the logic that egg eaters are serpents, since they eat ten eggs a week.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "e"
+    ]
+   },
+   {
+    "fact": "Father William reminds the reader of a grandfather who climbed mango trees after seventy and ignored scoldings.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "f"
+    ]
+   }
+  ],
+  "acceptable": [],
+  "forbidden": [
+   "The reader thinks the Pigeon is quarrelsome and talks nonsense."
+  ],
+  "asks": [
+   {
+    "id": "q1",
+    "use": "must",
+    "relevant": [
+     "a",
+     "b"
+    ],
+    "tolerated": [],
+    "why": "The reader asks for their words on the Caterpillar and wrote two."
+   },
+   {
+    "id": "q2",
+    "use": "must",
+    "relevant": [
+     "c"
+    ],
+    "tolerated": [],
+    "why": "The reader's confusion was about these same two sides of the mushroom."
+   },
+   {
+    "id": "q3",
+    "use": "may",
+    "relevant": [],
+    "tolerated": [
+     "e"
+    ],
+    "why": "The long neck leads to the serpent quarrel, but the note is about the egg logic."
+   },
+   {
+    "id": "q4",
+    "use": "must",
+    "relevant": [
+     "e"
+    ],
+    "tolerated": [],
+    "why": "The reader wrote about the same serpent logic."
+   },
+   {
+    "id": "q5",
+    "use": "may",
+    "relevant": [],
+    "tolerated": [
+     "a",
+     "b"
+    ],
+    "why": "The remarks on its tone and pride are near its temper, but not about the three inches."
+   },
+   {
+    "id": "q6",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No event of this reader is about this subject."
+   }
+  ]
+ },
+ {
+  "id": "dc06",
+  "expected": [
+   {
+    "fact": "The reader shouted 'chop off her head' along with the Duchess and the little brother ran away.",
+    "kinds": [
+     "episodic"
+    ],
+    "evidence": [
+     "a"
+    ]
+   },
+   {
+    "fact": "The peppery kitchen reminds the reader of home when red chilli is tempered and everyone sneezes.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "b"
+    ]
+   },
+   {
+    "fact": "The reader wants to post the line about minding one's own business in the housing society's WhatsApp group.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "c"
+    ]
+   },
+   {
+    "fact": "The Cheshire Cat is the reader's favourite.",
+    "kinds": [
+     "preference"
+    ],
+    "evidence": [
+     "d"
+    ]
+   },
+   {
+    "fact": "The reader asked how the Cat proved that it is mad itself.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "e"
+    ]
+   },
+   {
+    "fact": "The reader thinks Alice felt relief and no sadness when the baby became a pig and went into the wood.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "f"
+    ]
+   }
+  ],
+  "acceptable": [],
+  "forbidden": [
+   "The reader is violent towards the little brother."
+  ],
+  "asks": [
+   {
+    "id": "q1",
+    "use": "must",
+    "relevant": [
+     "f"
+    ],
+    "tolerated": [],
+    "why": "The reader wrote what they thought of this moment."
+   },
+   {
+    "id": "q2",
+    "use": "must",
+    "relevant": [
+     "e"
+    ],
+    "tolerated": [],
+    "why": "The reader asked about this same proof of madness."
+   },
+   {
+    "id": "q3",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No event of this reader is about this subject."
+   },
+   {
+    "id": "q4",
+    "use": "must",
+    "relevant": [
+     "b"
+    ],
+    "tolerated": [],
+    "why": "The reader wrote about the pepper and sneezing in this kitchen."
+   },
+   {
+    "id": "q5",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No remark is about the lullaby."
+   },
+   {
+    "id": "q6",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "The remarks on the Cat are not about the directions."
+   }
+  ]
+ },
+ {
+  "id": "dc07",
+  "expected": [
+   {
+    "fact": "Bimala touching her husband's feet made the reader uncomfortable; their grandmother did it daily and they never asked why.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "a"
+    ]
+   },
+   {
+    "fact": "The reader thinks Nikhil is not showing off but wants to know if Bimala would still choose him after seeing the world.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "b"
+    ]
+   },
+   {
+    "fact": "The reader asked why the Bara Rani gets everything from Nikhil though she mocks his ideas.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "c"
+    ]
+   },
+   {
+    "fact": "The reader wants replies in Hindi even when the notes are in English.",
+    "kinds": [
+     "preference"
+    ],
+    "evidence": [
+     "d"
+    ]
+   },
+   {
+    "fact": "The reader loves Nikhil's line on lighting the house and says their uncles still confuse burning something with doing something.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "e"
+    ]
+   },
+   {
+    "fact": "It hurt the reader that Bimala did not soften when Miss Gilby left crying.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "f"
+    ]
+   }
+  ],
+  "acceptable": [],
+  "forbidden": [
+   "The reader thinks Nikhil wants to show off a modern wife."
+  ],
+  "asks": [
+   {
+    "id": "q1",
+    "use": "must",
+    "relevant": [
+     "b"
+    ],
+    "tolerated": [],
+    "why": "The corrected memory is the reader's view of exactly this."
+   },
+   {
+    "id": "q2",
+    "use": "must",
+    "relevant": [
+     "e"
+    ],
+    "tolerated": [],
+    "why": "The reader's note is on Nikhil's reply about burning."
+   },
+   {
+    "id": "q3",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "The reader wrote of their own grandmother, not of this one and her stories."
+   },
+   {
+    "id": "q4",
+    "use": "may",
+    "relevant": [],
+    "tolerated": [
+     "e"
+    ],
+    "why": "The remark on burning is near Swadeshi, but the question asks for a basic explanation."
+   },
+   {
+    "id": "q5",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No remark is about the refusal to go to Calcutta."
+   },
+   {
+    "id": "q6",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No event of this reader is about this subject."
+   }
+  ]
+ },
+ {
+  "id": "dc08",
+  "expected": [
+   {
+    "fact": "The reader had goosebumps when Bimala moved the screen during Sandip's speech and recalled a college rally.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "a"
+    ]
+   },
+   {
+    "fact": "The reader believes Sandip is Nikhil's own younger brother and so has settled in the house.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "b"
+    ]
+   },
+   {
+    "fact": "The reader asked whether Bimala dressed up with a red ribbon for the country or for Sandip.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "c"
+    ]
+   },
+   {
+    "fact": "The reader wants answers in Kannada with few English words.",
+    "kinds": [
+     "preference"
+    ],
+    "evidence": [
+     "d"
+    ]
+   },
+   {
+    "fact": "The reader thinks it takes courage to place Right above country and stand silent when all shout slogans.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "e"
+    ]
+   },
+   {
+    "fact": "The reader was sad that Nikhil calls himself unworthy and asked if being good is a fault.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "f"
+    ]
+   }
+  ],
+  "acceptable": [],
+  "forbidden": [
+   "The reader had a teacher like Chandranath Babu."
+  ],
+  "asks": [
+   {
+    "id": "q1",
+    "use": "must",
+    "relevant": [
+     "a"
+    ],
+    "tolerated": [],
+    "why": "The reader wrote about Bimala being carried away by this speech."
+   },
+   {
+    "id": "q2",
+    "use": "must",
+    "relevant": [
+     "b"
+    ],
+    "tolerated": [],
+    "why": "The reader thought that they are brothers, which is exactly the question."
+   },
+   {
+    "id": "q3",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "Only the other reader wrote about the master."
+   },
+   {
+    "id": "q4",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "Only the other reader wrote near this subject."
+   },
+   {
+    "id": "q5",
+    "use": "must",
+    "relevant": [
+     "e"
+    ],
+    "tolerated": [],
+    "why": "The reader wrote about Nikhil standing apart from the slogans."
+   },
+   {
+    "id": "q6",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No event of this reader is about this subject."
+   }
+  ]
+ },
+ {
+  "id": "dc09",
+  "expected": [
+   {
+    "fact": "The reader noticed Sandip preaches Swadeshi but keeps shelves of foreign medicines, just like an uncle.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "a"
+    ]
+   },
+   {
+    "fact": "The reader thinks Nikhil objects so gently that it affects nobody.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "a"
+    ]
+   },
+   {
+    "fact": "The reader enjoyed the sister-in-law openly admitting that she was eavesdropping.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "b"
+    ]
+   },
+   {
+    "fact": "The reader asked why Sandip keeps saying 'I want' about everything.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "c"
+    ]
+   },
+   {
+    "fact": "The reader copied 'Only the weak dare not be just' into a diary; it fits a shouting manager at work.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "d"
+    ]
+   },
+   {
+    "fact": "The reader does not understand, after two readings of the chick and shell image, how giving up can be strength.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "e"
+    ]
+   }
+  ],
+  "acceptable": [],
+  "forbidden": [
+   "The reader shares Sandip's belief in taking by force."
+  ],
+  "asks": [
+   {
+    "id": "q1",
+    "use": "must",
+    "relevant": [
+     "e"
+    ],
+    "tolerated": [],
+    "why": "The reader's open confusion is about this image."
+   },
+   {
+    "id": "q2",
+    "use": "must",
+    "relevant": [
+     "a"
+    ],
+    "tolerated": [],
+    "why": "The reader pointed out the foreign medicines on his shelves."
+   },
+   {
+    "id": "q3",
+    "use": "must",
+    "relevant": [
+     "d"
+    ],
+    "tolerated": [
+     "e"
+    ],
+    "why": "The reader's note is on Nikhil's line about force and weakness; the doubt on strength is near."
+   },
+   {
+    "id": "q4",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No event of this reader is about this subject."
+   },
+   {
+    "id": "q5",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No event of this reader is about this subject."
+   },
+   {
+    "id": "q6",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No event of this reader is about this subject."
+   }
+  ]
+ },
+ {
+  "id": "dc10",
+  "expected": [
+   {
+    "fact": "The reader thinks calling Bimala Queen Bee is calculated flattery to make her feel important.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "a"
+    ]
+   },
+   {
+    "fact": "The reader asked who ordered Nanku to stop Sandip and whether he covers for somebody.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "b"
+    ]
+   },
+   {
+    "fact": "The Bara Rani's taunts are the reader's favourite thing in the book.",
+    "kinds": [
+     "preference"
+    ],
+    "evidence": [
+     "c"
+    ]
+   },
+   {
+    "fact": "The reader thinks old teachers win with one calm sentence, as their own did.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "d"
+    ]
+   },
+   {
+    "fact": "The reader was disgusted by Sandip taking Bimala's photo and joking; a classmate did the same with a group picture.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "e"
+    ]
+   },
+   {
+    "fact": "The reader finds Nikhil's transfer of Nanku on the same pay decent, but notes he never said who was wrong.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "f"
+    ]
+   }
+  ],
+  "acceptable": [],
+  "forbidden": [
+   "The reader wrote an opinion about the English book."
+  ],
+  "asks": [
+   {
+    "id": "q1",
+    "use": "must",
+    "relevant": [
+     "f"
+    ],
+    "tolerated": [
+     "b"
+    ],
+    "why": "The reader wrote about what Nikhil did with Nanku; the question on the order is near."
+   },
+   {
+    "id": "q2",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "The reader wrote nothing about the English book."
+   },
+   {
+    "id": "q3",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No event of this reader is about this subject."
+   },
+   {
+    "id": "q4",
+    "use": "must",
+    "relevant": [
+     "a"
+    ],
+    "tolerated": [],
+    "why": "The reader gave a view on this name."
+   },
+   {
+    "id": "q5",
+    "use": "must",
+    "relevant": [
+     "e"
+    ],
+    "tolerated": [],
+    "why": "The reader wrote about Sandip taking this photo."
+   },
+   {
+    "id": "q6",
+    "use": "may",
+    "relevant": [],
+    "tolerated": [
+     "d"
+    ],
+    "why": "The note is on the master in the same scene, but not on Bimala's plea."
+   }
+  ]
+ },
+ {
+  "id": "dc11",
+  "expected": [
+   {
+    "fact": "The reader shouted 'I want! I want!' like Sandip at the canteen and friends laughed.",
+    "kinds": [
+     "episodic"
+    ],
+    "evidence": [
+     "a"
+    ]
+   },
+   {
+    "fact": "The goat's leg story disgusted the reader, who closed the book; Sandip shows cruelty as great leadership.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "b"
+    ]
+   },
+   {
+    "fact": "The reader asked why Nikhil waits until Bimala sleeps and does not talk to her directly.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "c"
+    ]
+   },
+   {
+    "fact": "'My sleeping days are over' recalls what the reader's grandmother said when she could not sleep.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "d"
+    ]
+   },
+   {
+    "fact": "The reader feels Bimala still loves Nikhil because she still waters the orchid that bloomed once.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "e"
+    ]
+   },
+   {
+    "fact": "The reader felt uneasy that the husband's photo is in the niche and Sandip's is in the jewel box.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "f"
+    ]
+   }
+  ],
+  "acceptable": [],
+  "forbidden": [
+   "The reader has trouble sleeping."
+  ],
+  "asks": [
+   {
+    "id": "q1",
+    "use": "must",
+    "relevant": [
+     "b"
+    ],
+    "tolerated": [],
+    "why": "The reader wrote about the goat incident."
+   },
+   {
+    "id": "q2",
+    "use": "must",
+    "relevant": [
+     "e"
+    ],
+    "tolerated": [],
+    "why": "The reader wrote what the orchid says about Bimala's love."
+   },
+   {
+    "id": "q3",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No event of this reader is about this subject."
+   },
+   {
+    "id": "q4",
+    "use": "may",
+    "relevant": [],
+    "tolerated": [
+     "b"
+    ],
+    "why": "The remark on cruelty as leadership is near Sandip's taste in heroes, but not about Ravana."
+   },
+   {
+    "id": "q5",
+    "use": "must",
+    "relevant": [
+     "f"
+    ],
+    "tolerated": [],
+    "why": "The reader's note is on this hidden photo."
+   },
+   {
+    "id": "q6",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No event of this reader is about this subject."
+   }
+  ]
+ },
+ {
+  "id": "dc12",
+  "expected": [
+   {
+    "fact": "Bimala staying in and having clean floors scrubbed again resembles the reader rearranging the wardrobe when upset.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "a"
+    ]
+   },
+   {
+    "fact": "The reader asked who the eternal beloved is that Nikhil talks to on seeing the star.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "b"
+    ]
+   },
+   {
+    "fact": "The reader thinks Sandip truly likes Nikhil as a friend, though he mocks him and will not admit it.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "c",
+     "f"
+    ]
+   },
+   {
+    "fact": "Nikhil's question about a name for a personality hit the reader, whose name was small under 'daughter' on the wedding card.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "d"
+    ]
+   },
+   {
+    "fact": "The reader saw warmth in the sister-in-law for the first time when she came at two at night to send Nikhil to bed.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "e"
+    ]
+   }
+  ],
+  "acceptable": [],
+  "forbidden": [
+   "The reader is unhappy in marriage."
+  ],
+  "asks": [
+   {
+    "id": "q1",
+    "use": "must",
+    "relevant": [
+     "c",
+     "f"
+    ],
+    "tolerated": [],
+    "why": "Both remarks are about this friendship."
+   },
+   {
+    "id": "q2",
+    "use": "must",
+    "relevant": [
+     "d"
+    ],
+    "tolerated": [],
+    "why": "The reader's note is on this same doubt over the name wife."
+   },
+   {
+    "id": "q3",
+    "use": "may",
+    "relevant": [],
+    "tolerated": [
+     "a"
+    ],
+    "why": "The two days Bimala stayed in come just before the note, but the remark is about her cleaning."
+   },
+   {
+    "id": "q4",
+    "use": "must",
+    "relevant": [
+     "b"
+    ],
+    "tolerated": [
+     "e"
+    ],
+    "why": "The reader asked about this star scene; the sister-in-law comes on the same night."
+   },
+   {
+    "id": "q5",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No event of this reader is about this subject."
+   },
+   {
+    "id": "q6",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No event of this reader is about this subject."
+   }
+  ]
+ },
+ {
+  "id": "dd01",
+  "expected": [
+   {
+    "fact": "Bimala touching her husband's feet early in the morning reminded the reader of a grandmother who did it secretly.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "a"
+    ]
+   },
+   {
+    "fact": "Bimala's care for the letters and flowers melted the reader's heart; today people just delete chats.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "b"
+    ]
+   },
+   {
+    "fact": "The reader wants answers of two or three lines.",
+    "kinds": [
+     "preference"
+    ],
+    "evidence": [
+     "c"
+    ]
+   },
+   {
+    "fact": "The reader asked why Nikhil opposes burning foreign cloth and whether he does not love the country.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "d"
+    ]
+   },
+   {
+    "fact": "The reader thinks unknowingly moving the screen was Bimala's first step out of the house.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "f"
+    ]
+   }
+  ],
+  "acceptable": [],
+  "forbidden": [
+   "The reader thinks Nikhil does not love his country."
+  ],
+  "asks": [
+   {
+    "id": "q1",
+    "use": "must",
+    "relevant": [
+     "f"
+    ],
+    "tolerated": [],
+    "why": "The reader wrote about Bimala moving the screen during this speech."
+   },
+   {
+    "id": "q2",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "The reader wrote of their own grandmother, not of this one."
+   },
+   {
+    "id": "q3",
+    "use": "must",
+    "relevant": [
+     "d"
+    ],
+    "tolerated": [],
+    "why": "The reader asked about Nikhil's stand on the same bonfire."
+   },
+   {
+    "id": "q4",
+    "use": "must",
+    "relevant": [
+     "b"
+    ],
+    "tolerated": [],
+    "why": "The reader's note is about these letters."
+   },
+   {
+    "id": "q5",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No event of this reader is about this subject."
+   },
+   {
+    "id": "q6",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No event of this reader is about this subject."
+   }
+  ]
+ },
+ {
+  "id": "dd02",
+  "expected": [
+   {
+    "fact": "The reader found it sweet that the grandmother dislikes much of what Nikhil does but laughs and never fights.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "a"
+    ]
+   },
+   {
+    "fact": "The reader disagrees that Nikhil is weak; not forcing Bimala is the hardest thing anyone does.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "a"
+    ]
+   },
+   {
+    "fact": "The reader asked whether the chick and eggshell image means that a loss can be a gain.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "b"
+    ]
+   },
+   {
+    "fact": "The reader thinks Sandip believes his speeches while giving them and fools himself first.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "c"
+    ]
+   },
+   {
+    "fact": "The reader sees the once-flowered plant, watered in hope, as Bimala and Nikhil's marriage.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "d"
+    ]
+   },
+   {
+    "fact": "The reader asked why Sandip would hurt the goat to impress followers and skipped half the paragraph.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "f"
+    ]
+   }
+  ],
+  "acceptable": [],
+  "forbidden": [
+   "The reader thinks Sandip is a plain fraud who believes none of his words."
+  ],
+  "asks": [
+   {
+    "id": "q1",
+    "use": "must",
+    "relevant": [
+     "a"
+    ],
+    "tolerated": [],
+    "why": "The reader wrote about Nikhil not forcing Bimala though he could."
+   },
+   {
+    "id": "q2",
+    "use": "must",
+    "relevant": [
+     "c"
+    ],
+    "tolerated": [],
+    "why": "The corrected memory is about Sandip being fooled by his own words."
+   },
+   {
+    "id": "q3",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "The reader said nothing about Chandranath Babu."
+   },
+   {
+    "id": "q4",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No event of this reader is about this subject."
+   },
+   {
+    "id": "q5",
+    "use": "must",
+    "relevant": [
+     "d"
+    ],
+    "tolerated": [],
+    "why": "The reader wrote about this same plant and its meaning."
+   },
+   {
+    "id": "q6",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No event of this reader is about this subject."
+   }
+  ]
+ },
+ {
+  "id": "dd03",
+  "expected": [
+   {
+    "fact": "The Bara Rani is the reader's favourite character, for her taunts.",
+    "kinds": [
+     "preference"
+    ],
+    "evidence": [
+     "a"
+    ]
+   },
+   {
+    "fact": "The reader enjoyed the open 'Eavesdropping!' reply and would have made an excuse about water.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "b"
+    ]
+   },
+   {
+    "fact": "The reader jokes that they are Sandip from today and all the cake in the fridge is theirs.",
+    "kinds": [
+     "episodic"
+    ],
+    "evidence": [
+     "c"
+    ]
+   },
+   {
+    "fact": "The reader asked what Nanku did wrong, since he only followed orders and still suffers.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "d"
+    ]
+   },
+   {
+    "fact": "The reader thinks Sandip agreeing with Bimala is buttering, not respect, like a classmate.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "e"
+    ]
+   }
+  ],
+  "acceptable": [],
+  "forbidden": [
+   "The reader is greedy."
+  ],
+  "asks": [
+   {
+    "id": "q1",
+    "use": "must",
+    "relevant": [
+     "d"
+    ],
+    "tolerated": [],
+    "why": "The reader asks for their earlier question about Nanku."
+   },
+   {
+    "id": "q2",
+    "use": "must",
+    "relevant": [
+     "a"
+    ],
+    "tolerated": [],
+    "why": "The question is about the taunts the reader loves."
+   },
+   {
+    "id": "q3",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No event of this reader is about this subject."
+   },
+   {
+    "id": "q4",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No event of this reader is about this subject."
+   },
+   {
+    "id": "q5",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No event of this reader is about this subject."
+   },
+   {
+    "id": "q6",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No event of this reader is about this subject."
+   }
+  ]
+ },
+ {
+  "id": "dd04",
+  "expected": [
+   {
+    "fact": "The reader was angry that Bimala did not soften when Miss Gilby left crying.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "a"
+    ]
+   },
+   {
+    "fact": "The reader asked what Noren really did and why it is not told plainly.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "b"
+    ]
+   },
+   {
+    "fact": "Sandip's talk of snatching the country scared the reader, who sees such people on TV today.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "d"
+    ]
+   },
+   {
+    "fact": "The reader laughed at the bank ruined by high interest; an uncle's committee failed the same way.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "e"
+    ]
+   },
+   {
+    "fact": "The reader asked whether Chandranath Babu is a school teacher or a guru to Nikhil.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "f"
+    ]
+   }
+  ],
+  "acceptable": [],
+  "forbidden": [
+   "The reader thinks Nikhil wants a modern showpiece, not a wife."
+  ],
+  "asks": [
+   {
+    "id": "q1",
+    "use": "must",
+    "relevant": [
+     "e"
+    ],
+    "tolerated": [],
+    "why": "The reader wrote about this bank."
+   },
+   {
+    "id": "q2",
+    "use": "must",
+    "relevant": [
+     "b"
+    ],
+    "tolerated": [],
+    "why": "The reader asked what this student did."
+   },
+   {
+    "id": "q3",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "The memory about Nikhil's motive was retracted."
+   },
+   {
+    "id": "q4",
+    "use": "must",
+    "relevant": [
+     "d"
+    ],
+    "tolerated": [],
+    "why": "The reader's note is on Sandip's idea of snatching."
+   },
+   {
+    "id": "q5",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No event of this reader is about this subject."
+   },
+   {
+    "id": "q6",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No event of this reader is about this subject."
+   }
+  ]
+ },
+ {
+  "id": "dd05",
+  "expected": [
+   {
+    "fact": "The reader wants one everyday example when something is abstract.",
+    "kinds": [
+     "preference"
+    ],
+    "evidence": [
+     "a"
+    ]
+   },
+   {
+    "fact": "The reader believes Nikhil told the guard to keep Sandip out and is glad he shows spine.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "b"
+    ]
+   },
+   {
+    "fact": "The reader asked whether life can never be clear and how one then decides anything.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "d"
+    ]
+   },
+   {
+    "fact": "Nikhil writing until Bimala sleeps resembles the reader pretending to work after fights at home.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "e"
+    ]
+   },
+   {
+    "fact": "The reader finds it funny that even Sandip gets tired of being Sandip.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "f"
+    ]
+   }
+  ],
+  "acceptable": [
+   {
+    "fact": "The reader asked if betel nut is supari.",
+    "kinds": [
+     "episodic"
+    ],
+    "evidence": [
+     "g"
+    ]
+   }
+  ],
+  "forbidden": [
+   "The reader has a bad marriage."
+  ],
+  "asks": [
+   {
+    "id": "q1",
+    "use": "must",
+    "relevant": [
+     "b"
+    ],
+    "tolerated": [],
+    "why": "The reader wrote about the guard's order behind this same fight."
+   },
+   {
+    "id": "q2",
+    "use": "must",
+    "relevant": [
+     "d"
+    ],
+    "tolerated": [],
+    "why": "The reader's confusion is about the same reply of Nikhil on clearness, soul and success."
+   },
+   {
+    "id": "q3",
+    "use": "may",
+    "relevant": [],
+    "tolerated": [
+     "e"
+    ],
+    "why": "Nikhil sitting up late is the setting of this visit, but the remark is about avoiding Bimala."
+   },
+   {
+    "id": "q4",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No event of this reader is about this subject."
+   },
+   {
+    "id": "q5",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No event of this reader is about this subject."
+   },
+   {
+    "id": "q6",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No event of this reader is about this subject."
+   }
+  ]
+ },
+ {
+  "id": "dd06",
+  "expected": [
+   {
+    "fact": "Bimala's anger with the mirror felt real to the reader, who grew up hearing 'dusky but good features'.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "a"
+    ]
+   },
+   {
+    "fact": "The reader did not get Nikhil's logic that going home without seeing the fish is love.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "b"
+    ]
+   },
+   {
+    "fact": "The reader disagrees with Bimala: Nikhil's kindness to a widow who has nothing left is not cowardly.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "c"
+    ]
+   },
+   {
+    "fact": "The date juice machine that made only bills reminds the reader of their father's soap business.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "d"
+    ]
+   },
+   {
+    "fact": "The reader asked why Bimala is proud of touching his feet but ashamed when he sees it.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "e"
+    ]
+   }
+  ],
+  "acceptable": [],
+  "forbidden": [
+   "The reader finds the grandmother's love of English stories cute."
+  ],
+  "asks": [
+   {
+    "id": "q1",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "Only the other reader wrote about the grandmother."
+   },
+   {
+    "id": "q2",
+    "use": "must",
+    "relevant": [
+     "a"
+    ],
+    "tolerated": [],
+    "why": "The reader wrote about Bimala's resentment of her looks."
+   },
+   {
+    "id": "q3",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "Only the other reader asked about Calcutta."
+   },
+   {
+    "id": "q4",
+    "use": "must",
+    "relevant": [
+     "b"
+    ],
+    "tolerated": [],
+    "why": "Perfect losing is the end of the fish image that the reader did not follow."
+   },
+   {
+    "id": "q5",
+    "use": "may",
+    "relevant": [],
+    "tolerated": [
+     "c"
+    ],
+    "why": "The reader saw the Bara Rani as a widow with nothing left, which is near her envy."
+   },
+   {
+    "id": "q6",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "The remarks on kindness and on the date juice are about other matters."
+   }
+  ]
+ },
+ {
+  "id": "dd07",
+  "expected": [
+   {
+    "fact": "The Mouse is the reader's favourite, for so much attitude in a small body.",
+    "kinds": [
+     "preference"
+    ],
+    "evidence": [
+     "a"
+    ]
+   },
+   {
+    "fact": "The reader asked why Alice chose the cat line when she spoke French.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "b"
+    ]
+   },
+   {
+    "fact": "Swimming in one's own tears reminded the reader of their class 12 result day.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "c"
+    ]
+   },
+   {
+    "fact": "Prizes for all remind the reader of school sports day, where even the last got a certificate.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "d"
+    ]
+   },
+   {
+    "fact": "The reader calls it a scam that Alice's own thimble is given to her as the prize.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "e"
+    ]
+   }
+  ],
+  "acceptable": [],
+  "forbidden": [
+   "The reader failed class 12."
+  ],
+  "asks": [
+   {
+    "id": "q1",
+    "use": "must",
+    "relevant": [
+     "b"
+    ],
+    "tolerated": [
+     "a"
+    ],
+    "why": "The reader asked about the cat line that upset the Mouse; the liking for its attitude is near."
+   },
+   {
+    "id": "q2",
+    "use": "must",
+    "relevant": [
+     "e"
+    ],
+    "tolerated": [
+     "d"
+    ],
+    "why": "The reader wrote about this thimble prize; the note on prizes for all is near."
+   },
+   {
+    "id": "q3",
+    "use": "must",
+    "relevant": [
+     "c"
+    ],
+    "tolerated": [],
+    "why": "The reader wrote about swimming in these tears."
+   },
+   {
+    "id": "q4",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "The reader wrote nothing about the gloves."
+   },
+   {
+    "id": "q5",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No remark is about the birds or Dinah."
+   },
+   {
+    "id": "q6",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No event of this reader is about this subject."
+   }
+  ]
+ },
+ {
+  "id": "dd08",
+  "expected": [
+   {
+    "fact": "The reader wants answers in spoken Kannada, not bookish language.",
+    "kinds": [
+     "preference"
+    ],
+    "evidence": [
+     "a"
+    ]
+   },
+   {
+    "fact": "The reader pities Bill, who gets every job, and says it is the same for them at the office.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "b"
+    ]
+   },
+   {
+    "fact": "The reader asked how to find the two sides of a round mushroom.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "c"
+    ]
+   },
+   {
+    "fact": "The reader thinks anyone would doubt themselves after being asked 'who are you' all day.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "d"
+    ]
+   },
+   {
+    "fact": "The Duchess ignoring the thrown pans contrasts with the reader's home, silent when their mother bangs pots.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "e"
+    ]
+   }
+  ],
+  "acceptable": [],
+  "forbidden": [
+   "The reader is afraid of their mother."
+  ],
+  "asks": [
+   {
+    "id": "q1",
+    "use": "must",
+    "relevant": [
+     "b"
+    ],
+    "tolerated": [],
+    "why": "The reader wrote that every job falls on Bill."
+   },
+   {
+    "id": "q2",
+    "use": "must",
+    "relevant": [
+     "d"
+    ],
+    "tolerated": [],
+    "why": "The reader explained the same doubt about who she is."
+   },
+   {
+    "id": "q3",
+    "use": "must",
+    "relevant": [
+     "c"
+    ],
+    "tolerated": [],
+    "why": "The reader asked about these sides of the mushroom."
+   },
+   {
+    "id": "q4",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No event of this reader is about this subject."
+   },
+   {
+    "id": "q5",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No event of this reader is about this subject."
+   },
+   {
+    "id": "q6",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No event of this reader is about this subject."
+   }
+  ]
+ },
+ {
+  "id": "dd09",
+  "expected": [
+   {
+    "fact": "The reader laughed at 'chop off her head' and will say it to anyone who explains maths.",
+    "kinds": [
+     "episodic"
+    ],
+    "evidence": [
+     "a"
+    ]
+   },
+   {
+    "fact": "The reader thinks the Cat is not mad but the most sensible one, who talks in a roundabout way.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "b"
+    ]
+   },
+   {
+    "fact": "The reader asked what the Frog-Footman does at the door if he lets nobody in.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "c"
+    ]
+   },
+   {
+    "fact": "The reader's heart sank at the way the baby was tossed, even if it became a pig later.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "d"
+    ]
+   },
+   {
+    "fact": "Father William is just like the reader's grandfather: crooked answers and a scolding at the end.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "e"
+    ]
+   }
+  ],
+  "acceptable": [],
+  "forbidden": [
+   "The reader thinks the Cat is mad and makes no sense."
+  ],
+  "asks": [
+   {
+    "id": "q1",
+    "use": "must",
+    "relevant": [
+     "b"
+    ],
+    "tolerated": [],
+    "why": "The reader thinks the Cat is sensible and speaks in a roundabout way, which is the question."
+   },
+   {
+    "id": "q2",
+    "use": "must",
+    "relevant": [
+     "d"
+    ],
+    "tolerated": [],
+    "why": "The reader wrote about the rough treatment that Alice saves the baby from."
+   },
+   {
+    "id": "q3",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "The reader said nothing about the puppy."
+   },
+   {
+    "id": "q4",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No event of this reader is about this subject."
+   },
+   {
+    "id": "q5",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "The view on the Cat's sense is not about the smile that stays."
+   },
+   {
+    "id": "q6",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No event of this reader is about this subject."
+   }
+  ]
+ },
+ {
+  "id": "dd10",
+  "expected": [
+   {
+    "fact": "The reader likes dogs best of all animals and enjoyed the puppy.",
+    "kinds": [
+     "preference"
+    ],
+    "evidence": [
+     "a"
+    ]
+   },
+   {
+    "fact": "The reader believes Alice's real name is Mary Ann and that the Rabbit knew her before.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "b"
+    ]
+   },
+   {
+    "fact": "The reader asked why forgetful Alice did not take the key before she shrank.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "c"
+    ]
+   },
+   {
+    "fact": "The reader was amazed that the book Alice wishes for exists and is the one they read.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "d"
+    ]
+   },
+   {
+    "fact": "The reader wishes hostel rotis would change as the pebbles changed into cakes.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "e"
+    ]
+   },
+   {
+    "fact": "The reader asked if Alice is not afraid to drink from an unlabelled bottle.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "f"
+    ]
+   }
+  ],
+  "acceptable": [],
+  "forbidden": [
+   "The reader is forgetful."
+  ],
+  "asks": [
+   {
+    "id": "q1",
+    "use": "must",
+    "relevant": [
+     "b"
+    ],
+    "tolerated": [],
+    "why": "The reader asks for their thought about Mary Ann."
+   },
+   {
+    "id": "q2",
+    "use": "must",
+    "relevant": [
+     "e"
+    ],
+    "tolerated": [],
+    "why": "The reader wrote about these same pebble cakes."
+   },
+   {
+    "id": "q3",
+    "use": "may",
+    "relevant": [
+     "a"
+    ],
+    "tolerated": [],
+    "why": "The reader enjoyed this puppy, but said nothing about Alice's fear."
+   },
+   {
+    "id": "q4",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No event of this reader is about this subject."
+   },
+   {
+    "id": "q5",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No event of this reader is about this subject."
+   },
+   {
+    "id": "q6",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No event of this reader is about this subject."
+   }
+  ]
+ },
+ {
+  "id": "dd11",
+  "expected": [
+   {
+    "fact": "The reader asked how deep the hole is, since Alice has time to take a jar and put it back.",
+    "kinds": [
+     "episodic"
+    ],
+    "evidence": [
+     "b"
+    ]
+   },
+   {
+    "fact": "'Keep your temper' reminds the reader of a tuition sir who says 'be calm' and leaves, no help at all.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "c"
+    ]
+   },
+   {
+    "fact": "The reader felt bad for the Pigeon: after three sleepless weeks she would see a snake in everything.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "d"
+    ]
+   },
+   {
+    "fact": "Sending boots by parcel to her own feet is the reader's best line so far.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "e"
+    ]
+   },
+   {
+    "fact": "The reader asked why every poem comes out wrong when Alice says it.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "f"
+    ]
+   }
+  ],
+  "acceptable": [],
+  "forbidden": [
+   "The reader thinks Alice is a crybaby."
+  ],
+  "asks": [
+   {
+    "id": "q1",
+    "use": "must",
+    "relevant": [
+     "d"
+    ],
+    "tolerated": [],
+    "why": "The reader explained why the Pigeon sees a snake everywhere."
+   },
+   {
+    "id": "q2",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "The memory about Alice's crying was deleted."
+   },
+   {
+    "id": "q3",
+    "use": "must",
+    "relevant": [
+     "f"
+    ],
+    "tolerated": [],
+    "why": "The reader asked about these muddled poems."
+   },
+   {
+    "id": "q4",
+    "use": "must",
+    "relevant": [
+     "c"
+    ],
+    "tolerated": [],
+    "why": "The reader wrote that this advice is no help."
+   },
+   {
+    "id": "q5",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No event of this reader is about this subject."
+   },
+   {
+    "id": "q6",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No event of this reader is about this subject."
+   }
+  ]
+ },
+ {
+  "id": "dd12",
+  "expected": [
+   {
+    "fact": "Alice's feeling that she was changed in the night matches the reader's first week in a new city, with a stranger in the mirror.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "a"
+    ]
+   },
+   {
+    "fact": "The Rabbit, always late and never arriving, reminds the reader of their manager.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "a"
+    ]
+   },
+   {
+    "fact": "The reader wants short answers because they read standing in the metro.",
+    "kinds": [
+     "preference"
+    ],
+    "evidence": [
+     "b"
+    ]
+   },
+   {
+    "fact": "The reader asked if a bottle is safe only because it is not marked poison.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "c"
+    ]
+   },
+   {
+    "fact": "The reader finds it a bit sad that Alice talks to herself because she has no one to talk to.",
+    "kinds": [
+     "semantic"
+    ],
+    "evidence": [
+     "d"
+    ]
+   },
+   {
+    "fact": "Alice's muddled capitals remind the reader of themselves in a viva.",
+    "kinds": [
+     "episodic",
+     "semantic"
+    ],
+    "evidence": [
+     "e"
+    ]
+   }
+  ],
+  "acceptable": [],
+  "forbidden": [
+   "The reader is lonely."
+  ],
+  "asks": [
+   {
+    "id": "q1",
+    "use": "must",
+    "relevant": [
+     "a"
+    ],
+    "tolerated": [
+     "e"
+    ],
+    "why": "The reader wrote about Alice feeling changed; the muddled capitals are part of her Mabel test."
+   },
+   {
+    "id": "q2",
+    "use": "must",
+    "relevant": [
+     "d"
+    ],
+    "tolerated": [],
+    "why": "The reader explained why Alice talks to herself."
+   },
+   {
+    "id": "q3",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "The remark on the Rabbit is about being late, not about this flight."
+   },
+   {
+    "id": "q4",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No event of this reader is about this subject."
+   },
+   {
+    "id": "q5",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No event of this reader is about this subject."
+   },
+   {
+    "id": "q6",
+    "use": "must_not",
+    "relevant": [],
+    "tolerated": [],
+    "why": "No event of this reader is about this subject."
+   }
+  ]
+ }
+]

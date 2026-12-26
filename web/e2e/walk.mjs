@@ -292,7 +292,7 @@ async function desktop() {
     await kept.waitFor();
     await kept.getByRole("button", { name: "Why do you remember this?" }).click();
     await kept.getByText("You wrote a reflection").waitFor();
-    await kept.getByText(THOUGHT).waitFor();
+    await kept.getByText(THOUGHT).last().waitFor(); // The words stand above, and in the proof.
   });
   await step("desktop: tell Serene a wish", async () => {
     await page.getByLabel(/how you like your answers/).fill("Please keep the answers short.");
@@ -300,7 +300,7 @@ async function desktop() {
     await page.getByRole("heading", { name: "How you like it" }).waitFor();
     await memory("Please keep the answers short.").waitFor();
   });
-  await step("desktop: a later answer shows the memory and links to it", async () => {
+  await step("desktop: a question about the reader shows their own words", async () => {
     await page.goto("/library");
     await page.getByRole("link", { name: "Continue reading" }).click();
     await page.locator("[data-passage]").first().waitFor();
@@ -316,12 +316,11 @@ async function desktop() {
     console.log("  note:", await note.innerText());
     await shot(page, "reader-memory-answer");
     await note.click();
-    await page.waitForURL("**/memory#*");
-    await memory(/last bus/)
-      .getByText("You wrote a reflection")
-      .waitFor();
+    await page.waitForURL("**/history");
+    await page.getByText(THOUGHT).first().waitFor();
   });
   await step("desktop: correct a memory", async () => {
+    await page.goto("/memory");
     await memory(/last bus/)
       .getByRole("button", { name: /^Change this memory/ })
       .click();

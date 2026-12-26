@@ -15,7 +15,7 @@ from uuid import UUID
 from psycopg.types.json import Jsonb
 
 from serene_reads.ai import retrieval
-from serene_reads.ai.answers import _inert, enforce_limits
+from serene_reads.ai.answers import enforce_limits
 from serene_reads.ai.prompts import BRIEF_PROMPT, brief_system_prompt
 from serene_reads.ai.retrieval import Passage
 from serene_reads.ai.sarvam import CallLog, SarvamClient, SarvamError
@@ -32,6 +32,7 @@ from serene_reads.companion.settings import local_day, open_book
 from serene_reads.db import Connection, Database
 from serene_reads.errors import ApiError, not_found
 from serene_reads.memory.own_words import with_own_words
+from serene_reads.memory.pick import inert
 from serene_reads.memory.recall import LANGUAGE_MEMORY, is_wish
 
 SCENE_CHARS = 3600
@@ -240,7 +241,7 @@ async def _write(
 def _user_message(passages: list[Passage]) -> str:
     """No note goes in here. With notes, a question once told the reader's idea as the story."""
     return "\n\n".join(
-        f'<passage ref="P{i}">\n{_inert(p.content)}\n</passage>'
+        f'<passage ref="P{i}">\n{inert(p.content)}\n</passage>'
         for i, p in enumerate(passages, start=1)
     )
 
