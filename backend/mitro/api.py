@@ -1,0 +1,396 @@
+"""HTTP routes. Each route checks its input, opens one reader transaction and calls a module."""
+
+from __future__ import annotations
+
+from typing import Annotated, Any, Literal
+from uuid import UUID
+
+from fastapi import APIRouter, File, Form, Query, Request, Response, UploadFile
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+
+from mitro import events
+from mitro.ai import answers, speech
+from mitro.auth import Reader
+from mitro.errors import ApiError
+from mitro.events import IdempotencyKey, Language, Text
+from mitro.memory import center, writer
+from mitro.reading import books, highlights, history, progress
+
+router = APIRouter(prefix="/api/v1")
+
+QuestionText = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=2, max_length=600)
+]
+
+
+class _Body(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class ProfileUpdate(_Body):
+    display_name: Annotated[str, StringConstraints(strip_whitespace=True, max_length=80)] | None = (
+        None
+    )
+    history_consent: bool | None = None
+
+
+class SessionStart(_Body):
+    session_id: UUID
+
+
+class PositionUpdate(_Body):
+    passage_id: UUID
+    movement: progress.Movement
+    session_id: UUID | None = None
+    idempotency_key: IdempotencyKey
+
+
+class SelectionBody(_Body):
+    passage_id: UUID
+    start_offset: int = Field(ge=0)
+    end_offset: int = Field(ge=1)
+
+
+class HighlightCreate(SelectionBody):
+    id: UUID
+    note: Text | None = None
+    session_id: UUID | None = None
+
+
+class NoteUpdate(_Body):
+    note: Text
+    session_id: UUID | None = None
+
+
+class QuestionBody(_Body):
+    question: QuestionText
+    answer_language: Language
+    input_mode: Literal["text", "voice"] = "text"
+    selections: list[SelectionBody] = Field(default_factory=list, max_length=6)
+    preset: Literal["explain", "translate"] | None = None
+    transcript_event_id: UUID | None = None
+    session_id: UUID | None = None
+    idempotency_key: IdempotencyKey
+
+
+class StatementBody(_Body):
+    """The only events a client may write directly: words that the reader states."""
+
+    statement: Annotated[
+        events.ReflectionRecorded | events.PreferenceStated, Field(discriminator="event_type")
+    ]
+    book_id: UUID | None = None
+    passage_id: UUID | None = None
+    session_id: UUID | None = None
+    idempotency_key: IdempotencyKey
+
+
+class MemoryCorrection(_Body):
+    text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=400)]
+    idempotency_key: IdempotencyKey
+
+
+@router.get("/health")
+async def health(request: Request) -> dict[str, str]:
+    async with request.app.state.db.pool.connection() as conn:
+        await conn.execute("select 1")
+    return {"status": "ok"}
+
+
+@router.get("/me")
+async def read_me(request: Request, reader: Reader) -> dict[str, Any]:
+    async with request.app.state.db.reader_tx(reader) as conn:
+        row = await (
+            await conn.execute("select * from profiles where id = %s", (reader,))
+        ).fetchone()
+    if row is None:
+        raise ApiError(403, "no_profile", "This account has no reader profile.")
+    return row
+
+
+@router.patch("/me")
+async def update_me(request: Request, reader: Reader, body: ProfileUpdate) -> dict[str, Any]:
+    async with request.app.state.db.reader_tx(reader) as conn:
+        if body.display_name is not None:
+            await conn.execute(
+                "update profiles set display_name = %s, updated_at = now() where id = %s",
+                (body.display_name or None, reader),
+            )
+        if body.history_consent is not None:
+            await conn.execute(
+                "update profiles set history_consent_at = case when %s then"
+                " coalesce(history_consent_at, now()) end, updated_at = now() where id = %s",
+                (body.history_consent, reader),
+            )
+    return await read_me(request, reader)
+
+
+@router.get("/books")
+async def list_books(request: Request, reader: Reader) -> list[dict[str, Any]]:
+    async with request.app.state.db.reader_tx(reader) as conn:
+        return await books.list_books(conn, reader)
+
+
+@router.post("/books", status_code=201)
+async def import_book(
+    request: Request, response: Response, reader: Reader, file: Annotated[UploadFile, File()]
+) -> dict[str, Any]:
+    limit = request.app.state.settings.max_upload_bytes
+    data = await file.read(limit + 1)
+    if len(data) > limit:
+        raise ApiError(413, "too_large", f"The file is larger than {limit // 1024 // 1024} MB.")
+    state = request.app.state
+    book, created = await books.import_book(
+        state.db, state.sarvam, reader, data, file.filename or "book"
+    )
+    response.status_code = 201 if created else 200
+    return {"book": book, "created": created}
+
+
+@router.get("/books/{book_id}")
+async def read_book(request: Request, reader: Reader, book_id: UUID) -> dict[str, Any]:
+    async with request.app.state.db.reader_tx(reader) as conn:
+        book = await books.get_book(conn, reader, book_id)
+        return {**book, "chapters": await books.list_chapters(conn, book_id)}
+
+
+@router.delete("/books/{book_id}", status_code=204)
+async def remove_book(request: Request, reader: Reader, book_id: UUID) -> None:
+    async with request.app.state.db.reader_tx(reader) as conn:
+        await books.delete_book(conn, reader, book_id)
+
+
+@router.get("/books/{book_id}/chapters/{ordinal}")
+async def read_chapter(
+    request: Request, reader: Reader, book_id: UUID, ordinal: int
+) -> dict[str, Any]:
+    async with request.app.state.db.reader_tx(reader) as conn:
+        return await books.get_chapter(conn, book_id, ordinal)
+
+
+@router.get("/books/{book_id}/search")
+async def search_book(
+    request: Request,
+    reader: Reader,
+    book_id: UUID,
+    q: Annotated[str, Query(min_length=2, max_length=200)],
+) -> dict[str, Any]:
+    async with request.app.state.db.reader_tx(reader) as conn:
+        book = await books.get_book(conn, reader, book_id)
+        limit = book["furthest_seq"] or 0
+        return {"up_to_seq": limit, "results": await books.search_book(conn, book_id, q, limit)}
+
+
+@router.post("/books/{book_id}/sessions")
+async def start_session(
+    request: Request, reader: Reader, book_id: UUID, body: SessionStart
+) -> dict[str, Any]:
+    async with request.app.state.db.reader_tx(reader) as conn:
+        await books.get_book(conn, reader, book_id)
+        return await progress.start_session(conn, reader, book_id, body.session_id)
+
+
+@router.post("/sessions/{session_id}/end")
+async def end_session(request: Request, reader: Reader, session_id: UUID) -> dict[str, Any]:
+    state = request.app.state
+    async with state.db.reader_tx(reader) as conn:
+        session = await progress.end_session(conn, reader, session_id, reason="closed")
+    # The end is saved. If this part is cut off, the next visit continues it.
+    await center.catch_up(state.db, state.sarvam, reader)
+    return session
+
+
+@router.put("/books/{book_id}/progress")
+async def update_position(
+    request: Request, reader: Reader, book_id: UUID, body: PositionUpdate
+) -> dict[str, Any]:
+    async with request.app.state.db.reader_tx(reader) as conn:
+        return await progress.update_position(
+            conn,
+            reader,
+            book_id,
+            passage_id=body.passage_id,
+            movement=body.movement,
+            session_id=body.session_id,
+            key=body.idempotency_key,
+        )
+
+
+@router.get("/books/{book_id}/highlights")
+async def list_highlights(request: Request, reader: Reader, book_id: UUID) -> list[dict[str, Any]]:
+    async with request.app.state.db.reader_tx(reader) as conn:
+        return await highlights.list_highlights(conn, reader, book_id)
+
+
+@router.post("/books/{book_id}/highlights", status_code=201)
+async def create_highlight(
+    request: Request, reader: Reader, book_id: UUID, body: HighlightCreate
+) -> dict[str, Any]:
+    async with request.app.state.db.reader_tx(reader) as conn:
+        return await highlights.create_highlight(
+            conn,
+            reader,
+            book_id,
+            highlight_id=body.id,
+            passage_id=body.passage_id,
+            start=body.start_offset,
+            end=body.end_offset,
+            note=body.note,
+            session_id=body.session_id,
+        )
+
+
+@router.patch("/highlights/{highlight_id}")
+async def update_note(
+    request: Request, reader: Reader, highlight_id: UUID, body: NoteUpdate
+) -> dict[str, Any]:
+    async with request.app.state.db.reader_tx(reader) as conn:
+        return await highlights.set_note(conn, reader, highlight_id, body.note, body.session_id)
+
+
+@router.delete("/highlights/{highlight_id}", status_code=204)
+async def delete_highlight(request: Request, reader: Reader, highlight_id: UUID) -> None:
+    async with request.app.state.db.reader_tx(reader) as conn:
+        await highlights.delete_highlight(conn, reader, highlight_id)
+
+
+@router.post("/books/{book_id}/questions")
+async def ask(
+    request: Request, reader: Reader, book_id: UUID, body: QuestionBody
+) -> dict[str, Any]:
+    state = request.app.state
+    question = answers.Question(
+        text=body.question,
+        answer_language=body.answer_language,
+        input_mode=body.input_mode,
+        selections=[answers.Selection(**s.model_dump()) for s in body.selections],
+        preset=body.preset,
+        transcript_event_id=body.transcript_event_id,
+        session_id=body.session_id,
+        key=body.idempotency_key,
+    )
+    return await answers.answer_question(state.db, state.sarvam, reader, book_id, question)
+
+
+@router.post("/books/{book_id}/transcriptions")
+async def transcribe(
+    request: Request,
+    reader: Reader,
+    book_id: UUID,
+    audio: Annotated[UploadFile, File()],
+    seconds: Annotated[float, Form(gt=0, le=60)],
+    idempotency_key: Annotated[IdempotencyKey, Form()],
+    language: Annotated[Language | None, Form()] = None,
+    session_id: Annotated[UUID | None, Form()] = None,
+) -> dict[str, Any]:
+    state = request.app.state
+    data = await audio.read(state.settings.max_audio_bytes + 1)
+    if len(data) > state.settings.max_audio_bytes:
+        raise ApiError(413, "audio_length", "Record a question of up to 30 seconds.")
+    return await speech.transcribe(
+        state.db,
+        state.sarvam,
+        reader,
+        book_id=book_id,
+        session_id=session_id,
+        audio=data,
+        mime=audio.content_type or "",
+        seconds=seconds,
+        hint=language,
+        key=idempotency_key,
+    )
+
+
+@router.post("/explanations/{event_id}/audio")
+async def speak(request: Request, reader: Reader, event_id: UUID) -> Response:
+    state = request.app.state
+    audio = await speech.speak_explanation(state.db, state.sarvam, reader, event_id)
+    return Response(audio, media_type="audio/mpeg", headers={"cache-control": "private, no-store"})
+
+
+@router.post("/statements", status_code=201)
+async def state_something(request: Request, reader: Reader, body: StatementBody) -> dict[str, Any]:
+    async with request.app.state.db.reader_tx(reader) as conn:
+        if body.book_id:
+            await books.get_book(conn, reader, body.book_id)
+        statement = body.statement
+        if isinstance(statement, events.PreferenceStated) and (
+            statement.preference == "answer_language"
+        ):
+            if statement.value not in ("en", "kn", "hi"):
+                raise ApiError(422, "bad_language", "Choose English, Kannada or Hindi.")
+            await conn.execute(
+                "update profiles set answer_language = %s, updated_at = now() where id = %s",
+                (statement.value, reader),
+            )
+        event, _ = await events.record(
+            conn,
+            reader,
+            statement,
+            f"statement:{body.idempotency_key}",
+            book_id=body.book_id,
+            passage_id=body.passage_id,
+            session_id=body.session_id,
+        )
+        return event
+
+
+@router.get("/history")
+async def read_history(request: Request, reader: Reader) -> dict[str, Any]:
+    async with request.app.state.db.reader_tx(reader) as conn:
+        return await history.get_history(conn, reader)
+
+
+@router.delete("/history", status_code=204)
+async def delete_history(request: Request, reader: Reader, book_id: UUID | None = None) -> None:
+    async with request.app.state.db.reader_tx(reader) as conn:
+        await history.delete_history(conn, reader, book_id)
+
+
+@router.delete("/events/{event_id}", status_code=204)
+async def delete_event(request: Request, reader: Reader, event_id: UUID) -> None:
+    async with request.app.state.db.reader_tx(reader) as conn:
+        await history.delete_event(conn, reader, event_id)
+
+
+@router.get("/memories")
+async def list_memories(request: Request, reader: Reader) -> list[dict[str, Any]]:
+    async with request.app.state.db.reader_tx(reader) as conn:
+        return await center.list_memories(conn, reader)
+
+
+@router.post("/memories/consolidation")
+async def catch_up(request: Request, reader: Reader) -> dict[str, Any]:
+    """Read finished sessions that are not read yet. Calling it again changes nothing."""
+    state = request.app.state
+    result = await center.catch_up(state.db, state.sarvam, reader)
+    return {"outcome": result.outcome, "events": result.events, "accepted": result.accepted}
+
+
+@router.post("/memories/{memory_id}/correction")
+async def correct_memory(
+    request: Request, reader: Reader, memory_id: UUID, body: MemoryCorrection
+) -> dict[str, Any]:
+    state = request.app.state
+    new_id = await center.correct(
+        state.db, state.sarvam, reader, memory_id, body.text, body.idempotency_key
+    )
+    return {"id": new_id}
+
+
+@router.post("/memories/{memory_id}/retraction", status_code=204)
+async def retract_memory(request: Request, reader: Reader, memory_id: UUID) -> None:
+    async with request.app.state.db.writer_tx(reader) as conn:
+        await writer.retract(conn, reader, memory_id)
+
+
+@router.delete("/memories/{memory_id}", status_code=204)
+async def delete_memory(request: Request, reader: Reader, memory_id: UUID) -> None:
+    async with request.app.state.db.writer_tx(reader) as conn:
+        await writer.forget(conn, reader, memory_id)
+
+
+@router.get("/usage")
+async def read_usage(request: Request, reader: Reader) -> list[dict[str, Any]]:
+    async with request.app.state.db.reader_tx(reader) as conn:
+        return await history.get_usage(conn, reader)

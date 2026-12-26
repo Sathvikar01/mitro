@@ -34,7 +34,7 @@ export const ChapterText = memo(function ChapterText({
           <button
             type="button"
             onClick={() => onAsked(passage.id)}
-            aria-label={`${count} ${count === 1 ? "answer" : "answers"} from Serene here`}
+            aria-label={`${count} ${count === 1 ? "answer" : "answers"} from Mitro here`}
             className="text-peacock absolute top-0 -right-5 p-1 sm:-right-9 min-[70rem]:hidden"
           >
             <MessageCircle className="size-4" />

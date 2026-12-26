@@ -20,11 +20,11 @@ from typing import Any
 
 import psycopg
 
+from mitro.ai.answers import Question, answer_question
+from mitro.config import Settings
+from mitro.errors import ApiError
+from mitro.reading import progress
 from scripts import memory_lab as lab
-from serene_reads.ai.answers import Question, answer_question
-from serene_reads.config import Settings
-from serene_reads.errors import ApiError
-from serene_reads.reading import progress
 
 
 async def run(histories: list[dict[str, Any]], sets: dict[str, Any]) -> list[dict[str, Any]]:

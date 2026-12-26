@@ -119,7 +119,7 @@ export function Companion(props: Props) {
   };
 
   return (
-    <section aria-label="Ask Serene" className="bg-page rounded-lg p-5">
+    <section aria-label="Ask Mitro" className="bg-page rounded-lg p-5">
       <div className="flex items-start gap-3">
         {picked ? (
           <blockquote className="font-book line-clamp-3 flex-1 text-[1.0625rem]">
@@ -205,7 +205,7 @@ export function Companion(props: Props) {
           />
           {heard && !recording && stage === "compose" && (
             <p className="text-ink-soft mt-2 text-[0.9375rem]">
-              This is what Serene heard. Correct it if a word is wrong.
+              This is what Mitro heard. Correct it if a word is wrong.
             </p>
           )}
           <LanguageChoice

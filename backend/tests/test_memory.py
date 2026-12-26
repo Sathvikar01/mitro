@@ -360,7 +360,7 @@ def test_operational_records_hold_no_words_of_the_reader(
         rows = sql(f"select * from {table} where reader_id = %s", reader.id)
         assert rows, table
         assert "promise" not in json.dumps(rows, default=str), table
-    own_log = " ".join(r.getMessage() for r in caplog.records if r.name.startswith("serene_reads"))
+    own_log = " ".join(r.getMessage() for r in caplog.records if r.name.startswith("mitro"))
     assert "1 rejected" in own_log and "promise" not in own_log
 
 
@@ -612,7 +612,7 @@ def test_the_database_refuses_every_unauthorized_write(
 
 def test_only_the_writer_module_changes_memories() -> None:
     change = re.compile(r"(?:insert into|update|delete from) (?:public\.)?memor(?:ies|y_notes)\b")
-    package = ROOT / "backend/serene_reads"
+    package = ROOT / "backend/mitro"
     found = {
         str(path.relative_to(package)).replace("\\", "/")
         for path in Path(package).rglob("*.py")

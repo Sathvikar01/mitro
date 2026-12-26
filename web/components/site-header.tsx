@@ -22,7 +22,7 @@ export function SiteHeader() {
   return (
     <header className="mx-auto flex h-16 w-full max-w-6xl items-center gap-1 px-4 sm:px-8">
       <Link href="/" className="font-book mr-auto text-xl">
-        Serene<span className="max-[26rem]:sr-only"> Reads</span>
+        Mitro
       </Link>
       <nav aria-label="Main" className="flex items-center">
         {account.status === "in" ? (

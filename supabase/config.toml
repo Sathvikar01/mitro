@@ -1,5 +1,5 @@
 # Auth settings of the hosted project. Apply with: supabase config push
-project_id = "serene-reads"
+project_id = "mitro"
 
 [db]
 major_version = 17
@@ -10,7 +10,7 @@ major_version = 17
 enabled = false
 
 [auth]
-site_url = "https://serene-reads.vercel.app"
+site_url = "https://mitro-reads.vercel.app"
 additional_redirect_urls = ["http://localhost:3000/**"]
 enable_signup = true
 enable_anonymous_sign_ins = false

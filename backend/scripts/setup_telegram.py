@@ -95,4 +95,4 @@ def _to_vercel(key: str, value: str) -> None:
 if __name__ == "__main__":
     if len(sys.argv) < 2 or sys.argv[1] not in ("secrets", "start", "stop"):
         raise SystemExit(__doc__)
-    main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else "https://serene-reads.vercel.app")
+    main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else "https://mitro-reads.vercel.app")

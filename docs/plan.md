@@ -36,9 +36,9 @@ Steps 1 to 8 and 10 are done. Step 9 needs a person, see below.
 
 ### How to meet the last criterion
 
-1. A team member opens https://serene-reads.vercel.app and makes an account.
+1. A team member opens https://mitro-reads.vercel.app and makes an account.
 2. The reader reads for some minutes, asks at least one question by voice, and closes the book.
-3. On the History page the reader agrees to "The Serene Reads team can use my reading history".
+3. On the History page the reader agrees to "The Mitro team can use my reading history".
 4. Run `uv run python -m scripts.real_history` in `backend/`. The last line must be 1 or more.
 
 ## Phase 2: memory

@@ -10,10 +10,10 @@ from pathlib import Path
 import psycopg
 from psycopg.rows import dict_row
 
-from serene_reads.ai.sarvam import CallLog, SarvamClient
-from serene_reads.config import ROOT, get_settings
-from serene_reads.ingestion import build_book, parse_file
-from serene_reads.reading.books import add_embeddings, insert_book
+from mitro.ai.sarvam import CallLog, SarvamClient
+from mitro.config import ROOT, get_settings
+from mitro.ingestion import build_book, parse_file
+from mitro.reading.books import add_embeddings, insert_book
 
 RIGHTS = {
     "alices-adventures-in-wonderland.epub": "Public domain. Lewis Carroll (1832-1898), 1865.",
