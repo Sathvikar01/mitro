@@ -70,7 +70,9 @@ _MINE = re.compile(
     rf"(?:that )?i (?:\w+ )?{_PAST}\b(?! (?:mean|say|refer|show|tell|is|are|was|were|does)\b)"
     r"|\bwhat (?:\w+ )?(?:comment|remark|opinion|note|guess)s? (?:did|have|had) i"
     r" (?:\w+ )?(?:make|made|give|given|leave|left|share|shared)\b"
-    rf"|^\W*what (?:is|was) it (?:that )?i (?:\w+ )?{_PAST}\b"
+    r"|^\W*what (?:is|was) it (?:that )?i "
+    r"(?:(?!(?:should|must|can|could|would|do|might|may|will)\b)\w+ )?"
+    r"(?:said|asked|thought|wrote|written|noted|mentioned|marked|felt|told|guessed|commented)\b"
     rf"|^\W*(?:what|which) (?:is|was|were|are) the (?:\w+ )?{_KEPT} (?:that )?i"
     r" (?:\w+ )?(?:made|gave|left|shared)\b"
     r"|\b(?:did|have|had) i (?:\w+ )?(?:talk|speak|spoken|discuss|bring|brought)"
@@ -96,7 +98,7 @@ _SURE = re.compile(
     rf"मैंने {_H}(?:क्या|कौन){_H} (?:कह|पूछ|सोच|लिख|बोल|बता|चुन|नोट|मार्क|महसूस){_H} (?:था|थी|थे)(?:\W|$)"
     rf"|\bmai?ne\b{_L}\bkya\b{_L}\b(?:kah|keh|pu+[ck]?ch|soch|likh|bol|bata|chun|note|mark){_L}"
     r"\bth[aie]\b"
-    rf"|ನಾನ(?:ು|ೇ){_K}(?:ಏನ|ಯಾವ){_K}ದ್ದೆ|ನಾನೇನು {_K}ದ್ದೆ|\bna+nu?\b{_K}\by?enu?\b{_K}dde\b",
+    rf"|ನಾನ(?:ು|ೇ){_K}(?:ಏನ|ಯಾವ){_K}ದ್ದೆ|ನಾನೇನು {_K}ದ್ದೆ|\bna+nu?\b{_K}\by?enu?\b{_K}(?<!\bni)dde\b",
     re.IGNORECASE,
 )
 _WHOM = re.compile(r"(?:^|\s)(?:जिस|जिन|जो|jis|jin|jo)\w*\s", re.IGNORECASE)  # "The man that I ..."

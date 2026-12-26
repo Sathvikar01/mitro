@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import re
+import time
 from collections import Counter, defaultdict
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
@@ -120,15 +121,28 @@ async def _in_english(
         {"role": "system", "content": prompts.load(prompts.QUERY_PROMPT)},
         {"role": "user", "content": "\n".join(parts if names else parts[1:])},
     ]
+    started = time.monotonic()
     try:
         async with asyncio.timeout(QUERY_SECONDS):
             reply = await sarvam.chat(
                 messages, log, prompt_version=prompts.QUERY_PROMPT, max_tokens=MAX_QUERY_TOKENS
             )
-    except (SarvamError, TimeoutError):
+    except SarvamError:
         return question
+    except TimeoutError:
+        # The stopped call has no row of its own, but the service can charge for it.
+        log.add(
+            service="chat", model=sarvam.settings.chat_model, prompt_version=prompts.QUERY_PROMPT,
+            attempt=1, status="error", error_code="timeout",
+            latency_ms=round((time.monotonic() - started) * 1000),
+        )  # fmt: skip
+        return question
+    row = log.rows[-1]
     line = next((x.strip() for x in reply.splitlines() if x.strip()), "")
-    return line if line and not _INDIC.search(line) and len(line) <= 600 else question
+    if line and not _INDIC.search(line) and len(line) <= 600:
+        return line
+    row.update(status="invalid_output", error_code="query_not_english")
+    return question
 
 
 async def names_in(conn: Connection, book_id: UUID, limit_seq: int) -> list[str]:

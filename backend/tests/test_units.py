@@ -1,13 +1,19 @@
 from __future__ import annotations
 
+import asyncio
 import re
+from types import SimpleNamespace
+from typing import Any
 
 import pytest
 from conftest import reply
 
-from mitro.ai.prompts import LANGUAGES, PROMPT_DIR, TASKS, answer_system_prompt
+from mitro.ai import retrieval
+from mitro.ai.answers import _only_claims
+from mitro.ai.prompts import LANGUAGES, PROMPT_DIR, QUERY_PROMPT, TASKS, answer_system_prompt
 from mitro.ai.retrieval import is_english
 from mitro.ai.routing import choose_route
+from mitro.ai.sarvam import CallLog
 from mitro.ai.validation import (
     InvalidAnswer,
     check_answer,
@@ -185,6 +191,9 @@ def test_a_quote_needs_the_words_and_not_the_marks() -> None:
         (["What did I say about the man I mentioned?"], "", "mine"),
         (["What I said about the gate?"], "", "mine"),
         (["Which line I marked last?"], "", "mine"),
+        (["What was it that I thought about the gate?"], "", "mine"),
+        (["What is it I should think of the King?"], "", "book"),
+        (["What is it I must have asked for, in the shop?"], "", "book"),
         (["Did I mark this line?"], "", "mine"),
         (["Remind me what I said about Nikhil."], "", "mine"),
         (["Tell me what I said about Nikhil."], "", "mine"),
@@ -247,3 +256,32 @@ def test_a_draft_before_the_status_is_not_shown() -> None:
     assert checked.answer == "She was bored."
     with pytest.raises(InvalidAnswer):
         check_answer("She was tired.", {"P1": "Meera carried a lamp"}, "en")
+
+
+def test_the_call_that_writes_the_question_does_not_hide_a_claim_about_the_reader() -> None:
+    log = CallLog()
+    log.add(service="chat", prompt_version=QUERY_PROMPT, error_code=None)
+    assert not _only_claims(log)
+    log.add(service="chat", prompt_version="answer_v5", error_code="claim_about_reader")
+    assert _only_claims(log)
+
+
+def test_the_past_of_another_person_is_not_the_past_of_the_reader() -> None:
+    assert intent.can_be_about_reader("naanu yenu helidde?")
+    assert not intent.can_be_about_reader("nanu yenu nidde?")
+
+
+def test_a_question_that_takes_too_long_to_write_is_recorded(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    class Slow:
+        settings = SimpleNamespace(chat_model="model")
+
+        async def chat(self, *_: Any, **__: Any) -> str:
+            await asyncio.sleep(5)
+            return ""
+
+    monkeypatch.setattr(retrieval, "QUERY_SECONDS", 0.01)
+    log, question = CallLog(), "ದೀಪ ಯಾಕೆ?"
+    assert asyncio.run(retrieval._in_english(question, Slow(), log, [])) == question  # type: ignore[arg-type]
+    assert [(r["status"], r["error_code"]) for r in log.rows] == [("error", "timeout")]

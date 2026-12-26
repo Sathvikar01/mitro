@@ -1,11 +1,15 @@
 from __future__ import annotations
 
+import json
 import uuid
 from typing import Any
 
 import httpx
 import pytest
 from conftest import STORY, FakeSarvam, Reader, reply
+
+from mitro.ai import answers
+from mitro.ai.prompts import QUERY_PROMPT
 
 KANNADA = "ವಿದ್ಯುತ್ ಹೋದ ಕಾರಣ ಮೆಟ್ಟಿಲುಗಳು ಕತ್ತಲಾಗಿದ್ದವು, ಆದ್ದರಿಂದ ಮೀರಾ ದೀಪವನ್ನು ತಂದಳು."
 QUESTION = "ಮೀರಾ ದೀಪವನ್ನು ಏಕೆ ತಂದಳು?"
@@ -116,6 +120,39 @@ def test_unread_text_never_reaches_the_model(reader: Reader, sarvam: FakeSarvam)
     assert (answer["status"], answer["citations"]) == ("not_in_text", [])
     for word in ("Basava", "ferryman", "grandfather", "mangoes", "torn"):
         assert word not in sarvam.prompts[0]
+
+
+def test_a_name_that_the_english_question_adds_is_not_known_to_the_reader(
+    reader: Reader, sarvam: FakeSarvam, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(answers, "SHOW_ENGLISH", True)
+    book = reader.import_story()
+    reader.read_to(book, "brass lamp")
+    sarvam.english = "Did Basava bring the lamp?"
+    leak = reply("ಬಸವ ತಂದರು.", "P1 | Meera carried a brass lamp", names="Basava")
+    sarvam.chat = [leak, leak]
+    answer = reader.ask(book, "ದೀಪ ತಂದವರು ಯಾರು?").json()
+    assert "ಬಸವ" not in json.dumps(answer, ensure_ascii=False)
+    assert "Basava" not in sarvam.prompts[0]
+
+
+def test_a_reply_that_is_not_english_is_recorded_as_invalid(
+    reader: Reader, sarvam: FakeSarvam, sql: Any
+) -> None:
+    book = reader.import_story()
+    reader.read_to(book, "brass lamp")
+    sarvam.english = "ದೀಪ"
+    sarvam.chat = [reply("ಓದಿದ ಭಾಗದಲ್ಲಿ ಇದು ಇಲ್ಲ.", status="not_in_text")]
+    reader.ask(book, "ದೀಪ ಯಾಕೆ?")
+    rows = sql(
+        "select status, error_code from model_calls where reader_id = %s and service = 'chat'"
+        " and prompt_version = %s",
+        reader.id,
+        QUERY_PROMPT,
+    )
+    assert [(r["status"], r["error_code"]) for r in rows] == [
+        ("invalid_output", "query_not_english")
+    ]
 
 
 def test_jumping_ahead_does_not_widen_the_context(reader: Reader, sarvam: FakeSarvam) -> None:

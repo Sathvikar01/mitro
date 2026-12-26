@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import re
 from collections.abc import Coroutine
 from dataclasses import dataclass, field, replace
 from typing import Any, Literal
@@ -14,6 +15,7 @@ from mitro.ai.prompts import (
     ANSWER_PROMPT,
     MEMORY_ANSWER_PROMPT,
     OWN_WORDS_PROMPT,
+    QUERY_PROMPT,
     answer_system_prompt,
 )
 from mitro.ai.retrieval import Passage, SearchQuery
@@ -217,7 +219,19 @@ async def _produce(
         if text and not retrieval.is_english(text):
             async with db.reader_tx(reader_id) as conn:
                 names = await retrieval.names_in(conn, book_id, limit)
-        return await retrieval.prepare_query(text, sarvam, log, names, about)
+        query = await retrieval.prepare_query(text, sarvam, log, names, about)
+        line = query.english.partition("\n")[0]
+        if finished or not text or line == text:
+            return query
+        # The model can know the book, and the answer call can see this line.
+        openers = re.findall(r"(?:^|[.!?] )([A-Z][a-z]+)", line)
+        async with db.reader_tx(reader_id) as conn:
+            leaked = await retrieval.leaked_names(
+                conn, book_id, limit, latin_names(line), text, openers
+            )
+        if leaked:
+            return SearchQuery(f"{text}\n{about}".strip(), query.vector, query.vector)
+        return query
 
     alone: SearchQuery | None = None  # The question without the selected words.
     if signs or not selected:
@@ -383,7 +397,11 @@ async def _within[T](checking: Coroutine[Any, Any, T | None], seconds: float) ->
 
 def _only_claims(log: CallLog) -> bool:
     """Whether each reply told the reader what they did before. The question asked for that."""
-    codes = [row.get("error_code") for row in log.rows if row["service"] == "chat"]
+    codes = [
+        row.get("error_code")
+        for row in log.rows
+        if row["service"] == "chat" and row["prompt_version"] != QUERY_PROMPT
+    ]
     return bool(codes) and set(codes) == {"claim_about_reader"}
 
 
@@ -460,7 +478,8 @@ async def _generate(
                     "and take an example from somewhere else."
                 )
             names = [*checked.names, *(latin_names(checked.answer) if language == "en" else [])]
-            known = " ".join([asked, *sources.values(), *(m.text for m in wishes)])
+            # Not `asked`: its English line is written by a model, and that model can know the book.
+            known = " ".join([question.text, *sources.values(), *(m.text for m in wishes)])
             if suspects := names_only_in(names, own, known):
                 async with db.reader_tx(reader_id) as conn:
                     suspects = await retrieval.not_in_book(conn, book_id, limit, suspects)
