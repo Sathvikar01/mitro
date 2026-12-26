@@ -76,12 +76,28 @@ a later remark.
 | Voice questions from recording to answer | Not done |
 | Sealed set | **Not used.** SHA-256 `cf373b90f34227c0786fd165b24ebe3e96e06caaa9ef4aa2a17892a9b79547a4` |
 
+## Code review of the two feature branches
+
+A second agent read the code and had no part in writing it. It is a model, not a person. It found nothing critical. The repairs have
+tests, but no run with the live models: the scores in this report are from before them.
+
+| Level | Finding | State |
+| --- | --- | --- |
+| High | The rewrite call hid a claim about the reader, for questions not in English | Repaired, `3021580` |
+| High | A name that only the machine English contained counted as known to the reader | Repaired, `3021580` |
+| Medium | The router took "What is it I should think" as a question about own words | Repaired, `3021580` |
+| Medium | A slow or unusable rewrite was not recorded as such | Repaired, `3021580` |
+| Medium | A speech service that hangs could hold the reader for more than 90 s | Repaired, `333d55b` |
+| Low | "nidde" (sleep) matched as a word about the past; an old call in `retrieval_eval.py` | Repaired, `3021580` |
+| Low | Old speech after a memory was deleted, and speech kept after sign-out | Repaired, `333d55b` |
+| Low | A stream that breaks after its first part is recorded as `ok` | Open |
+
 ## To finish, when there are credits
 
 1. Run the development set on the current language branch, then with `answer_v6`. Judge both blind.
 2. Reduce the calls per question, and find the cause of the worse mixed Kannada result.
 3. Repeat the recognition test with names. Test voice questions from recording to answer.
-4. Run the sealed set once on the final commit. Then run the browser walk and the independent review.
+4. Run the sealed set once on the final commit. Then run the browser walk and a new independent review.
 
 ## Files
 
