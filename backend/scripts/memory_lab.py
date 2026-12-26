@@ -46,7 +46,9 @@ FILES = {
     "home": ("the-home-and-the-world.txt", 4),
 }
 AT_ONCE = 8
-PACE = 1.05  # Seconds between two starts of a chat call, for all books together.
+# Seconds between two starts of a chat call, for all books together. The embedding service has
+# its own limit: when the summary shows many failed embedding calls, use a slower pace.
+PACE = float(os.environ.get("LAB_PACE", "1.05"))
 _next_call = 0.0
 
 
@@ -154,7 +156,9 @@ class Reader(base.Scripted):
             selections=[spot] if spot else [], preset=None, transcript_event_id=None,
             session_id=None, key=uuid.uuid4().hex,
         )  # fmt: skip
-        await self.world.turn(2.5 if hasattr(prompts, "PICK_PROMPT") else 1)
+        # Chat calls per question: 6.1, 6.1.1, and the version before them.
+        calls = {"PICK_PROMPT": 2.5, "NOTE_CHECK_PROMPT": 1.5}
+        await self.world.turn(next((n for p, n in calls.items() if hasattr(prompts, p)), 1))
         shown.pop(self.reader, None)
         started = time.perf_counter()
         try:
@@ -185,7 +189,9 @@ class Reader(base.Scripted):
                     "select service, prompt_version, count(*)::int as calls,"
                     " sum(cost_inr)::float as inr, sum(input_tokens)::int as input_tokens,"
                     " sum(output_tokens)::int as output_tokens,"
-                    " count(*) filter (where status <> 'ok')::int as failed"
+                    " count(*) filter (where status <> 'ok')::int as failed,"
+                    " count(*) filter (where error_code ~ 'limit|429|quota')::int as limited,"
+                    " count(*) filter (where status = 'error')::int as outages"
                     " from model_calls where reader_id = %s group by 1, 2",
                     (self.reader,),
                 )
@@ -348,6 +354,7 @@ def main() -> None:
             prompts.MEMORY_ANSWER_PROMPT,
             getattr(prompts, "PICK_PROMPT", None),
             getattr(prompts, "FITS_PROMPT", None),
+            getattr(prompts, "NOTE_CHECK_PROMPT", None),
         ],
         "total_seconds": round(time.perf_counter() - started, 1),
         **score(results, notes),
