@@ -190,7 +190,8 @@ class Reader(base.Scripted):
                     " sum(cost_inr)::float as inr, sum(input_tokens)::int as input_tokens,"
                     " sum(output_tokens)::int as output_tokens,"
                     " count(*) filter (where status <> 'ok')::int as failed,"
-                    " count(*) filter (where error_code ~ 'limit|429|quota')::int as limited"
+                    " count(*) filter (where error_code ~ 'limit|429|quota')::int as limited,"
+                    " count(*) filter (where status = 'error')::int as outages"
                     " from model_calls where reader_id = %s group by 1, 2",
                     (self.reader,),
                 )
