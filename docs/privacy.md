@@ -21,7 +21,7 @@ the History page. Recordings are not stored.
 
 Sarvam receives the question, the passages, and the wishes of the reader. To choose a note, it receives
 the six memories that are closest to the question, with the words of the reader and of the book behind
-them. When the reader asks for their own words, it receives the wishes in the same way. For consolidation it receives the reader's own words of finished sessions. For a briefing it receives the passages
+them. When the reader asks for their own words, a small call receives at most 8 of their earlier questions, notes, reflections and marked lines from this book. When there are more, their text also goes to the embedding model. For consolidation it receives the reader's own words of finished sessions. For a briefing it receives the passages
 near the reader's place. It reads the finished text aloud, and this text can hold one sentence of the
 reader. For a link between books it receives passages that the reader has read in both books.
 

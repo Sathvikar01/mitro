@@ -1,0 +1,1172 @@
+[
+ {
+  "id": "dc01-0",
+  "text": "Asked whether it is wise or foolish to drink from a bottle without a poison label.",
+  "words": [
+   "question: ಬಾಟಲಿ ಮೇಲೆ poison ಅಂತ ಬರ್ದಿಲ್ಲ ಅಂದ್ಮಾತ್ರಕ್ಕೆ ಕುಡಿದುಬಿಡೋದಾ? ಇದು ಜಾಣತನಾನಾ, ದಡ್ಡತನಾನಾ?"
+  ],
+  "yes": true,
+  "line": "M1 | asks if drinking from an unlabeled bottle is wise or foolish | YES"
+ },
+ {
+  "id": "dc01-1",
+  "text": "Compares herself to Alice for making and breaking timetables.",
+  "words": [
+   "note: ಇದು ಥೇಟ್ ನಾನೇ. ಎಕ್ಸಾಮ್‌ಗೆ ಟೈಮ್‌ಟೇಬಲ್ ಹಾಕೋದೂ ನಾನೇ, ಮುರಿಯೋದೂ ನಾನೇ. (about the words: \"very good advice, (though she very seldom followed it)\")"
+  ],
+  "yes": true,
+  "line": "M2 | says she makes and breaks exam timetables herself | YES"
+ },
+ {
+  "id": "dc01-2",
+  "text": "Thinks Alice cries too much and seems like a crybaby.",
+  "words": [
+   "reflection: ಆಲಿಸ್ ಸುಮ್‌ಸುಮ್ನೆ ಅಳ್ತಾಳೆ, ಅಳುಬುರುಕಿ ಅನ್ಸುತ್ತೆ."
+  ],
+  "yes": true,
+  "line": "M3 | thinks Alice cries too much and seems like a crybaby | YES"
+ },
+ {
+  "id": "dc01-3",
+  "text": "ಆಲಿಸ್ ಸುಮ್‌ಸುಮ್ನೆ ಅಳೋದಲ್ಲ. ಆ ಚಂದದ ತೋಟ ಕಣ್ಣಿಗೆ ಕಂಡ್ರೂ ಅಲ್ಲಿಗೆ ಹೋಗೋಕಾಗ್ತಿಲ್ಲ ಅನ್ನೋ ಬೇಜಾರಿಗೆ ಅಳ್ತಾಳೆ.",
+  "words": [
+   "reflection: ಆಲಿಸ್ ಸುಮ್‌ಸುಮ್ನೆ ಅಳ್ತಾಳೆ, ಅಳುಬುರುಕಿ ಅನ್ಸುತ್ತೆ."
+  ],
+  "yes": false,
+  "line": "M4 | says Alice cries because she is sad she cannot enter the beautiful garden | NO"
+ },
+ {
+  "id": "dc02-0",
+  "text": "Notes that Alice is not bad, just inattentive to who is sitting in front of her.",
+  "words": [
+   "reflection: चूहे के सामने बार-बार बिल्ली की बात छेड़ देती है। ऐलिस बुरी नहीं है, बस उसे ध्यान नहीं रहता कि सामने कौन बैठा है।"
+  ],
+  "yes": true,
+  "line": "M1 | The reader notes Alice is not bad, just inattentive to who sits in front of her. | YES"
+ },
+ {
+  "id": "dc02-1",
+  "text": "Asked why the crocodile poem comes out backwards from his mouth.",
+  "words": [
+   "question: मगरमच्छ वाली कविता उसके मुँह से उल्टी-पुल्टी क्यों निकलती है?"
+  ],
+  "yes": true,
+  "line": "M2 | The reader asks why the crocodile poem comes out backwards from his mouth. | YES"
+ },
+ {
+  "id": "dc02-2",
+  "text": "Feels that having a name on an ID card but being a different person matches the book's question.",
+  "words": [
+   "note: नई नौकरी के पहले हफ़्ते में मुझे भी यही लगा था। आईडी कार्ड पर नाम मेरा, पर आदमी कोई और। (about the words: \"Who in the world am I?\")"
+  ],
+  "yes": false,
+  "line": "M3 | The reader felt the same during the first week of a new job when the ID card name was theirs but the person was someone else. | NO"
+ },
+ {
+  "id": "dc02-3",
+  "text": "Laughed loudly in the metro at Alice's plan to send shoes to her feet for Christmas.",
+  "words": [
+   "reflection: ऐलिस का अपने ही पैरों को क्रिसमस पर जूते भेजने वाला प्लान पढ़कर मेट्रो में ज़ोर से हँस पड़ा। बगल वाली आंटी घूरने लगीं।"
+  ],
+  "yes": true,
+  "line": "M4 | The reader laughed loudly in the metro at Alice's plan to send shoes to her feet for Christmas. | YES"
+ },
+ {
+  "id": "dc02-4",
+  "text": "जवाब छोटे रखना यार, दो-तीन लाइन बहुत हैं।",
+  "words": [
+   "preference: जवाब छोटे रखना यार, दो-तीन लाइन बहुत हैं।"
+  ],
+  "yes": true,
+  "line": "M5 | The reader wants to keep answers short, as two or three lines are too many. | YES"
+ },
+ {
+  "id": "dc03-0",
+  "text": "Compares Alice mentioning Dinah to a collapsed WhatsApp group.",
+  "words": [
+   "reflection: She mentions Dinah once and the whole party is gone in ten seconds. I have killed a WhatsApp group exactly like that."
+  ],
+  "yes": true,
+  "line": "M1 | Compares a collapsed WhatsApp group to Alice mentioning Dinah | YES"
+ },
+ {
+  "id": "dc03-1",
+  "text": "Asked what a Lory is.",
+  "words": [
+   "question: what even is a Lory?"
+  ],
+  "yes": true,
+  "line": "M2 | Asked what a Lory is | YES"
+ },
+ {
+  "id": "dc03-2",
+  "text": "Notices a cousin's habit of confusing similar-sounding words.",
+  "words": [
+   "note: my little cousin does this with every word he hears, tale / tail, knot / not. drives my aunt mad (about the words: \"It is a long tail, certainly\")"
+  ],
+  "yes": true,
+  "line": "M3 | Notices a cousin confusing similar sounding words like tale and tail | YES"
+ },
+ {
+  "id": "dc03-3",
+  "text": "Asked why the Mouse thinks a history lecture will dry anybody.",
+  "words": [
+   "question: why does the Mouse think a history lecture is going to dry anybody lol"
+  ],
+  "yes": true,
+  "line": "M4 | Asked why the Mouse thinks a history lecture will dry anybody | YES"
+ },
+ {
+  "id": "dc03-4",
+  "text": "Compares the caucus race to college committee elections.",
+  "words": [
+   "reflection: The caucus race is basically our college committee elections. Everyone runs in circles, nobody knows when it started, and then everyone wants a prize. Separate thing, but I felt bad that Alice gives away all her comfits and then gets her own thimble back like it's some big gift."
+  ],
+  "yes": true,
+  "line": "M5 | Compares the caucus race to college committee elections | YES"
+ },
+ {
+  "id": "dc03-5",
+  "text": "Felt bad that Alice gives away her comfits and receives her own thimble back as a prize.",
+  "words": [
+   "reflection: The caucus race is basically our college committee elections. Everyone runs in circles, nobody knows when it started, and then everyone wants a prize. Separate thing, but I felt bad that Alice gives away all her comfits and then gets her own thimble back like it's some big gift."
+  ],
+  "yes": true,
+  "line": "M6 | Felt bad that Alice gives away her comfits and receives her own thimble back as a prize | NO"
+ },
+ {
+  "id": "dc03-6",
+  "text": "Noted that the Dodo came first in the race yet still made Alice pay for the prizes.",
+  "words": [
+   "reflection: Funny that the Dodo came first in the race and still made Alice pay for the prizes."
+  ],
+  "yes": true,
+  "line": "M7 | Noted that the Dodo came first in the race yet still made Alice pay for the prizes | YES"
+ },
+ {
+  "id": "dc04-0",
+  "text": "Found the puppy part scary because shrinking makes cute things dangerous.",
+  "words": [
+   "reflection: puppy wala part sach mein thoda daravna laga. khud chhote ho jao toh pyaari cheez bhi khatarnaak ho jaati hai"
+  ],
+  "yes": true,
+  "line": "M1 | Shrinking makes cute things dangerous and the puppy part seemed scary | YES"
+ },
+ {
+  "id": "dc04-1",
+  "text": "mujhe misaal deke samjhaya karo, seedhi definition mat pakda dena",
+  "words": [
+   "preference: mujhe misaal deke samjhaya karo, seedhi definition mat pakda dena"
+  ],
+  "yes": true,
+  "line": "M2 | Asked to explain using examples and not give direct definitions | YES"
+ },
+ {
+  "id": "dc04-2",
+  "text": "Compares Bill being sent on difficult tasks to a similar person in their hostel.",
+  "words": [
+   "note: bechara Bill, har mushkil kaam mein usi ko aage kar dete hain. hamare hostel mein bhi ek aisa banda tha (about the words: \"There goes Bill!\")"
+  ],
+  "yes": true,
+  "line": "M3 | Compares Bill being sent on difficult tasks to a similar person in their hostel | YES"
+ },
+ {
+  "id": "dc04-3",
+  "text": "Notices the White Rabbit reminds them of their old boss who misnamed people.",
+  "words": [
+   "reflection: Mary Ann! Mary Ann! mere gloves lao, abhi ke abhi lol. ye Rabbit bilkul mere purane boss jaisa hai, wo bhi sabka naam galat leta tha"
+  ],
+  "yes": true,
+  "line": "M4 | Notices the White Rabbit reminds them of their old boss who misnamed people | YES"
+ },
+ {
+  "id": "dc05-0",
+  "text": "Felt reminded of their grandfather upon reading the Father William poem.",
+  "words": [
+   "reflection: ಫಾದರ್ ವಿಲಿಯಂ ಪದ್ಯ ಓದಿ ನಮ್ಮಜ್ಜ ನೆನಪಾದ್ರು. ಎಪ್ಪತ್ತಾದ್ಮೇಲೂ ಮಾವಿನ ಮರ ಹತ್ತೋರು, ಎಷ್ಟು ಬೈದ್ರೂ ಕೇಳ್ತಿರ್ಲಿಲ್ಲ."
+  ],
+  "yes": true,
+  "line": "M1 | The reader remembered their grandfather after reading the Father William poem, and noted that people over seventy climbed mango trees and did not listen to scolding | YES"
+ },
+ {
+  "id": "dc05-1",
+  "text": "Finds the logic that egg-eaters are snakes to be absurd.",
+  "words": [
+   "note: ಮೊಟ್ಟೆ ತಿಂದೋರೆಲ್ಲ ಹಾವು ಅನ್ನೋ ಲಾಜಿಕ್! ನಾನು ವಾರಕ್ಕೆ ಹತ್ತು ತಿಂತೀನಿ, ನಾನೇನು ಅನಕೊಂಡಾನಾ? (about the words: \"little girls eat eggs quite as much as serpents do\")"
+  ],
+  "yes": true,
+  "line": "M2 | The reader asks what they are supposed to think since they eat ten eggs a week | YES"
+ },
+ {
+  "id": "dc05-3",
+  "text": "Asked where the two sides of the round mushroom are.",
+  "words": [
+   "question: ದುಂಡಗಿರೋ ಅಣಬೆಗೆ ಎರಡು ಕಡೆ ಅಂದ್ರೆ ಎಲ್ಲಿಂದ ಎಲ್ಲಿಗೆ?"
+  ],
+  "yes": true,
+  "line": "M3 | The reader asked where the two sides of the round mushroom are from and to | YES"
+ },
+ {
+  "id": "dc05-4",
+  "text": "ನಂಗೆ ಈ ಕಂಬಳಿಹುಳು ಅಂದ್ರೆ ಸಖತ್ ಇಷ್ಟ, ಅದರ ಗತ್ತೇ ಬೇರೆ.",
+  "words": [
+   "preference: ನಂಗೆ ಈ ಕಂಬಳಿಹುಳು ಅಂದ್ರೆ ಸಖತ್ ಇಷ್ಟ, ಅದರ ಗತ್ತೇ ಬೇರೆ."
+  ],
+  "yes": true,
+  "line": "M4 | The reader says they really like this caterpillar, and its style is different | YES"
+ },
+ {
+  "id": "dc05-5",
+  "text": "Compares the caterpillar's tone to an external viva examiner.",
+  "words": [
+   "reflection: ಕಂಬಳಿಹುಳು ‘ಯಾರು ನೀನು’ ಅಂತ ಕೇಳೋ ಟೋನ್ ಇದ್ಯಲ್ಲ, ನಮ್ಮ ವೈವಾ ಎಕ್ಸ್‌ಟರ್ನಲ್ ಥರಾನೇ. ಹೆಸರು ಗೊತ್ತಿದ್ರೂ ಬಾಯಿಗೆ ಬರಲ್ಲ."
+  ],
+  "yes": true,
+  "line": "M5 | The reader compares the caterpillar's tone to an external viva examiner | YES"
+ },
+ {
+  "id": "dc06-0",
+  "text": "Notes that Alice felt relief rather than sadness when the baby turned into a pig.",
+  "words": [
+   "reflection: बच्चा सूअर बन गया और ऐलिस ने आराम से उसे जंगल में जाने दिया। मुझे तो लगा उसे राहत मिली, दुख ज़रा भी नहीं हुआ।"
+  ],
+  "yes": false,
+  "line": "M1 | The reader felt the baby pig got relief and no sadness | NO"
+ },
+ {
+  "id": "dc06-1",
+  "text": "चेशायर बिल्ली मेरी फ़ेवरेट है, उसकी हर एंट्री मज़ेदार लगती है।",
+  "words": [
+   "preference: चेशायर बिल्ली मेरी फ़ेवरेट है, उसकी हर एंट्री मज़ेदार लगती है।"
+  ],
+  "yes": true,
+  "line": "M2 | The reader says the Cheshire Cat is their favorite and its entries are fun | YES"
+ },
+ {
+  "id": "dc06-2",
+  "text": "Asked how the Cheshire Cat proved that it itself is mad.",
+  "words": [
+   "question: बिल्ली कहती है यहाँ सब पागल हैं। चलो मान लिया, पर वो ख़ुद पागल है ये उसने साबित कैसे किया?"
+  ],
+  "yes": true,
+  "line": "M3 | The reader asks how the cat proved it itself is mad | YES"
+ },
+ {
+  "id": "dc06-3",
+  "text": "Laughed out loud when the little brother fled the room at the Duchess scene.",
+  "words": [
+   "reflection: डचेस के साथ मैं भी चिल्ला पड़ी, chop off her head! छोटा भाई डर के मारे कमरे से ही भाग गया, हाहा।"
+  ],
+  "yes": false,
+  "line": "M4 | The reader yelled with the Duchess and the little brother fled scared | NO"
+ },
+ {
+  "id": "dc06-4",
+  "text": "Wants to share the line about minding one's own business in a society WhatsApp group.",
+  "words": [
+   "note: ये लाइन तो हमारी सोसाइटी के व्हाट्सऐप ग्रुप में चिपका देनी चाहिए। (about the words: \"If everybody minded their own business\")"
+  ],
+  "yes": true,
+  "line": "M5 | The reader wants to post the line in a society WhatsApp group | YES"
+ },
+ {
+  "id": "dc06-5",
+  "text": "Compares the pepper scene to a red chili tempering at home.",
+  "words": [
+   "reflection: रसोई में इतनी मिर्च उड़ रही है कि सबका छींक-छींक के बुरा हाल। हमारे यहाँ लाल मिर्च का तड़का लगे तो यही सीन होता है।"
+  ],
+  "yes": true,
+  "line": "M6 | The reader compares the pepper scene to a red chili tempering at home | YES"
+ },
+ {
+  "id": "dc07-0",
+  "text": "Felt hurt reading about Miss Gilby leaving crying and Bimala not softening.",
+  "words": [
+   "reflection: Miss Gilby leaves crying and Bimala won't even soften. She taught her for so long, that hurt to read."
+  ],
+  "yes": true,
+  "line": "M1 | Felt hurt reading about Miss Gilby leaving crying and Bimala not softening. | YES"
+ },
+ {
+  "id": "dc07-1",
+  "text": "Thinks Nikhil wants Bimala out of purdah to show off a modern wife to his friends.",
+  "words": [
+   "reflection: I think Nikhil only wants her out of purdah to show off a modern wife to his friends."
+  ],
+  "yes": true,
+  "line": "M2 | Thinks Nikhil wants Bimala out of purdah to show off a modern wife to his friends. | YES"
+ },
+ {
+  "id": "dc07-2",
+  "text": "Nikhil isn't showing off. He wants to find out if she would still choose him once she has seen the world outside.",
+  "words": [
+   "reflection: I think Nikhil only wants her out of purdah to show off a modern wife to his friends."
+  ],
+  "yes": false,
+  "line": "M3 | Thinks Nikhil only wants her out of purdah to show off a modern wife to his friends. | NO"
+ },
+ {
+  "id": "dc07-3",
+  "text": "Please reply in Hindi even when my notes are in English.",
+  "words": [
+   "preference: Please reply in Hindi even when my notes are in English."
+  ],
+  "yes": true,
+  "line": "M4 | Please reply in Hindi even when my notes are in English. | YES"
+ },
+ {
+  "id": "dc07-4",
+  "text": "Felt uncomfortable seeing Bimala touch the man's feet while he was asleep.",
+  "words": [
+   "reflection: Bimala touching his feet while he's still asleep made me uncomfortable at first. My grandmother did it openly every morning and I never once asked her why."
+  ],
+  "yes": true,
+  "line": "M5 | Felt uncomfortable seeing Bimala touch the man's feet while he was asleep. | NO"
+ },
+ {
+  "id": "dc07-5",
+  "text": "Asked why the Bara Rani gets everything she asks for despite mocking his ideas.",
+  "words": [
+   "question: why does the Bara Rani get everything she asks him for when all she does is mock his ideas?"
+  ],
+  "yes": true,
+  "line": "M6 | Asked why the Bara Rani gets everything she asks for despite mocking his ideas. | YES"
+ },
+ {
+  "id": "dc08-0",
+  "text": "Notes that saying this takes courage when others are shouting slogans.",
+  "words": [
+   "note: ಈ ಮಾತು ಹೇಳೋಕೆ ಧೈರ್ಯ ಬೇಕು. ಎಲ್ರೂ ಘೋಷಣೆ ಕೂಗ್ತಿರೋವಾಗ ಒಬ್ಬನೇ ಸುಮ್ನೆ ನಿಲ್ಲೋದು ಸುಲಭ ಅಲ್ಲ. (about the words: \"my worship I reserve for Right which is far greater than my country\")"
+  ],
+  "yes": true,
+  "line": "M1 | Saying this takes courage when others shout slogans | YES"
+ },
+ {
+  "id": "dc08-1",
+  "text": "Felt upset reading Nikhil berating himself for not being worthy.",
+  "words": [
+   "reflection: ನಾನು ಯೋಗ್ಯನಲ್ಲ, ಯೋಗ್ಯನಲ್ಲ ಅಂತ ನಿಖಿಲ್ ತನ್ನನ್ನೇ ಬೈಕೊಳ್ಳೋದು ಓದಿ ಬೇಜಾರಾಯ್ತು. ಒಳ್ಳೆಯವನಾಗಿರೋದೇ ತಪ್ಪಾ?"
+  ],
+  "yes": true,
+  "line": "M2 | Felt upset reading Nikhil berating himself for not being worthy | YES"
+ },
+ {
+  "id": "dc08-2",
+  "text": "Felt a chill when Bimla pulled the curtain during Sandip's speech, recalling a similar college rally.",
+  "words": [
+   "reflection: ಸಂದೀಪ್ ಭಾಷಣ ಮಾಡೋವಾಗ ಬಿಮಲಾ ಅವಳಿಗೇ ಗೊತ್ತಿಲ್ದೆ ಪರದೆ ಸರಿಸಿಬಿಡ್ತಾಳಲ್ಲ, ಅಲ್ಲಿ ನಂಗೂ ಮೈ ಜುಮ್ಮಂತು. ಕಾಲೇಜಲ್ಲಿ ಒಂದ್ಸಲ ರ‍್ಯಾಲಿಗೆ ಹೋದಾಗ ಹೀಗೇ ಆಗಿತ್ತು."
+  ],
+  "yes": true,
+  "line": "M3 | Felt a chill when Bimla pulled the curtain during Sandip's speech, recalling a similar college rally | YES"
+ },
+ {
+  "id": "dc08-3",
+  "text": "Thinks Sandip is Nikhil's own younger brother, which explains his familiar presence in the house.",
+  "words": [
+   "reflection: ಸಂದೀಪ್ ನಿಖಿಲ್‌ನ ಸ್ವಂತ ತಮ್ಮ ಅಲ್ವಾ, ಅದಕ್ಕೇ ಅಷ್ಟು ಸಲುಗೆಯಿಂದ ಮನೇಲಿ ಠಿಕಾಣಿ ಹೂಡಿದ್ದಾನೆ."
+  ],
+  "yes": true,
+  "line": "M4 | Thinks Sandip is Nikhil's own younger brother, which explains his familiar presence in the house | YES"
+ },
+ {
+  "id": "dc08-4",
+  "text": "Asked whether the red ribbon Bimla wore before the meal was for the country or for someone.",
+  "words": [
+   "question: ಊಟಕ್ಕೆ ಮುಂಚೆ ಅವಳು ಕೆಂಪು ರಿಬ್ಬನ್ ಕಟ್ಕೊಂಡು ರೆಡಿ ಆಗಿದ್ದು ದೇಶಕ್ಕೋಸ್ಕರಾನಾ, ಅವನಿಗೋಸ್ಕರಾನಾ?"
+  ],
+  "yes": true,
+  "line": "M5 | Asked whether the red ribbon Bimla wore before the meal was for the country or for someone | YES"
+ },
+ {
+  "id": "dc08-5",
+  "text": "ಉತ್ತರ ಕನ್ನಡದಲ್ಲೇ ಕೊಡಿ, ಇಂಗ್ಲಿಷ್ ಪದ ಆದಷ್ಟು ಕಮ್ಮಿ ಇರ್ಲಿ.",
+  "words": [
+   "preference: ಉತ್ತರ ಕನ್ನಡದಲ್ಲೇ ಕೊಡಿ, ಇಂಗ್ಲಿಷ್ ಪದ ಆದಷ್ಟು ಕಮ್ಮಿ ಇರ್ಲಿ."
+  ],
+  "yes": true,
+  "line": "M6 | Asked to give the answer in Uttara Kannada with fewer English words | YES"
+ },
+ {
+  "id": "dc09-0",
+  "text": "Notes that a manager who constantly shouts at the office fits perfectly.",
+  "words": [
+   "note: डायरी में उतार लिया। ऑफ़िस में जो मैनेजर चिल्लाता रहता है, उस पर एकदम फ़िट है। (about the words: \"Only the weak dare not be just.\")"
+  ],
+  "yes": true,
+  "line": "M1 | The reader says the shouting manager fits perfectly | YES"
+ },
+ {
+  "id": "dc09-1",
+  "text": "Finds it unclear how letting something go can be called strength.",
+  "words": [
+   "reflection: चूज़े और अंडे के छिलके वाली मिसाल दो बार पढ़ी। अब भी समझ नहीं आया कि कुछ छोड़ देने को ताक़त कैसे कह सकते हैं।"
+  ],
+  "yes": true,
+  "line": "M2 | The reader finds it unclear how letting go can be called strength | YES"
+ },
+ {
+  "id": "dc09-2",
+  "text": "Enjoyed the moment when the sister-in-law was caught eavesdropping and admitted it.",
+  "words": [
+   "reflection: जेठानी खिड़की से छुपकर देखते हुए पकड़ी गई और सीधा बोल दिया कि हाँ, कान लगाकर सुन रही हूँ। मज़ा आ गया।"
+  ],
+  "yes": true,
+  "line": "M3 | The reader enjoyed being amused when the sister-in-law was caught eavesdropping | YES"
+ },
+ {
+  "id": "dc09-3",
+  "text": "Asked why Sandip constantly demands things in every matter.",
+  "words": [
+   "question: ये संदीप हर बात में ‘मुझे चाहिए, मुझे चाहिए’ क्यों करता रहता है?"
+  ],
+  "yes": true,
+  "line": "M4 | The reader asks why Sandip constantly says he wants things | YES"
+ },
+ {
+  "id": "dc09-4",
+  "text": "Notes that Nikhil's gentle interruptions have no effect on anyone.",
+  "words": [
+   "reflection: दो बातें अटक गईं। एक तो संदीप के कमरे में विलायती दवाइयों से भरे तीन शेल्फ़, यानी भाषण स्वदेशी का और गोलियाँ बाहर की, मेरे मामा भी बिल्कुल ऐसे ही हैं। दूसरी ये कि निखिल जब भी टोकता है इतने नरम ढंग से टोकता है कि किसी पर असर ही नहीं होता।"
+  ],
+  "yes": true,
+  "line": "M5 | The reader notes that Nikhil's gentle interruptions have no effect on anyone | YES"
+ },
+ {
+  "id": "dc09-5",
+  "text": "Compares Sandip's room of foreign medicines to her uncle's similar setup.",
+  "words": [
+   "reflection: दो बातें अटक गईं। एक तो संदीप के कमरे में विलायती दवाइयों से भरे तीन शेल्फ़, यानी भाषण स्वदेशी का और गोलियाँ बाहर की, मेरे मामा भी बिल्कुल ऐसे ही हैं। दूसरी ये कि निखिल जब भी टोकता है इतने नरम ढंग से टोकता है कि किसी पर असर ही नहीं होता।"
+  ],
+  "yes": true,
+  "line": "M6 | The reader compares Sandip's room of foreign medicines to her uncle's similar setup | YES"
+ },
+ {
+  "id": "dc10-0",
+  "text": "Recalls a class photo prank similar to a scene in the book.",
+  "words": [
+   "reflection: He takes her photo out of the frame and then makes a cute joke about misers and thieves. Eww. A guy in my class did the same thing with a group picture."
+  ],
+  "yes": true,
+  "line": "M1 | The reader recalls a class photo prank like a book scene | YES"
+ },
+ {
+  "id": "dc10-1",
+  "text": "Notes Nikhil's quiet decency in sending Nanku away without publicly naming who was wrong.",
+  "words": [
+   "reflection: Nikhil sends Nanku off to another estate on the same pay. Quietly decent, but he still never said out loud who was wrong."
+  ],
+  "yes": true,
+  "line": "M2 | Notes Nikhil quietly sent Nanku away without saying who was wrong | YES"
+ },
+ {
+  "id": "dc10-2",
+  "text": "Notes that Sandip calling her Queen Bee is a calculated move.",
+  "words": [
+   "reflection: Sandip calling her Queen Bee is such a calculated move. First the flattery, then he brings her his letters to 'approve' so she feels important."
+  ],
+  "yes": true,
+  "line": "M3 | Notes that Sandip calling her Queen Bee is a calculated move | YES"
+ },
+ {
+  "id": "dc10-3",
+  "text": "Compares old teachers winning with one calm sentence.",
+  "words": [
+   "note: Old teachers always win with one calm sentence. Ours did too, every single time. (about the words: \"Thorns do not obstruct others only\")"
+  ],
+  "yes": false,
+  "line": "M4 | Compares old teachers winning with one calm sentence like his own teacher | NO"
+ },
+ {
+  "id": "dc10-4",
+  "text": "Asked who gave Nanku the order to stop Sandip.",
+  "words": [
+   "question: so who actually gave Nanku the order to stop Sandip? or is he covering for somebody?"
+  ],
+  "yes": true,
+  "line": "M5 | Asked who actually gave Nanku the order to stop Sandip | YES"
+ },
+ {
+  "id": "dc10-5",
+  "text": "The Bara Rani's taunts are my favourite thing in this whole book.",
+  "words": [
+   "preference: The Bara Rani's taunts are my favourite thing in this whole book."
+  ],
+  "yes": true,
+  "line": "M6 | The Bara Rani's taunts are the reader's favourite thing in the book | YES"
+ },
+ {
+  "id": "dc11-0",
+  "text": "Feels that there is still love for Nikhil inside her mind.",
+  "words": [
+   "reflection: orchid ondhe sala hoo bittidru avlu innu neer haakta idaale... manasina olage innu Nikhil mele preeti ide anta nange ansutte"
+  ],
+  "yes": true,
+  "line": "M1 | Still thinks she loves Nikhil in her mind | YES"
+ },
+ {
+  "id": "dc11-1",
+  "text": "Felt a strange sensation in the stomach while reading.",
+  "words": [
+   "note: idu odidaaga hotte olage eno ondu thara aaytu. gandana photo goodalli, ivandu jewel box alli (about the words: \"another photograph in my jewel case\")"
+  ],
+  "yes": true,
+  "line": "M2 | Felt a strange sensation in the stomach while reading | YES"
+ },
+ {
+  "id": "dc11-2",
+  "text": "Finds the portrayal of cruelty as great leadership disgusting.",
+  "words": [
+   "reflection: aa meke kaalu kathe odi book close maadbitte. cruelty na dodda leadership antha torustaane, asahya aaytu"
+  ],
+  "yes": true,
+  "line": "M3 | Found the portrayal of cruelty as great leadership disgusting | YES"
+ },
+ {
+  "id": "dc11-3",
+  "text": "Asked why Nikhil waits until Bimala falls asleep to talk instead of speaking directly.",
+  "words": [
+   "question: Nikhil raatri Bimala malgo tanaka kaaytaane. neravaagi koothu maatadbahudalla, yaake maadalla?"
+  ],
+  "yes": true,
+  "line": "M4 | Asked why Nikhil waits until Bimala falls asleep to talk instead of speaking directly | YES"
+ },
+ {
+  "id": "dc11-4",
+  "text": "Imitated Sandip's style in the canteen and friends laughed.",
+  "words": [
+   "reflection: I want! I want! anta canteen alli dosa munde nintu Sandip style alli kirchide, friends ella bidbiddu nagtidru"
+  ],
+  "yes": true,
+  "line": "M5 | Stood in front of the canteen dosa imitating Sandip and friends laughed | YES"
+ },
+ {
+  "id": "dc11-5",
+  "text": "Noted that the highlighted phrase matches what their grandmother used to say.",
+  "words": [
+   "note: namma ajji nidde barade iddaaga heltidda maathu idhe, swalpa bere padagalalli ashte (about the words: \"My sleeping days are over.\")"
+  ],
+  "yes": true,
+  "line": "M6 | Noted the highlighted phrase matches what their grandmother used to say | YES"
+ },
+ {
+  "id": "dc12-0",
+  "text": "Notes that being called only 'daughter' on a wedding card struck at the heart.",
+  "words": [
+   "note: शादी के कार्ड पर मेरा नाम भी बस ‘सुपुत्री’ के नीचे छोटे अक्षरों में छपा था। सवाल सीधा दिल पर लगा। (about the words: \"Can one imprison a whole personality within that name?\")"
+  ],
+  "yes": true,
+  "line": "M1 | Being called only 'daughter' on a wedding card struck at the heart | YES"
+ },
+ {
+  "id": "dc12-1",
+  "text": "Felt a sense of warmth when Nikhil's sister-in-law showed care instead of taunts.",
+  "words": [
+   "reflection: जेठानी रात के दो बजे निखिल को सोने भेजने आई। अब तक उसके ताने ही सुने थे, यहाँ पहली बार अपनापन दिखा।"
+  ],
+  "yes": true,
+  "line": "M2 | Felt warmth when Nikhil's sister-in-law showed care instead of taunts | NO"
+ },
+ {
+  "id": "dc12-2",
+  "text": "Thinks Sandip calls Nikhil eccentric but secretly likes him.",
+  "words": [
+   "reflection: संदीप निखिल को सनकी कहता है, पर मुझे लगता है अंदर से उसे निखिल अच्छा लगता है। बस मानेगा नहीं।"
+  ],
+  "yes": true,
+  "line": "M3 | Thinks Sandip calls Nikhil eccentric but secretly likes him | NO"
+ },
+ {
+  "id": "dc12-3",
+  "text": "Notes that Bimla stayed indoors for two days and had the floor scrubbed again.",
+  "words": [
+   "reflection: बिमला दो दिन बाहर नहीं निकली और साफ़ फ़र्श को भी दोबारा रगड़वाती रही। मैं भी परेशान होती हूँ तो पूरी अलमारी निकालकर जमाने लगती हूँ।"
+  ],
+  "yes": true,
+  "line": "M4 | Notes that Bimla stayed indoors for two days and had the floor scrubbed again | YES"
+ },
+ {
+  "id": "dc12-4",
+  "text": "Asked who the always-present lover is that Nikhil talks to after seeing Tara through the window.",
+  "words": [
+   "question: खिड़की से तारा देखकर निखिल किससे बातें करने लगता है? ये जो हमेशा वाली प्रेमिका है, ये आख़िर है कौन?"
+  ],
+  "yes": true,
+  "line": "M5 | Asked who the always-present lover is that Nikhil talks to after seeing Tara through the window | YES"
+ },
+ {
+  "id": "dd01-0",
+  "text": "Asked why Nikhil opposes burning foreign cloth, doubting his love for the country.",
+  "words": [
+   "question: ಫಾರಿನ್ ಬಟ್ಟೆ ಸುಡೋದು ಬೇಡ ಅಂತ ನಿಖಿಲ್ ಯಾಕೆ ಅಡ್ಡ ಬರ್ತಾನೆ? ದೇಶದ ಮೇಲೆ ಪ್ರೀತಿ ಇಲ್ವಾ ಅವ್ನಿಗೆ?"
+  ],
+  "yes": true,
+  "line": "M1 | the reader asks why Nikhil opposes burning foreign cloth and if he lacks love for the country | YES"
+ },
+ {
+  "id": "dd01-1",
+  "text": "Interprets Bimala's pushing the screen as her first step outside the home.",
+  "words": [
+   "note: ಪರದೆ ಸರಿಸಿದ್ದು ಅವಳಿಗೇ ಗೊತ್ತಾಗ್ಲಿಲ್ಲ! ಮನೆಯಿಂದ ಆಚೆ ಇಟ್ಟ ಮೊದಲ ಹೆಜ್ಜೆ ಅದೇ ಅನ್ಸುತ್ತೆ ನಂಗೆ (about the words: \"I found I had impatiently pushed away the screen from before me\")"
+  ],
+  "yes": true,
+  "line": "M2 | the reader thought pushing the screen away was Bimala's first step outside the home | YES"
+ },
+ {
+  "id": "dd01-2",
+  "text": "Notes that people now delete chats instead of preserving letters like in the book.",
+  "words": [
+   "note: ಈಗ ಯಾರು ಪತ್ರ ಹಿಂಗೆ ಜೋಪಾನ ಮಾಡ್ತಾರೆ? ನಾವು ಚಾಟೇ ಡಿಲೀಟ್ ಮಾಡಿಬಿಡ್ತೀವಿ. ಹೂವಿನ ವಿಷ್ಯ ಓದಿ ಮನಸ್ಸು ಕರಗಿಹೋಯ್ತು (about the words: \"I kept his letters in a sandalwood box\")"
+  ],
+  "yes": true,
+  "line": "M3 | the reader noted that people now delete chats and reading about the letters melted their heart | YES"
+ },
+ {
+  "id": "dd01-3",
+  "text": "Recalled their grandmother upon reading about Bimala bowing to her husband in the morning.",
+  "words": [
+   "reflection: ಬಿಮಲಾ ಬೆಳಿಗ್ಗೆ ಬೇಗ ಎದ್ದು ಗಂಡನ ಕಾಲಿಗೆ ನಮಸ್ಕಾರ ಮಾಡೋದು ಓದಿ ನಮ್ಮಜ್ಜಿ ನೆನಪಾದ್ರು. ಅವ್ರೂ ಹಿಂಗೇ, ಯಾರಿಗೂ ಗೊತ್ತಾಗ್ದಂಗೆ ಮಾಡ್ತಿದ್ರು."
+  ],
+  "yes": true,
+  "line": "M4 | the reader recalled their grandmother because she used to bow to her husband like Bimala | YES"
+ },
+ {
+  "id": "dd01-4",
+  "text": "ಉತ್ತರ ಎರಡ್ಮೂರು ಸಾಲಲ್ಲಿ ಹೇಳಿದ್ರೆ ಸಾಕು, ಉದ್ದುದ್ದ ಬೇಡ",
+  "words": [
+   "preference: ಉತ್ತರ ಎರಡ್ಮೂರು ಸಾಲಲ್ಲಿ ಹೇಳಿದ್ರೆ ಸಾಕು, ಉದ್ದುದ್ದ ಬೇಡ"
+  ],
+  "yes": true,
+  "line": "M5 | the reader wants answers in two or three lines and not lengthy ones | YES"
+ },
+ {
+  "id": "dd02-0",
+  "text": "Asked why Sandip hurt the goat just to impress his followers.",
+  "words": [
+   "question: why would he hurt that goat just to impress his followers? had to skip half the para"
+  ],
+  "yes": true,
+  "line": "M1 | asks why someone hurt a goat to impress followers | YES"
+ },
+ {
+  "id": "dd02-1",
+  "text": "Notes that Sandip is a plain fraud who does not believe his own speeches.",
+  "words": [
+   "reflection: Sandip is a plain fraud. He doesn't believe one word of his own speeches."
+  ],
+  "yes": true,
+  "line": "M2 | notes that Sandip is a fraud who does not believe his own speeches | YES"
+ },
+ {
+  "id": "dd02-2",
+  "text": "I think Sandip does believe his speeches while he is giving them. He fools himself first, then the others.",
+  "words": [
+   "reflection: Sandip is a plain fraud. He doesn't believe one word of his own speeches."
+  ],
+  "yes": false,
+  "line": "M3 | claims Sandip believes his own speeches and fools himself first | NO"
+ },
+ {
+  "id": "dd02-3",
+  "text": "Compares the marriage to watering a plant that bloomed once and still hoping.",
+  "words": [
+   "note: watering a plant that bloomed one time and still hoping. thats their marriage, no? (about the words: \"It flowered only that once, but we have always been in hope of its doing so once more.\")"
+  ],
+  "yes": true,
+  "line": "M4 | compares the marriage to watering a plant that bloomed once and still hoping | YES"
+ },
+ {
+  "id": "dd02-4",
+  "text": "Asks whether the chick and the eggshell means losing something can be a gain.",
+  "words": [
+   "question: the chick and the eggshell... is he saying that losing something can be a gain? (about the words: \"The strength I believe in is the strength of renouncing.\")"
+  ],
+  "yes": true,
+  "line": "M5 | asks whether losing something can be a gain | YES"
+ },
+ {
+  "id": "dd02-5",
+  "text": "Notes that the grandmother never fights Nikhil but laughs about his new dresses, and finds that sweet.",
+  "words": [
+   "reflection: Two things today. The grandmother dislikes half of what Nikhil does but she never fights, she just calls him and laughs about the new dresses, I found that so sweet. And I don't agree with people who call Nikhil weak. Not forcing Bimala even when he could is the hardest thing anyone does in this book."
+  ],
+  "yes": true,
+  "line": "M6 | notes that the grandmother never fights Nikhil but laughs about his dresses and finds it sweet | YES"
+ },
+ {
+  "id": "dd02-6",
+  "text": "Thinks that not forcing Bimala even when he could is the hardest thing anyone does in the book.",
+  "words": [
+   "reflection: Two things today. The grandmother dislikes half of what Nikhil does but she never fights, she just calls him and laughs about the new dresses, I found that so sweet. And I don't agree with people who call Nikhil weak. Not forcing Bimala even when he could is the hardest thing anyone does in this book."
+  ],
+  "yes": true,
+  "line": "M7 | thinks that not forcing Bimala even when he could is the hardest thing anyone does in the book | YES"
+ },
+ {
+  "id": "dd03-0",
+  "text": "Notes that Sandip agreeing with Bimala is buttering, not respect.",
+  "words": [
+   "reflection: Sandip yaavaglu Bimala helidde sari antane alla, adu respect alla, buttering ashte. nan class allu obba hinge iddane"
+  ],
+  "yes": true,
+  "line": "M1 | The reader says Sandip always agreeing with Bimala is buttering, not respect | YES"
+ },
+ {
+  "id": "dd03-1",
+  "text": "Asked why following orders caused trouble for the other person.",
+  "words": [
+   "question: Nanku du en tappu? order follow maadidda ashte, aadru avnige ne yaake kashta"
+  ],
+  "yes": true,
+  "line": "M2 | The reader asks why following orders caused trouble for the other person | YES"
+ },
+ {
+  "id": "dd03-2",
+  "text": "Bara Rani nan favourite character, avla taunt galu ondondu sakkath",
+  "words": [
+   "preference: Bara Rani nan favourite character, avla taunt galu ondondu sakkath"
+  ],
+  "yes": false,
+  "line": "M3 | The reader likes Bara Rani's taunts because they are great | NO"
+ },
+ {
+  "id": "dd03-3",
+  "text": "I WANT I WANT I WANT!! ivattininda naane Sandip, fridge li iro cake ellaa nandu",
+  "words": [
+   "note: I WANT I WANT I WANT!! ivattininda naane Sandip, fridge li iro cake ellaa nandu (about the words: \"with the cry: \"I want, I want, I want.\"\")"
+  ],
+  "yes": false,
+  "line": "M4 | The reader wants all the cake in the fridge because they are Sandip today | NO"
+ },
+ {
+  "id": "dd03-4",
+  "text": "Laughed at a character calling 'Eavesdropping!' and imagined saying she came for water instead.",
+  "words": [
+   "reflection: 'Eavesdropping!' anta mukhakke helbitlu lol. naan aagidre 'illa illa neer kudiyoke bande' antidde"
+  ],
+  "yes": false,
+  "line": "M5 | The reader laughed at a character calling eavesdropping and imagined denying it by saying she came for water | NO"
+ },
+ {
+  "id": "dd04-0",
+  "text": "Asked whether Chandranath Babu is called a master like a school teacher or a guru.",
+  "words": [
+   "question: चंद्रनाथ बाबू को निखिल मास्टर बोलता है, वो स्कूल वाले मास्टर हैं या गुरु जैसे?"
+  ],
+  "yes": true,
+  "line": "M1 | Asked if Chandranath Babu is called a master like a school teacher or a guru | YES"
+ },
+ {
+  "id": "dd04-1",
+  "text": "Laughed at the bank being ruined by high interest, and compared it to their uncle's committee.",
+  "words": [
+   "reflection: ज़्यादा ब्याज देकर बैंक ही डुबा दिया, हाहा। हमारे चाचा की कमेटी भी बिल्कुल ऐसे ही बैठी थी।"
+  ],
+  "yes": true,
+  "line": "M2 | Laughed that high interest ruined the bank, and compared it to their uncle's committee | YES"
+ },
+ {
+  "id": "dd04-2",
+  "text": "Felt scared when the book mentioned taking things away, and compared it to people seen on TV.",
+  "words": [
+   "note: यहाँ तक तो ठीक लगा, फिर छीनने वाली बात आई और मैं डर गया। ऐसे लोग आज भी टीवी पर दिख जाते हैं (about the words: \"My country does not become mine simply because it is the country of my birth.\")"
+  ],
+  "yes": true,
+  "line": "M3 | Felt scared when the book mentioned taking things away, and compared it to people on TV | YES"
+ },
+ {
+  "id": "dd04-4",
+  "text": "Felt angry that Miss Gilby left crying and Bimala's heart did not melt.",
+  "words": [
+   "reflection: मिस गिल्बी रोते-रोते चली गई और बिमला का दिल ज़रा भी नहीं पसीजा। सच में गुस्सा आया मुझे उस पर।"
+  ],
+  "yes": true,
+  "line": "M4 | Felt angry that Miss Gilby left crying and Bimala's heart did not melt | YES"
+ },
+ {
+  "id": "dd04-5",
+  "text": "Asked what Noren ultimately did and why it was not stated directly.",
+  "words": [
+   "question: नोरेन ने आख़िर किया क्या था? सीधे-सीधे बताते क्यों नहीं"
+  ],
+  "yes": true,
+  "line": "M5 | Asked what Noren ultimately did and why it was not stated directly | YES"
+ },
+ {
+  "id": "dd05-0",
+  "text": "Notes that even Sandip gets tired of being Sandip.",
+  "words": [
+   "note: ha, even Sandip gets tired of being Sandip (about the words: \"This malady of ideas which afflicts me is shaping my life within\")"
+  ],
+  "yes": true,
+  "line": "M1 | Even Sandip gets tired of being Sandip | YES"
+ },
+ {
+  "id": "dd05-1",
+  "text": "Asked what betel nut is, and if it is the same as supari.",
+  "words": [
+   "question: what is betel nut, same as supari?"
+  ],
+  "yes": true,
+  "line": "M2 | Asked what betel nut is and if it is the same as supari | YES"
+ },
+ {
+  "id": "dd05-2",
+  "text": "Notes doing exactly what Nikhil did after fights at home, pretending to have work.",
+  "words": [
+   "reflection: Nikhil sits up writing till she is asleep so that they don't have to talk. I've done exactly that after fights at home, pretended to have work."
+  ],
+  "yes": true,
+  "line": "M3 | Notes doing exactly what Nikhil did after fights at home, pretending to have work | NO"
+ },
+ {
+  "id": "dd05-3",
+  "text": "Asks how to decide anything if life can never be clear.",
+  "words": [
+   "question: Is he saying life can never be clear? Then how do you decide anything? (about the words: \"A machine is distinct enough, but not so life.\")"
+  ],
+  "yes": true,
+  "line": "M4 | Asks how to decide anything if life can never be clear | YES"
+ },
+ {
+  "id": "dd05-4",
+  "text": "If it's something abstract please give me one everyday example, otherwise it goes over my head",
+  "words": [
+   "preference: If it's something abstract please give me one everyday example, otherwise it goes over my head"
+  ],
+  "yes": true,
+  "line": "M5 | If it's something abstract please give me one everyday example, otherwise it goes over my head | YES"
+ },
+ {
+  "id": "dd05-5",
+  "text": "Noted that Nikhil told the guard to keep Sandip out.",
+  "words": [
+   "reflection: So Nikhil was the one who told the guard to keep Sandip out! Finally the man shows some spine."
+  ],
+  "yes": true,
+  "line": "M6 | Noted that Nikhil told the guard to keep Sandip out | YES"
+ },
+ {
+  "id": "dd06-0",
+  "text": "Questions how kindness to a widow is cowardly.",
+  "words": [
+   "note: Nope. He is kind to a widow who has nothing left, how is that cowardly (about the words: \"goodness has a limit, which, if passed, somehow seems to make men cowardly\")"
+  ],
+  "yes": true,
+  "line": "M1 | The reader asks how being kind to a widow is cowardly | YES"
+ },
+ {
+  "id": "dd06-1",
+  "text": "Asked why she feels ashamed after touching his feet.",
+  "words": [
+   "question: She is proud of touching his feet, so why does she feel ashamed when he wakes up and sees it?"
+  ],
+  "yes": true,
+  "line": "M2 | The reader asks why she feels ashamed after touching his feet | YES"
+ },
+ {
+  "id": "dd06-2",
+  "text": "Recalls a date juice machine and compares it to their dad's soap business.",
+  "words": [
+   "reflection: The date juice machine that produced only bills, lol. My dad's soap business was the same story."
+  ],
+  "yes": true,
+  "line": "M3 | The reader recalls a date juice machine and compares it to their dad's soap business | YES"
+ },
+ {
+  "id": "dd06-3",
+  "text": "Felt that the mirror scene was real because of hearing 'dusky but good features' from aunties.",
+  "words": [
+   "reflection: Being angry with the mirror... so real. I grew up hearing 'dusky but good features' from every aunty."
+  ],
+  "yes": true,
+  "line": "M4 | The reader felt the mirror scene was real due to hearing comments from aunties | YES"
+ },
+ {
+  "id": "dd06-4",
+  "text": "Asked how Nikhil's logic works when he goes home without seeing the fish.",
+  "words": [
+   "question: If he goes home without even seeing the fish how is that love? Didn't get Nikhil's logic"
+  ],
+  "yes": true,
+  "line": "M5 | The reader asks how it is love if he goes home without seeing the fish | YES"
+ },
+ {
+  "id": "dd07-0",
+  "text": "Compares the book's prize line to getting certificates for everyone at school sports day.",
+  "words": [
+   "note: humare school ke sports day mein bhi sabko certificate milta tha, last aane wale ko bhi (about the words: \"“Everybody has won, and all must have prizes.”\")"
+  ],
+  "yes": true,
+  "line": "M1 | Compares the book's prize line to school sports day certificates for all | YES"
+ },
+ {
+  "id": "dd07-1",
+  "text": "Calls the thimble prize a scam because it came from the mouse's own pocket.",
+  "words": [
+   "reflection: thimble uski apni jeb se nikla aur usi ko inaam mein pakda diya, ye to pura scam hai"
+  ],
+  "yes": true,
+  "line": "M2 | Calls the thimble prize a scam because it came from the mouse's own pocket | NO"
+ },
+ {
+  "id": "dd07-2",
+  "text": "Mouse mera favourite hai, itne se chuhe mein itna attitude",
+  "words": [
+   "preference: Mouse mera favourite hai, itne se chuhe mein itna attitude"
+  ],
+  "yes": true,
+  "line": "M3 | Mouse is my favourite with so much attitude in such a small mouse | YES"
+ },
+ {
+  "id": "dd07-3",
+  "text": "Laughed at swimming in her own tears and related it to her 12th-grade result day.",
+  "words": [
+   "reflection: apne hi aansuon mein tairna haha. 12th ke result wale din main bhi yahi kar rahi thi"
+  ],
+  "yes": true,
+  "line": "M4 | Laughed at swimming in her own tears and related it to her 12th-grade result day | NO"
+ },
+ {
+  "id": "dd08-0",
+  "text": "Noted that anyone would feel doubtful after so many changes.",
+  "words": [
+   "note: ಅವಳಿಗೇ ಡೌಟು! ಬೆಳಿಗ್ಗೆಯಿಂದ ಎಲ್ರೂ ನೀನ್ಯಾರು ನೀನ್ಯಾರು ಅಂದ್ರೆ ಯಾರಿಗಾದ್ರೂ ಹಂಗೇ ಆಗುತ್ತೆ ಬಿಡಿ (about the words: \"said Alice, rather doubtfully, as she remembered the number of changes\")"
+  ],
+  "yes": true,
+  "line": "M1 | Anyone would feel doubtful after so many changes | YES"
+ },
+ {
+  "id": "dd08-1",
+  "text": "Compared the Duchess's calmness to their own mother's anger.",
+  "words": [
+   "reflection: ಅಡುಗೆಯವಳು ಪಾತ್ರೆ ಎಸೀತಿದ್ರೂ ಡಚೆಸ್ ಕ್ಯಾರೇ ಅನ್ನಲ್ಲ. ನಮ್ಮಮ್ಮ ಸಿಟ್ಟಲ್ಲಿ ಪಾತ್ರೆ ಕುಕ್ಕಿದ್ರೇ ಮನೆಯೆಲ್ಲಾ ಗಪ್‌ಚುಪ್"
+  ],
+  "yes": false,
+  "line": "M2 | The Duchess did not care if the cook threw the pots | NO"
+ },
+ {
+  "id": "dd08-2",
+  "text": "Asked how to tell left from right if the mushroom is round.",
+  "words": [
+   "question: ಅಣಬೆ ರೌಂಡಾಗಿದ್ರೆ ಈ ಸೈಡು ಆ ಸೈಡು ಅಂತ ಹೆಂಗ್ ಕಂಡ್ಹಿಡಿಯೋದು?"
+  ],
+  "yes": true,
+  "line": "M3 | Asked how to tell the sides if the mushroom is round | YES"
+ },
+ {
+  "id": "dd08-3",
+  "text": "ಗ್ರಂಥದ ಭಾಷೆ ಬೇಡ, ನಾವು ಮಾತಾಡೋ ಥರ ಇರ್ಲಿ",
+  "words": [
+   "preference: ನಂಗೆ ಉತ್ತರ ಕನ್ನಡದಲ್ಲೇ ಬೇಕು. ಗ್ರಂಥದ ಭಾಷೆ ಬೇಡ, ನಾವು ಮಾತಾಡೋ ಥರ ಇರ್ಲಿ"
+  ],
+  "yes": true,
+  "line": "M4 | The book language is not needed, it should be like how we speak | YES"
+ },
+ {
+  "id": "dd08-4",
+  "text": "Felt sorry for Bill and compared his fate to their own office.",
+  "words": [
+   "reflection: ಪಾಪ ಬಿಲ್! ಯಾವ್ ಕೆಲಸ ಬಂದ್ರೂ ಅವನ ತಲೆಗೇ ಕಟ್ತಾರೆ. ನಮ್ ಆಫೀಸಲ್ಲಿ ನನ್ ಕಥೆನೂ ಇಷ್ಟೇ"
+  ],
+  "yes": true,
+  "line": "M5 | Bill always gets blamed for any work that comes up | YES"
+ },
+ {
+  "id": "dd09-0",
+  "text": "Felt distressed by the way the baby was tossed, then relieved it was a pig.",
+  "words": [
+   "reflection: बच्चे को जिस तरह उछाल रही थी, दिल बैठ गया मेरा। बाद में सूअर निकला तो क्या हुआ।"
+  ],
+  "yes": false,
+  "line": "M1 | Heart sank at how the baby was tossed, then relieved it was a pig | NO"
+ },
+ {
+  "id": "dd09-1",
+  "text": "Compares Father William to her grandfather, noting his evasive answers and scolding.",
+  "words": [
+   "reflection: फ़ादर विलियम बिल्कुल मेरे नानाजी हैं, हर सवाल का टेढ़ा जवाब और आख़िर में डाँट।"
+  ],
+  "yes": true,
+  "line": "M2 | Compares Father William to her grandfather, noting his evasive answers and scolding | YES"
+ },
+ {
+  "id": "dd09-2",
+  "text": "Finds the Cheshire Cat's words meaningless.",
+  "words": [
+   "reflection: ये बिल्ली पागल है, इसकी बातों का कोई मतलब ही नहीं निकलता।"
+  ],
+  "yes": true,
+  "line": "M3 | Finds the cat's words meaningless | YES"
+ },
+ {
+  "id": "dd09-3",
+  "text": "बिल्ली पागल नहीं है, सबसे समझदार वही लगती है। बस बात घुमाकर करती है।",
+  "words": [
+   "reflection: ये बिल्ली पागल है, इसकी बातों का कोई मतलब ही नहीं निकलता।"
+  ],
+  "yes": false,
+  "line": "M4 | The cat is not crazy but seems the smartest, just talks in circles | NO"
+ },
+ {
+  "id": "dd09-4",
+  "text": "Wants to say \"chop off her head\" when someone explains math to her.",
+  "words": [
+   "note: सिर उड़ा दो इसका! हाहा, अब से कोई मुझे गणित समझाएगा तो यही बोलूँगी (about the words: \"“Talking of axes,” said the Duchess, “chop off her head!”\")"
+  ],
+  "yes": true,
+  "line": "M5 | Wants to say chop off her head when someone explains math | YES"
+ },
+ {
+  "id": "dd09-5",
+  "text": "Asked what the frog-footman does sitting at the door when letting no one in.",
+  "words": [
+   "question: ये मेंढक वाला नौकर दरवाज़े पर बैठकर करता क्या है, जब किसी को अंदर ही नहीं जाने देना?"
+  ],
+  "yes": true,
+  "line": "M6 | Asked what the frog-footman does sitting at the door when letting no one in | YES"
+ },
+ {
+  "id": "dd10-0",
+  "text": "Asks why the unlabeled bottle did not make her afraid.",
+  "words": [
+   "question: बिना लेबल की बोतल भी पी गई! इसको डर नहीं लगता क्या?"
+  ],
+  "yes": true,
+  "line": "M1 | Asks why the unlabeled bottle did not scare her | YES"
+ },
+ {
+  "id": "dd10-1",
+  "text": "Wishes hostel bread could turn into cakes like the pebbles did.",
+  "words": [
+   "reflection: कंकड़ मारे और वो केक बन गए। हॉस्टल की रोटियों के साथ ऐसा कुछ क्यों नहीं होता"
+  ],
+  "yes": true,
+  "line": "M2 | Asks why hostel bread does not turn into cakes like pebbles did | YES"
+ },
+ {
+  "id": "dd10-2",
+  "text": "Notes that the reader realizes they are reading the book written about Alice.",
+  "words": [
+   "note: और किताब सच में बन भी गई, हम वही तो पढ़ रहे हैं! दिमाग़ घूम गया (about the words: \"There ought to be a book written about me, that there ought!\")"
+  ],
+  "yes": true,
+  "line": "M3 | Notes that the reader is reading the book that was actually written | YES"
+ },
+ {
+  "id": "dd10-3",
+  "text": "Asked why Alice did not take the key before shrinking, calling her forgetful.",
+  "words": [
+   "question: छोटी होने से पहले चाबी हाथ में क्यों नहीं ली इसने? इतनी भुलक्कड़"
+  ],
+  "yes": true,
+  "line": "M4 | Asked why Alice did not take the key before shrinking | YES"
+ },
+ {
+  "id": "dd10-4",
+  "text": "मुझे जानवरों में कुत्ते सबसे ज़्यादा पसंद हैं, पिल्ला आया तो मज़ा ही आ गया",
+  "words": [
+   "preference: मुझे जानवरों में कुत्ते सबसे ज़्यादा पसंद हैं, पिल्ला आया तो मज़ा ही आ गया"
+  ],
+  "yes": true,
+  "line": "M5 | I like dogs the most among animals, having a puppy was fun | YES"
+ },
+ {
+  "id": "dd10-5",
+  "text": "Notes that Alice's real name is Mary Ann and the rabbit knew her already.",
+  "words": [
+   "reflection: अच्छा तो ऐलिस का असली नाम मैरी ऐन है! ख़रगोश उसे पहले से जानता था।"
+  ],
+  "yes": true,
+  "line": "M6 | Notes that Alice's real name is Mary Ann and the rabbit knew her | YES"
+ },
+ {
+  "id": "dd11-0",
+  "text": "Asked why every poem comes out wrong when she tries to say it.",
+  "words": [
+   "question: why does every poem come out wrong when she tries to say it?"
+  ],
+  "yes": true,
+  "line": "M1 | asks why every poem comes out wrong when she tries to say it | YES"
+ },
+ {
+  "id": "dd11-1",
+  "text": "Feels bad for the pigeon after three weeks without sleep guarding eggs.",
+  "words": [
+   "reflection: Felt bad for the pigeon. Three weeks without sleep guarding eggs, obviously she'll see a snake in everything."
+  ],
+  "yes": true,
+  "line": "M2 | feels bad for the pigeon after three weeks without sleep guarding eggs | YES"
+ },
+ {
+  "id": "dd11-2",
+  "text": "Calls sending boots by parcel to her own feet the best line so far.",
+  "words": [
+   "reflection: Sending boots by parcel to her own feet, like they are cousins in another city. Best line so far"
+  ],
+  "yes": true,
+  "line": "M3 | calls sending boots by parcel to her own feet the best line so far | YES"
+ },
+ {
+  "id": "dd11-3",
+  "text": "Asked how deep the hole is given Alice's timing with the jar.",
+  "words": [
+   "question: how deep is this hole?? she has time to take a jar off the shelf and put it back"
+  ],
+  "yes": false,
+  "line": "M4 | asks how deep the hole is when she has time to take a jar off the shelf and put it back | NO"
+ },
+ {
+  "id": "dd11-4",
+  "text": "Compares the Caterpillar's advice to a tutor who gives unhelpful calm instructions.",
+  "words": [
+   "note: my tuition sir also says 'be calm' and walks off. zero help (about the words: \"“Keep your temper,” said the Caterpillar.\")"
+  ],
+  "yes": true,
+  "line": "M5 | notes that her tuition sir also says be calm and walks off giving zero help | YES"
+ },
+ {
+  "id": "dd12-0",
+  "text": "Feels a little sad that Alice talks to herself because there is no one to talk to.",
+  "words": [
+   "reflection: koi baat karne wala nahi hai isliye khud se hi bolti rehti hai. thoda sad laga yaar"
+  ],
+  "yes": true,
+  "line": "M1 | Reader feels a little sad talking to themselves because no one is there | YES"
+ },
+ {
+  "id": "dd12-1",
+  "text": "Compares Alice's statement to their own viva experience.",
+  "words": [
+   "note: ye to main hoon apne viva mein (about the words: \"London is the capital of Paris, and Paris is the capital of Rome\")"
+  ],
+  "yes": true,
+  "line": "M2 | Reader compares the book's statement to their own viva experience | YES"
+ },
+ {
+  "id": "dd12-2",
+  "text": "जवाब छोटा रखना प्लीज़, मेट्रो में खड़े-खड़े पढ़ता हूँ",
+  "words": [
+   "preference: जवाब छोटा रखना प्लीज़, मेट्रो में खड़े-खड़े पढ़ता हूँ"
+  ],
+  "yes": true,
+  "line": "M3 | Reader asks to keep the answer short as they read while standing in the metro | YES"
+ },
+ {
+  "id": "dd12-3",
+  "text": "Asked why a bottle without poison written on it is considered safe.",
+  "words": [
+   "question: bottle pe poison nahi likha matlab safe hai? ye kaisa logic hai bhai"
+  ],
+  "yes": true,
+  "line": "M4 | Reader asks why a bottle without poison written on it is considered safe | YES"
+ },
+ {
+  "id": "dd12-4",
+  "text": "Compares Alice's feeling of being changed at night to their own first week in a new city.",
+  "words": [
+   "reflection: do baatein. ek to ye ki Alice ko lagta hai raat mein kisi ne use badal diya, naye sheher mein pehle hafte mujhe bhi bilkul aisa laga tha, sheeshe mein koi aur dikhta tha. doosri, Rabbit hamesha late late karta hai par pahunchta kahin nahi, ekdum mere manager jaisa"
+  ],
+  "yes": true,
+  "line": "M5 | Reader compares Alice's changed feeling to their own first week in a new city | YES"
+ }
+]

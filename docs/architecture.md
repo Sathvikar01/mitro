@@ -225,9 +225,25 @@ have, a statement about the reader, or no exact citation. After two refused repl
 again without any note. The code shows the exact words that the reader once wrote or said, in a fixed frame:
 *You noted: "..."*. No model writes a sentence about the reader.
 
-For a question about the reader's own words ("What did I say about the lamp?") the quotations are the answer,
-under a fixed sentence. Without a note, a fixed sentence says that nothing is known. Each quotation links to
-its memory and its evidence.
+### A question about the reader's own words
+
+"What did I say about the lamp?" needs the reader's events, not the book. `memory/intent.py` decides this:
+
+1. Plain rules look for signs of the reader's past in the question and its translation. No sign: the normal way, with no
+   extra call.
+2. With a sign, `memory/own_words.py` loads at most 8 earlier questions, notes, reflections and marked lines. One
+   small call (`own_words_v1`) writes the question in English, names what it is about, and gives YES or NO for each of them.
+3. Plain rules on the English question choose the source.
+
+| Source | Answer |
+| --- | --- |
+| Own words | The quotations with their date and chapter, under a fixed sentence. There is no answer call |
+| Both | The answer from the book, with the quotations next to it |
+| Book | The normal answer |
+
+When nothing fits, a fixed sentence says so. When the small call fails, the app gives an error for a question about own
+words, and the normal answer for a question that is only about the book. The answer event keeps only the ids of the quoted
+events. So words that the reader deletes or corrects later also leave the old answers.
 
 What a reader can change or delete is in [Privacy](privacy.md).
 
