@@ -1,4 +1,4 @@
--- Serene Reads, Phase 2: persistent memory about the reader.
+-- Mitro, Phase 2: persistent memory about the reader.
 --
 -- Rules this file enforces (the API enforces them first; this is the second lock):
 --   * only the role memory_writer may add or change a memory. Ordinary requests can only read;

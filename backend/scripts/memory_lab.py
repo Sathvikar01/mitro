@@ -30,16 +30,16 @@ from uuid import UUID
 
 import psycopg
 
+from mitro.ai import answers, prompts
+from mitro.ai.answers import Question, answer_question
+from mitro.ai.sarvam import CallLog, SarvamClient
+from mitro.config import ROOT, Settings
+from mitro.db import Database
+from mitro.errors import ApiError
+from mitro.ingestion import build_book, parse_file
+from mitro.memory import recall
+from mitro.memory.recall import list_memories
 from scripts import memory_eval as base
-from serene_reads.ai import answers, prompts
-from serene_reads.ai.answers import Question, answer_question
-from serene_reads.ai.sarvam import CallLog, SarvamClient
-from serene_reads.config import ROOT, Settings
-from serene_reads.db import Database
-from serene_reads.errors import ApiError
-from serene_reads.ingestion import build_book, parse_file
-from serene_reads.memory import recall
-from serene_reads.memory.recall import list_memories
 
 FILES = {
     "alice": ("alices-adventures-in-wonderland.epub", 6),

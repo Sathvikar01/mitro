@@ -27,8 +27,8 @@ const DID: Record<Evidence["type"], string> = {
   REFLECTION_RECORDED: "You wrote a reflection",
   ANNOTATION_CREATED: "You wrote a note",
   PASSAGE_HIGHLIGHTED: "You highlighted",
-  PREFERENCE_STATED: "You told Serene",
-  MEMORY_CORRECTED: "You corrected Serene",
+  PREFERENCE_STATED: "You told Mitro",
+  MEMORY_CORRECTED: "You corrected Mitro",
 };
 export const whatYouDid = (event: Evidence) => DID[event.type];
 

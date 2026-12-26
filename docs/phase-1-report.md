@@ -1,6 +1,6 @@
 # Phase 1 report
 
-State on 2026-12-25. Live at https://serene-reads.vercel.app.
+State on 2026-12-25. Live at https://mitro-reads.vercel.app.
 
 **Result:** 11 of 12 acceptance criteria are met. The last one, a genuine reading session, needs a
 real reader. See [Plan](plan.md#acceptance-criteria).

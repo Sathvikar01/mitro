@@ -62,7 +62,7 @@ it("keeps the zone in use in the list", () => {
 });
 
 it("follows only links to Telegram", () => {
-  expect(isTelegramLink("https://t.me/serene_bot?start=abc")).toBe(true);
+  expect(isTelegramLink("https://t.me/mitro_bot?start=abc")).toBe(true);
   expect(isTelegramLink("https://t.me.example.com/x")).toBe(false);
   expect(isTelegramLink("javascript:alert(1)")).toBe(false);
 });

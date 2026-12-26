@@ -1,4 +1,4 @@
--- Serene Reads, Phases 3 and 4: daily briefings, plans, Telegram and links between books.
+-- Mitro, Phases 3 and 4: daily briefings, plans, Telegram and links between books.
 --
 -- Rules this file enforces:
 --   * each row is visible only to its reader;

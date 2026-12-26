@@ -87,7 +87,7 @@ export function ReplyToBriefing({
     <div className="border-rule mt-8 border-t pt-6">
       <form onSubmit={submit} className="max-w-[38rem]">
         <label htmlFor="reply" className="text-lg">
-          Tell Serene about today
+          Tell Mitro about today
         </label>
         <p id="reply-help" className="text-ink-soft mt-1 text-[0.9375rem]">
           Say how much time you have, ask about the book, or leave a thought. For example: “I only
@@ -113,7 +113,7 @@ export function ReplyToBriefing({
         />
         {heard && !recording && stage === "ready" && (
           <p className="text-ink-soft mt-2 text-[0.9375rem]">
-            This is what Serene heard. Correct it if a word is wrong, then send it.
+            This is what Mitro heard. Correct it if a word is wrong, then send it.
           </p>
         )}
         <div className="mt-3 flex gap-2">

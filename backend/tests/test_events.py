@@ -8,7 +8,7 @@ import pytest
 from conftest import Reader
 from pydantic import ValidationError
 
-from serene_reads.events import AUTHOR, payload_adapter
+from mitro.events import AUTHOR, payload_adapter
 
 REQUIRED = {
     "BOOK_IMPORTED",

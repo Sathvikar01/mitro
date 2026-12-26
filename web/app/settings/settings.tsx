@@ -28,7 +28,7 @@ export function Settings() {
     <>
       <h1 className="font-book text-4xl">Settings</h1>
       <Part title="Language">
-        <LanguageChoice legend="Serene answers and briefs you in" />
+        <LanguageChoice legend="Mitro answers and briefs you in" />
       </Part>
       <Companion />
       <Part title="Password">
@@ -61,7 +61,7 @@ function Companion() {
   const { data, error, mutate } = useSWR<CompanionSettings>("/companion/settings", {
     revalidateOnFocus: true, // The reader comes back from Telegram, where they pressed Start.
   });
-  const [asked, setAsked] = useStored(`serene:zone-asked:${readerId()}`, 0);
+  const [asked, setAsked] = useStored(`mitro:zone-asked:${readerId()}`, 0);
   const device = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const zone = data?.timezone;
 
@@ -141,7 +141,7 @@ function Companion() {
               }}
             />
             <p id="brief-at-help" className="text-ink-soft text-[0.9375rem]">
-              When Serene sends the briefing as a message. You can also open it in the library.
+              When Mitro sends the briefing as a message. You can also open it in the library.
             </p>
           </div>
           <div className="space-y-2">
@@ -213,7 +213,7 @@ function Messages({
       await send("DELETE", "/companion/telegram");
       setLink(null);
       await onChange();
-      toast("Telegram is disconnected. Serene sends no more messages.");
+      toast("Telegram is disconnected. Mitro sends no more messages.");
     });
 
   if (!telegram.available && !telegram.linked) {
@@ -244,7 +244,7 @@ function Messages({
   return (
     <div className="max-w-[56ch] space-y-4">
       <p className="text-pretty">
-        Serene can send your briefing on Telegram once a day. It writes only after you connect, and
+        Mitro can send your briefing on Telegram once a day. It writes only after you connect, and
         you can stop it at any time.
       </p>
       {link ? (

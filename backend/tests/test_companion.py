@@ -14,13 +14,13 @@ from conftest import SUPABASE, FakeSarvam, Reader
 from pydantic import SecretStr
 from test_isolation import COMPANION
 
-from serene_reads.ai.retrieval import Passage
-from serene_reads.ai.validation import InvalidAnswer
-from serene_reads.companion.briefing import _spoken, check_brief, mp3_seconds
-from serene_reads.companion.plan import minutes_in
-from serene_reads.companion.replies import choose_way
-from serene_reads.companion.telegram import Telegram
-from serene_reads.config import Settings
+from mitro.ai.retrieval import Passage
+from mitro.ai.validation import InvalidAnswer
+from mitro.companion.briefing import _spoken, check_brief, mp3_seconds
+from mitro.companion.plan import minutes_in
+from mitro.companion.replies import choose_way
+from mitro.companion.telegram import Telegram
+from mitro.config import Settings
 
 LETTER = "In the morning Meera found a torn letter under the lamp."
 
@@ -90,7 +90,7 @@ def test_a_briefing_proves_each_sentence(reader: Reader, sarvam: FakeSarvam, boo
         ("kn", "Meera ಅವರಿಗೆ ಹರಿದ ಪತ್ರ ಸಿಕ್ಕಿತು. ನನ್ನ ಗಂಡ ಅದನ್ನು ನೋಡಲಿಲ್ಲ.", "ಪತ್ರ ಬರೆದವರು ಯಾರು?"),
     ],
 )
-def test_serene_does_not_speak_as_a_person_in_the_book(
+def test_mitro_does_not_speak_as_a_person_in_the_book(
     language: str, scene: str, question: str
 ) -> None:
     page = Passage(uuid.uuid4(), 1, LETTER, "paragraph", "One")
@@ -383,7 +383,7 @@ def telegram(reader: Reader, sql: Any) -> Iterator[FakeTelegram]:
         supabase_url=SUPABASE,
         telegram_bot_token=SecretStr("1:token"),
         telegram_webhook_secret=SecretStr("hook"),
-        telegram_bot_name="serene_bot",
+        telegram_bot_name="mitro_bot",
         cron_secret=SecretStr("cron"),
     )
     state = reader.client.app.state
@@ -466,7 +466,7 @@ def test_a_link_of_someone_else_needs_a_yes_and_never_moves_a_chat(
     assert not stranger.ok("GET", "/companion/settings")["telegram"]["linked"]
     link(reader, chat)
     update(reader, chat, text=f"/start {code}")
-    assert "another Serene Reads account" in telegram.sent[-1][1]
+    assert "another Mitro account" in telegram.sent[-1][1]
     update(reader, chat, text="/yes")
     assert reader.ok("GET", "/companion/settings")["telegram"]["linked"]
     assert not stranger.ok("GET", "/companion/settings")["telegram"]["linked"]

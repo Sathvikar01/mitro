@@ -159,7 +159,7 @@ function TodayView({
           <div role="status">
             {writing.isValidating && !briefing && (
               <p className="border-rule text-peacock mt-8 border-t pt-6">
-                Serene prepares your briefing. You can start reading now.
+                Mitro prepares your briefing. You can start reading now.
               </p>
             )}
           </div>
@@ -186,7 +186,7 @@ function TodayView({
         </ContinueReading>
       ) : (
         <p className="font-book max-w-[24ch] text-4xl leading-tight">
-          Pick your next book. Serene keeps your place from the first page.
+          Pick your next book. Mitro keeps your place from the first page.
         </p>
       )}
       {today && <Week week={today.week} />}

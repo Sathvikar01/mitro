@@ -38,7 +38,7 @@ export function BriefingView({ briefing }: { briefing: Briefing }) {
   );
 }
 
-/** Where one sentence comes from: the place, the book, the reader, or Serene alone. */
+/** Where one sentence comes from: the place, the book, the reader, or Mitro alone. */
 function Proof({ part, bookId }: { part: BriefingPart; bookId: string }) {
   const quiet = "text-ink-soft mt-1 text-[0.9375rem]";
   switch (part.kind) {
@@ -79,7 +79,7 @@ function Proof({ part, bookId }: { part: BriefingPart; bookId: string }) {
         </p>
       );
     case "question":
-      return <p className={quiet}>Serene’s question, from the pages you have read</p>;
+      return <p className={quiet}>Mitro’s question, from the pages you have read</p>;
     case "time":
       return (
         <p className={quiet}>

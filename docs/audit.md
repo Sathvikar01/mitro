@@ -22,7 +22,7 @@ memories to Git.
 
 ### Decision: use the ideas, copy no code
 
-| Part of Serene | Decision | In Serene Reads |
+| Part of Serene | Decision | In Mitro |
 | --- | --- | --- |
 | Append-only event ledger | Adapt the idea, rebuild | `reader_events` with an update trigger that refuses changes. The owner can delete |
 | Closed event vocabulary | Adapt the idea, rebuild | 12 types, one Pydantic model each. A test compares the code with the database |

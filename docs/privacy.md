@@ -10,7 +10,7 @@ What the app keeps about a reader, who can see it, and what a deletion does.
 | Memories | Short sentences made from these events, with the ids of the events | The reader |
 | Briefings, plans, links between books | The words, the passages they come from, and the audio of the briefing | The reader |
 | Companion settings | Time zone, time of the message, minutes a day, permission for messages | The reader |
-| Telegram link | The number of the chat. Serene uses it only after the reader confirms | The app |
+| Telegram link | The number of the chat. Mitro uses it only after the reader confirms | The app |
 | `deliveries` | Day, state and time of each message. No text | The app |
 | `memory_runs`, `memory_proposals` | Counts, times and reason codes. No text of the reader | The reader |
 | `model_calls` | Service, tokens, time, cost. No text of the reader | The reader |
@@ -31,9 +31,9 @@ Telegram is off until the owner sets a bot token, and off for each reader until 
 
 - The reader opens a link from Settings. The bot shows the masked account and waits for `/yes`. A link
   that somebody else sends you cannot take your chat without this step.
-- Serene writes only to a linked chat with messages turned on, once a day at most, never in the night.
+- Mitro writes only to a linked chat with messages turned on, once a day at most, never in the night.
 - `/stop` in the chat, or Settings, ends it at once. The permission is read again just before sending.
-- Telegram sees the messages, the voice notes and the audio. Serene deletes the transcript of a voice
+- Telegram sees the messages, the voice notes and the audio. Mitro deletes the transcript of a voice
   note that only asked for a plan or a stop. A thought becomes a note in History.
 
 ## What the reader can do with a memory

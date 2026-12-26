@@ -1,0 +1,137 @@
+"""History shows recorded rows only. There are no estimates and no invented activity."""
+
+from __future__ import annotations
+
+from typing import Any
+from uuid import UUID
+
+from mitro.db import Connection
+from mitro.errors import not_found
+from mitro.memory import own_words
+from mitro.reading.highlights import list_highlights
+
+LIMIT = 200
+
+
+async def get_history(conn: Connection, reader_id: UUID) -> dict[str, Any]:
+    async def rows(query: str) -> list[dict[str, Any]]:
+        return await (await conn.execute(query, {"reader": reader_id, "limit": LIMIT})).fetchall()
+
+    sessions = await rows(
+        """
+        select s.id, s.book_id, b.title as book_title, s.started_at, s.last_activity_at,
+          s.ended_at, s.end_reason, s.start_seq, s.end_seq,
+          cs.title as start_chapter, ce.title as end_chapter,
+          count(e.*) filter (where e.event_type = 'QUESTION_ASKED') as questions,
+          count(e.*) filter (where e.event_type = 'PASSAGE_HIGHLIGHTED') as highlights
+        from reading_sessions s
+        join books b on b.id = s.book_id
+        left join chapters cs on cs.book_id = s.book_id
+          and s.start_seq between cs.first_seq and cs.last_seq
+        left join chapters ce on ce.book_id = s.book_id
+          and s.end_seq between ce.first_seq and ce.last_seq
+        left join reader_events e on e.session_id = s.id
+        where s.reader_id = %(reader)s
+        group by s.id, b.title, cs.title, ce.title
+        order by s.started_at desc limit %(limit)s
+        """
+    )
+    questions = await rows(
+        """
+        select q.event_id, q.created_at, q.book_id, b.title as book_title, q.payload as question,
+          x.event_id as explanation_event_id, x.payload as explanation,
+          (select coalesce(jsonb_agg(jsonb_build_object('memory_id', m.id, 'kind', m.kind,
+              'text', m.text, 'note', n.note) order by n.note is null, m.id), '[]'::jsonb)
+            from memory_notes n join memories m on m.id = n.memory_id
+            where n.explanation_event_id = x.event_id and m.status = 'active') as memories
+        from reader_events q
+        left join books b on b.id = q.book_id
+        left join reader_events x on x.reader_id = q.reader_id
+          and x.idempotency_key = 'explanation:' || q.event_id
+        where q.reader_id = %(reader)s and q.event_type = 'QUESTION_ASKED'
+        order by q.created_at desc limit %(limit)s
+        """
+    )
+    own = await own_words.shown(
+        conn,
+        reader_id,
+        {q["explanation_event_id"]: q["explanation"] for q in questions if q["explanation"]},
+    )
+    for q in questions:
+        q["memories"] += own.get(q["explanation_event_id"], [])
+    reflections = await rows(
+        """
+        select e.event_id, e.created_at, e.event_type, e.book_id, b.title as book_title, e.payload
+        from reader_events e left join books b on b.id = e.book_id
+        where e.reader_id = %(reader)s
+          and e.event_type in ('REFLECTION_RECORDED', 'PREFERENCE_STATED')
+        order by e.created_at desc limit %(limit)s
+        """
+    )
+    return {
+        "sessions": sessions,
+        "questions": questions,
+        "reflections": [r for r in reflections if r["event_type"] == "REFLECTION_RECORDED"],
+        "preferences": [r for r in reflections if r["event_type"] == "PREFERENCE_STATED"],
+        "highlights": await list_highlights(conn, reader_id),
+    }
+
+
+async def delete_event(conn: Connection, reader_id: UUID, event_id: UUID) -> None:
+    """Delete one event and the events that repeat its words (question, transcript, answer)."""
+    row = await (
+        await conn.execute(
+            "select event_id, payload ->> 'transcript_event_id' as transcript from reader_events"
+            " where event_id = %s and reader_id = %s",
+            (event_id, reader_id),
+        )
+    ).fetchone()
+    if row is None:
+        raise not_found("This entry")
+    linked = [str(event_id), *([row["transcript"]] if row["transcript"] else [])]
+    await conn.execute(
+        "delete from reader_events where reader_id = %s and (event_id = any(%s::uuid[])"
+        " or payload ->> 'question_event_id' = any(%s)"
+        " or payload ->> 'transcript_event_id' = any(%s))",
+        (reader_id, linked, linked, linked),
+    )
+
+
+async def delete_history(conn: Connection, reader_id: UUID, book_id: UUID | None) -> None:
+    """Delete events, highlights, sessions, progress and what the companion made from them,
+    for one book or for all books."""
+    await conn.execute(
+        "delete from connections c where reader_id = %s and (%s::uuid is null or exists"
+        " (select 1 from passages p where p.id in (c.passage_a, c.passage_b) and p.book_id = %s))",
+        (reader_id, book_id, book_id),
+    )
+    await conn.execute("delete from connection_checks where reader_id = %s", (reader_id,))
+    for table in (
+        "reader_events",
+        "highlights",
+        "reading_sessions",
+        "reading_progress",
+        "briefings",
+        "reading_plans",
+    ):
+        await conn.execute(
+            f"delete from {table} where reader_id = %s and (%s::uuid is null or book_id = %s)",
+            (reader_id, book_id, book_id),
+        )
+
+
+async def get_usage(conn: Connection, reader_id: UUID) -> list[dict[str, Any]]:
+    return await (
+        await conn.execute(
+            "select service, model, count(*) as calls,"
+            " count(*) filter (where status <> 'ok') as failed,"
+            " count(*) filter (where attempt > 1) as retries,"
+            " percentile_cont(0.5) within group (order by latency_ms)::int as median_ms,"
+            " percentile_cont(0.95) within group (order by latency_ms)::int as p95_ms,"
+            " coalesce(sum(input_tokens), 0)::int as input_tokens,"
+            " coalesce(sum(output_tokens), 0)::int as output_tokens,"
+            " sum(cost_inr)::float as cost_inr"
+            " from model_calls where reader_id = %s group by service, model order by service",
+            (reader_id,),
+        )
+    ).fetchall()

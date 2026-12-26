@@ -35,18 +35,18 @@ from uuid import UUID
 
 import psycopg
 
-from serene_reads import events
-from serene_reads.ai.answers import Question, Selection, answer_question
-from serene_reads.ai.prompts import DREAM_PROMPT, MEMORY_ANSWER_PROMPT
-from serene_reads.ai.sarvam import CallLog, SarvamClient
-from serene_reads.config import ROOT, Settings
-from serene_reads.db import Database
-from serene_reads.errors import ApiError
-from serene_reads.ingestion import build_book, parse_file
-from serene_reads.memory import center, recall, writer
-from serene_reads.memory.dream import consolidate
-from serene_reads.memory.recall import list_memories
-from serene_reads.reading import highlights, progress
+from mitro import events
+from mitro.ai.answers import Question, Selection, answer_question
+from mitro.ai.prompts import DREAM_PROMPT, MEMORY_ANSWER_PROMPT
+from mitro.ai.sarvam import CallLog, SarvamClient
+from mitro.config import ROOT, Settings
+from mitro.db import Database
+from mitro.errors import ApiError
+from mitro.ingestion import build_book, parse_file
+from mitro.memory import center, recall, writer
+from mitro.memory.dream import consolidate
+from mitro.memory.recall import list_memories
+from mitro.reading import highlights, progress
 
 FOLDER = ROOT / "backend/evals/memory"
 AT_ONCE = 6

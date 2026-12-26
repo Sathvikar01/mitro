@@ -22,8 +22,8 @@ from typing import Any
 
 import httpx
 
+from mitro.config import get_settings
 from scripts.live_check import ALICE_PLACE, ROOT, Check, create_account, delete_account, owner_sql
-from serene_reads.config import get_settings
 
 TABLES = ("memories", "memory_notes", "memory_runs", "memory_checkpoints", "memory_proposals")
 
@@ -290,7 +290,7 @@ async def main() -> None:
         if target:
             client = httpx.AsyncClient(base_url=target, timeout=60, follow_redirects=False)
         else:
-            from serene_reads.main import create_app
+            from mitro.main import create_app
 
             app = create_app(settings)
             await stack.enter_async_context(app.router.lifespan_context(app))

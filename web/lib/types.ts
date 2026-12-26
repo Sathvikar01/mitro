@@ -189,7 +189,7 @@ export type Memory = {
   evidence: Evidence[];
 };
 
-/** One spoken part of a briefing, with the proof behind it. A question has none: it is Serene's. */
+/** One spoken part of a briefing, with the proof behind it. A question has none: it is Mitro's. */
 export type BriefingPart =
   | { kind: "place"; text: string; evidence: { chapter_title: string; seq: number } }
   | { kind: "scene"; text: string; evidence: { quotes: { seq: number; quote: string }[] } }
@@ -228,7 +228,7 @@ export type ConnectionSide = {
 
 export type Connection = {
   id: string;
-  /** What Serene thinks the two passages share. Neither book says it. */
+  /** What Mitro thinks the two passages share. Neither book says it. */
   /** A sentence about the reader's own words, proved by `memory_id`. */
   note: string | null;
   memory_id: string | null;

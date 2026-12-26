@@ -14,10 +14,10 @@ from conftest import BOOK_REPLY, BOTH_REPLY, MINE_REPLY, STORY, FakeSarvam, Read
 from test_answers import KANNADA, cites, select
 from test_memory import block, correct, memories, prefer, say
 
-from serene_reads.ai import answers, validation
-from serene_reads.ai import sarvam as sarvam_client
-from serene_reads.memory import own_words, recall
-from serene_reads.memory.recall import is_wish
+from mitro.ai import answers, validation
+from mitro.ai import sarvam as sarvam_client
+from mitro.memory import own_words, recall
+from mitro.memory.recall import is_wish
 
 ASKED = "Asked why Meera brought the brass lamp to the old temple."
 QUESTION = "Why was the brass lamp in the old temple?"

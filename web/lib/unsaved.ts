@@ -6,7 +6,7 @@ type Unsaved = { session_id: string; steps: Step[]; at: number };
 
 // A place older than this can be behind the place that another device saved since.
 const DAY = 24 * 60 * 60 * 1000;
-const prefix = (reader: string) => `serene.unsaved.${reader}.`;
+const prefix = (reader: string) => `mitro.unsaved.${reader}.`;
 
 /** Keeps the steps that the server has not confirmed, for a page that closes or goes offline. */
 export function keepUnsaved(bookId: string, session_id: string, steps: Step[]) {

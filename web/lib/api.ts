@@ -30,7 +30,7 @@ async function call(method: string, path: string, options: Options = {}): Promis
       body: options.form ?? (options.body !== undefined ? JSON.stringify(options.body) : undefined),
     });
   } catch {
-    throw new ApiError(0, "offline", "Serene Reads cannot be reached. Check your connection.");
+    throw new ApiError(0, "offline", "Mitro cannot be reached. Check your connection.");
   }
   if (response.ok) return response;
   const problem = await response.json().catch(() => null);
