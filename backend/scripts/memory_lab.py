@@ -321,7 +321,11 @@ def main() -> None:
     results = asyncio.run(run(cases, int([*args, "1"][3]), flags), loop_factory=factory)
     summary = {
         "code": str(ROOT.name),
-        "prompts": [prompts.DREAM_PROMPT, prompts.MEMORY_ANSWER_PROMPT],
+        "prompts": [
+            prompts.DREAM_PROMPT,
+            prompts.MEMORY_ANSWER_PROMPT,
+            getattr(prompts, "PICK_PROMPT", None),
+        ],
         "total_seconds": round(time.perf_counter() - started, 1),
         **score(results, notes),
     }

@@ -22,6 +22,7 @@ from fastapi.testclient import TestClient
 from psycopg.rows import dict_row
 from pydantic import SecretStr
 
+from serene_reads.ai.prompts import PICK_PROMPT, load
 from serene_reads.ai.sarvam import CallLog, SarvamClient
 from serene_reads.config import Settings
 from serene_reads.ingestion import build_book, parse_file
@@ -136,6 +137,8 @@ class FakeSarvam:
 
     def __init__(self) -> None:
         self.chat: list[str | httpx.Response | Callable[[str], str]] = []
+        # The choice of the notes runs next to the answer, so it does not take from `chat`.
+        self.pick: str | httpx.Response = "NONE"
         self.fail: dict[str, httpx.Response | Exception] = {}
         self.transcript = "ಮೀರಾ ದೀಪವನ್ನು ಏಕೆ ತಂದಳು?"
         self.transcript_language = "kn-IN"
@@ -153,7 +156,7 @@ class FakeSarvam:
         if failure is not None:
             return failure
         if path == "/v2/chat/completions":
-            reply = self.chat.pop(0)
+            reply = self.pick if _chooses(body) else self.chat.pop(0)
             if isinstance(reply, httpx.Response):
                 return reply
             if callable(reply):
@@ -185,7 +188,17 @@ class FakeSarvam:
 
     @property
     def prompts(self) -> list[str]:
-        return [c["messages"][1]["content"] for c in self.calls("/v2/chat/completions")]
+        calls = self.calls("/v2/chat/completions")
+        return [c["messages"][1]["content"] for c in calls if not _chooses(c)]
+
+    @property
+    def picks(self) -> list[str]:
+        calls = self.calls("/v2/chat/completions")
+        return [c["messages"][1]["content"] for c in calls if _chooses(c)]
+
+
+def _chooses(body: dict[str, Any]) -> bool:
+    return body["messages"][0]["content"] == load(PICK_PROMPT)
 
 
 def _vector(text: str) -> list[float]:

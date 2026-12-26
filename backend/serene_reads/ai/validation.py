@@ -21,7 +21,6 @@ _HEADING = re.compile(r"^\s*(STATUS|ANSWER|CITATIONS|PERSONAL|NAMES):\s*(.*)$")
 Status = Literal["answered", "from_memory", "not_in_text", "declined_spoiler"]
 _STATUSES = ("answered", "not_in_text", "declined_spoiler")
 _CITATION = re.compile(r"^\W*(?:(P\d{1,2})\b[\]\s]*[|:]?)?[\s|]*(.+)$")
-_NOTE = re.compile(r"^\W*(M\d{1,2})\b")
 _SCRIPT = {"en": (0x41, 0x24F), "kn": (0xC80, 0xCFF), "hi": (0x900, 0x97F)}
 # The model writes nothing about the reader. The app shows the reader their own words.
 _ABOUT_READER = re.compile(
@@ -77,34 +76,23 @@ class CheckedAnswer:
     answer: str
     citations: list[CitedQuote] = field(default_factory=list)
     names: list[str] = field(default_factory=list)
-    notes: list[str] = field(default_factory=list)  # Refs of the memories to show.
 
 
 def check_answer(
     raw: str,
     sources: dict[str, str],
     language: str,
-    memories: frozenset[str] = frozenset(),
-    wishes: frozenset[str] = frozenset(),
-    own_words: bool = False,
+    memories: bool = False,
+    notes: bool = False,
 ) -> CheckedAnswer:
-    """`memories` holds the refs of the memories that the model was shown, `wishes` the
-    preferences among them. `own_words` means that the reader asks what they said before."""
+    """`memories` means that the model was shown wishes or notes of the reader, `notes` that it was
+    shown notes. The app chooses the notes to show, so the PERSONAL part of a reply is ignored."""
     sections = _sections(raw)
     status = sections["STATUS"].strip().lower()
     names = [n.strip(" .") for n in re.split(r"[,\n]", sections["NAMES"])]
     names = [n for n in names if 1 < len(n) < 60]
-    if memories and status == "from_memory":
-        notes = _refs(sections["PERSONAL"], memories)[:3]
-        if not notes:
-            raise InvalidAnswer(
-                "PERSONAL named no note. Write the ref of each note that fits on its own line."
-            )
-        return CheckedAnswer("from_memory", FROM_MEMORY_ANSWER[language], [], names, notes)
-    own = memories - wishes if own_words and status == "not_in_text" else frozenset()
-    if notes := _refs(sections["PERSONAL"], own)[:3]:
-        # The book has no answer to a question about the reader's own words, but a note has.
-        return CheckedAnswer("from_memory", FROM_MEMORY_ANSWER[language], [], names, notes)
+    if notes and status == "from_memory":
+        return CheckedAnswer("from_memory", FROM_MEMORY_ANSWER[language], [], names)
     answer = re.sub(r"[ \t]+", " ", sections["ANSWER"]).strip()
     if status not in _STATUSES or not answer:
         raise InvalidAnswer("The reply did not follow the required layout.")
@@ -123,10 +111,7 @@ def check_answer(
         raise InvalidAnswer(
             "No citation matched. Copy each quote exactly, word for word, from the named passage."
         )
-    said = status in ("answered", "not_in_text")
-    # A wish shapes the answer. It is not repeated to the reader.
-    notes = _refs(sections["PERSONAL"], memories - wishes)[:1] if said else []
-    return CheckedAnswer(status, answer, citations, names, notes)
+    return CheckedAnswer(status, answer, citations, names)
 
 
 def _sections(raw: str) -> dict[str, str]:
@@ -167,12 +152,6 @@ def check_prose(text: str, language: str, most: int, names: Sequence[str] = ()) 
     if _ABOUT_READER.search(text) or _ABILITY.search(text):
         raise InvalidAnswer("Say nothing about the reader.")
     return text
-
-
-def _refs(block: str, memories: frozenset[str]) -> list[str]:
-    """The real memories that lines name. Other words on a line are never shown."""
-    named = [m[1] for line in block.splitlines() if (m := _NOTE.match(line))]
-    return [ref for ref in dict.fromkeys(named) if ref in memories]
 
 
 def find_citations(block: str, sources: dict[str, str]) -> list[CitedQuote]:

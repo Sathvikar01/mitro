@@ -33,6 +33,16 @@ async def with_own_words(
     conn: Connection, reader_id: UUID, notes: Sequence[dict[str, Any]], language: str
 ) -> list[dict[str, Any]]:
     """Add `said`, a full sentence for the reader. A memory without such words is left out."""
+    own = await load(conn, reader_id, [note["id"] for note in notes])
+    return [
+        note | {"said": say(row["words"], row["event_type"], language, row["about"])}
+        for note in notes
+        if (row := own.get(note["id"]))
+    ]
+
+
+async def load(conn: Connection, reader_id: UUID, ids: list[UUID]) -> dict[UUID, dict[str, Any]]:
+    """The newest words of the reader behind each memory, and what they were about."""
     rows = await (
         await conn.execute(
             "select distinct on (m.id) m.id, e.event_type, coalesce(e.payload ->> 'question',"
@@ -43,11 +53,10 @@ async def with_own_words(
             " and coalesce(e.payload ->> 'question', e.payload ->> 'text',"
             "  e.payload ->> 'note') is not null"
             " and e.author = 'reader' order by m.id, e.created_at desc",
-            (reader_id, [note["id"] for note in notes]),
+            (reader_id, ids),
         )
     ).fetchall()
-    said = {row["id"]: say(row["words"], row["event_type"], language, row["about"]) for row in rows}
-    return [note | {"said": said[note["id"]]} for note in notes if note["id"] in said]
+    return {row["id"]: row for row in rows}
 
 
 def say(words: str, event_type: str, language: str, about: str | None = None) -> str:
