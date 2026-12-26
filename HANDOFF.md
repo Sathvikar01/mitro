@@ -21,6 +21,7 @@ two books that you read.
 | Phase 4: links between books | Done. Links are rare |
 | Phase 5: evaluation | Done with synthetic readers and AI judges. [Report](docs/evaluation-report.md) |
 | Phase 6.1: memory quality | Measured on a sealed set. [Report](docs/phase-6-1-report.md) |
+| Phase 6.1.1: better use of memory | Measured on a new sealed set. 90% use is not reached. [Report](docs/phase-6-1-1-report.md) |
 | Largest open point | No real person has used the app in a complete, agreed session |
 
 ## Try it first

@@ -16,18 +16,20 @@
 
 ## Memory
 
-- Not everything is remembered: 112 of 142 expected facts in the sealed set of phase 6.1.
-- A memory can be wrong although its evidence is real. In phase 6.1 an AI judge found 3 of 162 unsupported and 11 that say too much. The Memory page shows the
-  evidence and has a correction.
-- **A stored memory is often not used**: a useful note was shown for 71 of 118 questions. A wrong one was shown for
-  0 of 119 questions where none belongs. In the older sets it was 70 of 120, and 3 of 48. See the [phase 6.1 report](phase-6-1-report.md#targets).
-- Each question makes one or two more small chat calls. They count for the limits of 30 calls a minute and 400 a
-  day for each reader: about 7 questions a minute and 100 a day when every question shows a note.
+- Not everything is remembered: 165 of 170 expected facts in the sealed set of phase 6.1.1, 130 of 142 in the older one.
+- A memory can be wrong although its evidence is real. In phase 6.1.1 an AI judge found 9 of 169 sentences unsupported and 13 that say too
+  much. The Memory page shows the evidence and has a correction.
+- **A stored memory is often not used**: a useful note was shown for 104 of 187 questions. A wrong one was shown for
+  4 of 117 questions where none belongs. See the [phase 6.1.1 report](phase-6-1-1-report.md#targets).
+- When a note fits, one small chat call checks it. That is about 0.4 calls more for each question. They count for the limits of 30 calls a
+  minute and 400 a day for each reader. The median answer takes about 0.4 s longer than without memory.
+- Some questions about the reader's own words are not recognised and get a summary of the book.
+- The embedding service allows about 50 calls a minute for the whole project. Above it, the search uses only words.
 - A reminder is the reader's exact words. When the reader was wrong about the book, the reminder is wrong too. It
   is marked as the reader's words.
 - Memory reads only finished sessions. A thought from this session is used in the next one.
 - The patterns against judgements and orders are lists in three languages. New wordings can pass.
-- Sarvam limits chat calls to about 60 a minute for the whole project. That is about 20 to 30 questions. Above this, consolidation
+- Sarvam limits chat calls to about 60 a minute for the whole project. That is about 40 questions. Above this, consolidation
   stops and continues later, and an answer gives an error.
 - **All evaluation data is synthetic.** No real reader has used the memory.
 

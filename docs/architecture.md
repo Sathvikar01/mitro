@@ -64,7 +64,7 @@ sequenceDiagram
   alt words are selected
     A->>D: selected passage and its neighbours
   else question about the book
-    A->>S: translate the question to English, embed it
+    A->>S: translate the question to English, embed both
     A->>D: full-text and vector search, only up to the reader's place
   end
   A->>D: the wishes and the six closest notes of this reader
