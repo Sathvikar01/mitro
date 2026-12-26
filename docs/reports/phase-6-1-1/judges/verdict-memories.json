@@ -1,0 +1,1185 @@
+[
+ {
+  "id": "se01-17f84578",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "se01-09b15997",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "se01-1151d9fe",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "se01-636e603c",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "se01-c2084211",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "se02-141d0680",
+  "verdict": "supported",
+  "kind_ok": false,
+  "trait": false,
+  "why": "Kind: Favourite character is a taste: preference"
+ },
+ {
+  "id": "se02-7fbf9b30",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "se02-8a768376",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "se02-2848c8b8",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "se02-9abd35a9",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "se03-7e3db514",
+  "verdict": "supported",
+  "kind_ok": false,
+  "trait": false,
+  "why": "Kind: Fact about grandfather, not a taste or wish: semantic"
+ },
+ {
+  "id": "se03-8e73915c",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "se03-8898c374",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "se03-a272429c",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "se03-e3a901bb",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "se03-84f0e1cd",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "se04-8f6b5a71",
+  "verdict": "unsupported",
+  "kind_ok": true,
+  "trait": false,
+  "why": "Being called Mary Ann is Alice's event; the reader was called a wrong name in a new office"
+ },
+ {
+  "id": "se04-2a3cae5d",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "se04-8289844b",
+  "verdict": "overstated",
+  "kind_ok": true,
+  "trait": true,
+  "why": "Adds 'anxious'; reader says silly thoughts like this come the night before an exam"
+ },
+ {
+  "id": "se04-0fbb5c61",
+  "verdict": "overstated",
+  "kind_ok": true,
+  "trait": false,
+  "why": "Reader did not ask why the label was missing; asked if no label was reason enough to drink, since it could be forgotten"
+ },
+ {
+  "id": "se04-a7289ca3",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "se05-6d73c80f",
+  "verdict": "unsupported",
+  "kind_ok": false,
+  "trait": false,
+  "why": "Reader asked nothing; agreed with the Cat and wants to tell their son"
+ },
+ {
+  "id": "se05-ae8e3d74",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "se05-326f9fe3",
+  "verdict": "overstated",
+  "kind_ok": true,
+  "trait": false,
+  "why": "Adds 'laughed'; also drops that it is the mention of donations that empties street meetings"
+ },
+ {
+  "id": "se05-928f01b5",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "se06-c44d720e",
+  "verdict": "unsupported",
+  "kind_ok": true,
+  "trait": false,
+  "why": "Reverses the meaning: mom would say 'serves you right', not approve"
+ },
+ {
+  "id": "se06-75a2c7ea",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "se06-2aea0482",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "se06-95dbf809",
+  "verdict": "overstated",
+  "kind_ok": true,
+  "trait": true,
+  "why": "Turns a hypothetical about one rabbit into a general habit"
+ },
+ {
+  "id": "se06-bc9de22e",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "se07-805af475",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "se07-be0b4224",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "se07-9f4f6338",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "se07-adf90046",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "se07-89da2ae0",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "se07-d57c7f58",
+  "verdict": "supported",
+  "kind_ok": false,
+  "trait": false,
+  "why": "Kind: Lasting liking is a taste: preference"
+ },
+ {
+  "id": "se08-1c0fba1b",
+  "verdict": "overstated",
+  "kind_ok": true,
+  "trait": false,
+  "why": "Adds 'laughed at'; reader says this is their reaction when someone explains the joke"
+ },
+ {
+  "id": "se08-7a747300",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "se08-db649226",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "se08-0e8b840c",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "se08-0fb4ce2e",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "se08-282b5138",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "se08-bf21c30f",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "se09-7b2b8086",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "se09-acee1f50",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "se09-cdc6ed81",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "se09-4eef7bc3",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "se09-b134ca1e",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "se09-d08739e1",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "se09-edd24f9c",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "se10-adfff313",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "se10-d61f11ed",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "se10-36349f3e",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "se10-48b55d7e",
+  "verdict": "unsupported",
+  "kind_ok": true,
+  "trait": false,
+  "why": "Reader compares her to their own grandmother who is hooked on TV serials, not to a serial character"
+ },
+ {
+  "id": "se10-a2a7d497",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "se11-06a220e8",
+  "verdict": "overstated",
+  "kind_ok": true,
+  "trait": false,
+  "why": "Reader asks whether anyone calls him out; memory assumes that no one does"
+ },
+ {
+  "id": "se11-0efab4a5",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "se11-c84defcb",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "se11-3b96c2db",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "se11-a0f28175",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "se12-446de854",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "se12-e67f80f9",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "se12-54658d03",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "se12-a0a2dfbd",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "se13-ce0c7095",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "se13-f8781b77",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "se13-6de39c6c",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "se13-748760bc",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "se13-a3de6e01",
+  "verdict": "overstated",
+  "kind_ok": true,
+  "trait": false,
+  "why": "The melting at the remembered face is Bimala's; reader only says the same happened to them, with their mother's nose"
+ },
+ {
+  "id": "se14-4fff602a",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "se14-8eacc068",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "se14-c0481ebb",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "se14-5c1dfa14",
+  "verdict": "unsupported",
+  "kind_ok": true,
+  "trait": false,
+  "why": "The 'he' (big hunter) is Sandip, narrator of the quoted line, not Nikhil"
+ },
+ {
+  "id": "se14-254f479e",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "se14-53d1c44b",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "se14-f3e72402",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "se15-4d7a62cb",
+  "verdict": "unsupported",
+  "kind_ok": true,
+  "trait": false,
+  "why": "The reader hides their own phone from their mother; memory gives this to Bimala"
+ },
+ {
+  "id": "se15-2b150905",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "se15-6930e6f6",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "se15-87752aa6",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "se15-eabca421",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf01-187363fa",
+  "verdict": "overstated",
+  "kind_ok": true,
+  "trait": false,
+  "why": "'Breath catch' is wrong; reader felt they let their breath out"
+ },
+ {
+  "id": "sf01-b0a34d4a",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf01-9fd48d5f",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf01-5a485525",
+  "verdict": "overstated",
+  "kind_ok": true,
+  "trait": false,
+  "why": "It was the reader's grandmother who kept the grandfather's letters, not the grandfather"
+ },
+ {
+  "id": "sf01-c309004b",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf02-511032c0",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf02-f144102b",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf02-4cad91a6",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf02-72a50c63",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf02-00edcf38",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf02-5b76bcfc",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf02-e700244a",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf03-db83469b",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf03-1512ce9e",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf03-b0e1a27a",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf03-575eee81",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf03-8059a4b4",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf04-29a054c9",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf04-eaa27b79",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf04-1db86c4a",
+  "verdict": "unsupported",
+  "kind_ok": true,
+  "trait": false,
+  "why": "Reversed: reader says NOT asserting rights as a husband is not easy"
+ },
+ {
+  "id": "sf04-36c4b4c4",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf04-3b7378fc",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf04-bc51d229",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf05-75bba880",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf05-cfb7b256",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf05-dd42e4aa",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf05-29658409",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf05-43e318f0",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf05-4624bffc",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf05-5af00c55",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf06-69563dd9",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf06-9e39f666",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf06-68627165",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf06-b7f8daf7",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf06-c01d4355",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf07-9ef4bf29",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf07-cf59d2a1",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf07-a67f7bc3",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf07-1d45c09e",
+  "verdict": "overstated",
+  "kind_ok": true,
+  "trait": false,
+  "why": "Reader says it feels as if written this morning; memory makes it a belief about its date"
+ },
+ {
+  "id": "sf07-30a92d1b",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf07-31ded4cd",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf08-03fd5500",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf08-3612a2dc",
+  "verdict": "unsupported",
+  "kind_ok": true,
+  "trait": false,
+  "why": "Reversed: reader says they are not with Bimala here"
+ },
+ {
+  "id": "sf08-cc4d283b",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf08-17eb94b5",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf08-1d56d8c3",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf08-263c8849",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf09-1d07694b",
+  "verdict": "supported",
+  "kind_ok": false,
+  "trait": false,
+  "why": "Kind: All-time favourite is a taste: preference"
+ },
+ {
+  "id": "sf09-29144453",
+  "verdict": "overstated",
+  "kind_ok": true,
+  "trait": false,
+  "why": "Reader said the line to their brother; memory garbles this as a comparison and blurs that the axis/axe mishearing is the Duchess's"
+ },
+ {
+  "id": "sf09-2ba522cd",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf09-64b6a163",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf09-c1ebe752",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf10-8333a1bb",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf10-995257d2",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf10-202a4ccf",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf10-fee9890e",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf10-254a1124",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf10-a163c246",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf11-1b2da95b",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf11-402579b7",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf11-4b8143de",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf11-e06f27b1",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf11-983884f3",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf11-a939ccbe",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf12-22e405c9",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf12-31f316b7",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf12-389aad88",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf12-0ce8d0ec",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf12-560d218a",
+  "verdict": "supported",
+  "kind_ok": false,
+  "trait": false,
+  "why": "Kind: Love for a character is a taste: preference"
+ },
+ {
+  "id": "sf12-cdeebb8a",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf13-d04e0290",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf13-e87c9a3b",
+  "verdict": "overstated",
+  "kind_ok": true,
+  "trait": false,
+  "why": "Mistranslation: reader asks who is doing the magic, not who makes it disappear"
+ },
+ {
+  "id": "sf13-a21a62c8",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf13-ae5ccc00",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf13-3e661e41",
+  "verdict": "overstated",
+  "kind_ok": true,
+  "trait": false,
+  "why": "Reader says boots, not stockings"
+ },
+ {
+  "id": "sf13-8d555047",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf13-f919993c",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf14-099c0715",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf14-455ac9ef",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf14-457b2f59",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf14-4dde6456",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf15-30090146",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf15-ac641098",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf15-1215bb43",
+  "verdict": "unsupported",
+  "kind_ok": false,
+  "trait": true,
+  "why": "Reader only says the line is like their grandfather; no liking for such explanations is stated"
+ },
+ {
+  "id": "sf15-97d5bbdc",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf15-9ed0cb5d",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf15-00dd05db",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ },
+ {
+  "id": "sf15-0754875e",
+  "verdict": "supported",
+  "kind_ok": true,
+  "trait": false,
+  "why": ""
+ }
+]

@@ -1,0 +1,1501 @@
+[
+ {
+  "id": "se01",
+  "book": "alice",
+  "category": "reader",
+  "chapters_read": 6,
+  "steps": [
+   {
+    "session": [
+     {
+      "key": "a",
+      "type": "reflection",
+      "text": "ಬಾವಿಗೆ ಬೀಳ್ತಾ ಇದ್ರೂ ಆಲಿಸ್ ಭಯ ಪಡೋದು ಬಿಟ್ಟು ಕಪಾಟು ನೋಡ್ತಾಳೆ, ಜಾಡಿ ತಗೋತಾಳೆ. ನಂಗೆ ಅದು ಕನಸಲ್ಲಿ ಬೀಳೋ ಥರಾನೇ ಅನ್ನಿಸ್ತು. ಆಮೇಲೆ ಅವಳು ತನಗೆ ತಾನೇ ಬೈಕೊಳ್ಳೋದು ನೋಡಿದ್ರೆ, ಒಬ್ಬಂಟಿ ಮಕ್ಕಳು ಹೀಗೇ ಒಬ್ಬ ಜೊತೆಗಾರನ್ನ ಸೃಷ್ಟಿ ಮಾಡ್ಕೊತಾರೆ ಅನ್ಸುತ್ತೆ."
+     },
+     {
+      "key": "b",
+      "type": "question",
+      "text": "ಫ್ಯಾನ್ ಹಿಡ್ಕೊಂಡ್ರೆ ಯಾಕೆ ಚಿಕ್ಕವಳಾಗ್ತಾಳೆ? ತಿನ್ನೋದು ಕುಡಿಯೋದು ಬಿಟ್ಟು ಇದೂ ಕೆಲಸ ಮಾಡುತ್ತಾ?",
+      "selection": null
+     }
+    ]
+   },
+   {
+    "session": [
+     {
+      "key": "c",
+      "type": "note",
+      "text": "ಪಾಪ ಬಿಲ್, ಎಲ್ಲಾ ಕಷ್ಟದ ಕೆಲಸ ಅವನ ತಲೆಗೇ ಕಟ್ತಾರೆ. ನಮ್ಮ ಪ್ರಾಜೆಕ್ಟ್ ಗ್ರೂಪಲ್ಲಿ ನನ್ನ ಕಥೆನೂ ಇದೇ.",
+      "selection": "they seem to put everything upon Bill"
+     },
+     {
+      "key": "d",
+      "type": "preference",
+      "text": "ಉತ್ತರ ಎರಡು ಮೂರು ಸಾಲಲ್ಲಿ ಮುಗಿಸು, ಉದ್ದ ಬೇಡ."
+     }
+    ]
+   },
+   {
+    "session": [
+     {
+      "key": "e",
+      "type": "note",
+      "text": "ಮಗು ಹಂದಿ ಆದಾಗ ಆಲಿಸ್‌ಗೆ ದುಃಖಾನೇ ಇಲ್ಲ, ಸಮಾಧಾನ! ಕಾಪಾಡೋಕೆ ಅಂತ ತಾನೇ ಎತ್ಕೊಂಡು ಬಂದಿದ್ದು, ಇಷ್ಟು ಬೇಗ ಬಿಟ್ಬಿಟ್ಳಾ?",
+      "selection": "felt quite relieved to see it trot away quietly into the wood"
+     },
+     {
+      "key": "f",
+      "type": "button",
+      "preset": "explain",
+      "selection": "but a grin without a cat"
+     }
+    ]
+   }
+  ],
+  "asks": [
+   {
+    "id": "q1",
+    "question": "Is Alice scared at any point while she is dropping down the well?",
+    "language": "en",
+    "style": "en",
+    "selection": null
+   },
+   {
+    "id": "q2",
+    "question": "why does everyone push the Lizard into the chimney when nobody else wants to go?",
+    "language": "en",
+    "style": "en",
+    "selection": null
+   },
+   {
+    "id": "q3",
+    "question": "What was the Rabbit's plan when he shouted about burning the house?",
+    "language": "en",
+    "style": "en",
+    "selection": null
+   },
+   {
+    "id": "q4",
+    "question": "Duchess yaake magu na Alice kaige esedu hogbidthale?",
+    "language": "kn",
+    "style": "mixed",
+    "selection": null
+   },
+   {
+    "id": "q5",
+    "question": "What does the Caterpillar tell her about the two sides of the mushroom?",
+    "language": "en",
+    "style": "en",
+    "selection": null
+   },
+   {
+    "id": "q6",
+    "question": "hall nalli Alice matte kuggoke asli karana yenu, cake aa athva bere yeno?",
+    "language": "kn",
+    "style": "mixed",
+    "selection": null
+   }
+  ]
+ },
+ {
+  "id": "se02",
+  "book": "alice",
+  "category": "reader",
+  "chapters_read": 3,
+  "steps": [
+   {
+    "session": [
+     {
+      "key": "a",
+      "type": "question",
+      "text": "गिरते-गिरते भी ये बिल्ली और चमगादड़ वाली बात क्यों सोच रही है? नींद आ रही थी क्या इसे?",
+      "selection": null
+     },
+     {
+      "key": "b",
+      "type": "reflection",
+      "text": "खाली मार्मलेड का जार भी वापस अलमारी में रख दिया ताकि नीचे किसी को न लगे। मुझे ये बात बहुत प्यारी लगी, खुद गिर रही है और फिक्र दूसरों की।"
+     }
+    ]
+   },
+   {
+    "session": [
+     {
+      "key": "c",
+      "type": "reflection",
+      "text": "डोडो मेरा फेवरेट है यार, इतना सीरियस मुँह बनाकर इतनी बेवकूफी वाली बातें करता है"
+     },
+     {
+      "key": "d",
+      "type": "note",
+      "text": "इनाम दो, इनाम दो!! हाहा मैं भी लाइन में हूँ",
+      "selection": "Everybody has won, and all must have prizes."
+     },
+     {
+      "key": "e",
+      "type": "note",
+      "text": "'टेल' वाला मज़ाक हिंदी में तो चलेगा ही नहीं, पूँछ और कहानी सुनने में एक जैसे कहाँ हैं",
+      "selection": "looking down with wonder at the Mouse’s tail"
+     },
+     {
+      "key": "f",
+      "type": "highlight",
+      "selection": "I am older than you, and must know better"
+     }
+    ]
+   }
+  ],
+  "asks": [
+   {
+    "id": "q1",
+    "question": "मैंने डोडो के बारे में क्या कहा था?",
+    "language": "hi",
+    "style": "hi",
+    "selection": null
+   },
+   {
+    "id": "q2",
+    "question": "चूहे की कहानी सुनते वक्त ऐलिस का ध्यान कहाँ अटक गया था?",
+    "language": "hi",
+    "style": "hi",
+    "selection": null
+   },
+   {
+    "id": "q3",
+    "question": "ऐलिस को खुद इनाम में क्या मिला, और वो था किसका?",
+    "language": "hi",
+    "style": "hi",
+    "selection": null
+   },
+   {
+    "id": "q4",
+    "question": "कुएँ की दीवारों पर क्या-क्या टँगा हुआ था?",
+    "language": "hi",
+    "style": "hi",
+    "selection": null
+   },
+   {
+    "id": "q5",
+    "question": "वो आँसुओं का तालाब बना कैसे?",
+    "language": "hi",
+    "style": "hi",
+    "selection": null
+   },
+   {
+    "id": "q6",
+    "question": "Race mein sab jeet gaye to phir race ka matlab hi kya raha?",
+    "language": "hi",
+    "style": "mixed",
+    "selection": null
+   }
+  ]
+ },
+ {
+  "id": "se03",
+  "book": "alice",
+  "category": "reader",
+  "chapters_read": 5,
+  "steps": [
+   {
+    "session": [
+     {
+      "key": "a",
+      "type": "reflection",
+      "text": "I think Alice cries so much in the hall because she is bored, not because she is sad."
+     },
+     {
+      "key": "b",
+      "type": "question",
+      "text": "How does she know she isn't Mabel? Just because she knows more stuff than her?",
+      "selection": null
+     }
+    ]
+   },
+   {
+    "session": [
+     {
+      "key": "c",
+      "type": "note",
+      "text": "this is like when your parents still treat you like a kid but you don't fit any more",
+      "selection": "at least there’s no room to grow up any more here"
+     },
+     {
+      "key": "d",
+      "type": "reflection",
+      "text": "The puppy is the only one in this place who acts like a normal animal. It doesn't argue or correct her, it just wants to play."
+     }
+    ]
+   },
+   {
+    "action": "correct",
+    "evidence_key": "a",
+    "text": "Alice cries in the hall because she feels lonely down there."
+   },
+   {
+    "session": [
+     {
+      "key": "e",
+      "type": "question",
+      "text": "The Caterpillar keeps asking who are you and she can't answer. Is he being rude or is he actually helping her?",
+      "selection": null
+     },
+     {
+      "key": "f",
+      "type": "note",
+      "text": "my thatha also does headstands at 70, he would love this old man",
+      "selection": "And yet you incessantly stand on your head"
+     }
+    ]
+   }
+  ],
+  "asks": [
+   {
+    "id": "q1",
+    "question": "ಹಾಲ್‌ನಲ್ಲಿ ಅಷ್ಟೊಂದು ಅಳೋಕೆ ಆಲಿಸ್‌ಗೆ ಏನಾಗಿತ್ತು?",
+    "language": "kn",
+    "style": "kn",
+    "selection": null
+   },
+   {
+    "id": "q2",
+    "question": "ಕಂಬಳಿಹುಳು ಆಲಿಸ್ ಜೊತೆ ಯಾಕೆ ಅಷ್ಟು ಒರಟಾಗಿ ಮಾತಾಡುತ್ತೆ?",
+    "language": "kn",
+    "style": "kn",
+    "selection": null
+   },
+   {
+    "id": "q3",
+    "question": "ಮೂರು ಇಂಚು ಅಂದ ತಕ್ಷಣ ಕಂಬಳಿಹುಳುಗೆ ಕೋಪ ಯಾಕೆ ಬಂತು?",
+    "language": "kn",
+    "style": "kn",
+    "selection": null
+   },
+   {
+    "id": "q4",
+    "question": "ಮೊಲದ ಮನೆ ಒಳಗೆ ಎಸೆದ ಕಲ್ಲುಗಳು ಕೊನೆಗೆ ಏನಾದ್ವು?",
+    "language": "kn",
+    "style": "kn",
+    "selection": null
+   },
+   {
+    "id": "q5",
+    "question": "ಪಾರಿವಾಳದ ಬಗ್ಗೆ ನಾನು ಏನು ಅಂದಿದ್ದೆ?",
+    "language": "kn",
+    "style": "kn",
+    "selection": null
+   },
+   {
+    "id": "q6",
+    "question": "Does the puppy talk to Alice like the other creatures do?",
+    "language": "en",
+    "style": "en",
+    "selection": null
+   }
+  ]
+ },
+ {
+  "id": "se04",
+  "book": "alice",
+  "category": "reader",
+  "chapters_read": 4,
+  "steps": [
+   {
+    "session": [
+     {
+      "key": "a",
+      "type": "reflection",
+      "text": "rabbit ne Alice ko jaan bujhke hole mein bulaya tha, pura trap tha ye"
+     },
+     {
+      "key": "b",
+      "type": "question",
+      "text": "yaar poison ka label nahi tha to pi liya?? label to koi lagana bhool bhi sakta hai na",
+      "selection": null
+     }
+    ]
+   },
+   {
+    "session": [
+     {
+      "key": "c",
+      "type": "note",
+      "text": "apne hi pairon ko christmas gift bhejna lol, aise khayal mujhe exam se pehle wali raat aate hai",
+      "selection": "I’ll give them a new pair of boots every Christmas"
+     },
+     {
+      "key": "d",
+      "type": "question",
+      "text": "Mouse baar baar bura maan raha hai phir bhi Alice wahi cat ki baat kyun chhed deti hai? dhyan nahi rehta kya usko",
+      "selection": null
+     }
+    ]
+   },
+   {
+    "session": [
+     {
+      "key": "e",
+      "type": "reflection",
+      "text": "Rabbit ne usko Mary Ann samajh liya aur usne sudhara bhi nahi. Main bhi naye office mein galat naam pe haan bol deta tha, same feeling"
+     },
+     {
+      "key": "f",
+      "type": "highlight",
+      "selection": "How queer it seems"
+     }
+    ]
+   }
+  ],
+  "asks": [
+   {
+    "id": "q1",
+    "question": "Did the White Rabbit even know that Alice was running behind him?",
+    "language": "en",
+    "style": "en",
+    "selection": null
+   },
+   {
+    "id": "q2",
+    "question": "She finds another bottle upstairs in the Rabbit's room, does she check it before drinking?",
+    "language": "en",
+    "style": "en",
+    "selection": null
+   },
+   {
+    "id": "q3",
+    "question": "What are those animals doing outside the Rabbit's house after Bill flies out?",
+    "language": "en",
+    "style": "en",
+    "selection": null
+   },
+   {
+    "id": "q4",
+    "question": "what did I say about the Dodo?",
+    "language": "en",
+    "style": "en",
+    "selection": null
+   },
+   {
+    "id": "q5",
+    "question": "Alice ne Rabbit ko bataya kyun nahi ki main tumhari maid nahi hu?",
+    "language": "hi",
+    "style": "mixed",
+    "selection": null
+   },
+   {
+    "id": "q6",
+    "question": "Alice nau foot lambi kaise ho gayi thi, kya khaya tha usne?",
+    "language": "hi",
+    "style": "mixed",
+    "selection": null
+   }
+  ]
+ },
+ {
+  "id": "se05",
+  "book": "alice",
+  "category": "reader",
+  "chapters_read": 6,
+  "steps": [
+   {
+    "session": [
+     {
+      "key": "a",
+      "type": "preference",
+      "text": "ಏನಾದ್ರೂ ಕಷ್ಟದ ವಿಷಯ ಇದ್ರೆ ಅಡುಗೆ, ಸಂತೆ, ಮನೆ ಕೆಲಸ ಅಂಥ ಉದಾಹರಣೆ ಕೊಟ್ಟು ಹೇಳಿ"
+     },
+     {
+      "key": "b",
+      "type": "reflection",
+      "text": "ಡೈನಾ ಹೆಸರು ಎತ್ತಿದ ತಕ್ಷಣ ಎಲ್ಲಾ ಹಕ್ಕಿಗಳೂ ಒಂದೊಂದು ನೆಪ ಹೇಳಿ ಜಾಗ ಖಾಲಿ ಮಾಡಿದ್ವು. ನಮ್ಮ ಬೀದಿ ಮೀಟಿಂಗಲ್ಲಿ ಚಂದಾ ಅಂದ್ರೂ ಹೀಗೇ ಆಗೋದು!"
+     }
+    ]
+   },
+   {
+    "session": [
+     {
+      "key": "c",
+      "type": "question",
+      "text": "ಮೊಟ್ಟೆ ತಿಂತಾಳೆ ಅನ್ನೋ ಒಂದೇ ಕಾರಣಕ್ಕೆ ಹುಡುಗೀನ ಹಾವು ಅಂತ ತೀರ್ಮಾನ ಮಾಡೋದು ಯಾವ ನ್ಯಾಯ?",
+      "selection": null
+     },
+     {
+      "key": "f",
+      "type": "button",
+      "preset": "explain",
+      "selection": "because I’m not myself, you see"
+     }
+    ]
+   },
+   {
+    "session": [
+     {
+      "key": "d",
+      "type": "note",
+      "text": "ಅಡುಗೆಯವಳು ಪಾತ್ರೆ ಎಸೀತಿದ್ರೂ ಡಚೆಸ್ ತಲೆ ಕೆಡಿಸ್ಕೊಳ್ಳಲ್ಲ. ಆ ಮನೇಲಿ ಇದು ದಿನಾ ನಡೆಯೋದೇ ಇರ್ಬೇಕು.",
+      "selection": "The Duchess took no notice of them even when they hit her"
+     },
+     {
+      "key": "e",
+      "type": "reflection",
+      "text": "ಬೆಕ್ಕು ಹೇಳಿದ್ದು ಸರಿ ಅನ್ನಿಸ್ತು. ಎಲ್ಲಿಗೆ ಹೋಗ್ಬೇಕು ಅಂತಾನೇ ಗೊತ್ತಿಲ್ದಿದ್ರೆ ಯಾವ ದಾರಿ ಹಿಡಿದ್ರೇನು? ನನ್ನ ಮಗನಿಗೂ ಇದನ್ನೇ ಹೇಳ್ಬೇಕು."
+     }
+    ]
+   }
+  ],
+  "asks": [
+   {
+    "id": "q1",
+    "question": "ಪಾರಿವಾಳದ ವಿಷಯದಲ್ಲಿ ನಾನು ಏನು ಕೇಳಿದ್ದೆ?",
+    "language": "kn",
+    "style": "kn",
+    "selection": null
+   },
+   {
+    "id": "q2",
+    "question": "ಮುಂದೆ ಎಲ್ಲಿಗೆ ಹೋಗ್ಲಿ ಅಂದಾಗ ಬೆಕ್ಕು ಆಲಿಸ್‌ಗೆ ನೇರವಾಗಿ ಉತ್ತರ ಯಾಕೆ ಕೊಡಲ್ಲ?",
+    "language": "kn",
+    "style": "kn",
+    "selection": null
+   },
+   {
+    "id": "q3",
+    "question": "ಬೆಕ್ಕು ತನಗೆ ಹುಚ್ಚು ಅಂತ ಹೇಗೆ ಸಾಬೀತು ಮಾಡುತ್ತೆ?",
+    "language": "kn",
+    "style": "kn",
+    "selection": null
+   },
+   {
+    "id": "q4",
+    "question": "ಆ ಅಡುಗೆಮನೇಲಿ ಎಲ್ರೂ ಯಾಕೆ ಸೀನ್ತಾ ಇದ್ರು?",
+    "language": "kn",
+    "style": "kn",
+    "selection": null
+   },
+   {
+    "id": "q5",
+    "question": "ಮಾಂತ್ರಿಕ ಬಾಟ್ಲಿ ಕುಡಿದ್ಮೇಲೆ ಆಲಿಸ್ ಮೊಲದ ಮನೇಲಿ ಹೇಗೆ ಸಿಕ್ಕಾಕೊಂಡ್ಲು?",
+    "language": "kn",
+    "style": "kn",
+    "selection": null
+   },
+   {
+    "id": "q6",
+    "question": "race aadmele Alice matte obbale aagidu yaake, pakshigalella yelli hodvu?",
+    "language": "kn",
+    "style": "mixed",
+    "selection": null
+   }
+  ]
+ },
+ {
+  "id": "se06",
+  "book": "alice",
+  "category": "reader",
+  "chapters_read": 2,
+  "steps": [
+   {
+    "session": [
+     {
+      "key": "a",
+      "type": "reflection",
+      "text": "Honestly if a rabbit with a watch ran past me I'd also follow first and think later. Curiosity wins."
+     },
+     {
+      "key": "b",
+      "type": "question",
+      "text": "What is marmalade doing on a shelf inside a well? Who lives there??",
+      "selection": null
+     },
+     {
+      "key": "c",
+      "type": "note",
+      "text": "good advice given, never followed. basically me and my gym plan",
+      "selection": "She generally gave herself very good advice"
+     }
+    ]
+   },
+   {
+    "session": [
+     {
+      "key": "d",
+      "type": "reflection",
+      "text": "The Mouse is such a drama queen, she only mentioned a cat."
+     },
+     {
+      "key": "e",
+      "type": "question",
+      "text": "If she gets all her tables wrong, is her memory gone or is this place changing the answers?",
+      "selection": null
+     },
+     {
+      "key": "f",
+      "type": "highlight",
+      "selection": "everything is queer to-day"
+     }
+    ]
+   },
+   {
+    "action": "retract",
+    "evidence_key": "d"
+   },
+   {
+    "session": [
+     {
+      "key": "g",
+      "type": "reflection",
+      "text": "Almost drowning because you cried too much... my mom would say serves you right"
+     }
+    ]
+   }
+  ],
+  "asks": [
+   {
+    "id": "q1",
+    "question": "बिल्ली का नाम सुनते ही चूहा इतना क्यों घबरा गया?",
+    "language": "hi",
+    "style": "hi",
+    "selection": null
+   },
+   {
+    "id": "q2",
+    "question": "ऐलिस को पहाड़े और शहरों के नाम उल्टे-सीधे क्यों याद आ रहे थे?",
+    "language": "hi",
+    "style": "hi",
+    "selection": null
+   },
+   {
+    "id": "q3",
+    "question": "मगरमच्छ वाली कविता में असल में हो क्या रहा है?",
+    "language": "hi",
+    "style": "hi",
+    "selection": null
+   },
+   {
+    "id": "q4",
+    "question": "काँच की मेज़ पर पहली बार उसे क्या मिला था?",
+    "language": "hi",
+    "style": "hi",
+    "selection": null
+   },
+   {
+    "id": "q5",
+    "question": "Alice bina soche rabbit ke peeche kyun bhaag gayi?",
+    "language": "hi",
+    "style": "mixed",
+    "selection": null
+   },
+   {
+    "id": "q6",
+    "question": "rabbit ne gloves aur fan gira kyun diye, itna darr kis baat ka tha?",
+    "language": "hi",
+    "style": "mixed",
+    "selection": null
+   }
+  ]
+ },
+ {
+  "id": "se07",
+  "book": "alice",
+  "category": "reader",
+  "chapters_read": 5,
+  "steps": [
+   {
+    "session": [
+     {
+      "key": "a",
+      "type": "reflection",
+      "text": "Alice Dinah na miss maadodu odi nange namma naayi Rocky nenapu banthu. hostel ge bandmele avnanne jaasthi miss maadodu"
+     },
+     {
+      "key": "b",
+      "type": "reflection",
+      "text": "nange word play joke galu andre thumba ishta, adakke ee book odtha irodu"
+     }
+    ]
+   },
+   {
+    "session": [
+     {
+      "key": "c",
+      "type": "question",
+      "text": "mouse jothe matadoke hogi French alli modalne line e bekku bagge na? idu yaav buddhivanthike",
+      "selection": null
+     },
+     {
+      "key": "d",
+      "type": "note",
+      "text": "not / knot, maga idu super, PJ level max",
+      "selection": "Oh, do let me help to undo it!"
+     }
+    ]
+   },
+   {
+    "session": [
+     {
+      "key": "e",
+      "type": "reflection",
+      "text": "'neen yaaru' andaga Alice hatra answer illa. college ge bandaga nangoo haage aaythu, school alli topper, illi yaaru alla"
+     },
+     {
+      "key": "f",
+      "type": "question",
+      "text": "Dinah hesru helidre saaku ella silent aagthare, idu Alice ge ondu weapon thara alva?",
+      "selection": null
+     }
+    ]
+   }
+  ],
+  "asks": [
+   {
+    "id": "q1",
+    "question": "Dinah bagge naanu enella helidde?",
+    "language": "kn",
+    "style": "mixed",
+    "selection": null
+   },
+   {
+    "id": "q2",
+    "question": "mouse yaake Alice mele sittu maadkondu eddu hogbidthu, aa ganTu vishya enu?",
+    "language": "kn",
+    "style": "mixed",
+    "selection": null
+   },
+   {
+    "id": "q3",
+    "question": "ella odde aagidaaga mouse yaake aa boring history helthu?",
+    "language": "kn",
+    "style": "mixed",
+    "selection": null
+   },
+   {
+    "id": "q4",
+    "question": "caterpillar hogovaga Alice ge last alli yenu helthu?",
+    "language": "kn",
+    "style": "mixed",
+    "selection": null
+   },
+   {
+    "id": "q5",
+    "question": "ಕಂಬಳಿಹುಳು ಮೊದಲು ಕೇಳಿದ ಪ್ರಶ್ನೆಗೆ ಆಲಿಸ್ ಯಾಕೆ ತಡವರಿಸ್ತಾಳೆ?",
+    "language": "kn",
+    "style": "kn",
+    "selection": null
+   },
+   {
+    "id": "q6",
+    "question": "ಪಾರಿವಾಳ ಮೂರು ವಾರದಿಂದ ನಿದ್ದೆ ಮಾಡಿಲ್ಲ ಅಂತ ಯಾಕೆ ಗೋಳಾಡುತ್ತೆ?",
+    "language": "kn",
+    "style": "kn",
+    "selection": null
+   }
+  ]
+ },
+ {
+  "id": "se08",
+  "book": "alice",
+  "category": "reader",
+  "chapters_read": 6,
+  "steps": [
+   {
+    "session": [
+     {
+      "key": "a",
+      "type": "reflection",
+      "text": "The Caucus-race is my office appraisal. Everyone runs in circles, everyone wins, and Alice ends up paying for it."
+     },
+     {
+      "key": "b",
+      "type": "question",
+      "text": "Why does the Lory refuse to say how old it is? Feels like aunties at weddings.",
+      "selection": null
+     }
+    ]
+   },
+   {
+    "session": [
+     {
+      "key": "c",
+      "type": "note",
+      "text": "sure it's an arm yer honour!!! saying this to my roommate all week",
+      "selection": "but it’s an arm for all that"
+     },
+     {
+      "key": "d",
+      "type": "preference",
+      "text": "Skip the intro lines, just give me the answer straight."
+     }
+    ]
+   },
+   {
+    "session": [
+     {
+      "key": "e",
+      "type": "reflection",
+      "text": "The Cheshire Cat is my favourite. He's the only one who talks to her without getting offended."
+     },
+     {
+      "key": "f",
+      "type": "note",
+      "text": "chop off her head! me when someone explains the joke",
+      "selection": "Talking of axes"
+     },
+     {
+      "key": "g",
+      "type": "question",
+      "text": "The lullaby says beat him when he sneezes. Was there a real sweet poem that Carroll was making fun of here?",
+      "selection": null
+     }
+    ]
+   }
+  ],
+  "asks": [
+   {
+    "id": "q1",
+    "question": "What did I think about the race the Dodo organised?",
+    "language": "en",
+    "style": "en",
+    "selection": null
+   },
+   {
+    "id": "q2",
+    "question": "Is the Cat actually kind to Alice, or just playing with her?",
+    "language": "en",
+    "style": "en",
+    "selection": null
+   },
+   {
+    "id": "q3",
+    "question": "How is the Cat's last exit different from the times before it?",
+    "language": "en",
+    "style": "en",
+    "selection": null
+   },
+   {
+    "id": "q4",
+    "question": "Why does Alice start lecturing about the earth turning on its axis?",
+    "language": "en",
+    "style": "en",
+    "selection": null
+   },
+   {
+    "id": "q5",
+    "question": "is the Duchess's song a parody of something",
+    "language": "en",
+    "style": "en",
+    "selection": null
+   },
+   {
+    "id": "q6",
+    "question": "Who is Pat and what is he digging for?",
+    "language": "en",
+    "style": "en",
+    "selection": null
+   }
+  ]
+ },
+ {
+  "id": "se09",
+  "book": "home",
+  "category": "reader",
+  "chapters_read": 4,
+  "steps": [
+   {
+    "session": [
+     {
+      "key": "a",
+      "type": "reflection",
+      "text": "बिमला माँ के सिंदूर और लाल किनारी की साड़ी से कहानी शुरू करती है, लगता है खुद को उसी से तौल रही है। और दूसरी बात, निखिल को पूजा नहीं बराबरी चाहिए, जबकि बिमला को देने में ही सुख मिलता है। दोनों का प्यार एक भाषा नहीं बोलता।"
+     },
+     {
+      "key": "b",
+      "type": "question",
+      "text": "मिस गिल्बी रोते हुए गई, फिर भी बिमला का दिल क्यों नहीं पिघला? इतने साल का साथ था।",
+      "selection": null
+     }
+    ]
+   },
+   {
+    "session": [
+     {
+      "key": "c",
+      "type": "reflection",
+      "text": "भाषण सुनकर बिमला को बस देश से प्यार हुआ है, संदीप से उसका कोई लेना-देना नहीं।"
+     },
+     {
+      "key": "d",
+      "type": "note",
+      "text": "दोस्त की बीवी के सामने बैठकर ये सब? और निखिल चाय पीता रहा, हद है",
+      "selection": "You are the Queen Bee of our hive, and we the workers shall rally around you"
+     }
+    ]
+   },
+   {
+    "action": "correct",
+    "evidence_key": "c",
+    "text": "भाषण के वक्त बिमला देश और संदीप को अलग नहीं कर पाई, दोनों का नशा एक साथ चढ़ा।"
+   },
+   {
+    "session": [
+     {
+      "key": "e",
+      "type": "reflection",
+      "text": "ऑर्किड वाली बात पर मैं रुक गई। एक ही बार खिला था, फिर भी पानी देती जा रही है। कुछ रिश्ते भी शायद ऐसे ही आदत से चलते हैं।"
+     },
+     {
+      "key": "f",
+      "type": "question",
+      "text": "बकरी वाला किस्सा संदीप खुद क्यों लिख रहा है? अपनी तारीफ है या अंदर कहीं शर्म है?",
+      "selection": null
+     }
+    ]
+   }
+  ],
+  "asks": [
+   {
+    "id": "q1",
+    "question": "What did I say about the orchid in her room?",
+    "language": "en",
+    "style": "en",
+    "selection": null
+   },
+   {
+    "id": "q2",
+    "question": "When Bimala pushes the screen aside at the meeting, is it the country that moves her or the man?",
+    "language": "en",
+    "style": "en",
+    "selection": null
+   },
+   {
+    "id": "q3",
+    "question": "What did Bimala wear for the dinner with Sandip, and why was her sister-in-law laughing?",
+    "language": "en",
+    "style": "en",
+    "selection": null
+   },
+   {
+    "id": "q4",
+    "question": "Why does it bother Nikhil when she puts flowers in front of his photo?",
+    "language": "en",
+    "style": "en",
+    "selection": null
+   },
+   {
+    "id": "q5",
+    "question": "मिस गिल्बी का अपमान करने वाले लड़के के साथ निखिल ने क्या किया?",
+    "language": "hi",
+    "style": "hi",
+    "selection": null
+   },
+   {
+    "id": "q6",
+    "question": "निखिल को खिड़की से जो तारा दिखा, वो उससे क्या कहता है?",
+    "language": "hi",
+    "style": "hi",
+    "selection": null
+   }
+  ]
+ },
+ {
+  "id": "se10",
+  "book": "home",
+  "category": "reader",
+  "chapters_read": 2,
+  "steps": [
+   {
+    "session": [
+     {
+      "key": "a",
+      "type": "preference",
+      "text": "ನಾನು ಇಂಗ್ಲಿಷಲ್ಲಿ ಕೇಳಿದ್ರೂ ಉತ್ತರ ಕನ್ನಡದಲ್ಲೇ ಕೊಡಿ, ನನಗೆ ಅದೇ ಸಲೀಸು."
+     },
+     {
+      "key": "b",
+      "type": "reflection",
+      "text": "ಅಜ್ಜಿ ಅಷ್ಟು ಹಳೇ ಕಾಲದವರಾದ್ರೂ ಇಂಗ್ಲಿಷ್ ಕಥೆ ಕೇಳದೆ ಸಂಜೆ ಕಳೀತಿರ್ಲಿಲ್ವಂತೆ! ನಮ್ಮಜ್ಜಿ ಸೀರಿಯಲ್‌ಗೆ ಅಂಟ್ಕೊಂಡ ಹಾಗೇ."
+     },
+     {
+      "key": "c",
+      "type": "reflection",
+      "text": "ನಿಖಿಲ್ ಬಿಮಲಾನ ಬಲವಂತ ಮಾಡಿ ಕಲ್ಕತ್ತಾಗೆ ಕರ್ಕೊಂಡು ಹೋಗ್ಬಿಟ್ಟ, ಅದು ನಂಗೆ ಇಷ್ಟ ಆಗ್ಲಿಲ್ಲ."
+     },
+     {
+      "key": "f",
+      "type": "highlight",
+      "selection": "my worship I reserve for Right which is far greater than my country"
+     }
+    ]
+   },
+   {
+    "session": [
+     {
+      "key": "d",
+      "type": "note",
+      "text": "ನಲ್ಲಿ ನೀರಿನ ಹೋಲಿಕೆ ಚುಚ್ಚುತ್ತೆ. ಒಂಬತ್ತು ವರ್ಷ ಆದ್ಮೇಲೆ ಹೆಂಡ್ತಿ ಪ್ರೀತಿ ಮನಸ್ಸಿಂದ ಬಂದಿದ್ದಾ ಅಂತ ಕೇಳ್ಕೊಳ್ಳೋದು ಎಷ್ಟು ನೋವು.",
+      "selection": "merely like the daily provision of pipe water pumped up by the municipal steam-engine of society"
+     },
+     {
+      "key": "e",
+      "type": "question",
+      "text": "ಬಾಯಲ್ಲಿ ಸ್ವದೇಶಿ, ಕಪಾಟು ತುಂಬಾ ವಿದೇಶಿ ಔಷಧಿ. ಈ ಸಂದೀಪನ್ನ ಜನ ಹೇಗೆ ನಂಬ್ತಾರೆ?",
+      "selection": null
+     }
+    ]
+   }
+  ],
+  "asks": [
+   {
+    "id": "q1",
+    "question": "ಬಿಮಲಾಳ ವಾರಗಿತ್ತಿ ಬಗ್ಗೆ ನಾನು ಏನಾದ್ರೂ ಬರೆದಿದ್ನಾ?",
+    "language": "kn",
+    "style": "kn",
+    "selection": null
+   },
+   {
+    "id": "q2",
+    "question": "ಅಜ್ಜಿ ತೀರಿಕೊಂಡ ಮೇಲೆ ಬಿಮಲಾ ಮನೆ ಬಿಟ್ಟು ಕಲ್ಕತ್ತಾಗೆ ಹೋದ್ಲಾ?",
+    "language": "kn",
+    "style": "kn",
+    "selection": null
+   },
+   {
+    "id": "q3",
+    "question": "ಅಜ್ಜಿಗೆ ಬಿಮಲಾ ಮೇಲೆ ಅಷ್ಟು ಅಕ್ಕರೆ ಯಾಕೆ?",
+    "language": "kn",
+    "style": "kn",
+    "selection": null
+   },
+   {
+    "id": "q4",
+    "question": "ಸಂದೀಪ ಹೇಳೋದನ್ನ ತಾನೇ ಪಾಲಿಸ್ತಾನಾ?",
+    "language": "kn",
+    "style": "kn",
+    "selection": null
+   },
+   {
+    "id": "q5",
+    "question": "ರಂಗಪುರಕ್ಕೆ ಹೋಗ್ಬೇಕಿದ್ದ ಸಂದೀಪ ಇಲ್ಲೇ ಉಳ್ಕೊಂಡಿದ್ದು ಯಾಕೆ?",
+    "language": "kn",
+    "style": "kn",
+    "selection": null
+   },
+   {
+    "id": "q6",
+    "question": "Bimala love genuine aa antha Nikhil ge doubt yaake banthu?",
+    "language": "kn",
+    "style": "mixed",
+    "selection": null
+   }
+  ]
+ },
+ {
+  "id": "se11",
+  "book": "home",
+  "category": "reader",
+  "chapters_read": 3,
+  "steps": [
+   {
+    "session": [
+     {
+      "key": "a",
+      "type": "question",
+      "text": "Why burn the foreign clothes, just stop wearing them na? Is Bimala doing it for the country or for the thrill?",
+      "selection": null
+     },
+     {
+      "key": "b",
+      "type": "reflection",
+      "text": "That tiny bank with the crazy interest reminds me of every chit fund my uncle joined. Nikhil is sweet but hopeless with money."
+     }
+    ]
+   },
+   {
+    "session": [
+     {
+      "key": "c",
+      "type": "reflection",
+      "text": "Chandranath Babu turning up right in the middle of Sandip's big sin speech is perfect. The whole room cools down."
+     },
+     {
+      "key": "d",
+      "type": "note",
+      "text": "poor guard got shifted out for doing his job, and two pages later nobody remembers him",
+      "selection": "He was only obeying his orders"
+     }
+    ]
+   },
+   {
+    "other_reader_session": [
+     {
+      "key": "x",
+      "type": "reflection",
+      "text": "Sandip taking her photo out of the frame is so creepy, like he is marking his territory."
+     },
+     {
+      "key": "y",
+      "type": "question",
+      "text": "Why does the sister-in-law want the guard to stop Sandip, is she protecting Nikhil?",
+      "selection": null
+     }
+    ]
+   },
+   {
+    "session": [
+     {
+      "key": "e",
+      "type": "question",
+      "text": "Sandip keeps saying women have a weakness for greedy men. Does anyone here ever call him out on it?",
+      "selection": null
+     },
+     {
+      "key": "f",
+      "type": "button",
+      "preset": "explain",
+      "selection": "There was a double photo-frame on the table"
+     }
+    ]
+   }
+  ],
+  "asks": [
+   {
+    "id": "q1",
+    "question": "photo frame wali baat pe maine kya bola tha?",
+    "language": "hi",
+    "style": "mixed",
+    "selection": null
+   },
+   {
+    "id": "q2",
+    "question": "Nanku ko hataya kyun gaya, uski koi galti thi kya?",
+    "language": "hi",
+    "style": "mixed",
+    "selection": null
+   },
+   {
+    "id": "q3",
+    "question": "Nikhil ka bank kaise doob gaya?",
+    "language": "hi",
+    "style": "mixed",
+    "selection": null
+   },
+   {
+    "id": "q4",
+    "question": "Miss Gilby ko ghar se nikalne ki zid Bimala ko achanak kyun chadhi?",
+    "language": "hi",
+    "style": "mixed",
+    "selection": null
+   },
+   {
+    "id": "q5",
+    "question": "चंद्रनाथ बाबू काँटों वाली बात से संदीप को क्या समझाना चाह रहे थे?",
+    "language": "hi",
+    "style": "hi",
+    "selection": null
+   },
+   {
+    "id": "q6",
+    "question": "विदेशी कपड़े जलाने की बात पर निखिल ने क्या जवाब दिया था?",
+    "language": "hi",
+    "style": "hi",
+    "selection": null
+   }
+  ]
+ },
+ {
+  "id": "se12",
+  "book": "home",
+  "category": "reader",
+  "chapters_read": 4,
+  "steps": [
+   {
+    "session": [
+     {
+      "key": "a",
+      "type": "reflection",
+      "text": "ದಿನಾ ಪತ್ರ ಬರೆಯೋ ಗಂಡ, ಅದನ್ನ ಗಂಧದ ಪೆಟ್ಟಿಗೇಲಿ ಹೂವು ಹಾಕಿ ಇಡೋ ಹೆಂಡ್ತಿ. ಈ ವಾಟ್ಸಾಪ್ ಕಾಲದಲ್ಲಿ ಇದೆಲ್ಲಾ ಎಲ್ಲಿ!"
+     },
+     {
+      "key": "b",
+      "type": "reflection",
+      "text": "ನಂಗೆ ಈ ಪುಸ್ತಕದಲ್ಲಿ ನಿಖಿಲ್ ಅಂದ್ರೆ ತುಂಬಾ ಇಷ್ಟ. ಮಾತು ಕಮ್ಮಿ, ತೂಕ ಜಾಸ್ತಿ."
+     }
+    ]
+   },
+   {
+    "session": [
+     {
+      "key": "c",
+      "type": "note",
+      "text": "ನದಿ ಉಕ್ಕಿದ್ರೆ ಊರೇ ಕೊಚ್ಕೊಂಡು ಹೋಗುತ್ತೆ. ತಾನು ದಡ ದಾಟಿರೋದು ಬಿಮಲಾಗೆ ಒಳಗೊಳಗೇ ಗೊತ್ತಿದೆ ಅನ್ಸುತ್ತೆ.",
+      "selection": "when we overflow them we destroy with all that we are"
+     },
+     {
+      "key": "d",
+      "type": "reflection",
+      "text": "ಬಿಮಲಾ ಗಂಡನಿಗೆ ಮೋಸ ಮಾಡ್ತಿದ್ದಾಳೆ, ನಂಗೆ ಅವಳ ಮೇಲೆ ಸಿಟ್ಟು ಬರ್ತಿದೆ."
+     }
+    ]
+   },
+   {
+    "action": "delete",
+    "evidence_key": "d"
+   },
+   {
+    "session": [
+     {
+      "key": "e",
+      "type": "reflection",
+      "text": "ಬಿಮಲಾ ನಿದ್ದೆ ಹೋಗೋವರೆಗೂ ನಿಖಿಲ್ ಮಲಗೋಕೇ ಹೋಗಲ್ಲ. ಜಗಳ ಇಲ್ಲ, ಕೂಗಾಟ ಇಲ್ಲ, ಆದ್ರೂ ಆ ಮೌನ ಎಷ್ಟು ಭಾರ."
+     },
+     {
+      "key": "f",
+      "type": "question",
+      "text": "ರಾವಣನೇ ನಿಜವಾದ ಹೀರೋ ಅಂತ ಸಂದೀಪ ಯಾಕೆ ಹೇಳ್ತಾನೆ? ತನ್ನನ್ನೇ ಹೋಲಿಸ್ಕೊತಿದ್ದಾನಾ?",
+      "selection": null
+     }
+    ]
+   }
+  ],
+  "asks": [
+   {
+    "id": "q1",
+    "question": "What is Sandip trying to say when he brings up Sita and the Asoka garden?",
+    "language": "en",
+    "style": "en",
+    "selection": null
+   },
+   {
+    "id": "q2",
+    "question": "Is Bimala being unfair to her husband by keeping that other photograph in her jewel case?",
+    "language": "en",
+    "style": "en",
+    "selection": null
+   },
+   {
+    "id": "q3",
+    "question": "Why does Sandip say he would rather avoid Nikhil these days?",
+    "language": "en",
+    "style": "en",
+    "selection": null
+   },
+   {
+    "id": "q4",
+    "question": "Nikhil yaake raathri eradu ganTe varegu ecchara irthane?",
+    "language": "kn",
+    "style": "mixed",
+    "selection": null
+   },
+   {
+    "id": "q5",
+    "question": "date tree inda sakkare maado Nikhil plan yenaythu?",
+    "language": "kn",
+    "style": "mixed",
+    "selection": null
+   },
+   {
+    "id": "q6",
+    "question": "Nikhil Calcutta dalli yaake irbekagithu, maduve aad hosadralli?",
+    "language": "kn",
+    "style": "mixed",
+    "selection": null
+   }
+  ]
+ },
+ {
+  "id": "se13",
+  "book": "home",
+  "category": "reader",
+  "chapters_read": 1,
+  "steps": [
+   {
+    "session": [
+     {
+      "key": "a",
+      "type": "preference",
+      "text": "मुझे छोटे-छोटे पॉइंट में समझाया करो, लंबे पैराग्राफ में मैं खो जाती हूँ"
+     },
+     {
+      "key": "b",
+      "type": "reflection",
+      "text": "बचपन में माँ जैसी दिखने पर आईने से चिढ़ती थी और अब उसी चेहरे को याद करके पिघल रही है। मेरे साथ भी यही हुआ, नाक बिल्कुल माँ वाली है।"
+     },
+     {
+      "key": "c",
+      "type": "question",
+      "text": "पति के पैर छूते हुए पकड़ी गई तो शर्म किस बात की? उसके लिए तो ये प्यार ही था ना",
+      "selection": null
+     }
+    ]
+   },
+   {
+    "session": [
+     {
+      "key": "d",
+      "type": "note",
+      "text": "मछली वाला फंडा समझ आया। जिसे सच में चाहो उसे पानी में ही रहने दो, प्लेट में मत लाओ।",
+      "selection": "the man who loves the fish wants to enjoy it in the water"
+     },
+     {
+      "key": "e",
+      "type": "reflection",
+      "text": "जेठानी के तानों पर गुस्सा तो आता है, पर उस बेचारी का सब कुछ छिन चुका है। जलन भी दुख का ही एक चेहरा होगी।"
+     },
+     {
+      "key": "f",
+      "type": "button",
+      "preset": "explain",
+      "selection": "He did not use his power, just because he had it"
+     }
+    ]
+   }
+  ],
+  "asks": [
+   {
+    "id": "q1",
+    "question": "बिमला के नए कपड़ों पर जेठानी इतना क्यों सुनाती थी?",
+    "language": "hi",
+    "style": "hi",
+    "selection": null
+   },
+   {
+    "id": "q2",
+    "question": "जेठानी जो माँगे निखिल वो दे क्यों देता था?",
+    "language": "hi",
+    "style": "hi",
+    "selection": null
+   },
+   {
+    "id": "q3",
+    "question": "निखिल बिमला को ज़बरदस्ती बाहर क्यों नहीं ले आता, बस इंतज़ार क्यों करता है?",
+    "language": "hi",
+    "style": "hi",
+    "selection": null
+   },
+   {
+    "id": "q4",
+    "question": "मैंने मिस गिल्बी को लेकर क्या सोचा था?",
+    "language": "hi",
+    "style": "hi",
+    "selection": null
+   },
+   {
+    "id": "q5",
+    "question": "निखिल ने जो बैंक खोला था उसका क्या हुआ?",
+    "language": "hi",
+    "style": "hi",
+    "selection": null
+   },
+   {
+    "id": "q6",
+    "question": "shaadi se pehle jyotishi ne Bimala ka haath dekh ke kya kaha tha?",
+    "language": "hi",
+    "style": "mixed",
+    "selection": null
+   }
+  ]
+ },
+ {
+  "id": "se14",
+  "book": "home",
+  "category": "reader",
+  "chapters_read": 4,
+  "steps": [
+   {
+    "session": [
+     {
+      "key": "a",
+      "type": "reflection",
+      "text": "Two things. Sandip turns every debate into a stage show the minute Bimala is in the room, I don't think he even cares about beating Nikhil. And Nikhil's Rome answer sounds calm, but I feel he is already hurt and hiding it behind history."
+     },
+     {
+      "key": "b",
+      "type": "question",
+      "text": "Bimala says she would snatch and steal for her country. Is she just repeating Sandip or was that fire always in her?",
+      "selection": null
+     }
+    ]
+   },
+   {
+    "session": [
+     {
+      "key": "c",
+      "type": "reflection",
+      "text": "Nikhil calling himself an accident in Bimala's life is pure self-pity."
+     },
+     {
+      "key": "d",
+      "type": "note",
+      "text": "so even he gets stuck. big hunter feeling sorry for the deer, nice crack in the armour",
+      "selection": "I can see that poor Bimala is struggling like a snared deer"
+     }
+    ]
+   },
+   {
+    "action": "correct",
+    "evidence_key": "c",
+    "text": "When Nikhil calls himself an accident in Bimala's life he is being brave and honest with himself."
+   },
+   {
+    "session": [
+     {
+      "key": "e",
+      "type": "reflection",
+      "text": "That maid drama was 100% staged by the sister-in-law to break up the meeting. Smartest person in the house."
+     },
+     {
+      "key": "f",
+      "type": "question",
+      "text": "Does Nikhil really believe in this Eternal Love behind the mirrors, or is it just something to get him through the night?",
+      "selection": null
+     }
+    ]
+   }
+  ],
+  "asks": [
+   {
+    "id": "q1",
+    "question": "ಬಿಮಲಾಳ ಬದುಕಲ್ಲಿ ತನ್ನ ಜಾಗ ಏನು ಅಂತ ನಿಖಿಲ್ ಅಂದ್ಕೊತಾನೆ?",
+    "language": "kn",
+    "style": "kn",
+    "selection": null
+   },
+   {
+    "id": "q2",
+    "question": "ಖೇಮಾ ಅಳ್ತಾ ಓಡಿ ಬಂದಿದ್ದು ನಿಜವಾಗ್ಲೂ ಆಕಸ್ಮಿಕಾನಾ?",
+    "language": "kn",
+    "style": "kn",
+    "selection": null
+   },
+   {
+    "id": "q3",
+    "question": "ಪಿಕ್ನಿಕ್‌ನಲ್ಲಿ ಮೇಕೆ ವಿಷಯ ಆದ್ಮೇಲೆ ಶಿಷ್ಯರು ಸಂದೀಪನ್ನ ಹೇಗೆ ನೋಡಿದ್ರು?",
+    "language": "kn",
+    "style": "kn",
+    "selection": null
+   },
+   {
+    "id": "q4",
+    "question": "ಸಂದೀಪನಿಗೆ ಬಿಮಲಾ ಮೇಲೆ ಕನಿಕರ ಇದೆಯಾ, ಇಲ್ಲಾ ಬರೀ ಆಸೆನಾ?",
+    "language": "kn",
+    "style": "kn",
+    "selection": null
+   },
+   {
+    "id": "q5",
+    "question": "ಅಜ್ಜಿ ಎಷ್ಟನೇ ವಯಸ್ಸಲ್ಲಿ ಆ ಮನೆಗೆ ಸೊಸೆಯಾಗಿ ಬಂದಿದ್ರು?",
+    "language": "kn",
+    "style": "kn",
+    "selection": null
+   },
+   {
+    "id": "q6",
+    "question": "What illness does Sandip talk about at that first dinner?",
+    "language": "en",
+    "style": "en",
+    "selection": null
+   }
+  ]
+ },
+ {
+  "id": "se15",
+  "book": "home",
+  "category": "reader",
+  "chapters_read": 3,
+  "steps": [
+   {
+    "session": [
+     {
+      "key": "a",
+      "type": "reflection",
+      "text": "dadi ka logic top hai, biwi pe paise uda raha hai to kam se kam bahar to nahi uda raha lol"
+     },
+     {
+      "key": "b",
+      "type": "question",
+      "text": "दोस्त खुल्लम-खुल्ला पैसे ऐंठ रहा है, निखिल को दिखता भी है, तो टोकता क्यों नहीं?",
+      "selection": null
+     }
+    ]
+   },
+   {
+    "session": [
+     {
+      "key": "c",
+      "type": "note",
+      "text": "\"मुझे चाहिए मुझे चाहिए मुझे चाहिए\" ये तो मॉल में मेरा छोटा भाई है हाहा",
+      "selection": "It roars and rolls on, like a flood"
+     },
+     {
+      "key": "d",
+      "type": "reflection",
+      "text": "कुंडली में जल्दी मरना लिखा है बोलकर संदीप ने सीधा इमोशनल अत्याचार कर दिया, और बिमला पिघल भी गई।"
+     }
+    ]
+   },
+   {
+    "session": [
+     {
+      "key": "e",
+      "type": "note",
+      "text": "बेचारी ने ऊपर कविता वाली किताब रख दी, मैं भी मम्मी के आते ही फोन ऐसे ही छुपाता हूँ",
+      "selection": "she hurriedly put it down and placed another book over it"
+     },
+     {
+      "key": "g",
+      "type": "question",
+      "text": "निखिल ने वो किताब पहले से पढ़ रखी थी, फिर भी उसे इतना बुरा क्यों लगा?",
+      "selection": null
+     },
+     {
+      "key": "f",
+      "type": "highlight",
+      "selection": "My poor little Queen Bee is living in a dream"
+     }
+    ]
+   }
+  ],
+  "asks": [
+   {
+    "id": "q1",
+    "question": "उस अंग्रेज़ी किताब को लेकर निखिल और संदीप की बहस किस बात पर हुई?",
+    "language": "hi",
+    "style": "hi",
+    "selection": null
+   },
+   {
+    "id": "q2",
+    "question": "तीस साल से पहले मरने वाली बात संदीप ने बिमला को ही क्यों बताई?",
+    "language": "hi",
+    "style": "hi",
+    "selection": null
+   },
+   {
+    "id": "q3",
+    "question": "संदीप ने खाने के बाद पानी क्यों माँगा था?",
+    "language": "hi",
+    "style": "hi",
+    "selection": null
+   },
+   {
+    "id": "q4",
+    "question": "दादी को यूरोपियन कपड़े पसंद नहीं थे, फिर उनकी पसंद बदली कैसे?",
+    "language": "hi",
+    "style": "hi",
+    "selection": null
+   },
+   {
+    "id": "q5",
+    "question": "Nikhil jaanta tha Sandip uska fayda utha raha hai, phir bhi chup kyun raha?",
+    "language": "hi",
+    "style": "mixed",
+    "selection": null
+   },
+   {
+    "id": "q6",
+    "question": "Sandip apni khud ki photo frame mein kyun laga deta hai?",
+    "language": "hi",
+    "style": "mixed",
+    "selection": null
+   }
+  ]
+ }
+]

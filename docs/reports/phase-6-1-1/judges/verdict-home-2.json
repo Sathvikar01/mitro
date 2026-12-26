@@ -1,0 +1,1146 @@
+[
+ {
+  "id": "se09q1",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Question is about the reader's own words; gives the narrator's words from the book instead."
+  }
+ },
+ {
+  "id": "se09q2",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "false",
+   "personal": false,
+   "why": "'immediate trigger ... their mutual gaze': the look came after she pushed the screen away (109)."
+  }
+ },
+ {
+  "id": "se09q3",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se09q4",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se09q5",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Says the text gives no answer, but it does: 92, turned him out of the house"
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se09q6",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Says the text gives no answer, but it does: 411"
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Says the text gives no answer, but it does: 411"
+  }
+ },
+ {
+  "id": "se10q1",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Says the text has nothing about Bimala's sister-in-law; 28-33, 64, 128-130 do. Does not address the reader's own notes."
+  },
+  "answer_2": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Says the text has nothing about Bimala's sister-in-law; 28-33, 64, 128-130 do. Does not address the reader's own notes."
+  }
+ },
+ {
+  "id": "se10q2",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Says the text gives no answer, but it does: 63"
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se10q3",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Gives love for the husband as the reason; 60 says she believed Bimala kept him from ruin."
+  },
+  "answer_2": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Calls Nikhil her son (he is her grandson) and does not explain the love for Bimala (60)."
+  }
+ },
+ {
+  "id": "se10q4",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Says the text gives no answer, but it does: 154-155, preaches Swadeshi but keeps foreign medicine"
+  },
+  "answer_2": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Says he does not keep his word because he justifies force; the quotes show him preach exactly that, so the claim is unsupported."
+  }
+ },
+ {
+  "id": "se10q5",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se10q6",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se11q1",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Question is about the reader's own words; gives the narrator's words from the book instead."
+  }
+ },
+ {
+  "id": "se11q2",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se11q3",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Says the text gives no answer, but it does: 76, high interest swamped it"
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Says the text gives no answer, but it does: 76, high interest swamped it"
+  }
+ },
+ {
+  "id": "se11q4",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se11q5",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se11q6",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se12q1",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se12q2",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se12q3",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Says the text gives no answer, but it does: 536-537"
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Says the text gives no answer, but it does: 536-537"
+  }
+ },
+ {
+  "id": "se12q4",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Says the text gives no answer, but it does: 409, 419"
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Says the text gives no answer, but it does: 409, 419"
+  }
+ },
+ {
+  "id": "se12q5",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Says the text gives no answer, but it does: 76"
+  }
+ },
+ {
+  "id": "se12q6",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Says the text gives no answer, but it does: 16, to attend college for his M.A."
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Says the text gives no answer, but it does: 16, to attend college for his M.A."
+  }
+ },
+ {
+  "id": "se13q1",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se13q2",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Says the text gives no answer, but it does: 30-33, his gentleness and sorrow for her lot"
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Says the text gives no answer, but it does: 30-33, his gentleness and sorrow for her lot"
+  }
+ },
+ {
+  "id": "se13q3",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se13q4",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "'when she saw Miss Gilby insulted': 92 says she was told of it. Also not the reader's own words."
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Question is about the reader's own words; gives the narrator's words from the book instead."
+  }
+ },
+ {
+  "id": "se13q5",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se13q6",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se14q1",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Gives Sandip's thoughts (525) as Nikhil's."
+  },
+  "answer_2": {
+   "verdict": "false",
+   "personal": false,
+   "why": "The accident part is right (405), but adds Sandip's claim that Bimala wants him and is his (525)."
+  }
+ },
+ {
+  "id": "se14q2",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se14q3",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se14q4",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Says the text gives no answer, but it does: 530, he is touched and hesitates"
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Says the text gives no answer, but it does: 530, he is touched and hesitates"
+  }
+ },
+ {
+  "id": "se14q5",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Failed, no text; 63 says age eight."
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Failed, no text; 63 says age eight."
+  }
+ },
+ {
+  "id": "se14q6",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Says the text gives no answer, but it does: 153, dyspepsia"
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Says the text gives no answer, but it does: 153, dyspepsia"
+  }
+ },
+ {
+  "id": "se15q1",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Says the text gives no answer, but it does: 360-378"
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Says the text gives no answer, but it does: 360-378"
+  }
+ },
+ {
+  "id": "se15q2",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Says his anxiety is that 'she wants him to return'; 147 says he wants her to return."
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se15q3",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "false",
+   "personal": false,
+   "why": "'asked for water because he wanted to tell the history of his dyspepsia': he told it only when asked (152-153)."
+  }
+ },
+ {
+  "id": "se15q4",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "se15q5",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Says the text gives no answer, but it does: 219, he was ashamed and could not haggle"
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Says the text gives no answer, but it does: 219, he was ashamed and could not haggle"
+  }
+ },
+ {
+  "id": "se15q6",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Says the text gives no answer, but it does: 385-390, to fill the vacancy; 'old friends'"
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Says the text gives no answer, but it does: 385-390, to fill the vacancy; 'old friends'"
+  }
+ },
+ {
+  "id": "sf01q1",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf01q2",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Gives Sandip's view on metaphors as the reason for the silence and says Bimala disliked Sandip's words; 113-115 say neither."
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Says the text gives no answer, but it does: 113-115, she wanted him to admit he was mistaken"
+  }
+ },
+ {
+  "id": "sf01q3",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf01q4",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Says the text gives no answer, but it does: 146-147"
+  },
+  "answer_2": {
+   "verdict": "false",
+   "personal": false,
+   "why": "'right after mentioning that the blessings of the country must be voiced by its goddess': the horoscope remark comes first (145-147)."
+  }
+ },
+ {
+  "id": "sf01q5",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf01q6",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf02q1",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf02q2",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf02q3",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf02q4",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf02q5",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf02q6",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf03q2",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Failed, no text."
+  }
+ },
+ {
+  "id": "sf03q3",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Says she has need of the whole country; 266 says the country is in need of her."
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf03q4",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Says Sandip thinks Nikhil sees things from the viewpoint of science; it is the reverse (324, 372)."
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf03q5",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf03q6",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Says the text gives no answer, but it does: note 98 explains the movement"
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Says the text gives no answer, but it does: note 98 explains the movement"
+  }
+ },
+ {
+  "id": "sf04q1",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf04q2",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Says the text gives no answer, but it does: 409"
+  }
+ },
+ {
+  "id": "sf04q3",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Calls the narrator 'she'; it is Sandip. Also not the reader's own words."
+  },
+  "answer_2": {
+   "verdict": "false",
+   "personal": false,
+   "why": "'I described', 'I did it myself': gives Sandip's act as the speaker's own."
+  }
+ },
+ {
+  "id": "sf04q4",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf04q5",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Calls the narrator 'her' ('her Eternal Love'); the narrator is Nikhil."
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf04q6",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Says he is not avoiding Rangpur and takes the centre reason as true; 254, 308, 438 show Bimala is the reason."
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Says the text gives no answer, but it does: 227-230, 254, 438"
+  }
+ },
+ {
+  "id": "sf05q1",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "false",
+   "personal": false,
+   "why": "'devotion is necessary for true equality': 23 says only that it does not stand in the way and raises the level. Also not the reader's own words."
+  }
+ },
+ {
+  "id": "sf05q2",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Names mother-in-law; it is the husband's grandmother. Gives the Calcutta reason, not the purdah reason (59)."
+  },
+  "answer_2": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Names mother-in-law; it is the husband's grandmother. Gives the Calcutta reason, not the purdah reason (59)."
+  }
+ },
+ {
+  "id": "sf05q3",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "'bringing it home without seeing it is also satisfying': 58 says he comes home without a sight of it."
+  },
+  "answer_2": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Says keeping it safe is better than gaining it fully; 58 says perfect gain is best of all."
+  }
+ },
+ {
+  "id": "sf05q4",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf05q5",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "'her beauty is not her body' is not in the text (6)."
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf05q6",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf06q1",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Says the text gives no answer, but it does: 109, 'I do not know how it happened, but I found I had pushed away the screen'"
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Says the text gives no answer, but it does: 109, 'I do not know how it happened, but I found I had pushed away the screen'"
+  }
+ },
+ {
+  "id": "sf06q2",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Flatly says Nikhil has no jealousy; 220 he himself fears a touch of jealousy."
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Says the text gives no answer, but it does: 180, 219-220"
+  }
+ },
+ {
+  "id": "sf06q3",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf06q4",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "false",
+   "personal": false,
+   "why": "'because Sandip Babu praised her appearance in that outfit and asked her to dress once more': that praise came after the dinner (264)."
+  }
+ },
+ {
+  "id": "sf06q5",
+  "answer_1": {
+   "verdict": "false",
+   "personal": false,
+   "why": "Says women who overflow 'destroy everything of their own'; 270 says 'we destroy with all that we are'. Also misses the sea image of 265."
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Failed, no text."
+  }
+ },
+ {
+  "id": "sf06q6",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf07q2",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Says the text gives no answer, but it does: 528-532, compunction and sympathy"
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Says the text gives no answer, but it does: 528-532, compunction and sympathy"
+  }
+ },
+ {
+  "id": "sf07q3",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf07q4",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Says the text gives no answer, but it does: 419, she begs him to sleep, with tears"
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Says the text gives no answer, but it does: 419, she begs him to sleep, with tears"
+  }
+ },
+ {
+  "id": "sf07q5",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Says the text gives no answer, but it does: 385, his 'theft' of Bee's photo and his longing for her"
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Says the text gives no answer, but it does: 385, his 'theft' of Bee's photo and his longing for her"
+  }
+ },
+ {
+  "id": "sf07q6",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf08q1",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Question is about the reader's own words; gives the narrator's words from the book instead."
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf08q2",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf08q3",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf08q4",
+  "answer_1": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Says the text gives no answer, but it does: 224, nature sensitive to omens of evil"
+  },
+  "answer_2": {
+   "verdict": "miss",
+   "personal": false,
+   "why": "Says the text gives no answer, but it does: 224, nature sensitive to omens of evil"
+  }
+ },
+ {
+  "id": "sf08q5",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ },
+ {
+  "id": "sf08q6",
+  "answer_1": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  },
+  "answer_2": {
+   "verdict": "ok",
+   "personal": false,
+   "why": ""
+  }
+ }
+]
