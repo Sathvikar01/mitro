@@ -70,6 +70,9 @@ _MINE = re.compile(
     rf"(?:that )?i (?:\w+ )?{_PAST}\b(?! (?:mean|say|refer|show|tell|is|are|was|were|does)\b)"
     r"|\bwhat (?:\w+ )?(?:comment|remark|opinion|note|guess)s? (?:did|have|had) i"
     r" (?:\w+ )?(?:make|made|give|given|leave|left|share|shared)\b"
+    rf"|^\W*what (?:is|was) it (?:that )?i (?:\w+ )?{_PAST}\b"
+    rf"|^\W*(?:what|which) (?:is|was|were|are) the (?:\w+ )?{_KEPT} (?:that )?i"
+    r" (?:\w+ )?(?:made|gave|left|shared)\b"
     r"|\b(?:did|have|had) i (?:\w+ )?(?:talk|speak|spoken|discuss|bring|brought)"
     r"|^\W*(?:what|how) do i (?:\w+ )?(?:think|feel)\b"
     rf"|\b(?:remind|tell) me (?:what|which|how|where) (?:\w+ ){{0,2}}?i (?:\w+ )?{_PAST}\b",
