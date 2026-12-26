@@ -158,6 +158,8 @@ def test_the_event_decides_the_kind_when_the_model_copies_its_type() -> None:
     asked = add(events=("E1",), quote="why does the ferryman hide", kind="question")
     assert check(asked, EVENTS, MEMORIES).kind == "episodic"
     assert check(add(kind="reflection"), EVENTS, MEMORIES).kind == "semantic"
+    # A statement is a thought, also when the model calls it a moment.
+    assert check(add(kind="episodic"), EVENTS, MEMORIES).kind == "semantic"
 
 
 def test_a_quote_may_skip_words_but_not_add_them() -> None:
@@ -276,3 +278,28 @@ def test_an_update_is_not_a_duplicate_of_its_own_target() -> None:
     target = memory("Sees the lamp as a promise, she says.", similarity=0.97)
     changed = Draft("update", "semantic", "Sees the lamp as a promise.", draft().evidence, target)
     check_against(changed, [target])
+
+
+def test_a_duty_is_not_a_wish_of_the_reader() -> None:
+    events = {
+        "E1": event("ANNOTATION_CREATED", "यह लाइन तो दीवार पर लगा देनी चाहिए।"),
+        "E3": event("ANNOTATION_CREATED", "मुझे लगता है कि रानी को माफ़ कर देना चाहिए।"),
+        "E2": event("REFLECTION_RECORDED", "मुझे इस किताब में और नक्शे चाहिए।"),
+    }
+    duty = add(
+        events=("E1",), quote="यह लाइन तो दीवार पर", kind="preference", text="Wants to pin it."
+    )
+    assert check(duty, events, {}).kind == "semantic"
+    duty = add(events=("E3",), quote="रानी को माफ़", kind="preference", text="Would forgive her.")
+    assert check(duty, events, {}).kind == "semantic"
+    wish = add(events=("E2",), quote="और नक्शे चाहिए", kind="preference", text="Wants maps.")
+    assert check(wish, events, {}).kind == "preference"
+    events["E2"] = event("REFLECTION_RECORDED", "जवाब छोटे होने चाहिए।")
+    wish = add(events=("E2",), quote="जवाब छोटे", kind="preference", text="Wants short answers.")
+    assert check(wish, events, {}).kind == "preference"
+
+
+def test_a_feeling_about_a_scene_is_not_a_trait() -> None:
+    assert reason(add(text="Feels a little sad that the lamp went out.")) is None
+    assert reason(add(text="Feels sad and tired in general.")) == "forbidden_inference"
+    assert reason(add(text="Is a sad person.")) == "forbidden_inference"

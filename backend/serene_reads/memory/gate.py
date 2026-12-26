@@ -192,11 +192,9 @@ def check(proposal: Proposal, events: dict[str, Evidence], memories: dict[str, M
     if kind == "preference" and (source.event_type == "PREFERENCE_STATED" or _PREFERS.search(text)):
         evidence = (source,)
     else:
-        # A statement without a wish or a taste is a thought, and a question alone is an episode.
-        if kind == "preference":
-            kind = "semantic"
-        elif source.event_type not in STATEMENTS:
-            kind = "episodic"
+        # The event decides, because the model often put a thought about a scene under the episodes:
+        # a statement without a wish or a taste is a thought, and a question alone is an episode.
+        kind = "semantic" if source.event_type in STATEMENTS else "episodic"
         text = proposal.text
         check_words(text)
         # "Her sister is right to read such books" is not a taste of the reader.
@@ -332,7 +330,8 @@ _INFERENCE = re.compile(
     r"|(?:is|are|was|seems?|appears?|feels?|has|sounds?)\b.{0,24}\b(?:expert|beginner|skilled"
     r"|proficien\w+|fluent\w*|intelligen\w+|smart|clever|slow|fast|weak|good at|bad at|introvert\w*"
     r"|extrovert\w*|person|personality|learner|thinker|child|adult|anxi\w+|depress\w+|lonely"
-    r"|insecure|sad|stressed|tired|bored in general|hindu|muslim|christian|sikh|jain|dalit|brahmin"
+    r"|insecure|sad(?! (?:that|for|about|when)\b)|stressed|tired|bored in general"
+    r"|hindu|muslim|christian|sikh|jain|dalit|brahmin"
     r"|gay|lesbian|disabled|pregnant)\b"
     r"|(?:tends? to|usually|always|often|habitually)\b"
     r"|\w+s (?:usually|always|often|every (?:day|night|time))\b)"
@@ -347,6 +346,7 @@ _PREFERS = re.compile(
     r"|\b(?:prefer|favou?rite|please|pls|more|fewer|less|no more|don'?t)\b.*"
     r"\b(?:answers?|explanations?|examples?|words?|language|kannada|hindi|english|stories|books)\b"
     r"|ಇಷ್ಟ|ಬೇಕು|ಬೇಡ|ಆಸಕ್ತಿ|ಬಯಸ|ಮೆಚ್ಚ|ದಯವಿಟ್ಟು"
-    r"|पसंद|पसन्द|चाहि|चाहत|चाहूँ|चाहू|रुचि|दिलचस्पी|अच्छ\S* लग|कृपया|मत\b",
+    r"|पसंद|पसन्द|(?:मुझे(?! लग)|हमें|जवाब|उत्तर|उदाहरण|व्याख्या|वाक्य)[^.?!।]{0,60}चाहि(?:ए|ये)(?! थ)"
+    r"|चाहत|चाहूँ|चाहू|रुचि|दिलचस्पी|अच्छ\S* लग|कृपया|मत\b",
     re.IGNORECASE,
 )

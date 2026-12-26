@@ -138,7 +138,7 @@ flowchart TD
 
 | Kind | Content | Example |
 | --- | --- | --- |
-| episodic | What the reader did or asked, one time | Asked why Alice was bored |
+| episodic | What the reader asked, one time | Asked why Alice was bored |
 | semantic | A thought that the reader stated | Thinks that the Rabbit is afraid of the Duchess |
 | preference | A wish that the reader stated, in the reader's own words | Please keep the answers short |
 
@@ -169,7 +169,7 @@ than three minutes was cut off, and another one can take its place.
 | The event exists, belongs to the reader and is in this batch | `unknown_event` |
 | Each quote is in the event, and the event has the reader's own words | `quote_not_in_evidence`, `no_reader_words` |
 | Only a reflection, a note or a stated wish proves a wish or takes a memory back | `not_a_statement` |
-| A question alone is always episodic, whatever kind the model gave | changed, not rejected |
+| The event decides the kind, whatever the model gave: a question is episodic, and a statement without a wish or a taste is semantic | changed, not rejected |
 | No judgement about the reader, and no taste that the reader did not state | `forbidden_inference`, `first_person` |
 | No order to the assistant from a book or a note | `instruction` |
 | The memory that changes is active, belongs to the reader and is still the version that the model saw | `unknown_memory`, `stale_revision` |
