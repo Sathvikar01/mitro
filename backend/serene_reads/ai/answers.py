@@ -211,25 +211,24 @@ async def _produce(
                 and sarvam.settings.memory_enabled
                 and await recall.has_any(conn, reader_id, book_id)
             )
-        found: list[Recalled] = []
+        # A ready-made button has no words of the reader, so the selected words are the topic.
+        topic = words if question.preset else f"{question.text}\n{words}"
         if use_memory:
-            # A ready-made button has no words of the reader, so the selected words are the topic.
-            topic = words if question.preset else f"{question.text}\n{words}"
             query = await _prepare(sarvam, log, topic)
-            async with db.reader_tx(reader_id) as conn:
-                found = await _recall(
-                    conn, reader_id, book_id, limit, query, language, about_reader(query.english)
-                )
     else:
-        query = await _prepare(sarvam, log, question.text)
+        topic = question.text
+        query = await _prepare(sarvam, log, topic)
         async with db.reader_tx(reader_id) as conn:
             passages = await retrieval.search(conn, book_id, limit, query)
-            found = (
-                await _recall(
-                    conn, reader_id, book_id, limit, query, language, about_reader(query.english)
-                )
-                if sarvam.settings.memory_enabled
-                else []
+            use_memory = sarvam.settings.memory_enabled and await recall.has_any(
+                conn, reader_id, book_id
+            )
+    found: list[Recalled] = []
+    if use_memory and query:
+        near = await retrieval.for_notes(query, topic, sarvam, log)
+        async with db.reader_tx(reader_id) as conn:
+            found = await _recall(
+                conn, reader_id, book_id, limit, near, language, about_reader(near.english)
             )
 
     english = question.text if query is None else query.english

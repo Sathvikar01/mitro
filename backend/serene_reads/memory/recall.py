@@ -18,9 +18,13 @@ from serene_reads.memory.gate import Kind, Memory
 
 MAX_PREFERENCES = 3
 MAX_CHARS = 900
-# The closest notes, from which `memory/pick.py` chooses. On the development set, 6 held the right
+# The closest notes, from which the answer call chooses. On the development set, 6 held the right
 # note in 43 of 43 cases. With 10, the model chose more wrong notes: 4 of 46 questions, not 1.
 MAX_CANDIDATES = 6
+# Below this cosine a note is not a candidate. The limit cannot choose a note. It only removes the
+# far ones: on two development sets it kept 87 of 91 useful notes and removed 348 of 1057 notes, with
+# no large difference between the languages (docs/phase-6-1-1-report.md).
+MIN_SIMILARITY = 0.63
 
 LANGUAGE_MEMORY = {
     "en": "Chose answers in English.",
@@ -151,8 +155,9 @@ async def recall(
 
     Wishes about the answers apply to every answer. A candidate must be about this book and must not
     come from a page after the reader's place. With `about_reader`, the reader asks what they said
-    before, and the place does not matter: their own words cannot spoil the book. Closeness does not
-    mean that a candidate belongs to the question. `memory/pick.py` decides that.
+    before. Then the place does not matter, because their own words cannot spoil the book, and there
+    is no limit on the similarity. Closeness does not mean that a candidate belongs to the question:
+    the answer call and `memory/pick.py` decide that.
     """
     rows = await (
         await conn.execute(
@@ -160,7 +165,8 @@ async def recall(
             select m.id, m.kind, m.text,
               exists (select 1 from reader_events e where e.event_id = any(m.event_ids)
                 and e.event_type = 'PREFERENCE_STATED') as typed,
-              m.embedding is null as bare, w.shared
+              m.embedding is null as bare, w.shared,
+              1 - (m.embedding operator(extensions.<=>) %(vector)s::extensions.vector) as similarity
             from memories m cross join lateral (
               select cardinality(array(
                 select unnest(tsvector_to_array(to_tsvector('english', m.text)))
@@ -196,7 +202,13 @@ async def recall(
     for wish in [m for m in found if m.wish][:MAX_PREFERENCES]:
         if sum(len(m.text) for m in [*wishes, wish]) <= MAX_CHARS:
             wishes.append(wish)
-    closest = [m for m in found if not m.wish][:MAX_CANDIDATES]
+    # Without a vector, on either side, the similarity is not known and the note stays.
+    far = {
+        r["id"]
+        for r in rows
+        if not about_reader and r["similarity"] is not None and r["similarity"] < MIN_SIMILARITY
+    }
+    closest = [m for m in found if not m.wish and m.id not in far][:MAX_CANDIDATES]
     # A correction that was saved without a vector is found by its words.
     worded = {r["id"] for r in rows if r["bare"] and r["shared"] >= 2}
     late = [m for m in found if m.id in worded and not m.wish and m not in closest][:1]

@@ -16,7 +16,7 @@ from test_memory import block, correct, memories, prefer, say
 
 from serene_reads.ai import answers, validation
 from serene_reads.ai import sarvam as sarvam_client
-from serene_reads.memory import own_words
+from serene_reads.memory import own_words, recall
 from serene_reads.memory.recall import is_wish
 
 ASKED = "Asked why Meera brought the brass lamp to the old temple."
@@ -399,6 +399,33 @@ def test_a_chosen_note_must_pass_the_check(
     mine = ask(reader, book, "What did I ask about the lamp?")
     assert (mine["status"], mine["memories"]) == ("not_in_text", [])
     assert mine["answer"] == "I have nothing about this from your earlier reading."
+
+
+def test_a_far_note_is_a_candidate_only_for_a_question_about_the_reader(
+    reader: Reader, sarvam: FakeSarvam, book: str, asked: dict[str, Any],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:  # fmt: skip
+    monkeypatch.setattr(recall, "MIN_SIMILARITY", 0.999)
+    sarvam.chat, sarvam.pick = [DARK, KEPT, DARK], "M1"
+    assert ask(reader, book)["memories"] == []
+    assert "<note " not in sarvam.prompts[-1]
+    mine = ask(reader, book, "What did I ask about the lamp?")
+    assert [m["note"] for m in mine["memories"]] == [NOTE]
+    # Without a vector for the question, the words decide and nothing is far.
+    sarvam.fail["/v2/embeddings"] = httpx.Response(400, json={})
+    assert [m["note"] for m in ask(reader, book)["memories"]] == [NOTE]
+
+
+def test_the_notes_are_searched_with_the_question_in_english(
+    reader: Reader, sarvam: FakeSarvam, book: str, asked: dict[str, Any]
+) -> None:
+    question = "ಮೀರಾ ದೀಪವನ್ನು ಏಕೆ ತಂದಳು?"
+    sarvam.requests.clear()
+    sarvam.chat = [cites(LAMP, KANNADA)]
+    ask(reader, book, question, answer_language="kn")
+    embedded = [text for call in sarvam.calls("/v2/embeddings") for text in call["input"]]
+    prefix = "task: search result | query: "
+    assert embedded == [prefix + question, prefix + sarvam.english]
 
 
 def test_only_a_chosen_note_costs_a_second_call(

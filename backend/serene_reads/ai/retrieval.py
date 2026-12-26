@@ -11,7 +11,7 @@ import asyncio
 import re
 from collections import defaultdict
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 from uuid import UUID
 
@@ -81,14 +81,25 @@ async def prepare_query(
         except SarvamError:
             return question
 
-    async def vector() -> list[float] | None:
-        try:
-            return (await sarvam.embed([f"task: search result | query: {question}"], log))[0]
-        except SarvamError:
-            return None
-
-    text, embedding = await asyncio.gather(english(), vector())
+    text, embedding = await asyncio.gather(english(), _vector(question, sarvam, log))
     return SearchQuery(text, embedding)
+
+
+async def for_notes(
+    query: SearchQuery, question: str, sarvam: SarvamClient, log: CallLog
+) -> SearchQuery:
+    """The query for the English texts of the memories. One limit on the similarity works for each
+    language only when the question is in English too."""
+    if query.english == question:
+        return query
+    return replace(query, vector=await _vector(query.english, sarvam, log) or query.vector)
+
+
+async def _vector(question: str, sarvam: SarvamClient, log: CallLog) -> list[float] | None:
+    try:
+        return (await sarvam.embed([f"task: search result | query: {question}"], log))[0]
+    except SarvamError:
+        return None
 
 
 def is_english(text: str) -> bool:

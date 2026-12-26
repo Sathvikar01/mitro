@@ -27,6 +27,7 @@ from serene_reads.ai.sarvam import CallLog, SarvamClient
 from serene_reads.config import Settings
 from serene_reads.ingestion import build_book, parse_file
 from serene_reads.main import create_app
+from serene_reads.memory import recall
 
 ROOT = Path(__file__).resolve().parents[2]
 SUPABASE = "https://test.supabase.co"
@@ -210,6 +211,12 @@ class FakeSarvam:
 def _is(body: dict[str, Any], prompt: str) -> bool:
     # The first lines of a prompt have no field to fill in.
     return bool(body["messages"][0]["content"].startswith(load(prompt)[:150]))
+
+
+@pytest.fixture(autouse=True)
+def no_similarity_limit(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The limit belongs to the real vectors. Those below say nothing about the meaning."""
+    monkeypatch.setattr(recall, "MIN_SIMILARITY", -1.0)
 
 
 def _vector(text: str) -> list[float]:
