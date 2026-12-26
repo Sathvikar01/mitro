@@ -291,6 +291,9 @@ def test_a_duty_is_not_a_wish_of_the_reader() -> None:
     assert check(duty, events, {}).kind == "semantic"
     wish = add(events=("E2",), quote="और नक्शे चाहिए", kind="preference", text="Wants maps.")
     assert check(wish, events, {}).kind == "preference"
+    events["E2"] = event("REFLECTION_RECORDED", "जवाब छोटे होने चाहिए।")
+    wish = add(events=("E2",), quote="जवाब छोटे", kind="preference", text="Wants short answers.")
+    assert check(wish, events, {}).kind == "preference"
 
 
 def test_a_feeling_about_a_scene_is_not_a_trait() -> None:
