@@ -58,10 +58,10 @@ class LabWorld(base.World):
         self.passages: list[dict[str, Any]] = []
         self.ends: list[int] = []
 
-    async def turn(self) -> None:
+    async def turn(self, calls: int = 1) -> None:
         global _next_call
         at = max(_next_call, time.perf_counter())
-        _next_call = at + PACE
+        _next_call = at + PACE * calls
         await asyncio.sleep(at - time.perf_counter())
 
     async def open(self) -> None:
@@ -151,7 +151,7 @@ class Reader(base.Scripted):
             selections=[spot] if spot else [], preset=None, transcript_event_id=None,
             session_id=None, key=uuid.uuid4().hex,
         )  # fmt: skip
-        await self.world.turn()
+        await self.world.turn(2 if hasattr(prompts, "PICK_PROMPT") else 1)
         shown.pop(self.reader, None)
         started = time.perf_counter()
         try:

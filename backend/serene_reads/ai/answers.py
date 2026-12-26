@@ -218,6 +218,8 @@ async def _produce(
     english = question.text if query is None else query.english
     about_reader = recall.is_about_reader(english)
     wishes = [m for m in found if m.wish]
+    # "Who did I say I like most?" The answer can be something that the reader typed as a wish.
+    candidates = [replace(m, wish=False) for m in found if m.said and (about_reader or not m.wish)]
 
     async def write(
         sources: list[Passage], notes: list[Recalled], budget: int
@@ -227,9 +229,11 @@ async def _produce(
             limit, finished, budget=budget,
         )  # fmt: skip
 
+    # The notes are in English. With a question in another language, the model chose more wrong ones.
+    asked = question.text if retrieval.is_english(question.text) else english
     choosing = asyncio.create_task(
         pick(
-            sarvam, log, question.text, words, [m for m in found if not m.wish],
+            sarvam, log, asked, words, candidates,
             MAX_OWN_NOTES if about_reader else 1,
         )
     )  # fmt: skip
@@ -282,12 +286,14 @@ async def _recall(
 ) -> list[Recalled]:
     """The memories that fit, each with what the reader said. Without that, nothing can be shown."""
     found = await recall.recall(conn, reader_id, book_id, limit, query)
-    own = await own_words.load(conn, reader_id, [m.id for m in found if not m.wish])
-    result = [m for m in found if m.wish]
+    own = await own_words.load(conn, reader_id, [m.id for m in found])
+    result = []
     for memory in found:
         if row := own.get(memory.id):
             said = own_words.say(row["words"], row["event_type"], language, row["about"])
             result.append(replace(memory, said=said, words=row["words"], about=row["about"]))
+        elif memory.wish:
+            result.append(memory)
     return result
 
 

@@ -84,6 +84,15 @@ def test_a_later_answer_shows_an_earlier_memory(
     assert sarvam.calls("/text-to-speech")[-1]["text"].endswith(NOTE)
 
 
+def test_the_notes_are_chosen_with_the_question_in_english(
+    reader: Reader, sarvam: FakeSarvam, book: str, asked: dict[str, Any]
+) -> None:
+    sarvam.chat, sarvam.pick = [cites(LAMP, KANNADA)], "M1"
+    ask(reader, book, "ಮೀರಾ ದೀಪವನ್ನು ಏಕೆ ತಂದಳು?", answer_language="kn")
+    assert f"<question>\n{sarvam.english}\n</question>" in sarvam.picks[-1]
+    assert "ಮೀರಾ ದೀಪವನ್ನು ಏಕೆ ತಂದಳು?" in sarvam.prompts[-1]
+
+
 @pytest.mark.parametrize(
     ("pick", "shown"),
     [
@@ -259,6 +268,21 @@ def test_a_preference_shapes_every_answer_and_is_shown(
     answer = ask(reader, book, "Which bird spoke?", answer_language="kn")
     assert wish in sarvam.prompts[-1]
     assert [(m["text"], m["note"]) for m in answer["memories"]] == [(wish, None)]
+
+
+def test_a_typed_taste_answers_a_question_about_the_past(
+    reader: Reader, sarvam: FakeSarvam, book: str
+) -> None:
+    """The reader typed it in the field for wishes, so every other answer treats it as one."""
+    taste = "Meera is my favourite person here."
+    prefer(reader, taste)
+    sarvam.chat = ["NONE"]
+    reader.ok("POST", "/memories/consolidation")
+    sarvam.chat, sarvam.pick = [KEPT, DARK], "M1"
+    answer = ask(reader, book, "Who did I say I like most?")
+    assert answer["status"] == "from_memory"
+    assert [m["note"] for m in answer["memories"]] == [f"You noted: “{taste}”"]
+    assert [m["note"] for m in ask(reader, book)["memories"]] == [None]
 
 
 def test_a_taste_is_not_a_wish_for_every_answer(
