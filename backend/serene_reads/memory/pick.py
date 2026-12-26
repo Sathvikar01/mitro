@@ -47,9 +47,8 @@ async def check(
     reply = await sarvam.chat(
         messages, log, prompt_version=NOTE_CHECK_PROMPT, max_tokens=MAX_OUTPUT_TOKENS
     )
-    if not re.search(r"\b(?:YES|NO)\b", reply):
-        return None
-    return by_refs(fitting(reply), notes)
+    refs = fitting(reply)
+    return None if refs is None else by_refs(refs, notes)
 
 
 def by_refs(refs: list[str], notes: list[Recalled]) -> list[Recalled]:

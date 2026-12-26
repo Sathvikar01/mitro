@@ -22,8 +22,8 @@ MAX_CHARS = 900
 # note in 43 of 43 cases. With 10, the model chose more wrong notes: 4 of 46 questions, not 1.
 MAX_CANDIDATES = 6
 # Below this cosine a note is not a candidate. The limit cannot choose a note. It only removes the
-# far ones: on two development sets it kept 87 of 91 useful notes and removed 348 of 1057 notes, with
-# no large difference between the languages (docs/phase-6-1-1-report.md).
+# far ones: on two development sets it kept 87 of 91 useful notes and removed 348 of 1057 notes,
+# with no large difference between the languages (docs/phase-6-1-1-report.md).
 MIN_SIMILARITY = 0.63
 
 LANGUAGE_MEMORY = {

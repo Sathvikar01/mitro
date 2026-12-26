@@ -258,6 +258,11 @@ def test_nothing_is_invented_when_nothing_is_remembered(
         ("ನೀವು ಆಯ್ಕೆ ಮಾಡಿದ ಪದಗಳ ಅರ್ಥ ಕತ್ತಲೆ.", False),
         ("ಮೀರಾ ಅಜ್ಜಿಗೆ ಹೇಳಿದಳು.", False),
         ("राजा ने कहा था कि मीरा को देर हुई।", False),
+        # These are about the question of now.
+        ("आपने जिस शब्द के बारे में पूछा है, उसका अर्थ दीपक है।", False),
+        ("आपने जो पंक्ति चुनी है, उसमें लेखक ने बताया है कि अँधेरा था।", False),
+        ("ನೀವು ಈ ಪದದ ಅರ್ಥ ಕೇಳಿದ್ದೀರಿ.", False),
+        ("ಹೌದು, ನೀವು ದೀಪದ ಬಗ್ಗೆ ಕೇಳಿದ್ದೀರಿ.", True),
         ("The King says that you must go.", False),
     ],
 )
@@ -388,6 +393,55 @@ def test_a_check_that_fails_is_not_the_same_as_nothing_kept(
     # A question about the book still gets its answer, without a note.
     assert (answer := ask(reader, book))["status"] == "answered"
     assert answer["memories"] == []
+
+
+def test_a_failed_check_does_not_hold_back_an_answer_about_the_book(
+    reader: Reader, sarvam: FakeSarvam, book: str, asked: dict[str, Any]
+) -> None:
+    sarvam.chat, sarvam.pick, sarvam.check = [DARK], "M1", "no verdict"
+    answer = ask(reader, book, "What did I ask about the lamp?")
+    assert (answer["status"], answer["memories"]) == ("answered", [])
+
+
+def test_a_reply_without_verdicts_leaves_each_note_open(
+    reader: Reader, sarvam: FakeSarvam, book: str, asked: dict[str, Any]
+) -> None:
+    sarvam.chat = [KEPT]
+    answer = ask(reader, book, "What did I ask about the lamp?")
+    assert (answer["status"], [m["note"] for m in answer["memories"]]) == ("from_memory", [NOTE])
+
+
+def test_a_question_of_the_reader_about_the_book_gets_its_answer(
+    reader: Reader, sarvam: FakeSarvam, book: str, asked: dict[str, Any]
+) -> None:
+    invented = cites(LAMP, "You said earlier that the lamp is like the moon.")
+    sarvam.chat, sarvam.check = [invented, invented, DARK], "M1 | a lamp | NO"
+    answer = ask(reader, book, "What did I read about the lamp?")
+    assert (answer["status"], answer["memories"]) == ("answered", [])
+
+
+def test_a_name_that_only_a_note_has_never_enters_the_answer(
+    reader: Reader, sarvam: FakeSarvam, book: str
+) -> None:
+    remember(reader, sarvam, book, "This lamp is like the one of Ravi.", "Compares two lamps.")
+    named = cites(LAMP, "The steps were dark, so Ravi brought a lamp.")
+    sarvam.chat = [named, DARK]
+    answer = ask(reader, book)
+    assert (answer["answer"], answer["attempts"]) == ("The steps were dark that evening.", 2)
+
+
+@pytest.mark.parametrize(
+    ("lines", "refs"),
+    [
+        ("M1 | a | b | YES\nM2 | a | b | NO", ["M1"]),
+        ("M1: YES\n- m2 | YES (same event)", ["M1", "M2"]),
+        ("M1 | a | b | NO", []),
+        ("M1 | said YES to the king", None),
+        ("", None),
+    ],
+)
+def test_no_verdict_is_not_the_verdict_no(lines: str, refs: list[str] | None) -> None:
+    assert validation.fitting(lines) == refs
 
 
 @pytest.mark.parametrize("verdict", ["M1 | a lamp | NO", "M1 | YES is wrong | NO", "M2 | x | YES"])

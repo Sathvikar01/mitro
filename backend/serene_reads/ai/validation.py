@@ -40,8 +40,12 @@ _INVENTED_PAST = re.compile(
     r"|ನೀವು (?:ಹಿಂದೆ|ಈ ಹಿಂದೆ) (?:ಹೇಳಿದ|ಕೇಳಿದ|ಬರೆದ)|आपने (?:पहले|पिछली बार) (?:कहा|पूछा|लिखा|बताया)"
     # "Yes, you wrote about her": the object stands between "you" and the verb.
     r"|\byes,? you (?:have )?(?:told|said|mentioned|noted|asked|written|wrote)\b"
-    r"|ನೀವು [^.?!]{0,60}(?:ಬರೆ|ಹೇಳಿ|ಕೇಳಿ|ಬರ್)\S*(?:ದ್ದೀರಿ|ದ್ದಿರಿ|ದ್ದೀರ|ದ್ರಿ|ದಿರಿ)"
-    r"|(?:आपने|आप ने) [^.?!।]{0,60}(?:लिखा|लिखी|कहा|कही|पूछा|पूछी|बताया|बताई) (?:था|थी|थे|है|हैं)",
+    # Not "the word that you asked about": that is this question.
+    r"|ನೀವು [^,.?!]{0,60}(?:ಬರೆ|ಹೇಳಿ|ಬರ್)\S*(?:ದ್ದೀರಿ|ದ್ದಿರಿ|ದ್ದೀರ|ದ್ರಿ|ದಿರಿ)"
+    r"|ಹೌದು,? ನೀವು [^,.?!]{0,60}ಕೇಳಿ\S*(?:ದ್ದೀರಿ|ದ್ದಿರಿ|ದ್ದೀರ|ದ್ರಿ|ದಿರಿ)"
+    r"|(?:आपने|आप ने) (?:(?!जो |जिस|ने )[^,.?!।]){0,60}(?:लिखा|लिखी|कहा|कही|पूछा|पूछी|बताया|बताई)"
+    r" (?:था|थी|थे)"
+    r"|(?:हाँ|हां|जी),? (?:आपने|आप ने) [^,.?!।]{0,60}(?:लिखा|कहा|पूछा|बताया) (?:है|हैं)",
     re.IGNORECASE,
 )
 _ABILITY = re.compile(
@@ -80,7 +84,7 @@ class CheckedAnswer:
     answer: str
     citations: list[CitedQuote] = field(default_factory=list)
     names: list[str] = field(default_factory=list)
-    fitting: list[str] = field(default_factory=list)  # Refs of the notes that belong to it.
+    fitting: list[str] | None = None  # Refs of the notes that belong to it. None: no verdict.
 
 
 def check_answer(
@@ -88,15 +92,18 @@ def check_answer(
     sources: dict[str, str],
     language: str,
     memories: bool = False,
+    notes: bool = False,
 ) -> CheckedAnswer:
-    """`memories` means that the model was shown wishes or notes of the reader. Then the reply also
-    says for each note whether it belongs to the question."""
+    """`memories` means that the model was shown wishes or notes of the reader, `notes` that it was
+    shown notes. Then the reply also says for each note whether it belongs to the question."""
     sections = _sections(raw)
     status = sections["STATUS"].strip().lower()
     names = [n.strip(" .") for n in re.split(r"[,\n]", sections["NAMES"])]
     names = [n for n in names if 1 < len(n) < 60]
-    fits = fitting(sections["NOTES"]) if memories else []
-    if memories and status == "from_memory":
+    fits = fitting(sections["NOTES"]) if notes else []
+    if status == "from_memory" and not notes:
+        raise InvalidAnswer("The app keeps nothing about this from the reader. Use not_in_text.")
+    if status == "from_memory":
         return CheckedAnswer("from_memory", FROM_MEMORY_ANSWER[language], [], names, fits)
     answer = re.sub(r"[ \t]+", " ", sections["ANSWER"]).strip()
     if status not in _STATUSES or not answer:
@@ -107,7 +114,7 @@ def check_answer(
         raise InvalidAnswer("The answer contains layout marks. Write plain sentences only.")
     if script_share(answer, language) < 0.6:
         raise InvalidAnswer("The answer is not in the requested language and script.")
-    if (_ABOUT_READER if memories else _INVENTED_PAST).search(answer):
+    if _INVENTED_PAST.search(answer) or (memories and _ABOUT_READER.search(answer)):
         raise InvalidAnswer(
             "ANSWER contains a claim about the reader. Write there only what the passages say."
         )
@@ -119,9 +126,11 @@ def check_answer(
     return CheckedAnswer(status, answer, citations, names, fits)
 
 
-def fitting(text: str) -> list[str]:
-    """The refs of the notes with the verdict YES. A line without a clear verdict is a NO."""
-    return list(dict.fromkeys(re.findall(r"^\W*(M\d{1,2})\b.*\|\W*YES\W*$", text, re.M | re.I)))
+def fitting(text: str) -> list[str] | None:
+    """The refs of the notes with the verdict YES, or None when no line has a verdict."""
+    verdict = r"^\W*(M\d{1,2})\b.*\b(YES|NO)\W*(?:\([^)\n]*\)\W*)?$"
+    found = {ref.upper(): said.upper() for ref, said in re.findall(verdict, text, re.M | re.I)}
+    return [ref for ref, said in found.items() if said == "YES"] if found else None
 
 
 def _sections(raw: str) -> dict[str, str]:
@@ -274,6 +283,17 @@ def repeats_memory(answer: str, memories: list[str], known: str) -> bool:
             if len(new) > 1 and f" {' '.join(run)} " in said:
                 return True
     return False
+
+
+def names_only_in(names: list[str], notes: list[str], known: str) -> list[str]:
+    """The names that a note has and that nothing else has. A friend of the reader is not in the
+    book."""
+
+    def has(text: str, name: str) -> bool:
+        return bool(re.search(rf"(?<!\w){re.escape(name)}(?!\w)", text, re.IGNORECASE))
+
+    said = "\n".join(notes)
+    return [n for n in names if has(said, n) and not has(known, n)]
 
 
 def latin_names(text: str) -> list[str]:
