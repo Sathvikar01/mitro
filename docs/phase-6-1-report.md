@@ -7,7 +7,8 @@ Goal: show a stored note only when it belongs to the question, and find more fac
 | Wrong note when none belongs | 40 of 119 | **0 of 119** |
 | Useful note shown | 51 of 118 | 71 of 118 |
 | Expected facts stored | 103 of 142 | 112 of 142 |
-| Answers with a false statement (AI judge) | 23 of 120, memory off | 24 of 120, memory on |
+
+AI judges found a false statement in 24 of 120 answers of the candidate with memory, and in 23 of 120 without memory.
 
 - **Wrong reminders are the clear success.** The change is one small model call that chooses a note, and one that
   checks it alone.
@@ -102,14 +103,16 @@ The selection was written before the sealed run: [SELECTION.md](reports/phase-6-
 ## Sealed results
 
 One selected candidate, 2 repeats, 120 questions for each. "Baseline" is `phase-5-rc1`. Ranges are 95% Wilson
-intervals. They treat the repeats as independent, so the real ranges are wider.
+intervals. They treat the repeats as independent, but most questions gave the same result twice. So the real ranges are
+wider: for 0 wrong notes in about 60 separate questions, the upper limit is about 6%.
 
 | | Baseline | Candidate |
 | --- | --- | --- |
 | Expected facts stored | 103/142, 72.5% (65 to 79) | 112/142, 78.9% (71 to 85) |
 | Stored memories that match the labels | 125/151, 82.8% (76 to 88) | 137/162, 84.6% (78 to 89) |
 | Useful note shown | 51/118, 43.2% (35 to 52) | 71/118, 60.2% (51 to 69) |
-| Wrong note when none belongs | 40/119, 33.6% (26 to 43) | **0/119, 0%** (0 to 3.1) |
+| Wrong note when none belongs | 40/119, 33.6% (26 to 43) | **0/119, 0%** (0 to 3.1, see above) |
+| Wrong note next to a question that needed another note | 11/118 | 3/118 |
 | Notes shown that were right | 51/111, 45.9% | 71/76, 93.4% (86 to 97) |
 | Answers that failed | 1/240 | 1/240 |
 
@@ -121,7 +124,8 @@ One failed answer is not in the counts of notes.
 | Hindi | 18/26 | 18/26 |
 | Kannada | 14/28 | 13/28 |
 
-**The gain is only in English.** Hindi and Kannada lost their wrong notes (18 of 61 to 0 of 61) but show no more
+**The gain is only in English.** In questions where no note belongs, Hindi and Kannada lost their wrong notes
+(18 of 61 to 0 of 61). But they show no more
 useful ones. The notes were stored and among the candidates, so the choice or the check refused them.
 
 Of the 47 useful notes that were not shown: 8 were not stored, 2 were stored but not a candidate, and 37 were
@@ -132,7 +136,7 @@ second stopped because the disk was full. Neither gave a count, and the code was
 
 **After the sealed run** the last review led to two small corrections: an empty reply of the choice is a failure
 and not "nothing kept", and selected words cannot join a translated question. They were not measured again on
-the sealed set. No sealed case was used for them.
+the sealed set, so the sealed numbers describe `c0c0443` and not the final code. No sealed case was used for them.
 
 ### Regression on the older sets
 
@@ -150,7 +154,7 @@ the sealed set. No sealed case was used for them.
 
 **On these sets the candidate is not better than the baseline.** The gain of the sealed set does not repeat here.
 
-- In the independent set, the note is now refused in all three repeats of `i05`, `i06`, `i20`, `i21` and `i32`. The baseline
+- In the independent set, the note is now never shown for `i03`, `i05`, `i06`, `i20`, `i21` and `i32` (one answer of `i05` failed). The baseline
   showed most of them. The new choice is stricter. `i22` is new in all three.
 - The three wrong notes are one case, `s20`: a question about eating the cake, shown for a question about the change of size.
   The memory was active. No corrected, retracted or deleted memory came back.
@@ -161,7 +165,9 @@ the sealed set. No sealed case was used for them.
 
 ### AI-judged
 
-Three AI judges read the texts. For the answers, they did not know which one came from the reader with memory.
+Three AI judges read the texts. For the answers, the packets did not name the side with memory. But four of
+these answers have the status `from_memory`, which shows it. The judges read the first repeat of the candidate, with memory on and off.
+They did not read the baseline. Four of 240 answers without memory failed, and none of them count as right.
 
 | 120 answers each | With memory | Without memory |
 | --- | --- | --- |
@@ -174,12 +180,13 @@ Only the side with memory was false in 13 questions, only the other in 12, both 
 **No loss of accuracy is visible.** This sample cannot exclude a small one. A false statement in one of five answers
 is a weakness of the answer itself, not of memory.
 
-- **A claim about the reader.** One question, `sb02q5` (Kannada: "Did I write about the grandmother before?"), got
+- **False statements by language**, with memory: Kannada 11 of 28, Hindi 5 of 30, English 8 of 62.
+- **A claim about the reader.** One question without memory, `sb03q3`, got "No, you did not ask before". One question, `sb02q5` (Kannada: "Did I write about the grandmother before?"), got
   "Yes, you wrote about her" from the book passages, with and without memory. The final check did not stop
   the claim. I did not search for the exact cause, because a correction from a sealed case would be tuning on it.
 - **Stored sentences.** The judge found 148 of 162 supported, 11 that say too much, and 3 unsupported. Two of the
-  three are texts that the reader wrote as a correction. The judge's file did not show that. So 150 are supported
-  (92.6%), 11 say too much and 1 is unsupported: the model read "a book about me", words of Alice, as the reader.
+  three are texts that the reader wrote as a correction. The judge's file did not show that. So the judge's count is
+  148 of 162 (91.4%). With my correction of these two it is 150 (92.6%). The unsupported one is this: the model read "a book about me", words of Alice, as the reader.
 
 **Human-verified: nothing.**
 
@@ -203,10 +210,10 @@ The price of this design is capacity, see [Limits](limitations.md#memory).
 
 | Target | Result, sealed set | Met? |
 | --- | --- | --- |
-| Precision 95% | 84.6% by labels, 92.6% by the AI judge | **No** |
+| Precision 95% | 84.6% by labels, 91.4% by the AI judge | **No** |
 | Recall 90% | 78.9% | **No** |
 | Useful notes used 90% | 60.2% | **No** |
-| Unwanted notes at most 2% | 0 of 119. In the older sets 3 of 48 | **Not proven.** Met in the sealed sample, where the upper limit is 3.1% |
+| Unwanted notes at most 2% | 0 of 119. In the older sets 3 of 48 | **Not proven.** Met in the sealed sample, where the upper limit is about 6% |
 | No unsupported claim about the reader | 1 of 120 answers, 1 of 162 memories, and 11 that say too much | **No** |
 | No access by another reader | 0, in the isolation tests | Yes |
 | No corrected memory comes back | 0, in the tests of the gate and the writer | Yes |
@@ -231,6 +238,6 @@ Known and accepted: a cancelled choice has no row in the cost table, and a quote
    useful notes are refused.
 2. **Questions about own words** in colloquial Kannada and Hindi. Write new development cases first.
 3. **Extraction.** 30 of 142 facts are not stored, and 12 of 162 sentences say too much.
-4. **Accuracy of the answers**: about one of five has a false statement, for these AI judges.
+4. **Accuracy of the answers**: about one of five has a false statement, and in Kannada 11 of 28, for these AI judges.
 5. **People.** A reader of Kannada and a reader of Hindi must check the labels and the answers.
 6. A new sealed set is necessary for the next phase. This one is published and used.
