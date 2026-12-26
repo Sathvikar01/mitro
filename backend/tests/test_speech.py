@@ -9,7 +9,7 @@ import httpx
 from conftest import FakeSarvam, Reader, reply
 from fastapi.testclient import TestClient
 
-from serene_reads.ai.sarvam import CallLog, SarvamClient, SarvamError
+from mitro.ai.sarvam import CallLog, SarvamClient, SarvamError
 
 
 def record_voice(reader: Reader, book: str, **changes: Any) -> httpx.Response:
