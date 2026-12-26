@@ -31,6 +31,27 @@ Blind AI judges compared `ml-base` (before phase 6.2) with `ml-c1` (questions re
 Each set ran once, so small differences can be chance. The 95% target is **not met**. The search now finds the passage for most
 questions (Kannada: 27 of 27, before 20 of 27). So most errors that are left come from the answer step.
 
+## Where the errors come from
+
+From the saved answers and verdicts, 252 per run. The groups were made by a rule and not by a person.
+
+| Cause | Before | Candidate c1 |
+| --- | --- | --- |
+| The search did not find the passage | 31 | 6 |
+| The passage was found, and the answer has a false statement | 25 | 23 |
+| The passage was found, and the answer is incomplete | 9 | 12 |
+| The passage was found, and the app refused | 7 | 3 |
+| The book does not tell it yet, and the app said too much | 17 | 19 |
+| **A question about the reader's own words got the wrong source or the wrong words** | **3** | **10** |
+
+So c1 repaired the search, and it made questions about the reader's own words **worse: 18/21 right before, 11/21 with c1**. The one
+unsupported claim about the reader is in this group. The new English questions had shapes that the router did not know.
+
+**Repair, tested without a model.** On the 252 saved c1 questions, the router now finds 21 of 21 questions about own words (c1: 16) and
+takes none of the 231 others. The rules were written for these questions, so this number is not a fair test. The 29 English questions of
+the 6.1 closure set give the same result as before. The answers must still be measured. Not repaired: "before the goat scene" also shows
+a later remark.
+
 ## Speech
 
 | Measure | Result |
@@ -48,9 +69,9 @@ questions (Kannada: 27 of 27, before 20 of 27). So most errors that are left com
 | c1: English query with names from the read pages | Complete and judged. In `feature/6-2-language` |
 | c2: Kannada only | Ran, 36 answers, not judged |
 | c3 | Failed at the start: no database connection on a loaded computer. No data |
-| Commit `aa7f202`: ignore a draft before the status | Unit tests only. No model run |
+| After c1: ignore a draft before the status (`aa7f202`), router repair (`7b3b5d2`) | Unit tests and the router test above. No model run |
 | `lab/prompts/answer_v6-draft.md` | **Never run.** A draft for the errors of the answer step |
-| Streamed speech | In `feature/6-2-voice`. Unit tests only, no complete browser walk |
+| Streamed speech | In `feature/6-2-voice`. In Chromium with saved audio and a slow local server, the sound starts after 0.04 to 0.32 s, before all parts are there. Replay makes no new request, and a cut connection gives an error and a new try. Not tested with the live service in the browser |
 | Direct reasoning without translation, as a full comparison | Not done |
 | Voice questions from recording to answer | Not done |
 | Sealed set | **Not used.** SHA-256 `cf373b90f34227c0786fd165b24ebe3e96e06caaa9ef4aa2a17892a9b79547a4` |
