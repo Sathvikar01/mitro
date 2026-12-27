@@ -535,3 +535,18 @@ def test_a_book_without_read_text_gets_a_ready_answer(
     answer = reader.ask(book, QUESTION, answer_language=language).json()
     assert (answer["status"], answer["attempts"]) == ("not_in_text", 0)
     assert answer["answer"] and sarvam.calls(CHAT) == []
+
+
+def test_a_search_without_a_result_uses_the_last_pages(reader: Reader, sarvam: FakeSarvam) -> None:
+    """Both services fail, and Kannada words match nothing in an English book."""
+    book = reader.import_story()
+    reader.read_to(book, "brass lamp")
+    down = httpx.Response(500, json={"error": {"code": "internal_server_error"}})
+    sarvam.fail = {"/translate": down, "/v2/embeddings": down}
+    sarvam.chat = [cites("carried a brass lamp")]
+    answer = reader.ask(book, QUESTION).json()
+    assert (answer["status"], answer["citations"][0]["quote"]) == (
+        "answered",
+        "carried a brass lamp",
+    )
+    assert "mangoes" not in sarvam.prompts[0]

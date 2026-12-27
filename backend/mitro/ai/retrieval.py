@@ -20,6 +20,7 @@ from mitro.db import Connection
 MAX_CONTEXT_CHARS = 9000
 TOP_PASSAGES = 7
 WINDOW = 2  # Neighbours on each side.
+RECENT = 60  # The last passages, when a search finds nothing. `MAX_CONTEXT_CHARS` cuts them.
 _RANK_CONSTANT = 20
 
 _COLUMNS = "p.id, p.seq, p.content, p.kind, c.title as chapter_title"
@@ -132,6 +133,7 @@ def is_english(text: str) -> bool:
 async def search(
     conn: Connection, book_id: UUID, limit_seq: int, query: SearchQuery
 ) -> list[Passage]:
+    """The passages for the question. An empty list means that the reader has read no text."""
     params: dict[str, Any] = {"book": book_id, "limit": limit_seq, "query": query.english}
     rankings = [await (await conn.execute(_LEXICAL, params)).fetchall()]
     if query.vector:
@@ -145,6 +147,12 @@ async def search(
     # Neighbours give a short line of dialogue its meaning. They obey the same limit.
     steps = [step * side for step in range(1, WINDOW + 1) for side in (-1, 1)]
     wanted = best + [seq + step for step in steps for seq in best]
+    if not best:
+        # The words do not match, and the vectors or the translation failed. Most questions are
+        # about the last pages, so the answer can still come from the book.
+        recent = range(limit_seq, max(0, limit_seq - RECENT), -1)
+        found = await load(conn, book_id, list(recent), limit_seq=limit_seq)
+        return found if any(p.kind in ("text", "verse") for p in found) else []
     return await load(conn, book_id, wanted, limit_seq=limit_seq)
 
 
