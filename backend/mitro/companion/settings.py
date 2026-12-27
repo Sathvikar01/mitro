@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from typing import Any
 from uuid import UUID
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -18,6 +18,9 @@ async def get_settings(conn: Connection, reader_id: UUID) -> dict[str, Any]:
             " to_char(coalesce(s.brief_at, '08:00'::time), 'HH24:MI') as brief_at,"
             " coalesce(s.timezone, 'Asia/Kolkata') as timezone,"
             " coalesce(s.daily_minutes, 15) as daily_minutes, p.answer_language,"
+            # The first day on which a message may come again. A pause that is over is no pause.
+            " case when s.paused_until > (now() at time zone s.timezone)::date"
+            "  then s.paused_until end as paused_until,"
             " exists (select 1 from telegram_links l where l.reader_id = p.id) as linked"
             " from profiles p left join companion_settings s on s.reader_id = p.id where p.id = %s",
             (reader_id,),
@@ -60,6 +63,13 @@ async def update_settings(conn: Connection, reader_id: UUID, changes: dict[str, 
             "update briefings set stale = true where reader_id = %s and local_date = %s",
             (reader_id, day),
         )
+
+
+async def pause(conn: Connection, reader_id: UUID, days: int) -> None:
+    """No scheduled message for some days, and today is the first of them. 0 ends the pause."""
+    today = local_day((await get_settings(conn, reader_id))["timezone"])
+    until = today + timedelta(days=days) if days else None
+    await update_settings(conn, reader_id, {"paused_until": until})
 
 
 async def lock_briefings(conn: Connection, reader_id: UUID) -> None:

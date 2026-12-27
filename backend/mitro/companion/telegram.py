@@ -37,7 +37,7 @@ from mitro.companion.briefing import (
     spoken_text,
 )
 from mitro.companion.messages import Button, open_button, story_button, write_message
-from mitro.companion.replies import help_text, reply
+from mitro.companion.replies import ORDERS, choose_way, obey, reply
 from mitro.config import Settings
 from mitro.db import Connection, Database
 from mitro.errors import ApiError
@@ -314,12 +314,17 @@ async def _handle(
             return await telegram.send_text(chat_id, BAD_CODE)
         async with db.reader_tx(reader) as conn:
             language = (await prefs.get_settings(conn, reader))["answer_language"]
+            await prefs.pause(conn, reader, 0)  # A new link is a wish for messages.
         return await telegram.send_text(chat_id, _TEXT["linked"][language])
 
     async with db.service_tx() as conn:
         reader = await _value(conn, "select app.telegram_reader(%s) as value", chat_id)
     if reader is None:
         return await telegram.send_text(chat_id, UNKNOWN_CHAT)
+    if (way := choose_way(text)) in ORDERS:
+        async with db.reader_tx(reader) as conn:
+            order = await obey(conn, reader, way, text)
+        return await telegram.send_text(chat_id, order["text"])
     async with db.reader_tx(reader) as conn:
         language = (await prefs.get_settings(conn, reader))["answer_language"]
         if about := re.fullmatch(rf"/recap ({_ID})", text):
@@ -327,8 +332,6 @@ async def _handle(
             book, text = await get_book(conn, reader, UUID(about[1])), "/recap"
         else:
             book = await prefs.open_book(conn, reader)
-    if text.lower() in ("/start", "/help"):  # These need no open book.
-        return await telegram.send_text(chat_id, help_text(language))
     if book is None:
         return await telegram.send_text(chat_id, _TEXT["no_book"][language])
     link = open_button(telegram.settings.app_url, language, book["id"])

@@ -569,6 +569,7 @@ def next_day(sql: Any, reader: Reader, days: int = 1) -> None:
         "briefings set local_date = local_date - %s",
         "briefing_hides set local_date = local_date - %s",
         "reading_plans set local_date = local_date - %s",
+        "companion_settings set paused_until = paused_until - %s",
         # In two steps, or a day meets the row of the day before.
         f"deliveries set local_date = local_date - 5000, created_at = created_at - {old}",
         "deliveries set local_date = local_date + 5000 - %s",

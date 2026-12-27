@@ -186,7 +186,7 @@ function Result({
           </Link>
         </>
       )}
-      {reply.kind === "paused" && (
+      {["paused", "quiet", "resumed"].includes(reply.kind) && (
         <Link href="/settings" className="link mt-2 inline-block">
           Change this in Settings
         </Link>

@@ -281,7 +281,7 @@ export type Reply =
   | { kind: "recap"; text: string; recap: Recap }
   | { kind: "plan"; text: string; plan: Plan }
   | { kind: "answer"; text: string; answer: Answer }
-  | { kind: "noted" | "paused" | "help"; text: string };
+  | { kind: "noted" | "paused" | "quiet" | "resumed" | "help"; text: string };
 
 export type CompanionSettings = {
   push_enabled: boolean;
@@ -289,5 +289,7 @@ export type CompanionSettings = {
   timezone: string;
   daily_minutes: number;
   answer_language: Language;
+  /** The first day on which a message may come again, or null when there is no pause. */
+  paused_until: string | null;
   telegram: { available: boolean; linked: boolean };
 };

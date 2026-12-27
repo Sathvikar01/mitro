@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
+from datetime import date, timedelta
 from typing import Any
 
 import httpx
@@ -14,9 +16,13 @@ from conftest import (
     link,
     morning,
     next_day,
+    press,
     run_tick,
+    update,
 )
-from test_companion import brief
+from test_companion import brief, send
+
+from mitro.companion.pause import pause_days, wants_again
 
 
 def sent_on(reader: Reader, sarvam: FakeSarvam, sql: Any, days: range) -> dict[int, str]:
@@ -25,7 +31,9 @@ def sent_on(reader: Reader, sarvam: FakeSarvam, sql: Any, days: range) -> dict[i
     for day in days:
         next_day(sql, reader)
         sarvam.chat = [brief()]
-        if run_tick(reader)["sent"]:
+        counts = run_tick(reader)
+        assert counts["failed"] == 0  # On a silent day nothing is even begun.
+        if counts["sent"]:
             row = sql(
                 "select kind, about from deliveries where reader_id = %s"
                 " order by local_date desc limit 1",
@@ -129,3 +137,162 @@ def test_days_are_the_days_of_the_calendar_of_the_reader(
         reader.id,
     )
     assert run_tick(reader)["sent"] == 1 and "3 days" in telegram.text
+
+
+# Pause ------------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("text", "days"),
+    [
+        ("Not today", 1),
+        ("later.", 1),
+        ("remind me tomorrow", 1),
+        ("I’m busy today", 1),
+        ("no more messages today please", None),  # Not understood, so nothing is changed.
+        ("no messages today", 1),
+        ("pause", 7),
+        ("Please pause the messages", 7),
+        ("Pause for a week", 7),
+        ("stop the messages for three days", 3),
+        ("no messages for the next 2 weeks", 14),
+        ("take a break for a month", 30),
+        ("pause for 400 days", 30),
+        ("ಇವತ್ತು ಬೇಡ", 1),
+        ("ನಾಳೆ ನೆನಪಿಸಿ", 1),
+        ("ಮೂರು ದಿನ ಸಂದೇಶ ಬೇಡ", 3),
+        ("ಒಂದು ವಾರ ಬೇಡ", 7),
+        ("आज नहीं", 1),
+        ("कल याद दिलाना", 1),
+        ("एक हफ़्ते तक मैसेज मत भेजो", 7),
+        ("3 दिन रुको", 3),
+        ("/pause", 7),
+        ("/pause 3", 3),
+        ("/PAUSE for 0 days", 1),
+        ("no", None),
+        ("No, the steps were dark", None),
+        ("Later she found the letter", None),
+        ("Tomorrow the ferryman comes", None),
+        ("She needs a break for three days", None),
+        ("Three days without a message made me sad", None),
+        ("pause for 10 minutes", None),
+        ("ಇವತ್ತು ದೀಪ ಬೇಡ ಎಂದು ಮೀರಾ ಹೇಳಿದಳು", None),
+        ("आज नहीं तो कल वह लौटेगा", None),
+    ],
+)
+def test_a_wish_for_quiet_is_understood(text: str, days: int | None) -> None:
+    assert pause_days(text) == days
+
+
+@pytest.mark.parametrize(
+    ("text", "again"),
+    [
+        ("resume the messages", True),
+        ("Start again", True),
+        ("send me messages again", True),
+        ("ಮತ್ತೆ ಸಂದೇಶ ಕಳುಹಿಸಿ", True),
+        ("मैसेज फिर से शुरू करो", True),
+        ("She will resume her walk", False),
+        ("start", False),
+        ("The messages start again in the last chapter", False),
+    ],
+)
+def test_a_wish_for_messages_is_understood(text: str, again: bool) -> None:
+    assert wants_again(text) is again
+
+
+def test_a_pause_is_quiet_for_its_days_and_then_ends(
+    reader: Reader, sarvam: FakeSarvam, telegram: FakeTelegram, book: str, sql: Any
+) -> None:
+    chat = chat_id()
+    link(reader, chat)
+    next_day(sql, reader, 3)
+    run_tick(reader)
+    assert telegram.buttons["Pause for a week"] == "/pause 7"
+    press(reader, chat, "/pause 7")
+    assert telegram.text.startswith("No messages for 7 days.")
+    # Day 7 of the absence is day 4 of the pause. The message about it comes when the pause ends.
+    assert sent_on(reader, sarvam, sql, range(4, 16)) == {10: "away 7", 14: "away 14"}
+    assert reader.ok("GET", "/companion/settings")["paused_until"] is None
+
+
+def test_not_today_is_for_today_only_and_resume_ends_a_pause(
+    reader: Reader, sarvam: FakeSarvam, telegram: FakeTelegram, book: str, sql: Any
+) -> None:
+    chat = chat_id()
+    link(reader, chat)
+    next_day(sql, reader)
+    update(reader, chat, text="Not today")
+    assert "can come tomorrow" in telegram.text
+    assert run_tick(reader) == {"sent": 0, "failed": 0}
+    update(reader, chat, text="/resume")
+    assert "on again" in telegram.text
+    sarvam.chat = [brief()]
+    assert run_tick(reader)["sent"] == 1
+
+
+def test_an_order_about_messages_needs_no_book(reader: Reader, telegram: FakeTelegram) -> None:
+    chat = chat_id()
+    link(reader, chat)
+    for text, says in (("/pause", "7 days"), ("/resume", "on again"), ("stop it", "are off")):
+        update(reader, chat, text=text)
+        assert says in telegram.text
+
+
+def test_a_pause_never_turns_the_messages_on(
+    reader: Reader, telegram: FakeTelegram, book: str
+) -> None:
+    assert send(reader, book, "resume the messages")["text"].startswith("No Telegram chat")
+    link(reader, chat_id())
+    assert send(reader, book, "stop")["kind"] == "paused"
+    assert send(reader, book, "not today")["kind"] == "paused"
+    state = reader.ok("GET", "/companion/settings")
+    assert (state["push_enabled"], state["paused_until"]) == (False, None)
+    assert send(reader, book, "resume the messages")["kind"] == "resumed"
+    assert reader.ok("GET", "/companion/settings")["push_enabled"] is True
+    assert reader.ok("GET", "/history")["reflections"] == []
+
+
+def test_a_pause_in_the_settings_and_a_new_link_that_ends_it(
+    reader: Reader, telegram: FakeTelegram, sql: Any
+) -> None:
+    chat = chat_id()
+    link(reader, chat)
+    paused = reader.ok("PATCH", "/companion/settings", json={"pause_days": 7})["paused_until"]
+    today = sql("select (now() at time zone 'Asia/Kolkata')::date as day")[0]["day"]
+    assert date.fromisoformat(paused) == today + timedelta(days=7)
+    for bad in (-1, 31):
+        body = {"pause_days": bad}
+        assert reader.request("PATCH", "/companion/settings", json=body).status_code == 422
+    assert reader.ok("PATCH", "/companion/settings", json={"pause_days": 0})["paused_until"] is None
+    reader.ok("PATCH", "/companion/settings", json={"pause_days": 7})
+    update(reader, chat, text="/stop")
+    link(reader, chat)
+    assert reader.ok("GET", "/companion/settings")["paused_until"] is None
+
+
+def test_a_pause_stops_a_message_that_is_being_made(
+    reader: Reader, sarvam: FakeSarvam, telegram: FakeTelegram, book: str, sql: Any
+) -> None:
+    link(reader, chat_id())
+    next_day(sql, reader)
+
+    def pause_now(_: str) -> str:
+        sql("update companion_settings set paused_until = current_date + 5 where reader_id = %s",
+            reader.id)  # fmt: skip
+        return brief()
+
+    sarvam.chat = [pause_now]
+    before = len(telegram.sent)
+    assert run_tick(reader)["sent"] == 0 and len(telegram.sent) == before
+    # The briefing was made, and then held back.
+    rows = sql("select status, error_code from deliveries where reader_id = %s", reader.id)
+    assert rows == [{"status": "skipped", "error_code": "stopped"}]
+
+
+def test_a_reader_cannot_pause_someone_else(
+    reader: Reader, telegram: FakeTelegram, new_reader: Callable[[], Reader]
+) -> None:
+    link(reader, chat_id())
+    new_reader().ok("PATCH", "/companion/settings", json={"pause_days": 7})
+    assert reader.ok("GET", "/companion/settings")["paused_until"] is None

@@ -69,6 +69,11 @@ const lastRead = (reader) =>
     .filter(([, place]) => !place.completed_at)
     .sort(([, a], [, b]) => b.last_read_at.localeCompare(a.last_read_at))[0]?.[0];
 
+function pause(reader, days) {
+  const until = new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
+  reader.settings.paused_until = days ? until : null;
+}
+
 function planOf(reader, book) {
   const place = reader.places.get(book.id);
   if (!place || place.completed_at) return null;
@@ -424,17 +429,26 @@ const API = {
       const asked = { ...body, question: body.text, answer_language: reader.language };
       return { kind: "answer", text: "", answer: answer(reader, book, asked) };
     }
+    if (/^not today$/i.test(body.text.trim())) {
+      pause(reader, 1);
+      return { kind: "quiet", text: "No more messages today. The next one can come tomorrow." };
+    }
     return { kind: "noted", text: "I will keep this thought with the chapter." };
   },
   "GET /companion/settings": (reader) => ({
     ...reader.settings,
     answer_language: reader.language,
   }),
-  "PATCH /companion/settings": (reader, { body }) => ({
-    ...Object.assign(reader.settings, body),
-    answer_language: reader.language,
-  }),
-  "POST /companion/telegram/link": () => ({ url: "https://t.me/mitro_mock_bot?start=mock" }),
+  "PATCH /companion/settings": (reader, { body: { pause_days, ...changes } }) => {
+    Object.assign(reader.settings, changes);
+    if (pause_days !== undefined) pause(reader, pause_days);
+    return { ...reader.settings, answer_language: reader.language };
+  },
+  "POST /companion/telegram/link": (reader) => {
+    // The next look at the settings finds the chat linked.
+    reader.settings.telegram.linked = reader.settings.push_enabled = true;
+    return { url: "https://t.me/mitro_mock_bot?start=mock" };
+  },
   "DELETE /companion/telegram": (reader) => {
     reader.settings.telegram.linked = false;
   },

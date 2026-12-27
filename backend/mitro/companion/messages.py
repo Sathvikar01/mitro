@@ -21,6 +21,7 @@ LAST_STEP = "14"
 _BUTTONS = {
     "open": {"en": "Continue reading", "kn": "ಓದು ಮುಂದುವರಿಸಿ", "hi": "पढ़ना जारी रखें"},
     "story": {"en": "Story so far", "kn": "ಇಲ್ಲಿಯವರೆಗಿನ ಕಥೆ", "hi": "अब तक की कहानी"},
+    "pause": {"en": "Pause for a week", "kn": "ಒಂದು ವಾರ ವಿರಾಮ", "hi": "एक हफ़्ते का विराम"},
 }
 # The number stands there once, as a fact. There is no blame, and no question why.
 _AWAY = {
@@ -51,6 +52,10 @@ def story_button(language: str, book_id: UUID) -> Button:
     return _BUTTONS["story"][language], f"/recap {book_id}"
 
 
+def pause_button(language: str) -> Button:
+    return _BUTTONS["pause"][language], "/pause 7"
+
+
 async def write_message(
     conn: Connection, day: Day | None, kind: str, about: str | None, app_url: str
 ) -> Message | None:
@@ -74,8 +79,10 @@ async def _away(conn: Connection, day: Day, step: str | None, app_url: str) -> M
         return None  # The reader came back in the last seconds.
     place = place_and_time(await facts_of(conn, day), day.language)
     text = _AWAY[day.language].format(days=days, place=place)
-    if step == LAST_STEP:
-        text += f"\n\n{_LAST[day.language]}"
     book_id = day.book["id"]
     buttons = [open_button(app_url, day.language, book_id), story_button(day.language, book_id)]
+    if step == LAST_STEP:
+        text += f"\n\n{_LAST[day.language]}"
+    else:
+        buttons.append(pause_button(day.language))
     return Message("away", step, text, buttons)

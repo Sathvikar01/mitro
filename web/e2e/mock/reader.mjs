@@ -64,6 +64,7 @@ export function newReader(email) {
       brief_at: "07:30",
       timezone: "Asia/Kolkata",
       daily_minutes: 15,
+      paused_until: null,
       telegram: { available: true, linked: false },
     },
   };

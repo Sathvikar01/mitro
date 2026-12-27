@@ -12,6 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from mitro.auth import Reader
 from mitro.companion import briefing, connections, plan, recap, replies, settings, telegram
+from mitro.companion.pause import MAX_DAYS
 from mitro.errors import ApiError
 from mitro.events import IdempotencyKey, Language
 
@@ -36,6 +37,7 @@ class SettingsUpdate(BaseModel):
     timezone: Annotated[str, StringConstraints(max_length=60)] | None = None
     daily_minutes: int | None = Field(default=None, ge=5, le=180)
     answer_language: Language | None = None
+    pause_days: int | None = Field(default=None, ge=0, le=MAX_DAYS)  # 0 ends the pause.
 
 
 class BriefingWish(BaseModel):
@@ -142,7 +144,11 @@ async def update_settings(request: Request, reader: Reader, body: SettingsUpdate
     if not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", changes.get("brief_at", "08:00")):
         raise ApiError(422, "bad_time", "This is not a time of the day.")
     async with request.app.state.db.reader_tx(reader) as conn:
+        # The zone first: it decides which day is today.
+        days = changes.pop("pause_days", None)
         await settings.update_settings(conn, reader, changes)
+        if days is not None:
+            await settings.pause(conn, reader, days)
     return await _settings(request, reader)
 
 

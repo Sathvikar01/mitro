@@ -603,6 +603,16 @@ const groups = [
       await page.locator("html.dark").waitFor();
       expect(await page.getByRole("radio", { name: "हिन्दी" }).isChecked(), "Hindi was not kept");
     });
+    await step("messages pause for a week and start again", async () => {
+      // The mock links the chat at once, as if the reader had pressed Start in Telegram.
+      await button(page, "Connect Telegram").click();
+      await page.getByRole("link", { name: "Open Telegram" }).waitFor();
+      await page.reload();
+      await page.getByRole("button", { name: "Pause them for a week" }).click();
+      await page.getByText(/^No messages until \w+day, \d+ \w+\./).waitFor();
+      await page.getByRole("button", { name: "Start them again now" }).click();
+      await page.getByRole("button", { name: "Pause them for a week" }).waitFor();
+    });
     await step("all history can be deleted", async () => {
       await button(page, "Delete all history").click();
       await page.getByRole("dialog").getByRole("button", { name: "Delete all history" }).click();
