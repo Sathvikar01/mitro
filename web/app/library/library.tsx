@@ -126,13 +126,7 @@ const focusOn = (id: string) =>
   requestAnimationFrame(() => document.getElementById(id)?.focus({ preventScroll: true }));
 
 /** The open book first. The briefing and the week join it when they are ready. */
-function TodayView({
-  open,
-  onRemove,
-}: {
-  open: Book | undefined;
-  onRemove: () => void;
-}) {
+function TodayView({ open, onRemove }: { open: Book | undefined; onRemove: () => void }) {
   const path = todayPath(open?.id);
   const { mutate: mutateAny } = useSWRConfig();
   const {
