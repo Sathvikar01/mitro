@@ -2,7 +2,8 @@ import type { Metadata, Viewport } from "next";
 import {
   Anek_Devanagari,
   Anek_Kannada,
-  Anek_Latin,
+  Geist,
+  Newsreader,
   Tiro_Devanagari_Hindi,
   Tiro_Kannada,
 } from "next/font/google";
@@ -11,25 +12,32 @@ import { Providers } from "@/components/providers";
 
 import "./globals.css";
 
-const anek = Anek_Latin({ variable: "--font-anek", subsets: ["latin"] });
-const anekKannada = Anek_Kannada({
-  variable: "--font-anek-kannada",
+const ui = Geist({ variable: "--font-ui", subsets: ["latin"] });
+const serif = Newsreader({
+  variable: "--font-serif",
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  axes: ["opsz"],
+});
+// Kannada and Devanagari load only when a page has a letter of them.
+const uiKannada = Anek_Kannada({
+  variable: "--font-ui-kannada",
   subsets: ["kannada"],
   preload: false,
 });
-const anekDevanagari = Anek_Devanagari({
-  variable: "--font-anek-devanagari",
+const uiDevanagari = Anek_Devanagari({
+  variable: "--font-ui-devanagari",
   subsets: ["devanagari"],
   preload: false,
 });
-const tiro = Tiro_Kannada({
-  variable: "--font-tiro",
+const serifKannada = Tiro_Kannada({
+  variable: "--font-serif-kannada",
   weight: "400",
-  style: ["normal", "italic"],
-  subsets: ["latin"],
+  subsets: ["kannada"],
+  preload: false,
 });
-const tiroDevanagari = Tiro_Devanagari_Hindi({
-  variable: "--font-tiro-devanagari",
+const serifDevanagari = Tiro_Devanagari_Hindi({
+  variable: "--font-serif-devanagari",
   weight: "400",
   subsets: ["devanagari"],
   preload: false,
@@ -42,14 +50,15 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
+  viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#e6eeec" },
-    { media: "(prefers-color-scheme: dark)", color: "#142226" },
+    { media: "(prefers-color-scheme: light)", color: "#f7f8f5" },
+    { media: "(prefers-color-scheme: dark)", color: "#0f1b1b" },
   ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  const fonts = [anek, anekKannada, anekDevanagari, tiro, tiroDevanagari];
+  const fonts = [ui, serif, uiKannada, uiDevanagari, serifKannada, serifDevanagari];
   return (
     <html lang="en" suppressHydrationWarning className={fonts.map((f) => f.variable).join(" ")}>
       <body>

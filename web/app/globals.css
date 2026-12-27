@@ -4,80 +4,130 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Three voices, three inks: the book is ink, Mitro is peacock, the reader's marks are haldi. */
+/*
+ * Aqua Splash (PANTONE 14-4812) leads. The book is ink. Mitro speaks in deep teal. Aqua belongs to
+ * the reader: their place, their marks, and the water that every book floats on. Sand is time.
+ * docs/design/DESIGN.md has the contrast of each pair.
+ */
 :root {
-  --ground: #e6eeec;
-  --page: #fcfdfc;
-  --ink: #1f2d33;
-  --ink-soft: #52646a;
-  --rule: #c9d6d4;
-  --peacock: #0b5c6b;
-  --peacock-wash: #d8e9ea;
-  --haldi: #f6d569;
-  --haldi-soft: #fbeab0;
-  --madder: #a02c3a;
+  --paper: #f7f8f5;
+  --leaf: #ffffff;
+  --ink: #192b2a;
+  --soft: #536664;
+  --rule: #d5dcd8;
+  --field: #7d8f8c;
+  --teal: #163d3c;
+  --on-teal: #ffffff;
+  --voice: #1d5653;
+  --wash: #dcefeb;
+  --aqua: #80d1cf;
+  --mark: #c4e9e6;
+  --sand: #b7a58a;
+  --sand-text: #705f45;
+  --brick: #9a3b2e;
+  --on-brick: #ffffff;
+  --water: #80d1cf;
+  --water-lo: #6cc5c3;
+  --water-hi: #c8efec;
+  --on-water: #192b2a;
+  --lift: 0 18px 40px -18px rgb(22 61 60 / 0.35);
 
-  --background: var(--ground);
-  --foreground: var(--ink);
-  --card: var(--page);
-  --card-foreground: var(--ink);
-  --popover: var(--page);
-  --popover-foreground: var(--ink);
-  --primary: var(--peacock);
-  --primary-foreground: #ffffff;
-  --secondary: var(--peacock-wash);
-  --secondary-foreground: var(--peacock);
-  --muted: #dbe6e4;
-  --muted-foreground: var(--ink-soft);
-  --accent: var(--peacock-wash);
-  --accent-foreground: var(--ink);
-  --destructive: var(--madder);
-  --border: var(--rule);
-  --input: #9fb2b1;
-  --ring: var(--peacock);
-  --radius: 0.375rem;
+  --out: cubic-bezier(0.16, 1, 0.3, 1);
+  --swing: cubic-bezier(0.65, 0, 0.2, 1);
+}
+
+/* Not "sepia": Tailwind has a filter with that name. */
+.sepia-paper {
+  --paper: #efe6d4;
+  --leaf: #f8f1e3;
+  --ink: #33291c;
+  --soft: #675946;
+  --rule: #dbcfb8;
+  --field: #8f7f66;
+  --teal: #1f4644;
+  --voice: #1f514e;
+  --wash: #dce3d3;
+  --aqua: #6fbdb8;
+  --mark: #bbddd2;
+  --sand: #a8916c;
+  --sand-text: #6a5638;
+  --brick: #8f3427;
+  --water: #8ccbc3;
+  --water-lo: #7bbfb7;
+  --water-hi: #cfe8dc;
+  --on-water: #22302c;
+  color-scheme: light;
 }
 
 .dark {
-  --ground: #142226;
-  --page: #1a2b30;
-  --ink: #dbe5e3;
-  --ink-soft: #9fb3b5;
-  --rule: #30464c;
-  --peacock: #86cbd4;
-  --peacock-wash: #21404a;
-  --haldi: #7a6214;
-  --haldi-soft: #4f4316;
-  --madder: #f29aa4;
-
-  --primary-foreground: #0f2024;
-  --muted: #22363c;
-  --input: #55707a;
+  --paper: #0f1b1b;
+  --leaf: #162625;
+  --ink: #e3eae6;
+  --soft: #9db0ac;
+  --rule: #2a3d3b;
+  --field: #647a77;
+  --teal: #80d1cf;
+  --on-teal: #0f1b1b;
+  --voice: #9adad6;
+  --wash: #1c3836;
+  --aqua: #80d1cf;
+  --mark: #24524f;
+  --sand: #b7a58a;
+  --sand-text: #cbbb9f;
+  --brick: #f0a091;
+  --on-brick: #0f1b1b;
+  --water: #173f3e;
+  --water-lo: #123332;
+  --water-hi: #2a6361;
+  --on-water: #e9f2ef;
+  --lift: 0 18px 40px -18px rgb(0 0 0 / 0.8);
   color-scheme: dark;
 }
 
+:root {
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --popover: var(--leaf);
+  --popover-foreground: var(--ink);
+  --primary: var(--teal);
+  --primary-foreground: var(--on-teal);
+  --muted: var(--wash);
+  --muted-foreground: var(--soft);
+  --accent: var(--wash);
+  --accent-foreground: var(--ink);
+  --destructive: var(--brick);
+  --border: var(--rule);
+  --input: var(--field);
+  --ring: var(--voice);
+  --radius: 0.625rem;
+}
+
 @theme inline {
-  --color-ground: var(--ground);
-  --color-page: var(--page);
+  --color-paper: var(--paper);
+  --color-leaf: var(--leaf);
   --color-ink: var(--ink);
-  --color-ink-soft: var(--ink-soft);
+  --color-soft: var(--soft);
   --color-rule: var(--rule);
-  --color-peacock: var(--peacock);
-  --color-peacock-wash: var(--peacock-wash);
-  --color-haldi: var(--haldi);
-  --color-haldi-soft: var(--haldi-soft);
-  --color-madder: var(--madder);
+  --color-field: var(--field);
+  --color-teal: var(--teal);
+  --color-on-teal: var(--on-teal);
+  --color-voice: var(--voice);
+  --color-wash: var(--wash);
+  --color-aqua: var(--aqua);
+  --color-mark: var(--mark);
+  --color-sand: var(--sand);
+  --color-sand-text: var(--sand-text);
+  --color-brick: var(--brick);
+  --color-on-brick: var(--on-brick);
+  --color-water: var(--water);
+  --color-on-water: var(--on-water);
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
@@ -87,52 +137,108 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-xl: 0.875rem;
 
-  --font-sans: var(--font-anek), var(--font-anek-kannada), var(--font-anek-devanagari), sans-serif;
-  --font-book: var(--font-tiro), var(--font-tiro-devanagari), Georgia, serif;
+  --ease-out: var(--out);
+
+  --font-sans:
+    var(--font-ui), var(--font-ui-kannada), var(--font-ui-devanagari), system-ui, sans-serif;
+  --font-book:
+    var(--font-serif), var(--font-serif-kannada), var(--font-serif-devanagari), Georgia, serif;
   --font-heading: var(--font-book);
+
+  /* One scale. Interface text is never under 0.875rem. */
+  --text-small: 0.9375rem;
+  --text-small--line-height: 1.5;
+  --text-lead: clamp(1.125rem, 0.4vw + 1.02rem, 1.3125rem);
+  --text-lead--line-height: 1.55;
+  --text-title: clamp(1.5rem, 0.8vw + 1.3rem, 2rem);
+  --text-title--line-height: 1.2;
+  --text-page: clamp(2.5rem, 3.4vw + 1.5rem, 4.5rem);
+  --text-page--line-height: 1.04;
+  --text-hero: clamp(2.875rem, 6.2vw + 0.9rem, 7.25rem);
+  --text-hero--line-height: 0.98;
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
   }
   html {
     @apply font-sans;
     -webkit-text-size-adjust: 100%;
   }
   body {
-    @apply bg-ground text-ink text-[1.0625rem] leading-normal antialiased;
+    @apply bg-paper text-ink text-base leading-normal antialiased;
   }
   h1,
   h2,
   h3 {
     text-wrap: balance;
   }
-  ::selection {
-    background: var(--haldi);
-    color: var(--ink);
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
   }
-  @media (prefers-reduced-motion: reduce) {
-    *,
-    ::before,
-    ::after {
-      animation-duration: 0.01ms !important;
-      transition-duration: 0.01ms !important;
-      scroll-behavior: auto !important;
-    }
+  .on-water :focus-visible {
+    outline-color: var(--on-water);
+  }
+  ::selection {
+    background: var(--mark);
+    color: var(--ink);
   }
 }
 
 @layer components {
-  .book-text {
+  .display {
     font-family: var(--font-book);
+    font-weight: 380;
+    letter-spacing: -0.028em;
+    font-optical-sizing: auto;
+  }
+  .display:lang(kn),
+  .display:lang(hi) {
+    letter-spacing: 0;
+    line-height: 1.35;
+  }
+  /* A link in running text. Its line is drawn again on hover. */
+  .link {
+    color: var(--voice);
+    background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
+    padding-bottom: 0.1em;
+  }
+  .link {
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+  .link:hover {
+    animation: redraw 0.6s var(--out);
+  }
+  /* A finger needs more room than the line of text has. */
+  .tap {
+    position: relative;
+  }
+  .tap::after {
+    content: "";
+    position: absolute;
+    inset: -0.7rem -0.3rem;
+  }
+  .on-water .link {
+    color: inherit;
+  }
+  @keyframes redraw {
+    0% {
+      background-size: 0 1px;
+    }
+  }
+
+  .book-text {
+    font-family: var(--reading-face, var(--font-book));
     font-size: var(--reading-size, 1.25rem);
-    line-height: 1.68;
+    line-height: var(--reading-space, 1.65);
     hanging-punctuation: first last;
     overflow-wrap: break-word;
   }
@@ -140,19 +246,30 @@
     margin-top: 0.85em;
     text-wrap: pretty;
   }
+
+  /* A highlight is ink on the page: it is drawn from left to right, one time. */
   .mark {
-    background: var(--haldi-soft);
+    background: linear-gradient(var(--mark), var(--mark)) 0 0 / 100% 100% no-repeat;
     color: inherit;
     border-radius: 2px;
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
+  }
+  .mark[role="button"] {
     cursor: pointer;
+    animation: sweep 0.7s var(--swing);
   }
   .mark[data-note="true"] {
-    border-bottom: 2px solid var(--haldi);
+    border-bottom: 2px solid var(--voice);
   }
   .mark[data-pending="true"] {
-    background: var(--haldi);
+    animation: sweep 0.45s var(--swing);
+    box-shadow: 0 2px 0 var(--aqua);
+  }
+  @keyframes sweep {
+    0% {
+      background-size: 0 100%;
+    }
   }
   .found {
     animation: found 2.4s ease-out;
@@ -160,7 +277,509 @@
   @keyframes found {
     0%,
     55% {
-      background: var(--peacock-wash);
+      background: var(--wash);
+    }
+  }
+
+  /* ---- Water ---- */
+  .on-water {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    background: var(--water);
+    color: var(--on-water);
+  }
+  .water {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+  .water canvas {
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 1.2s ease;
+  }
+  .water canvas[data-ready="true"] {
+    opacity: 1;
+  }
+  .floats {
+    animation: floats 9s ease-in-out infinite alternate;
+  }
+  @keyframes floats {
+    from {
+      transform: translate3d(0, -5px, 0) rotate(-0.8deg);
+    }
+    to {
+      transform: translate3d(0, 7px, 0) rotate(0.9deg);
+    }
+  }
+
+  /* ---- Arrival ---- */
+  .rise {
+    animation: rise 0.9s var(--out) calc(var(--i, 0) * 70ms) both;
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(22px);
+    }
+  }
+  /* Lines of a display heading come up from behind their own baseline. */
+  .line {
+    display: block;
+    overflow: clip;
+    padding-bottom: 0.16em;
+    margin-bottom: -0.16em;
+  }
+  .line > span {
+    display: block;
+    animation: line 1.1s var(--out) calc(var(--i, 0) * 90ms) both;
+  }
+  @keyframes line {
+    from {
+      transform: translateY(112%) rotate(2deg);
+    }
+  }
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 5% entry 55%;
+    }
+  }
+
+  /* The tools come out of the selected line. */
+  .bar {
+    animation: bar 0.32s var(--out) both;
+  }
+  @keyframes bar {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.96);
+    }
+  }
+
+  .ripple {
+    transform-origin: center;
+    transform-box: fill-box;
+    animation: ripple 2.4s linear infinite both;
+  }
+  @keyframes ripple {
+    from {
+      opacity: 0.9;
+      transform: scale(0.04);
+    }
+    to {
+      opacity: 0;
+      transform: scale(1);
+    }
+  }
+
+  /* ---- Book jacket ---- */
+  .jacket {
+    position: relative;
+    display: block;
+    aspect-ratio: 2 / 3;
+    container-type: inline-size;
+    perspective: 900px;
+    filter: drop-shadow(0 14px 16px rgb(14 45 44 / 0.26));
+  }
+  .jacket-pages {
+    position: absolute;
+    inset: 1.2% 1% 1.2% 3%;
+    border-radius: 1px 3px 3px 1px;
+    background: #fbfaf5;
+    box-shadow:
+      inset 5px 0 9px -4px rgb(20 40 40 / 0.35),
+      1px 0 0 #e8e5da,
+      2px 0 0 #fbfaf5,
+      3px 0 0 #dedacd;
+  }
+  .jacket-cover {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 11cqw 9cqw 9cqw 13cqw;
+    border-radius: 1.2cqw 2.6cqw 2.6cqw 1.2cqw;
+    background: var(--cloth);
+    color: var(--print);
+    transform-origin: 0 50%;
+    transition: transform 0.8s var(--out);
+    backface-visibility: hidden;
+  }
+  /* The hinge of the cloth. */
+  .jacket-cover::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      rgb(255 255 255 / 0.16) 0,
+      transparent 2.5%,
+      transparent 5%,
+      rgb(10 30 30 / 0.28) 6.6%,
+      transparent 9%
+    );
+    pointer-events: none;
+  }
+  /* Dark cloth on dark water needs a lit edge. */
+  .dark .jacket {
+    filter: drop-shadow(0 14px 18px rgb(0 0 0 / 0.5));
+  }
+  .dark .jacket-cover {
+    box-shadow: inset 0 0 0 1px rgb(220 239 235 / 0.2);
+  }
+  .jacket-rings {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: currentColor;
+  }
+  .jacket[data-tone="aqua"] {
+    --cloth: #80d1cf;
+    --print: #16302f;
+    --ribbon: #163d3c;
+  }
+  .jacket[data-tone="teal"] {
+    --cloth: #163d3c;
+    --print: #dcefeb;
+    --ribbon: #80d1cf;
+  }
+  .jacket[data-tone="sand"] {
+    --cloth: #cbbca4;
+    --print: #2c2a22;
+    --ribbon: #1d5653;
+  }
+  .jacket[data-tone="mist"] {
+    --cloth: #dcefeb;
+    --print: #163d3c;
+    --ribbon: #1d5653;
+  }
+  .jacket[data-tone="ink"] {
+    --cloth: #20504e;
+    --print: #c4e9e6;
+    --ribbon: #cbbca4;
+  }
+  .jacket-ribbon {
+    position: absolute;
+    top: -1.5cqw;
+    right: 11cqw;
+    width: 6cqw;
+    height: calc(6% + var(--read) * 0.94);
+    background: var(--ribbon);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 3cqw), 0 100%);
+    transform-origin: top;
+    animation: ribbon 1.1s var(--out) 0.35s both;
+  }
+  @keyframes ribbon {
+    from {
+      transform: scaleY(0);
+    }
+  }
+  @media (hover: hover) {
+    .opens:hover .jacket-cover,
+    .opens:focus-visible .jacket-cover {
+      transform: rotateY(-26deg);
+    }
+  }
+  .opens:active .jacket-cover {
+    transform: rotateY(-34deg);
+  }
+
+  /* The jacket swings open and the reader goes into the page. */
+  .opening[data-open="true"] {
+    pointer-events: none;
+    animation: opening-away 0.5s ease 0.45s both;
+  }
+  .opening[data-open="true"] .jacket {
+    animation: opening-in 0.95s var(--swing) both;
+  }
+  .opening[data-open="true"] .jacket-cover {
+    transition: none;
+    animation: opening-cover 0.85s var(--swing) both;
+  }
+  @keyframes opening-away {
+    to {
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+  @keyframes opening-in {
+    to {
+      transform: translateX(8%) scale(2.6);
+    }
+  }
+  @keyframes opening-cover {
+    to {
+      transform: rotateY(-165deg);
+    }
+  }
+
+  /* ---- The book that opens while you scroll. --p goes from 0 to 1. ---- */
+  .story {
+    --p: 0;
+    height: 430svh;
+  }
+  .stage {
+    /* Each part of the scene has its own share of the scroll. */
+    --open: clamp(0, (var(--p) - 0.08) / 0.3, 1);
+    --leave: clamp(0, (var(--p) - 0.04) / 0.16, 1);
+    --draw: clamp(0, (var(--p) - 0.44) / 0.12, 1);
+    --ask: clamp(0, (var(--p) - 0.58) / 0.08, 1);
+    --answer: clamp(0, (var(--p) - 0.72) / 0.1, 1);
+    --w: min(31vw, 56svh);
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    min-height: 34rem;
+    perspective: 1800px;
+  }
+  .tome {
+    position: absolute;
+    top: 50%;
+    left: 60%;
+    width: var(--w);
+    aspect-ratio: 1 / 1.36;
+    margin-top: calc(var(--w) * -0.66);
+    transform-style: preserve-3d;
+    transform: translateX(calc(var(--open) * -21vw)) rotateX(calc((1 - var(--open)) * 16deg))
+      rotateY(calc((1 - var(--open)) * -24deg)) rotateZ(calc((1 - var(--open)) * 5deg));
+  }
+  .tome-leaf {
+    position: absolute;
+    inset: 0;
+    container-type: inline-size;
+    background: #fdfcf8;
+    color: #192b2a;
+    border-radius: 2px 6px 6px 2px;
+    box-shadow: inset 26px 0 34px -26px rgb(20 50 50 / 0.45);
+  }
+  .tome-block {
+    position: absolute;
+    inset: -1.5%;
+    border-radius: 3px 9px 9px 3px;
+    background: #163d3c;
+    transform: translateZ(-26px);
+    box-shadow: 0 50px 70px -20px rgb(10 50 50 / 0.5);
+  }
+  .tome-sheet {
+    position: absolute;
+    inset: 0;
+    border-radius: 2px 6px 6px 2px;
+    background: #efece2;
+  }
+  .tome-cover {
+    position: absolute;
+    inset: -1.5%;
+    transform-origin: 1.5% 50%;
+    transform-style: preserve-3d;
+    transform: translateZ(calc(5px - var(--open) * 5px)) rotateY(calc(var(--open) * -180deg));
+  }
+  .tome-cover > * {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    container-type: inline-size;
+    border-radius: 3px 9px 9px 3px;
+    overflow: hidden;
+  }
+  .tome-front {
+    background: #163d3c;
+    color: #dcefeb;
+  }
+  .tome-inside {
+    transform: rotateY(180deg);
+    background: #80d1cf;
+  }
+  /* Two loose pages follow the cover. Each one lands on top of the one before it. */
+  .tome-page {
+    --from: 0.18;
+    --turn: clamp(0, (var(--p) - var(--from)) / 0.24, 1);
+    position: absolute;
+    inset: 0;
+    transform-origin: 0 50%;
+    transform-style: preserve-3d;
+    transform: translateZ(calc(1px + var(--turn) * 6px)) rotateY(calc(var(--turn) * -180deg));
+  }
+  .tome-page[data-first="true"] {
+    --from: 0.14;
+    transform: translateZ(3px) rotateY(calc(var(--turn) * -180deg));
+  }
+  .tome-page > * {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    container-type: inline-size;
+    border-radius: 2px 6px 6px 2px;
+    background: #fbf9f2;
+    box-shadow: inset 20px 0 30px -24px rgb(20 50 50 / 0.4);
+  }
+  .tome-page > .tome-back {
+    transform: rotateY(180deg);
+    border-radius: 6px 2px 2px 6px;
+    background: #fdfcf8;
+    color: #192b2a;
+    box-shadow: inset -26px 0 34px -26px rgb(20 50 50 / 0.45);
+  }
+  .story-mark {
+    background: linear-gradient(#a9dedb, #a9dedb) 0 0 / calc(var(--draw) * 100%) 100% no-repeat;
+    color: inherit;
+  }
+  .story-head {
+    opacity: calc(1 - var(--leave));
+    transform: translateY(calc(var(--leave) * -14vh));
+  }
+  .story-ask,
+  .story-answer {
+    opacity: var(--at);
+    transform: translateY(calc((1 - var(--at)) * 26px));
+  }
+  .story-ask {
+    --at: var(--ask);
+  }
+  .story-answer {
+    --at: var(--answer);
+  }
+  .story-note {
+    position: absolute;
+    top: 50%;
+    left: calc(60% - 21vw + var(--w) + 2.6vw);
+    right: 3.5vw;
+    transform: translateY(-50%);
+  }
+  @media (max-width: 63.99rem) {
+    .stage {
+      --w: min(74vw, 46svh);
+    }
+    .tome {
+      left: 50%;
+      top: auto;
+      bottom: calc(var(--w) * -0.42);
+      margin: 0 0 0 calc(var(--w) * -0.5);
+      transform: translateY(calc(var(--open) * -40svh)) scale(calc(1 + var(--open) * 0.12))
+        rotateX(calc((1 - var(--open)) * 22deg)) rotateY(calc((1 - var(--open)) * -16deg))
+        rotateZ(calc((1 - var(--open)) * 4deg));
+    }
+    .story-note {
+      top: auto;
+      bottom: max(1rem, env(safe-area-inset-bottom));
+      left: 1rem;
+      right: 1rem;
+      transform: none;
+      max-width: 34rem;
+      margin-inline: auto;
+    }
+  }
+
+  /* ---- Movement between pages ---- */
+  ::view-transition-group(.jacket-move) {
+    animation-duration: 0.55s;
+    animation-timing-function: var(--swing);
+  }
+  ::view-transition-old(.page-out) {
+    animation: page-out 0.16s ease both;
+  }
+  ::view-transition-new(.page-in) {
+    animation: page-in 0.5s var(--out) 0.08s both;
+  }
+  ::view-transition-group(.nav-line) {
+    animation-duration: 0.45s;
+    animation-timing-function: var(--out);
+  }
+  @keyframes page-out {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes page-in {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+  /* A new reading light spreads from the button that was pressed. */
+  :root[data-light]::view-transition-old(root),
+  :root[data-light]::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  :root[data-light]::view-transition-new(root) {
+    animation: light 0.7s var(--swing) both;
+  }
+  @keyframes light {
+    from {
+      clip-path: circle(0 at var(--x) var(--y));
+    }
+    to {
+      clip-path: circle(150vmax at var(--x) var(--y));
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after,
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .floats,
+  .reveal {
+    animation: none !important;
+  }
+  /* The whole scene at once: the promise, the open book, and the answer. */
+  .story {
+    --p: 1;
+    height: auto;
+  }
+  .stage {
+    position: relative;
+    height: auto;
+    padding-bottom: 3rem;
+  }
+  .story-head {
+    position: relative;
+    inset: auto;
+    opacity: 1;
+    transform: none;
+    translate: 0 0;
+    padding-top: 3rem;
+  }
+  .tome {
+    position: relative;
+    inset: auto;
+    margin: 4rem auto 2rem;
+    transform: none;
+  }
+  .story-note {
+    position: relative;
+    inset: auto;
+    margin: 0 1rem;
+    transform: none;
+  }
+  @media (min-width: 64rem) {
+    .tome {
+      margin-left: 36%;
+    }
+    .story-note {
+      position: absolute;
+      left: calc(36% + var(--w) + 2.6vw);
+      right: 3.5vw;
+      bottom: 8rem;
+      margin: 0;
     }
   }
 }

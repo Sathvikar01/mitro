@@ -55,7 +55,6 @@ export function CorrectMemory({
             aria-label="Your version"
             placeholder="In any language, in your own words"
             onChange={(event) => setText(event.target.value)}
-            className="min-h-24 text-base md:text-base"
           />
           <DialogFooter>
             <DialogClose render={<Button type="button" variant="outline" />}>Cancel</DialogClose>
