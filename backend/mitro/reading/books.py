@@ -6,7 +6,8 @@ from typing import Any
 from uuid import UUID
 
 from mitro import events
-from mitro.ai.sarvam import CallLog, SarvamClient, SarvamError
+from mitro.ai.limits import enforce_limits
+from mitro.ai.sarvam import EMBEDDING_PER_TOKEN, CallLog, SarvamClient, SarvamError
 from mitro.db import Connection, Database
 from mitro.errors import ApiError, not_found
 from mitro.ingestion import BuiltBook, IngestionError, build_book, parse_file
@@ -121,7 +122,15 @@ async def import_book(
         if await _exists(conn, book_id):
             return await get_book(conn, reader_id, book_id), False
     log = CallLog()
-    await add_embeddings(built, sarvam, log)
+    # About four characters for a token. Three keeps the hold above the cost.
+    hold = sum(len(p["content"]) for p in built.passages) / 3 * EMBEDDING_PER_TOKEN
+    try:
+        async with db.reader_tx(reader_id) as conn:
+            await enforce_limits(conn, reader_id, sarvam, log, hold)
+    except ApiError:
+        logger.info("no paid vectors for book %s: a limit is reached", book_id)
+    else:
+        await add_embeddings(built, sarvam, log)
     async with db.reader_tx(reader_id) as conn:
         created = await insert_book(conn, built)
         if created:

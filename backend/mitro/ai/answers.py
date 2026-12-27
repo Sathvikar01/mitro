@@ -10,6 +10,7 @@ from uuid import UUID
 
 from mitro import events
 from mitro.ai import retrieval
+from mitro.ai.limits import enforce_limits
 from mitro.ai.prompts import (
     ANSWER_PROMPT,
     MEMORY_ANSWER_PROMPT,
@@ -18,7 +19,13 @@ from mitro.ai.prompts import (
 )
 from mitro.ai.retrieval import Passage, SearchQuery
 from mitro.ai.routing import choose_route
-from mitro.ai.sarvam import CallLog, SarvamClient, SarvamError
+from mitro.ai.sarvam import (
+    HOLD_ANSWER,
+    TRANSLATE_PER_CHARACTER,
+    CallLog,
+    SarvamClient,
+    SarvamError,
+)
 from mitro.ai.validation import (
     FROM_MEMORY_ANSWER,
     NOTHING_KEPT_ANSWER,
@@ -125,7 +132,8 @@ async def answer_question(
                 conn, reader_id, earlier["event_id"], earlier["payload"]
             )
             return _response(event, earlier, notes, log)
-        await enforce_limits(conn, reader_id, sarvam)
+        hold = _most(question, _topic(selected))
+        await enforce_limits(conn, reader_id, sarvam, log, hold)
 
     try:
         route = choose_route(
@@ -140,10 +148,9 @@ async def answer_question(
         )  # fmt: skip
     finally:
         # Cost and errors are saved also when no answer comes back.
-        if log.rows:
-            async with db.reader_tx(reader_id) as conn:
-                saved = CallLog(log.request_id, list(log.rows))
-                await saved.save(conn, reader_id)
+        async with db.reader_tx(reader_id) as conn:
+            saved = CallLog(log.request_id, list(log.rows))
+            await saved.save(conn, reader_id)
 
     checked, notes = produced.checked, produced.notes()
     async with (db.writer_tx if notes else db.reader_tx)(reader_id) as conn:
@@ -203,7 +210,7 @@ async def _produce(
     if route == "spoiler_request":
         return Produced(CheckedAnswer("declined_spoiler", SPOILER_ANSWER[language]))
 
-    words = "\n".join(text for _, text in selected)[:400]
+    words = _topic(selected)
     use_memory = sarvam.settings.memory_enabled and route != "translate_selection"
     # Only the words of the question count. In the selected words, "I said" belongs to a character.
     can_ask = use_memory and question.preset is None
@@ -399,6 +406,22 @@ async def _recall(
     return result
 
 
+def _topic(selected: list[tuple[Passage, str]]) -> str:
+    return "\n".join(text for _, text in selected)[:400]
+
+
+def _most(question: Question, words: str) -> float:
+    """What the answer may cost. To translate a long question costs more than to answer it."""
+    if not words:
+        parts = [question.text]
+    elif question.preset:
+        parts = [words, question.text]
+    else:  # With the selected words, for the reader's own words, and for the wider search.
+        parts = [f"{question.text}\n{words}", question.text, question.text]
+    translated = sum(len(part) for part in parts if not retrieval.is_english(part))
+    return HOLD_ANSWER + translated * TRANSLATE_PER_CHARACTER
+
+
 async def _prepare(sarvam: SarvamClient, log: CallLog, text: str) -> SearchQuery:
     return await retrieval.prepare_query(text, retrieval.is_english(text), sarvam, log)
 
@@ -568,26 +591,6 @@ async def _load_selection(
         quote = utf16_slice(row["content"], selection.start_offset, selection.end_offset)
         result.append((Passage(**row), quote))
     return sorted(result, key=lambda item: item[0].seq)
-
-
-async def enforce_limits(conn: Connection, reader_id: UUID, sarvam: SarvamClient) -> None:
-    row = await (
-        await conn.execute(
-            "select count(*) filter (where created_at > now() - interval '1 minute') as minute,"
-            " count(*) as day, app.spend_today_inr() as spend from model_calls"
-            " where reader_id = %s and created_at > now() - interval '1 day'",
-            (reader_id,),
-        )
-    ).fetchone()
-    if row and row["minute"] >= sarvam.settings.minute_call_limit:
-        raise ApiError(429, "too_fast", "Too many questions in one minute. Wait a moment.")
-    if row and row["spend"] >= sarvam.settings.daily_spend_limit_inr:
-        raise ApiError(429, "daily_limit", "Answers and audio are used up for today. Keep reading.")
-    if row and row["day"] >= sarvam.settings.daily_call_limit:
-        raise ApiError(429, "daily_limit", "You reached today's limit for answers and audio.")
-    started = await (await conn.execute("select app.count_paid_start() as n")).fetchone()
-    if started and started["n"] > sarvam.settings.minute_call_limit:
-        raise ApiError(429, "too_fast", "Too many questions in one minute. Wait a moment.")
 
 
 def _response(

@@ -31,6 +31,13 @@ STT_PER_SECOND = 0.49 / 60
 TTS_PER_CHARACTER = 2 / 1000
 TRANSLATE_PER_CHARACTER = 2 / 1000
 
+# What one request holds before it starts, in INR. Each is above the normal cost of all its calls.
+HOLD_ANSWER = 0.2
+HOLD_SCENE = 0.05
+HOLD_CONNECTION = 0.1
+HOLD_MEMORY = 0.1
+HOLD_ONE_VECTOR = 0.002
+
 
 class SarvamError(Exception):
     """Sarvam did not give a usable result. `code` is safe to log and to show."""
@@ -65,6 +72,11 @@ class CallLog:
                 f"insert into model_calls ({columns}) values ({marks})", list(values.values())
             )
         self.rows.clear()
+        await self.settle(conn)
+
+    async def settle(self, conn: Connection) -> None:
+        """The request pays nothing more. What it held is free again for others."""
+        await conn.execute("select app.settle_payment(%s)", (self.request_id,))
 
 
 @dataclass(frozen=True, slots=True)
