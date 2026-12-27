@@ -7,11 +7,11 @@ import { buttonVariants } from "@/components/ui/button";
 const PROMISES = [
   {
     title: "It answers from your pages",
-    text: "Mitro looks only at the book up to your place. Each answer shows the words that support it. If the pages do not say, it tells you so.",
+    text: "Mitro searches only the pages up to your place, and an answer about the book quotes the words it uses. If the pages do not say, it is made to tell you so.",
   },
   {
     title: "It tries not to spoil the story",
-    text: "Answers stop at the last page you read, and we check them for names you have not met yet. A language model can still remember a famous book, so no check is perfect.",
+    text: "Mitro searches no further than your place, and we check answers for names you have not met yet. A language model can still remember a famous book, so no check is perfect.",
   },
   {
     title: "It keeps what you did",
