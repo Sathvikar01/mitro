@@ -1,142 +1,120 @@
 import Link from "next/link";
 
-import { SampleAudio } from "@/components/sample-audio";
-import { SiteHeader } from "@/components/site-header";
+import { Wordmark } from "@/components/brand";
+import { Jacket } from "@/components/jacket";
+import { Story } from "@/components/story";
 import { buttonVariants } from "@/components/ui/button";
 
-const PROMISES = [
-  {
-    title: "It answers from your pages",
-    text: "Mitro searches only the pages up to your place, and an answer about the book quotes the words it uses. If the pages do not say, it is made to tell you so.",
-  },
-  {
-    title: "It tries not to spoil the story",
-    text: "Mitro searches no further than your place, and we check answers for names you have not met yet. A language model can still remember a famous book, so no check is perfect.",
-  },
-  {
-    title: "It keeps what you did",
-    text: "Your place, highlights, notes and questions wait for you on every device. You can delete any of them.",
-  },
-];
+const WIDE = "mx-auto max-w-[90rem] px-5 sm:px-8 lg:px-12";
 
 const BOOKS = [
-  { title: "Alice’s Adventures in Wonderland", author: "Lewis Carroll, 1865" },
-  { title: "The Home and the World", author: "Rabindranath Tagore, English translation of 1919" },
+  {
+    id: "alice",
+    title: "Alice's Adventures in Wonderland",
+    author: "Lewis Carroll",
+    about: "1865",
+  },
+  {
+    id: "home",
+    title: "The Home and the World",
+    author: "Rabindranath Tagore",
+    about: "English translation of 1919",
+  },
+  { id: "yours", title: "Your own book", author: "EPUB, PDF or text", about: "Only you see it" },
 ];
 
 export default function LandingPage() {
   return (
     <>
-      <SiteHeader />
       <main>
-        <div className="mx-auto grid max-w-6xl items-end gap-x-12 gap-y-6 px-4 pt-10 pb-10 sm:px-8 lg:grid-cols-[minmax(0,1fr)_21rem] lg:pt-14">
-          <h1 className="font-book text-[clamp(2.75rem,7vw,5rem)] leading-[1.04] tracking-[-0.02em]">
-            Read in English.
-            <br />
-            Ask in Kannada.
-          </h1>
-          <div>
-            <p className="text-lg text-pretty">
-              Select a passage and ask about it, by voice or by typing, in Kannada, Hindi or
-              English. The answer appears in the margin.
+        <Story />
+
+        <section className={`${WIDE} grid gap-y-24 py-28 lg:gap-y-40 lg:py-44`}>
+          <div className="reveal grid gap-8 lg:grid-cols-[7fr_5fr] lg:items-end lg:gap-16">
+            <h2 className="display text-page max-w-[13ch]">It answers from your pages.</h2>
+            <p className="text-lead max-w-[46ch] text-pretty">
+              Mitro searches only the pages up to your place, and an answer about the book quotes
+              the words it uses. If the pages do not say, it is made to tell you so.
             </p>
-            <Link
-              href="/library"
-              className={buttonVariants({ size: "lg", className: "mt-4 h-11 px-5 text-base" })}
+          </div>
+
+          <div className="reveal grid gap-10 lg:grid-cols-[5fr_7fr] lg:items-center lg:gap-16">
+            <div className="max-w-[46ch] lg:order-2 lg:justify-self-end">
+              <h2 className="display text-page">It tries not to spoil the story.</h2>
+              <p className="text-lead mt-6 text-pretty">
+                Mitro searches no further than your place, and we check answers for names you have
+                not met yet. A language model can still remember a famous book, so no check is
+                perfect.
+              </p>
+            </div>
+            {/* The pages before the ribbon are open to Mitro. The pages after it stay closed. */}
+            <svg
+              viewBox="0 0 480 220"
+              role="img"
+              aria-label="A row of pages. Mitro sees the pages before your ribbon only."
+              className="w-full"
             >
-              Start reading
-            </Link>
+              {Array.from({ length: 24 }, (_, page) => (
+                <rect
+                  key={page}
+                  x={page * 20 + 2}
+                  y={34 + Math.abs(Math.sin(page * 1.7)) * 12}
+                  width="13"
+                  height={150 - Math.abs(Math.sin(page * 1.7)) * 12}
+                  rx="2"
+                  fill={page < 10 ? "var(--aqua)" : "none"}
+                  stroke={page < 10 ? "none" : "var(--field)"}
+                />
+              ))}
+              <path d="M193 0h14v214l-7-9-7 9z" fill="var(--teal)" />
+            </svg>
           </div>
-        </div>
 
-        <section
-          aria-label="An example from chapter one of Alice"
-          className="mx-auto grid max-w-6xl lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-x-12 lg:px-8"
-        >
-          <div className="bg-page px-5 pt-10 pb-12 sm:px-12 lg:rounded-t-lg lg:px-16">
-            <div className="book-text mx-auto max-w-[36rem]">
-              <h2 className="text-[1.4em] leading-snug">Down the Rabbit-Hole</h2>
-              <p>
-                <span className="max-lg:hidden">
-                  There was nothing so very remarkable in that; nor did Alice think it so very much
-                  out of the way to hear the Rabbit say to itself, “Oh dear! Oh dear! I shall be
-                  late!” (when she thought it over afterwards, it occurred to her that she ought to
-                  have wondered at this, but at the time it all seemed quite natural);{" "}
-                </span>
-                <span className="lg:hidden">… </span>
-                but when the Rabbit actually{" "}
-                <mark className="mark" data-pending="true">
-                  took a watch out of its waistcoat-pocket
-                </mark>
-                , and looked at it, and then hurried on, Alice started to her feet, for it flashed
-                across her mind that she had never before seen a rabbit with either a
-                waistcoat-pocket, or a watch to take out of it
-                <span className="lg:hidden"> …</span>
-                <span className="max-lg:hidden">
-                  , and burning with curiosity, she ran across the field after it, and fortunately
-                  was just in time to see it pop down a large rabbit-hole under the hedge.
-                </span>
-              </p>
-              <p className="max-lg:hidden">
-                In another moment down went Alice after it, never once considering how in the world
-                she was to get out again.
-              </p>
-            </div>
+          <div className="reveal grid gap-8 lg:grid-cols-[7fr_5fr] lg:items-end lg:gap-16">
+            <h2 className="display text-page max-w-[14ch]">
+              It keeps <mark className="mark">what you did</mark>.
+            </h2>
+            <p className="text-lead max-w-[46ch] text-pretty">
+              Your place, highlights, notes and questions wait for you on every device. You can
+              correct what Mitro remembers, and you can delete any of it.
+            </p>
           </div>
-          <aside className="px-5 pt-8 pb-12 sm:px-12 lg:px-0 lg:pt-24">
-            <p lang="kn" className="font-book text-xl">
-              ಮೊಲ ತನ್ನ ಜೇಬಿನಿಂದ ಏನು ತೆಗೆಯಿತು?
-            </p>
-            <p className="text-ink-soft">“What did the rabbit take out of its pocket?”</p>
-            <p lang="kn" className="font-book text-peacock mt-5 text-xl leading-relaxed">
-              ಮೊಲ ತನ್ನ ಸೊಂಟದ ಜೇಬಿನಿಂದ ಒಂದು ಗಡಿಯಾರವನ್ನು ತೆಗೆಯಿತು. ಆ ಗಡಿಯಾರವನ್ನು ನೋಡಿ ಆಲಿಸ್ ಆಶ್ಚರ್ಯಚಕಿತಳಾದಳು.
-            </p>
-            <div className="mt-4">
-              <SampleAudio />
-            </div>
-            <p className="text-ink-soft mt-4 text-[0.9375rem]">
-              This is a real answer from Mitro, with its real voice.
-            </p>
-          </aside>
         </section>
 
-        <section className="bg-page">
-          <dl className="mx-auto grid max-w-6xl gap-x-12 gap-y-10 px-5 py-16 sm:px-8 md:grid-cols-3">
-            {PROMISES.map((promise) => (
-              <div key={promise.title}>
-                <dt className="font-book text-2xl leading-snug">{promise.title}</dt>
-                <dd className="mt-2 max-w-[38ch] text-pretty">{promise.text}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-
-        <section className="mx-auto max-w-6xl px-5 py-16 sm:px-8">
-          <h2 className="text-lg">
-            Two books are ready, or import your own EPUB, PDF or text file.
-          </h2>
-          <ul className="mt-6 space-y-6">
-            {BOOKS.map((book) => (
-              <li key={book.title}>
-                <p className="font-book text-[clamp(1.75rem,4.5vw,3rem)] leading-tight">
-                  {book.title}
-                </p>
-                <p className="text-ink-soft">{book.author}</p>
-              </li>
-            ))}
-          </ul>
-          <Link
-            href="/library"
-            className={buttonVariants({ size: "lg", className: "mt-8 h-11 px-5 text-base" })}
-          >
-            Start reading
-          </Link>
+        <section className="bg-wash">
+          <div className={`${WIDE} grid gap-14 py-24 lg:grid-cols-[4fr_8fr] lg:gap-20 lg:py-36`}>
+            <div>
+              <h2 className="display text-page">Two books are ready. Or bring yours.</h2>
+              <Link href="/today" className={buttonVariants({ size: "lg", className: "mt-10" })}>
+                Start reading
+              </Link>
+            </div>
+            <ul className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 sm:gap-x-10">
+              {BOOKS.map((book) => (
+                <li key={book.id} className="reveal max-sm:last:hidden">
+                  <Link href="/library" className="opens block rounded-sm">
+                    <Jacket
+                      book={{ ...book, furthest_seq: null, passage_count: 1 }}
+                      moves={false}
+                    />
+                    <span className="font-book mt-5 block text-xl leading-snug">{book.title}</span>
+                    <span className="text-soft text-small">
+                      {book.author}, {book.about}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
         </section>
       </main>
-      <footer className="text-ink-soft mx-auto max-w-6xl px-5 pb-12 text-[0.9375rem] sm:px-8">
-        <p className="max-w-[60ch] text-pretty">
-          The book is always in dark ink and Mitro is always in blue, so you can see who is
-          speaking. Mitro can be wrong. Its language and speech models come from Sarvam AI.
+      <footer
+        className={`${WIDE} flex flex-col gap-6 py-14 sm:flex-row sm:items-end sm:justify-between`}
+      >
+        <Wordmark />
+        <p className="text-soft text-small max-w-[52ch] text-pretty">
+          Mitro can be wrong, so each answer shows the words it comes from. Its language and speech
+          models come from Sarvam AI.
         </p>
       </footer>
     </>

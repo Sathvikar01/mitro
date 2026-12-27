@@ -19,10 +19,10 @@ const PROBLEMS: Record<string, string> = {
   email_address_invalid: "Check the email address.",
 };
 
-export function SignInForm({ next }: { next: string }) {
+export function SignInForm({ next, isNew }: { next: string; isNew: boolean }) {
   const account = useAccount();
   const router = useRouter();
-  const [creating, setCreating] = useState(false);
+  const [creating, setCreating] = useState(isNew);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 
@@ -51,7 +51,11 @@ export function SignInForm({ next }: { next: string }) {
   const action = creating ? "Create account" : "Sign in";
   return (
     <>
-      <h1 className="font-book text-4xl">{action}</h1>
+      <h1 key={action} className="display text-page">
+        <span className="line">
+          <span>{action}</span>
+        </span>
+      </h1>
       {/* "post": a click before the script is ready must not put the password in the address. */}
       <form
         method="post"
@@ -63,14 +67,7 @@ export function SignInForm({ next }: { next: string }) {
       >
         <div className="space-y-2">
           <Label htmlFor="email">Email</Label>
-          <Input
-            id="email"
-            name="email"
-            type="email"
-            autoComplete="email"
-            required
-            className="bg-page h-11 text-base"
-          />
+          <Input id="email" name="email" type="email" autoComplete="email" required />
         </div>
         <div className="space-y-2">
           <Label htmlFor="password">Password</Label>
@@ -82,29 +79,28 @@ export function SignInForm({ next }: { next: string }) {
             autoComplete={creating ? "new-password" : "current-password"}
             aria-describedby={creating ? "password-help" : undefined}
             required
-            className="bg-page h-11 text-base"
           />
           {creating && (
-            <p id="password-help" className="text-ink-soft text-[0.9375rem]">
+            <p id="password-help" className="text-soft text-small">
               8 characters or more.
             </p>
           )}
         </div>
         {problem && (
-          <p role="alert" className="text-madder">
+          <p role="alert" className="text-brick">
             {problem}
           </p>
         )}
-        <Button type="submit" size="lg" disabled={busy} className="h-11 w-full text-base">
+        <Button type="submit" size="lg" disabled={busy} className="w-full">
           {busy ? "One moment…" : action}
         </Button>
       </form>
       {!creating && <Forgot />}
-      <p className="mt-6">
+      <p className="mt-5">
         {creating ? "You have an account?" : "New to Mitro?"}{" "}
         <button
           type="button"
-          className="text-peacock underline underline-offset-4"
+          className="link tap"
           onClick={() => {
             setCreating(!creating);
             setProblem(null);
@@ -114,7 +110,7 @@ export function SignInForm({ next }: { next: string }) {
         </button>
       </p>
       {creating && (
-        <p className="text-ink-soft mt-6 text-[0.9375rem] text-pretty">
+        <p className="text-soft text-small mt-6 text-pretty">
           Mitro saves your place, highlights, notes and questions, so that you can return to them.
           Your questions and voice recordings go to Sarvam AI to make the answer. We keep the text
           of a voice question, not the recording.
@@ -152,15 +148,10 @@ function Forgot() {
 
   return (
     <div className="mt-6">
-      <button
-        type="button"
-        disabled={busy}
-        className="text-peacock underline underline-offset-4"
-        onClick={reset}
-      >
+      <button type="button" disabled={busy} className="link tap" onClick={reset}>
         Forgot password?
       </button>
-      <p role="status" className="text-ink-soft mt-2 text-[0.9375rem] text-pretty">
+      <p role="status" className="text-soft text-small mt-1 text-pretty">
         {message}
       </p>
     </div>
