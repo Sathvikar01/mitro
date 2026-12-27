@@ -15,6 +15,7 @@ from mitro.ai.answers import Question, answer_question
 from mitro.ai.sarvam import SarvamClient
 from mitro.companion import settings
 from mitro.companion.plan import make_plan, minutes_in, plan_text
+from mitro.companion.recap import make_recap, recap_text
 from mitro.db import Database
 from mitro.reading.books import get_book
 
@@ -41,9 +42,14 @@ _PAUSED = {
     "hi": "मैसेज बंद हैं। आपकी ब्रीफ़िंग ऐप में मिलती रहेगी।",
 }
 
-Way = Literal["paused", "help", "plan", "answer", "noted"]
+Way = Literal["paused", "help", "recap", "plan", "answer", "noted"]
 # The menu of the bot, in the order that it shows. scripts/setup_telegram.py sends it to Telegram.
 COMMANDS: dict[str, dict[str, str]] = {
+    "recap": {
+        "en": "The story so far, up to your page",
+        "kn": "ನಿಮ್ಮ ಪುಟದವರೆಗಿನ ಕಥೆ",
+        "hi": "आपके पन्ने तक की कहानी",
+    },
     "help": {
         "en": "What you can write here",
         "kn": "ಇಲ್ಲಿ ಏನು ಬರೆಯಬಹುದು",
@@ -55,7 +61,26 @@ COMMANDS: dict[str, dict[str, str]] = {
         "hi": "संदेश बंद करें",
     },
 }
-_WAY_OF: dict[str, Way] = {"stop": "paused"}
+_WAY_OF: dict[str, Way] = {"stop": "paused", "recap": "recap"}
+# The whole text must be the wish. "This summary of her life is sad" is a thought.
+_RECAP = re.compile(
+    r"^\W*(?:(?:please|can you|could you|i want|i need|give|show|tell|send|me|us|a|an|the|my|short"
+    r"|quick|full)\s+)*(?:recap|summary|story so far|story (?:up ?to|till|until) (?:here|now)"
+    r"|what (?:has )?happened (?:so far|till now|until now|up to now)"
+    r"|remind me what (?:has )?happened(?: so far)?"
+    r"|summari[sz]e (?:it|this|(?:the|my) (?:story|book))(?: for me)?)"
+    r"(?:\s+(?:so far|please|(?:up ?to|till|until|of) (?:(?:the )?(?:story|book)|here|now|my page"
+    r"|where i(?: have|'ve)? (?:read|stopped|am|got))))*\W*$"
+    r"|^\W*(?:(?:ನನಗೆ|ದಯವಿಟ್ಟು)\s+)?(?:(?:ಇಲ್ಲಿಯವರೆಗಿನ|ಇದುವರೆಗಿನ|ಈವರೆಗಿನ)\s+)?(?:ಕಥೆಯ\s+)?ಸಾರಾಂಶ"
+    r"(?:\s+(?:ಕೊಡಿ|ಕೊಡು|ಹೇಳಿ|ಹೇಳು|ಬೇಕು))?\W*$"
+    r"|^\W*(?:ಇಲ್ಲಿಯವರೆಗಿನ|ಇದುವರೆಗಿನ|ಈವರೆಗಿನ)\s+ಕಥೆ(?:\s+(?:ಕೊಡಿ|ಹೇಳಿ|ಹೇಳು|ಬೇಕು|ಏನು))?\W*$"
+    r"|^\W*(?:ಇಲ್ಲಿಯವರೆಗೆ|ಇದುವರೆಗೆ|ಈವರೆಗೆ)\s+ಏನಾಯಿತು\W*$"
+    r"|^\W*(?:(?:मुझे|कृपया)\s+)?(?:(?:अब|यहाँ|यहां) तक (?:की|का)\s+)(?:कहानी|सारांश)"
+    r"(?:\s+(?:बताओ|बताइए|बताएं|सुनाओ|सुनाइए|दो|दीजिए|चाहिए|क्या है))?\W*$"
+    r"|^\W*(?:(?:मुझे|कृपया)\s+)?(?:कहानी का\s+)?सारांश(?:\s+(?:बताओ|बताइए|दो|दीजिए|चाहिए))?\W*$"
+    r"|^\W*(?:अब|यहाँ|यहां) तक क्या(?: क्या)? हुआ\W*$",
+    re.IGNORECASE,
+)
 _HELP = {
     "en": "Ask about your book, by typing or by voice. Say “I have ten minutes” for a plan. Any"
     " other words are kept as your thought about the book.",
@@ -77,6 +102,8 @@ def choose_way(text: str) -> Way:
         return _WAY_OF.get(command[1].lower(), "help")
     if _STOP.match(text):
         return "paused"
+    if _RECAP.match(text):
+        return "recap"
     if minutes_in(text):
         return "plan"
     return "answer" if _ASKS.search(text) else "noted"
@@ -133,6 +160,9 @@ async def reply(
                 passage_id=book["current_passage_id"],
             )
             return {"kind": way, "text": _NOTED[language]}
+    if way == "recap":
+        recap = await make_recap(db, sarvam, reader_id, book_id, language)
+        return {"kind": way, "text": recap_text(recap), "recap": recap}
     question = Question(
         text=text[:600],
         answer_language=language,

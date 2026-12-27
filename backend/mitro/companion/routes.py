@@ -11,7 +11,7 @@ from fastapi import APIRouter, Header, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from mitro.auth import Reader
-from mitro.companion import briefing, connections, plan, replies, settings, telegram
+from mitro.companion import briefing, connections, plan, recap, replies, settings, telegram
 from mitro.errors import ApiError
 from mitro.events import IdempotencyKey, Language
 
@@ -43,6 +43,12 @@ class BriefingWish(BaseModel):
 
     book_id: UUID | None = None
     story: bool = False
+
+
+class RecapWish(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    book_id: UUID | None = None
 
 
 class BriefingHide(BaseModel):
@@ -88,6 +94,14 @@ async def speak_briefing(request: Request, reader: Reader, briefing_id: UUID) ->
     state = request.app.state
     audio = await briefing.speak_briefing(state.db, state.sarvam, reader, briefing_id)
     return Response(audio, media_type="audio/mpeg", headers={"cache-control": "private, no-store"})
+
+
+@router.post("/companion/recap")
+async def make_recap(
+    request: Request, reader: Reader, body: RecapWish | None = None
+) -> dict[str, Any]:
+    state, wish = request.app.state, body or RecapWish()
+    return await recap.make_recap(state.db, state.sarvam, reader, wish.book_id)
 
 
 @router.post("/companion/replies")

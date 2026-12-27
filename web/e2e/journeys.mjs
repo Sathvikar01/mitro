@@ -492,6 +492,23 @@ const groups = [
       problems.length = 0; // The browser itself reports the lost sound.
     });
   }),
+  group("story so far", WIDE, async ({ page, step }) => {
+    const story = page.getByRole("region", { name: "The story so far" });
+    await step("tells the newest chapter first, then the missing ones", async () => {
+      await signIn(page, "reader");
+      await story.getByRole("button", { name: "Tell me the story" }).click();
+      await story.getByText("This mocked text tells").waitFor();
+      const first = await story.getByRole("listitem").filter({ hasText: "mocked text" }).count();
+      await story.getByRole("button", { name: "Write the missing chapters" }).click();
+      await story.getByText("This mocked text tells").nth(first).waitFor();
+      await story.getByRole("button").waitFor({ state: "detached" }); // No chapter is missing.
+    });
+    await step("a quotation opens its page", async () => {
+      await story.getByRole("link").first().click();
+      await page.waitForURL(/\/read\/.*\?at=\d+/);
+      await page.getByText("Your place in the book is kept.").waitFor();
+    });
+  }),
   group("journal", WIDE, async ({ page, step }) => {
     const entry = (words) => page.getByRole("listitem").filter({ hasText: words }).first();
     await step("shows the words and where they come from", async () => {

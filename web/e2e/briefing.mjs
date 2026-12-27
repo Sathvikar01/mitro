@@ -224,8 +224,8 @@ await step("a refused story part and lost sound leave a readable briefing", asyn
   await briefing().getByText("At your place, the book says").waitFor();
   await button("Listen").click();
   await briefing().getByText("Audio is not available now. Read the text.").waitFor();
-  await button("Add the story so far").click();
-  await button("Add the story so far").waitFor();
+  await button("Add the last scene").click();
+  await button("Add the last scene").waitFor();
   await briefing().getByText("could not write").waitFor();
   await shot("7-no-sound-no-story");
   await walk("POST", "speech/true");

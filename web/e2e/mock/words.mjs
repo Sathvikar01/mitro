@@ -98,3 +98,25 @@ export function briefingFor({ reader, book, place, plan, chapterAt }) {
     story: known || reader.story ? "ready" : "available",
   };
 }
+
+/** The first request writes only the newest chapter, so that the page shows how to get the rest. */
+export function recapFor(reader, book, place) {
+  const read = book.chapters.filter((c) => c.first_seq <= place.furthest_seq);
+  const chapters = reader.told.has(book.id) ? read : read.slice(-1);
+  reader.told.add(book.id);
+  return {
+    book_id: book.id,
+    book_title: book.title,
+    language: reader.language,
+    chapters: chapters.map((chapter) => {
+      const passage = chapter.passages.find((p) => p.kind !== "heading") ?? chapter.passages[0];
+      return {
+        chapter: chapter.ordinal,
+        title: chapter.title,
+        text: `This mocked text tells what happens in ${chapter.title}, up to your page.`,
+        quotes: [{ seq: passage.seq, quote: passage.content.split(" ").slice(0, 12).join(" ") }],
+      };
+    }),
+    more: chapters.length < read.length,
+  };
+}

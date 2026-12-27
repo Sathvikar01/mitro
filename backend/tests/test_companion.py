@@ -713,7 +713,6 @@ def test_the_time_of_the_reader_is_understood(text: str, minutes: int | None) ->
         ("/stop", "paused"),
         ("/help", "help"),
         ("/sotp", "help"),
-        ("/recap please", "help"),
     ],
 )
 def test_a_reply_goes_one_way(text: str, way: str) -> None:
@@ -1310,6 +1309,8 @@ def test_a_stranger_cannot_touch_the_companion(
     briefing = make(reader)["id"]
     hide = {"book_id": ids[0], "hidden": True}
     reader.ok("PUT", "/companion/briefing/hidden", json=hide)
+    sarvam.chat = ["bad", "bad"]
+    assert reader.request("POST", "/companion/recap").status_code == 503  # It leaves a row.
     link(reader, chat_id())
     reader.ok("POST", "/companion/telegram/link")
     sql("insert into deliveries (reader_id, channel, local_date, status)"

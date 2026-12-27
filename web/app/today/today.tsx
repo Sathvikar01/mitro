@@ -10,6 +10,7 @@ import { Loading, Problem } from "@/components/loading";
 import { SiteHeader } from "@/components/site-header";
 import { BriefingView } from "@/components/today/briefing";
 import { ReplyToBriefing } from "@/components/today/reply";
+import { StorySoFar } from "@/components/today/story";
 import { Week } from "@/components/today/week";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Waterline } from "@/components/voice/waterline";
@@ -191,6 +192,7 @@ function Day({
               </button>
             </p>
           )}
+          {today && <StorySoFar key={`story ${open.id}`} bookId={open.id} />}
           {today && (
             <ReplyToBriefing
               key={open.id}

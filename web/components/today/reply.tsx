@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { type FormEvent, useRef, useState } from "react";
 
 import { AnswerView } from "@/components/reader/answer-view";
+import { Chapters } from "@/components/today/story";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -163,6 +164,7 @@ function Result({
       </div>
     );
   }
+  if (reply.kind === "recap") return <Chapters recap={reply.recap} />;
   return (
     <div className="mt-5">
       <p

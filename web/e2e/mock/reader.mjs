@@ -55,6 +55,7 @@ export function newReader(email) {
     connections: [],
     hidden: new Set(),
     written: new Set(),
+    told: new Set(),
     story: false,
     plan: null,
     week: Array(7).fill(false),

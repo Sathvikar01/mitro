@@ -113,6 +113,7 @@ async def delete_history(conn: Connection, reader_id: UUID, book_id: UUID | None
         "reading_progress",
         "briefings",
         "briefing_scenes",
+        "chapter_recaps",
         "briefing_hides",
         "reading_plans",
     ):

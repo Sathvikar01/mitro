@@ -40,6 +40,7 @@ from mitro.companion.replies import help_text, reply
 from mitro.config import Settings
 from mitro.db import Connection, Database
 from mitro.errors import ApiError
+from mitro.reading.books import get_book
 
 log = logging.getLogger(__name__)
 # At INFO, httpx logs each address, and an address of Telegram holds the bot token.
@@ -52,6 +53,7 @@ MAX_WAIT_SECONDS = 5  # A longer wait is for the next run of the schedule, not f
 TYPING_SECONDS = 4.5  # Telegram shows "typing" for five seconds.
 # The words of a button, and what it opens (an address) or sends (a command).
 Button = tuple[str, str]
+_ID = r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}"
 _KEYS = UUID("5e5e1a7e-0000-4000-8000-0000000be11e")
 
 _TEXT = {
@@ -66,6 +68,7 @@ _TEXT = {
         "hi": "पहले ऐप में कोई किताब खोलिए। फिर मैं यहाँ मदद कर सकती हूँ।",
     },
     "resume": {"en": "Continue reading", "kn": "ಓದು ಮುಂದುವರಿಸಿ", "hi": "पढ़ना जारी रखें"},
+    "story": {"en": "Story so far", "kn": "ಇಲ್ಲಿಯವರೆಗಿನ ಕಥೆ", "hi": "अब तक की कहानी"},
 }
 UNKNOWN_CHAT = "Open Mitro, go to Settings and choose Telegram to link this chat."
 ASK = (
@@ -276,7 +279,10 @@ async def receive(
     try:
         if isinstance(press, dict):
             await telegram.answer_press(str(press.get("id")))
-        await _handle(db, sarvam, telegram, chat_id, number, message)
+        try:
+            await _handle(db, sarvam, telegram, chat_id, number, message)
+        except ApiError as error:  # For example, the book of an old button is deleted.
+            await telegram.send_text(chat_id, str(error))
     except TelegramError as error:
         log.warning("telegram reply failed: %s", error.code)
 
@@ -319,7 +325,11 @@ async def _handle(
         return await telegram.send_text(chat_id, UNKNOWN_CHAT)
     async with db.reader_tx(reader) as conn:
         language = (await prefs.get_settings(conn, reader))["answer_language"]
-        book = await prefs.open_book(conn, reader)
+        if about := re.fullmatch(rf"/recap ({_ID})", text):
+            # The button of an older message: the book of that message, also a finished one.
+            book, text = await get_book(conn, reader, UUID(about[1])), "/recap"
+        else:
+            book = await prefs.open_book(conn, reader)
     if text.lower() in ("/start", "/help"):  # These need no open book.
         return await telegram.send_text(chat_id, help_text(language))
     if book is None:
@@ -370,6 +380,10 @@ def _open_button(telegram: Telegram, language: str, book_id: UUID) -> Button:
     return _TEXT["resume"][language], f"{telegram.settings.app_url}/read/{book_id}"
 
 
+def _story_button(language: str, book_id: UUID) -> Button:
+    return _TEXT["story"][language], f"/recap {book_id}"
+
+
 async def _value(conn: Connection, query: str, *params: Any) -> Any:
     row = await (await conn.execute(query, params)).fetchone()
     return row["value"] if row else None
@@ -414,7 +428,10 @@ async def _deliver(
             if day and await is_hidden(conn, day):
                 return "skipped", "hidden"
         briefing = await make_briefing(db, sarvam, reader)
-        buttons = [_open_button(telegram, briefing["language"], briefing["book_id"])]
+        buttons = [
+            _open_button(telegram, briefing["language"], briefing["book_id"]),
+            _story_button(briefing["language"], briefing["book_id"]),
+        ]
         text = spoken_text(briefing["parts"])
         audio: bytes | None = None
         with contextlib.suppress(ApiError):

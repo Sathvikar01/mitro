@@ -16,7 +16,7 @@ import path from "node:path";
 
 import { makeText } from "./books.mjs";
 import { ago, chapterAt, citation, newReader } from "./reader.mjs";
-import { answerFor, briefingFor } from "./words.mjs";
+import { answerFor, briefingFor, recapFor } from "./words.mjs";
 
 const PORT = Number(process.argv[2] ?? 4010);
 const MODEL = Number(process.env.MOCK_DELAY ?? 700); // Long enough to see the waiting states.
@@ -403,6 +403,13 @@ const API = {
   "POST /companion/briefings/:id/audio": async () => {
     await slow(MODEL / 2);
     return SOUND;
+  },
+  "POST /companion/recap": async (reader, { body }) => {
+    await slow(MODEL);
+    const book = bookOf(reader, body.book_id);
+    const place = reader.places.get(book.id);
+    if (!place) throw new Refused(409, "nothing_to_retell", "Read a few pages first.");
+    return recapFor(reader, book, place);
   },
   "POST /companion/replies": async (reader, { body }) => {
     await slow(MODEL);

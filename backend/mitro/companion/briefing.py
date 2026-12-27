@@ -441,7 +441,7 @@ async def _write(
 ) -> CheckedBrief | None:
     messages = [
         {"role": "system", "content": brief_system_prompt(language, _SCENE_SIZE[language])},
-        {"role": "user", "content": _user_message(passages)},
+        {"role": "user", "content": passages_message(passages)},
     ]
     for _ in range(2):
         try:
@@ -450,7 +450,11 @@ async def _write(
             return None  # The place and the time are still true, so the briefing is only shorter.
         try:
             checked = check_brief(raw, passages, language)
-            await _refuse_unread_names(db, reader_id, book, language, passages, checked)
+            written = [checked.scene, checked.question]
+            await refuse_unread_names(
+                db, reader_id, book["id"], book["furthest_seq"], language, passages, written,
+                checked.names,
+            )  # fmt: skip
             return checked
         except InvalidAnswer as problem:
             log.rows[-1].update(status="invalid_output", error_code="invalid_brief")
@@ -464,7 +468,7 @@ async def _write(
     return None
 
 
-def _user_message(passages: list[Passage]) -> str:
+def passages_message(passages: list[Passage]) -> str:
     """No note goes in here. With notes, a question once told the reader's idea as the story."""
     return "\n\n".join(
         f'<passage ref="P{i}">\n{inert(p.content)}\n</passage>'
@@ -504,8 +508,7 @@ def check_brief(raw: str, passages: list[Passage], language: str) -> CheckedBrie
     if not {"SCENE", "CITATIONS", "QUESTION"} <= sections.keys():
         raise InvalidAnswer("The reply did not follow the required layout.")
     sources = {f"P{i}": p.content for i, p in enumerate(passages, start=1)}
-    names = [n.strip(" .") for n in re.split(r"[,\n]", sections.get("NAMES", ""))]
-    names = [n for n in names if 1 < len(n) < 60]
+    names = names_in(sections)
     scene = check_prose(sections["SCENE"], language, 420, names)
     quotes = find_citations(sections["CITATIONS"], sources)
     if not quotes:
@@ -515,37 +518,46 @@ def check_brief(raw: str, passages: list[Passage], language: str) -> CheckedBrie
     question = check_prose(sections["QUESTION"], language, 200, names)
     if not question.endswith("?") or len(sentences(question)) != 1:
         raise InvalidAnswer("QUESTION must be one sentence that ends with a question mark.")
-    if _FIRST_PERSON.search(f"{scene} {question}"):
+    check_retelling(scene, names, question)
+    return CheckedBrief(scene, quotes, question, names)
+
+
+def names_in(sections: dict[str, str]) -> list[str]:
+    names = [n.strip(" .") for n in re.split(r"[,\n]", sections.get("NAMES", ""))]
+    return [n for n in names if 1 < len(n) < 60]
+
+
+def check_retelling(told: str, names: list[str], asked: str = "") -> None:
+    """Rules for a text that tells the story again, and for the question behind it."""
+    if _FIRST_PERSON.search(f"{told} {asked}"):
         raise InvalidAnswer(
             "You are not a person in the book. Do not write I, me or my in any language. Where the"
             " text says I, write the narrator; where it says my husband, the narrator's husband."
         )
-    if re.search(r"[\u0900-\u0963\u0C80-\u0CFF][A-Za-z]", f"{scene} {question}"):
+    if re.search(r"[\u0900-\u0963\u0C80-\u0CFF][A-Za-z]", f"{told} {asked}"):
         raise InvalidAnswer("Do not mix two scripts in one word. Use another word for it.")
-    if names and not any(name in scene for name in names):
+    if names and not any(name in told for name in names):
         # A name in another script is often a different name: Bimala became "Bindali".
         raise InvalidAnswer("Write each name in English letters, as the passages spell it.")
-    return CheckedBrief(scene, quotes, question, names)
 
 
-async def _refuse_unread_names(
+async def refuse_unread_names(
     db: Database,
     reader_id: UUID,
-    book: dict[str, Any],
+    book_id: UUID,
+    limit_seq: int,
     language: str,
     passages: list[Passage],
-    checked: CheckedBrief,
+    written: list[str],
+    names: list[str],
 ) -> None:
-    written = [checked.scene, checked.question]
-    names = list(checked.names)
+    """A name that the book uses only after `limit_seq` comes from what the model remembers."""
     if language == "en":
-        names += [name for text in written for name in latin_names(text)]
+        names = names + [name for text in written for name in latin_names(text)]
     openers = re.findall(r"(?:^|[.!?] )([A-Z][a-z]+)", " ".join(written))
     known = " ".join(p.content for p in passages)
     async with db.reader_tx(reader_id) as conn:
-        leaked = await retrieval.leaked_names(
-            conn, book["id"], book["furthest_seq"], names, known, openers
-        )
+        leaked = await retrieval.leaked_names(conn, book_id, limit_seq, names, known, openers)
     if leaked:
         raise InvalidAnswer(
             "The reply used a name that the passages do not contain. Use only what they say."
