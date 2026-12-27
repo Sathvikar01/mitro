@@ -1,10 +1,11 @@
 "use client";
 
-import { FileUp } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 
+import { UploadIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
+import { Waterline } from "@/components/voice/waterline";
 import { messageOf, send } from "@/lib/api";
 import type { Book } from "@/lib/types";
 
@@ -51,13 +52,15 @@ export function ImportBook({ onImported }: { onImported: () => void }) {
         setOver(false);
         void take(event.dataTransfer.files[0]);
       }}
-      className="border-input data-[over=true]:bg-peacock-wash mt-14 rounded-lg border border-dashed px-6 py-7"
+      className="bg-wash data-[over=true]:bg-aqua grid gap-x-16 gap-y-6 rounded-xl p-6 transition-colors duration-300 data-[over=true]:text-[#14302f] sm:p-10 md:grid-cols-[1fr_auto] md:items-center"
     >
-      <h2 className="font-book text-2xl">Bring your own book</h2>
-      <p className="mt-1 max-w-[52ch] text-pretty">
-        Drop an EPUB, a PDF with real text, or a plain text file here. The limit is 4 MB. Only you
-        can see the books you import.
-      </p>
+      <div>
+        <h2 className="display text-title">Bring your own book</h2>
+        <p className="mt-2 max-w-[52ch] text-pretty">
+          Drop an EPUB, a PDF with real text, or a plain text file here. The limit is 4 MB. Only you
+          can see the books you import.
+        </p>
+      </div>
       <input
         ref={input}
         type="file"
@@ -70,23 +73,20 @@ export function ImportBook({ onImported }: { onImported: () => void }) {
           event.target.value = "";
         }}
       />
-      <Button
-        variant="outline"
-        size="lg"
-        className="bg-page mt-4 h-11 text-base"
-        disabled={busy !== null}
-        onClick={() => input.current?.click()}
-      >
-        <FileUp />
+      <Button size="lg" disabled={busy !== null} onClick={() => input.current?.click()}>
+        <UploadIcon />
         {busy ? "Preparing your book…" : "Choose a file"}
       </Button>
       {busy && (
-        <p role="status" className="text-ink-soft mt-3">
-          Finding the chapters in {busy}. A long book can take half a minute.
-        </p>
+        <div role="status" className="md:col-span-2">
+          <Waterline line={{ mode: "thinking" }} />
+          <p className="mt-3">
+            Finding the chapters in {busy}. A long book can take half a minute.
+          </p>
+        </div>
       )}
       {problem && (
-        <p role="alert" className="text-madder mt-3">
+        <p role="alert" className="text-brick md:col-span-2">
           {problem}
         </p>
       )}

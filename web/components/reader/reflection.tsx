@@ -35,7 +35,11 @@ export function Reflection(props: { bookId: string; passageId: string; sessionId
   }
 
   if (state === "saved") {
-    return <p role="status">Your reflection is saved. You can find it in History.</p>;
+    return (
+      <p role="status" className="rise text-lead">
+        Your reflection is saved. You can find it in History.
+      </p>
+    );
   }
   return (
     <form
@@ -44,7 +48,7 @@ export function Reflection(props: { bookId: string; passageId: string; sessionId
         void save();
       }}
     >
-      <label htmlFor="reflection" className="block">
+      <label htmlFor="reflection" className="display text-title block">
         What stays with you from this chapter?
       </label>
       <Textarea
@@ -54,17 +58,16 @@ export function Reflection(props: { bookId: string; passageId: string; sessionId
         maxLength={4000}
         placeholder="In any language, in your own words"
         onChange={(event) => setText(event.target.value)}
-        className="mt-2 min-h-24 text-base md:text-base"
+        className="mt-5"
       />
       {problem && (
-        <p role="alert" className="text-madder mt-2">
+        <p role="alert" className="text-brick mt-2">
           {problem}
         </p>
       )}
       <Button
         type="submit"
         variant="outline"
-        size="lg"
         className="mt-3"
         disabled={!text.trim() || state === "saving"}
       >

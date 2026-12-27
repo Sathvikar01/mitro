@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 
+import { Band } from "@/components/band";
 import { RequireReader } from "@/components/require-reader";
-import { SiteHeader } from "@/components/site-header";
+import { Page } from "@/components/site-header";
+import { COLUMN } from "@/lib/column";
 
 import { Settings } from "./settings";
 
@@ -9,13 +11,13 @@ export const metadata: Metadata = { title: "Settings" };
 
 export default function SettingsPage() {
   return (
-    <>
-      <SiteHeader />
-      <main className="mx-auto max-w-3xl px-4 pt-8 pb-24 sm:px-8">
+    <Page water>
+      <Band title="Settings" />
+      <div className={`${COLUMN} pt-10 md:pt-14`}>
         <RequireReader>
           <Settings />
         </RequireReader>
-      </main>
-    </>
+      </div>
+    </Page>
   );
 }

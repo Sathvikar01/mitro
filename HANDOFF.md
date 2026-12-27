@@ -1,7 +1,7 @@
 # Handoff
 
 Read this page first. It tells you what the project is, where it stands, how to run it, and what to do
-next. State on 2026-12-26, after phases 2.1 to 5.
+next. State on 2026-12-27, after phase 9 (the redesign).
 
 ## In one minute
 
@@ -23,7 +23,14 @@ two books that you read.
 | Phase 6.1: memory quality | Measured on a sealed set. [Report](docs/phase-6-1-report.md) |
 | Phase 6.1.1: better use of memory | Measured on a new sealed set. 90% use is not reached. [Report](docs/phase-6-1-1-report.md) |
 | Phase 6.1 closure: questions about own words | A router and the reader's exact words. [Report](docs/phase-6-1-closure-report.md) |
+| Phase 6.2: languages and streamed speech | **Not in `main`.** The language gate failed: 171 of 252, limit 179. See "Open work" |
+| Phase 6.3: a briefing that brings the reader back | Done and live. [Report](docs/reports/phase-6-3/README.md) |
+| Phase 7: run control of answers | In `main`. [Report](docs/phase-7-report.md) |
+| Phase 9: new design | In `main`. [Design](docs/design/DESIGN.md), [audit and speed](docs/design/audit.md) |
 | Largest open point | No real person has used the app in a complete, agreed session |
+
+**`main` is ahead of the live app.** A merge does not deploy. Before the next deployment, do the steps
+in [Deploy the new state](#deploy-the-new-state).
 
 ## Try it first
 
@@ -33,7 +40,11 @@ two books that you read.
 4. Leave the book, then open **Memory**. Your thought is there. Click "Why do you remember this?".
 5. Go back to the book and ask "What did I say about ...?". The answer shows your exact words.
 6. On the Memory page, correct it. Ask again. The old version is not used.
-7. Open the library again. **Listen** plays today's briefing. Write "I only have ten minutes today".
+7. Open **Today**. **Listen** plays the briefing. Write "I only have ten minutes today".
+
+These steps are for the new design. To see it without keys and without cost, run it with mocked data:
+`bash web/e2e/mock/start.sh`, then open http://127.0.0.1:3010 and sign in as `reader@example.test` with
+the password `long-enough`.
 
 ## Which document has what
 
@@ -44,6 +55,8 @@ two books that you read.
 | What can go wrong? | [docs/limitations.md](docs/limitations.md) |
 | What is stored about a reader, and what does a deletion do? | [docs/privacy.md](docs/privacy.md) |
 | Which requests does the API have? | [docs/api.md](docs/api.md) |
+| What are the rules of the design? | [docs/design/DESIGN.md](docs/design/DESIGN.md) |
+| What changed in the design, and how fast is it? | [docs/design/audit.md](docs/design/audit.md) |
 | Which files are in the evaluation set? | [backend/evals/memory/README.md](backend/evals/memory/README.md) |
 
 ## Where the code is
@@ -62,7 +75,10 @@ two books that you read.
 | `backend/mitro/memory/own_words.py` | Loads the reader's own events that may be shown |
 | `backend/mitro/prompts/` | The prompts, each under 100 lines |
 | `web/components/reader/` | The reader and the question panel |
+| `web/app/today/`, `web/app/library/` | The home page after sign-in, and the shelf with the import |
 | `web/app/memory/` | The Memory page |
+| `web/app/globals.css` | The colours, type sizes and motion of the design |
+| `web/e2e/mock/` | A mocked API and sign-in service, for browser tests and pictures |
 | `supabase/migrations/` | The database, with row level security |
 
 The path of a memory:
@@ -99,12 +115,45 @@ Test accounts have the mark `is_synthetic`, and the checks delete them.
    cd web && pnpm format && pnpm lint && pnpm typecheck && pnpm test && pnpm build
    ```
 
+   For a change in the web app, start `bash web/e2e/mock/start.sh`. Then run
+   `node web/e2e/journeys.mjs http://127.0.0.1:3010`: 73 steps, about one minute, free. Run one browser
+   suite at a time.
+
 4. Open a pull request. GitHub runs the same checks.
 5. When the database changes, add a new migration and run `supabase db push` **before** the deployment.
 6. Deploy with `vercel deploy --prod`. A merge does not deploy by itself.
 7. Run the live checks from `backend/`, for example
    `uv run python -m scripts.memory_check https://mitro-reads.vercel.app`. All of them are in the
    [README](README.md#test).
+
+## Deploy the new state
+
+The reports say that phases 6.4 and 7 are not deployed. Phase 9 is not deployed. Do these steps in order:
+
+1. Run `supabase migration list` and compare it with `supabase/migrations/`. Then run `supabase db push`.
+2. Make a preview with `vercel deploy`. First check which database and keys the preview uses.
+3. Test the preview on a real phone: sign-in, a question by voice, the briefing.
+4. Run `vercel deploy --prod`, only after the owner approves.
+5. Run the live checks. They cost money, so ask first.
+
+## Open work
+
+| Pull request | State |
+| --- | --- |
+| [#19](https://github.com/Sathvikar01/mitro/pull/19) streamed speech and evidence | Draft. It has conflicts with `main`. The owner decided: no merge and no deployment before 2026-12-30 |
+| [#17](https://github.com/Sathvikar01/mitro/pull/17) language version | Draft. It failed its gate |
+| [#21](https://github.com/Sathvikar01/mitro/pull/21) answer experiments | Draft. Rejected, kept as a record |
+
+The reports of phase 6.2 (#20) are merged into the branch of #19, not into `main`.
+
+Known limits of the new design:
+
+- Lighthouse on a phone is 82 to 93. The goal was 95. The computer has 100.
+- The app has no legal pages, only [docs/privacy.md](docs/privacy.md). The owner must supply the text.
+- A Kannada briefing still has some English labels.
+- Poems in the demo EPUB show as prose, because the backend joins their lines.
+- Voice was tested with mocked services only, not on real phones.
+- `web/e2e/walk.mjs` and `briefing.mjs` do not know the new pages. An update needs paid calls.
 
 ## Rules that keep the memory honest
 
@@ -127,11 +176,12 @@ Do not break these. Tests guard most of them.
 | The model refuses calls during an evaluation | Sarvam allows about 60 chat calls a minute for the project. Run one live script at a time |
 | A memory does not appear | Its session is still open. Close the book, then open Memory |
 | Tests on Windows start slowly | The first run makes a local PostgreSQL. The next ones are fast |
+| All database tests fail with "server closed the connection" | An old test server in `~/.cache/mitro-pg` still runs, but its program folder is gone. Its log says "CreateProcess() call failed". Stop that `postgres` process, or set `TEST_DATABASE_URL` to another server |
 | Next.js behaves in an unexpected way | This version is new. Its own guide is in `web/node_modules/next/dist/docs/` |
 
 ## What to do next
 
-These need a person. The code is ready for each of them.
+First deploy the new state, see above. The other steps need a person. The code is ready for each of them.
 
 1. **Get real sessions.** Ask some people to read, and to agree on the History page. Then run
    `uv run python -m scripts.real_history` in `backend/`. [Steps](docs/plan.md#how-to-meet-the-last-criterion)

@@ -1,26 +1,20 @@
 "use client";
 
-import { Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
 
+import { ConfirmDelete } from "@/components/confirm-delete";
+import { TrashIcon } from "@/components/icons";
 import { Loading, Problem } from "@/components/loading";
 import { FromMemory } from "@/components/reader/answer-view";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import { messageOf, send } from "@/lib/api";
+import { besideOf, focusOn } from "@/lib/focus";
 import { byDay, type Entry, journal, lasted } from "@/lib/journal";
-import type { History, Profile } from "@/lib/types";
+import { languageOf } from "@/lib/memory";
+import type { History } from "@/lib/types";
 
 const FILTERS: { id: Entry["type"] | "all"; name: string }[] = [
   { id: "all", name: "Everything" },
@@ -43,16 +37,22 @@ const time = new Intl.DateTimeFormat("en-IN", { hour: "numeric", minute: "2-digi
 export function ReadingHistory() {
   const { data: history, error, mutate } = useSWR<History>("/history");
   const [only, setOnly] = useState<Entry["type"] | "all">("all");
-  const [clearing, setClearing] = useState(false);
+  const [deleting, setDeleting] = useState<Entry | null>(null);
   const days = useMemo(() => byDay(history ? journal(history, only) : []), [history, only]);
   if (error && !history) return <Problem message={messageOf(error)} onRetry={() => mutate()} />;
   if (!history) return <Loading label="Opening your history" />;
 
-  async function remove(path: string, done: string) {
+  async function remove(entry: Entry) {
+    setDeleting(null);
+    const beside = besideOf(entry.id);
     try {
-      await send("DELETE", path);
+      await send(
+        "DELETE",
+        entry.type === "highlight" ? `/highlights/${entry.id}` : `/events/${entry.id}`,
+      );
       await mutate();
-      toast(done);
+      toast(`Deleted the ${NAMES[entry.type]}`);
+      focusOn(beside);
     } catch (problem) {
       toast.error(messageOf(problem));
     }
@@ -60,17 +60,12 @@ export function ReadingHistory() {
 
   return (
     <>
-      <h1 className="font-book text-4xl">History</h1>
-      <p className="text-ink-soft mt-2 max-w-[56ch] text-pretty">
-        Only things that happened while you read. You can delete each one. What Mitro remembers from
-        it goes too.
-      </p>
-      <fieldset className="mt-6 flex flex-wrap gap-2">
+      <fieldset className="-mx-5 flex min-w-0 [scrollbar-width:none] gap-1 overflow-x-auto px-5 py-1 sm:-mx-1 sm:flex-wrap sm:px-1">
         <legend className="sr-only">Show</legend>
         {FILTERS.map((filter) => (
           <label
             key={filter.id}
-            className="border-input has-checked:border-peacock has-checked:bg-peacock-wash has-focus-visible:ring-ring/50 cursor-pointer rounded-full border px-4 py-1.5 has-focus-visible:ring-3"
+            className="has-checked:bg-aqua has-checked:ring-voice hover:bg-wash has-focus-visible:outline-ring relative flex min-h-11 shrink-0 cursor-pointer items-center rounded-lg px-4 transition-colors duration-300 has-checked:text-[#14302f] has-checked:ring-2 has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
           >
             <input
               type="radio"
@@ -87,24 +82,25 @@ export function ReadingHistory() {
       {days.length === 0 && (
         <p className="mt-12">
           Nothing here yet.{" "}
-          <Link href="/library" className="text-peacock underline underline-offset-4">
+          <Link href="/library" className="link">
             Open a book
           </Link>{" "}
           and this page fills up as you read.
         </p>
       )}
       {days.map(({ day, entries }) => (
-        <section key={day} className="mt-10">
-          <h2 className="font-book text-2xl">{day}</h2>
-          <ul>
+        <section key={day} className="mt-14">
+          <h2 className="display text-title">{day}</h2>
+          <ul className="mt-4 space-y-4">
             {entries.map((entry) => (
               <li
                 key={entry.id}
-                className="grid grid-cols-[1fr_auto] gap-x-4 py-4 sm:grid-cols-[5.5rem_1fr_auto]"
+                id={entry.id}
+                className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 py-4 sm:grid-cols-[6rem_minmax(0,1fr)_auto] sm:gap-x-8"
               >
                 <time
                   dateTime={entry.at}
-                  className="text-ink-soft col-span-2 tabular-nums sm:col-span-1"
+                  className="text-sand-text text-small col-span-2 pt-1 tabular-nums sm:col-span-1"
                 >
                   {time.format(new Date(entry.at))}
                 </time>
@@ -115,18 +111,11 @@ export function ReadingHistory() {
                   <Button
                     variant="ghost"
                     size="icon"
-                    aria-label={`Delete this ${NAMES[entry.type]}`}
-                    className="text-ink-soft"
-                    onClick={() =>
-                      remove(
-                        entry.type === "highlight"
-                          ? `/highlights/${entry.id}`
-                          : `/events/${entry.id}`,
-                        `Deleted the ${NAMES[entry.type]}`,
-                      )
-                    }
+                    aria-label={`Delete the ${NAMES[entry.type]}: ${wordsOf(entry)}`}
+                    className="text-soft"
+                    onClick={() => setDeleting(entry)}
                   >
-                    <Trash2 />
+                    <TrashIcon />
                   </Button>
                 )}
               </li>
@@ -135,32 +124,43 @@ export function ReadingHistory() {
         </section>
       ))}
 
-      <YourData onClear={() => setClearing(true)} />
-      <Dialog open={clearing} onOpenChange={setClearing}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Delete all history?</DialogTitle>
-            <DialogDescription>
-              This deletes every session, question, answer, reflection, highlight, everything that
-              Mitro remembers, and your place in every book. The books stay. You cannot undo it.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <DialogClose render={<Button variant="outline" />}>Keep history</DialogClose>
-            <Button
-              variant="destructive"
-              onClick={() => {
-                setClearing(false);
-                void remove("/history", "Deleted all history");
-              }}
-            >
-              Delete all history
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <p className="text-soft mt-20">
+        You can delete all history, or stop its use for research, in{" "}
+        <Link href="/settings#privacy" className="link">
+          Settings
+        </Link>
+        .
+      </p>
+
+      <ConfirmDelete
+        open={deleting !== null}
+        title={`Delete this ${deleting ? NAMES[deleting.type] : ""}?`}
+        keep="Keep it"
+        action="Delete"
+        onClose={() => setDeleting(null)}
+        onDelete={() => deleting && void remove(deleting)}
+      >
+        {deleting && <span lang={languageOf(wordsOf(deleting))}>“{wordsOf(deleting)}”</span>} You
+        cannot undo it.
+      </ConfirmDelete>
     </>
   );
+}
+
+/** The first words of an entry, so that the reader knows which one they delete. */
+function wordsOf(entry: Entry): string {
+  const words =
+    entry.type === "question"
+      ? entry.item.question.question
+      : entry.type === "highlight"
+        ? entry.item.quote
+        : entry.type === "reflection"
+          ? entry.item.payload.text
+          : entry.type === "wish"
+            ? entry.item.payload.value
+            : entry.item.book_title;
+  if (!words) return "";
+  return words.length > 80 ? `${words.slice(0, 79).trimEnd()}…` : words;
 }
 
 function EntryBody({ entry }: { entry: Entry }) {
@@ -176,7 +176,7 @@ function EntryBody({ entry }: { entry: Entry }) {
           Read <cite className="font-book not-italic">{book_title}</cite> for {lasted(entry.item)}
           {counts.length > 0 && `, with ${counts.join(" and ")}`}
         </p>
-        <p className="text-ink-soft">
+        <p className="text-soft">
           {start_chapter === end_chapter ? start_chapter : `${start_chapter} to ${end_chapter}`}
         </p>
       </>
@@ -186,10 +186,14 @@ function EntryBody({ entry }: { entry: Entry }) {
     const { quote, note, book_title, chapter_title, book_id, seq } = entry.item;
     return (
       <>
-        <p className="font-book">
-          <mark className="mark cursor-auto">{quote}</mark>
+        <p lang="en" className="font-book max-w-[40rem] text-[1.375rem] leading-relaxed">
+          <mark className="mark">{quote}</mark>
         </p>
-        {note && <p className="mt-2">{note}</p>}
+        {note && (
+          <p lang={languageOf(note)} className="mt-2">
+            {note}
+          </p>
+        )}
         <Place href={`/read/${book_id}${seq ? `?at=${seq}` : ""}`}>
           {[book_title, chapter_title].filter(Boolean).join(", ")}
         </Place>
@@ -199,16 +203,16 @@ function EntryBody({ entry }: { entry: Entry }) {
   if (entry.type === "reflection") {
     return (
       <>
-        <p>{entry.item.payload.text}</p>
-        <p className="text-ink-soft">Your reflection on {entry.item.book_title}</p>
+        <p lang={languageOf(entry.item.payload.text ?? "")}>{entry.item.payload.text}</p>
+        <p className="text-soft">Your reflection on {entry.item.book_title}</p>
       </>
     );
   }
   if (entry.type === "wish") {
     return (
       <>
-        <p>{entry.item.payload.value}</p>
-        <p className="text-ink-soft">You told Mitro to remember this</p>
+        <p lang={languageOf(entry.item.payload.value ?? "")}>{entry.item.payload.value}</p>
+        <p className="text-soft">You told Mitro to remember this</p>
       </>
     );
   }
@@ -217,18 +221,21 @@ function EntryBody({ entry }: { entry: Entry }) {
   return (
     <>
       <p>
-        {question.question}
-        {question.input_mode === "voice" && (
-          <span className="text-ink-soft"> (asked by voice)</span>
-        )}
+        <span lang={languageOf(question.question)}>{question.question}</span>
+        {question.input_mode === "voice" && <span className="text-soft"> (asked by voice)</span>}
       </p>
       {explanation ? (
         <>
-          <p className="font-book text-peacock mt-2 whitespace-pre-line">{explanation.answer}</p>
+          <p
+            lang={explanation.answer_language}
+            className="font-book text-voice mt-3 max-w-[40rem] text-lg leading-relaxed whitespace-pre-line"
+          >
+            {explanation.answer}
+          </p>
           <FromMemory memories={memories} language={explanation.answer_language} />
         </>
       ) : (
-        <p className="text-ink-soft mt-2">Mitro did not give an answer.</p>
+        <p className="text-soft mt-2">Mitro did not give an answer.</p>
       )}
       <Place href={`/read/${book_id}${cited ? `?at=${cited.seq}` : ""}`}>
         {[book_title, cited?.chapter_title].filter(Boolean).join(", ")}
@@ -239,47 +246,10 @@ function EntryBody({ entry }: { entry: Entry }) {
 
 function Place({ href, children }: { href: string; children: React.ReactNode }) {
   return (
-    <Link
-      href={href}
-      className="text-ink-soft hover:text-peacock mt-1 inline-block underline decoration-transparent underline-offset-4 hover:decoration-current"
-    >
-      {children}
-    </Link>
-  );
-}
-
-function YourData({ onClear }: { onClear: () => void }) {
-  const { data: me, mutate } = useSWR<Profile>("/me");
-  async function setConsent(history_consent: boolean) {
-    try {
-      await mutate(send<Profile>("PATCH", "/me", { body: { history_consent } }), {
-        revalidate: false,
-      });
-      toast(history_consent ? "Your history can be used for research" : "Research use stopped");
-    } catch (problem) {
-      toast.error(messageOf(problem));
-    }
-  }
-  return (
-    <section className="bg-page mt-16 rounded-lg px-6 py-6">
-      <h2 className="font-book text-2xl">Your data</h2>
-      <label className="mt-3 flex cursor-pointer items-start gap-3">
-        <input
-          type="checkbox"
-          className="accent-peacock mt-1.5 size-4 shrink-0"
-          disabled={!me}
-          checked={Boolean(me?.history_consent_at)}
-          onChange={(event) => setConsent(event.target.checked)}
-        />
-        <span className="max-w-[56ch] text-pretty">
-          The Mitro team can use my reading history to design and test the next version. I can stop
-          this at any time.
-        </span>
-      </label>
-      <Button variant="destructive" size="lg" className="mt-5" onClick={onClear}>
-        <Trash2 />
-        Delete all history
-      </Button>
-    </section>
+    <p className="text-small mt-3">
+      <Link href={href} className="link">
+        {children}
+      </Link>
+    </p>
   );
 }

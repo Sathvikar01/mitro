@@ -1,36 +1,25 @@
 "use client";
 
-import { Ellipsis, LoaderCircle } from "lucide-react";
 import Link from "next/link";
-import { type FormEvent, useEffect, useId, useRef, useState } from "react";
+import { type FormEvent, useEffect, useId, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import useSWR, { useSWRConfig } from "swr";
 
+import { ConfirmDelete } from "@/components/confirm-delete";
 import { CorrectMemory, correctMemory } from "@/components/correct-memory";
+import { DownIcon } from "@/components/icons";
 import { Loading, Problem } from "@/components/loading";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { FIELD } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { messageOf, send } from "@/lib/api";
-import { inUse, KINDS, languageOf, notInUse, ownWords, whatYouDid } from "@/lib/memory";
+import { besideOf, focusOn } from "@/lib/focus";
+import { byMonth, inUse, languageOf, notInUse, ownWords, whatYouDid } from "@/lib/memory";
 import type { Evidence, Memory } from "@/lib/types";
 
-const day = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "long", year: "numeric" });
-const on = (at: string) => day.format(new Date(at));
+const date = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "long", year: "numeric" });
+const short = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short" });
 
 export function MemoryCenter() {
   const { data: memories, error, mutate } = useSWR<Memory[]>("/memories");
@@ -38,6 +27,7 @@ export function MemoryCenter() {
   const [checking, setChecking] = useState<"yes" | "no" | "failed">("yes");
   const [correcting, setCorrecting] = useState<Memory | null>(null);
   const [deleting, setDeleting] = useState<Memory | null>(null);
+  const [book, setBook] = useState("");
   const wanted = useWantedMemory(memories);
 
   const check = useRef(async () => {
@@ -55,8 +45,17 @@ export function MemoryCenter() {
     return () => clearTimeout(timer);
   }, []);
 
+  const pages = useMemo(
+    () => (memories ?? []).filter((m) => m.status === "active" && m.kind !== "preference"),
+    [memories],
+  );
+  const books = useMemo(
+    () => [...new Set(pages.flatMap((m) => (m.book_title ? [m.book_title] : [])))].sort(),
+    [pages],
+  );
+
   if (error && !memories) return <Problem message={messageOf(error)} onRetry={() => mutate()} />;
-  if (!memories) return <Loading label="Opening your memories" />;
+  if (!memories) return <Loading label="Opening your journal" />;
 
   async function change(run: () => Promise<unknown>, done: string): Promise<boolean> {
     try {
@@ -82,86 +81,109 @@ export function MemoryCenter() {
       await check.current();
     }, "Mitro has your words");
 
+  const row = {
+    wanted,
+    onCorrect: setCorrecting,
+    onDelete: setDeleting,
+    onStop: (memory: Memory) =>
+      void change(
+        () => send("POST", `/memories/${memory.id}/retraction`),
+        "Mitro does not use this now",
+      ),
+  };
+  const wishes = inUse(memories, "preference");
   const old = notInUse(memories);
-  const row = { onCorrect: setCorrecting, onDelete: setDeleting, wanted };
+  // A book can lose its last page here. Then the choice falls back to every book.
+  const chosen = books.includes(book) ? book : "";
+  const shown = chosen ? pages.filter((m) => m.book_title === chosen) : pages;
   return (
     <>
-      <h1 className="font-book text-4xl">Memory</h1>
-      <p className="text-ink-soft mt-2 max-w-[56ch] text-pretty">
-        What Mitro remembers from your own words, to answer you better. You can correct or delete
-        each memory.
-      </p>
-      <p className="mt-2">
-        An experiment:{" "}
-        <Link href="/connections" className="text-peacock underline underline-offset-4">
-          the same situation in two of your books
-        </Link>
-      </p>
-      <Tell onTell={tell} />
-      <p role="status" className="text-ink-soft mt-6 min-h-6 text-[0.9375rem]">
-        {checking === "yes" && (
-          <>
-            <LoaderCircle className="mr-2 inline size-4 animate-spin" aria-hidden />
-            Looking at your latest reading…
-          </>
-        )}
+      <p role="status" className="text-soft text-small min-h-6">
+        {checking === "yes" && "Looking at your latest reading…"}
         {checking === "failed" &&
           "Mitro could not look at your latest reading now. It tries again later."}
       </p>
-
-      {memories.length === 0 && checking !== "yes" && (
-        <p className="mt-6 max-w-[56ch] text-pretty">
-          Nothing here yet. Ask a question, write a note or save a reflection in{" "}
-          <Link href="/library" className="text-peacock underline underline-offset-4">
-            a book
-          </Link>
-          . Mitro looks at your words when you leave the book.
-        </p>
-      )}
-      {KINDS.map(({ id, name, about }) => {
-        const kept = inUse(memories, id);
-        if (kept.length === 0) return null;
-        return (
-          <section key={id} className="mt-8">
-            <h2 className="font-book text-2xl">{name}</h2>
-            <p className="text-ink-soft text-[0.9375rem]">{about}</p>
-            <ul className="mt-2">
-              {kept.map((memory) => (
-                <Row
-                  key={memory.id}
-                  memory={memory}
-                  status="In use"
-                  {...row}
-                  onStop={() =>
-                    change(
-                      () => send("POST", `/memories/${memory.id}/retraction`),
-                      "Mitro does not use this memory now",
-                    )
-                  }
-                />
-              ))}
-            </ul>
+      <div className="mt-6 grid gap-x-16 gap-y-16 lg:grid-cols-[minmax(0,1fr)_21rem]">
+        <div className="min-w-0">
+          {books.length > 1 && (
+            <div className="mb-10 flex flex-wrap items-center gap-x-4 gap-y-2">
+              <Label htmlFor="journal-book">Pages about</Label>
+              <select
+                id="journal-book"
+                className={`${FIELD} h-11 max-w-[20rem] px-3`}
+                value={chosen}
+                onChange={(event) => setBook(event.target.value)}
+              >
+                <option value="">Every book</option>
+                {books.map((title) => (
+                  <option key={title}>{title}</option>
+                ))}
+              </select>
+            </div>
+          )}
+          {pages.length === 0 && checking !== "yes" && (
+            <div className="max-w-[34rem]">
+              <h2 className="display text-title">Your first page is still blank</h2>
+              <p className="mt-3 text-pretty">
+                Ask a question, write a note or save a reflection in{" "}
+                <Link href="/library" className="link">
+                  a book
+                </Link>
+                . Mitro looks at your words when you leave the book.
+              </p>
+            </div>
+          )}
+          {byMonth(shown).map(({ month, memories: kept }) => (
+            <section key={month} className="mb-16">
+              <h2 className="display text-title">{month}</h2>
+              <ul className="mt-6 space-y-12">
+                {kept.map((memory) => (
+                  <JournalPage key={memory.id} memory={memory} {...row} />
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+        <aside className="min-w-0 space-y-12">
+          <section>
+            <h2 className="display text-title">How you like your answers</h2>
+            {wishes.length > 0 && (
+              <ul className="mt-6 space-y-8">
+                {wishes.map((memory) => (
+                  <JournalPage key={memory.id} memory={memory} {...row} small />
+                ))}
+              </ul>
+            )}
+            <Tell onTell={tell} />
           </section>
-        );
-      })}
+        </aside>
+      </div>
       {old.length > 0 && (
         <details
-          className="mt-12"
+          className="group mt-8"
           open={old.some(({ memory }) => memory.id === wanted) || undefined}
         >
-          <summary className="font-book cursor-pointer text-2xl">
-            Not in use <span className="text-ink-soft tabular-nums">({old.length})</span>
+          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 [&::-webkit-details-marker]:hidden">
+            <span className="display text-title">Set aside</span>
+            <span className="text-soft tabular-nums">{old.length}</span>
+            <DownIcon className="size-5 transition-transform duration-300 group-open:rotate-180" />
           </summary>
-          <p className="text-ink-soft mt-1 max-w-[56ch] text-[0.9375rem] text-pretty">
+          <p className="text-soft mt-2 max-w-[56ch] text-pretty">
             Answers do not use these. Mitro keeps them so that the old version does not come back.
           </p>
-          <ul className="mt-2">
+          <ul className="mt-8 max-w-[48rem] space-y-10">
             {old.map(({ memory, reason }) => (
-              <Row key={memory.id} memory={memory} status={reason} {...row} />
+              <JournalPage key={memory.id} memory={memory} status={reason} {...row} />
             ))}
           </ul>
         </details>
       )}
+      <p className="text-soft mt-16">
+        An experiment:{" "}
+        <Link href="/connections" className="link">
+          the same situation in two of your books
+        </Link>
+      </p>
 
       <CorrectMemory
         key={correcting?.id}
@@ -171,30 +193,23 @@ export function MemoryCenter() {
           change(() => correctMemory(correcting!.id, text, key), "Mitro now uses your version")
         }
       />
-      <Dialog open={deleting !== null} onOpenChange={(open) => !open && setDeleting(null)}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Delete this memory?</DialogTitle>
-            <DialogDescription>
-              This deletes the memory and its earlier versions. The question or note behind it stays
-              in History, and Mitro does not learn from it again. You cannot undo it.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <DialogClose render={<Button variant="outline" />}>Keep memory</DialogClose>
-            <Button
-              variant="destructive"
-              onClick={() => {
-                const memory = deleting!;
-                setDeleting(null);
-                void change(() => send("DELETE", `/memories/${memory.id}`), "Deleted the memory");
-              }}
-            >
-              Delete memory
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <ConfirmDelete
+        open={deleting !== null}
+        title="Delete this page?"
+        keep="Keep page"
+        action="Delete page"
+        onClose={() => setDeleting(null)}
+        onDelete={async () => {
+          const { id } = deleting!;
+          setDeleting(null);
+          const beside = besideOf(id);
+          if (await change(() => send("DELETE", `/memories/${id}`), "Deleted the page"))
+            focusOn(beside);
+        }}
+      >
+        This deletes what Mitro remembers here, and its earlier versions. The question or note
+        behind it stays in History, and Mitro does not learn from it again. You cannot undo it.
+      </ConfirmDelete>
     </>
   );
 }
@@ -209,7 +224,7 @@ function useWantedMemory(memories: Memory[] | undefined): string | null {
     const id = window.location.hash.slice(1);
     if (!id) return;
     if (!memories.some((memory) => memory.id === id)) {
-      toast("This memory is deleted");
+      toast("Mitro no longer has this page");
       return;
     }
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the address is outside React
@@ -219,97 +234,115 @@ function useWantedMemory(memories: Memory[] | undefined): string | null {
   return wanted;
 }
 
-function Row({
+function JournalPage({
   memory,
   status,
   wanted,
+  small = false,
   onCorrect,
   onStop,
   onDelete,
 }: {
   memory: Memory;
-  status: string;
+  /** Why answers do not use it. */
+  status?: string;
   wanted: string | null;
+  small?: boolean;
   onCorrect: (memory: Memory) => void;
-  onStop?: () => void;
+  onStop: (memory: Memory) => void;
   onDelete: (memory: Memory) => void;
 }) {
   const [asked, setAsked] = useState<boolean | null>(null);
   const why = useId();
   const open = asked ?? memory.id === wanted;
-  const active = memory.status === "active";
   const said = ownWords(memory);
   return (
     <li
       id={memory.id}
-      className={`grid grid-cols-[1fr_auto] gap-x-4 rounded-md py-4 ${memory.id === wanted ? "found" : ""}`}
+      className={`rounded-lg ${small ? "" : "grid gap-x-8 gap-y-1 sm:grid-cols-[4.5rem_minmax(0,1fr)]"} ${memory.id === wanted ? "found" : ""}`}
     >
+      {!small && (
+        <time dateTime={memory.updated_at} className="text-sand-text text-small sm:pt-2">
+          {short.format(new Date(memory.updated_at))}
+        </time>
+      )}
       <div className="min-w-0">
         <p
           lang={languageOf(said)}
-          className={`font-book line-clamp-5 text-[1.1875rem] leading-relaxed ${active ? "text-peacock" : "text-ink-soft"}`}
+          className={`font-book text-pretty break-words ${small ? "text-lg" : "text-[1.375rem] leading-relaxed"} ${status ? "text-soft" : ""}`}
         >
           {said}
         </p>
-        {said !== memory.text && (
-          <p className="text-ink-soft mt-1">
-            Mitro’s summary, which can be wrong: <span lang="en">{memory.text}</span>
+        {(status || (memory.book_title && !small)) && (
+          <p className="text-soft text-small mt-2">
+            {[status, memory.book_title].filter(Boolean).join(", ")}
           </p>
         )}
-        <p className="text-ink-soft mt-1 text-[0.9375rem]">
-          {[status, memory.book_title, on(memory.updated_at)].filter(Boolean).join(" · ")}
-        </p>
-        <button
-          type="button"
-          aria-expanded={open}
-          aria-controls={why}
-          onClick={() => setAsked(!open)}
-          className="hover:text-peacock mt-1 py-1 underline underline-offset-4"
-        >
-          Why do you remember this?
-        </button>
+        <div className="text-small mt-1 flex flex-wrap gap-x-5">
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls={why}
+            onClick={() => setAsked(!open)}
+            className="flex min-h-11 items-center gap-1 font-medium max-sm:w-full"
+          >
+            Where this comes from
+            <DownIcon
+              className={`size-4 transition-transform duration-300 ${open ? "rotate-180" : ""}`}
+            />
+          </button>
+          {!status && (
+            <>
+              <Act label={`Correct: ${memory.text}`} onClick={() => onCorrect(memory)}>
+                Correct
+              </Act>
+              <Act label={`Stop using: ${memory.text}`} onClick={() => onStop(memory)}>
+                Stop using
+              </Act>
+            </>
+          )}
+          <Act label={`Delete: ${memory.text}`} onClick={() => onDelete(memory)}>
+            Delete
+          </Act>
+        </div>
         <div id={why} hidden={!open}>
-          <ul className="bg-page mt-2 space-y-4 rounded-lg px-5 py-4">
+          <ul className="bg-wash rise mt-2 space-y-5 rounded-xl p-5">
+            {said !== memory.text && (
+              <li>
+                <p className="text-soft text-small">What Mitro understood. It can be wrong.</p>
+                <p lang="en" className="mt-1">
+                  {memory.text}
+                </p>
+              </li>
+            )}
             {memory.evidence.map((event) => (
               <Proof key={event.event_id} event={event} />
             ))}
           </ul>
         </div>
       </div>
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          render={
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label={`Change this memory: ${memory.text}`}
-              className="text-ink-soft"
-            />
-          }
-        >
-          <Ellipsis />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-44">
-          {active && (
-            <>
-              <DropdownMenuItem className="py-2 text-base" onClick={() => onCorrect(memory)}>
-                Correct
-              </DropdownMenuItem>
-              <DropdownMenuItem className="py-2 text-base" onClick={onStop}>
-                Stop using
-              </DropdownMenuItem>
-            </>
-          )}
-          <DropdownMenuItem
-            variant="destructive"
-            className="py-2 text-base"
-            onClick={() => onDelete(memory)}
-          >
-            Delete
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
     </li>
+  );
+}
+
+function Act({
+  label,
+  onClick,
+  children,
+}: {
+  label: string;
+  onClick: () => void;
+  children: string;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      onClick={onClick}
+      className="text-soft hover:text-voice min-h-11 transition-colors"
+    >
+      {children}
+    </button>
   );
 }
 
@@ -318,8 +351,8 @@ function Proof({ event }: { event: Evidence }) {
   const place = [event.book_title, event.chapter_title].filter(Boolean).join(", ");
   return (
     <li>
-      <p className="text-ink-soft text-[0.9375rem]">
-        {whatYouDid(event)}, {on(event.created_at)}
+      <p className="text-soft text-small">
+        {whatYouDid(event)}, {date.format(new Date(event.created_at))}
       </p>
       {event.words && (
         <p lang={languageOf(event.words)} className="mt-1 break-words">
@@ -327,17 +360,19 @@ function Proof({ event }: { event: Evidence }) {
         </p>
       )}
       {event.about && (
-        <p lang="en" className="font-book mt-1">
-          <mark className="mark cursor-auto">{event.about}</mark>
+        <p lang="en" className="font-book mt-2 text-lg">
+          <mark className="mark">{event.about}</mark>
         </p>
       )}
       {place && event.book_id && (
-        <Link
-          href={`/read/${event.book_id}${event.seq ? `?at=${event.seq}` : ""}`}
-          className="text-ink-soft hover:text-peacock mt-1 inline-block underline decoration-transparent underline-offset-4 hover:decoration-current"
-        >
-          {place}
-        </Link>
+        <p className="text-small mt-2">
+          <Link
+            href={`/read/${event.book_id}${event.seq ? `?at=${event.seq}` : ""}`}
+            className="link"
+          >
+            {place}
+          </Link>
+        </p>
       )}
     </li>
   );
@@ -353,29 +388,25 @@ function Tell({ onTell }: { onTell: (words: string) => Promise<boolean> }) {
     setSaving(false);
   }
   return (
-    <form onSubmit={submit} className="bg-page mt-6 rounded-lg p-5">
-      <label htmlFor="tell" className="block">
-        Tell Mitro how you like your answers
-      </label>
-      <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-end">
-        <Textarea
-          id="tell"
-          value={text}
-          rows={2}
-          maxLength={300}
-          placeholder="Short answers, with examples from daily life"
-          onChange={(event) => setText(event.target.value)}
-          className="min-h-16 flex-1 text-base md:text-base"
-        />
-        <Button
-          type="submit"
-          variant="outline"
-          size="lg"
-          disabled={saving || text.trim().length < 3}
-        >
-          Remember this
-        </Button>
-      </div>
+    <form onSubmit={submit} className="mt-6">
+      <Label htmlFor="tell">Tell Mitro in your own words</Label>
+      <Textarea
+        id="tell"
+        value={text}
+        rows={3}
+        maxLength={300}
+        placeholder="Short answers, with examples from daily life"
+        onChange={(event) => setText(event.target.value)}
+        className="mt-2"
+      />
+      <Button
+        type="submit"
+        variant="outline"
+        className="mt-3"
+        disabled={saving || text.trim().length < 3}
+      >
+        Remember this
+      </Button>
     </form>
   );
 }

@@ -11,11 +11,13 @@ that fits.
 
 **Live:** https://mitro-reads.vercel.app
 
-![The reader with a Kannada voice question and its answer](docs/screenshots/reader-kannada-answer.png)
+![The home page: the book you read, and the briefing of the day](docs/design/after/today-1440.png)
 
-![The library opens with the briefing of the day](docs/screenshots/today-desktop.png)
+![The reader](docs/design/after/reader-1440.png)
 
-![A later answer that uses an earlier reflection of the reader](docs/screenshots/reader-memory-answer.png)
+![The journal of what Mitro remembers](docs/design/after/memory-1440.png)
+
+[The design and its reasons](docs/design/DESIGN.md)
 
 ## Documents
 
@@ -82,7 +84,8 @@ the Supabase CLI and a Sarvam API key.
 | `cd backend && uv run python -m scripts.memory_check [url]` | **Live** memory: two sessions, correction, stop, delete, another reader. About ₹0.10 |
 | `cd backend && uv run python -m scripts.memory_eval dev <file>` | **Live** memory quality on the `dev` or the `frozen` scenarios. About ₹0.50, see [the set](backend/evals/memory/README.md) |
 | `cd backend && uv run python -m scripts.companion_eval dev <file> [quiet]` | **Live** briefings, Kannada questions, spoilers and links on the `dev` cases. The final set costs about ₹12 |
-| `node web/e2e/walk.mjs <url> <wav>` | The app in a real browser, desktop and phone size. About ₹1 |
+| `bash web/e2e/mock/start.sh`, then `node web/e2e/journeys.mjs <url>` | Every journey in a real browser at five widths, with a **mocked** backend. Free |
+| `node web/e2e/walk.mjs <url> <wav>` | The app in a real browser against live services. About ₹1. `briefing.mjs` does the same for the briefing. Both are not yet updated for the new pages |
 
 The live scripts make a synthetic account, mark it as synthetic, and delete it at the end.
 

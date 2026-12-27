@@ -1,0 +1,540 @@
+// A mocked provider for work on the interface: the sign-in service and the Mitro API in one small
+// server. It makes no paid call, keeps everything in memory, and gives each sign-in its own data.
+//
+//   node e2e/mock/server.mjs [port]          (default 4010)
+//
+// Then build and start the site against it:
+//   API_ORIGIN=http://127.0.0.1:4010 NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:4010 \
+//   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=mock  next build && next start
+//
+// The name in the email picks the reader: new@, reader@, kannada@ or hindi@, at any domain. Every
+// password works, but "wrong-password" is refused.
+import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { createServer } from "node:http";
+import path from "node:path";
+
+import { makeText } from "./books.mjs";
+import { ago, chapterAt, citation, newReader } from "./reader.mjs";
+import { answerFor, briefingFor } from "./words.mjs";
+
+const PORT = Number(process.argv[2] ?? 4010);
+const MODEL = Number(process.env.MOCK_DELAY ?? 700); // Long enough to see the waiting states.
+const SOUND = readFileSync(path.resolve(import.meta.dirname, "../../public/kannada-answer.mp3"));
+
+const readers = new Map(); // One reader for each access token.
+const slow = (ms) => new Promise((done) => setTimeout(done, ms));
+
+class Refused extends Error {
+  constructor(status, code, message) {
+    super(message);
+    Object.assign(this, { status, code });
+  }
+}
+function must(thing, name) {
+  if (!thing) throw new Refused(404, "not_found", `This ${name} does not exist.`);
+  return thing;
+}
+const bookOf = (reader, id) => must(reader.books.get(id), "book");
+function passageOf(book, id) {
+  const chapter = book.chapters.find((c) => c.passages.some((p) => p.id === id));
+  return { ...must(chapter, "passage").passages.find((p) => p.id === id), chapter };
+}
+const profile = (reader) => ({
+  id: reader.id,
+  display_name: null,
+  answer_language: reader.language,
+  is_synthetic: true,
+  history_consent_at: reader.consent,
+});
+
+function shown(reader, { chapters, ...facts }) {
+  const place = reader.places.get(facts.id);
+  const chapter = place && chapterAt({ chapters }, place.current_seq);
+  return {
+    ...facts,
+    current_seq: null,
+    furthest_seq: null,
+    completed_at: null,
+    last_read_at: null,
+    ...place,
+    current_passage_id: chapter?.passages.find((p) => p.seq === place.current_seq).id ?? null,
+    current_chapter: chapter?.ordinal ?? null,
+    current_chapter_title: chapter?.title ?? null,
+  };
+}
+
+const lastRead = (reader) =>
+  [...reader.places]
+    .filter(([, place]) => !place.completed_at)
+    .sort(([, a], [, b]) => b.last_read_at.localeCompare(a.last_read_at))[0]?.[0];
+
+function planOf(reader, book) {
+  const place = reader.places.get(book.id);
+  if (!place || place.completed_at) return null;
+  const chapter = chapterAt(book, place.current_seq);
+  const minutes = reader.plan ?? reader.settings.daily_minutes;
+  let words = 0;
+  let to_seq = place.current_seq;
+  for (const passage of chapter.passages) {
+    if (passage.seq <= place.current_seq || words >= minutes * 100) continue;
+    words += passage.content.split(" ").length;
+    to_seq = passage.seq;
+  }
+  return {
+    book_id: book.id,
+    minutes,
+    from_seq: place.current_seq,
+    to_seq,
+    words,
+    ends_chapter: to_seq === chapter.last_seq,
+    chapter_title: chapter.title,
+  };
+}
+const briefing = (reader, book) =>
+  briefingFor({
+    reader,
+    book,
+    place: reader.places.get(book.id),
+    plan: planOf(reader, book),
+    chapterAt,
+  });
+
+function answer(reader, book, asked) {
+  const { question, answer_language, input_mode, selections = [], preset = null } = asked;
+  const [first] = selections;
+  const chapter = chapterAt(book, reader.places.get(book.id)?.furthest_seq ?? 1);
+  const source = first
+    ? passageOf(book, first.passage_id)
+    : { ...chapter.passages.find((p) => p.kind === "paragraph"), chapter };
+  const quote = first
+    ? source.content.slice(first.start_offset, first.end_offset)
+    : source.content.split(/(?<=[.!?;])\s/)[0].slice(0, 160);
+  const own = /did I|compare/.test(question) ? reader.reflections[0] : null;
+  const status = own
+    ? "from_memory"
+    : /how does it end/i.test(question)
+      ? "declined_spoiler"
+      : /weather/i.test(question)
+        ? "not_in_text"
+        : "answered";
+  const made = {
+    question_event_id: randomUUID(),
+    explanation_event_id: randomUUID(),
+    status,
+    kind: preset === "translate" ? "translation" : "explanation",
+    answer: answerFor(answer_language, preset, status),
+    answer_language,
+    citations: status === "answered" ? [citation(source, quote)] : [],
+    memories: own
+      ? [
+          {
+            memory_id: null,
+            kind: "own_words",
+            event_id: own.event_id,
+            created_at: own.created_at,
+            chapter_title: chapter.title,
+            text: own.payload.text,
+            note: `You wrote: “${own.payload.text}”`,
+          },
+        ]
+      : [],
+  };
+  const { question_event_id, explanation_event_id, memories, ...explanation } = made;
+  reader.questions.unshift({
+    event_id: question_event_id,
+    created_at: ago(0),
+    book_id: book.id,
+    book_title: book.title,
+    question: { question, selection: first ? quote : null, input_mode, preset, answer_language },
+    explanation_event_id,
+    explanation,
+    memories,
+  });
+  return made;
+}
+
+function importText(reader, file) {
+  const field = (name) => new RegExp(`^${name}: (.*)$`, "m").exec(file)?.[1].trim();
+  if (!field("Title"))
+    throw new Refused(422, "no_text", "Mitro finds no text in this file. Try an EPUB instead.");
+  const chapters = file
+    .split(/^(?=CHAPTER )/m)
+    .slice(1)
+    .map((part) => part.split(/\r?\n\s*\r?\n/).flatMap((block) => block.trim() || []))
+    .map((text) => ({ title: text[0], text }));
+  const book = makeText(randomUUID().slice(0, 8), field("Title"), field("Author"), chapters);
+  reader.books.set(book.id, book);
+  return { book: shown(reader, book), created: true };
+}
+
+function state(reader, { statement, book_id, passage_id }) {
+  const { event_type, ...payload } = statement;
+  const book = book_id ? bookOf(reader, book_id) : null;
+  const made = {
+    event_id: randomUUID(),
+    created_at: ago(0),
+    book_id: book?.id ?? null,
+    book_title: book?.title ?? null,
+    payload,
+  };
+  if (payload.preference === "answer_language") {
+    reader.language = payload.value;
+    reader.preferences.unshift(made);
+    return made;
+  }
+  (book ? reader.reflections : reader.preferences).unshift(made);
+  const words = payload.text ?? payload.value;
+  const passage = book && passageOf(book, passage_id);
+  const { event_id, created_at, book_title } = made;
+  reader.memories.unshift({
+    id: randomUUID(),
+    kind: book ? "semantic" : "preference",
+    text: `The reader said: ${words}`,
+    status: "active",
+    book_id: made.book_id,
+    book_title,
+    supersedes_id: null,
+    created_at,
+    updated_at: created_at,
+    evidence: [
+      {
+        event_id,
+        type: event_type,
+        created_at,
+        words,
+        about: null,
+        book_id: made.book_id,
+        book_title,
+        seq: passage?.seq ?? null,
+        chapter_title: passage?.chapter.title ?? null,
+      },
+    ],
+  });
+  return made;
+}
+
+const API = {
+  "GET /me": (reader) => profile(reader),
+  "PATCH /me": (reader, { body }) => {
+    reader.consent = body.history_consent ? ago(0) : null;
+    return profile(reader);
+  },
+  "GET /books": (reader) => [...reader.books.values()].map((book) => shown(reader, book)),
+  "POST /books": async (reader, { raw }) => {
+    await slow(MODEL);
+    return importText(reader, raw.toString("utf8"));
+  },
+  "GET /books/:id": (reader, { id }) => {
+    const book = bookOf(reader, id);
+    const chapters = book.chapters.map((chapter) => ({ ...chapter, passages: undefined }));
+    return { ...shown(reader, book), chapters };
+  },
+  "DELETE /books/:id": (reader, { id }) => {
+    bookOf(reader, id);
+    reader.books.delete(id);
+    reader.places.delete(id);
+  },
+  "GET /books/:id/chapters/:n": (reader, { id, n }) =>
+    must(bookOf(reader, id).chapters[n - 1], "chapter"),
+  "GET /books/:id/search": (reader, { id, query }) => {
+    const book = bookOf(reader, id);
+    const up_to_seq = reader.places.get(id)?.furthest_seq ?? 1;
+    const words = query.get("q").toLowerCase();
+    const results = book.chapters.flatMap((chapter) =>
+      chapter.passages
+        .filter((p) => p.seq <= up_to_seq && p.content.toLowerCase().includes(words))
+        .map((p) => {
+          const at = Math.max(0, p.content.toLowerCase().indexOf(words) - 50);
+          return {
+            passage_id: p.id,
+            seq: p.seq,
+            chapter_title: chapter.title,
+            excerpt: `${at ? "…" : ""}${p.content.slice(at, at + 130)}…`,
+          };
+        }),
+    );
+    return { up_to_seq, results: results.slice(0, 20) };
+  },
+  "POST /books/:id/sessions": () => ({}),
+  "POST /sessions/:id/end": () => undefined,
+  "PUT /books/:id/progress": (reader, { id, body }) => {
+    const book = bookOf(reader, id);
+    const { seq } = passageOf(book, body.passage_id);
+    const old = reader.places.get(id) ?? { furthest_seq: 1, completed_at: null };
+    const furthest_seq =
+      body.movement === "jump" ? old.furthest_seq : Math.max(old.furthest_seq, seq);
+    const done = furthest_seq >= book.passage_count ? ago(0) : null;
+    const place = {
+      current_seq: seq,
+      furthest_seq,
+      completed_at: old.completed_at ?? done,
+      last_read_at: ago(0),
+    };
+    reader.places.set(id, place);
+    reader.week[6] = true;
+    return place;
+  },
+  "GET /books/:id/highlights": (reader, { id }) =>
+    reader.highlights.filter((h) => h.book_id === id),
+  "POST /books/:id/highlights": (reader, { id, body }) => {
+    const book = bookOf(reader, id);
+    const passage = passageOf(book, body.passage_id);
+    const made = {
+      ...body,
+      book_id: id,
+      quote: passage.content.slice(body.start_offset, body.end_offset),
+      note: null,
+      created_at: ago(0),
+      book_title: book.title,
+      chapter_title: passage.chapter.title,
+      seq: passage.seq,
+    };
+    reader.highlights.unshift(made);
+    return made;
+  },
+  "PATCH /highlights/:id": (reader, { id, body }) => {
+    const highlight = must(
+      reader.highlights.find((h) => h.id === id),
+      "highlight",
+    );
+    return Object.assign(highlight, { note: body.note || null });
+  },
+  "DELETE /highlights/:id": (reader, { id }) => {
+    reader.highlights = reader.highlights.filter((h) => h.id !== id);
+  },
+  "POST /books/:id/transcriptions": async () => {
+    await slow(MODEL);
+    const transcript = "ಆಲಿಸ್ ಯಾಕೆ ಬೇಸರಗೊಂಡಿದ್ದಳು?";
+    return { transcript_event_id: randomUUID(), transcript, detected_language: "kn" };
+  },
+  "POST /books/:id/questions": async (reader, { id, body }) => {
+    await slow(MODEL);
+    return answer(reader, bookOf(reader, id), body);
+  },
+  "POST /explanations/:id/audio": async () => {
+    await slow(MODEL / 2);
+    return SOUND;
+  },
+  "GET /history": ({ sessions, questions, reflections, preferences, highlights }) => ({
+    sessions,
+    questions,
+    reflections,
+    preferences,
+    highlights,
+  }),
+  "DELETE /history": (reader) => {
+    for (const name of ["sessions", "questions", "reflections", "preferences", "highlights"])
+      reader[name] = [];
+    reader.memories = [];
+    reader.places.clear();
+  },
+  "DELETE /events/:id": (reader, { id }) => {
+    for (const name of ["questions", "reflections", "preferences"])
+      reader[name] = reader[name].filter((event) => event.event_id !== id);
+    reader.memories = reader.memories.filter((m) => !m.evidence.some((e) => e.event_id === id));
+  },
+  "POST /statements": (reader, { body }) => state(reader, body),
+  "GET /memories": (reader) => reader.memories,
+  "POST /memories/consolidation": async () => {
+    await slow(MODEL);
+    return { outcome: "idle" };
+  },
+  "POST /memories/:id/correction": (reader, { id, body }) => {
+    const old = must(
+      reader.memories.find((m) => m.id === id),
+      "memory",
+    );
+    old.status = "superseded";
+    const corrected = {
+      ...old.evidence[0],
+      event_id: randomUUID(),
+      type: "MEMORY_CORRECTED",
+      created_at: ago(0),
+      words: body.text,
+    };
+    reader.memories.unshift({
+      ...old,
+      id: randomUUID(),
+      text: body.text,
+      status: "active",
+      supersedes_id: id,
+      updated_at: ago(0),
+      evidence: [corrected],
+    });
+  },
+  "POST /memories/:id/retraction": (reader, { id }) => {
+    must(
+      reader.memories.find((m) => m.id === id),
+      "memory",
+    ).status = "retracted";
+  },
+  "DELETE /memories/:id": (reader, { id }) => {
+    for (let next = id; next;) {
+      const gone = reader.memories.find((m) => m.id === next);
+      reader.memories = reader.memories.filter((m) => m !== gone);
+      next = gone?.supersedes_id;
+    }
+  },
+  "GET /companion/today": (reader, { query }) => {
+    const id = query.get("book_id") ?? lastRead(reader);
+    const book = reader.books.get(id);
+    const place = reader.places.get(id);
+    return {
+      book: book ? { id, title: book.title } : null,
+      briefing: place && reader.written.has(id) ? briefing(reader, book) : null,
+      hidden: reader.hidden.has(id),
+      plan: book ? planOf(reader, book) : null,
+      week: { days: reader.week, minutes: reader.week.filter(Boolean).length * 14 },
+      connections: reader.connections,
+    };
+  },
+  "POST /companion/briefing": async (reader, { body }) => {
+    await slow(MODEL);
+    const book = bookOf(reader, body.book_id);
+    if (!reader.places.has(book.id)) throw new Refused(409, "nothing_to_say", "Read a page first.");
+    reader.written.add(book.id);
+    reader.story ||= Boolean(body.story);
+    return briefing(reader, book);
+  },
+  "PUT /companion/briefing/hidden": (reader, { body }) => {
+    reader.hidden[body.hidden ? "add" : "delete"](body.book_id);
+  },
+  "POST /companion/briefings/:id/audio": async () => {
+    await slow(MODEL / 2);
+    return SOUND;
+  },
+  "POST /companion/replies": async (reader, { body }) => {
+    await slow(MODEL);
+    const book = bookOf(reader, body.book_id);
+    const [, count] = /(\d+|five|ten|twenty) minutes/i.exec(body.text) ?? [];
+    if (count) {
+      reader.plan = { five: 5, ten: 10, twenty: 20 }[count.toLowerCase()] ?? Number(count);
+      const text = "Good. Here is a shorter plan for today.";
+      return { kind: "plan", text, plan: planOf(reader, book) };
+    }
+    if (body.text.trim().endsWith("?")) {
+      const asked = { ...body, question: body.text, answer_language: reader.language };
+      return { kind: "answer", text: "", answer: answer(reader, book, asked) };
+    }
+    return { kind: "noted", text: "I will keep this thought with the chapter." };
+  },
+  "GET /companion/settings": (reader) => ({
+    ...reader.settings,
+    answer_language: reader.language,
+  }),
+  "PATCH /companion/settings": (reader, { body }) => ({
+    ...Object.assign(reader.settings, body),
+    answer_language: reader.language,
+  }),
+  "POST /companion/telegram/link": () => ({ url: "https://t.me/mitro_mock_bot?start=mock" }),
+  "DELETE /companion/telegram": (reader) => {
+    reader.settings.telegram.linked = false;
+  },
+  "GET /connections": (reader) => reader.connections,
+  "POST /connections/refresh": () => ({ outcome: "idle" }),
+  "POST /connections/:id/dismissal": (reader, { id }) => {
+    reader.connections = reader.connections.filter((c) => c.id !== id);
+  },
+};
+const routes = Object.entries(API).map(([rule, run]) => {
+  const [method, where] = rule.split(" ");
+  return { method, match: new RegExp(`^${where.replace(/:(\w+)/g, "(?<$1>[^/]+)")}$`), run };
+});
+
+function session(reader, token) {
+  return {
+    access_token: token,
+    refresh_token: token,
+    token_type: "bearer",
+    expires_in: 36_000,
+    expires_at: Math.floor(Date.now() / 1000) + 36_000,
+    user: {
+      id: reader.id,
+      aud: "authenticated",
+      role: "authenticated",
+      email: reader.email,
+      app_metadata: {},
+      user_metadata: {},
+      identities: [],
+      created_at: ago(40),
+    },
+  };
+}
+
+function signIn(where, query, body, token) {
+  if (where === "/logout" || where === "/recover") return {};
+  if (where === "/user") {
+    if (!readers.has(token)) throw new Refused(401, "bad_jwt", "There is no session.");
+    return session(readers.get(token), token).user;
+  }
+  if (query.get("grant_type") === "refresh_token") {
+    const { refresh_token } = body;
+    if (!readers.has(refresh_token))
+      throw new Refused(400, "refresh_token_not_found", "There is no session.");
+    return session(readers.get(refresh_token), refresh_token);
+  }
+  if (body.password === "wrong-password")
+    throw new Refused(400, "invalid_credentials", "Invalid login credentials");
+  if (where === "/signup" && body.email.startsWith("reader@"))
+    throw new Refused(422, "user_already_exists", "User already registered");
+  const reader = newReader(body.email);
+  const part = (value) => Buffer.from(JSON.stringify(value)).toString("base64url");
+  const claims = {
+    sub: reader.id,
+    aud: "authenticated",
+    role: "authenticated",
+    exp: Math.floor(Date.now() / 1000) + 36_000,
+    session_id: randomUUID(),
+  };
+  const made = `${part({ alg: "HS256", typ: "JWT" })}.${part(claims)}.${part("mock")}`;
+  readers.set(made, reader);
+  return session(reader, made);
+}
+
+async function handle(method, pathname, query, token, type, raw) {
+  const body = type.includes("json") && raw.length ? JSON.parse(raw) : {};
+  if (pathname.startsWith("/auth/v1")) return signIn(pathname.slice(8), query, body, token);
+  const reader = readers.get(token);
+  if (!reader) throw new Refused(401, "unauthorized", "Sign in first.");
+  const where = pathname.replace("/api/v1", "");
+  const route = must(
+    routes.find((r) => r.method === method && r.match.test(where)),
+    `address (${method} ${where})`,
+  );
+  return route.run(reader, { ...route.match.exec(where).groups, body, query, raw });
+}
+
+const server = createServer(async (request, response) => {
+  const { pathname, searchParams } = new URL(request.url, "http://mock");
+  const headers = {
+    "access-control-allow-origin": "*",
+    "access-control-allow-headers": "*",
+    "access-control-allow-methods": "*",
+  };
+  const send = (status, value, type = "application/json") =>
+    response.writeHead(status, { ...headers, ...(value && { "content-type": type }) }).end(value);
+  if (request.method === "OPTIONS") return send(204);
+  const parts = [];
+  for await (const chunk of request) parts.push(chunk);
+  const type = request.headers["content-type"] ?? "";
+  const token = request.headers.authorization?.replace("Bearer ", "");
+  try {
+    const raw = Buffer.concat(parts);
+    const result = await handle(request.method, pathname, searchParams, token, type, raw);
+    if (result === undefined) send(204);
+    else if (Buffer.isBuffer(result)) send(200, result, "audio/mpeg");
+    else send(200, JSON.stringify(result));
+  } catch (error) {
+    if (!(error instanceof Refused)) console.error(request.method, pathname, error);
+    const { status = 500, code = "internal", message } = error;
+    // The sign-in service and the API have different forms for an error.
+    const problem = pathname.startsWith("/auth/v1")
+      ? { code: status, error_code: code, msg: message }
+      : { error: { code, message } };
+    send(status, JSON.stringify(problem));
+  }
+});
+// The proxy of Next.js keeps its connections. A closed one would look like a broken backend.
+server.keepAliveTimeout = 600_000;
+server.listen(PORT, "127.0.0.1", () => console.log(`Mocked provider on http://127.0.0.1:${PORT}`));

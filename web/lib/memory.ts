@@ -1,11 +1,5 @@
 import type { Evidence, Language, Memory, MemoryKind } from "./types";
 
-export const KINDS: { id: MemoryKind; name: string; about: string }[] = [
-  { id: "preference", name: "How you like it", about: "What you asked for, in your words" },
-  { id: "semantic", name: "What you think", about: "Your own views and links to your life" },
-  { id: "episodic", name: "What you did", about: "Moments from your reading" },
-];
-
 export const inUse = (memories: Memory[], kind: MemoryKind) =>
   memories.filter((memory) => memory.status === "active" && memory.kind === kind);
 
@@ -42,4 +36,18 @@ export function ownWords(memory: Memory): string {
 export function languageOf(text: string): Language {
   if (/[\u0c80-\u0cff]/.test(text)) return "kn";
   return /[\u0900-\u097f]/.test(text) ? "hi" : "en";
+}
+
+/** The journal, newest first, one part for each month. */
+export function byMonth(memories: Memory[]): { month: string; memories: Memory[] }[] {
+  // Made here and not at import: the first formatter is slow, and most pages do not need it.
+  const month = new Intl.DateTimeFormat("en-IN", { month: "long", year: "numeric" });
+  const months: { month: string; memories: Memory[] }[] = [];
+  const sorted = [...memories].sort((a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at));
+  for (const memory of sorted) {
+    const name = month.format(new Date(memory.updated_at));
+    if (months.at(-1)?.month !== name) months.push({ month: name, memories: [] });
+    months.at(-1)!.memories.push(memory);
+  }
+  return months;
 }

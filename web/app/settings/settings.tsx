@@ -2,58 +2,139 @@
 
 import { type ReactNode, useEffect, useState } from "react";
 import { toast } from "sonner";
-import useSWR from "swr";
+import useSWR, { useSWRConfig } from "swr";
 
 import { LanguageChoice } from "@/components/language-choice";
 import { Loading, Problem } from "@/components/loading";
-import { ThemeToggle } from "@/components/theme-toggle";
+import { MovingWater } from "@/components/moving-water";
+import { ThemeChoice } from "@/components/theme-choice";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { FIELD, Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAccount } from "@/lib/account";
 import { messageOf, send } from "@/lib/api";
 import { useStored } from "@/lib/stored";
 import { isRecovering, readerId, supabase } from "@/lib/supabase";
-import { isTelegramLink, sameZone, timezones } from "@/lib/today";
-import type { CompanionSettings } from "@/lib/types";
+import { isTelegramLink, sameZone, timezones, zoneName } from "@/lib/today";
+import type { CompanionSettings, Profile } from "@/lib/types";
 
 const MINUTES = [5, 10, 15, 20, 30, 45, 60];
 /** The zone of a reader who never chose one. The server does not tell the two apart. */
 const SERVER_ZONE = "Asia/Kolkata";
-const FIELD =
-  "bg-page border-input focus-visible:border-ring focus-visible:ring-ring/50 h-11 w-full max-w-xs rounded-lg border px-3 text-base outline-none focus-visible:ring-3";
+const NARROW = `${FIELD} h-12 max-w-xs px-3.5`;
 
 export function Settings() {
   return (
-    <>
-      <h1 className="font-book text-4xl">Settings</h1>
+    <div className="max-w-[60rem] space-y-16">
       <Part title="Language">
         <LanguageChoice legend="Mitro answers and briefs you in" />
       </Part>
+      <Part title="Light">
+        <ThemeChoice />
+        <MovingWater />
+      </Part>
       <Companion />
-      <Part title="Password">
+      <Part title="Privacy" id="privacy">
+        <Privacy />
+      </Part>
+      <Part title="Account">
         <ChangePassword />
+        <Button variant="quiet" className="mt-10" onClick={() => supabase.auth.signOut()}>
+          Sign out
+        </Button>
       </Part>
-      <Part title="This device">
-        <div className="flex flex-wrap items-center gap-4">
-          <span className="flex items-center gap-2">
-            Light or dark <ThemeToggle />
-          </span>
-          <Button variant="outline" size="lg" onClick={() => supabase.auth.signOut()}>
-            Sign out
-          </Button>
-        </div>
-      </Part>
-    </>
+    </div>
   );
 }
 
-function Part({ title, children }: { title: string; children: ReactNode }) {
+function Part({ title, id, children }: { title: string; id?: string; children: ReactNode }) {
   return (
-    <section className="border-rule mt-8 border-t pt-6">
-      <h2 className="font-book mb-3 text-2xl">{title}</h2>
-      {children}
+    <section
+      id={id}
+      className="grid scroll-mt-24 gap-x-12 gap-y-5 md:grid-cols-[14rem_minmax(0,1fr)]"
+    >
+      <h2 className="display text-title">{title}</h2>
+      <div className="min-w-0">{children}</div>
     </section>
+  );
+}
+
+/** What the reader decides about the record of their reading. */
+function Privacy() {
+  const { data: me, mutate } = useSWR<Profile>("/me");
+  const { mutate: refresh } = useSWRConfig();
+  const [clearing, setClearing] = useState(false);
+  async function setConsent(history_consent: boolean) {
+    try {
+      await mutate(send<Profile>("PATCH", "/me", { body: { history_consent } }), {
+        revalidate: false,
+      });
+      toast(history_consent ? "Your history can be used for research" : "Research use stopped");
+    } catch (problem) {
+      toast.error(messageOf(problem));
+    }
+  }
+  async function clear() {
+    setClearing(false);
+    try {
+      await send("DELETE", "/history");
+      // Places, marks and memories went with it. No page may show an old copy.
+      await refresh(() => true, undefined, { revalidate: true });
+      toast("Deleted all history");
+    } catch (problem) {
+      toast.error(messageOf(problem));
+    }
+  }
+  return (
+    <>
+      <p className="max-w-[56ch] text-pretty">
+        Mitro saves your place, highlights, notes and questions, so that you can return to them.
+        Your questions and voice recordings go to Sarvam AI to make the answer. We keep the text of
+        a voice question, not the recording.
+      </p>
+      <label className="mt-6 flex cursor-pointer items-start gap-3">
+        <input
+          type="checkbox"
+          className="accent-voice mt-0.5 size-5 shrink-0"
+          disabled={!me}
+          checked={Boolean(me?.history_consent_at)}
+          onChange={(event) => setConsent(event.target.checked)}
+        />
+        <span className="max-w-[54ch] text-pretty">
+          The Mitro team can use my reading history to design and test the next version. I can stop
+          this at any time.
+        </span>
+      </label>
+      <Button variant="outline" className="text-brick mt-8" onClick={() => setClearing(true)}>
+        Delete all history
+      </Button>
+      <Dialog open={clearing} onOpenChange={setClearing}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete all history?</DialogTitle>
+            <DialogDescription>
+              This deletes every session, question, answer, reflection, highlight, everything that
+              Mitro remembers, and your place in every book. The books stay. You cannot undo it.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <DialogClose render={<Button variant="outline" />}>Keep history</DialogClose>
+            <Button variant="destructive" onClick={() => void clear()}>
+              Delete all history
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
 
@@ -111,7 +192,7 @@ function Companion() {
             <Label htmlFor="minutes">Time to read each day</Label>
             <select
               id="minutes"
-              className={FIELD}
+              className={NARROW}
               value={data.daily_minutes}
               onChange={(event) => save({ daily_minutes: Number(event.target.value) })}
             >
@@ -133,28 +214,28 @@ function Companion() {
               required
               defaultValue={data.brief_at}
               aria-describedby="brief-at-help"
-              className={FIELD}
+              className={NARROW}
               onBlur={(event) => {
                 const next = event.target.value;
                 if (!next) event.target.value = data.brief_at;
                 else if (next !== data.brief_at) void save({ brief_at: next });
               }}
             />
-            <p id="brief-at-help" className="text-ink-soft text-[0.9375rem]">
-              When Mitro sends the briefing as a message. You can also open it in the library.
+            <p id="brief-at-help" className="text-soft text-small">
+              When Mitro sends the briefing as a message. You can also open it on Today.
             </p>
           </div>
           <div className="space-y-2">
             <Label htmlFor="timezone">Time zone</Label>
             <select
               id="timezone"
-              className={FIELD}
+              className={NARROW}
               value={data.timezone}
               onChange={(event) => save({ timezone: event.target.value })}
             >
               {timezones([data.timezone, device]).map((name) => (
                 <option key={name} value={name}>
-                  {name.replaceAll("_", " ")}
+                  {zoneName(name)}
                 </option>
               ))}
             </select>
@@ -162,7 +243,7 @@ function Companion() {
               <p>
                 <button
                   type="button"
-                  className="text-peacock text-left underline underline-offset-4"
+                  className="link tap text-left"
                   onClick={() => save({ timezone: device })}
                 >
                   Use the zone of this device, {device.replaceAll("_", " ")}
@@ -219,7 +300,7 @@ function Messages({
   if (!telegram.available && !telegram.linked) {
     return (
       <p className="max-w-[56ch] text-pretty">
-        Messages are not set up on this server. Your briefing is in the library each day.
+        Messages are not set up on this server. Your briefing is on Today each day.
       </p>
     );
   }
@@ -229,13 +310,13 @@ function Messages({
         <label className="flex cursor-pointer items-center gap-3 py-1">
           <input
             type="checkbox"
-            className="accent-peacock size-5"
+            className="accent-voice size-5"
             checked={settings.push_enabled}
             onChange={(event) => save({ push_enabled: event.target.checked })}
           />
           Send me the briefing on Telegram each day
         </label>
-        <Button variant="outline" size="lg" disabled={busy} onClick={unlink}>
+        <Button variant="outline" disabled={busy} onClick={unlink}>
           Disconnect Telegram
         </Button>
       </div>
@@ -249,24 +330,19 @@ function Messages({
       </p>
       {link ? (
         <>
-          <a
-            href={link}
-            target="_blank"
-            rel="noreferrer"
-            className={buttonVariants({ size: "lg", className: "h-11 px-5 text-base" })}
-          >
+          <a href={link} target="_blank" rel="noreferrer" className={buttonVariants()}>
             Open Telegram
           </a>
-          <p role="status" className="text-ink-soft text-[0.9375rem]">
+          <p role="status" className="text-soft text-small">
             Press Start in Telegram and send /yes to confirm your account. Then come back here. The
             link is only for you and works for a short time.{" "}
-            <button type="button" className="underline underline-offset-4" onClick={connect}>
+            <button type="button" className="link" onClick={connect}>
               Get a new link
             </button>
           </p>
         </>
       ) : (
-        <Button size="lg" className="h-11 px-5 text-base" disabled={busy} onClick={connect}>
+        <Button disabled={busy} onClick={connect}>
           Connect Telegram
         </Button>
       )}
@@ -343,7 +419,7 @@ function ChangePassword() {
             type="password"
             autoComplete="current-password"
             required
-            className={FIELD}
+            className={NARROW}
           />
         </div>
       )}
@@ -357,18 +433,18 @@ function ChangePassword() {
           autoComplete="new-password"
           aria-describedby="next-help"
           required
-          className={FIELD}
+          className={NARROW}
         />
-        <p id="next-help" className="text-ink-soft text-[0.9375rem]">
+        <p id="next-help" className="text-soft text-small">
           8 characters or more.
         </p>
       </div>
       {problem && (
-        <p role="alert" className="text-madder">
+        <p role="alert" className="text-brick">
           {problem}
         </p>
       )}
-      <Button type="submit" variant="outline" size="lg" disabled={busy}>
+      <Button type="submit" variant="outline" disabled={busy}>
         {busy ? "One moment…" : "Change password"}
       </Button>
     </form>

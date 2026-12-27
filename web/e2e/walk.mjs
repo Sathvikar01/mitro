@@ -1,3 +1,6 @@
+// NOT UPDATED for the redesign (feature/premium-ui): names and paths here are from the earlier
+// pages, so most steps fail. e2e/journeys.mjs covers the same journeys with a mocked backend.
+//
 // Walks through the real app in a real browser, on desktop and on a phone size, and takes the
 // screenshots in docs/screenshots. It uses synthetic accounts and paid Sarvam calls.
 // E2E_DEMO is the account of scripts/demo_history.py. With it, the companion pages run too.
