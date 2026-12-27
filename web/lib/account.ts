@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 
+import { forgetSpeech } from "./speech";
 import { supabase } from "./supabase";
 
 export type Account = { status: "loading" | "out" } | { status: "in"; email: string };
@@ -13,6 +14,7 @@ const listeners = new Set<() => void>();
 // One subscription for the whole app: every component must hear about the same change.
 if (typeof window !== "undefined") {
   supabase.auth.onAuthStateChange((_event, session) => {
+    if (!session) forgetSpeech();
     const email = session?.user.email ?? "";
     const status = session ? "in" : "out";
     if (account.status === status && (account.status !== "in" || account.email === email)) return;

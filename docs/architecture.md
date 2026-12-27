@@ -98,6 +98,7 @@ sequenceDiagram
 | Table `model_calls` beside `reader_events` | Cost and latency are not part of a reader's history. It holds no text of the reader |
 | The device keeps the reader's place until the server confirms it | A slow or lost connection does not lose the place. The server ignores a repeated save |
 | Audio is made on request and not stored | Speech is the most expensive part. A voice question plays at once, a typed question waits for a click |
+| The audio of an answer comes in parts | The first sound is here after about 0.3 s, all of it after 2 s (15 answers, 5 in each language). A browser that cannot play parts waits for all of it. The page keeps the last 8 answers in memory, so the same words are not made again |
 | Vercel Services (Beta) | Web and API ship as one version on one address, so there is no CORS and no version difference |
 
 ## The spoiler boundary
