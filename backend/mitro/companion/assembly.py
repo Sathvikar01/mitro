@@ -71,7 +71,7 @@ _PLAN = {
         "more": "लगभग {k} मिनट में आप यह अध्याय पूरा करके अगला शुरू कर सकते हैं।",
         "book": "लगभग {k} मिनट में आप यह किताब पूरी कर सकते हैं।",
         "next": "{m} मिनट में आप अगला अध्याय शुरू कर सकते हैं।",
-        "part": "इस अध्याय में लगभग {k} मिनट का पढ़ना बाकी है। {m} मिनट में आप उसका {share} पढ़ सकते हैं।",
+        "part": "इस अध्याय को पूरा करने में लगभग {k} मिनट और लगेंगे। {m} मिनट में आप उसका {share} पढ़ सकते हैं।",
     },
 }
 _SHARE_FROM = (0.6, 0.42, 0.29, 0.2, 0.0)
@@ -171,6 +171,8 @@ def _place(facts: Facts, language: str) -> dict[str, Any]:
     chapter = spoken_title(facts.chapter_title)
     wording = _BACK if facts.days_away >= LONG_ABSENCE_DAYS else _PLACE
     text = wording[language].format(title=facts.title, chapter=chapter)
+    if facts.seq > facts.furthest:
+        text = _SHORT_PLACE[language].format(title=facts.title)
     if chapter.lower().startswith("chapter"):
         text = text.replace("the chapter Chapter", "Chapter").replace("the chapter CH", "CH")
     return _part("place", text, {"chapter_title": facts.chapter_title, "seq": facts.seq})

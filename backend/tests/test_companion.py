@@ -394,6 +394,34 @@ def test_two_requests_at_once_pay_once(reader: Reader, sarvam: FakeSarvam, book:
     assert sounds == [b"ID3audio"] * 3 and len(sarvam.calls("/text-to-speech")) == 1
 
 
+def test_a_new_daily_time_does_not_bring_an_old_question_back(
+    reader: Reader, sarvam: FakeSarvam, book: str, sql: Any
+) -> None:
+    sarvam.chat = [brief()]
+    first = make(reader)
+    assert part(first, "question")
+    reader.ok("PATCH", "/companion/settings", json={"daily_minutes": 5})
+    reader.read_to(book, "three mangoes")
+    sarvam.chat = [brief()]
+    assert "question" not in kinds(wish(reader, book, story=True))
+
+
+def test_sound_of_a_briefing_that_is_gone_is_not_given(
+    reader: Reader, sarvam: FakeSarvam, book: str, sql: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    sarvam.chat = [brief()]
+    path = f"/companion/briefings/{make(reader)['id']}/audio"
+    client = reader.client.app.state.sarvam
+    speak = client.synthesize
+
+    async def corrected_meanwhile(*args: Any) -> bytes:
+        sql("delete from briefings where reader_id = %s", reader.id)
+        return await speak(*args)
+
+    monkeypatch.setattr(client, "synthesize", corrected_meanwhile)
+    assert reader.request("POST", path).status_code == 404
+
+
 def test_a_tab_that_waited_for_failed_audio_does_not_pay_again(
     reader: Reader, sarvam: FakeSarvam, book: str, sql: Any
 ) -> None:
@@ -507,6 +535,9 @@ def test_a_word_that_the_reader_read_after_a_jump_opens_the_scene(
     sarvam.chat = [brief()]
     first = make(reader)
     assert "grandfather" not in json.dumps(first)
+    title = reader.ok("GET", f"/books/{book}")["chapters"][-1]["title"]
+    assert title not in json.dumps(first)  # A title can tell the story too.
+    assert part(first, "place")["evidence"]["chapter_title"].startswith("Chapter ")
     reader.move(book, last["id"], "marked_read")
     assert reader.ok("GET", "/companion/today")["briefing"] is None
 

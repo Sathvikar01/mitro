@@ -179,6 +179,7 @@ await step("another open book has its own briefing", async () => {
 
 await step("a hidden briefing stays hidden and can come back", async () => {
   await button("Hide for today").click();
+  await page.locator("#show-briefing:focus").waitFor();
   await page.getByText("Your briefing is hidden for today.").waitFor();
   await page.reload();
   await page.getByText("Your briefing is hidden for today.").waitFor();

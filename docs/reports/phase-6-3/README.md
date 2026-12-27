@@ -63,8 +63,8 @@ cd web && node e2e/briefing.mjs phone <folder>
 ## Independent review
 
 A separate Opus 5.6 agent, which did not write the code, read it. It found no high defect, 4 medium
-and 9 low ones. A planned second review by Astra 6.3 stopped on a usage limit after 22 seconds and
-gave no findings, so there was only one review, by the same model family that wrote the code.
+and 9 low ones. Astra 6.3 (another model family) read the corrected code after that. Its findings
+are in the second table.
 
 | Finding | Result |
 | --- | --- |
@@ -80,12 +80,24 @@ gave no findings, so there was only one review, by the same model family that wr
 | A tab that waited for failed sound paid again | Fixed, with a test |
 | Telegram sent a briefing that the reader had hidden | Fixed, with a test |
 | Keyboard focus was lost after two buttons | Fixed; the browser step checks one of them |
-| A plan made in the same few milliseconds as a briefing can be missed | Open: rare, and the next place or day corrects it |
+| A plan made in the same few milliseconds as a briefing could be missed | Fixed: one lock |
+
+| Finding of Astra 6.3 | Result |
+| --- | --- |
+| After a jump, the briefing named the title of an unread chapter | Fixed, with a test: it gives only the number |
+| Sound of a briefing whose memory was corrected in that moment was still given | Fixed, with a test; Telegram checks again before it sends |
+| A new daily time or plan removed the record of old questions and remarks | Fixed, with a test |
+| A setting changed at the same moment could leave an old plan | Fixed: one lock |
+| After the top book was deleted, the next one could have no briefing | Fixed |
+| An unnatural Hindi sentence; focus lost after Hide | Fixed |
+| Parallel paid calls can pass the daily limit slightly | Open. The app had this limit before |
+| A briefing without a story part can be shorter than 20 seconds | Open |
 
 ## Remaining defects and limits
 
 - No person outside the project tested this. Nothing here shows that readers return more often.
 - No live check with the paid model or the real voice. The spoken length is an estimate.
+- The library card, the contents list and the plan still show chapter titles, as before.
 - No native speaker checked the fixed Kannada and Hindi sentences.
 - The model still writes weak questions and has language faults, mostly in Kannada and Hindi.
 - The scene repeats when the reader opens the same place on a later day.

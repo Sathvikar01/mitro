@@ -24,6 +24,7 @@ from mitro.ai import speech
 from mitro.ai.sarvam import SarvamClient
 from mitro.companion import settings as prefs
 from mitro.companion.briefing import (
+    find_briefing,
     get_day,
     is_hidden,
     make_briefing,
@@ -325,6 +326,14 @@ async def _deliver(
             audio = await speak_briefing(db, sarvam, reader, briefing["id"])
         if await stopped():
             return "skipped", "stopped"
+        async with db.reader_tx(reader) as conn:
+            day = await get_day(conn, reader, None)
+            now = await find_briefing(conn, day) if day else None
+            # The reader corrected a memory, hid the briefing or read on in the last seconds.
+            if day is None or now is None or now["id"] != briefing["id"]:
+                return "skipped", "changed"
+            if await is_hidden(conn, day):
+                return "skipped", "hidden"
         if audio is None:
             await telegram.send_text(chat, text, link)
         else:

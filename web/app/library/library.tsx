@@ -87,12 +87,7 @@ export function Library() {
       <h1 className="sr-only">Library</h1>
       {reading.length + completed.length > 0 ? (
         <>
-          <TodayView
-            books={books}
-            open={open}
-            chosen={open !== reading[0]}
-            onRemove={() => open && setRemoving(open)}
-          />
+          <TodayView books={books} open={open} onRemove={() => open && setRemoving(open)} />
           {list(
             "Also reading",
             reading.filter((b) => b !== open),
@@ -135,15 +130,13 @@ const focusOn = (id: string) =>
 function TodayView({
   books,
   open,
-  chosen,
   onRemove,
 }: {
   books: Book[];
   open: Book | undefined;
-  chosen: boolean;
   onRemove: () => void;
 }) {
-  const path = todayPath(chosen ? open?.id : undefined);
+  const path = todayPath(open?.id);
   const { mutate: mutateAny } = useSWRConfig();
   const {
     data: today,
@@ -187,6 +180,7 @@ function TodayView({
     try {
       await send("PUT", "/companion/briefing/hidden", { body: { book_id: open!.id, hidden } });
       await change({ hidden });
+      focusOn(hidden ? "show-briefing" : "open-book");
     } catch (problem) {
       toast.error(messageOf(problem));
     }
@@ -225,6 +219,7 @@ function TodayView({
             <p className="border-rule text-ink-soft mt-8 border-t pt-6">
               Your briefing is hidden for today.{" "}
               <button
+                id="show-briefing"
                 type="button"
                 className="text-peacock min-h-11 underline underline-offset-4"
                 onClick={() => void hide(false)}

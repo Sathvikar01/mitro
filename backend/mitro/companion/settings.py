@@ -45,6 +45,8 @@ async def update_settings(conn: Connection, reader_id: UUID, changes: dict[str, 
         return
     # The names come from the fields of a closed Pydantic model, never from the request.
     names = list(changes)
+    if "daily_minutes" in changes:
+        await lock_briefings(conn, reader_id)
     await conn.execute(
         f"insert into companion_settings (reader_id, {', '.join(names)})"
         f" values (%s, {', '.join(['%s'] * len(names))}) on conflict (reader_id) do update set"
@@ -55,8 +57,16 @@ async def update_settings(conn: Connection, reader_id: UUID, changes: dict[str, 
         # Today's plan inside the briefing counts with the old time. A new one costs nothing.
         day = local_day((await get_settings(conn, reader_id))["timezone"])
         await conn.execute(
-            "delete from briefings where reader_id = %s and local_date = %s", (reader_id, day)
+            "update briefings set stale = true where reader_id = %s and local_date = %s",
+            (reader_id, day),
         )
+
+
+async def lock_briefings(conn: Connection, reader_id: UUID) -> None:
+    """A briefing is not put together while the plan or the time behind it changes."""
+    await conn.execute(
+        "select pg_advisory_xact_lock(hashtextextended('briefings:' || %s::text, 0))", (reader_id,)
+    )
 
 
 def zone(name: str) -> ZoneInfo:

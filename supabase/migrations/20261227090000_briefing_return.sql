@@ -33,6 +33,11 @@ create table public.briefing_hides (
 alter table public.briefings add column audio_claimed_at timestamptz;
 grant update (audio_claimed_at) on public.briefings to authenticated;
 
+-- A new plan or a new daily time makes the briefing old. The row stays, because it also remembers
+-- which question and which memory the reader has heard.
+alter table public.briefings add column stale boolean not null default false;
+grant update (stale) on public.briefings to authenticated;
+
 do $$
 declare
   name text;

@@ -11,6 +11,7 @@ from datetime import date
 from typing import Any
 from uuid import UUID
 
+from mitro.companion.settings import lock_briefings
 from mitro.db import Connection
 from mitro.errors import ApiError
 
@@ -56,6 +57,7 @@ def minutes_in(text: str) -> int | None:
 async def make_plan(
     conn: Connection, reader_id: UUID, book_id: UUID, minutes: int, day: date
 ) -> dict[str, Any]:
+    await lock_briefings(conn, reader_id)
     progress = await (
         await conn.execute(
             "select current_seq from reading_progress where reader_id = %s and book_id = %s",
@@ -91,7 +93,8 @@ async def make_plan(
     )
     # Today's briefing tells the old plan. The next one tells this plan, with the same scene.
     await conn.execute(
-        "delete from briefings where reader_id = %s and book_id = %s and local_date = %s",
+        "update briefings set stale = true"
+        " where reader_id = %s and book_id = %s and local_date = %s",
         (reader_id, book_id, day),
     )
     plan = await get_plan(conn, reader_id, book_id, day)

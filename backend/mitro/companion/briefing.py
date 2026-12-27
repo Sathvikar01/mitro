@@ -32,7 +32,7 @@ from mitro.ai.validation import (
 from mitro.companion.assembly import Facts, build, line_at, sentences, spoken_text
 from mitro.companion.plan import get_plan, plan_left
 from mitro.companion.settings import get_settings as companion_settings
-from mitro.companion.settings import local_day, open_book
+from mitro.companion.settings import local_day, lock_briefings, open_book
 from mitro.db import Connection, Database
 from mitro.errors import ApiError, not_found
 from mitro.memory.own_words import with_own_words
@@ -122,6 +122,7 @@ async def make_briefing(
                 raise
     async with db.reader_tx(reader_id) as conn:
         # The reader can read on, delete the book or change a setting while the model writes.
+        await lock_briefings(conn, reader_id)
         return await _save(conn, await _need_day(conn, reader_id, day.book["id"]))
 
 
@@ -135,6 +136,8 @@ async def _save(conn: Connection, day: Day) -> dict[str, Any]:
     plan = await get_plan(conn, day.reader, book["id"], day.date)
     # After a jump the reader stands at another place than the last line that they read.
     here = passages and book["current_seq"] == day.place
+    if not here:  # The title of a chapter that is not read can tell the story.
+        where = {**where, "chapter_title": f"Chapter {where['chapter']}"}
     facts = Facts(
         title=book["title"],
         seq=book["current_seq"],
@@ -186,7 +189,7 @@ async def find_briefing(conn: Connection, day: Day) -> dict[str, Any] | None:
             " where f.reader_id = %s and f.book_id = %s and f.local_date = %s"
             " and f.current_seq = %s and f.language = %s"
             # The progress, and what may be told, change with the furthest page.
-            " and f.furthest_seq = %s",
+            " and f.furthest_seq = %s and not f.stale",
             (
                 day.reader, book["id"], day.date, book["current_seq"], day.language,
                 book["furthest_seq"],
@@ -562,11 +565,13 @@ async def speak_briefing(
         async with db.reader_tx(reader_id) as conn:
             await log.save(conn, reader_id)
             keep = audio if audio and len(audio) < 2_000_000 else None
-            await conn.execute(
+            kept = await conn.execute(
                 "update briefings set audio = %s, audio_seconds = %s, audio_claimed_at = null"
                 " where id = %s and audio_claimed_at = %s",
                 (keep, mp3_seconds(keep) if keep else None, briefing_id, row["audio_claimed_at"]),
             )
+    if not kept.rowcount:
+        raise not_found("This briefing")  # The reader corrected its memory in this moment.
     if audio is None:
         raise _NO_AUDIO
     return audio
