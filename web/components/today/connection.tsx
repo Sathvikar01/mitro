@@ -56,7 +56,9 @@ export function ConnectionView({
         </div>
       )}
       <div className="border-rule mt-6 border-t pt-5">
-        <h3 className="text-ink-soft text-[0.9375rem]">{explanation ? "Why Mitro put these side by side" : "Mitro put these side by side"}</h3>
+        <h3 className="text-ink-soft text-[0.9375rem]">
+          {explanation ? "Why Mitro put these side by side" : "Mitro put these side by side"}
+        </h3>
         {explanation && <p className="mt-1 max-w-[38rem] text-pretty">{explanation}</p>}
         <p className="text-ink-soft mt-1 max-w-[38rem] text-[0.9375rem] text-pretty">
           This is Mitro’s guess and can be wrong. Neither book says it.
@@ -90,7 +92,7 @@ function Side({ side }: { side: ConnectionSide }) {
         </Link>
       </figcaption>
       <blockquote lang="en" className="font-book text-[1.1875rem] leading-relaxed break-words">
-        “{side.quote}”
+        {/^["“]/.test(side.quote) ? side.quote : `“${side.quote}”`}
       </blockquote>
     </figure>
   );

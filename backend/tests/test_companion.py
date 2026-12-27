@@ -29,7 +29,7 @@ from mitro.companion.assembly import (
     spoken_title,
 )
 from mitro.companion.briefing import check_brief, mp3_seconds
-from mitro.companion.connections import choose
+from mitro.companion.connections import Side, choose, confirmed
 from mitro.companion.plan import minutes_in
 from mitro.companion.replies import choose_way
 from mitro.companion.telegram import Telegram
@@ -1199,6 +1199,69 @@ def test_a_later_look_keeps_the_answers(reader: Reader, sarvam: FakeSarvam, sql:
     assert len(sarvam.prompts) == calls + 1
     assert "Captain" in sarvam.prompts[-1]
     assert "Ravi" not in sarvam.prompts[-1] and "Leela" not in sarvam.prompts[-1]
+
+
+def test_a_cut_reply_gives_no_link_and_the_question_stays_open(
+    reader: Reader, sarvam: FakeSarvam, sql: Any
+) -> None:
+    ids = two(reader, (SURE,), (LOST,))
+    sarvam.chat = [lambda prompt: says(Leela=1, Ravi=2)(prompt).split("\n")[0]]
+    assert refresh(reader) == "none"
+    sql("update connection_checks set checked_at = now() - interval '2 days'"
+        " where reader_id = %s", reader.id)  # fmt: skip
+    reader.read_to(ids[0], "Captain Joshi")
+    sarvam.chat = [says(Leela=1, Ravi=2, Captain=1)]
+    assert refresh(reader) == "found"
+
+
+def test_the_saved_check_gives_the_same_links_again() -> None:
+    """The proposals of evals/companion/situations.json with the saved answers of two AI reviewers.
+    It proves the code, not the quality: the reviewers called few of these links good."""
+    saved = json.loads(
+        (ROOT / "backend/evals/companion/situations.json").read_text(encoding="utf-8")
+    )
+    shown: dict[str, set[str]] = {"opus": set(), "astra": set()}
+    for case in saved:
+        a, b = (
+            Side(case["theme"], {
+                "id": f"{case['id']}{side}", "title": case[side]["book"],
+                "content": case[side]["text"],
+            }, case[side]["quote"])
+            for side in "ab"
+        )  # fmt: skip
+        for one in (a, b):
+            assert sentences_with(one.row["content"])[one.theme] == one.quote
+        for who, links in shown.items():
+            answers = {
+                side.key: case[place]["answers"][who] for side, place in ((a, "a"), (b, "b"))
+            }
+            for _, text in confirmed([(a, b)], answers):
+                links.add(case["id"])
+                assert a.row["title"] in text or "In both" in text
+            assert (case["id"] in links) == (case["judged"][who]["link"] != "none")
+    assert shown == {
+        "opus": {"middle-1", "middle-2", "whole-3", "whole-4"},
+        "astra": {"middle-2", "whole-3", "whole-4"},
+    }
+
+
+def test_a_third_link_waits_for_the_next_look(reader: Reader, sarvam: FakeSarvam, sql: Any) -> None:
+    more = (
+        '{} stood by the well and said, "I was so ashamed of my torn shirt that I hid all day."',
+        '{} closed the door and said, "I am lonely here, and the evenings have grown so long."',
+    )
+    two(reader, (SURE, *(m.format("Ravi") for m in more)),
+        (LOST, *(m.format("Leela, tired,") for m in more)))  # fmt: skip
+    sarvam.chat = [says(Leela=1, Ravi=2)]
+    assert refresh(reader) == "found"
+    assert len(reader.ok("GET", "/connections")) == 2
+    calls = len(sarvam.prompts)
+    assert refresh(reader) == "idle"
+    sql("update connection_checks set checked_at = now() - interval '2 days'"
+        " where reader_id = %s", reader.id)  # fmt: skip
+    assert refresh(reader) == "found"  # Already answered, so it costs nothing.
+    assert len(reader.ok("GET", "/connections")) == 3
+    assert len(sarvam.prompts) == calls
 
 
 def test_a_third_open_book_does_not_hide_the_other_two(reader: Reader, sarvam: FakeSarvam) -> None:

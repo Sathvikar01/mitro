@@ -41,7 +41,8 @@
 - About 1 of 20 briefing statements was wrong, and about 1 of 4 had a language fault, all in Kannada, Hindi or a book with an
   "I". See the [evaluation](evaluation-report.md#failures).
 - Of 20 Kannada answers, 14 to 16 were right. Two to four had a false statement.
-- **Links between books are rare.** Many places give none, and a judge can still call a shown link weak.
+- **Links between books are an experiment.** Most looks give none. In four fresh books two AI reviewers found no link to show, and
+  their use for readers is not proved. See the [phase 6.4 report](reports/phase-6-4/README.md).
 - A briefing repeats only what the reader said, so a reader who never writes a thought gets a plainer
   one: the place, the scene, the progress and the plan.
 - The story part repeats when the reader opens the same place on a later day. The remark and the

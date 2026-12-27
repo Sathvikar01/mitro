@@ -86,7 +86,7 @@ export function Library() {
       <h1 className="sr-only">Library</h1>
       {reading.length + completed.length > 0 ? (
         <>
-          <TodayView books={books} open={open} onRemove={() => open && setRemoving(open)} />
+          <TodayView open={open} onRemove={() => open && setRemoving(open)} />
           {list(
             "Also reading",
             reading.filter((b) => b !== open),
@@ -127,11 +127,9 @@ const focusOn = (id: string) =>
 
 /** The open book first. The briefing and the week join it when they are ready. */
 function TodayView({
-  books,
   open,
   onRemove,
 }: {
-  books: Book[];
   open: Book | undefined;
   onRemove: () => void;
 }) {
@@ -259,14 +257,6 @@ function TodayView({
         </p>
       )}
       {today && <Week week={today.week} />}
-      {books.filter((book) => book.last_read_at).length > 1 && (
-        <p className="text-ink-soft mt-10">
-          An experiment:{" "}
-          <Link href="/connections" className="text-peacock underline underline-offset-4">
-            the same situation in two of your books
-          </Link>
-        </p>
-      )}
     </>
   );
 }

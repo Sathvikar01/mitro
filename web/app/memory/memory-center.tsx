@@ -92,8 +92,9 @@ export function MemoryCenter() {
         each memory.
       </p>
       <p className="mt-2">
+        An experiment:{" "}
         <Link href="/connections" className="text-peacock underline underline-offset-4">
-          Connections between your books
+          the same situation in two of your books
         </Link>
       </p>
       <Tell onTell={tell} />

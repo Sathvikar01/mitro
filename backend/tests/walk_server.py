@@ -102,6 +102,7 @@ async def main() -> None:
         database_url=SecretStr(url),
         supabase_url=SUPABASE,
         sarvam_api_key=SecretStr("test"),
+        minute_call_limit=300,  # Two whole books are imported in one minute.
     )
     app = create_app(settings)
     http = httpx.Client(base_url=f"http://127.0.0.1:{PORT}", timeout=60)
@@ -137,8 +138,11 @@ async def main() -> None:
             remember(reader, alice, words, "Argues with themselves like Alice.")
         elif kind == "two-books":
             home = reader.upload(HOME, "home.txt").json()["book"]["id"]
-            reader.read_to(home, "Who am I, that I should dare do such a thing?")
-            reader.read_to(alice, "because I’m not myself, you see")
+            for book, line in (
+                (home, "Who am I, that I should dare do such a thing?"),
+                (alice, "because I’m not myself, you see"),
+            ):
+                reader.move(book, reader.read_to(book, line)["id"], "marked_read")
         elif kind == "kannada":
             reader.ok("PATCH", "/companion/settings", json={"answer_language": "kn"})
             reader.read_to(alice, "looking as solemn as she could")

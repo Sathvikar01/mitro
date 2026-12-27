@@ -1,0 +1,682 @@
+[
+ {
+  "id": "fresh1-1",
+  "theme": "alone",
+  "a": {
+   "book": "Jane Eyre: An Autobiography",
+   "seq": 4063,
+   "text": "“Hitherto I have hated to be helped—to be led: henceforth, I feel I shall hate it no more. I did not like to put my hand into a hireling’s, but it is pleasant to feel it circled by Jane’s little fingers. I preferred utter loneliness to the constant attendance of servants; but Jane’s soft ministry will be a perpetual joy. Jane suits me: do I suit her?”",
+   "quote": "I preferred utter loneliness to the constant attendance of servants; but Jane’s soft ministry will be a perpetual joy.",
+   "answers": {
+    "opus": 0,
+    "astra": 2
+   }
+  },
+  "b": {
+   "book": "The Time Machine",
+   "seq": 328,
+   "text": "One cannot choose but wonder. Will he ever return? It may be that he swept back into the past, and fell among the blood-drinking, hairy savages of the Age of Unpolished Stone; into the abysses of the Cretaceous Sea; or among the grotesque saurians, the huge reptilian brutes of the Jurassic times. He may even now—if I may use the phrase—be wandering on some plesiosaurus-haunted Oolitic coral reef, or beside the lonely saline seas of the Triassic Age. Or did he go forward, into one of the nearer ages, in which men are still men, but with the riddles of our own time answered and its wearisome problems solved? Into the manhood of the race: for I, for my own part, cannot think that these latter days of weak experiment, fragmentary theory, and mutual discord are indeed man’s culminating time! I say, for my own part. He, I know—for the question had been discussed among us long before the Time Machine was made—thought but cheerlessly of the Advancement of Mankind, and saw in the growing pile of civilisation only a foolish heaping that must inevitably fall back upon and destroy its makers in the end. If that is so, it remains for us to live as though it were not so. But to me the future is still black and blank—is a vast ignorance, lit at a few casual places by the memory of his story. And I have by me, for my comfort, two strange white flowers—shrivelled now, and brown and flat and brittle—to witness that even when mind and strength had gone, gratitude and a mutual tenderness still lived on in the heart of man.",
+   "quote": "He may even now—if I may use the phrase—be wandering on some plesiosaurus-haunted Oolitic coral reef, or beside the lonely saline seas of the Triassic Age.",
+   "answers": {
+    "opus": 0,
+    "astra": 0
+   }
+  },
+  "judged": {
+   "opus": {
+    "link": "none",
+    "why": "at least one answer is 0"
+   },
+   "astra": {
+    "link": "none",
+    "why": "The seas are lonely, but the traveler shows no feelings about solitude."
+   }
+  }
+ },
+ {
+  "id": "fresh1-2",
+  "theme": "truth",
+  "a": {
+   "book": "Jane Eyre: An Autobiography",
+   "seq": 2113,
+   "text": "“Is that a portrait of some one you know?” asked Eliza, who had approached me unnoticed. I responded that it was merely a fancy head, and hurried it beneath the other sheets. Of course, I lied: it was, in fact, a very faithful representation of Mr. Rochester. But what was that to her, or to any one but myself? Georgiana also advanced to look. The other drawings pleased her much, but she called that “an ugly man.” They both seemed surprised at my skill. I offered to sketch their portraits; and each, in turn, sat for a pencil outline. Then Georgiana produced her album. I promised to contribute a water-colour drawing: this put her at once into good humour. She proposed a walk in the grounds. Before we had been out two hours, we were deep in a confidential conversation: she had favoured me with a description of the brilliant winter she had spent in London two seasons ago—of the admiration she had there excited—the attention she had received; and I even got hints of the titled conquest she had made. In the course of the afternoon and evening these hints were enlarged on: various soft conversations were reported, and sentimental scenes represented; and, in short, a volume of a novel of fashionable life was that day improvised by her for my benefit. The communications were renewed from day to day: they always ran on the same theme—herself, her loves, and woes. It was strange she never once adverted either to her mother’s illness, or her brother’s death, or the present gloomy state of the family prospects. Her mind seemed wholly taken up with reminiscences of past gaiety, and aspirations after dissipations to come. She passed about five minutes each day in her mother’s sick-room, and no more.",
+   "quote": "Of course, I lied: it was, in fact, a very faithful representation of Mr. Rochester.",
+   "answers": {
+    "opus": 1,
+    "astra": 1
+   }
+  },
+  "b": {
+   "book": "The Time Machine",
+   "seq": 180,
+   "text": "“I must confess that my satisfaction with my first theories of an automatic civilisation and a decadent humanity did not long endure. Yet I could think of no other. Let me put my difficulties. The several big palaces I had explored were mere living places, great dining-halls and sleeping apartments. I could find no machinery, no appliances of any kind. Yet these people were clothed in pleasant fabrics that must at times need renewal, and their sandals, though undecorated, were fairly complex specimens of metalwork. Somehow such things must be made. And the little people displayed no vestige of a creative tendency. There were no shops, no workshops, no sign of importations among them. They spent all their time in playing gently, in bathing in the river, in making love in a half-playful fashion, in eating fruit and sleeping. I could not see how things were kept going.",
+   "quote": "“I must confess that my satisfaction with my first theories of an automatic civilisation and a decadent humanity did not long endure.",
+   "answers": {
+    "opus": 0,
+    "astra": 0
+   }
+  },
+  "judged": {
+   "opus": {
+    "link": "none",
+    "why": "at least one answer is 0"
+   },
+   "astra": {
+    "link": "none",
+    "why": "The speaker abandons a theory without apparent difficulty in admitting the change."
+   }
+  }
+ },
+ {
+  "id": "fresh1-3",
+  "theme": "freedom",
+  "a": {
+   "book": "Jane Eyre: An Autobiography",
+   "seq": 3620,
+   "text": "“Shall I?” I said briefly; and I looked at his features, beautiful in their harmony, but strangely formidable in their still severity; at his brow, commanding but not open; at his eyes, bright and deep and searching, but never soft; at his tall imposing figure; and fancied myself in idea _his wife_. Oh! it would never do! As his curate, his comrade, all would be right: I would cross oceans with him in that capacity; toil under Eastern suns, in Asian deserts with him in that office; admire and emulate his courage and devotion and vigour; accommodate quietly to his masterhood; smile undisturbed at his ineradicable ambition; discriminate the Christian from the man: profoundly esteem the one, and freely forgive the other. I should suffer often, no doubt, attached to him only in this capacity: my body would be under rather a stringent yoke, but my heart and mind would be free. I should still have my unblighted self to turn to: my natural unenslaved feelings with which to communicate in moments of loneliness. There would be recesses in my mind which would be only mine, to which he never came, and sentiments growing there fresh and sheltered which his austerity could never blight, nor his measured warrior-march trample down: but as his wife—at his side always, and always restrained, and always checked—forced to keep the fire of my nature continually low, to compel it to burn inwardly and never utter a cry, though the imprisoned flame consumed vital after vital—_this_ would be unendurable.",
+   "quote": "I should suffer often, no doubt, attached to him only in this capacity: my body would be under rather a stringent yoke, but my heart and mind would be free.",
+   "answers": {
+    "opus": 0,
+    "astra": 0
+   }
+  },
+  "b": {
+   "book": "The Time Machine",
+   "seq": 256,
+   "text": "“Now, the smoke of the fire beat over towards me, and it must have made me heavy of a sudden. Moreover, the vapour of camphor was in the air. My fire would not need replenishing for an hour or so. I felt very weary after my exertion, and sat down. The wood, too, was full of a slumbrous murmur that I did not understand. I seemed just to nod and open my eyes. But all was dark, and the Morlocks had their hands upon me. Flinging off their clinging fingers I hastily felt in my pocket for the match-box, and—it had gone! Then they gripped and closed with me again. In a moment I knew what had happened. I had slept, and my fire had gone out, and the bitterness of death came over my soul. The forest seemed full of the smell of burning wood. I was caught by the neck, by the hair, by the arms, and pulled down. It was indescribably horrible in the darkness to feel all these soft creatures heaped upon me. I felt as if I was in a monstrous spider’s web. I was overpowered, and went down. I felt little teeth nipping at my neck. I rolled over, and as I did so my hand came against my iron lever. It gave me strength. I struggled up, shaking the human rats from me, and, holding the bar short, I thrust where I judged their faces might be. I could feel the succulent giving of flesh and bone under my blows, and for a moment I was free.",
+   "quote": "I could feel the succulent giving of flesh and bone under my blows, and for a moment I was free.",
+   "answers": {
+    "opus": 2,
+    "astra": 2
+   }
+  },
+  "judged": {
+   "opus": {
+    "link": "none",
+    "why": "at least one answer is 0"
+   },
+   "astra": {
+    "link": "none",
+    "why": "The first speaker imagines both bodily restraint and freedom of the mind."
+   }
+  }
+ },
+ {
+  "id": "fresh1-4",
+  "theme": "learning",
+  "a": {
+   "book": "Jane Eyre: An Autobiography",
+   "seq": 3781,
+   "text": "“I mean the present gentleman, Mr. Edward’s father,” he explained. I breathed again: my blood resumed its flow. Fully assured by these words that Mr. Edward—_my_ Mr. Rochester (God bless him, wherever he was!)—was at least alive: was, in short, “the present gentleman.” Gladdening words! It seemed I could hear all that was to come—whatever the disclosures might be—with comparative tranquillity. Since he was not in the grave, I could bear, I thought, to learn that he was at the Antipodes.",
+   "quote": "Since he was not in the grave, I could bear, I thought, to learn that he was at the Antipodes.",
+   "answers": {
+    "opus": 0,
+    "astra": 0
+   }
+  },
+  "b": {
+   "book": "The Time Machine",
+   "seq": 234,
+   "text": "“The material of the Palace proved on examination to be indeed porcelain, and along the face of it I saw an inscription in some unknown character. I thought, rather foolishly, that Weena might help me to interpret this, but I only learnt that the bare idea of writing had never entered her head. She always seemed to me, I fancy, more human than she was, perhaps because her affection was so human.",
+   "quote": "I thought, rather foolishly, that Weena might help me to interpret this, but I only learnt that the bare idea of writing had never entered her head.",
+   "answers": {
+    "opus": 0,
+    "astra": 0
+   }
+  },
+  "judged": {
+   "opus": {
+    "link": "none",
+    "why": "at least one answer is 0"
+   },
+   "astra": {
+    "link": "none",
+    "why": "Neither speaker decides whether the knowledge gained has any use for them."
+   }
+  }
+ },
+ {
+  "id": "fresh1-5",
+  "theme": "power",
+  "a": {
+   "book": "Jane Eyre: An Autobiography",
+   "seq": 3596,
+   "text": "“I have an answer for you—hear it. I have watched you ever since we first met: I have made you my study for ten months. I have proved you in that time by sundry tests: and what have I seen and elicited? In the village school I found you could perform well, punctually, uprightly, labour uncongenial to your habits and inclinations; I saw you could perform it with capacity and tact: you could win while you controlled. In the calm with which you learnt you had become suddenly rich, I read a mind clear of the vice of Demas:—lucre had no undue power over you. In the resolute readiness with which you cut your wealth into four shares, keeping but one to yourself, and relinquishing the three others to the claim of abstract justice, I recognised a soul that revelled in the flame and excitement of sacrifice. In the tractability with which, at my wish, you forsook a study in which you were interested, and adopted another because it interested me; in the untiring assiduity with which you have since persevered in it—in the unflagging energy and unshaken temper with which you have met its difficulties—I acknowledge the complement of the qualities I seek. Jane, you are docile, diligent, disinterested, faithful, constant, and courageous; very gentle, and very heroic: cease to mistrust yourself—I can trust you unreservedly. As a conductress of Indian schools, and a helper amongst Indian women, your assistance will be to me invaluable.”",
+   "quote": "In the calm with which you learnt you had become suddenly rich, I read a mind clear of the vice of Demas:—lucre had no undue power over you.",
+   "answers": {
+    "opus": 0,
+    "astra": 0
+   }
+  },
+  "b": {
+   "book": "The Time Machine",
+   "seq": 170,
+   "text": "“But probably the machine had only been taken away. Still, I must be calm and patient, find its hiding-place, and recover it by force or cunning. And with that I scrambled to my feet and looked about me, wondering where I could bathe. I felt weary, stiff, and travel-soiled. The freshness of the morning made me desire an equal freshness. I had exhausted my emotion. Indeed, as I went about my business, I found myself wondering at my intense excitement overnight. I made a careful examination of the ground about the little lawn. I wasted some time in futile questionings, conveyed, as well as I was able, to such of the little people as came by. They all failed to understand my gestures; some were simply stolid, some thought it was a jest and laughed at me. I had the hardest task in the world to keep my hands off their pretty laughing faces. It was a foolish impulse, but the devil begotten of fear and blind anger was ill curbed and still eager to take advantage of my perplexity. The turf gave better counsel. I found a groove ripped in it, about midway between the pedestal of the sphinx and the marks of my feet where, on arrival, I had struggled with the overturned machine. There were other signs of removal about, with queer narrow footprints like those I could imagine made by a sloth. This directed my closer attention to the pedestal. It was, as I think I have said, of bronze. It was not a mere block, but highly decorated with deep framed panels on either side. I went and rapped at these. The pedestal was hollow. Examining the panels with care I found them discontinuous with the frames. There were no handles or keyholes, but possibly the panels, if they were doors, as I supposed, opened from within. One thing was clear enough to my mind. It took no very great mental effort to infer that my Time Machine was inside that pedestal. But how it got there was a different problem.",
+   "quote": "Still, I must be calm and patient, find its hiding-place, and recover it by force or cunning.",
+   "answers": {
+    "opus": 0,
+    "astra": 0
+   }
+  },
+  "judged": {
+   "opus": {
+    "link": "none",
+    "why": "at least one answer is 0"
+   },
+   "astra": {
+    "link": "none",
+    "why": "Money lacks influence, and recovering the machine remains only a possible plan."
+   }
+  }
+ },
+ {
+  "id": "fresh1-6",
+  "theme": "mercy",
+  "a": {
+   "book": "Jane Eyre: An Autobiography",
+   "seq": 3721,
+   "text": "But I was forced to meet him again at supper. During that meal he appeared just as composed as usual. I had thought he would hardly speak to me, and I was certain he had given up the pursuit of his matrimonial scheme: the sequel showed I was mistaken on both points. He addressed me precisely in his ordinary manner, or what had, of late, been his ordinary manner—one scrupulously polite. No doubt he had invoked the help of the Holy Spirit to subdue the anger I had roused in him, and now believed he had forgiven me once more.",
+   "quote": "No doubt he had invoked the help of the Holy Spirit to subdue the anger I had roused in him, and now believed he had forgiven me once more.",
+   "answers": {
+    "opus": 0,
+    "astra": 0
+   }
+  },
+  "b": {
+   "book": "The Time Machine",
+   "seq": 117,
+   "text": "“There was the sound of a clap of thunder in my ears. I may have been stunned for a moment. A pitiless hail was hissing round me, and I was sitting on soft turf in front of the overset machine. Everything still seemed grey, but presently I remarked that the confusion in my ears was gone. I looked round me. I was on what seemed to be a little lawn in a garden, surrounded by rhododendron bushes, and I noticed that their mauve and purple blossoms were dropping in a shower under the beating of the hailstones. The rebounding, dancing hail hung in a little cloud over the machine, and drove along the ground like smoke. In a moment I was wet to the skin. ‘Fine hospitality,’ said I, ‘to a man who has travelled innumerable years to see you.’",
+   "quote": "A pitiless hail was hissing round me, and I was sitting on soft turf in front of the overset machine.",
+   "answers": {
+    "opus": 0,
+    "astra": 0
+   }
+  },
+  "judged": {
+   "opus": {
+    "link": "none",
+    "why": "at least one answer is 0"
+   },
+   "astra": {
+    "link": "none",
+    "why": "The narrator guesses at forgiveness, while the hail cannot choose to forgive."
+   }
+  }
+ },
+ {
+  "id": "fresh2-1",
+  "theme": "alone",
+  "a": {
+   "book": "The Wonderful Wizard of Oz",
+   "seq": 231,
+   "text": "“I was born the son of a woodman who chopped down trees in the forest and sold the wood for a living. When I grew up, I too became a wood-chopper, and after my father died I took care of my old mother as long as she lived. Then I made up my mind that instead of living alone I would marry, so that I might not become lonely.",
+   "quote": "Then I made up my mind that instead of living alone I would marry, so that I might not become lonely.",
+   "answers": {
+    "opus": 0,
+    "astra": 0
+   }
+  },
+  "b": {
+   "book": "The Secret Garden",
+   "seq": 259,
+   "text": "“Ben Weatherstaff,” he answered, and then he added with a surly chuckle, “I’m lonely mysel’ except when he’s with me,” and he jerked his thumb toward the robin. “He’s th’ only friend I’ve got.”",
+   "quote": "“Ben Weatherstaff,” he answered, and then he added with a surly chuckle, “I’m lonely mysel’ except when he’s with me,” and he jerked his thumb toward the robin.",
+   "answers": {
+    "opus": 1,
+    "astra": 1
+   }
+  },
+  "judged": {
+   "opus": {
+    "link": "none",
+    "why": "at least one answer is 0"
+   },
+   "astra": {
+    "link": "none",
+    "why": "The woodman wants to prevent future loneliness, while Ben already feels lonely."
+   }
+  }
+ },
+ {
+  "id": "fresh2-2",
+  "theme": "learning",
+  "a": {
+   "book": "The Wonderful Wizard of Oz",
+   "seq": 265,
+   "text": "“It’s a mystery,” replied the Lion. “I suppose I was born that way. All the other animals in the forest naturally expect me to be brave, for the Lion is everywhere thought to be the King of Beasts. I learned that if I roared very loudly every living thing was frightened and got out of my way. Whenever I’ve met a man I’ve been awfully scared; but I just roared at him, and he has always run away as fast as he could go. If the elephants and the tigers and the bears had ever tried to fight me, I should have run myself—I’m such a coward; but just as soon as they hear me roar they all try to get away from me, and of course I let them go.”",
+   "quote": "I learned that if I roared very loudly every living thing was frightened and got out of my way.",
+   "answers": {
+    "opus": 1,
+    "astra": 1
+   }
+  },
+  "b": {
+   "book": "The Secret Garden",
+   "seq": 1564,
+   "text": "“Well, there’s one thing pretty sure,” said Mrs. Medlock. “If he does live and that Indian child stays here I’ll warrant she teaches him that the whole orange does not belong to him, as Susan Sowerby says. And he’ll be likely to find out the size of his own quarter.”",
+   "quote": "“If he does live and that Indian child stays here I’ll warrant she teaches him that the whole orange does not belong to him, as Susan Sowerby says.",
+   "answers": {
+    "opus": 0,
+    "astra": 0
+   }
+  },
+  "judged": {
+   "opus": {
+    "link": "none",
+    "why": "at least one answer is 0"
+   },
+   "astra": {
+    "link": "none",
+    "why": "Mrs. Medlock predicts a lesson without showing how the boy values it."
+   }
+  }
+ },
+ {
+  "id": "fresh2-3",
+  "theme": "orders",
+  "a": {
+   "book": "The Wonderful Wizard of Oz",
+   "seq": 1055,
+   "text": "“If I put an end to your enemy, will you bow down to me and obey me as King of the Forest?” inquired the Lion.",
+   "quote": "“If I put an end to your enemy, will you bow down to me and obey me as King of the Forest?”",
+   "answers": {
+    "opus": 0,
+    "astra": 0
+   }
+  },
+  "b": {
+   "book": "The Secret Garden",
+   "seq": 1242,
+   "text": "“I’ve been wondering that myself. I’ve thought of it almost every time I’ve talked to him,” said Mary. “I’ve wondered if he could keep a secret and I’ve wondered if we could bring him here without anyone seeing us. I thought perhaps you could push his carriage. The doctor said he must have fresh air and if he wants us to take him out no one dare disobey him. He won’t go out for other people and perhaps they will be glad if he will go out with us. He could order the gardeners to keep away so they wouldn’t find out.”",
+   "quote": "The doctor said he must have fresh air and if he wants us to take him out no one dare disobey him.",
+   "answers": {
+    "opus": 1,
+    "astra": 0
+   }
+  },
+  "judged": {
+   "opus": {
+    "link": "none",
+    "why": "at least one answer is 0"
+   },
+   "astra": {
+    "link": "none",
+    "why": "Both speakers discuss possible orders, but nobody actually obeys or refuses one."
+   }
+  }
+ },
+ {
+  "id": "fresh2-4",
+  "theme": "regret",
+  "a": {
+   "book": "The Wonderful Wizard of Oz",
+   "seq": 1121,
+   "text": "“And I should not have had my lovely heart,” said the Tin Woodman. “I might have stood and rusted in the forest till the end of the world.”",
+   "quote": "“And I should not have had my lovely heart,” said the Tin Woodman.",
+   "answers": {
+    "opus": 0,
+    "astra": 0
+   }
+  },
+  "b": {
+   "book": "The Secret Garden",
+   "seq": 1423,
+   "text": "“Mary,” he said, “I wish I hadn’t said what I did about sending Dickon away. I hated you when you said he was like an angel and I laughed at you but—but perhaps he is.”",
+   "quote": "“Mary,” he said, “I wish I hadn’t said what I did about sending Dickon away.",
+   "answers": {
+    "opus": 1,
+    "astra": 1
+   }
+  },
+  "judged": {
+   "opus": {
+    "link": "none",
+    "why": "at least one answer is 0"
+   },
+   "astra": {
+    "link": "none",
+    "why": "The Woodman imagines losing something precious without judging his own past actions."
+   }
+  }
+ },
+ {
+  "id": "fresh2-5",
+  "theme": "truth",
+  "a": {
+   "book": "The Wonderful Wizard of Oz",
+   "seq": 897,
+   "text": "“Yes, of course,” replied Oz. “I am tired of being such a humbug. If I should go out of this Palace my people would soon discover I am not a Wizard, and then they would be vexed with me for having deceived them. So I have to stay shut up in these rooms all day, and it gets tiresome. I’d much rather go back to Kansas with you and be in a circus again.”",
+   "quote": "If I should go out of this Palace my people would soon discover I am not a Wizard, and then they would be vexed with me for having deceived them.",
+   "answers": {
+    "opus": 1,
+    "astra": 1
+   }
+  },
+  "b": {
+   "book": "The Secret Garden",
+   "seq": 2117,
+   "text": "“To tell the truth, sir, Master Colin might be better and he might be changing for the worse. His appetite, sir, is past understanding—and his ways—”",
+   "quote": "“To tell the truth, sir, Master Colin might be better and he might be changing for the worse.",
+   "answers": {
+    "opus": 0,
+    "astra": 0
+   }
+  },
+  "judged": {
+   "opus": {
+    "link": "none",
+    "why": "at least one answer is 0"
+   },
+   "astra": {
+    "link": "none",
+    "why": "The second speaker uses a familiar phrase to introduce uncertainty about Colin."
+   }
+  }
+ },
+ {
+  "id": "fresh2-6",
+  "theme": "freedom",
+  "a": {
+   "book": "The Wonderful Wizard of Oz",
+   "seq": 1116,
+   "text": "“My third command to the Winged Monkeys,” said Glinda, “shall be to carry you to your forest. Then, having used up the powers of the Golden Cap, I shall give it to the King of the Monkeys, that he and his band may thereafter be free for evermore.”",
+   "quote": "Then, having used up the powers of the Golden Cap, I shall give it to the King of the Monkeys, that he and his band may thereafter be free for evermore.”",
+   "answers": {
+    "opus": 0,
+    "astra": 0
+   }
+  },
+  "b": {
+   "book": "The Secret Garden",
+   "seq": 178,
+   "text": "If Mary Lennox had been a child who was ready to be amused she would perhaps have laughed at Martha’s readiness to talk, but Mary only listened to her coldly and wondered at her freedom of manner. At first she was not at all interested, but gradually, as the girl rattled on in her good-tempered, homely way, Mary began to notice what she was saying.",
+   "quote": "If Mary Lennox had been a child who was ready to be amused she would perhaps have laughed at Martha’s readiness to talk, but Mary only listened to her coldly and wondered at her freedom of manner.",
+   "answers": {
+    "opus": 0,
+    "astra": 0
+   }
+  },
+  "judged": {
+   "opus": {
+    "link": "none",
+    "why": "at least one answer is 0"
+   },
+   "astra": {
+    "link": "none",
+    "why": "Glinda plans a future release, while Mary notices how freely Martha speaks."
+   }
+  }
+ },
+ {
+  "id": "middle-1",
+  "theme": "identity",
+  "a": {
+   "book": "Alice's Adventures in Wonderland",
+   "seq": 156,
+   "text": "“I can’t explain myself, I’m afraid, sir,” said Alice, “because I’m not myself, you see.”",
+   "quote": "“I can’t explain myself, I’m afraid, sir,” said Alice, “because I’m not myself, you see.”",
+   "answers": {
+    "opus": 1,
+    "astra": 1
+   }
+  },
+  "b": {
+   "book": "The Home and the World",
+   "seq": 534,
+   "text": "Thus does the tragic in life come by its own. In the beginning it lies, a little thing, in some dark under-vault, and ends by overthrowing the whole superstructure. The real tragedy is, that man does not know himself for what he really is.",
+   "quote": "The real tragedy is, that man does not know himself for what he really is.",
+   "answers": {
+    "opus": 1,
+    "astra": 0
+   }
+  },
+  "judged": {
+   "opus": {
+    "link": "good",
+    "why": "comic Alice beside a sober claim that nobody knows himself; worth a pause"
+   },
+   "astra": {
+    "link": "none",
+    "why": "A general claim about humanity gives no individual experience of identity confusion."
+   }
+  }
+ },
+ {
+  "id": "middle-2",
+  "theme": "fear",
+  "a": {
+   "book": "Alice's Adventures in Wonderland",
+   "seq": 110,
+   "text": "Very soon the Rabbit noticed Alice, as she went hunting about, and called out to her in an angry tone, “Why, Mary Ann, what are you doing out here? Run home this moment, and fetch me a pair of gloves and a fan! Quick, now!” And Alice was so much frightened that she ran off at once in the direction it pointed to, without trying to explain the mistake it had made.",
+   "quote": "And Alice was so much frightened that she ran off at once in the direction it pointed to, without trying to explain the mistake it had made.",
+   "answers": {
+    "opus": 1,
+    "astra": 1
+   }
+  },
+  "b": {
+   "book": "The Home and the World",
+   "seq": 478,
+   "text": "How suddenly the wind in the sails of our mind veers round! This going to meet Sandip outside seemed, in the light of the zenana code, such an extraordinarily out-of-the-way thing to do that I went off to my own room, at a loss for a reply. I knew this was my sister-in-law's doing and that she had egged her maid on to contrive this scene. But I had brought myself to such an unstable poise that I dared not have my fling.",
+   "quote": "But I had brought myself to such an unstable poise that I dared not have my fling.",
+   "answers": {
+    "opus": 1,
+    "astra": 1
+   }
+  },
+  "judged": {
+   "opus": {
+    "link": "weak",
+    "why": "fear holds both back, but the B quote alone is unclear"
+   },
+   "astra": {
+    "link": "weak",
+    "why": "Fear prevents both responses, but the second quote leaves the conflict unclear."
+   }
+  }
+ },
+ {
+  "id": "middle-3",
+  "theme": "truth",
+  "a": {
+   "book": "Alice's Adventures in Wonderland",
+   "seq": 11,
+   "text": "Down, down, down. There was nothing else to do, so Alice soon began talking again. “Dinah’ll miss me very much to-night, I should think!” (Dinah was the cat.) “I hope they’ll remember her saucer of milk at tea-time. Dinah my dear! I wish you were down here with me! There are no mice in the air, I’m afraid, but you might catch a bat, and that’s very like a mouse, you know. But do cats eat bats, I wonder?” And here Alice began to get rather sleepy, and went on saying to herself, in a dreamy sort of way, “Do cats eat bats? Do cats eat bats?” and sometimes, “Do bats eat cats?” for, you see, as she couldn’t answer either question, it didn’t much matter which way she put it. She felt that she was dozing off, and had just begun to dream that she was walking hand in hand with Dinah, and saying to her very earnestly, “Now, Dinah, tell me the truth: did you ever eat a bat?” when suddenly, thump! thump! down she came upon a heap of sticks and dry leaves, and the fall was over.",
+   "quote": "She felt that she was dozing off, and had just begun to dream that she was walking hand in hand with Dinah, and saying to her very earnestly, “Now, Dinah, tell me the truth: did you ever eat a bat?”",
+   "answers": {
+    "opus": 0,
+    "astra": 0
+   }
+  },
+  "b": {
+   "book": "The Home and the World",
+   "seq": 206,
+   "text": "What is the use of straining to keep up my pride? What harm if I confess that I have something lacking in me? Possibly it is that unreasoning forcefulness which women love to find in men. But is strength mere display of muscularity? Must strength have no scruples in treading the weak underfoot?",
+   "quote": "What harm if I confess that I have something lacking in me?",
+   "answers": {
+    "opus": 2,
+    "astra": 2
+   }
+  },
+  "judged": {
+   "opus": {
+    "link": "none",
+    "why": "at least one answer is 0"
+   },
+   "astra": {
+    "link": "none",
+    "why": "Alice asks for the truth, but nobody answers her question about bats."
+   }
+  }
+ },
+ {
+  "id": "whole-1",
+  "theme": "identity",
+  "a": {
+   "book": "Alice's Adventures in Wonderland",
+   "seq": 156,
+   "text": "“I can’t explain myself, I’m afraid, sir,” said Alice, “because I’m not myself, you see.”",
+   "quote": "“I can’t explain myself, I’m afraid, sir,” said Alice, “because I’m not myself, you see.”",
+   "answers": {
+    "opus": 1,
+    "astra": 1
+   }
+  },
+  "b": {
+   "book": "The Home and the World",
+   "seq": 1506,
+   "text": "Then I discovered that those who could simply and naturally draw their environment into the process of their self-creation belonged to one species of the genus \"man\",--and I to another. I had received the vital spark, but could not impart it. Those to whom I have surrendered my all have taken my all, but not myself with it.",
+   "quote": "Those to whom I have surrendered my all have taken my all, but not myself with it.",
+   "answers": {
+    "opus": 0,
+    "astra": 0
+   }
+  },
+  "judged": {
+   "opus": {
+    "link": "none",
+    "why": "at least one answer is 0"
+   },
+   "astra": {
+    "link": "none",
+    "why": "The second speaker describes feeling excluded without expressing doubt about personal identity."
+   }
+  }
+ },
+ {
+  "id": "whole-2",
+  "theme": "growing",
+  "a": {
+   "book": "Alice's Adventures in Wonderland",
+   "seq": 632,
+   "text": "“I could tell you my adventures—beginning from this morning,” said Alice a little timidly: “but it’s no use going back to yesterday, because I was a different person then.”",
+   "quote": "“I could tell you my adventures—beginning from this morning,” said Alice a little timidly: “but it’s no use going back to yesterday, because I was a different person then.”",
+   "answers": {
+    "opus": 0,
+    "astra": 0
+   }
+  },
+  "b": {
+   "book": "The Home and the World",
+   "seq": 1330,
+   "text": "Then he turned to me. \"None but you, Queen Bee,\" he said, \"will understand my words--perhaps not even you. I salute you. With worship in my heart I leave you. My watchword has changed since you have come across my vision. It is no longer Bande Mataram (Hail Mother), but Hail Beloved, Hail Enchantress. The mother protects, the mistress leads to destruction--but sweet is that destruction. You have made the anklet sounds of the dance of death tinkle in my heart. You have changed for me, your devotee, the picture I had of this Bengal of ours--'the soft breeze-cooled land of pure water and sweet fruit.' [27] You have no pity, my beloved. You have come to me with your poison cup and I shall drain it, either to die in agony or live triumphing over death.",
+   "quote": "You have changed for me, your devotee, the picture I had of this Bengal of ours--'the soft breeze-cooled land of pure water and sweet fruit.'",
+   "answers": {
+    "opus": 1,
+    "astra": 0
+   }
+  },
+  "judged": {
+   "opus": {
+    "link": "none",
+    "why": "at least one answer is 0"
+   },
+   "astra": {
+    "link": "none",
+    "why": "Alice describes a change without explaining whether she welcomes or fears it."
+   }
+  }
+ },
+ {
+  "id": "whole-3",
+  "theme": "fairness",
+  "a": {
+   "book": "Alice's Adventures in Wonderland",
+   "seq": 425,
+   "text": "Seven flung down his brush, and had just begun “Well, of all the unjust things—” when his eye chanced to fall upon Alice, as she stood watching them, and he checked himself suddenly: the others looked round also, and all of them bowed low.",
+   "quote": "Seven flung down his brush, and had just begun “Well, of all the unjust things—” when his eye chanced to fall upon Alice, as she stood watching them, and he checked himself suddenly: the others looked round also, and all of them bowed low.",
+   "answers": {
+    "opus": 2,
+    "astra": 2
+   }
+  },
+  "b": {
+   "book": "The Home and the World",
+   "seq": 810,
+   "text": "The real reason of my qualms is that my demand happens to be for money. That savours of beggary, for money is man's, not woman's. That is why I had to make it a big figure. A thousand or two would have the air of petty theft. Fifty thousand has all the expanse of romantic brigandage. Ah, but riches should really have been mine! So many of my desires have had to halt, again and again, on the road to accomplishment simply for want of money. This does not become me! Had my fate been merely unjust, it could be forgiven--but its bad taste is unpardonable. It is not simply a hardship that a man like me should be at his wit's end to pay his house rent, or should have to carefully count out the coins for an Intermediate Class railway ticket--it is vulgar!",
+   "quote": "Had my fate been merely unjust, it could be forgiven--but its bad taste is unpardonable.",
+   "answers": {
+    "opus": 2,
+    "astra": 2
+   }
+  },
+  "judged": {
+   "opus": {
+    "link": "weak",
+    "why": "both complain, but B is about bad taste, not a rule"
+   },
+   "astra": {
+    "link": "wrong",
+    "why": "The speaker condemns fate for bad taste and treats injustice as forgivable."
+   }
+  }
+ },
+ {
+  "id": "whole-4",
+  "theme": "fear",
+  "a": {
+   "book": "Alice's Adventures in Wonderland",
+   "seq": 523,
+   "text": "“Let’s go on with the game,” the Queen said to Alice; and Alice was too much frightened to say a word, but slowly followed her back to the croquet-ground.",
+   "quote": "“Let’s go on with the game,” the Queen said to Alice; and Alice was too much frightened to say a word, but slowly followed her back to the croquet-ground.",
+   "answers": {
+    "opus": 1,
+    "astra": 1
+   }
+  },
+  "b": {
+   "book": "The Home and the World",
+   "seq": 478,
+   "text": "How suddenly the wind in the sails of our mind veers round! This going to meet Sandip outside seemed, in the light of the zenana code, such an extraordinarily out-of-the-way thing to do that I went off to my own room, at a loss for a reply. I knew this was my sister-in-law's doing and that she had egged her maid on to contrive this scene. But I had brought myself to such an unstable poise that I dared not have my fling.",
+   "quote": "But I had brought myself to such an unstable poise that I dared not have my fling.",
+   "answers": {
+    "opus": 1,
+    "astra": 1
+   }
+  },
+  "judged": {
+   "opus": {
+    "link": "weak",
+    "why": "both keep silent from fear; obvious, and B quote is unclear"
+   },
+   "astra": {
+    "link": "weak",
+    "why": "Both speakers hold back, but the link only repeats their obvious fear."
+   }
+  }
+ },
+ {
+  "id": "whole-5",
+  "theme": "truth",
+  "a": {
+   "book": "Alice's Adventures in Wonderland",
+   "seq": 11,
+   "text": "Down, down, down. There was nothing else to do, so Alice soon began talking again. “Dinah’ll miss me very much to-night, I should think!” (Dinah was the cat.) “I hope they’ll remember her saucer of milk at tea-time. Dinah my dear! I wish you were down here with me! There are no mice in the air, I’m afraid, but you might catch a bat, and that’s very like a mouse, you know. But do cats eat bats, I wonder?” And here Alice began to get rather sleepy, and went on saying to herself, in a dreamy sort of way, “Do cats eat bats? Do cats eat bats?” and sometimes, “Do bats eat cats?” for, you see, as she couldn’t answer either question, it didn’t much matter which way she put it. She felt that she was dozing off, and had just begun to dream that she was walking hand in hand with Dinah, and saying to her very earnestly, “Now, Dinah, tell me the truth: did you ever eat a bat?” when suddenly, thump! thump! down she came upon a heap of sticks and dry leaves, and the fall was over.",
+   "quote": "She felt that she was dozing off, and had just begun to dream that she was walking hand in hand with Dinah, and saying to her very earnestly, “Now, Dinah, tell me the truth: did you ever eat a bat?”",
+   "answers": {
+    "opus": 0,
+    "astra": 0
+   }
+  },
+  "b": {
+   "book": "The Home and the World",
+   "seq": 1333,
+   "text": "There is much in Sandip that is coarse, that is sensuous, that is false, much that is overlaid with layer after layer of fleshly covering. Yet--yet it is best to confess that there is a great deal in the depths of him which we do not, cannot understand-- much in ourselves too. A wonderful thing is man. What great mysterious purpose he is working out only the Terrible One [28] knows--meanwhile we groan under the brunt of it. Shiva is the Lord of Chaos. He is all Joy. He will destroy our bonds.",
+   "quote": "Yet--yet it is best to confess that there is a great deal in the depths of him which we do not, cannot understand-- much in ourselves too.",
+   "answers": {
+    "opus": 0,
+    "astra": 2
+   }
+  },
+  "judged": {
+   "opus": {
+    "link": "none",
+    "why": "at least one answer is 0"
+   },
+   "astra": {
+    "link": "none",
+    "why": "Alice asks Dinah for the truth without receiving any answer from her."
+   }
+  }
+ }
+]

@@ -285,11 +285,10 @@ made only when the reader presses Listen, once for each briefing.
 **Plan.** The number of minutes becomes a number of words (180 a minute), and the stop is a paragraph
 end that the reader sees as a line in the book. No model is used.
 
-**Links between books.** The database finds the nearest pairs of read passages in two books. The model
-suggests one shared idea. A second question checks that both passages show it. Often no idea passes, and
-nothing is shown. The idea itself is only a filter. The reader does not see it, because judges found
-invented content in it. The page keeps three things apart: the words of the books, the words of the
-reader, and the guess of Mitro that the two belong together. A link can be dismissed.
+**Links between books.** An experiment. A list of human situations with sentence patterns finds read
+sentences. The model answers one question about each passage alone, and does not know that a link is wanted.
+The code compares the answers of two books and shows a fixed text. No word on the card is from a model. An
+answer is stored in `connection_checks.answers`. See the [report](reports/phase-6-4/README.md).
 
 **Messages.** Telegram needs a bot token. Without it the same functions are in the app. The link of a
 chat uses a code that works once for ten minutes, and the person confirms the account in the chat.

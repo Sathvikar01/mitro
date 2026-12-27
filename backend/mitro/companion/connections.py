@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import re
+import zlib
 from collections.abc import Iterable
 from itertools import combinations
 from typing import Any, Literal, NamedTuple
@@ -48,11 +49,13 @@ class Side(NamedTuple):
 
     @property
     def key(self) -> str:
-        return f"{self.theme}:{self.row['id']}"
+        """One question. Another sentence or another prompt is a new question."""
+        asked = zlib.crc32(f"{THEME_CHECK_PROMPT} {self.quote}".encode())
+        return f"{self.theme}:{self.row['id']}:{asked:x}"
 
 
 Pair = tuple[Side, Side]
-Answers = dict[str, int]  # What each passage showed: 0, 1 or 2. A passage is asked about once.
+Answers = dict[str, int]  # What each passage showed: 0, 1 or 2. Asked once for each situation.
 
 # Every read passage that may hold a cue.
 _FOUND = """
@@ -100,7 +103,7 @@ async def dismiss(conn: Connection, reader_id: UUID, connection_id: UUID) -> Non
 
 
 async def refresh(db: Database, sarvam: SarvamClient, reader_id: UUID) -> Outcome:
-    """Look for new links. Paid at most once in 20 hours, and never twice for one passage."""
+    """Look for new links. Paid at most once in 20 hours, and never again for an answer."""
     async with db.reader_tx(reader_id) as conn:
         found = await (
             await conn.execute(
@@ -191,6 +194,11 @@ async def refresh(db: Database, sarvam: SarvamClient, reader_id: UUID) -> Outcom
                 if saved.rowcount:
                     added += 1
                     break
+        if await _candidates(conn, reader_id, answers):
+            # More to ask or to show. The next look needs no new page, only the 20 hours.
+            await conn.execute(
+                "update connection_checks set state = '' where reader_id = %s", (reader_id,)
+            )
     return "found" if added else "none"
 
 
@@ -257,16 +265,19 @@ def choose(
 
 
 def read_answers(asked: list[Side], raw: str) -> Answers:
-    """One clear answer for each passage. A missing, double or unclear one is "not shown"."""
+    """One clear answer for each passage. A double or unclear one is "not shown". A missing one, as
+    after a reply that was cut, stays open: it gives no link now, and a later look may ask again."""
     lines: dict[int, list[str]] = {}
     for line in raw.splitlines():
         if number := re.match(r"\W*(\d{1,2})\b", line):
             lines.setdefault(int(number[1]), []).append(line)
     answers = {}
     for number, side in enumerate(asked, start=1):
-        given = lines.get(number, [])
+        given = lines.get(number)
+        if not given:
+            continue
         reply = (
-            re.fullmatch(r"\s*\d{1,2}\s*\|\s*[^|\s][^|]*\|\s*([012])\s*", given[0])
+            re.fullmatch(r"\s*\d{1,2}\s*\|\s*[^|\s][^|]*\|\s*([012])\.?\s*", given[0])
             if len(given) == 1
             else None
         )
@@ -325,6 +336,10 @@ async def _memory(
             " and m.status = 'active' and m.text <> all(%(language)s) and exists (select 1"
             "  from reader_events e where e.event_id = any(m.event_ids)"
             "  and e.reader_id = m.reader_id and e.passage_id in (%(a)s, %(b)s))"
+            # A memory from more than one place could show words about the other place.
+            " and not exists (select 1 from reader_events e where e.event_id = any(m.event_ids)"
+            "  and e.reader_id = m.reader_id and e.author = 'reader'"
+            "  and (e.passage_id is null or e.passage_id not in (%(a)s, %(b)s)))"
             " order by m.updated_at desc limit 5",
             {
                 "reader": reader_id,

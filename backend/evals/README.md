@@ -7,6 +7,7 @@ All readers in these files are invented. Nobody read these books in this way.
 | `memory/dev.json`, `interference.json`, `relevance.json` | Memory cases of the developer | Tune with them freely |
 | `memory/scenarios.json`, `annotations.json`, `independent.json` | 30 and 32 frozen memory scenarios | Final runs only |
 | `companion/dev.json`, `questions.json` | Briefings, Kannada questions, spoilers, links; and 30 questions about one page | Tune with them freely |
+| `companion/situations.json` | The 20 proposals of phase 6.4 with the answers of two AI reviewers. The four `fresh` books are now used | A replay of the code, no paid call |
 | `final/final.json` | 10 briefings (at least 30 claims), 20 Kannada questions, 15 spoiler attempts, 6 places in two books | **Once, after the version is chosen** |
 
 `FROZEN.sha256` holds the hash of the frozen files. `companion_eval` refuses a changed final file.
