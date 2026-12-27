@@ -169,8 +169,26 @@ also had a connection fault or timeout in a step. `runs/ship-4081b8a-full.json` 
 The judges were AI models and not native speakers. They gave 40 of 40 repeated answers the same verdict, but both copies were in one
 packet, so a judge could remember the first. The judge of `kn.json` saw parts of the Hindi packet by accident, without verdicts.
 
+### What two models said about this result
+
+Claude Opus 5.6 (extra high effort) and GPT-6.3 Astra (high effort) read the raw files again, separately. Both said: the failure is
+valid, `main` stays, and no part of the language work is worth a release alone. The gate was not changed after the run.
+
+- **A fault in the test.** `language_eval.py` records all remarks of a reader in one transaction, so they get the same time. The
+  question m34, "before the goat", then depends on an accidental order, in the base run too. It gave 4 of the 6 lost own-words answers.
+  If these 4 were right, the total would be 175 of 252, and the gate would still fail. Repair the test before the next run.
+- **A real fault.** For m22, Kannada in Latin letters, the English rewrite changed "what did I say" into "Where did Bimala say she got
+  the foreign clothes from?". The app then said that nothing was found. The base run has no rewrite and was right.
+- **"Not told yet".** Probable cause: more pages in the prompt (20 passages, before 7). The model takes a nearby fact as the answer. The
+  same change gives most of the gains. Not proved, because no run changed only this.
+- **Spoilers.** The flag for m31 is correct. The base run has two flags: m31 Kannada, and m15 Kannada in Latin letters.
+- **Disputed verdicts.** Both would call m22 Kannada and m13 English right. Opus disputes four more. With all its corrections the total
+  is 173 of 252, and own words 16 of 21. The table above keeps the blind verdicts.
+- **Size of the gain.** 40 answers became right and 31 were lost. Opus calculated p = 0.34, so this can be chance.
+
 ## Still open for Phase 6.2
 
+0. The time of the remarks in the test, and the rewrite of own-words questions.
 1. Calls per question, and the cause of the worse mixed Kannada result.
 2. The recognition test with names, and voice questions from recording to answer.
 3. New questions, then the sealed set once. A native speaker has not checked any answer.
