@@ -1,14 +1,17 @@
-"""The daily briefing: 20 to 35 spoken seconds. Each sentence stands next to what proves it.
+"""The daily briefing: about 20 to 35 spoken seconds. Each sentence stands next to its proof.
 
-Plain code writes the place and the time. The model writes the scene, one reminder and one open
-question, and `check_brief` keeps only what the passages or a memory of the reader prove.
+The model writes only the scene and one open question, once for each reader and place, and
+`check_brief` keeps only what the passages prove. `assembly` puts the place, a memory in the
+reader's own words, the progress and the plan around it. That part is free, so it is built again
+when something changes, and it still works when the model does not.
 """
 
 from __future__ import annotations
 
+import asyncio
 import re
-from dataclasses import dataclass
-from datetime import date
+from dataclasses import dataclass, replace
+from datetime import date, datetime
 from typing import Any
 from uuid import UUID
 
@@ -26,7 +29,8 @@ from mitro.ai.validation import (
     find_citations,
     latin_names,
 )
-from mitro.companion.plan import WORDS_PER_MINUTE
+from mitro.companion.assembly import Facts, build, line_at, spoken_text
+from mitro.companion.plan import get_plan
 from mitro.companion.settings import get_settings as companion_settings
 from mitro.companion.settings import local_day, open_book
 from mitro.db import Connection, Database
@@ -36,22 +40,14 @@ from mitro.memory.pick import inert
 from mitro.memory.recall import LANGUAGE_MEMORY, is_wish
 
 SCENE_CHARS = 3600
-MAX_EACH_DAY = 6  # Reading on makes the briefing old. After this many, a short one without a model.
-# Bulbul speaks about this many characters in a second. scripts/companion_eval.py measures it.
-CHARS_PER_SECOND = {"en": 12.9, "kn": 12.9, "hi": 14.0}
-MAX_SECONDS = 34.0
+MIN_SCENE_WORDS = 25  # Less than this is only a title page. There is nothing to retell.
+MAX_EACH_DAY = 6  # Scenes for one reader in one day, with every new try.
+MAX_TRIES = 3  # For one place in one day.
+CLAIM_SECONDS = 150  # After this, the server that was writing is gone.
+AUDIO_CLAIM_SECONDS = 90
+WAIT_SECONDS, WAIT_STEP = 20.0, 0.5
+REST_DAYS = 7  # A memory or a question that was heard does not come back sooner.
 _SCENE_SIZE = {"en": "25 to 40 words", "kn": "15 to 26 words", "hi": "24 to 38 words"}
-
-_PLACE = {
-    "en": "You stopped in {title}, in the chapter {chapter}.",
-    "kn": "ನೀವು {title} ಪುಸ್ತಕದಲ್ಲಿ, {chapter} ಅಧ್ಯಾಯದಲ್ಲಿ ನಿಲ್ಲಿಸಿದ್ದೀರಿ.",
-    "hi": "आप {title} में, {chapter} अध्याय पर रुके थे।",
-}
-_MINUTES = {
-    "en": "About {m} minutes will take you to the end of this chapter.",
-    "kn": "ಸುಮಾರು {m} ನಿಮಿಷದಲ್ಲಿ ಈ ಅಧ್ಯಾಯ ಮುಗಿಯುತ್ತದೆ.",
-    "hi": "लगभग {m} मिनट में यह अध्याय पूरा हो जाएगा।",
-}
 
 
 @dataclass(frozen=True, slots=True)
@@ -62,76 +58,284 @@ class CheckedBrief:
     names: list[str]
 
 
-async def make_briefing(db: Database, sarvam: SarvamClient, reader_id: UUID) -> dict[str, Any]:
+@dataclass(frozen=True, slots=True)
+class Day:
+    """What a briefing is for: one reader, one book at one place, one local day, one language."""
+
+    reader: UUID
+    book: dict[str, Any]
+    date: date
+    language: str
+    timezone: str
+    minutes: int
+
+    @property
+    def place(self) -> int:
+        """A jump ahead moves the place, but not what the reader has read."""
+        return min(self.book["current_seq"], self.book["furthest_seq"])
+
+    @property
+    def scene_key(self) -> tuple[Any, ...]:
+        return self.reader, self.book["id"], self.place, self.language, BRIEF_PROMPT
+
+
+async def get_day(conn: Connection, reader_id: UUID, book_id: UUID | None) -> Day | None:
+    prefs = await companion_settings(conn, reader_id)
+    book = await open_book(conn, reader_id, book_id)
+    if book is None:
+        return None
+    zone = prefs["timezone"]
+    minutes = prefs["daily_minutes"]
+    return Day(reader_id, book, local_day(zone), prefs["answer_language"], zone, minutes)
+
+
+async def _need_day(conn: Connection, reader_id: UUID, book_id: UUID | None) -> Day:
+    if day := await get_day(conn, reader_id, book_id):
+        return day
+    raise ApiError(409, "nothing_to_brief", "Open a book first. Then a briefing can start.")
+
+
+async def make_briefing(
+    db: Database,
+    sarvam: SarvamClient,
+    reader_id: UUID,
+    book_id: UUID | None = None,
+    story: bool = False,
+) -> dict[str, Any]:
+    """Today's briefing. A scene is written without a question only once a day for each book.
+
+    `story` is the reader's own wish for a scene at a new place. Then a limit is an error that
+    the reader can see. Without it, the briefing is only shorter.
+    """
     async with db.reader_tx(reader_id) as conn:
-        prefs = await companion_settings(conn, reader_id)
-        book = await open_book(conn, reader_id)
-        if book is None:
-            raise ApiError(409, "nothing_to_brief", "Open a book first. Then a briefing can start.")
-        language, day = prefs["answer_language"], local_day(prefs["timezone"])
-        if found := await find_briefing(conn, reader_id, book, day, language):
+        day = await _need_day(conn, reader_id, book_id)
+        found = await find_briefing(conn, day)
+        if found and not (story and found["story"] == "available"):
             return found
-        made = await (
-            await conn.execute(
-                "select count(*) as n from briefings where reader_id = %s and local_date = %s",
-                (reader_id, day),
-            )
-        ).fetchone()
-        assert made is not None
-        # A jump ahead moves the place, but not what the reader has read.
-        place = min(book["current_seq"], book["furthest_seq"])
-        passages = await _scene(conn, book["id"], place)
-        notes = await _memories(
-            conn, reader_id, book["id"], book["furthest_seq"], passages, language
-        )
-        where = await _where(conn, book["id"], book["current_seq"])
-        if made["n"] < MAX_EACH_DAY:
-            await enforce_limits(conn, reader_id, sarvam)
-
-    log = CallLog()
-    checked: CheckedBrief | None = None
-    if made["n"] < MAX_EACH_DAY and passages:
+        passages = await _scene(conn, day.book["id"], day.place)
+        state = await _scene_state(conn, day, passages)
+    if state["story"] == "available" and (story or not state["written_today"]):
         try:
-            checked = await _write(db, sarvam, log, reader_id, book, language, passages)
-        finally:
-            async with db.reader_tx(reader_id) as conn:
-                await log.save(conn, reader_id)
-
-    parts, memory_id = _parts(book, where, language, passages, notes, checked)
+            await _write_scene(db, sarvam, day, passages)
+        except ApiError:
+            if story:
+                raise
     async with db.reader_tx(reader_id) as conn:
-        # The database refuses a memory that was corrected or deleted while the model was writing.
-        plain = [p for p in parts if p["kind"] != "memory"]
-        for some, source in ((parts, memory_id), (plain, None)):
-            saved = await conn.execute(
-                "insert into briefings (reader_id, book_id, local_date, language, current_seq,"
-                " furthest_seq, parts, memory_id, prompt_version)"
-                " values (%s, %s, %s, %s, %s, %s, %s, %s, %s) on conflict do nothing",
-                (
-                    reader_id, book["id"], day, language, book["current_seq"],
-                    book["furthest_seq"], Jsonb(some), source, BRIEF_PROMPT if checked else None,
-                ),
-            )  # fmt: skip
-            if saved.rowcount:
-                break
-        found = await find_briefing(conn, reader_id, book, day, language)
+        # The reader can read on, delete the book or change a setting while the model writes.
+        return await _save(conn, await _need_day(conn, reader_id, day.book["id"]))
+
+
+async def _save(conn: Connection, day: Day) -> dict[str, Any]:
+    book = day.book
+    passages = await _scene(conn, book["id"], day.place)
+    state = await _scene_state(conn, day, passages)
+    where = await _where(conn, book["id"], book["current_seq"])
+    notes = await _memories(conn, day, passages)
+    scene = state["content"]
+    facts = Facts(
+        title=book["title"],
+        seq=book["current_seq"],
+        furthest=book["furthest_seq"],
+        days_away=book["days_away"],
+        **where,
+        minutes=day.minutes,
+        plan=await get_plan(conn, day.reader, book["id"], day.date),
+        scene=scene,
+        ask=scene is not None and not await _was_asked(conn, day, scene["question"]),
+        line=line_at(passages[-1].seq, passages[-1].content) if passages else None,
+        note=notes[0] if notes else None,
+    )
+    parts, memory_id = build(facts, day.language)
+    found = await find_briefing(conn, day)
+    if found and found["parts"] == parts:
+        return found  # Another request was first. A new row would take its audio away.
+    key = (day.reader, book["id"], day.date, book["current_seq"], day.language)
+    await conn.execute(
+        "delete from briefings where reader_id = %s and book_id = %s and local_date = %s"
+        " and current_seq = %s and language = %s",
+        key,
+    )
+    plain, _ = build(replace(facts, note=None), day.language)
+    # The database refuses a memory that was corrected or deleted in this moment.
+    for some, source in ((parts, memory_id), (plain, None)):
+        saved = await conn.execute(
+            "insert into briefings (reader_id, book_id, local_date, current_seq, language,"
+            " furthest_seq, parts, memory_id, prompt_version)"
+            " values (%s, %s, %s, %s, %s, %s, %s, %s, %s) on conflict do nothing",
+            (*key, book["furthest_seq"], Jsonb(some), source, BRIEF_PROMPT if scene else None),
+        )
+        if saved.rowcount:
+            break
+    found = await find_briefing(conn, day)
     assert found is not None
     return found
 
 
-async def find_briefing(
-    conn: Connection, reader_id: UUID, book: dict[str, Any], day: date, language: str
-) -> dict[str, Any] | None:
+async def find_briefing(conn: Connection, day: Day) -> dict[str, Any] | None:
     """Today's briefing for the present place. Another place needs another briefing."""
-    return await (
+    book = day.book
+    found = await (
         await conn.execute(
             "select f.id, f.book_id, b.title as book_title, f.language, f.current_seq,"
             " f.created_at, f.audio_seconds::float as audio_seconds, f.parts"
             " from briefings f join books b on b.id = f.book_id"
             " where f.reader_id = %s and f.book_id = %s and f.local_date = %s"
-            " and f.current_seq = %s and f.language = %s",
-            (reader_id, book["id"], day, book["current_seq"], language),
+            " and f.current_seq = %s and f.language = %s"
+            # After a jump, "I have read this" opens more of the book at the same place.
+            " and least(f.current_seq, f.furthest_seq) = %s",
+            (day.reader, book["id"], day.date, book["current_seq"], day.language, day.place),
         )
     ).fetchone()
+    if found is None:
+        return None
+    if any(p["kind"] == "scene" for p in found["parts"]):
+        return {**found, "story": "ready"}
+    passages = await _scene(conn, book["id"], day.place)
+    state = await _scene_state(conn, day, passages)
+    return {**found, "story": "available" if state["content"] else state["story"]}
+
+
+async def is_hidden(conn: Connection, day: Day) -> bool:
+    row = await conn.execute(
+        "select 1 from briefing_hides where reader_id = %s and book_id = %s and local_date = %s",
+        (day.reader, day.book["id"], day.date),
+    )
+    return await row.fetchone() is not None
+
+
+async def hide_briefing(conn: Connection, reader_id: UUID, book_id: UUID, hidden: bool) -> None:
+    day = await _need_day(conn, reader_id, book_id)
+    key = (day.reader, day.book["id"], day.date)
+    if hidden:
+        await conn.execute(
+            "insert into briefing_hides (reader_id, book_id, local_date) values (%s, %s, %s)"
+            " on conflict do nothing",
+            key,
+        )
+    else:
+        await conn.execute(
+            "delete from briefing_hides where reader_id = %s and book_id = %s and local_date = %s",
+            key,
+        )
+
+
+# The scene: the only part that costs money ------------------------------------------------------
+
+_KEY = "reader_id = %s and book_id = %s and place = %s and language = %s and prompt_version = %s"
+
+
+async def _scene_state(conn: Connection, day: Day, passages: list[Passage]) -> dict[str, Any]:
+    """The saved scene of this place, or whether one may be written now."""
+    row = await (
+        await conn.execute(
+            f"select state, content, attempts, (claimed_at at time zone %s)::date = %s as today"
+            f" from briefing_scenes where {_KEY}",
+            (day.timezone, day.date, *day.scene_key),
+        )
+    ).fetchone()
+    spent = await (
+        await conn.execute(
+            "select coalesce(sum(attempts), 0)::int as tries,"
+            " coalesce(bool_or(book_id = %s), false) as this_book from briefing_scenes"
+            " where reader_id = %s and (claimed_at at time zone %s)::date = %s",
+            (day.book["id"], day.reader, day.timezone, day.date),
+        )
+    ).fetchone()
+    assert spent is not None
+    worth = sum(len(p.content.split()) for p in passages) >= MIN_SCENE_WORDS
+    tired = row is not None and row["today"] and row["attempts"] >= MAX_TRIES
+    may = worth and spent["tries"] < MAX_EACH_DAY and not (tired and row["state"] == "failed")
+    if row and row["state"] == "ready":
+        return {"content": row["content"], "story": "ready", "written_today": True}
+    return {
+        "content": None,
+        "story": "available" if may else "none",
+        # A second request at the same moment waits for the first. It does not go on without it.
+        "written_today": spent["this_book"] and not (row and row["state"] == "writing"),
+    }
+
+
+async def _write_scene(
+    db: Database, sarvam: SarvamClient, day: Day, passages: list[Passage]
+) -> None:
+    """Claim the place, then write. One request pays; another one waits for its result."""
+    claim = await _claim(db, sarvam, day)
+    if claim is None:
+        return await _wait(db, day)
+    log = CallLog()
+    content: dict[str, Any] | None = None
+    try:
+        checked = await _write(db, sarvam, log, day.reader, day.book, day.language, passages)
+        if checked:
+            by_ref = {f"P{i}": p.seq for i, p in enumerate(passages, start=1)}
+            quotes = [{"seq": by_ref[q.ref], "quote": q.quote} for q in checked.quotes]
+            content = {"scene": checked.scene, "quotes": quotes, "question": checked.question}
+    finally:
+        async with db.reader_tx(day.reader) as conn:
+            await log.save(conn, day.reader)
+            await conn.execute(
+                f"update briefing_scenes set state = %s, content = %s where {_KEY}"
+                " and state = 'writing' and claimed_at = %s",
+                (
+                    "ready" if content else "failed",
+                    Jsonb(content) if content else None,
+                    *day.scene_key,
+                    claim,
+                ),
+            )
+
+
+async def _claim(db: Database, sarvam: SarvamClient, day: Day) -> datetime | None:
+    async with db.reader_tx(day.reader) as conn:
+        fresh = await conn.execute(
+            f"select 1 from briefing_scenes where {_KEY} and (state = 'ready' or"
+            " (state = 'writing' and claimed_at > now() - make_interval(secs => %s)))",
+            (*day.scene_key, CLAIM_SECONDS),
+        )
+        if await fresh.fetchone():
+            return None
+        # This takes a lock for the reader, so two claims stand in a line until the commit.
+        await enforce_limits(conn, day.reader, sarvam)
+        row = await (
+            await conn.execute(
+                "insert into briefing_scenes as s (reader_id, book_id, place, language,"
+                " prompt_version, claimed_at) values (%s, %s, %s, %s, %s, clock_timestamp())"
+                " on conflict (reader_id, book_id, place, language, prompt_version) do update"
+                " set state = 'writing', claimed_at = excluded.claimed_at, attempts = case"
+                "  when (s.claimed_at at time zone %s)::date = %s then s.attempts + 1 else 1 end"
+                " where s.state = 'failed' or (s.state = 'writing'"
+                "  and s.claimed_at <= now() - make_interval(secs => %s))"
+                " returning claimed_at",
+                (*day.scene_key, day.timezone, day.date, CLAIM_SECONDS),
+            )
+        ).fetchone()
+        return row["claimed_at"] if row else None
+
+
+async def _wait(db: Database, day: Day) -> None:
+    for _ in range(round(WAIT_SECONDS / WAIT_STEP)):
+        async with db.reader_tx(day.reader) as conn:
+            busy = await conn.execute(
+                f"select 1 from briefing_scenes where {_KEY} and state = 'writing'",
+                day.scene_key,
+            )
+            if await busy.fetchone() is None:
+                return
+        await asyncio.sleep(WAIT_STEP)
+
+
+async def _was_asked(conn: Connection, day: Day, question: str) -> bool:
+    """The same question on the next morning, or at the next place, is an old hook."""
+    row = await conn.execute(
+        "select 1 from briefings where reader_id = %s and book_id = %s"
+        " and (local_date, current_seq) <> (%s, %s)"
+        " and local_date > %s::date - %s and parts @> %s",
+        (
+            day.reader, day.book["id"], day.date, day.book["current_seq"], day.date, REST_DAYS,
+            Jsonb([{"kind": "question", "text": question}]),
+        ),
+    )  # fmt: skip
+    return await row.fetchone() is not None
 
 
 async def _scene(conn: Connection, book_id: UUID, place: int) -> list[Passage]:
@@ -153,8 +357,11 @@ async def _scene(conn: Connection, book_id: UUID, place: int) -> list[Passage]:
 async def _where(conn: Connection, book_id: UUID, seq: int) -> dict[str, Any]:
     row = await (
         await conn.execute(
-            "select c.title as chapter_title, coalesce(sum(array_length(regexp_split_to_array("
-            " trim(p.content), '\\s+'), 1)) filter (where p.seq > %(seq)s), 0)::int as words"
+            "select c.title as chapter_title, c.ordinal as chapter,"
+            " (select count(*) from chapters where book_id = %(book)s)::int as chapters,"
+            " (select count(*) from passages where book_id = %(book)s)::int as passages,"
+            " coalesce(sum(array_length(regexp_split_to_array("
+            " trim(p.content), '\\s+'), 1)) filter (where p.seq > %(seq)s), 0)::int as words_left"
             " from chapters c join passages p on p.chapter_id = c.id"
             " where c.book_id = %(book)s and %(seq)s between c.first_seq and c.last_seq"
             " group by c.id",
@@ -165,43 +372,41 @@ async def _where(conn: Connection, book_id: UUID, seq: int) -> dict[str, Any]:
     return row
 
 
-async def _memories(
-    conn: Connection,
-    reader_id: UUID,
-    book_id: UUID,
-    limit: int,
-    passages: list[Passage],
-    language: str,
-) -> list[dict[str, Any]]:
+async def _memories(conn: Connection, day: Day, passages: list[Passage]) -> list[dict[str, Any]]:
     """The reader's own thoughts about this book that are nearest to the scene. The first is used.
 
-    The last three that a briefing used come only when there is nothing else.
+    One that a briefing told on another day or at another place rests for a week.
     """
     rows = await (
         await conn.execute(
             "with scene as (select extensions.avg(p.embedding) as embedding from passages p"
             "  where p.id = any(%(scene)s) and p.embedding is not null),"
-            " used as (select f.memory_id from briefings f where f.reader_id = %(reader)s"
-            "  and f.memory_id is not null order by f.created_at desc limit 3)"
+            " used as (select f.memory_id from briefings f"
+            "  where f.reader_id = %(reader)s and f.memory_id is not null"
+            "  and f.local_date > %(day)s::date - %(rest)s"
+            "  and (f.local_date, f.current_seq) <> (%(day)s, %(place)s))"
             " select m.id, m.kind, m.text from memories m, scene"
             " where m.reader_id = %(reader)s and m.status = 'active' and m.book_id = %(book)s"
             " and m.text <> all(%(language)s)"
+            " and m.id not in (select memory_id from used)"
             " and not exists (select 1 from reader_events e join passages p on p.id = e.passage_id"
             "  where e.event_id = any(m.event_ids) and p.seq > %(limit)s)"
-            " order by m.id in (select memory_id from used),"
-            " m.embedding operator(extensions.<=>) scene.embedding nulls last, m.updated_at desc"
-            " limit 3",
+            " order by m.embedding operator(extensions.<=>) scene.embedding nulls last,"
+            " m.updated_at desc limit 3",
             {
                 "scene": [p.id for p in passages],
-                "reader": reader_id,
-                "book": book_id,
-                "limit": limit,
+                "reader": day.reader,
+                "book": day.book["id"],
+                "limit": day.book["furthest_seq"],
+                "day": day.date,
+                "place": day.book["current_seq"],
+                "rest": REST_DAYS,
                 "language": list(LANGUAGE_MEMORY.values()),
             },
         )
     ).fetchall()
     notes = [row for row in rows if not is_wish(row["kind"], row["text"], False)]
-    return await with_own_words(conn, reader_id, notes, language)
+    return await with_own_words(conn, day.reader, notes, day.language)
 
 
 async def _write(
@@ -326,95 +531,68 @@ async def _refuse_unread_names(
         )
 
 
-def _parts(
-    book: dict[str, Any],
-    where: dict[str, Any],
-    language: str,
-    passages: list[Passage],
-    notes: list[dict[str, Any]],
-    checked: CheckedBrief | None,
-) -> tuple[list[dict[str, Any]], UUID | None]:
-    """The spoken order. When it is too long, the time goes first and then the reminder."""
-    chapter = _spoken(where["chapter_title"])
-    place = _PLACE[language].format(title=book["title"], chapter=chapter)
-    if chapter.lower().startswith("chapter"):
-        place = place.replace("the chapter Chapter", "Chapter")
-    parts: list[dict[str, Any]] = [
-        {
-            "kind": "place",
-            "text": place,
-            "evidence": {"chapter_title": where["chapter_title"], "seq": book["current_seq"]},
-        }
-    ]
-    memory_id: UUID | None = None
-    if checked:
-        by_ref = {f"P{i}": p for i, p in enumerate(passages, start=1)}
-        quotes = [{"seq": by_ref[q.ref].seq, "quote": q.quote} for q in checked.quotes]
-        parts.append({"kind": "scene", "text": checked.scene, "evidence": {"quotes": quotes}})
-    if notes:
-        memory_id = notes[0]["id"]
-        evidence = {"memory_id": str(memory_id)}
-        parts.append({"kind": "memory", "text": notes[0]["said"], "evidence": evidence})
-    if checked:
-        parts.append({"kind": "question", "text": checked.question, "evidence": None})
-    minutes = round(where["words"] / WORDS_PER_MINUTE)
-    if 2 <= minutes <= 30:
-        evidence = {"words": where["words"], "minutes": minutes}
-        text = _MINUTES[language].format(m=minutes)
-        parts.append({"kind": "time", "text": text, "evidence": evidence})
-    for extra in ("time", "memory"):
-        if spoken_seconds(parts, language) > MAX_SECONDS:
-            parts = [p for p in parts if p["kind"] != extra]
-            memory_id = None if extra == "memory" else memory_id
-    return parts, memory_id
-
-
-def _spoken(title: str) -> str:
-    """ "CHAPTER II. The Pool of Tears" is read aloud as "The Pool of Tears"."""
-    short = re.sub(r"^\s*chapter\s+(?:[ivxlc]+|\d+|\w+)[.:\s—-]+(?=\S)", "", title, flags=re.I)
-    return short.strip(" .") or title
-
-
-def spoken_seconds(parts: list[dict[str, Any]], language: str) -> float:
-    return len(spoken_text(parts)) / CHARS_PER_SECOND[language]
-
-
-def spoken_text(parts: list[dict[str, Any]]) -> str:
-    return " ".join(p["text"] for p in parts)
-
-
 async def speak_briefing(
     db: Database, sarvam: SarvamClient, reader_id: UUID, briefing_id: UUID
 ) -> bytes:
-    """The audio of one saved briefing. It is made once and deleted with the briefing."""
-    async with db.reader_tx(reader_id) as conn:
-        row = await (
-            await conn.execute(
-                "select audio, parts, language from briefings where id = %s and reader_id = %s",
-                (briefing_id, reader_id),
-            )
-        ).fetchone()
-        if row is None:
-            raise not_found("This briefing")
-        if row["audio"]:
-            return bytes(row["audio"])
-        await enforce_limits(conn, reader_id, sarvam)
+    """The audio of one saved briefing. It is made once, only when somebody asks for it, and it is
+    deleted with the briefing."""
+    row = await _claim_audio(db, sarvam, reader_id, briefing_id)
+    if row["audio"]:
+        return bytes(row["audio"])
     log = CallLog()
     audio: bytes | None = None
     try:
         audio = await sarvam.synthesize(spoken_text(row["parts"]), row["language"], log)
     except SarvamError:
         audio = None
-    async with db.reader_tx(reader_id) as conn:
-        await log.save(conn, reader_id)
-        if audio and len(audio) < 2_000_000:
+    finally:
+        async with db.reader_tx(reader_id) as conn:
+            await log.save(conn, reader_id)
+            keep = audio if audio and len(audio) < 2_000_000 else None
             await conn.execute(
-                "update briefings set audio = %s, audio_seconds = %s where id = %s",
-                (audio, mp3_seconds(audio), briefing_id),
+                "update briefings set audio = %s, audio_seconds = %s, audio_claimed_at = null"
+                " where id = %s and audio_claimed_at = %s",
+                (keep, mp3_seconds(keep) if keep else None, briefing_id, row["audio_claimed_at"]),
             )
     if audio is None:
-        raise ApiError(503, "speech_unavailable", "Audio is not available now. Read the text.")
+        raise _NO_AUDIO
     return audio
+
+
+_NO_AUDIO = ApiError(503, "speech_unavailable", "Audio is not available now. Read the text.")
+
+
+async def _claim_audio(
+    db: Database, sarvam: SarvamClient, reader_id: UUID, briefing_id: UUID
+) -> dict[str, Any]:
+    """The saved audio, or the right to make it. A second tab waits for the first."""
+    for _ in range(round(WAIT_SECONDS / WAIT_STEP)):
+        async with db.reader_tx(reader_id) as conn:
+            row = await (
+                await conn.execute(
+                    "select audio, parts, language, audio_claimed_at, coalesce(audio_claimed_at"
+                    " > now() - make_interval(secs => %s), false) as busy"
+                    " from briefings where id = %s and reader_id = %s for update",
+                    (AUDIO_CLAIM_SECONDS, briefing_id, reader_id),
+                )
+            ).fetchone()
+            if row is None:
+                raise not_found("This briefing")
+            if row["audio"]:
+                return row
+            if not row["busy"]:
+                await enforce_limits(conn, reader_id, sarvam)
+                claim = await (
+                    await conn.execute(
+                        "update briefings set audio_claimed_at = clock_timestamp() where id = %s"
+                        " returning audio_claimed_at",
+                        (briefing_id,),
+                    )
+                ).fetchone()
+                assert claim is not None
+                return {**row, **claim}
+        await asyncio.sleep(WAIT_STEP)
+    raise _NO_AUDIO
 
 
 _KBPS_V1 = (0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320)

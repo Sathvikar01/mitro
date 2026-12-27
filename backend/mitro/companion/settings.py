@@ -51,6 +51,12 @@ async def update_settings(conn: Connection, reader_id: UUID, changes: dict[str, 
         f" {', '.join(f'{n} = excluded.{n}' for n in names)}, updated_at = now()",
         [reader_id, *changes.values()],
     )
+    if "daily_minutes" in changes:
+        # Today's plan inside the briefing counts with the old time. A new one costs nothing.
+        day = local_day((await get_settings(conn, reader_id))["timezone"])
+        await conn.execute(
+            "delete from briefings where reader_id = %s and local_date = %s", (reader_id, day)
+        )
 
 
 def zone(name: str) -> ZoneInfo:
@@ -64,15 +70,19 @@ def local_day(timezone: str) -> date:
     return datetime.now(zone(timezone)).date()
 
 
-async def open_book(conn: Connection, reader_id: UUID) -> dict[str, Any] | None:
-    """The book that the reader read last and has not finished."""
+async def open_book(
+    conn: Connection, reader_id: UUID, book_id: UUID | None = None
+) -> dict[str, Any] | None:
+    """The book that the reader read last and has not finished, or the one that they chose."""
     return await (
         await conn.execute(
-            "select b.id, b.title, r.current_seq, r.furthest_seq, r.current_passage_id"
+            "select b.id, b.title, r.current_seq, r.furthest_seq, r.current_passage_id,"
+            " extract(day from now() - r.updated_at)::int as days_away"
             " from reading_progress r join books b on b.id = r.book_id"
             " where r.reader_id = %s and r.completed_at is null"
+            " and (%s::uuid is null or r.book_id = %s)"
             " order by r.updated_at desc limit 1",
-            (reader_id,),
+            (reader_id, book_id, book_id),
         )
     ).fetchone()
 

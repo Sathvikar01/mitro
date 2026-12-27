@@ -89,6 +89,11 @@ async def make_plan(
         " to_seq = excluded.to_seq, words = excluded.words, created_at = now()",
         (reader_id, book_id, day, minutes, start, stop["seq"], stop["words"]),
     )
+    # Today's briefing tells the old plan. The next one tells this plan, with the same scene.
+    await conn.execute(
+        "delete from briefings where reader_id = %s and book_id = %s and local_date = %s",
+        (reader_id, book_id, day),
+    )
     plan = await get_plan(conn, reader_id, book_id, day)
     assert plan is not None
     return plan

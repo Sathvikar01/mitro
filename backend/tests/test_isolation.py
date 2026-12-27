@@ -116,6 +116,8 @@ def test_stranger_gets_404_for_everything(pair: dict[str, Any], sql: Any) -> Non
 COMPANION = (
     "companion_settings",
     "briefings",
+    "briefing_scenes",
+    "briefing_hides",
     "reading_plans",
     "connections",
     "connection_checks",
