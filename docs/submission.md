@@ -29,16 +29,16 @@ Read on 2026-12-25 from https://www.sarvam.ai/year-end-hackathon and its registr
 
 **Name:** Mitro
 
-**One line:** A reading companion that brings you back to your book, in Kannada, Hindi or English.
+**One line:** A reading companion that helps you return to your book, in Kannada, Hindi or English.
 
 **Short text (about 100 words):**
 
 > Many people in India read English books but think in another language. They stop at a hard page, and
 > after a week they do not come back. Mitro helps at both moments. Ask about any passage by
-> voice in Kannada, Hindi or English. The answer quotes the book and uses only the pages you have read. Each
-> day, Mitro opens with a 30-second audio briefing: where you stopped, what happened there, and
+> voice in Kannada, Hindi or English. The answer quotes the book, and Mitro searches only the pages you
+> have read. Each day, Mitro opens with a 30-second audio briefing: where you stopped, what happened there, and
 > something you said yourself. Say "I only have ten minutes" and it marks a stop that fits. It
-> remembers your thoughts in your exact words, shows why, and lets you correct or delete each one.
+> can show your earlier thoughts in your own words, and lets you correct or delete what it remembers.
 
 **How Sarvam is used:**
 
@@ -53,20 +53,26 @@ Read on 2026-12-25 from https://www.sarvam.ai/year-end-hackathon and its registr
 **What is different:**
 
 - No model writes the reminders. They are the reader's exact words, or nothing.
-- Every statement about the book has a quotation that code checks against the page.
+- An answer about the book comes with quotations, and code checks that these words are on the page. The
+  check does not show that the answer itself is right.
 - The search cannot return an unread page: this is a rule in the database query. More checks follow,
   because the model can know a famous book from its training.
 - The measurements are in the repository, with the failures.
 
-**Honest limits to say when asked:** all evaluation readers are synthetic, no speaker of Kannada or
-Hindi has reviewed the answers, and nothing here proves that people read more.
+**Honest limits to say when asked:** all evaluation readers are synthetic, AI models judged the answers, no
+speaker of Kannada or Hindi has reviewed them, and nothing here proves that people read more. Answers
+can be wrong, a spoiler is possible, and memory can miss a remark. A newer language version failed its
+own test on 27 December and is not in the live app.
+
+**Do not say:** "95% accurate", "no spoilers", "never forgets", "checked by native speakers", or "makes
+people read more". The tests do not show any of these.
 
 ## Posts (drafts)
 
 **1**
 
 > I read English books but I think in Kannada. So we built Mitro: ask about any page by voice in
-> Kannada, Hindi or English. It quotes the book, and it uses only the pages you have read.
+> Kannada, Hindi or English. It quotes the book, and it tries not to spoil the story.
 > Built with @SarvamAI @SarvamForDevs #SarvamYearEndHackathon
 
 **2**
