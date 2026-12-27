@@ -586,3 +586,85 @@ def test_a_highlight_of_someone_else_never_comes(
     sarvam.chat = [brief()]
     run_tick(reader)
     assert last_kind(sql, reader) == "briefing" and "secret" not in str(telegram.calls)
+
+
+# Finished ---------------------------------------------------------------------------------
+
+
+@pytest.fixture
+def finished(reader: Reader, book: str, sql: Any) -> str:
+    sql("delete from books where owner_id is null")  # A shared book of an earlier test.
+    link(reader, chat_id())
+    reader.read_to(book, "twenty years at sea")
+    return book
+
+
+def test_a_finished_book_asks_for_a_last_thought_once(
+    reader: Reader, sarvam: FakeSarvam, telegram: FakeTelegram, finished: str, sql: Any
+) -> None:
+    before = len(sarvam.requests)
+    assert sent_on(reader, sarvam, sql, range(1, 20)) == {1: f"finished {finished}"}
+    assert telegram.text == (
+        "You finished The Lamp of Hampi. If you want to keep a last thought about it, write it or"
+        " say it here."
+    )
+    assert telegram.buttons == {"Story so far": f"/recap {finished}"}
+    assert len(sarvam.requests) == before
+
+
+def test_the_last_thought_goes_to_the_finished_book(
+    reader: Reader, sarvam: FakeSarvam, telegram: FakeTelegram, finished: str, sql: Any
+) -> None:
+    other = reader.import_story(long_book())
+    reader.read_to(other, "In part 2 of ONE")
+    next_day(sql, reader)
+    sunday(sql, True)  # The end of a book counts more than the week.
+    assert run_tick(reader)["sent"] == 1
+    assert telegram.text.endswith("\n\nThe Long Lamp is still open, at your place.")
+    assert telegram.buttons["Continue reading"].endswith(f"/read/{other}")
+    chat = sql("select chat_id from telegram_links where reader_id = %s", reader.id)[0]["chat_id"]
+    update(reader, chat, text="I did not expect the grandfather")
+    kept = reader.ok("GET", "/history")["reflections"]
+    assert [row["book_id"] for row in kept] == [finished]
+    # The next message is about the open book. So are the words that come after it.
+    sunday(sql, False)
+    assert sent_on(reader, sarvam, sql, range(2, 4)) == {3: "away 3"}
+    assert "The Long Lamp" in telegram.text
+    update(reader, chat, text="The lamp burns a long time")
+    kept = reader.ok("GET", "/history")["reflections"]
+    assert {row["payload"]["text"]: row["book_id"] for row in kept} == {
+        "I did not expect the grandfather": finished,
+        "The lamp burns a long time": other,
+    }
+
+
+def test_a_finished_message_that_did_not_arrive_changes_nothing(
+    reader: Reader, telegram: FakeTelegram, finished: str, sql: Any
+) -> None:
+    other = reader.import_story(long_book())
+    reader.read_to(other, "In part 2 of ONE")
+    next_day(sql, reader)
+    telegram.fail = httpx.ConnectError("no")
+    assert run_tick(reader)["failed"] == 1
+    telegram.fail = None
+    chat = sql("select chat_id from telegram_links where reader_id = %s", reader.id)[0]["chat_id"]
+    update(reader, chat, text="The lamp burns a long time")
+    kept = reader.ok("GET", "/history")["reflections"]
+    assert [row["book_id"] for row in kept] == [other]
+
+
+def test_a_book_that_is_not_started_can_come_next(
+    reader: Reader, telegram: FakeTelegram, finished: str, sql: Any
+) -> None:
+    other = reader.import_story(long_book())
+    next_day(sql, reader)
+    run_tick(reader)
+    assert "The Long Lamp is in your library. You have not started it." in telegram.text
+    assert telegram.buttons["Start reading"].endswith(f"/read/{other}")
+
+
+def test_a_book_that_was_finished_long_ago_is_not_news(
+    reader: Reader, sarvam: FakeSarvam, telegram: FakeTelegram, finished: str, sql: Any
+) -> None:
+    next_day(sql, reader, 4)
+    assert sent_on(reader, sarvam, sql, range(5, 8)) == {}

@@ -945,7 +945,8 @@ def test_a_failed_send_never_becomes_two(
         "update companion_settings set push_enabled = false where reader_id = %s",
         "delete from telegram_links where reader_id = %s",
         "update reading_progress set updated_at = now() where reader_id = %s",
-        "update reading_progress set completed_at = now() where reader_id = %s",
+        # A book that was finished in the last three days gets one message: see test_messages.py.
+        "update reading_progress set completed_at = now() - interval '4 days' where reader_id = %s",
         "update companion_settings set brief_at = brief_at + interval '30 minutes'"
         " where reader_id = %s",
         "update reading_progress set updated_at = now() - interval '2 days' where reader_id = %s",

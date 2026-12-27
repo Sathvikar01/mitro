@@ -570,7 +570,9 @@ def next_day(sql: Any, reader: Reader, days: int = 1) -> None:
     """Everything of this reader is some days older, and it is the hour of the message again."""
     old = "make_interval(days => %s)"
     for change in (
-        f"reading_progress set updated_at = updated_at - {old}",
+        f"reading_progress set updated_at = updated_at - {old},"
+        f" completed_at = completed_at - {old}",
+        f"telegram_links set chosen_at = chosen_at - {old}",
         f"reading_sessions set started_at = started_at - {old}, ended_at = ended_at - {old},"
         f" last_activity_at = last_activity_at - {old}",
         f"highlights set created_at = created_at - {old}",

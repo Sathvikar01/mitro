@@ -22,6 +22,7 @@ LAST_STEP = "14"
 
 _BUTTONS = {
     "open": {"en": "Continue reading", "kn": "ಓದು ಮುಂದುವರಿಸಿ", "hi": "पढ़ना जारी रखें"},
+    "start": {"en": "Start reading", "kn": "ಓದು ಶುರು ಮಾಡಿ", "hi": "पढ़ना शुरू करें"},
     "story": {"en": "Story so far", "kn": "ಇಲ್ಲಿಯವರೆಗಿನ ಕಥೆ", "hi": "अब तक की कहानी"},
     "page": {"en": "Open that page", "kn": "ಆ ಪುಟ ತೆರೆಯಿರಿ", "hi": "वह पन्ना खोलें"},
     "pause": {"en": "Pause for a week", "kn": "ಒಂದು ವಾರ ವಿರಾಮ", "hi": "एक हफ़्ते का विराम"},
@@ -79,6 +80,24 @@ _NOTE = {
 }
 HIGHLIGHT_REST = 7
 NOTE_CHARS = 600
+_FINISHED = {
+    "en": "You finished {title}. If you want to keep a last thought about it, write it or say it"
+    " here.",
+    "kn": "ನೀವು {title} ಓದಿ ಮುಗಿಸಿದ್ದೀರಿ. ಅದರ ಬಗ್ಗೆ ಕೊನೆಯ ಮಾತು ಏನಾದರೂ ಇದ್ದರೆ, ಇಲ್ಲಿ ಬರೆಯಿರಿ ಅಥವಾ ಹೇಳಿ.",
+    "hi": "आपने {title} पूरी पढ़ ली। उसके बारे में कोई आख़िरी बात रखनी हो, तो यहाँ लिखिए या बोलिए।",
+}
+_NEXT = {
+    "open": {
+        "en": "{title} is still open, at your place.",
+        "kn": "{title} ಪುಸ್ತಕ ನೀವು ನಿಲ್ಲಿಸಿದ ಜಾಗದಲ್ಲೇ ಇದೆ.",
+        "hi": "{title} वहीं है, जहाँ आप रुके थे।",
+    },
+    "new": {
+        "en": "{title} is in your library. You have not started it.",
+        "kn": "{title} ನಿಮ್ಮ ಲೈಬ್ರರಿಯಲ್ಲಿದೆ. ಅದನ್ನು ನೀವು ಇನ್ನೂ ಶುರು ಮಾಡಿಲ್ಲ.",
+        "hi": "{title} आपकी लाइब्रेरी में है। उसे आपने अभी शुरू नहीं किया है।",
+    },
+}
 
 
 @dataclass(frozen=True, slots=True)
@@ -118,6 +137,8 @@ async def write_message(
     """`day` is None for a reader without an open book."""
     if kind == "weekly":
         return await _weekly(conn, reader_id, day, app_url)
+    if kind == "finished" and about:
+        return await _finished(conn, reader_id, UUID(about), app_url)
     if day is None:
         return None
     if kind == "away":
@@ -246,3 +267,38 @@ async def _weekly(
         book_id = day.book["id"]
         buttons = [open_button(app_url, language, book_id), story_button(language, book_id)]
     return Message("weekly", None, "\n\n".join(parts), buttons, day.book["id"] if day else None)
+
+
+async def _finished(
+    conn: Connection, reader_id: UUID, book_id: UUID, app_url: str
+) -> Message | None:
+    """The only message that asks for the reader's own words. It names a next book, and no more."""
+    language = (await get_settings(conn, reader_id))["answer_language"]
+    done = await (
+        await conn.execute(
+            "select b.title from reading_progress r join books b on b.id = r.book_id"
+            " where r.reader_id = %s and r.book_id = %s and r.completed_at is not null",
+            (reader_id, book_id),
+        )
+    ).fetchone()
+    if done is None:
+        return None
+    text, buttons = _FINISHED[language].format(title=done["title"]), []
+    # An open book first, then an own book that is not started, then one that Mitro brings.
+    following = await (
+        await conn.execute(
+            "select b.id, b.title, r.book_id is not null as open from books b"
+            " left join reading_progress r on r.book_id = b.id and r.reader_id = %s"
+            " where r.completed_at is null and b.id <> %s"
+            " order by r.updated_at desc nulls last, b.owner_id is null, b.created_at desc, b.id"
+            " limit 1",
+            (reader_id, book_id),
+        )
+    ).fetchone()
+    if following:
+        way = "open" if following["open"] else "new"
+        text += f"\n\n{_NEXT[way][language].format(title=following['title'])}"
+        words, address = open_button(app_url, language, following["id"])
+        buttons = [(words if following["open"] else _BUTTONS["start"][language], address)]
+    buttons.append(story_button(language, book_id))
+    return Message("finished", str(book_id), text, buttons, book_id)
