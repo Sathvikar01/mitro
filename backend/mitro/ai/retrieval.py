@@ -68,27 +68,54 @@ class SearchQuery:
     english_vector: list[float] | None = None
 
 
-async def prepare_query(
-    question: str, language_is_english: bool, sarvam: SarvamClient, log: CallLog
-) -> SearchQuery:
-    """Normalise the question for an English book. Either half may fail without stopping it."""
+class Asked:
+    """The words of one request, ready for a search in an English book.
 
-    async def english() -> str:
-        if language_is_english:
-            return question
-        try:
-            return await sarvam.to_english(question, log)
-        except SarvamError:
-            return question
+    Translation is the largest cost of a question, and it is paid for each character. So one
+    request translates the question at most once, and never translates English words of the book.
+    Either service may fail: the search then has less to work with, and does not wait for it again.
+    """
 
-    text = await english()
-    # Two vectors in one call: the service limits the calls for the whole project.
-    texts = [question] if text == question else [question, text]
-    try:
-        vectors = await sarvam.embed([f"task: search result | query: {t}" for t in texts], log)
-    except SarvamError:
-        return SearchQuery(text, None)
-    return SearchQuery(text, vectors[0], vectors[-1])
+    def __init__(self, sarvam: SarvamClient, log: CallLog, question: str, selected: str) -> None:
+        self._sarvam, self._log = sarvam, log
+        self._question, self._selected = question, selected
+        self._english: dict[str, str] = {}
+        self._queries: dict[str, SearchQuery] = {}
+
+    async def alone(self) -> SearchQuery:
+        """The question without the selected words."""
+        return await self._query([self._question])
+
+    async def with_selected(self) -> SearchQuery:
+        return await self._query([self._question, self._selected])
+
+    async def only_selected(self) -> SearchQuery:
+        return await self._query([self._selected])
+
+    async def _query(self, parts: list[str]) -> SearchQuery:
+        text = "\n".join(parts)
+        if text not in self._queries:
+            english = "\n".join([await self.english(part) for part in parts])
+            # Two vectors in one call: the service limits the calls for the whole project.
+            texts = [text] if english == text else [text, english]
+            try:
+                found = await self._sarvam.embed(
+                    [f"task: search result | query: {t}" for t in texts], self._log
+                )
+                self._queries[text] = SearchQuery(english, found[0], found[-1])
+            except SarvamError:
+                self._queries[text] = SearchQuery(english, None)
+        return self._queries[text]
+
+    async def english(self, text: str) -> str:
+        if not text or is_english(text):
+            return text
+        if text not in self._english:
+            try:
+                self._english[text] = await self._sarvam.to_english(text, self._log)
+            except SarvamError:
+                self._english[text] = text
+        return self._english[text]
 
 
 def for_notes(query: SearchQuery) -> SearchQuery:
