@@ -1,6 +1,7 @@
 # Phase 6.3: daily briefing and reading continuity
 
-27 December 2026. Branch `phase-6-3-briefing`. Not merged and not deployed. Cost of this phase: ₹0.
+27 December 2026. Merged with PR #23 (`2d13b6e`) and live since 27 December 2026. Cost: ₹0 to
+build, ₹0.75 for the [live check](#the-live-check).
 
 ## What was wrong before
 
@@ -96,7 +97,7 @@ are in the second table.
 ## Remaining defects and limits
 
 - No person outside the project tested this. Nothing here shows that readers return more often.
-- No live check with the paid model or the real voice. The spoken length is an estimate.
+- One briefing was spoken by the real voice: 27.19 s. The other spoken lengths are estimates.
 - The library card, the contents list and the plan still show chapter titles, as before.
 - No native speaker checked the fixed Kannada and Hindi sentences.
 - The model still writes weak questions and has language faults, mostly in Kannada and Hindi.
@@ -106,7 +107,21 @@ are in the second table.
 - A long scene can push the remark out of the briefing (1 of the 10 saved ones).
 - Telegram was tested only with a mocked bot.
 
-## To deploy, after approval
+## The live check
+
+A test account on a production build without the public address, before the release. It was deleted after the check.
+
+| Check | Result |
+| --- | --- |
+| Exact place after the return | Correct |
+| Audio | MP3, 27.19 s. Two listeners at the same moment: one paid call. The next one: none |
+| Two requests for the briefing at the same moment | One paid scene |
+| Quotations | All 3 are in the part that was read |
+| Scene at the end of chapter 1 | Both replies of the model were refused. The line of the book took their place |
+| Scene in chapter 2 | Valid |
+| After the release, on the public address | The same checks pass from saved results, ₹0. No server error |
+
+## How it was deployed
 
 1. Apply `supabase/migrations/20261227090000_briefing_return.sql`. It only adds tables and a column.
 2. Deploy the code. Without the migration, the briefing gives an error.

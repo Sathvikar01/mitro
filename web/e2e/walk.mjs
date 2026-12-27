@@ -471,7 +471,7 @@ async function companion() {
   });
   // Often no idea passes the checks, and then nothing is shown. Both states are correct.
   const linked = await page
-    .getByText("Neither book says this")
+    .getByText("Neither book says it")
     .waitFor({ timeout: 20_000 })
     .then(
       () => true,
@@ -509,7 +509,7 @@ async function companion() {
       .getByRole("button", { name: /^This does not fit/ })
       .first()
       .click();
-    await page.getByText("Neither book says this").waitFor({ state: "detached" });
+    await page.getByText("Neither book says it").waitFor({ state: "detached" });
   };
   if (linked) await step("companion: a connection can be dismissed", dismiss);
   await step("companion: no errors in the browser console", async () => {

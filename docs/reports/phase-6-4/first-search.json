@@ -1,0 +1,722 @@
+[
+ {
+  "id": "early-1",
+  "theme": "regret",
+  "a": {
+   "book": "Alice's Adventures in Wonderland",
+   "seq": 117,
+   "quote": "I almost wish I hadn’t gone down that rabbit-hole—and yet—and yet—it’s rather curious, you know, this sort of life!"
+  },
+  "b": {
+   "book": "The Home and the World",
+   "seq": 9,
+   "quote": "The feeling of shrinking, which I had about my own lack of physical beauty, was lifted a little; at the same time a touch of regret was left lingering in my heart."
+  },
+  "judged": {
+   "opus": {
+    "link": "none",
+    "why": "Both sides 0: Alice wavers, and the wife regrets no act"
+   },
+   "astra": {
+    "link": "none",
+    "why": "Alice hesitates and the narrator regrets no clear action of her own"
+   }
+  }
+ },
+ {
+  "id": "early-2",
+  "theme": "shame",
+  "a": {
+   "book": "Alice's Adventures in Wonderland",
+   "seq": 39,
+   "quote": "“You ought to be ashamed of yourself,” said Alice, “a great girl like you,” (she might well say this), “to go on crying in this way!"
+  },
+  "b": {
+   "book": "The Home and the World",
+   "seq": 123,
+   "quote": "I was suddenly overcome with a sense of shame."
+  },
+  "judged": {
+   "opus": {
+    "link": "none",
+    "why": "Alice is told to be ashamed, but she goes on crying"
+   },
+   "astra": {
+    "link": "none",
+    "why": "Alice scolds herself for crying without saying that she actually feels ashamed"
+   }
+  }
+ },
+ {
+  "id": "early-3",
+  "theme": "growing",
+  "a": {
+   "book": "Alice's Adventures in Wonderland",
+   "seq": 42,
+   "quote": "I must have been changed for Mabel!"
+  },
+  "b": {
+   "book": "The Home and the World",
+   "seq": 6,
+   "quote": "All that remained for me to ask of my God in reparation was, that I might grow up to be a model of what woman should be, as one reads it in some epic poem."
+  },
+  "judged": {
+   "opus": {
+    "link": "none",
+    "why": "The prayer to become a model woman shows no feeling about change"
+   },
+   "astra": {
+    "link": "none",
+    "why": "The narrator hopes for an ideal future without describing any actual change"
+   }
+  }
+ },
+ {
+  "id": "early-4",
+  "theme": "fear",
+  "a": {
+   "book": "Alice's Adventures in Wonderland",
+   "seq": 131,
+   "quote": "“Do as I tell you, you coward!”"
+  },
+  "b": {
+   "book": "The Home and the World",
+   "seq": 32,
+   "quote": "I used to feel that goodness has a limit, which, if passed, somehow seems to make men cowardly."
+  },
+  "judged": {
+   "opus": {
+    "link": "none",
+    "why": "Side B is a general opinion about goodness, not a fear"
+   },
+   "astra": {
+    "link": "none",
+    "why": "Neither the order nor the complaint shows fear preventing any specific action"
+   }
+  }
+ },
+ {
+  "id": "early-5",
+  "theme": "pride",
+  "a": {
+   "book": "Alice's Adventures in Wonderland",
+   "seq": 99,
+   "quote": "“But you’re so easily offended, you know!”"
+  },
+  "b": {
+   "book": "The Home and the World",
+   "seq": 25,
+   "quote": "Such lavish devotion made me proud to think that the wealth was all my own which drove you to my gate."
+  },
+  "judged": {
+   "opus": {
+    "link": "weak",
+    "why": "True contrast, but \"easily offended\" says very little about pride"
+   },
+   "astra": {
+    "link": "none",
+    "why": "Alice mentions taking offense but gives no evidence of anyone's wounded pride"
+   }
+  }
+ },
+ {
+  "id": "early-6",
+  "theme": "truth",
+  "a": {
+   "book": "Alice's Adventures in Wonderland",
+   "seq": 25,
+   "quote": "“But it’s no use now,” thought poor Alice, “to pretend to be two people!"
+  },
+  "b": {
+   "book": "The Home and the World",
+   "seq": 180,
+   "quote": "\"I tell you the truth, Sandip,\" my husband replied."
+  },
+  "judged": {
+   "opus": {
+    "link": "none",
+    "why": "Alice stops a game; she hides no truth"
+   },
+   "astra": {
+    "link": "none",
+    "why": "Alice imagines playing two roles and the husband simply introduces his reply"
+   }
+  }
+ },
+ {
+  "id": "middle-1",
+  "theme": "identity",
+  "a": {
+   "book": "Alice's Adventures in Wonderland",
+   "seq": 156,
+   "quote": "“I can’t explain myself, I’m afraid, sir,” said Alice, “because I’m not myself, you see.”"
+  },
+  "b": {
+   "book": "The Home and the World",
+   "seq": 670,
+   "quote": "\"Who am I, that I should dare do such a thing?"
+  },
+  "judged": {
+   "opus": {
+    "link": "none",
+    "why": "\"Who am I\" is only a way to say \"I would not dare\""
+   },
+   "astra": {
+    "link": "none",
+    "why": "The second speaker questions the right to act without questioning personal identity"
+   }
+  }
+ },
+ {
+  "id": "middle-2",
+  "theme": "regret",
+  "a": {
+   "book": "Alice's Adventures in Wonderland",
+   "seq": 114,
+   "quote": "She hastily put down the bottle, saying to herself “That’s quite enough—I hope I shan’t grow any more—As it is, I can’t get out at the door—I do wish I hadn’t drunk quite so much!”"
+  },
+  "b": {
+   "book": "The Home and the World",
+   "seq": 432,
+   "quote": "When, before my marriage, I used to see a brother-in-law of mine, now dead, mad with drink--beating his wife in his frenzy, and then sobbing and howling in maudlin repentance, vowing never to touch liquor again, and yet, the very same evening, sitting down to drink and drink--it would fill me with disgust."
+  },
+  "judged": {
+   "opus": {
+    "link": "weak",
+    "why": "Both regret drink, but the text misses that he drinks again"
+   },
+   "astra": {
+    "link": "weak",
+    "why": "Both regret drinking but the comparison overlooks repeated violence against a wife"
+   }
+  }
+ },
+ {
+  "id": "middle-3",
+  "theme": "growing",
+  "a": {
+   "book": "Alice's Adventures in Wonderland",
+   "seq": 148,
+   "quote": "I’d nearly forgotten that I’ve got to grow up again!"
+  },
+  "b": {
+   "book": "The Home and the World",
+   "seq": 627,
+   "quote": "We have grown up together in this house, since he was a boy."
+  },
+  "judged": {
+   "opus": {
+    "link": "none",
+    "why": "\"Grow up\" means size in one book, shared childhood in the other"
+   },
+   "astra": {
+    "link": "none",
+    "why": "Growing up together describes shared history without any feeling about changing oneself"
+   }
+  }
+ },
+ {
+  "id": "middle-4",
+  "theme": "fear",
+  "a": {
+   "book": "Alice's Adventures in Wonderland",
+   "seq": 254,
+   "quote": "She said the last word with such sudden violence that Alice quite jumped; but she saw in another moment that it was addressed to the baby, and not to her, so she took courage, and went on again:—"
+  },
+  "b": {
+   "book": "The Home and the World",
+   "seq": 346,
+   "quote": "She looked like a drowning person clutching at him for support--the little coward!"
+  },
+  "judged": {
+   "opus": {
+    "link": "none",
+    "why": "Bee clutches at a guest; fear does not clearly stop her"
+   },
+   "astra": {
+    "link": "none",
+    "why": "Bee seeks support but the insult leaves her response to fear unclear"
+   }
+  }
+ },
+ {
+  "id": "middle-5",
+  "theme": "freedom",
+  "a": {
+   "book": "Alice's Adventures in Wonderland",
+   "seq": 219,
+   "quote": "“And just as I’d taken the highest tree in the wood,” continued the Pigeon, raising its voice to a shriek, “and just as I was thinking I should be free of them at last, they must needs come wriggling down from the sky!"
+  },
+  "b": {
+   "book": "The Home and the World",
+   "seq": 557,
+   "quote": "So long as I continue to suffer, Bimala will never have true freedom."
+  },
+  "judged": {
+   "opus": {
+    "link": "none",
+    "why": "The Pigeon hunts for safety; nobody holds it"
+   },
+   "astra": {
+    "link": "none",
+    "why": "Neither sentence directly shows how someone feels about confinement or personal freedom"
+   }
+  }
+ },
+ {
+  "id": "middle-6",
+  "theme": "shame",
+  "a": {
+   "book": "Alice's Adventures in Wonderland",
+   "seq": 39,
+   "quote": "“You ought to be ashamed of yourself,” said Alice, “a great girl like you,” (she might well say this), “to go on crying in this way!"
+  },
+  "b": {
+   "book": "The Home and the World",
+   "seq": 486,
+   "quote": "\"I am not only ashamed, but also jealous!\""
+  },
+  "judged": {
+   "opus": {
+    "link": "none",
+    "why": "Alice is told to be ashamed, but she goes on crying"
+   },
+   "astra": {
+    "link": "none",
+    "why": "Alice tells herself she should feel shame without admitting she feels it"
+   }
+  }
+ },
+ {
+  "id": "whole-1",
+  "theme": "learning",
+  "a": {
+   "book": "Alice's Adventures in Wonderland",
+   "seq": 552,
+   "quote": "“We had the best of educations—in fact, we went to school every day—”"
+  },
+  "b": {
+   "book": "The Home and the World",
+   "seq": 359,
+   "quote": "Ninety-nine per cent of people have to be deluded with lies, but it is easier to delude this perpetual pupil of the schoolmaster with the truth."
+  },
+  "judged": {
+   "opus": {
+    "link": "none",
+    "why": "A school boast and a plan to delude; no worth of lessons"
+   },
+   "astra": {
+    "link": "none",
+    "why": "Neither speaker identifies any benefit or harm from what someone has learned"
+   }
+  }
+ },
+ {
+  "id": "whole-2",
+  "theme": "trust",
+  "a": {
+   "book": "Alice's Adventures in Wonderland",
+   "seq": 783,
+   "quote": "If I or she should chance to be Involved in this affair, He trusts to you to set them free, Exactly as we were."
+  },
+  "b": {
+   "book": "The Home and the World",
+   "seq": 1355,
+   "quote": "Alas, everything was empty as the trust which had been betrayed."
+  },
+  "judged": {
+   "opus": {
+    "link": "weak",
+    "why": "True, but a nonsense verse gives the reader nothing about trust"
+   },
+   "astra": {
+    "link": "weak",
+    "why": "The contrast repeats the word trust without showing what betrayal has cost"
+   }
+  }
+ },
+ {
+  "id": "whole-3",
+  "theme": "identity",
+  "a": {
+   "book": "Alice's Adventures in Wonderland",
+   "seq": 156,
+   "quote": "“I can’t explain myself, I’m afraid, sir,” said Alice, “because I’m not myself, you see.”"
+  },
+  "b": {
+   "book": "The Home and the World",
+   "seq": 670,
+   "quote": "\"Who am I, that I should dare do such a thing?"
+  },
+  "judged": {
+   "opus": {
+    "link": "none",
+    "why": "\"Who am I\" is only a way to say \"I would not dare\""
+   },
+   "astra": {
+    "link": "none",
+    "why": "The second speaker questions the right to act without questioning personal identity"
+   }
+  }
+ },
+ {
+  "id": "whole-4",
+  "theme": "fear",
+  "a": {
+   "book": "Alice's Adventures in Wonderland",
+   "seq": 254,
+   "quote": "She said the last word with such sudden violence that Alice quite jumped; but she saw in another moment that it was addressed to the baby, and not to her, so she took courage, and went on again:—"
+  },
+  "b": {
+   "book": "The Home and the World",
+   "seq": 771,
+   "quote": "What an awful coward I had been!"
+  },
+  "judged": {
+   "opus": {
+    "link": "good",
+    "why": "True contrast: Alice takes courage, the narrator let the moment slip"
+   },
+   "astra": {
+    "link": "weak",
+    "why": "Alice continues but the short confession omits what fear prevented someone doing"
+   }
+  }
+ },
+ {
+  "id": "whole-5",
+  "theme": "growing",
+  "a": {
+   "book": "Alice's Adventures in Wonderland",
+   "seq": 642,
+   "quote": "“That’s different from what I used to say when I was a child,” said the Gryphon."
+  },
+  "b": {
+   "book": "The Home and the World",
+   "seq": 627,
+   "quote": "We have grown up together in this house, since he was a boy."
+  },
+  "judged": {
+   "opus": {
+    "link": "none",
+    "why": "Neither sentence shows gladness or unease about a change"
+   },
+   "astra": {
+    "link": "none",
+    "why": "Neither speaker expresses pleasure or concern about a change in personal identity"
+   }
+  }
+ },
+ {
+  "id": "whole-6",
+  "theme": "regret",
+  "a": {
+   "book": "Alice's Adventures in Wonderland",
+   "seq": 114,
+   "quote": "She hastily put down the bottle, saying to herself “That’s quite enough—I hope I shan’t grow any more—As it is, I can’t get out at the door—I do wish I hadn’t drunk quite so much!”"
+  },
+  "b": {
+   "book": "The Home and the World",
+   "seq": 432,
+   "quote": "When, before my marriage, I used to see a brother-in-law of mine, now dead, mad with drink--beating his wife in his frenzy, and then sobbing and howling in maudlin repentance, vowing never to touch liquor again, and yet, the very same evening, sitting down to drink and drink--it would fill me with disgust."
+  },
+  "judged": {
+   "opus": {
+    "link": "weak",
+    "why": "Same link as middle-2: true, but the text misses the relapse"
+   },
+   "astra": {
+    "link": "weak",
+    "why": "Both regret drinking but the comparison overlooks repeated violence against a wife"
+   }
+  }
+ },
+ {
+  "id": "held1-1",
+  "theme": "orders",
+  "a": {
+   "book": "Frankenstein; or, The modern Prometheus",
+   "seq": 37,
+   "quote": "Why not still proceed over the untamed yet obedient element?"
+  },
+  "b": {
+   "book": "Pride and Prejudice",
+   "seq": 1714,
+   "quote": "Miss Darcy, though with a diffidence which marked her little in the habit of giving invitations, readily obeyed."
+  },
+  "judged": {
+   "opus": {
+    "link": "none",
+    "why": "\"Obedient element\" is the sea, not a person who obeys"
+   },
+   "astra": {
+    "link": "none",
+    "why": "The sea is called obedient but nobody gives or follows an order"
+   }
+  }
+ },
+ {
+  "id": "held1-2",
+  "theme": "fairness",
+  "a": {
+   "book": "Frankenstein; or, The modern Prometheus",
+   "seq": 90,
+   "quote": "Her presence had seemed a blessing to them, but it would be unfair to her to keep her in poverty and want when Providence afforded her such powerful protection."
+  },
+  "b": {
+   "book": "Pride and Prejudice",
+   "seq": 19,
+   "quote": "And in the sect--fairly large and yet unusually choice--of Austenians or Janites, there would probably be found partisans of the claim to primacy of almost every one of the novels."
+  },
+  "judged": {
+   "opus": {
+    "link": "none",
+    "why": "Side B is a critic's preface about favourite novels"
+   },
+   "astra": {
+    "link": "none",
+    "why": "The critic discusses favorite novels without accepting or challenging an unfair judgment"
+   }
+  }
+ },
+ {
+  "id": "held1-3",
+  "theme": "alone",
+  "a": {
+   "book": "Frankenstein; or, The modern Prometheus",
+   "seq": 118,
+   "quote": "I alighted and was conducted to my solitary apartment to spend the evening as I pleased."
+  },
+  "b": {
+   "book": "Pride and Prejudice",
+   "seq": 419,
+   "quote": "“To walk three miles, or four miles, or five miles, or whatever it is, above her ancles in dirt, and alone, quite alone!"
+  },
+  "judged": {
+   "opus": {
+    "link": "none",
+    "why": "Neither sentence shows a wish or a pain about being alone"
+   },
+   "astra": {
+    "link": "none",
+    "why": "Neither passage reveals whether the person alone seeks solitude or suffers loneliness"
+   }
+  }
+ },
+ {
+  "id": "held1-4",
+  "theme": "home",
+  "a": {
+   "book": "Frankenstein; or, The modern Prometheus",
+   "seq": 101,
+   "quote": "When I returned home my first care was to procure the whole works of this author, and afterwards of Paracelsus and Albertus Magnus."
+  },
+  "b": {
+   "book": "Pride and Prejudice",
+   "seq": 703,
+   "quote": "Philips was always glad to see her nieces; and the two eldest, from their recent absence, were particularly welcome; and she was eagerly expressing her surprise at their sudden return home, which, as their own carriage had not fetched them, she should have known nothing about, if she had not happened to see Mr."
+  },
+  "judged": {
+   "opus": {
+    "link": "none",
+    "why": "\"Returned home\" is only a place or time in both"
+   },
+   "astra": {
+    "link": "none",
+    "why": "Both passages describe returns without showing any desire to go back home"
+   }
+  }
+ },
+ {
+  "id": "held1-5",
+  "theme": "regret",
+  "a": {
+   "book": "Frankenstein; or, The modern Prometheus",
+   "seq": 10,
+   "quote": "These volumes were my study day and night, and my familiarity with them increased that regret which I had felt, as a child, on learning that my father’s dying injunction h"
+  },
+  "b": {
+   "book": "Pride and Prejudice",
+   "seq": 33,
+   "quote": "I should have been most in love with Beatrix and Argemone; I should, I think, for mere occasional companionship, have preferred Diana and Barbara."
+  },
+  "judged": {
+   "opus": {
+    "link": "none",
+    "why": "Regret about a father's order; side B is a critic's taste"
+   },
+   "astra": {
+    "link": "none",
+    "why": "The first sentence breaks off and the critic merely imagines romantic preferences"
+   }
+  }
+ },
+ {
+  "id": "held1-6",
+  "theme": "pride",
+  "a": {
+   "book": "Frankenstein; or, The modern Prometheus",
+   "seq": 12,
+   "quote": "I must own I felt a little proud when my captain offered me the second dignity in the vessel and entreated me to remain with the greatest earnestness, so valuable did he consider my services."
+  },
+  "b": {
+   "book": "Pride and Prejudice",
+   "seq": 30,
+   "quote": "It has sometimes, I believe, been urged that his pride is unnatural at first in its expression and later in its yielding, while his falling in love at all is not extremely probable."
+  },
+  "judged": {
+   "opus": {
+    "link": "none",
+    "why": "Side B is a critic's preface about Darcy, not proud speech"
+   },
+   "astra": {
+    "link": "none",
+    "why": "The critic reports objections to Darcy's characterization without directly showing his feelings"
+   }
+  }
+ },
+ {
+  "id": "held2-1",
+  "theme": "identity",
+  "a": {
+   "book": "The strange case of Dr. Jekyll and Mr. Hyde",
+   "seq": 337,
+   "quote": "I knew myself, at the first breath of this new life, to be more wicked, tenfold more wicked, sold a slave to my original evil; and the thought, in that moment, braced and delighted me like wine."
+  },
+  "b": {
+   "book": "The Picture of Dorian Gray",
+   "seq": 161,
+   "quote": "A look of joy came into his eyes, as if he had recognized himself for the first time."
+  },
+  "judged": {
+   "opus": {
+    "link": "none",
+    "why": "\"As if he had recognized himself\" is only a comparison"
+   },
+   "astra": {
+    "link": "none",
+    "why": "Dorian discovers his beauty but self-recognition appears only as a literary comparison"
+   }
+  }
+ },
+ {
+  "id": "held2-2",
+  "theme": "fairness",
+  "a": {
+   "book": "The strange case of Dr. Jekyll and Mr. Hyde",
+   "seq": 27,
+   "quote": "No sir, I make it a rule of mine: the more it looks like Queer Street, the less I ask.”"
+  },
+  "b": {
+   "book": "The Picture of Dorian Gray",
+   "seq": 78,
+   "quote": "As a rule, he is charming to me, and we sit in the studio and talk of a thousand things."
+  },
+  "judged": {
+   "opus": {
+    "link": "none",
+    "why": "\"Rule\" has another meaning on both sides"
+   },
+   "astra": {
+    "link": "none",
+    "why": "One speaker describes a habit and the other describes someone's usual behavior"
+   }
+  }
+ },
+ {
+  "id": "held2-3",
+  "theme": "alone",
+  "a": {
+   "book": "The strange case of Dr. Jekyll and Mr. Hyde",
+   "seq": 56,
+   "quote": "In the morning before office hours, at noon when business was plenty and time scarce, at night under the face of the fogged city moon, by all lights and at all hours of solitude or concourse, the lawyer was to be found on his chosen post."
+  },
+  "b": {
+   "book": "The Picture of Dorian Gray",
+   "seq": 266,
+   "quote": "The mother snatched away by death, the boy left to solitude and the tyranny of an old and loveless man."
+  },
+  "judged": {
+   "opus": {
+    "link": "none",
+    "why": "\"Hours of solitude\" is a time of day, not a feeling"
+   },
+   "astra": {
+    "link": "none",
+    "why": "Utterson watches the door regardless of company without showing any personal preference"
+   }
+  }
+ },
+ {
+  "id": "held2-4",
+  "theme": "home",
+  "a": {
+   "book": "The strange case of Dr. Jekyll and Mr. Hyde",
+   "seq": 170,
+   "quote": "From the time he had left the house in Soho on the morning of the murder, he was simply blotted out; and gradually, as time drew on, Mr."
+  },
+  "b": {
+   "book": "The Picture of Dorian Gray",
+   "seq": 489,
+   "quote": "He was heart-sick at leaving home."
+  },
+  "judged": {
+   "opus": {
+    "link": "none",
+    "why": "Hyde left a house and vanished; no longing for home"
+   },
+   "astra": {
+    "link": "none",
+    "why": "Hyde disappears but the sentence gives no motive for leaving the house"
+   }
+  }
+ },
+ {
+  "id": "held2-5",
+  "theme": "shame",
+  "a": {
+   "book": "The strange case of Dr. Jekyll and Mr. Hyde",
+   "seq": 40,
+   "quote": "“I am ashamed of my long tongue."
+  },
+  "b": {
+   "book": "The Picture of Dorian Gray",
+   "seq": 32,
+   "quote": "“I believe that you are really a very good husband, but that you are thoroughly ashamed of your own virtues."
+  },
+  "judged": {
+   "opus": {
+    "link": "weak",
+    "why": "True, but one is own shame, the other only Basil's claim"
+   },
+   "astra": {
+    "link": "good",
+    "why": "One man admits shame over a fault while another seemingly hides virtue"
+   }
+  }
+ },
+ {
+  "id": "held2-6",
+  "theme": "fear",
+  "a": {
+   "book": "The strange case of Dr. Jekyll and Mr. Hyde",
+   "seq": 193,
+   "quote": "“I should like to very much; but no, no, no, it is quite impossible; I dare not."
+  },
+  "b": {
+   "book": "The Picture of Dorian Gray",
+   "seq": 49,
+   "quote": "“Conscience and cowardice are really the same things, Basil."
+  },
+  "judged": {
+   "opus": {
+    "link": "none",
+    "why": "Side B is a witty remark; nobody is afraid in it"
+   },
+   "astra": {
+    "link": "none",
+    "why": "The joke equates cowardice with conscience without showing fear affecting any action"
+   }
+  }
+ }
+]

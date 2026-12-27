@@ -263,6 +263,7 @@ function seed(reader) {
   };
   reader.connections.push({
     id: randomUUID(),
+    explanation: "In both passages, a person is not sure who they are now.",
     note: "You wrote that you argue with yourself before a big meeting.",
     memory_id: argues.id,
     language: "en",

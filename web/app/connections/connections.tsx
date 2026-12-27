@@ -23,7 +23,8 @@ export function Connections() {
       </p>
       {data.length === 0 && !looking.isLoading && (
         <p className="mt-4 max-w-[56ch] text-pretty">
-          Nothing here yet. Read some pages in two books, and Mitro looks for a connection.{" "}
+          Nothing fits well enough yet. Read more pages in two books, and Mitro looks again another
+          day.{" "}
           <Link href="/library" className="link">
             Go to your library
           </Link>

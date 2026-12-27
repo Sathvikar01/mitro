@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { messageOf, send } from "@/lib/api";
+import { languageOf } from "@/lib/memory";
 import { placeIn } from "@/lib/today";
 import type { Connection, ConnectionSide } from "@/lib/types";
 
@@ -18,7 +19,7 @@ export function ConnectionView({
   onDismissed: () => Promise<unknown> | void;
 }) {
   const [busy, setBusy] = useState(false);
-  const { a, b, note, memory_id, language } = connection;
+  const { a, b, explanation, note, memory_id, language } = connection;
 
   async function dismiss() {
     setBusy(true);
@@ -53,10 +54,12 @@ export function ConnectionView({
         </div>
       )}
       <div className="mt-8">
-        <h3 className="text-soft text-small">Mitro put these side by side</h3>
-        <p className="mt-1 max-w-[38rem]">
-          It is a guess, and neither book says it. Does one passage make you see the other in a new
-          way? You decide.
+        <h3 className="text-soft text-small">
+          {explanation ? "Why Mitro put these side by side" : "Mitro put these side by side"}
+        </h3>
+        {explanation && <p className="mt-1 max-w-[38rem] text-pretty">{explanation}</p>}
+        <p className="text-soft text-small mt-1 max-w-[38rem] text-pretty">
+          This is Mitro’s guess and can be wrong. Neither book says it.
         </p>
         <Button
           variant="quiet"
@@ -74,15 +77,22 @@ export function ConnectionView({
 
 function Side({ side }: { side: ConnectionSide }) {
   return (
-    <figure className="min-w-0">
-      <blockquote lang="en" className="font-book text-[1.375rem] leading-relaxed break-words">
-        “{side.quote}”
-      </blockquote>
-      <figcaption className="text-small mt-3">
-        <Link href={placeIn(side.book_id, side.seq)} className="link">
-          {side.book_title}, {side.chapter_title}
+    <figure className="flex min-w-0 flex-col">
+      <figcaption className="mb-3">
+        <h3 lang={languageOf(side.book_title)} className="font-medium break-words">
+          {side.book_title}
+        </h3>
+        <Link
+          href={placeIn(side.book_id, side.seq)}
+          aria-label={`Open this passage in ${side.book_title}, ${side.chapter_title}`}
+          className="link text-small"
+        >
+          Open in {side.chapter_title}
         </Link>
       </figcaption>
+      <blockquote lang="en" className="font-book text-[1.375rem] leading-relaxed break-words">
+        {/^["“]/.test(side.quote) ? side.quote : `“${side.quote}”`}
+      </blockquote>
     </figure>
   );
 }

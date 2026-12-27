@@ -181,7 +181,7 @@ export function MemoryCenter() {
       <p className="text-soft mt-16">
         An experiment:{" "}
         <Link href="/connections" className="link">
-          connections between your books
+          the same situation in two of your books
         </Link>
       </p>
 

@@ -242,7 +242,8 @@ export type ConnectionSide = {
 
 export type Connection = {
   id: string;
-  /** What Mitro thinks the two passages share. Neither book says it. */
+  /** What Mitro thinks the passages share, in fixed words. Neither book says it. Null: an old link. */
+  explanation: string | null;
   /** A sentence about the reader's own words, proved by `memory_id`. */
   note: string | null;
   memory_id: string | null;

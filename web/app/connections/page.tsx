@@ -13,8 +13,8 @@ export default function ConnectionsPage() {
   return (
     <Page water>
       <Band title="Connections">
-        An experiment. Mitro puts two passages that you have read side by side. The quotes are from
-        the books. The connection is a guess.
+        An experiment. Mitro looks for the same human situation in two of your books, only in pages
+        that you have read. The rest is a guess, and you can remove it.
       </Band>
       <div className={`${COLUMN} pt-10 md:pt-14`}>
         <RequireReader>

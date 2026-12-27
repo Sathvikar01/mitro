@@ -53,7 +53,7 @@ type Reply =
 type Settings = { push_enabled: boolean; brief_at: string /* "08:00" */; timezone: string;
   daily_minutes: number; answer_language: "en" | "kn" | "hi";
   telegram: { available: boolean; linked: boolean } };
-type Connection = { id: string; note: string | null; memory_id: string | null;
+type Connection = { id: string; explanation: string | null; note: string | null; memory_id: string | null;
   language: string; created_at: string;
   a: Side; b: Side };
 type Side = { book_id: string; book_title: string; chapter_title: string; seq: number; quote: string };

@@ -43,3 +43,12 @@ token counts. This is an estimate and not an invoice.
 - Each kept change is its own commit on `phase-2-1-memory-reliability` or `phase-3-companion`.
 - The tags `phase-1-baseline` and `phase-2-baseline` mark the older releases.
 - `MEMORY_ENABLED=false` turns memory off without a deployment of older code.
+
+Phase 6.4, without paid calls. Two AI reviewers answered in place of the model. See the [report](reports/phase-6-4/README.md).
+
+| # | Hypothesis | Change | Result | Decision |
+| --- | --- | --- | --- | --- |
+| L1 | Another search over the same passages finds better pairs | Shared words, vectors, corrected vectors, both together | All four find the same things and moods | Rejected |
+| L2 | A link must start from a human situation | 21 situations, the nearest pair of each | 30 proposals: 1 good link for each reviewer, 0 wrong | Changed in L3 |
+| L3 | Stricter sentences are better than near vectors | Whole sentences, stricter patterns, no vectors | Books of the design: 1 and 0 good of 8. Fresh books: 0 of 12 | Kept as an experiment, off the library page |
+| L4 | A model that is not asked for a link does not invent one | One question for each passage, fixed text | No invented text is possible. One of 7 shown links called wrong | Kept |
