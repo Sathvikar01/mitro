@@ -77,7 +77,9 @@ function PassageText({
           "aria-label": `${segment.mark.note ? "Your note on" : "Your highlight"}: ${segment.text}`,
           onClick: () => window.getSelection()?.isCollapsed && onMark(segment.mark!.id),
           onKeyDown: (event: React.KeyboardEvent) => {
-            if (event.key === "Enter") onMark(segment.mark!.id);
+            if (event.key !== "Enter" && event.key !== " ") return;
+            event.preventDefault(); // The space key also scrolls the page.
+            onMark(segment.mark!.id);
           },
         })}
       >

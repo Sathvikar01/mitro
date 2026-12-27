@@ -18,6 +18,8 @@ import { Loading, Problem } from "@/components/loading";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { messageOf, send } from "@/lib/api";
+import { focusOn } from "@/lib/focus";
+import { languageOf } from "@/lib/memory";
 import { useMedia } from "@/lib/stored";
 import { type Mark, percentRead, toMark } from "@/lib/text";
 import type {
@@ -61,7 +63,7 @@ export function Reader({
 }: {
   book: BookWithChapters;
   at: number | null;
-  /** The first chapter is on the page. */
+  /** The first chapter, or the reason why it is not here, is on the page. */
   onReady: () => void;
 }) {
   const { sessionId, saving, place, moveTo } = useReading(book);
@@ -80,6 +82,7 @@ export function Reader({
   const here = useRef<{ id: string; seq: number } | null>(null);
   const page = useReadingPage();
   const [focus, setFocus] = useState(false);
+  const focusButton = useRef<HTMLButtonElement>(null);
   const wide = useMedia("(min-width: 70rem)");
   const tablet = useMedia("(min-width: 48rem)");
   const hasMargin = wide && !focus;
@@ -105,10 +108,12 @@ export function Reader({
 
   const ready = useRef(onReady);
   useEffect(() => {
-    if (chapter) ready.current();
-  }, [chapter]);
+    if (chapter || error) ready.current();
+  }, [chapter, error]);
 
-  // Go to the target passage when its chapter is on the page.
+  // Go to the target passage when its chapter is on the page. After the first one, the keyboard and
+  // the screen reader go there too.
+  const landed = useRef(false);
   useEffect(() => {
     const element =
       chapter && text.current?.querySelector<HTMLElement>(`[data-seq="${target.seq}"]`);
@@ -119,6 +124,8 @@ export function Reader({
     const top =
       window.scrollY + element.getBoundingClientRect().top - window.innerHeight * RESUME_AT;
     window.scrollTo({ top: first ? 0 : top, behavior: "instant" });
+    if (landed.current) focusOn(element);
+    landed.current = true;
     if (target.flash) {
       element.classList.add("found");
       element.addEventListener("animationend", () => element.classList.remove("found"), {
@@ -171,11 +178,10 @@ export function Reader({
     };
   }, [chapter, target, moveTo, kept]);
 
-  // Larger text, another width, the focus mode and the notice above the text move every line. The
-  // line at the eye stays, and this does not count as reading. The browser's own anchor is off:
-  // both together move the page two times.
-  const visiting = kept !== null;
-  useLayoutEffect(() => {
+  // Larger text, a turned phone, the focus mode, today's stop and the notice above the text move
+  // every line. The line at the eye stays, and this does not count as reading. The browser's own
+  // anchor is off: both together move the page two times.
+  const keepLine = useCallback(() => {
     const line = eye.current;
     const element = line && text.current?.querySelector<HTMLElement>(`[data-seq="${line.seq}"]`);
     if (!element) return;
@@ -184,7 +190,15 @@ export function Reader({
     if (Math.abs(by) < 1) return;
     window.scrollBy({ top: by, behavior: "instant" });
     own.current = window.scrollY;
-  }, [page.key, focus, visiting]);
+  }, []);
+  const visiting = kept !== null;
+  useLayoutEffect(keepLine, [keepLine, page.key, focus, visiting, stopAfter]);
+  useEffect(() => {
+    if (!chapter || !text.current) return;
+    const size = new ResizeObserver(keepLine);
+    size.observe(text.current);
+    return () => size.disconnect();
+  }, [chapter, keepLine]);
 
   useEffect(() => {
     if (!focus) return;
@@ -192,8 +206,24 @@ export function Reader({
       if (event.key === "Escape" && !event.defaultPrevented) setFocus(false);
     };
     window.addEventListener("keydown", leave);
-    return () => window.removeEventListener("keydown", leave);
+    const opener = focusButton.current;
+    return () => {
+      window.removeEventListener("keydown", leave);
+      requestAnimationFrame(() => opener?.focus({ preventScroll: true }));
+    };
   }, [focus]);
+
+  // A closed note or answer in the margin gives the keyboard back to its passage. A sheet does
+  // this by itself.
+  useEffect(() => {
+    if (!panel || !hasMargin) return;
+    const { anchor } = panel;
+    return () => {
+      requestAnimationFrame(() => {
+        if (document.activeElement === document.body) focusOn(passageOf(anchor));
+      });
+    };
+  }, [panel, hasMargin]);
 
   const goTo = useCallback(
     (seq: number, passageId?: string, flash = true) => {
@@ -261,6 +291,7 @@ export function Reader({
   async function onSelection(action: SelectionAction, picked: PickedText) {
     const anchor = picked.selections[0].passage_id;
     if (action === "highlight") {
+      focusOn(passageOf(anchor));
       await addHighlights(picked);
     } else if (action === "note") {
       const [first] = await addHighlights(picked);
@@ -426,7 +457,9 @@ export function Reader({
               className="hover:text-voice w-full text-left transition-colors"
             >
               <span className="text-soft text-small block">Your note</span>
-              <span className="line-clamp-6 whitespace-pre-line">{h.note}</span>
+              <span lang={languageOf(h.note)} className="line-clamp-6 whitespace-pre-line">
+                {h.note}
+              </span>
             </button>
           ),
         });
@@ -469,14 +502,14 @@ export function Reader({
           <span className="font-book truncate text-lg">{current.title}</span>
           <DownIcon className="size-4.5" />
         </button>
-        <span role="status" className="text-soft text-small ml-auto shrink-0 px-2 tabular-nums">
-          {saving === "failed" ? (
-            <span className="text-brick">Place not saved</span>
-          ) : (
-            `${percentRead(furthest, book.passage_count)}% read`
-          )}
+        <span className="text-soft text-small ml-auto shrink-0 px-2 tabular-nums">
+          <span role="status" className="text-brick">
+            {saving === "failed" && "Place not saved"}
+          </span>
+          {saving !== "failed" && `${percentRead(furthest, book.passage_count)}% read`}
         </span>
         <Button
+          ref={focusButton}
           variant="ghost"
           size="icon"
           className="text-current max-[22rem]:hidden"
@@ -502,6 +535,7 @@ export function Reader({
       </header>
       {focus && (
         <Button
+          autoFocus
           variant="quiet"
           size="icon"
           aria-label="Show the tools again"
@@ -603,15 +637,7 @@ export function Reader({
         onPassage={(seq) => goTo(seq)}
       />
 
-      <Button
-        onClick={askHere}
-        size="lg"
-        inert={focus}
-        className={`fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-20 rounded-full px-6 shadow-(--lift) sm:hidden ${focus ? "translate-y-24" : ""}`}
-      >
-        <AskIcon />
-        Ask
-      </Button>
+      <AskPill hidden={focus} onClick={askHere} />
       <Sheet open={!hasMargin && panel !== null} onOpenChange={(open) => !open && setPanel(null)}>
         <SheetContent side={tablet ? "right" : "bottom"} showCloseButton={panel?.type === "past"}>
           <SheetTitle className="sr-only">
@@ -621,6 +647,38 @@ export function Reader({
         </SheetContent>
       </Sheet>
     </div>
+  );
+}
+
+function passageOf(id: string) {
+  return document.querySelector<HTMLElement>(`[data-passage="${id}"]`);
+}
+
+/** On a phone, the way to a question. It goes down while the reader reads on, off the words. */
+function AskPill({ hidden, onClick }: { hidden: boolean; onClick: () => void }) {
+  const [away, setAway] = useState(false);
+  useEffect(() => {
+    let from = window.scrollY;
+    const look = () => {
+      const by = window.scrollY - from;
+      if (Math.abs(by) < 12) return;
+      from = window.scrollY;
+      const end = from + window.innerHeight > document.documentElement.scrollHeight - 80;
+      setAway(by > 0 && !end);
+    };
+    window.addEventListener("scroll", look, { passive: true });
+    return () => window.removeEventListener("scroll", look);
+  }, []);
+  return (
+    <Button
+      onClick={onClick}
+      size="lg"
+      inert={hidden}
+      className={`fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-20 rounded-full px-6 shadow-(--lift) transition-[translate,background-color] duration-500 ease-out focus-visible:translate-y-0 sm:hidden ${hidden || away ? "translate-y-28" : ""}`}
+    >
+      <AskIcon />
+      Ask
+    </Button>
   );
 }
 
@@ -662,7 +720,10 @@ function PastAnswer({
   if (!open) {
     return (
       <button type="button" onClick={() => setOpen(true)} className="group w-full text-left">
-        <span className="block group-hover:underline group-hover:underline-offset-4">
+        <span
+          lang={languageOf(question.question)}
+          className="block group-hover:underline group-hover:underline-offset-4"
+        >
           {question.question}
         </span>
         <span
@@ -678,6 +739,7 @@ function PastAnswer({
     <div>
       <button
         type="button"
+        lang={languageOf(question.question)}
         onClick={() => setOpen(startOpen)}
         className="mb-2 block text-left font-medium"
       >

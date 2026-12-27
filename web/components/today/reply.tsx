@@ -37,7 +37,7 @@ export function ReplyToBriefing({
   // The same words keep their key, so that a second try after a lost answer counts once.
   const last = useRef<{ text: string; key: string } | null>(null);
 
-  const voice = useVoice({ bookId, field, onWords: setText });
+  const voice = useVoice({ bookId, field, onWords: setText, onStart: () => setProblem(null) });
   const { heard } = voice;
 
   async function submit(event?: FormEvent) {
@@ -49,6 +49,7 @@ export function ReplyToBriefing({
     }
     if (last.current?.text !== words) last.current = { text: words, key: crypto.randomUUID() };
     setProblem(null);
+    voice.settle();
     setSending(true);
     try {
       const result = await send<Reply>("POST", "/companion/replies", {

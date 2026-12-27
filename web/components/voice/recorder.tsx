@@ -19,12 +19,15 @@ export function useVoice({
   sessionId = null,
   field,
   onWords,
+  onStart,
 }: {
   bookId: string;
   sessionId?: string | null;
   /** The text field that takes the words, and then the focus. */
   field: RefObject<HTMLTextAreaElement | null>;
   onWords: (words: string) => void;
+  /** The reader speaks now, so an old message about the form is out of date. */
+  onStart: () => void;
 }) {
   const [writing, setWriting] = useState(false);
   const [heard, setHeard] = useState<Transcript | null>(null);
@@ -55,6 +58,13 @@ export function useVoice({
     [bookId, sessionId, field],
   );
   const recorder = useRecorder(write);
+  const { clear } = recorder;
+  /** The voice problem and its recording are out of date. What Mitro heard stays. */
+  const settle = useCallback(() => {
+    clear();
+    setProblem(null);
+    setKept(null);
+  }, [clear]);
   return {
     ...recorder,
     recording: recorder.state === "recording",
@@ -62,16 +72,16 @@ export function useVoice({
     heard,
     problem: problem ?? recorder.problem,
     start: () => {
-      setProblem(null);
-      setKept(null);
+      settle();
+      onStart();
       void recorder.start();
     },
     retry: kept && (() => void write(kept)),
+    settle,
     forget: useCallback(() => {
       setHeard(null);
-      setProblem(null);
-      setKept(null);
-    }, []),
+      settle();
+    }, [settle]),
   };
 }
 

@@ -5,20 +5,13 @@ import { type CSSProperties, useState } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
 
+import { ConfirmDelete } from "@/components/confirm-delete";
 import { TrashIcon } from "@/components/icons";
 import { Jacket } from "@/components/jacket";
 import { Loading, Problem } from "@/components/loading";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import { messageOf, send } from "@/lib/api";
+import { besideOf, focusOn } from "@/lib/focus";
 import { languageOf } from "@/lib/memory";
 import { percentRead } from "@/lib/text";
 import type { Book } from "@/lib/types";
@@ -40,10 +33,12 @@ export function Library() {
 
   async function remove(book: Book) {
     setRemoving(null);
+    const beside = besideOf(book.id);
     try {
       await send("DELETE", `/books/${book.id}`);
       await mutate();
       toast(`Deleted ${book.title}`);
+      focusOn(beside);
     } catch (problem) {
       toast.error(messageOf(problem));
     }
@@ -64,6 +59,7 @@ export function Library() {
             {shelf.books.map((book, index) => (
               <li
                 key={book.id}
+                id={book.id}
                 className="rise relative"
                 style={{ "--i": Math.min(index, 8) } as CSSProperties}
               >
@@ -88,23 +84,17 @@ export function Library() {
         <ImportBook onImported={() => mutate()} />
       </div>
 
-      <Dialog open={removing !== null} onOpenChange={(open) => !open && setRemoving(null)}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Delete {removing?.title}?</DialogTitle>
-            <DialogDescription>
-              This also deletes your place, highlights, notes and questions for this book. You
-              cannot undo it.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <DialogClose render={<Button variant="outline" />}>Keep book</DialogClose>
-            <Button variant="destructive" onClick={() => removing && remove(removing)}>
-              Delete book
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <ConfirmDelete
+        open={removing !== null}
+        title={`Delete ${removing?.title ?? "the book"}?`}
+        keep="Keep book"
+        action="Delete book"
+        onClose={() => setRemoving(null)}
+        onDelete={() => removing && void remove(removing)}
+      >
+        This also deletes your place, highlights, notes and questions for this book. You cannot undo
+        it.
+      </ConfirmDelete>
     </>
   );
 }

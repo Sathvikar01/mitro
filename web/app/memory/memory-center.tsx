@@ -5,23 +5,16 @@ import { type FormEvent, useEffect, useId, useMemo, useRef, useState } from "rea
 import { toast } from "sonner";
 import useSWR, { useSWRConfig } from "swr";
 
+import { ConfirmDelete } from "@/components/confirm-delete";
 import { CorrectMemory, correctMemory } from "@/components/correct-memory";
 import { DownIcon } from "@/components/icons";
 import { Loading, Problem } from "@/components/loading";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import { FIELD } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { messageOf, send } from "@/lib/api";
+import { besideOf, focusOn } from "@/lib/focus";
 import { byMonth, inUse, languageOf, notInUse, ownWords, whatYouDid } from "@/lib/memory";
 import type { Evidence, Memory } from "@/lib/types";
 
@@ -200,31 +193,23 @@ export function MemoryCenter() {
           change(() => correctMemory(correcting!.id, text, key), "Mitro now uses your version")
         }
       />
-      <Dialog open={deleting !== null} onOpenChange={(open) => !open && setDeleting(null)}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Delete this page?</DialogTitle>
-            <DialogDescription>
-              This deletes what Mitro remembers here, and its earlier versions. The question or note
-              behind it stays in History, and Mitro does not learn from it again. You cannot undo
-              it.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <DialogClose render={<Button variant="outline" />}>Keep page</DialogClose>
-            <Button
-              variant="destructive"
-              onClick={() => {
-                const memory = deleting!;
-                setDeleting(null);
-                void change(() => send("DELETE", `/memories/${memory.id}`), "Deleted the page");
-              }}
-            >
-              Delete page
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <ConfirmDelete
+        open={deleting !== null}
+        title="Delete this page?"
+        keep="Keep page"
+        action="Delete page"
+        onClose={() => setDeleting(null)}
+        onDelete={async () => {
+          const { id } = deleting!;
+          setDeleting(null);
+          const beside = besideOf(id);
+          if (await change(() => send("DELETE", `/memories/${id}`), "Deleted the page"))
+            focusOn(beside);
+        }}
+      >
+        This deletes what Mitro remembers here, and its earlier versions. The question or note
+        behind it stays in History, and Mitro does not learn from it again. You cannot undo it.
+      </ConfirmDelete>
     </>
   );
 }
@@ -274,7 +259,7 @@ function JournalPage({
   return (
     <li
       id={memory.id}
-      className={`rounded-lg ${small ? "" : "reveal grid gap-x-8 gap-y-1 sm:grid-cols-[4.5rem_minmax(0,1fr)]"} ${memory.id === wanted ? "found" : ""}`}
+      className={`rounded-lg ${small ? "" : "grid gap-x-8 gap-y-1 sm:grid-cols-[4.5rem_minmax(0,1fr)]"} ${memory.id === wanted ? "found" : ""}`}
     >
       {!small && (
         <time dateTime={memory.updated_at} className="text-sand-text text-small sm:pt-2">
@@ -288,11 +273,6 @@ function JournalPage({
         >
           {said}
         </p>
-        {said !== memory.text && (
-          <p className="text-soft text-small mt-2">
-            Mitro’s summary, which can be wrong: <span lang="en">{memory.text}</span>
-          </p>
-        )}
         {(status || (memory.book_title && !small)) && (
           <p className="text-soft text-small mt-2">
             {[status, memory.book_title].filter(Boolean).join(", ")}
@@ -327,6 +307,14 @@ function JournalPage({
         </div>
         <div id={why} hidden={!open}>
           <ul className="bg-wash rise mt-2 space-y-5 rounded-xl p-5">
+            {said !== memory.text && (
+              <li>
+                <p className="text-soft text-small">What Mitro understood. It can be wrong.</p>
+                <p lang="en" className="mt-1">
+                  {memory.text}
+                </p>
+              </li>
+            )}
             {memory.evidence.map((event) => (
               <Proof key={event.event_id} event={event} />
             ))}

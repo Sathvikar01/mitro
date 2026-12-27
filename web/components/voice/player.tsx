@@ -109,8 +109,12 @@ export function VoicePlayer({
         <button
           type="button"
           aria-label={label}
-          disabled={state === "loading"}
-          onClick={() => (state === "playing" ? player.current?.pause() : play())}
+          // Not "disabled": that would take the keyboard focus away while the sound loads.
+          aria-disabled={state === "loading"}
+          onClick={() => {
+            if (state === "playing") player.current?.pause();
+            else if (state === "idle") void play();
+          }}
           className="bg-aqua hover:bg-teal hover:text-on-teal grid size-14 shrink-0 place-items-center rounded-full text-[#14302f] transition-[background-color,color,transform] duration-300 ease-out active:scale-90"
         >
           {state === "loading" ? (
@@ -148,6 +152,9 @@ export function VoicePlayer({
               className="absolute inset-0 m-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-default"
             />
           </div>
+          <p role="status" className="sr-only">
+            {state === "loading" && label}
+          </p>
           <p aria-hidden className="text-soft text-small mt-1 flex justify-between tabular-nums">
             <span>{state === "playing" ? "Mitro speaks" : label}</span>
             {total > 0 && (

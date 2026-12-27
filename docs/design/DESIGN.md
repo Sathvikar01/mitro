@@ -57,6 +57,8 @@ vowel sign is cut. The reader chooses the size, the line height and the width of
 
 - Pages have one column (`lib/column.ts`) and few boxes. A rule or space separates things.
 - Corners are 10 px on controls and 14 px on sheets. A book has the corners of a book.
+- A book without a cover gets a jacket (`components/jacket.tsx`): one of five cloths and one of four
+  drawings of water. Both come from the title, so a book looks the same on every page and device.
 - A shadow means that a thing lies above the page: a book, a sheet, a menu.
 - Icons are drawn for Mitro in `components/icons.tsx`: 24 px, a 1.6 px line, open ends.
 - The logo is two leaves of an open book. Together they are an M. It has no robot, star or brain.
@@ -78,7 +80,9 @@ Motion shows what happened. Each movement has one reason.
 
 The water is drawn in a worker (`lib/water.worker.ts`), at about 30 pictures a second, and it stops
 out of view. Without WebGL or `OffscreenCanvas`, the flat colour stays. With "reduce motion", the
-water is one still picture and the landing page is a normal page.
+water is one still picture and the landing page is a normal page. A window lower than 34 rem gets
+the same normal page. "Moving water" in Settings, and at the foot of the landing page, stops the
+water and the floating book on that device.
 
 ## Words
 

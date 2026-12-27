@@ -28,7 +28,14 @@ function flow(pool: HTMLElement) {
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
   let visible = false;
   let from = { x: 0, y: 0 };
-  const move = () => tell({ moving: visible && !calm.matches && !document.hidden });
+  const move = () =>
+    tell({
+      moving:
+        visible &&
+        !calm.matches &&
+        !document.hidden &&
+        !document.documentElement.hasAttribute("data-still"),
+    });
   const paint = () =>
     tell({
       tints: { lo: colour("--water-lo"), mid: colour("--water"), hi: colour("--water-hi") },
@@ -49,12 +56,15 @@ function flow(pool: HTMLElement) {
     visible = entry.isIntersecting;
     move();
   });
-  const theme = new MutationObserver(paint);
+  const theme = new MutationObserver(() => {
+    paint();
+    move();
+  });
   const around = pool.parentElement!;
   paint();
   measure.observe(pool);
   watch.observe(pool);
-  theme.observe(document.documentElement, { attributeFilter: ["class"] });
+  theme.observe(document.documentElement, { attributeFilter: ["class", "data-still"] });
   around.addEventListener("pointermove", touch, { passive: true });
   around.addEventListener("pointerdown", touch, { passive: true });
   document.addEventListener("visibilitychange", move);
@@ -74,7 +84,8 @@ function flow(pool: HTMLElement) {
 
 /**
  * The surface behind the first view of a page. It is decoration: without a graphics chip the flat
- * colour stays, a reader who wants less motion gets one still picture, and it stops out of view.
+ * colour stays, a reader who wants less motion gets one still picture, and it stops out of view or
+ * when the reader turns "Moving water" off.
  */
 export function Water() {
   const pool = useRef<HTMLSpanElement>(null);

@@ -91,6 +91,7 @@ async function select(page, words) {
 }
 const pick = (page, name) =>
   page.getByRole("toolbar", { name: "Selected text" }).getByRole("button", { name }).click();
+const focused = (page) => page.evaluate(() => document.activeElement?.textContent.trim());
 const panelOf = (page) => page.getByRole("region", { name: "Ask Mitro" });
 const button = (page, name) => page.getByRole("button", { name, exact: true });
 const saved = (page) =>
@@ -123,6 +124,28 @@ const groups = [
       await player.click();
       await button(page, "Pause").waitFor();
       await button(page, "Pause").click();
+    });
+    await step("the visitor chooses the light, and stops the water", async () => {
+      await page.getByRole("radio", { name: "Dark" }).click();
+      await page.locator("html.dark").waitFor();
+      await page.getByRole("checkbox", { name: "Moving water" }).uncheck();
+      await page.reload();
+      await page.locator("html.dark[data-still]").waitFor();
+    });
+    await step("less motion, or a low window, shows the whole promise", async () => {
+      const whole = async () => {
+        await page.goto("about:blank"); // A new visit starts at the top.
+        await page.goto("/");
+        const box = await page.getByRole("heading", { name: /Read in English/ }).boundingBox();
+        expect(box.y > 50, `the title starts at ${box.y}`);
+        await fits(page, "the landing page");
+      };
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await whole();
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      await page.setViewportSize({ width: 844, height: 390 });
+      await whole();
+      await page.setViewportSize(WIDE.viewport);
     });
     await step("a signed-out reader is sent to sign in, and back", async () => {
       await page.goto("/library");
@@ -189,6 +212,17 @@ const groups = [
       await page.getByRole("link", { name: "Continue reading" }).waitFor();
     });
   }),
+  group("lost chapter", WIDE, async ({ page, step, problems }) => {
+    await step("a chapter that does not load says so, and a second try opens it", async () => {
+      await page.route("**/chapters/**", (route) => route.fulfill({ status: 404, json: {} }));
+      await signIn(page, "new", ALICE);
+      await page.getByRole("button", { name: "Try again" }).click({ timeout: 10_000 });
+      await page.unroute("**/chapters/**");
+      await page.getByRole("button", { name: "Try again" }).click();
+      await opened(page);
+      problems.length = 0; // The browser names each lost answer.
+    });
+  }),
   group("marks", WIDE, async ({ page, step }) => {
     await step("highlight with a note stands in the margin", async () => {
       await signIn(page, "new", ALICE);
@@ -201,8 +235,23 @@ const groups = [
     });
     await step("a mark can be opened and deleted", async () => {
       await page.locator(".mark[role=button]").first().click();
-      await page.getByRole("button", { name: /Delete/ }).click();
+      await button(page, "Delete highlight").click();
+      await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
       await page.locator(".mark[role=button]").waitFor({ state: "detached" });
+    });
+    await step("the keyboard reaches the tools, and comes back to the words", async () => {
+      await select(page, RABBIT);
+      await page.keyboard.press("Tab");
+      await page.waitForTimeout(400);
+      expect((await focused(page)) === "Highlight", `Tab goes to ${await focused(page)}`);
+      await page.keyboard.press("Enter");
+      const mark = page.locator(".mark[role=button]");
+      await mark.waitFor();
+      await mark.focus();
+      await page.keyboard.press("Space");
+      await page.getByRole("textbox", { name: "Your note" }).waitFor();
+      await button(page, "Close").click();
+      await page.waitForFunction(() => document.activeElement?.matches("[data-passage]"));
     });
     await step("a translation keeps the original words", async () => {
       await select(page, "it had no pictures or conversations in it");
@@ -322,6 +371,15 @@ const groups = [
       expect(await page.locator("header[inert]").count(), "the tools are not hidden");
       await page.keyboard.press("Escape");
       await page.locator("header[inert]").waitFor({ state: "detached" });
+    });
+    await step("another window size keeps the line", async () => {
+      const before = await line();
+      await page.setViewportSize({ width: 820, height: 1000 });
+      await page.waitForTimeout(400);
+      expect((await line()) === before, `the line moved from ${before} to ${await line()}`);
+      await page.setViewportSize(WIDE.viewport);
+      await page.waitForTimeout(400);
+      expect((await line()) === before, `the line moved from ${before} to ${await line()}`);
     });
     await step("a reflection is saved", async () => {
       await page.getByLabel(/What stays with you/).fill("I run after buses too.");
@@ -464,10 +522,11 @@ const groups = [
       await signIn(page, "reader", "/history");
       await page.getByText("asked by voice").first().waitFor();
       await page.getByText("Reflections", { exact: true }).click();
-      const all = page.getByRole("button", { name: "Delete this reflection" });
+      const all = page.getByRole("button", { name: /^Delete the reflection/ });
       await all.first().waitFor();
       const count = await all.count();
       await all.first().click();
+      await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
       await page.getByText("Deleted the reflection").waitFor();
       expect((await all.count()) === count - 1, "the reflection is still there");
     });

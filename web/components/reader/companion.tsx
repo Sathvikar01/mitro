@@ -17,6 +17,7 @@ import {
 import { Waterline } from "@/components/voice/waterline";
 import { messageOf, send } from "@/lib/api";
 import { LANGUAGES } from "@/lib/languages";
+import { languageOf } from "@/lib/memory";
 import type { Answer, Citation, Language, PickedText, Profile } from "@/lib/types";
 
 import { AnswerView } from "./answer-view";
@@ -53,12 +54,19 @@ export function Companion(props: Props) {
   const [answer, setAnswer] = useState<Answer | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const field = useRef<HTMLTextAreaElement>(null);
-  const voice = useVoice({ bookId, sessionId, field, onWords: setText });
+  const voice = useVoice({
+    bookId,
+    sessionId,
+    field,
+    onWords: setText,
+    onStart: () => setProblem(null),
+  });
   const { heard } = voice;
   const pickLanguage = preset === "translate" && language === "en";
 
   async function ask(question: Asked, use: Preset | null, into: Language) {
     setProblem(null);
+    voice.settle();
     setAsked(question);
     setStage("asking");
     try {
@@ -144,7 +152,11 @@ export function Companion(props: Props) {
         </div>
       )}
 
-      {asked && stage !== "compose" && <p className="mt-4 font-medium">{asked.text}</p>}
+      {asked && stage !== "compose" && (
+        <p lang={languageOf(asked.text)} className="mt-4 font-medium">
+          {asked.text}
+        </p>
+      )}
 
       {stage === "compose" && pickLanguage && !asked && (
         <div className="mt-4 flex flex-wrap items-center gap-2">

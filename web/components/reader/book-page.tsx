@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import useSWR from "swr";
+import useSWR, { useSWRConfig } from "swr";
 
 import { Jacket } from "@/components/jacket";
 import { Loading, Problem } from "@/components/loading";
@@ -20,7 +20,8 @@ export function BookPage({ bookId, at }: { bookId: string; at: number | null }) 
     { revalidateOnReconnect: false },
   );
   // The page that the reader came from knows the book. Then its jacket is here at once.
-  const { data: books } = useSWR<Book[]>("/books", null);
+  const { cache } = useSWRConfig();
+  const books = cache.get("/books")?.data as Book[] | undefined;
   const shown = data ?? books?.find((book) => book.id === bookId);
   const [open, setOpen] = useState(false);
   const ready = useCallback(() => setOpen(true), []);

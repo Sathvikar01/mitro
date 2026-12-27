@@ -27,6 +27,7 @@ function unzip(file) {
 const ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', nbsp: " ", mdash: "—", ndash: "–" };
 const plain = (html) =>
   html
+    .replace(/\s*\n\s*/g, " ")
     .replace(/<br\s*\/?>/g, "\n")
     .replace(/<[^>]+>/g, "")
     .replace(/&#(x?)([\da-f]+);/gi, (_, hex, code) =>
@@ -46,8 +47,7 @@ function alice() {
     for (const [, tag, inner] of data
       .toString("utf8")
       .matchAll(/<(h[1-3]|p)\b[^>]*>([\s\S]*?)<\/\1>/g)) {
-      const text =
-        tag === "p" ? plain(inner).replaceAll("\n", " ") : plain(inner).replace(/\s+/g, " ");
+      const text = tag === "p" ? plain(inner) : plain(inner).replace(/\s+/g, " ");
       if (!text) continue;
       const heading = /^CHAPTER [IVXL]+\.?\s*(.*)$/i.exec(text);
       if (tag !== "p" && heading) chapters.push({ title: heading[1] || text, text: [text] });
@@ -82,7 +82,14 @@ function build(key, facts, source) {
     const passages = text.map((content, i) => {
       seq += 1;
       words += content.split(" ").length;
-      const kind = i === 0 ? "heading" : /^[*\s]+$/.test(content) ? "break" : "paragraph";
+      const kind =
+        i === 0
+          ? "heading"
+          : /^[*\s]+$/.test(content)
+            ? "break"
+            : content.includes("\n")
+              ? "verse"
+              : "text";
       return {
         id: id(key, 2, seq),
         seq,

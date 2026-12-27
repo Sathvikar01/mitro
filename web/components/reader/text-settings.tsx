@@ -135,7 +135,7 @@ function Choice({
         {options.map((option, index) => (
           <label
             key={index}
-            className="has-checked:bg-aqua hover:not-has-checked:bg-wash has-focus-visible:outline-ring relative flex h-10 cursor-pointer items-center justify-center rounded-md transition-colors duration-300 has-checked:text-[#14302f] has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
+            className="has-checked:bg-aqua has-checked:ring-voice hover:not-has-checked:bg-wash has-focus-visible:outline-ring relative flex h-10 cursor-pointer items-center justify-center rounded-md transition-colors duration-300 has-checked:text-[#14302f] has-checked:ring-2 has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
           >
             <input
               type="radio"

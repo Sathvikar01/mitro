@@ -6,6 +6,7 @@ import useSWR, { useSWRConfig } from "swr";
 
 import { LanguageChoice } from "@/components/language-choice";
 import { Loading, Problem } from "@/components/loading";
+import { MovingWater } from "@/components/moving-water";
 import { ThemeChoice } from "@/components/theme-choice";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -23,7 +24,7 @@ import { useAccount } from "@/lib/account";
 import { messageOf, send } from "@/lib/api";
 import { useStored } from "@/lib/stored";
 import { isRecovering, readerId, supabase } from "@/lib/supabase";
-import { isTelegramLink, sameZone, timezones } from "@/lib/today";
+import { isTelegramLink, sameZone, timezones, zoneName } from "@/lib/today";
 import type { CompanionSettings, Profile } from "@/lib/types";
 
 const MINUTES = [5, 10, 15, 20, 30, 45, 60];
@@ -39,6 +40,7 @@ export function Settings() {
       </Part>
       <Part title="Light">
         <ThemeChoice />
+        <MovingWater />
       </Part>
       <Companion />
       <Part title="Privacy" id="privacy">
@@ -112,7 +114,7 @@ function Privacy() {
           this at any time.
         </span>
       </label>
-      <Button variant="destructive" className="mt-8" onClick={() => setClearing(true)}>
+      <Button variant="outline" className="text-brick mt-8" onClick={() => setClearing(true)}>
         Delete all history
       </Button>
       <Dialog open={clearing} onOpenChange={setClearing}>
@@ -233,7 +235,7 @@ function Companion() {
             >
               {timezones([data.timezone, device]).map((name) => (
                 <option key={name} value={name}>
-                  {name.replaceAll("_", " ")}
+                  {zoneName(name)}
                 </option>
               ))}
             </select>

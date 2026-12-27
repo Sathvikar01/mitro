@@ -2,7 +2,9 @@ import Link from "next/link";
 
 import { Wordmark } from "@/components/brand";
 import { Jacket } from "@/components/jacket";
+import { MovingWater } from "@/components/moving-water";
 import { Story } from "@/components/story";
+import { ThemeChoice } from "@/components/theme-choice";
 import { buttonVariants } from "@/components/ui/button";
 
 const WIDE = "mx-auto max-w-[90rem] px-5 sm:px-8 lg:px-12";
@@ -109,13 +111,19 @@ export default function LandingPage() {
         </section>
       </main>
       <footer
-        className={`${WIDE} flex flex-col gap-6 py-14 sm:flex-row sm:items-end sm:justify-between`}
+        className={`${WIDE} flex flex-col gap-12 py-16 md:flex-row md:items-end md:justify-between`}
       >
-        <Wordmark />
-        <p className="text-soft text-small max-w-[52ch] text-pretty">
-          Mitro can be wrong, so each answer shows the words it comes from. Its language and speech
-          models come from Sarvam AI.
-        </p>
+        <div>
+          <Wordmark />
+          <p className="text-soft text-small mt-6 max-w-[52ch] text-pretty">
+            Mitro can be wrong, so each answer shows the words it comes from. Its language and
+            speech models come from Sarvam AI.
+          </p>
+        </div>
+        <div className="w-full max-w-xs">
+          <ThemeChoice />
+          <MovingWater />
+        </div>
       </footer>
     </>
   );

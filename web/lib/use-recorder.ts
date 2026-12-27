@@ -100,6 +100,8 @@ export function useRecorder(onDone: (recording: Recording) => void) {
     setState("idle");
   }, []);
 
+  const clear = useCallback(() => setProblem(null), []);
+
   /** How loud it is now, from 0 to 1. */
   const level = useCallback(() => {
     if (!sound.current) return 0;
@@ -117,5 +119,5 @@ export function useRecorder(onDone: (recording: Recording) => void) {
     [],
   );
 
-  return { state, seconds, problem, start, stop, cancel, level };
+  return { state, seconds, problem, start, stop, cancel, clear, level };
 }

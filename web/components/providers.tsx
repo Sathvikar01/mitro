@@ -3,6 +3,7 @@
 import { ThemeProvider } from "next-themes";
 import { SWRConfig } from "swr";
 
+import { StillWater } from "@/components/moving-water";
 import { Toaster } from "@/components/ui/sonner";
 import { ApiError, get } from "@/lib/api";
 
@@ -26,6 +27,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       >
         {children}
         <Toaster />
+        <StillWater />
       </SWRConfig>
     </ThemeProvider>
   );

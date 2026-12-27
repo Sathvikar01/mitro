@@ -40,7 +40,13 @@ for (const page of pages) {
   for (let i = 0; i < 3; i++) {
     const { lhr } = await lighthouse(
       site + page,
-      { port, output: "json", logLevel: "error", disableStorageReset: true },
+      {
+        port,
+        output: "json",
+        logLevel: "error",
+        disableStorageReset: true,
+        maxWaitForLoad: 15_000,
+      },
       form === "desktop" ? desktopConfig : undefined,
     );
     runs.push(lhr);

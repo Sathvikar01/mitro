@@ -41,7 +41,7 @@ export function LanguageChoice({
         {LANGUAGES.map((l) => (
           <label
             key={l.id}
-            className="has-checked:bg-aqua hover:not-has-checked:bg-wash has-focus-visible:outline-ring relative flex h-10 cursor-pointer items-center rounded-md px-4 font-medium transition-colors duration-300 has-checked:text-[#14302f] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 max-[22rem]:px-3"
+            className="has-checked:bg-aqua has-checked:ring-voice hover:not-has-checked:bg-wash has-focus-visible:outline-ring relative flex h-10 cursor-pointer items-center rounded-md px-4 font-medium transition-colors duration-300 has-checked:text-[#14302f] has-checked:ring-2 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 max-[22rem]:px-3"
           >
             <input
               type="radio"

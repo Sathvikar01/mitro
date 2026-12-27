@@ -55,6 +55,12 @@ export function timezones(inUse: string[]): string[] {
   return [...new Set([...all, ...inUse])].sort();
 }
 
+/** "Asia/Kolkata" is "Kolkata, Asia": the reader looks for the place first. */
+export function zoneName(zone: string): string {
+  const [area, ...place] = zone.replaceAll("_", " ").split("/");
+  return place.length ? `${place.reverse().join(", ")}, ${area}` : area;
+}
+
 const canonical = (zone: string) => {
   try {
     return new Intl.DateTimeFormat("en", { timeZone: zone }).resolvedOptions().timeZone;

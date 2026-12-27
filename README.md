@@ -85,7 +85,7 @@ the Supabase CLI and a Sarvam API key.
 | `cd backend && uv run python -m scripts.memory_eval dev <file>` | **Live** memory quality on the `dev` or the `frozen` scenarios. About ₹0.50, see [the set](backend/evals/memory/README.md) |
 | `cd backend && uv run python -m scripts.companion_eval dev <file> [quiet]` | **Live** briefings, Kannada questions, spoilers and links on the `dev` cases. The final set costs about ₹12 |
 | `bash web/e2e/mock/start.sh`, then `node web/e2e/journeys.mjs <url>` | Every journey in a real browser at five widths, with a **mocked** backend. Free |
-| `node web/e2e/walk.mjs <url> <wav>` | The app in a real browser against live services. About ₹1. Not yet updated for the new pages |
+| `node web/e2e/walk.mjs <url> <wav>` | The app in a real browser against live services. About ₹1. `briefing.mjs` does the same for the briefing. Both are not yet updated for the new pages |
 
 The live scripts make a synthetic account, mark it as synthetic, and delete it at the end.
 

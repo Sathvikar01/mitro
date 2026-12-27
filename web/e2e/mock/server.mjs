@@ -505,7 +505,7 @@ async function handle(method, pathname, query, token, type, raw) {
   return route.run(reader, { ...route.match.exec(where).groups, body, query, raw });
 }
 
-createServer(async (request, response) => {
+const server = createServer(async (request, response) => {
   const { pathname, searchParams } = new URL(request.url, "http://mock");
   const headers = {
     "access-control-allow-origin": "*",
@@ -534,4 +534,7 @@ createServer(async (request, response) => {
       : { error: { code, message } };
     send(status, JSON.stringify(problem));
   }
-}).listen(PORT, "127.0.0.1", () => console.log(`Mocked provider on http://127.0.0.1:${PORT}`));
+});
+// The proxy of Next.js keeps its connections. A closed one would look like a broken backend.
+server.keepAliveTimeout = 600_000;
+server.listen(PORT, "127.0.0.1", () => console.log(`Mocked provider on http://127.0.0.1:${PORT}`));

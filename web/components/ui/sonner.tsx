@@ -13,6 +13,8 @@ export function Toaster() {
   return (
     <Sonner
       position="top-center"
+      closeButton
+      duration={6000}
       icons={{ success: null, error: null }}
       toastOptions={{ unstyled: true, classNames: PIECES }}
     />

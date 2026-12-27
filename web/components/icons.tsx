@@ -34,7 +34,6 @@ export const MicIcon = icon(
 export const TrashIcon = icon(
   <path d="M4.5 6.5h15M9.5 6.5V4h5v2.5M6.5 6.5l1 13.5h9l1-13.5M10.5 10.5V16M13.5 10.5V16" />,
 );
-export const PenIcon = icon(<path d="m4.5 19.5 1-4.5L16 4.5 19.5 8 9 18.5zM13.5 7l3.5 3.5" />);
 export const HighlightIcon = icon(
   <path d="M4 20.5h16M8.5 16.5 6 14l8.5-9.5L19 9l-8.5 8zM6 14l-1.5 3h4" />,
 );

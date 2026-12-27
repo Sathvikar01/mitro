@@ -179,6 +179,15 @@
   h3 {
     text-wrap: balance;
   }
+  /* The header, and the button on a phone, do not cover what has the focus. A padding on the page
+     would do more: it moves the page when the focus is in the header itself. */
+  main :is(a, button, input, select, textarea, [tabindex]) {
+    scroll-margin-block: 5rem;
+  }
+  /* The app put the focus here. It is a place to go on from, not a control. */
+  [tabindex="-1"]:focus-visible {
+    outline: none;
+  }
   :focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 3px;
@@ -306,6 +315,9 @@
   .floats {
     animation: floats 9s ease-in-out infinite alternate;
   }
+  [data-still] .floats {
+    animation-play-state: paused;
+  }
   @keyframes floats {
     from {
       transform: translate3d(0, -5px, 0) rotate(-0.8deg);
@@ -341,6 +353,7 @@
       transform: translateY(112%) rotate(2deg);
     }
   }
+  /* Not for rows with buttons: the row would still move below the pointer. */
   @supports (animation-timeline: view()) {
     .reveal {
       animation: rise linear both;
@@ -439,6 +452,8 @@
     height: 100%;
     fill: none;
     stroke: currentColor;
+    /* The lines end above the author. */
+    mask-image: linear-gradient(#000 72%, transparent 86%);
   }
   .jacket[data-tone="aqua"] {
     --cloth: #80d1cf;
@@ -740,23 +755,28 @@
   .reveal {
     animation: none !important;
   }
+}
+
+/* The same condition is in story.tsx. A phone on its side has no height for the moving scene. */
+@media (prefers-reduced-motion: reduce), (max-height: 33.99rem) {
   /* The whole scene at once: the promise, the open book, and the answer. */
   .story {
     --p: 1;
     height: auto;
   }
   .stage {
+    --w: min(74vw, 22rem);
     position: relative;
     height: auto;
     padding-bottom: 3rem;
   }
   .story-head {
-    position: relative;
-    inset: auto;
+    position: relative !important;
+    inset: auto !important;
     opacity: 1;
     transform: none;
-    translate: 0 0;
-    padding-top: 3rem;
+    translate: 0 0 !important;
+    padding-top: 3rem !important;
   }
   .tome {
     position: relative;
@@ -770,7 +790,22 @@
     margin: 0 1rem;
     transform: none;
   }
+  /* From here the open book is there with both pages. */
+  @media (min-width: 40rem) {
+    .stage {
+      --w: min(42vw, 26rem);
+    }
+    .tome {
+      margin-left: 50%;
+    }
+    .story-note {
+      margin-inline: auto;
+    }
+  }
   @media (min-width: 64rem) {
+    .stage {
+      --w: min(31vw, 28rem);
+    }
     .tome {
       margin-left: 36%;
     }

@@ -39,4 +39,11 @@ Pictures at 1440, 820 and 390 pixels: [before](before) and [after](after).
 
 The API, the database, the memory rules and the agent did not change. All requests are the same.
 
+Two things moved out of the first view, because they are experiments and not checked enough:
+
+- The home page does not look for connections between books. The page is still there, with a link at
+  the end of the journal. A visit to it looks for new ones, as before.
+- What Mitro concluded from the reader's words stands under "Where this comes from". The journal
+  shows the reader's own words first.
+
 One path changed: the home page is now `/today`, and `/library` is the shelf.

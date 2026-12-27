@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import { type CSSProperties, type ReactNode, useMemo, useState } from "react";
 import { toast } from "sonner";
 import useSWR, { useSWRConfig } from "swr";
@@ -39,8 +38,7 @@ export function Today() {
   } = useSWR<Book[]>("/books", getWithPlace, {
     dedupingInterval: 0, // A short visit to a book already changes its place.
   });
-  const wanted = useSearchParams().get("book");
-  const [chosen, setChosen] = useState<string | null>(wanted);
+  const [chosen, setChosen] = useState<string | null>(null);
 
   if (error && !books)
     return (
@@ -204,8 +202,13 @@ function Day({
         </div>
       )}
 
-      {others.length > 0 && <AlsoOpen books={others} onChoose={onChoose} />}
-      <LastNotes />
+      {/* These wait for the briefing, or it would push them down. */}
+      {(today || error) && (
+        <>
+          {others.length > 0 && <AlsoOpen books={others} onChoose={onChoose} />}
+          <LastNotes />
+        </>
+      )}
       {today && (
         <div className={`${COLUMN} pt-20`}>
           <Week week={today.week} />

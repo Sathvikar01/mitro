@@ -9,6 +9,9 @@ import { buttonVariants } from "@/components/ui/button";
 import { VoicePlayer } from "@/components/voice/player";
 import { Water } from "@/components/water";
 
+/** The scene does not follow the scroll here. The style sheet has the same condition. */
+const STILL = "(prefers-reduced-motion: reduce), (max-height: 33.99rem)";
+
 const RINGS = Array.from({ length: 13 }, (_, ring) => ring);
 
 async function example() {
@@ -26,10 +29,11 @@ export function Story() {
   const story = useRef<HTMLElement>(null);
   useEffect(() => {
     const scene = story.current!;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const still = window.matchMedia(STILL);
     let frame = 0;
     const measure = () => {
       frame = 0;
+      if (still.matches) return scene.style.removeProperty("--p");
       const way = scene.offsetHeight - window.innerHeight;
       const gone = Math.min(1, Math.max(0, -scene.getBoundingClientRect().top / way));
       scene.style.setProperty("--p", gone.toFixed(4));
@@ -52,7 +56,14 @@ export function Story() {
       <div className="stage on-water">
         <Water />
         <SiteHeader water />
-        <div className="story-head pointer-events-none absolute inset-x-0 top-18 mx-auto max-w-[90rem] px-5 pt-[clamp(1rem,5svh,4rem)] sm:px-8 lg:top-1/2 lg:-translate-y-1/2 lg:px-12 lg:pt-0">
+        <div
+          onFocus={() => {
+            // The promise has left the view when the visitor tabs back to its button.
+            const { top } = story.current!.getBoundingClientRect();
+            if (top < -40) window.scrollBy({ top });
+          }}
+          className="story-head pointer-events-none absolute inset-x-0 top-18 mx-auto max-w-[90rem] px-5 pt-[clamp(1rem,5svh,4rem)] sm:px-8 lg:top-1/2 lg:-translate-y-1/2 lg:px-12 lg:pt-0"
+        >
           <h1 className="display text-hero">
             <span className="line">
               <span>Read in English.</span>
