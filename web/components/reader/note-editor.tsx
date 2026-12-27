@@ -1,8 +1,8 @@
 "use client";
 
-import { Trash2, X } from "lucide-react";
 import { useState } from "react";
 
+import { CloseIcon, TrashIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import type { Highlight } from "@/lib/types";
@@ -23,7 +23,7 @@ export function NoteEditor({
   return (
     <form
       aria-label="Your note"
-      className="bg-page rounded-lg p-5"
+      className="bg-leaf min-[70rem]:rise p-6 min-[70rem]:rounded-xl min-[70rem]:shadow-(--lift)"
       onSubmit={async (event) => {
         event.preventDefault();
         setBusy(true);
@@ -32,18 +32,18 @@ export function NoteEditor({
       }}
     >
       <div className="flex items-start gap-3">
-        <blockquote className="font-book line-clamp-3 flex-1 text-[1.0625rem]">
-          <span className="mark cursor-auto">{highlight.quote}</span>
+        <blockquote lang="en" className="font-book line-clamp-3 flex-1 text-lg">
+          <span className="mark">{highlight.quote}</span>
         </blockquote>
         <Button
           type="button"
           variant="ghost"
           size="icon"
           aria-label="Close"
-          className="-mt-1 -mr-2"
+          className="-mt-2 -mr-3"
           onClick={onClose}
         >
-          <X />
+          <CloseIcon />
         </Button>
       </div>
       <Textarea
@@ -54,20 +54,14 @@ export function NoteEditor({
         aria-label="Your note"
         placeholder="Write a note"
         onChange={(event) => setNote(event.target.value)}
-        className="mt-4 min-h-24 text-base md:text-base"
+        className="mt-4"
       />
-      <div className="mt-3 flex items-center justify-between">
-        <Button
-          type="button"
-          variant="ghost"
-          size="lg"
-          className="text-ink-soft"
-          onClick={onDelete}
-        >
-          <Trash2 />
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+        <Button type="button" variant="ghost" className="-ml-3 px-3" onClick={onDelete}>
+          <TrashIcon />
           Delete highlight
         </Button>
-        <Button type="submit" size="lg" disabled={busy}>
+        <Button type="submit" disabled={busy}>
           Save note
         </Button>
       </div>

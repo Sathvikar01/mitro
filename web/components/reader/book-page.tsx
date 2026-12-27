@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import useSWR from "swr";
 
+import { Jacket } from "@/components/jacket";
 import { Loading, Problem } from "@/components/loading";
 import { messageOf } from "@/lib/api";
-import type { BookWithChapters } from "@/lib/types";
+import type { Book, BookWithChapters } from "@/lib/types";
 import { getWithPlace } from "@/lib/unsaved";
 
 import { Reader } from "./reader";
@@ -18,7 +19,29 @@ export function BookPage({ bookId, at }: { bookId: string; at: number | null }) 
     ([path]) => getWithPlace<BookWithChapters>(path),
     { revalidateOnReconnect: false },
   );
+  // The page that the reader came from knows the book. Then its jacket is here at once.
+  const { data: books } = useSWR<Book[]>("/books", null);
+  const shown = data ?? books?.find((book) => book.id === bookId);
+  const [open, setOpen] = useState(false);
+  const ready = useCallback(() => setOpen(true), []);
   if (error && !data) return <Problem message={messageOf(error)} onRetry={() => mutate()} />;
-  if (!data) return <Loading label="Opening the book" />;
-  return <Reader book={data} at={at} />;
+  return (
+    <>
+      {shown ? (
+        <div
+          className="opening bg-paper fixed inset-0 z-50 grid place-items-center overflow-hidden"
+          data-open={open}
+          role="status"
+          aria-label={open ? undefined : "Opening the book"}
+        >
+          <div className="w-[min(48vw,16rem)]">
+            <Jacket book={shown} />
+          </div>
+        </div>
+      ) : (
+        <Loading label="Opening the book" />
+      )}
+      {data && <Reader book={data} at={at} onReady={ready} />}
+    </>
+  );
 }

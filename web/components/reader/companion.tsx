@@ -1,17 +1,23 @@
 "use client";
 
-import { LoaderCircle, Mic, Square, X } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import useSWR from "swr";
 
+import { CloseIcon } from "@/components/icons";
 import { LanguageChoice } from "@/components/language-choice";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  Heard,
+  SpeakButton,
+  useVoice,
+  VoiceProblem,
+  VoiceStage,
+} from "@/components/voice/recorder";
+import { Waterline } from "@/components/voice/waterline";
 import { messageOf, send } from "@/lib/api";
 import { LANGUAGES } from "@/lib/languages";
-import { transcribe } from "@/lib/transcribe";
-import type { Answer, Citation, Language, PickedText, Profile, Transcript } from "@/lib/types";
-import { MAX_SECONDS, type Recording, useRecorder } from "@/lib/use-recorder";
+import type { Answer, Citation, Language, PickedText, Profile } from "@/lib/types";
 
 import { AnswerView } from "./answer-view";
 
@@ -42,12 +48,13 @@ export function Companion(props: Props) {
   const { data: me } = useSWR<Profile>("/me");
   const language = me?.answer_language ?? "en";
   const [text, setText] = useState("");
-  const [heard, setHeard] = useState<Transcript | null>(null);
-  const [stage, setStage] = useState<"compose" | "listening" | "asking" | "answered">("compose");
+  const [stage, setStage] = useState<"compose" | "asking" | "answered">("compose");
   const [asked, setAsked] = useState<Asked | null>(null);
   const [answer, setAnswer] = useState<Answer | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const field = useRef<HTMLTextAreaElement>(null);
+  const voice = useVoice({ bookId, sessionId, field, onWords: setText });
+  const { heard } = voice;
   const pickLanguage = preset === "translate" && language === "en";
 
   async function ask(question: Asked, use: Preset | null, into: Language) {
@@ -76,24 +83,6 @@ export function Companion(props: Props) {
     }
   }
 
-  const hear = useCallback(
-    async (recording: Recording) => {
-      setStage("listening");
-      try {
-        const result = await transcribe(bookId, recording, sessionId);
-        setHeard(result);
-        setText(result.transcript);
-      } catch (error) {
-        setProblem(messageOf(error));
-      }
-      setStage("compose");
-      requestAnimationFrame(() => field.current?.focus());
-    },
-    [bookId, sessionId],
-  );
-  const recorder = useRecorder(hear);
-  const recording = recorder.state === "recording";
-
   // Explain and Translate need no typing, so they start when the panel opens.
   const autoAsk = useRef(() => {});
   useEffect(() => {
@@ -108,9 +97,9 @@ export function Companion(props: Props) {
     return () => clearTimeout(timer);
   }, [me]);
 
+  const speaking = voice.recording || voice.writing;
   const submit = () => {
     const question = text.trim();
-    recorder.stop();
     if (question.length < 2) {
       setProblem("Type a question first.");
       return;
@@ -119,46 +108,43 @@ export function Companion(props: Props) {
   };
 
   return (
-    <section aria-label="Ask Mitro" className="bg-page rounded-lg p-5">
+    <section
+      aria-label="Ask Mitro"
+      className="bg-leaf min-[70rem]:rise p-6 min-[70rem]:rounded-xl min-[70rem]:shadow-(--lift)"
+    >
       <div className="flex items-start gap-3">
         {picked ? (
-          <blockquote className="font-book line-clamp-3 flex-1 text-[1.0625rem]">
-            <span className="mark cursor-auto" data-pending="true">
+          <blockquote lang="en" className="font-book line-clamp-3 flex-1 text-lg">
+            <span className="mark" data-pending="true">
               {picked.quote}
             </span>
           </blockquote>
         ) : (
-          <h2 className="font-book flex-1 text-xl">Ask about what you have read</h2>
+          <h2 className="display text-title flex-1">Ask about what you have read</h2>
         )}
         <Button
           variant="ghost"
           size="icon"
           aria-label="Close"
-          className="-mt-1 -mr-2"
+          className="-mt-2 -mr-3"
           onClick={onClose}
         >
-          <X />
+          <CloseIcon />
         </Button>
       </div>
 
       {boundary && stage === "compose" && (
-        <div className="bg-haldi-soft mt-4 rounded-md p-3 text-[0.9375rem]">
+        <div className="bg-wash mt-4 rounded-lg p-4">
           <p className="text-pretty">
             You jumped ahead. Mitro searches only up to {boundary.chapter}, the last part you read.
           </p>
-          <button
-            type="button"
-            onClick={boundary.onRead}
-            className="mt-1 underline underline-offset-4"
-          >
+          <button type="button" onClick={boundary.onRead} className="link tap mt-2">
             I have read up to here
           </button>
         </div>
       )}
 
-      {asked && stage !== "compose" && stage !== "listening" && (
-        <p className="mt-4 font-medium">{asked.text}</p>
-      )}
+      {asked && stage !== "compose" && <p className="mt-4 font-medium">{asked.text}</p>}
 
       {stage === "compose" && pickLanguage && !asked && (
         <div className="mt-4 flex flex-wrap items-center gap-2">
@@ -167,8 +153,6 @@ export function Companion(props: Props) {
             <Button
               key={l.id}
               variant="outline"
-              size="lg"
-              className="h-11 px-5 text-base"
               onClick={() => ask({ text: PRESET_TEXT.translate, voice: false }, preset, l.id)}
             >
               <span lang={l.id}>{l.own}</span>
@@ -177,92 +161,60 @@ export function Companion(props: Props) {
         </div>
       )}
 
-      {(stage === "compose" || stage === "listening") && !(pickLanguage && !asked) && (
+      {stage === "compose" && !(pickLanguage && !asked) && (
         <form
-          className="mt-4"
+          className="mt-5"
           onSubmit={(event) => {
             event.preventDefault();
             submit();
           }}
         >
-          <Textarea
-            ref={field}
-            value={text}
-            autoFocus={!preset}
-            maxLength={600}
-            rows={3}
-            aria-label="Your question"
-            placeholder={recording ? "Listening…" : "Ask in Kannada, Hindi or English"}
-            disabled={recording || stage === "listening"}
-            onChange={(event) => setText(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
-                event.preventDefault();
-                submit();
-              }
-            }}
-            className="min-h-20 text-base md:text-base"
-          />
-          {heard && !recording && stage === "compose" && (
-            <p className="text-ink-soft mt-2 text-[0.9375rem]">
-              This is what Mitro heard. Correct it if a word is wrong.
-            </p>
-          )}
-          <LanguageChoice
-            legend="Answer in"
-            legendClassName="text-ink-soft float-left mr-3 text-[0.9375rem]"
-            className="mt-3"
-            sessionId={sessionId}
-          />
-          <div className="mt-4 flex gap-2">
-            {recording ? (
-              <Button
-                type="button"
-                variant="destructive"
-                className="h-11 flex-1 text-base tabular-nums"
-                onClick={recorder.stop}
-              >
-                <Square />
-                Stop, {MAX_SECONDS - recorder.seconds} s left
-              </Button>
-            ) : (
-              <Button
-                type="button"
-                variant="secondary"
-                className="h-11 flex-1 text-base"
-                disabled={recorder.state === "starting" || stage === "listening"}
-                onClick={() => {
-                  setProblem(null);
-                  void recorder.start();
+          {speaking ? (
+            <VoiceStage voice={voice} />
+          ) : (
+            <>
+              <Textarea
+                ref={field}
+                value={text}
+                autoFocus={!preset}
+                maxLength={600}
+                rows={3}
+                aria-label="Your question"
+                placeholder="Ask in Kannada, Hindi or English"
+                onChange={(event) => setText(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+                    event.preventDefault();
+                    submit();
+                  }
                 }}
-              >
-                {stage === "listening" ? <LoaderCircle className="animate-spin" /> : <Mic />}
-                {stage === "listening" ? "Writing it down…" : heard ? "Speak again" : "Speak"}
-              </Button>
-            )}
-            <Button
-              type="submit"
-              className="h-11 flex-1 text-base"
-              disabled={recording || stage === "listening" || !me}
-            >
-              Ask
-            </Button>
-          </div>
+              />
+              <Heard voice={voice} />
+              <LanguageChoice
+                legend="Answer in"
+                legendClassName="text-soft text-small mb-1.5"
+                className="mt-4"
+                sessionId={sessionId}
+              />
+              <div className="mt-5 flex gap-3">
+                <SpeakButton voice={voice} />
+                <Button type="submit" className="flex-1" disabled={!me}>
+                  Ask
+                </Button>
+              </div>
+            </>
+          )}
         </form>
       )}
 
       <div aria-live="polite">
         {stage === "asking" && (
-          <p className="text-peacock mt-4 flex items-center gap-2">
-            <LoaderCircle className="size-4 animate-spin" aria-hidden />
-            Reading your pages…
-          </p>
+          <div className="mt-5">
+            <p className="text-voice">Reading your pages…</p>
+            <Waterline className="mt-3" line={{ mode: "thinking" }} />
+          </div>
         )}
-        {(problem ?? recorder.problem) && (
-          <p role="alert" className="text-madder mt-3">
-            {problem ?? recorder.problem}
-          </p>
-        )}
+        <VoiceProblem message={problem} voice={voice} />
         {stage === "answered" && answer && (
           <div className="mt-3">
             <AnswerView
@@ -280,11 +232,10 @@ export function Companion(props: Props) {
             />
             <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
               <Button
-                variant="secondary"
-                size="lg"
+                variant="quiet"
                 onClick={() => {
                   setText("");
-                  setHeard(null);
+                  voice.forget();
                   setAnswer(null);
                   setAsked({ text: "", voice: false });
                   setStage("compose");
@@ -292,7 +243,7 @@ export function Companion(props: Props) {
               >
                 Ask another question
               </Button>
-              <p className="text-ink-soft text-[0.9375rem]">Written by AI. It can be wrong.</p>
+              <p className="text-soft text-small">Written by AI. It can be wrong.</p>
             </div>
           </div>
         )}

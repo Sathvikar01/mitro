@@ -1,11 +1,9 @@
 "use client";
 
-import { LoaderCircle, Pause, Play } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
 
-import { Button } from "@/components/ui/button";
-import { getAudio, messageOf } from "@/lib/api";
+import { VoicePlayer } from "@/components/voice/player";
+import { getAudio } from "@/lib/api";
 import { languageOf } from "@/lib/memory";
 import type { AnswerKind, AnswerStatus, Citation, Language, UsedMemory } from "@/lib/types";
 
@@ -32,15 +30,21 @@ export function AnswerView({
     <div>
       <p
         lang={shown.language}
-        className="font-book text-peacock text-[1.1875rem] leading-relaxed whitespace-pre-line"
+        className="font-book text-voice rise text-xl leading-relaxed whitespace-pre-line"
       >
         {shown.answer}
       </p>
       <FromMemory memories={shown.memories} language={shown.language} />
-      <Listen explanationId={shown.id} autoPlay={autoPlay} />
+      <VoicePlayer
+        load={() => getAudio(`/explanations/${shown.id}/audio`)}
+        name="Listen"
+        place="Place in the answer"
+        autoPlay={autoPlay}
+        className="mt-5"
+      />
       {shown.citations.length > 0 && (
-        <div className="mt-4">
-          <h3 className="text-ink-soft text-[0.9375rem]">
+        <div className="mt-6">
+          <h3 className="text-soft text-small">
             {shown.kind === "translation" ? "The original words" : "From the book"}
           </h3>
           <ul className="mt-1 space-y-2">
@@ -50,7 +54,7 @@ export function AnswerView({
                   type="button"
                   lang="en"
                   onClick={() => onCitation(citation)}
-                  className="font-book hover:decoration-haldi text-left underline decoration-transparent decoration-2 underline-offset-4"
+                  className="font-book hover:bg-mark -mx-2 rounded-md px-2 py-1 text-left text-lg transition-colors"
                 >
                   “{citation.quote}”
                 </button>
@@ -69,8 +73,8 @@ export function FromMemory({ memories, language }: { memories: UsedMemory[]; lan
   const wishes = memories.filter((memory) => !memory.note && memory.kind === "preference");
   if (!notes.length && !wishes.length) return null;
   return (
-    <div className="mt-4">
-      <h3 className="text-ink-soft text-[0.9375rem]">
+    <div className="mt-6">
+      <h3 className="text-soft text-small">
         {notes.length > 0 ? "From your earlier reading" : "The way you asked for"}
       </h3>
       <ul className="mt-1 space-y-2">
@@ -79,12 +83,12 @@ export function FromMemory({ memories, language }: { memories: UsedMemory[]; lan
             <Link
               href={used.memory_id ? `/memory#${used.memory_id}` : "/history"}
               lang={used.note ? language : languageOf(used.text)}
-              className="hover:decoration-haldi underline decoration-transparent decoration-2 underline-offset-4"
+              className="link"
             >
               {used.note ?? `You asked: ${used.text}`}
             </Link>
             {used.memory_id === null && (
-              <p className="text-ink-soft text-[0.9375rem]">
+              <p className="text-soft text-small">
                 {[
                   new Date(used.created_at).toLocaleDateString("en-IN", {
                     day: "numeric",
@@ -99,75 +103,6 @@ export function FromMemory({ memories, language }: { memories: UsedMemory[]; lan
           </li>
         ))}
       </ul>
-    </div>
-  );
-}
-
-function Listen({ explanationId, autoPlay }: { explanationId: string; autoPlay: boolean }) {
-  const [state, setState] = useState<"idle" | "loading" | "playing">("idle");
-  const [problem, setProblem] = useState<string | null>(null);
-  const player = useRef<HTMLAudioElement | null>(null);
-  const wanted = useRef(true);
-
-  async function play() {
-    setProblem(null);
-    if (!player.current) {
-      setState("loading");
-      try {
-        const audio = await getAudio(`/explanations/${explanationId}/audio`);
-        const element = new Audio(URL.createObjectURL(audio));
-        element.onplay = () => setState("playing");
-        element.onpause = () => setState("idle");
-        player.current = element;
-      } catch (error) {
-        setProblem(messageOf(error));
-        setState("idle");
-        return;
-      }
-    }
-    if (!wanted.current) return;
-    // A browser can refuse sound without a click. Then the button stays ready.
-    await player.current.play().catch(() => setState("idle"));
-  }
-
-  const first = useRef(play);
-  useEffect(() => {
-    wanted.current = true;
-    // The delay lets React's development double mount cancel the first, unused request.
-    const timer = autoPlay ? setTimeout(() => void first.current(), 0) : undefined;
-    return () => {
-      clearTimeout(timer);
-      wanted.current = false;
-      if (player.current) {
-        player.current.pause();
-        URL.revokeObjectURL(player.current.src);
-        player.current = null;
-      }
-    };
-  }, [autoPlay]);
-
-  return (
-    <div className="mt-3">
-      <Button
-        variant="outline"
-        size="lg"
-        disabled={state === "loading"}
-        onClick={() => (state === "playing" ? player.current?.pause() : play())}
-      >
-        {state === "loading" ? (
-          <LoaderCircle className="animate-spin" />
-        ) : state === "playing" ? (
-          <Pause />
-        ) : (
-          <Play />
-        )}
-        {state === "loading" ? "Preparing audio…" : state === "playing" ? "Pause" : "Listen"}
-      </Button>
-      {problem && (
-        <p role="alert" className="text-madder mt-2">
-          {problem}
-        </p>
-      )}
     </div>
   );
 }

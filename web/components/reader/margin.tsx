@@ -56,7 +56,7 @@ export function Margin({
           key={note.key}
           data-note={note.key}
           data-anchor={note.passageId}
-          className="absolute inset-x-0 transition-[top] duration-200"
+          className="absolute inset-x-0 transition-[top] duration-500 ease-out"
           style={{
             top: tops.get(note.key) ?? 0,
             visibility: tops.has(note.key) ? "visible" : "hidden",
