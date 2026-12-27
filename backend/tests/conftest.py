@@ -57,6 +57,18 @@ He was her grandfather, and he had come home after twenty years at sea.
 """
 
 
+# Each test process loads the app and has its own PostgreSQL database. GitHub runs 4 of them. A
+# laptop with more cores has other work too: one process for each core used up its memory.
+MAX_AUTO_WORKERS = 4
+
+
+def pytest_xdist_auto_num_workers(config: pytest.Config) -> int | None:
+    """The number of test processes of `-n auto`. PYTEST_XDIST_AUTO_NUM_WORKERS still wins."""
+    if os.environ.get("PYTEST_XDIST_AUTO_NUM_WORKERS"):
+        return None
+    return min(os.cpu_count() or 1, MAX_AUTO_WORKERS)
+
+
 def _add_time_zones(target: Path) -> None:
     """The PostgreSQL of pgserver comes without them. Supabase has them."""
     if target.exists():
