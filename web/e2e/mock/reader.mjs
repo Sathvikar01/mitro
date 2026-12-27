@@ -1,0 +1,273 @@
+// One mocked reader: what they own, what they did, and what Mitro remembers of it.
+import { randomUUID } from "node:crypto";
+
+import { ALICE, find, HOME, makeText } from "./books.mjs";
+import { answerFor } from "./words.mjs";
+
+const LAMP = makeText("1a3b0000", "The Lamp of Hampi", "Mocked Author", [
+  {
+    title: "The Oil Seller",
+    text: [
+      "The Oil Seller",
+      "Every evening the oil seller lit one lamp more than he had sold.",
+      "Nobody asked him why, and he told nobody.",
+      "On the seventh evening a child stood at his door and counted the lamps aloud.",
+    ],
+  },
+  {
+    title: "The Steps",
+    text: [
+      "The Steps",
+      "The steps to the river were older than the names of the kings who had repaired them.",
+      "She went down them slowly, as one reads a letter that has already been answered.",
+    ],
+  },
+]);
+
+export const ago = (days, hours = 0, minutes = 0) =>
+  new Date(Date.now() - ((days * 24 + hours) * 60 + minutes) * 60_000).toISOString();
+
+export const chapterAt = (book, seq) =>
+  book.chapters.find((c) => c.first_seq <= seq && seq <= c.last_seq) ?? book.chapters[0];
+
+export const citation = (passage, quote) => ({
+  seq: passage.seq,
+  quote,
+  passage_id: passage.id,
+  chapter_title: passage.chapter.title,
+});
+
+export function newReader(email) {
+  const kind = email.split("@")[0].split("+")[0];
+  const reader = {
+    id: randomUUID(),
+    email,
+    language: { kannada: "kn", hindi: "hi" }[kind] ?? "en",
+    consent: null,
+    books: new Map([ALICE, HOME].map((book) => [book.id, book])),
+    places: new Map(),
+    highlights: [],
+    questions: [],
+    reflections: [],
+    preferences: [],
+    sessions: [],
+    memories: [],
+    connections: [],
+    hidden: new Set(),
+    written: new Set(),
+    story: false,
+    plan: null,
+    week: Array(7).fill(false),
+    settings: {
+      push_enabled: false,
+      brief_at: "07:30",
+      timezone: "Asia/Kolkata",
+      daily_minutes: 15,
+      telegram: { available: true, linked: false },
+    },
+  };
+  if (kind !== "new") seed(reader);
+  return reader;
+}
+
+function seed(reader) {
+  reader.books.set(LAMP.id, LAMP);
+  reader.week = [true, false, true, true, false, true, false];
+  const place = (book, words, more) => {
+    const { seq } = find(book, words);
+    reader.places.set(book.id, {
+      current_seq: seq,
+      furthest_seq: seq,
+      completed_at: null,
+      ...more,
+    });
+  };
+  place(ALICE, "Alice took up the fan", { last_read_at: ago(1, 2) });
+  place(HOME, "The sky which gives light is blue", { last_read_at: ago(3) });
+  place(LAMP, "She went down them slowly", { completed_at: ago(12), last_read_at: ago(12) });
+
+  const highlight = (book, quote, note, created_at) => {
+    const passage = find(book, quote);
+    const start_offset = passage.content.indexOf(quote);
+    const made = {
+      id: randomUUID(),
+      book_id: book.id,
+      passage_id: passage.id,
+      start_offset,
+      end_offset: start_offset + quote.length,
+      quote,
+      note,
+      created_at,
+      book_title: book.title,
+      chapter_title: passage.chapter.title,
+      seq: passage.seq,
+    };
+    reader.highlights.push(made);
+    return made;
+  };
+  const reflect = (book, text, created_at) => {
+    const made = {
+      event_id: randomUUID(),
+      created_at,
+      book_id: book.id,
+      book_title: book.title,
+      payload: { text },
+    };
+    reader.reflections.push(made);
+    return made;
+  };
+  const proof = (type, event_id, words, created_at, book = null, seq = null, about = null) => ({
+    event_id,
+    type,
+    created_at,
+    words,
+    about,
+    book_id: book?.id ?? null,
+    book_title: book?.title ?? null,
+    seq,
+    chapter_title: book ? chapterAt(book, seq).title : null,
+  });
+  const remember = (kind, text, book, evidence, more = {}) => {
+    const made = {
+      id: randomUUID(),
+      kind,
+      text,
+      status: "active",
+      book_id: book?.id ?? null,
+      book_title: book?.title ?? null,
+      supersedes_id: null,
+      created_at: evidence.created_at,
+      updated_at: evidence.created_at,
+      evidence: [evidence],
+      ...more,
+    };
+    reader.memories.push(made);
+    return made;
+  };
+
+  const eyes = highlight(
+    ALICE,
+    "suddenly a White Rabbit with pink eyes ran close by her",
+    "The story starts here, with one odd detail.",
+    ago(4, 1),
+  );
+  highlight(ALICE, "Curiouser and curiouser!", null, ago(1, 3));
+  highlight(HOME, "The sky which gives light is blue", null, ago(3, 1));
+
+  const argue = reflect(
+    ALICE,
+    "I argue with myself like Alice does, most of all before a big meeting.",
+    ago(1, 3),
+  );
+  const mirror = reflect(HOME, "ನನ್ನ ಅಜ್ಜಿಯ ಮನೆಯ ಕನ್ನಡಿ ನೆನಪಾಯಿತು. ಅವರೂ ಹೀಗೆಯೇ ಮಾತನಾಡುತ್ತಿದ್ದರು.", ago(3, 1));
+  const said = (event, book, words) =>
+    proof(
+      "REFLECTION_RECORDED",
+      event.event_id,
+      event.payload.text,
+      event.created_at,
+      book,
+      find(book, words).seq,
+      words,
+    );
+  const argues = remember(
+    "semantic",
+    "The reader argues with themselves, like Alice, before a big meeting.",
+    ALICE,
+    said(argue, ALICE, "You ought to be ashamed of yourself"),
+  );
+  remember(
+    "semantic",
+    "The mirror reminds the reader of their grandmother's house.",
+    HOME,
+    said(mirror, HOME, "It made me angry with my mirror."),
+  );
+  remember(
+    "episodic",
+    "The reader saw the first odd detail of the story in the White Rabbit.",
+    ALICE,
+    proof("ANNOTATION_CREATED", eyes.id, eyes.note, ago(34), ALICE, eyes.seq, eyes.quote),
+  );
+  const wish = (words, at) => proof("PREFERENCE_STATED", randomUUID(), words, at);
+  const old = remember(
+    "preference",
+    "The reader wants every answer in simple English.",
+    null,
+    wish("Use simple English.", ago(40)),
+    { status: "superseded" },
+  );
+  remember(
+    "preference",
+    "The reader wants short answers with examples from daily life.",
+    null,
+    wish("Short answers please, with examples from daily life.", ago(20)),
+    { supersedes_id: old.id },
+  );
+
+  const ask = (question, input_mode, language, created_at) =>
+    reader.questions.push({
+      event_id: randomUUID(),
+      created_at,
+      book_id: ALICE.id,
+      book_title: ALICE.title,
+      question: {
+        question,
+        selection: null,
+        input_mode,
+        preset: null,
+        answer_language: language,
+      },
+      explanation_event_id: randomUUID(),
+      explanation: {
+        status: "answered",
+        kind: "explanation",
+        answer: answerFor(language),
+        answer_language: language,
+        citations: [
+          citation(find(ALICE, "waistcoat-pocket"), "took a watch out of its waistcoat-pocket"),
+        ],
+      },
+      memories: [],
+    });
+  ask("ಮೊಲ ತನ್ನ ಜೇಬಿನಿಂದ ಏನು ತೆಗೆಯಿತು?", "voice", "kn", ago(4, 1));
+  ask("Why is Alice so surprised by the watch?", "text", "en", ago(1, 3));
+
+  const session = (book, days, from, to, minutes, questions, highlights) =>
+    reader.sessions.push({
+      id: randomUUID(),
+      book_id: book.id,
+      book_title: book.title,
+      started_at: ago(days, 3, minutes),
+      last_activity_at: ago(days, 3),
+      ended_at: ago(days, 3),
+      start_chapter: chapterAt(book, from).title,
+      end_chapter: chapterAt(book, to).title,
+      start_seq: from,
+      end_seq: to,
+      questions,
+      highlights,
+    });
+  session(ALICE, 1, 20, 41, 22, 1, 1);
+  session(HOME, 3, 1, 5, 14, 0, 1);
+  session(ALICE, 4, 1, 20, 17, 1, 1);
+
+  const side = (book, quote) => {
+    const passage = find(book, quote);
+    return {
+      book_id: book.id,
+      book_title: book.title,
+      chapter_title: passage.chapter.title,
+      seq: passage.seq,
+      quote,
+    };
+  };
+  reader.connections.push({
+    id: randomUUID(),
+    note: "You wrote that you argue with yourself before a big meeting.",
+    memory_id: argues.id,
+    language: "en",
+    created_at: ago(1),
+    a: side(ALICE, "You ought to be ashamed of yourself"),
+    b: side(HOME, "It made me angry with my mirror."),
+  });
+}
