@@ -1,9 +1,12 @@
 from __future__ import annotations
 
+import json
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
 import httpx
+import psycopg
 import pytest
 from conftest import STORY, FakeSarvam, Reader, reply
 
@@ -329,6 +332,93 @@ def test_project_spend_cap_counts_all_readers(
     try:
         assert other.ask(book, QUESTION).json()["error"]["code"] == "daily_limit"
         assert sarvam.calls(CHAT) == []
+    finally:
+        sql("delete from model_calls where id = %s", spent)
+
+
+def hold(
+    url: str, reader: Reader, inr: float, pool: float, demo: Any = None, reserve: float = 0
+) -> bool:
+    """What `enforce_limits` does, in a transaction of its own. A refusal rolls back, as there."""
+    with psycopg.connect(url) as conn:
+        me = str(reader.id)
+        conn.execute(
+            "select set_config('request.jwt.claim.sub', %s, true),"
+            " set_config('request.jwt.claims', %s, true)",
+            (me, json.dumps({"sub": me})),
+        )
+        row = conn.execute(
+            "select allowed from app.hold_payment("
+            "gen_random_uuid(), %s::numeric, %s::numeric, %s, %s::numeric)",
+            (inr, pool, demo, reserve),
+        ).fetchone()
+        assert row is not None
+        if not row[0]:
+            conn.rollback()
+        return bool(row[0])
+
+
+def test_requests_at_the_same_moment_cannot_pass_the_spend_limit(
+    new_reader: Any, sql: Any, database_url: str
+) -> None:
+    """Twelve requests, and money for three. Before, all twelve saw the old sum and passed."""
+    readers = [new_reader() for _ in range(3)]
+    sql("delete from model_calls")
+
+    with ThreadPoolExecutor(12) as pool:
+        tries = pool.map(lambda n: hold(database_url, readers[n % 3], 1, 3), range(12))
+        assert list(tries).count(True) == 3
+
+
+def test_a_finished_request_gives_its_hold_back(
+    reader: Reader, sarvam: FakeSarvam, sql: Any
+) -> None:
+    book = reader.import_story()
+    reader.read_to(book, "brass lamp")
+    sarvam.chat = [cites("carried a brass lamp")]
+    reader.ask(book, QUESTION).raise_for_status()
+    held = sql("select hold_inr from paid_starts where reader_id = %s", reader.id)
+    assert len(held) == 2 and all(row["hold_inr"] == 0 for row in held)  # The import and the ask.
+
+
+def test_a_stopped_server_does_not_hold_money_for_long(
+    new_reader: Any, sql: Any, database_url: str
+) -> None:
+    one, two = new_reader(), new_reader()
+    sql("delete from model_calls")
+    assert hold(database_url, one, 1, 1)
+    assert not hold(database_url, two, 1, 1)
+    sql("update paid_starts set started_at = now() - interval '4 minutes'")
+    assert hold(database_url, two, 1, 1)
+
+
+def test_the_demo_part_is_kept_and_costs_other_readers_only_that_part(
+    new_reader: Any, sql: Any, database_url: str
+) -> None:
+    demo, other = new_reader(), new_reader()
+    sql("delete from model_calls")
+    assert hold(database_url, other, 7, 10, demo.id, 3)
+    assert not hold(database_url, other, 0.5, 10, demo.id, 3)
+    assert hold(database_url, demo, 3, 10, demo.id, 3)
+    assert not hold(database_url, demo, 0.5, 10, demo.id, 3)  # The sum of the day stays the limit.
+    sql("delete from paid_starts where reader_id = %s", other.id)
+    # The demo used its own part, and the others still have all of theirs.
+    assert hold(database_url, other, 7, 10, demo.id, 3)
+
+
+def test_an_import_over_the_limit_pays_nothing_and_the_book_still_opens(
+    new_reader: Any, sarvam: FakeSarvam, sql: Any
+) -> None:
+    spender, other = new_reader(), new_reader()
+    spent = sql(
+        "insert into model_calls (reader_id, request_id, service, model, status, latency_ms,"
+        " cost_inr) values (%s, gen_random_uuid(), 'tts', 'x', 'ok', 1, 500) returning id",
+        spender.id,
+    )[0]["id"]
+    try:
+        book = other.import_story()
+        assert sarvam.calls("/v2/embeddings") == []
+        other.read_to(book, "brass lamp")
     finally:
         sql("delete from model_calls where id = %s", spent)
 

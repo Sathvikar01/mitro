@@ -15,10 +15,10 @@ from uuid import UUID
 
 import psycopg
 
-from mitro.ai.answers import enforce_limits
+from mitro.ai.limits import enforce_limits
 from mitro.ai.prompts import DREAM_PROMPT, load
 from mitro.ai.retrieval import leaked_names
-from mitro.ai.sarvam import CallLog, SarvamClient, SarvamError
+from mitro.ai.sarvam import HOLD_MEMORY, CallLog, SarvamClient, SarvamError
 from mitro.ai.validation import latin_names
 from mitro.db import Connection, Database
 from mitro.errors import ApiError
@@ -99,7 +99,7 @@ async def _round(db: Database, sarvam: SarvamClient, reader_id: UUID) -> Result:
     log = CallLog()
     try:
         async with db.writer_tx(reader_id) as conn:
-            batch = await _claim(conn, reader_id, sarvam)
+            batch = await _claim(conn, reader_id, sarvam, log)
     except ApiError:  # The limit for paid calls. The events stay unread until tomorrow.
         return Result("limited")
     if not isinstance(batch, Batch):
@@ -140,7 +140,9 @@ async def _round(db: Database, sarvam: SarvamClient, reader_id: UUID) -> Result:
     return Result("failed")
 
 
-async def _claim(conn: Connection, reader_id: UUID, sarvam: SarvamClient) -> Batch | Outcome:
+async def _claim(
+    conn: Connection, reader_id: UUID, sarvam: SarvamClient, log: CallLog
+) -> Batch | Outcome:
     """Take the oldest unread events of one book. Only one run at a time holds a reader."""
     # Wait for a run that is about to commit. Without this, its events still look unread here.
     await writer.lock(conn, reader_id)
@@ -175,8 +177,6 @@ async def _claim(conn: Connection, reader_id: UUID, sarvam: SarvamClient) -> Bat
             (r for r in rows if r["payload"].get("preference") != "answer_language"), start=1
         )
     }
-    if any(e.words for e in events.values()):
-        await enforce_limits(conn, reader_id, sarvam)
     run = await (
         await conn.execute(
             "insert into memory_runs (reader_id, prompt_version, events) values (%s, %s, %s)"
@@ -186,6 +186,8 @@ async def _claim(conn: Connection, reader_id: UUID, sarvam: SarvamClient) -> Bat
     ).fetchone()
     if run is None:
         return "busy"
+    if any(e.words for e in events.values()):
+        await enforce_limits(conn, reader_id, sarvam, log, HOLD_MEMORY)
     known = await open_memories(conn, reader_id, rows[0]["book_id"])
     return Batch(
         run_id=run["id"],

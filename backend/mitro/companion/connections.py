@@ -14,14 +14,14 @@ from typing import Any, Literal
 from uuid import UUID
 
 from mitro.ai import retrieval
-from mitro.ai.answers import enforce_limits
+from mitro.ai.limits import enforce_limits
 from mitro.ai.prompts import (
     CONNECT_PROMPT,
     LINK_CHECK_PROMPT,
     connect_system_prompt,
     load,
 )
-from mitro.ai.sarvam import CallLog, SarvamClient, SarvamError
+from mitro.ai.sarvam import HOLD_CONNECTION, CallLog, SarvamClient, SarvamError
 from mitro.ai.validation import (
     InvalidAnswer,
     check_prose,
@@ -123,7 +123,6 @@ async def refresh(db: Database, sarvam: SarvamClient, reader_id: UUID) -> Outcom
         )
         if await claim.fetchone() is None:
             return "idle"
-        await enforce_limits(conn, reader_id, sarvam)
         rows = await (
             await conn.execute(_PAIRS, {"reader": reader_id, "least": MIN_READ, "pairs": PAIRS})
         ).fetchall()
@@ -135,8 +134,10 @@ async def refresh(db: Database, sarvam: SarvamClient, reader_id: UUID) -> Outcom
         ).fetchone()
         assert profile is not None
         language = profile["answer_language"]
+        log = CallLog()
+        await enforce_limits(conn, reader_id, sarvam, log, HOLD_CONNECTION)
 
-    log, link = CallLog(), None
+    link = None
     try:
         for _ in range(MOST_IDEAS):
             link, number = await _suggest(db, sarvam, log, reader_id, pairs, language)

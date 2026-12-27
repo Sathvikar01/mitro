@@ -18,10 +18,10 @@ from uuid import UUID
 from psycopg.types.json import Jsonb
 
 from mitro.ai import retrieval
-from mitro.ai.answers import enforce_limits
+from mitro.ai.limits import enforce_limits
 from mitro.ai.prompts import BRIEF_PROMPT, brief_system_prompt
 from mitro.ai.retrieval import Passage
-from mitro.ai.sarvam import CallLog, SarvamClient, SarvamError
+from mitro.ai.sarvam import HOLD_SCENE, TTS_PER_CHARACTER, CallLog, SarvamClient, SarvamError
 from mitro.ai.validation import (
     CitedQuote,
     InvalidAnswer,
@@ -271,10 +271,10 @@ async def _write_scene(
     db: Database, sarvam: SarvamClient, day: Day, passages: list[Passage]
 ) -> None:
     """Claim the place, then write. One request pays; another one waits for its result."""
-    claim = await _claim(db, sarvam, day, passages)
+    log = CallLog()
+    claim = await _claim(db, sarvam, day, passages, log)
     if claim is None:
         return await _wait(db, day)
-    log = CallLog()
     content: dict[str, Any] | None = None
     try:
         checked = await _write(db, sarvam, log, day.reader, day.book, day.language, passages)
@@ -298,7 +298,7 @@ async def _write_scene(
 
 
 async def _claim(
-    db: Database, sarvam: SarvamClient, day: Day, passages: list[Passage]
+    db: Database, sarvam: SarvamClient, day: Day, passages: list[Passage], log: CallLog
 ) -> datetime | None:
     async with db.reader_tx(day.reader) as conn:
         fresh = await conn.execute(
@@ -309,8 +309,9 @@ async def _claim(
         if await fresh.fetchone():
             return None
         # This takes a lock for the reader, so two claims stand in a line until the commit.
-        await enforce_limits(conn, day.reader, sarvam)
+        await enforce_limits(conn, day.reader, sarvam, log, HOLD_SCENE)
         if (await _scene_state(conn, day, passages))["story"] != "available":
+            await log.settle(conn)
             return None  # A request before this one in the line used the last try of the day.
         row = await (
             await conn.execute(
@@ -325,7 +326,10 @@ async def _claim(
                 (*day.scene_key, day.timezone, day.date, CLAIM_SECONDS),
             )
         ).fetchone()
-        return row["claimed_at"] if row else None
+        if row is None:
+            await log.settle(conn)
+            return None
+        return row["claimed_at"]
 
 
 async def _wait(db: Database, day: Day) -> None:
@@ -552,10 +556,10 @@ async def speak_briefing(
 ) -> bytes:
     """The audio of one saved briefing. It is made once, only when somebody asks for it, and it is
     deleted with the briefing."""
-    row = await _claim_audio(db, sarvam, reader_id, briefing_id)
+    log = CallLog()
+    row = await _claim_audio(db, sarvam, reader_id, briefing_id, log)
     if row["audio"]:
         return bytes(row["audio"])
-    log = CallLog()
     audio: bytes | None = None
     try:
         audio = await sarvam.synthesize(spoken_text(row["parts"]), row["language"], log)
@@ -581,7 +585,7 @@ _NO_AUDIO = ApiError(503, "speech_unavailable", "Audio is not available now. Rea
 
 
 async def _claim_audio(
-    db: Database, sarvam: SarvamClient, reader_id: UUID, briefing_id: UUID
+    db: Database, sarvam: SarvamClient, reader_id: UUID, briefing_id: UUID, log: CallLog
 ) -> dict[str, Any]:
     """The saved audio, or the right to make it. A second tab waits for the first, and when that
     one fails, only a new press of the button pays again."""
@@ -603,7 +607,8 @@ async def _claim_audio(
             if waited and not row["busy"]:
                 break
             if not row["busy"]:
-                await enforce_limits(conn, reader_id, sarvam)
+                characters = sum(len(part["text"]) + 1 for part in row["parts"])
+                await enforce_limits(conn, reader_id, sarvam, log, characters * TTS_PER_CHARACTER)
                 claim = await (
                     await conn.execute(
                         "update briefings set audio_claimed_at = clock_timestamp() where id = %s"

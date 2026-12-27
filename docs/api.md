@@ -75,6 +75,9 @@ answers. A `read` step of more than 120 passages counts as a jump.
 - The same `idempotency_key` returns the first answer again and does not pay twice.
 
 Limits: 30 model calls a minute and 400 a day for each reader, and ₹200 a day for the project.
+A request first holds the most that it usually costs, under one lock for the project, and the real
+cost then replaces the hold. So requests at the same moment cannot pass the limit together. A hold
+ends after three minutes when the server stopped.
 
 An answer has `memories`: each one with `memory_id`, `kind`, `text` and `note`. The note is the sentence
 about the reader. It is `null` when a wish only changed the form of the answer. Status `from_memory`
