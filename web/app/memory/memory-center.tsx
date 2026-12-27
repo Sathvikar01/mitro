@@ -6,6 +6,7 @@ import { type FormEvent, useEffect, useId, useRef, useState } from "react";
 import { toast } from "sonner";
 import useSWR, { useSWRConfig } from "swr";
 
+import { CorrectMemory, correctMemory } from "@/components/correct-memory";
 import { Loading, Problem } from "@/components/loading";
 import { Button } from "@/components/ui/button";
 import {
@@ -161,18 +162,12 @@ export function MemoryCenter() {
         </details>
       )}
 
-      <Correct
+      <CorrectMemory
         key={correcting?.id}
-        memory={correcting}
+        remembered={correcting?.text ?? null}
         onClose={() => setCorrecting(null)}
-        onSave={(memory, text, key) =>
-          change(
-            () =>
-              send("POST", `/memories/${memory.id}/correction`, {
-                body: { text, idempotency_key: key },
-              }),
-            "Mitro now uses your version",
-          )
+        onSave={(text, key) =>
+          change(() => correctMemory(correcting!.id, text, key), "Mitro now uses your version")
         }
       />
       <Dialog open={deleting !== null} onOpenChange={(open) => !open && setDeleting(null)}>
@@ -381,55 +376,5 @@ function Tell({ onTell }: { onTell: (words: string) => Promise<boolean> }) {
         </Button>
       </div>
     </form>
-  );
-}
-
-function Correct({
-  memory,
-  onClose,
-  onSave,
-}: {
-  memory: Memory | null;
-  onClose: () => void;
-  onSave: (memory: Memory, text: string, key: string) => Promise<boolean>;
-}) {
-  const [text, setText] = useState("");
-  const [saving, setSaving] = useState(false);
-  const [key] = useState(() => crypto.randomUUID()); // One key for each opened correction.
-  async function submit(event: FormEvent) {
-    event.preventDefault();
-    setSaving(true);
-    if (await onSave(memory!, text.trim(), key)) onClose();
-    else setSaving(false);
-  }
-  return (
-    <Dialog open={memory !== null} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent>
-        <form onSubmit={submit} className="contents">
-          <DialogHeader>
-            <DialogTitle>Correct this memory</DialogTitle>
-            <DialogDescription>
-              Mitro remembers: “{memory?.text}” Your version replaces it.
-            </DialogDescription>
-          </DialogHeader>
-          <Textarea
-            value={text}
-            rows={3}
-            maxLength={400}
-            autoFocus
-            aria-label="Your version"
-            placeholder="In any language, in your own words"
-            onChange={(event) => setText(event.target.value)}
-            className="min-h-24 text-base md:text-base"
-          />
-          <DialogFooter>
-            <DialogClose render={<Button type="button" variant="outline" />}>Cancel</DialogClose>
-            <Button type="submit" disabled={saving || text.trim().length < 3}>
-              Save my version
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
   );
 }

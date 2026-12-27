@@ -23,7 +23,7 @@ import {
 } from "@/components/ui/dialog";
 import { ApiError, messageOf, send } from "@/lib/api";
 import { percentRead } from "@/lib/text";
-import { planText } from "@/lib/today";
+import { planText, todayPath } from "@/lib/today";
 import type { Book, Briefing, Chapter, Profile, Today } from "@/lib/types";
 import { getWithPlace } from "@/lib/unsaved";
 
@@ -39,11 +39,13 @@ export function Library() {
     dedupingInterval: 0, // A short visit to a book already changes its place.
   });
   const [removing, setRemoving] = useState<Book | null>(null);
+  const [chosen, setChosen] = useState<string | null>(null);
   if (error && !books) return <Problem message={messageOf(error)} onRetry={() => mutate()} />;
   if (!books) return <Loading label="Opening your books" />;
 
   const reading = books.filter((b) => b.last_read_at && !b.completed_at);
   const completed = books.filter((b) => b.completed_at);
+  const open = reading.find((b) => b.id === chosen) ?? reading[0];
   const waiting = books.filter((b) => !b.last_read_at && !b.completed_at);
 
   async function remove(book: Book) {
@@ -57,13 +59,23 @@ export function Library() {
     }
   }
 
-  const list = (title: string, items: Book[]) =>
+  function choose(book: Book) {
+    setChosen(book.id);
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  const list = (title: string, items: Book[], onChoose?: (book: Book) => void) =>
     items.length > 0 && (
       <section className="mt-14">
         <h2 className="text-ink-soft text-lg">{title}</h2>
         <ul>
           {items.map((book) => (
-            <BookRow key={book.id} book={book} onRemove={() => setRemoving(book)} />
+            <BookRow
+              key={book.id}
+              book={book}
+              onRemove={() => setRemoving(book)}
+              onChoose={onChoose && (() => onChoose(book))}
+            />
           ))}
         </ul>
       </section>
@@ -76,10 +88,15 @@ export function Library() {
         <>
           <TodayView
             books={books}
-            open={reading[0]}
-            onRemove={() => reading[0] && setRemoving(reading[0])}
+            open={open}
+            chosen={open !== reading[0]}
+            onRemove={() => open && setRemoving(open)}
           />
-          {list("Also reading", reading.slice(1))}
+          {list(
+            "Also reading",
+            reading.filter((b) => b !== open),
+            choose,
+          )}
           {list("Not started", waiting)}
           {list("Completed", completed)}
         </>
@@ -113,25 +130,31 @@ export function Library() {
 function TodayView({
   books,
   open,
+  chosen,
   onRemove,
 }: {
   books: Book[];
   open: Book | undefined;
+  chosen: boolean;
   onRemove: () => void;
 }) {
   const {
     data: today,
     error,
     mutate,
-  } = useSWR<Today>("/companion/today", getWithPlace, {
+  } = useSWR<Today>(todayPath(chosen ? open?.id : undefined), getWithPlace, {
     dedupingInterval: 0,
+    keepPreviousData: true, // The week stays on the page when another book comes to the top.
     shouldRetryOnError: false,
   });
   const { data: me } = useSWR<Profile>("/me");
-  const wanted = today?.book && today.book.id === open?.id && !today.briefing ? open : null;
+  // Counts what the reader changed here, so that the same place gets a new briefing.
+  const [changes, setChanges] = useState(0);
+  const mine = today?.book && today.book.id === open?.id ? today : null;
+  const wanted = mine && !mine.briefing && !mine.hidden ? open : null;
   const writing = useSWR(
-    wanted ? ["/companion/briefing", wanted.id, wanted.current_seq] : null,
-    ([path]) => send<Briefing>("POST", path),
+    wanted ? ["/companion/briefing", wanted.id, wanted.current_seq, changes] : null,
+    ([path, book_id]) => send<Briefing>("POST", path as string, { body: { book_id } }),
     {
       revalidateOnReconnect: false,
       shouldRetryOnError: false,
@@ -142,8 +165,29 @@ function TodayView({
   const settled = (today && !writing.isValidating) || error;
   useFreshConnections(settled ? books : undefined, () => void mutate());
 
-  const briefing = today?.briefing?.book_id === open?.id ? today?.briefing : null;
-  const plan = today?.plan?.book_id === open?.id ? today?.plan : null;
+  const briefing = mine && !mine.hidden ? mine.briefing : null;
+  const plan = mine?.plan;
+  const changed = () => {
+    setChanges((count) => count + 1);
+    void mutate();
+  };
+
+  async function hide(hidden: boolean) {
+    try {
+      await send("PUT", "/companion/briefing/hidden", { body: { book_id: open!.id, hidden } });
+      await mutate((now) => now && { ...now, hidden }, { revalidate: false });
+    } catch (problem) {
+      toast.error(messageOf(problem));
+    }
+  }
+
+  async function addStory() {
+    const briefing = await send<Briefing>("POST", "/companion/briefing", {
+      body: { book_id: open!.id, story: true },
+    });
+    await mutate((now) => now && { ...now, briefing }, { revalidate: false });
+  }
+
   const nothingToSay = writing.error instanceof ApiError && writing.error.status === 409;
   const problem = error ?? (wanted && !nothingToSay ? writing.error : null);
   return (
@@ -155,7 +199,27 @@ function TodayView({
               <span className="mark cursor-auto px-1">Today’s plan: {planText(plan)}</span>
             </p>
           )}
-          {briefing && <BriefingView key={briefing.id} briefing={briefing} />}
+          {briefing && (
+            <BriefingView
+              key={briefing.id}
+              briefing={briefing}
+              onHide={() => void hide(true)}
+              onStory={addStory}
+              onChanged={changed}
+            />
+          )}
+          {mine?.hidden && (
+            <p className="border-rule text-ink-soft mt-8 border-t pt-6">
+              Your briefing is hidden for today.{" "}
+              <button
+                type="button"
+                className="text-peacock min-h-11 underline underline-offset-4"
+                onClick={() => void hide(false)}
+              >
+                Show it again
+              </button>
+            </p>
+          )}
           <div role="status">
             {writing.isValidating && !briefing && (
               <p className="border-rule text-peacock mt-8 border-t pt-6">
@@ -180,7 +244,7 @@ function TodayView({
               key={open.id}
               bookId={open.id}
               language={me?.answer_language}
-              onPlan={() => void mutate()}
+              onPlan={changed}
             />
           )}
         </ContinueReading>
@@ -272,7 +336,15 @@ function Progress({ book }: { book: Book }) {
   );
 }
 
-function BookRow({ book, onRemove }: { book: Book; onRemove: () => void }) {
+function BookRow({
+  book,
+  onRemove,
+  onChoose,
+}: {
+  book: Book;
+  onRemove: () => void;
+  onChoose?: () => void;
+}) {
   const about = [book.author, `${book.chapter_count} chapters`].filter(Boolean).join(", ");
   return (
     <li className="group flex items-start gap-4 py-4">
@@ -285,8 +357,18 @@ function BookRow({ book, onRemove }: { book: Book; onRemove: () => void }) {
         </Link>
         <p className="text-ink-soft">{about}</p>
         {book.last_read_at && !book.completed_at && (
-          <div className="mt-2">
+          <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1">
             <Progress book={book} />
+            {onChoose && (
+              <button
+                type="button"
+                aria-label={`Briefing for ${book.title}`}
+                className="text-peacock min-h-11 underline underline-offset-4"
+                onClick={onChoose}
+              >
+                Briefing
+              </button>
+            )}
           </div>
         )}
       </div>

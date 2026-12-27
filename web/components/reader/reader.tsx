@@ -23,6 +23,7 @@ import type {
   PickedText,
   Today,
 } from "@/lib/types";
+import { todayPath, visitEnds } from "@/lib/today";
 import { useReading } from "@/lib/use-reading";
 
 import { AnswerView } from "./answer-view";
@@ -51,6 +52,10 @@ export function Reader({ book, at }: { book: BookWithChapters; at: number | null
     seq: at ?? book.current_seq ?? 1,
     flash: at !== null,
   });
+  // The place to keep while the reader only looks at a quotation from a link.
+  const [kept, setKept] = useState<number | null>(
+    at !== null && book.current_seq !== null && at !== book.current_seq ? book.current_seq : null,
+  );
   const [ordinal, setOrdinal] = useState(() => chapterOf(book, target.seq).ordinal);
   const [panel, setPanel] = useState<Panel | null>(null);
   const [contentsOpen, setContentsOpen] = useState(false);
@@ -71,7 +76,7 @@ export function Reader({ book, at }: { book: BookWithChapters; at: number | null
   );
   const { data: history, mutate: refreshHistory } = useSWR<History>("/history");
   // The plan is an extra. Without it, the page is complete.
-  const { data: today } = useSWR<Today>("/companion/today", { shouldRetryOnError: false });
+  const { data: today } = useSWR<Today>(todayPath(book.id), { shouldRetryOnError: false });
   const stopAfter = today?.plan?.book_id === book.id ? today.plan.to_seq : null;
   const passages = useMemo(() => chapter?.passages ?? [], [chapter]);
 
@@ -116,6 +121,10 @@ export function Reader({ book, at }: { book: BookWithChapters; at: number | null
       if (!current || seq === last) return;
       last = seq;
       here.current = { id: current.dataset.passage!, seq };
+      if (kept !== null) {
+        if (!visitEnds(at!, kept, seq)) return;
+        setKept(null);
+      }
       moveTo(current.dataset.passage!, "read");
     };
     const onScroll = () => {
@@ -126,14 +135,17 @@ export function Reader({ book, at }: { book: BookWithChapters; at: number | null
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", onScroll);
     };
-  }, [chapter, target, moveTo]);
+  }, [chapter, target, moveTo, kept, at]);
 
   const goTo = useCallback(
     (seq: number, passageId?: string, flash = true) => {
       setContentsOpen(false);
       setOrdinal(chapterOf(book, seq).ordinal);
       setTarget({ seq, flash });
-      if (passageId) moveTo(passageId, "jump");
+      if (passageId) {
+        setKept(null);
+        moveTo(passageId, "jump");
+      }
     },
     [book, moveTo],
   );
@@ -146,6 +158,8 @@ export function Reader({ book, at }: { book: BookWithChapters; at: number | null
       const loaded = await send<Chapter>("GET", path);
       setOrdinal(next.ordinal);
       setTarget({ seq: next.first_seq, flash: false });
+      if (kept !== null && movement === "read" && !visitEnds(at!, kept, next.first_seq)) return;
+      setKept(null);
       moveTo(loaded.passages[0].id, movement);
     } catch (problem) {
       toast.error(messageOf(problem));
@@ -204,7 +218,13 @@ export function Reader({ book, at }: { book: BookWithChapters; at: number | null
       setPanel({ type: "ask", key: crypto.randomUUID(), anchor, picked: null, preset: null });
   };
 
+  const readOnHere = () => {
+    setKept(null);
+    if (here.current) moveTo(here.current.id, "jump");
+  };
+
   const markRead = useCallback(() => {
+    setKept(null);
     if (here.current) moveTo(here.current.id, "marked_read");
   }, [moveTo]);
 
@@ -405,6 +425,31 @@ export function Reader({ book, at }: { book: BookWithChapters; at: number | null
           className="bg-page min-h-[calc(100dvh-3.25rem)] px-6 pt-12 pb-32 sm:px-14 min-[70rem]:rounded-t-lg"
           style={{ "--reading-size": size } as CSSProperties}
         >
+          {kept !== null && (
+            <div
+              role="status"
+              className="bg-ground sticky top-15 z-20 mx-auto mb-8 flex max-w-[36rem] flex-wrap items-center gap-x-4 gap-y-1 rounded-lg px-4 py-2 text-[0.9375rem]"
+            >
+              <span>Your place in the book is kept.</span>
+              <button
+                type="button"
+                className="text-peacock min-h-11 underline underline-offset-4"
+                onClick={() => {
+                  setKept(null);
+                  goTo(kept, undefined, false);
+                }}
+              >
+                Go to your place
+              </button>
+              <button
+                type="button"
+                className="text-peacock min-h-11 underline underline-offset-4"
+                onClick={readOnHere}
+              >
+                Read on from here
+              </button>
+            </div>
+          )}
           {chapter ? (
             <>
               <div ref={text} lang="en" className="book-text mx-auto max-w-[34em]">

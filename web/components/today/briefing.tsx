@@ -3,23 +3,72 @@
 import { LoaderCircle, Pause, Play } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 
-import { Button } from "@/components/ui/button";
-import { getAudio, messageOf } from "@/lib/api";
+import { CorrectMemory, correctMemory } from "@/components/correct-memory";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { ApiError, getAudio, messageOf } from "@/lib/api";
 import { clock, placeIn } from "@/lib/today";
 import type { Briefing, BriefingPart } from "@/lib/types";
 
 const PROOF =
   "underline decoration-transparent decoration-2 underline-offset-4 hover:decoration-haldi";
 
-/** The briefing of the day: it can be heard, and every sentence shows where it comes from. */
-export function BriefingView({ briefing }: { briefing: Briefing }) {
+/**
+ * The briefing of the day: it can be heard or read, every sentence shows where it comes from, and
+ * it ends at the saved place in the book.
+ */
+export function BriefingView({
+  briefing,
+  onHide,
+  onStory,
+  onChanged,
+}: {
+  briefing: Briefing;
+  onHide: () => void;
+  /** Asks for the story part at a new place. It fails with a reason that the reader can read. */
+  onStory: () => Promise<unknown>;
+  /** Something behind the briefing changed, so the server makes a new one. */
+  onChanged: () => void;
+}) {
+  const [correcting, setCorrecting] = useState<{ id: string; said: string } | null>(null);
+  const [story, setStory] = useState<"idle" | "writing">("idle");
+  const [problem, setProblem] = useState<string | null>(null);
+
+  async function addStory() {
+    setStory("writing");
+    setProblem(null);
+    try {
+      await onStory();
+    } catch (error) {
+      setProblem(messageOf(error));
+    }
+    setStory("idle");
+  }
+
+  async function correct(text: string, key: string) {
+    try {
+      await correctMemory(correcting!.id, text, key);
+    } catch (error) {
+      toast.error(messageOf(error));
+      return false;
+    }
+    toast("Mitro now uses your version");
+    onChanged();
+    return true;
+  }
+
   return (
     <section aria-labelledby="briefing" className="border-rule mt-8 border-t pt-6">
-      <h3 id="briefing" className="text-lg">
-        Your briefing for today
-      </h3>
-      <Player briefing={briefing} />
+      <div className="flex max-w-[38rem] items-center justify-between gap-4">
+        <h3 id="briefing" className="text-lg">
+          Your briefing for today
+        </h3>
+        <Button variant="ghost" size="lg" className="text-ink-soft text-base" onClick={onHide}>
+          Hide for today
+        </Button>
+      </div>
+      <Player briefing={briefing} onGone={onChanged} />
       <ul className="mt-5 max-w-[38rem] space-y-4">
         {briefing.parts.map((part, index) => (
           <li key={index}>
@@ -29,17 +78,62 @@ export function BriefingView({ briefing }: { briefing: Briefing }) {
             >
               {part.text}
             </p>
-            <Proof part={part} bookId={briefing.book_id} />
+            <Proof
+              part={part}
+              bookId={briefing.book_id}
+              onCorrect={(id) => setCorrecting({ id, said: part.text })}
+            />
           </li>
         ))}
       </ul>
+      {briefing.story === "available" && (
+        <div className="mt-5">
+          <Button
+            variant="outline"
+            size="lg"
+            className="h-11 px-4 text-base"
+            disabled={story === "writing"}
+            onClick={addStory}
+          >
+            {story === "writing" && <LoaderCircle className="animate-spin" />}
+            {story === "writing" ? "Writing the story so far…" : "Add the story so far"}
+          </Button>
+        </div>
+      )}
+      {problem && (
+        <p role="alert" className="text-madder mt-2">
+          {problem}
+        </p>
+      )}
+      <p className="mt-6">
+        <Link
+          href={`/read/${briefing.book_id}`}
+          className={buttonVariants({ size: "lg", className: "h-11 px-5 text-base" })}
+        >
+          Open the book at your place
+        </Link>
+      </p>
       <p className="text-ink-soft mt-5 text-[0.9375rem]">Written by AI. It can be wrong.</p>
+      <CorrectMemory
+        key={correcting?.id}
+        remembered={correcting?.said ?? null}
+        onClose={() => setCorrecting(null)}
+        onSave={correct}
+      />
     </section>
   );
 }
 
 /** Where one sentence comes from: the place, the book, the reader, or Mitro alone. */
-function Proof({ part, bookId }: { part: BriefingPart; bookId: string }) {
+function Proof({
+  part,
+  bookId,
+  onCorrect,
+}: {
+  part: BriefingPart;
+  bookId: string;
+  onCorrect: (memoryId: string) => void;
+}) {
   const quiet = "text-ink-soft mt-1 text-[0.9375rem]";
   switch (part.kind) {
     case "place":
@@ -52,6 +146,7 @@ function Proof({ part, bookId }: { part: BriefingPart; bookId: string }) {
         </p>
       );
     case "scene":
+    case "line":
       return (
         <div className={quiet}>
           From the book:
@@ -76,10 +171,32 @@ function Proof({ part, bookId }: { part: BriefingPart; bookId: string }) {
           <Link href={`/memory#${part.evidence.memory_id}`} className={PROOF}>
             <mark className="mark px-1">From your own words</mark>
           </Link>
+          <button
+            type="button"
+            className="text-peacock ml-3 min-h-11 underline underline-offset-4"
+            onClick={() => onCorrect(part.evidence.memory_id)}
+          >
+            Correct this
+          </button>
         </p>
       );
     case "question":
       return <p className={quiet}>Mitro’s question, from the pages you have read</p>;
+    case "progress":
+      return <p className={quiet}>Counted from your place in the book</p>;
+    case "plan":
+      return (
+        <p className={quiet}>
+          {part.evidence.words_left.toLocaleString("en-IN")} words are left in this chapter.{" "}
+          {part.evidence.asked ? (
+            <>You asked for {part.evidence.minutes} minutes today.</>
+          ) : (
+            <Link href="/settings" className={PROOF}>
+              Your time is {part.evidence.minutes} minutes a day. Change it
+            </Link>
+          )}
+        </p>
+      );
     case "time":
       return (
         <p className={quiet}>
@@ -89,7 +206,7 @@ function Proof({ part, bookId }: { part: BriefingPart; bookId: string }) {
   }
 }
 
-function Player({ briefing }: { briefing: Briefing }) {
+function Player({ briefing, onGone }: { briefing: Briefing; onGone: () => void }) {
   const [state, setState] = useState<"idle" | "loading" | "playing">("idle");
   const [at, setAt] = useState(0);
   const [length, setLength] = useState(briefing.audio_seconds);
@@ -125,8 +242,11 @@ function Player({ briefing }: { briefing: Briefing }) {
         };
         player.current = element;
       } catch (error) {
-        setProblem(messageOf(error));
+        if (!here.current) return;
         setState("idle");
+        // The briefing changed in another tab. The new one takes its place.
+        if (error instanceof ApiError && error.status === 404) onGone();
+        else setProblem(`${messageOf(error)} The text below says the same.`);
         return;
       }
     }

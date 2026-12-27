@@ -9,6 +9,8 @@ import {
   timezones,
   weekText,
   sameZone,
+  todayPath,
+  visitEnds,
 } from "./today";
 
 const plan = {
@@ -71,4 +73,21 @@ it("two names of one zone are the same zone", () => {
   expect(sameZone("Asia/Calcutta", "Asia/Kolkata")).toBe(true);
   expect(sameZone("Asia/Kolkata", "Europe/Paris")).toBe(false);
   expect(sameZone("Not/AZone", "Asia/Kolkata")).toBe(false);
+});
+
+describe("a visit to a quotation", () => {
+  it("keeps the saved place until the reader is there again", () => {
+    expect(visitEnds(4, 40, 5)).toBe(false);
+    expect(visitEnds(4, 40, 39)).toBe(false);
+    expect(visitEnds(4, 40, 40)).toBe(true);
+    expect(visitEnds(60, 40, 61)).toBe(false);
+    expect(visitEnds(60, 40, 40)).toBe(true);
+  });
+});
+
+describe("todayPath", () => {
+  it("names a book only when the reader chose one", () => {
+    expect(todayPath()).toBe("/companion/today");
+    expect(todayPath("b")).toBe("/companion/today?book_id=b");
+  });
 });
