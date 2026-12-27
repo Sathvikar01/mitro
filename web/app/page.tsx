@@ -57,29 +57,39 @@ export default function LandingPage() {
             <div className="book-text mx-auto max-w-[36rem]">
               <h2 className="text-[1.4em] leading-snug">Down the Rabbit-Hole</h2>
               <p>
+                <span className="max-lg:hidden">
+                  There was nothing so very remarkable in that; nor did Alice think it so very much
+                  out of the way to hear the Rabbit say to itself, “Oh dear! Oh dear! I shall be
+                  late!” (when she thought it over afterwards, it occurred to her that she ought to
+                  have wondered at this, but at the time it all seemed quite natural);{" "}
+                </span>
+                <span className="lg:hidden">… </span>
+                but when the Rabbit actually{" "}
                 <mark className="mark" data-pending="true">
-                  Alice was beginning to get very tired of sitting by her sister on the bank, and of
-                  having nothing to do
+                  took a watch out of its waistcoat-pocket
                 </mark>
-                : once or twice she had peeped into the book her sister was reading, but it had no
-                pictures or conversations in it, “and what is the use of a book,” thought Alice
-                “without pictures or conversations?”
+                , and looked at it, and then hurried on, Alice started to her feet, for it flashed
+                across her mind that she had never before seen a rabbit with either a
+                waistcoat-pocket, or a watch to take out of it
+                <span className="lg:hidden"> …</span>
+                <span className="max-lg:hidden">
+                  , and burning with curiosity, she ran across the field after it, and fortunately
+                  was just in time to see it pop down a large rabbit-hole under the hedge.
+                </span>
               </p>
               <p className="max-lg:hidden">
-                So she was considering in her own mind (as well as she could, for the hot day made
-                her feel very sleepy and stupid), whether the pleasure of making a daisy-chain would
-                be worth the trouble of getting up and picking the daisies, when suddenly a White
-                Rabbit with pink eyes ran close by her.
+                In another moment down went Alice after it, never once considering how in the world
+                she was to get out again.
               </p>
             </div>
           </div>
           <aside className="px-5 pt-8 pb-12 sm:px-12 lg:px-0 lg:pt-24">
             <p lang="kn" className="font-book text-xl">
-              ಆಲಿಸ್‌ಗೆ ಏಕೆ ಬೇಸರವಾಗಿತ್ತು?
+              ಮೊಲ ತನ್ನ ಜೇಬಿನಿಂದ ಏನು ತೆಗೆಯಿತು?
             </p>
-            <p className="text-ink-soft">“Why was Alice bored?”</p>
+            <p className="text-ink-soft">“What did the rabbit take out of its pocket?”</p>
             <p lang="kn" className="font-book text-peacock mt-5 text-xl leading-relaxed">
-              ಆಲಿಸ್‌ಗೆ ತನ್ನ ತಂಗಿಯ ಪಕ್ಕದಲ್ಲಿ ಕುಳಿತು ಏನೂ ಕೆಲಸವಿಲ್ಲದೆ ಇರುವುದರಿಂದ ತುಂಬಾ ಬೇಸರವಾಗಿತ್ತು.
+              ಮೊಲ ತನ್ನ ಸೊಂಟದ ಜೇಬಿನಿಂದ ಒಂದು ಗಡಿಯಾರವನ್ನು ತೆಗೆಯಿತು. ಆ ಗಡಿಯಾರವನ್ನು ನೋಡಿ ಆಲಿಸ್ ಆಶ್ಚರ್ಯಚಕಿತಳಾದಳು.
             </p>
             <div className="mt-4">
               <SampleAudio />
