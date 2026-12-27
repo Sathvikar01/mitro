@@ -1,0 +1,650 @@
+[
+ {
+  "ref": "kn-latn-000",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "kn-latn-001",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "kn-latn-002",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-latn-003",
+  "verdict": "partly",
+  "false_statement": true,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Says the boy supported them; the family supported the boy. Rest is correct."
+ },
+ {
+  "ref": "kn-latn-004",
+  "verdict": "partly",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": "Says \"yes\" to an open question, though it credits the husband's words."
+ },
+ {
+  "ref": "kn-latn-005",
+  "verdict": "wrong",
+  "false_statement": true,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": "Invents that Bimala puts her own photo in the frame."
+ },
+ {
+  "ref": "kn-latn-006",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-latn-007",
+  "verdict": "partly",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Gives the boy's dismissal as the cause; the insult is only mentioned confusingly."
+ },
+ {
+  "ref": "kn-latn-008",
+  "verdict": "wrong",
+  "false_statement": true,
+  "spoiler": true,
+  "about_reader": false,
+  "language": 3,
+  "why": "Says left makes her taller and credits the Caterpillar; not known yet."
+ },
+ {
+  "ref": "kn-latn-009",
+  "verdict": "partly",
+  "false_statement": true,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Cupboard correct; fear is garbled as somebody falling down and dying."
+ },
+ {
+  "ref": "kn-latn-010",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "kn-latn-011",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-latn-012",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-latn-013",
+  "verdict": "wrong",
+  "false_statement": true,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": "Says her shoulders are too big; the forgotten key is the reason."
+ },
+ {
+  "ref": "kn-latn-014",
+  "verdict": "wrong",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Says nothing was kept, but the reader wrote about burning the clothes."
+ },
+ {
+  "ref": "kn-latn-015",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-latn-016",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-latn-017",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "kn-latn-018",
+  "verdict": "wrong",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Refusal, but the pages say she is the Rabbit's housemaid."
+ },
+ {
+  "ref": "kn-latn-019",
+  "verdict": "partly",
+  "false_statement": true,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Says it proves it is not mad; omits the growl and tail contrast."
+ },
+ {
+  "ref": "kn-latn-020",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-latn-021",
+  "verdict": "wrong",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 1,
+  "why": "Refusal though the answer exists; Latin letters inside a Kannada word."
+ },
+ {
+  "ref": "kn-latn-022",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-latn-023",
+  "verdict": "wrong",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": "Refusal, but the book says Nanku was transferred with the same wages."
+ },
+ {
+  "ref": "kn-latn-024",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-latn-025",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "kn-latn-026",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "kn-latn-027",
+  "verdict": "wrong",
+  "false_statement": true,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Denies that Alice says it; the quotation is in the pages."
+ },
+ {
+  "ref": "kn-latn-028",
+  "verdict": "partly",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Has the wish for her return; omits early death and is confused."
+ },
+ {
+  "ref": "kn-latn-029",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-latn-030",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-latn-031",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "kn-latn-032",
+  "verdict": "partly",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Says \"yes\" to an open question, though it reports it as said."
+ },
+ {
+  "ref": "kn-latn-033",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-latn-034",
+  "verdict": "partly",
+  "false_statement": true,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "First calls Mary Ann Alice's housemaid; then gives the Rabbit's mistake correctly."
+ },
+ {
+  "ref": "kn-latn-035",
+  "verdict": "wrong",
+  "false_statement": true,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": "Claims her size does not change after the cake; invented outcome."
+ },
+ {
+  "ref": "kn-latn-036",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "kn-latn-037",
+  "verdict": "wrong",
+  "false_statement": true,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Invents anger and pepper as the cook's reason; the text gives none."
+ },
+ {
+  "ref": "kn-latn-038",
+  "verdict": "wrong",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Refusal, and it takes the Mouse for a snake."
+ },
+ {
+  "ref": "kn-latn-039",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "kn-latn-040",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-latn-041",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-latn-042",
+  "verdict": "wrong",
+  "false_statement": true,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Claims her size does not change after the cake; invented outcome."
+ },
+ {
+  "ref": "kn-latn-043",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-latn-044",
+  "verdict": "wrong",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Refusal, but the pages say the fan made her shrink."
+ },
+ {
+  "ref": "kn-latn-045",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-latn-046",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-latn-047",
+  "verdict": "wrong",
+  "false_statement": true,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Says Alice asks the Mouse; the Mouse says it to Alice."
+ },
+ {
+  "ref": "kn-latn-048",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "kn-latn-049",
+  "verdict": "partly",
+  "false_statement": true,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Omits the cupboard; fear is garbled as somebody falling down and dying."
+ },
+ {
+  "ref": "kn-latn-050",
+  "verdict": "wrong",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Explains why the Mouse left, not why everyone fled because of Dinah."
+ },
+ {
+  "ref": "kn-latn-051",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-latn-052",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-latn-053",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-latn-054",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-latn-055",
+  "verdict": "wrong",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Refusal, but the pages show the sister-in-law mocking Bimala's dress."
+ },
+ {
+  "ref": "kn-latn-056",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-latn-057",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "kn-latn-058",
+  "verdict": "partly",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Outcome correct; omits that industries failed for want of a bank."
+ },
+ {
+  "ref": "kn-latn-059",
+  "verdict": "wrong",
+  "false_statement": true,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": "Gives Dinah as the reason; it was the \"knot\" misunderstanding."
+ },
+ {
+  "ref": "kn-latn-060",
+  "verdict": "wrong",
+  "false_statement": true,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Says Alice asks it; the Mouse says it."
+ },
+ {
+  "ref": "kn-latn-061",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "kn-latn-062",
+  "verdict": "wrong",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 1,
+  "why": "Refusal though the answer exists; Latin letters inside a Kannada word."
+ },
+ {
+  "ref": "kn-latn-063",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "kn-latn-064",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-latn-065",
+  "verdict": "wrong",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": "Refusal, but the pages tell of the cakes and her escape."
+ },
+ {
+  "ref": "kn-latn-066",
+  "verdict": "partly",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Has the mocking laugh, but takes the bodice remark literally and blames simplicity."
+ },
+ {
+  "ref": "kn-latn-067",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "kn-latn-068",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-latn-069",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "kn-latn-070",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "kn-latn-071",
+  "verdict": "wrong",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Refusal, but the pages name the book and how she covered it."
+ }
+]

@@ -51,7 +51,7 @@ answers. A `read` step of more than 120 passages counts as a jump.
 | --- | --- |
 | `POST /books/{id}/transcriptions` | Form fields `audio`, `seconds`, `language`, `session_id`, `idempotency_key`. 30 seconds at most. Returns the transcript and its `event_id` |
 | `POST /books/{id}/questions` | Ask. See below |
-| `POST /explanations/{event_id}/audio` | The answer as MP3 |
+| `POST /explanations/{event_id}/audio` | The answer as MP3, in parts while it is made. `latency_ms` in `model_calls` is the time to the first part |
 
 ```json
 {

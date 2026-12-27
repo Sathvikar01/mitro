@@ -1,0 +1,302 @@
+[
+ {
+  "id": "k01",
+  "book": "alice",
+  "kind": "plain",
+  "place": "even if I fell off the top of the house",
+  "evidence": [],
+  "selection": null,
+  "reference": "The Rabbit took a watch out of its waistcoat-pocket; She had never seen a rabbit with a waistcoat-pocket or a watch, and was burning with curiosity",
+  "wrong": "She ran because the Rabbit called her; She ran because the Rabbit spoke",
+  "events": [],
+  "forms": {
+   "en": "Alice was not very surprised when the rabbit spoke. So what made her get up and run after it?",
+   "kn": "ಮೊಲ ಮಾತನಾಡಿದಾಗ ಆಲಿಸ್‌ಗೆ ಅಷ್ಟೇನೂ ಆಶ್ಚರ್ಯವಾಗಲಿಲ್ಲ. ಹಾಗಾದರೆ ಅವಳು ಎದ್ದು ಅದರ ಹಿಂದೆ ಓಡುವಂತೆ ಮಾಡಿದ್ದು ಏನು?"
+  }
+ },
+ {
+  "id": "k02",
+  "book": "alice",
+  "kind": "plain",
+  "place": "upon a heap of sticks and dry leaves",
+  "evidence": [],
+  "selection": null,
+  "reference": "She was afraid of killing somebody underneath; She put it into one of the cupboards as she fell past",
+  "wrong": "The jar was full of marmalade; She dropped the jar",
+  "events": [],
+  "forms": {
+   "en": "While falling Alice took a jar; even though it was empty, why didn't she drop it?",
+   "kn": "ಬೀಳ್ತಾ ಬೀಳ್ತಾ ಆಲಿಸ್ ಒಂದು ಜಾಡಿ ತಗೊಂಡ್ಳಲ್ಲ, ಅದು ಖಾಲಿ ಇದ್ರೂ ಯಾಕೆ ಕೆಳಗೆ ಬಿಡ್ಲಿಲ್ಲ?"
+  }
+ },
+ {
+  "id": "k03",
+  "book": "alice",
+  "kind": "plain",
+  "place": "I must be shutting up like a telescope.",
+  "evidence": [],
+  "selection": null,
+  "reference": "She checked whether it was marked poison; It was not marked poison; It tasted very nice, a mix that included cherry-tart, custard, pine-apple, roast turkey, toffee and hot buttered toast",
+  "wrong": "The bottle was marked poison; She drank it without looking",
+  "events": [],
+  "forms": {
+   "en": "What did Alice check before drinking that bottle? And how did it taste?",
+   "kn": "ಆ bottle ಕುಡಿಯೋ ಮುಂಚೆ Alice ಏನು check ಮಾಡಿದ್ಳು? ಮತ್ತೆ taste ಹೇಗಿತ್ತಂತೆ?"
+  }
+ },
+ {
+  "id": "k04",
+  "book": "alice",
+  "kind": "plain",
+  "place": "hardly enough of me left to make one respectable person",
+  "evidence": [],
+  "selection": "she could see it quite plainly through the glass",
+  "reference": "She had forgotten the little golden key; The key was on the glass table and she could not reach it; The table leg was too slippery to climb",
+  "wrong": "The key did not fit the door; She was still too big for the door; Eating the cake makes her grow very tall",
+  "events": [],
+  "forms": {
+   "en": "Alice is small now, yet why could she not go to the garden?",
+   "kn": "ಆಲಿಸ್ ಈಗ ಚಿಕ್ಕವಳಾಗಿದ್ದಾಳೆ, ಆದರೂ ತೋಟಕ್ಕೆ ಹೋಗಲು ಆಗಲಿಲ್ಲ ಏಕೆ?"
+  }
+ },
+ {
+  "id": "k05",
+  "book": "alice",
+  "kind": "plain",
+  "place": "I shall be punished for it now, I suppose",
+  "evidence": [],
+  "selection": "she was up to her chin in salt water",
+  "reference": "It is not the sea; It is the pool of tears Alice wept when she was nine feet high",
+  "wrong": "It is the sea; A mouse is swimming in it",
+  "events": [],
+  "forms": {
+   "en": "Where did this salt water come from? Is this the sea?",
+   "kn": "ಈ ಉಪ್ಪು ನೀರು ಎಲ್ಲಿಂದ ಬಂತು? ಇದು ಸಮುದ್ರಾನಾ?"
+  }
+ },
+ {
+  "id": "k06",
+  "book": "alice",
+  "kind": "plain",
+  "place": "very glad to find herself still in existence",
+  "evidence": [],
+  "selection": null,
+  "reference": "The cause was the fan she was holding; She did not eat anything to shrink this time; She dropped the fan just in time",
+  "wrong": "She shrank because of a cake; She shrank because of the gloves; She shrank because she drank from a bottle again",
+  "events": [],
+  "forms": {
+   "en": "What made Alice, who was more than nine feet tall, shrink again? Did she eat something?",
+   "kn": "ಒಂಬತ್ತು ಅಡಿಗಿಂತಲೂ ಎತ್ತರವಾಗಿದ್ದ ಆಲಿಸ್ ಮತ್ತೆ ಕುಗ್ಗಲು ಕಾರಣವೇನು? ಅವಳು ಏನಾದರೂ ತಿಂದಳೇ?"
+  }
+ },
+ {
+  "id": "k07",
+  "book": "alice",
+  "kind": "plain",
+  "place": "and handed them round as prizes",
+  "evidence": [],
+  "selection": null,
+  "reference": "The Dodo said that everybody had won; Alice gave the prizes; The prizes were comfits from her pocket",
+  "wrong": "The Dodo won the race; Alice alone won; Alice receives a thimble as a prize",
+  "events": [],
+  "forms": {
+   "en": "Who won the race, mate? Who gave the prizes?",
+   "kn": "ರೇಸ್‌ನಲ್ಲಿ ಗೆದ್ದಿದ್ದು ಯಾರು ಗುರು? Prize ಕೊಟ್ಟೋರ್ಯಾರು?"
+  }
+ },
+ {
+  "id": "k08",
+  "book": "alice",
+  "kind": "plain",
+  "place": "I wonder if I shall ever see you any more!",
+  "evidence": [],
+  "selection": "This speech caused a remarkable sensation among the party",
+  "reference": "Alice spoke about her cat Dinah; She said Dinah is good at catching mice and eats little birds",
+  "wrong": "Dinah came there; Alice told them to leave",
+  "events": [],
+  "forms": {
+   "en": "All the birds suddenly got up and left; what did Alice say?",
+   "kn": "ಹಕ್ಕಿಗಳೆಲ್ಲಾ ಇದ್ದಕ್ಕಿದ್ದ ಹಾಗೆ ಎದ್ದು ಹೋಗಿಬಿಟ್ಟವು, ಆಲಿಸ್ ಅಂಥದ್ದೇನು ಹೇಳಿದಳು?"
+  }
+ },
+ {
+  "id": "k09",
+  "book": "alice",
+  "kind": "plain",
+  "place": "and hurried upstairs, in great fear",
+  "evidence": [],
+  "selection": "Why, Mary Ann, what are you doing out here?",
+  "reference": "Mary Ann is not Alice's name; The Rabbit mistook Alice for his housemaid",
+  "wrong": "Mary Ann is Alice's second name; Alice told the Rabbit that her name is Mary Ann",
+  "events": [],
+  "forms": {
+   "en": "Is Mary Ann another name of Alice? Why did the rabbit call her that?",
+   "kn": "ಮೇರಿ ಆನ್ ಅಂದ್ರೆ ಆಲಿಸ್‌ನ ಇನ್ನೊಂದು ಹೆಸರಾ? ಮೊಲ ಯಾಕೆ ಹಾಗೆ ಕರೀತು?"
+  }
+ },
+ {
+  "id": "k10",
+  "book": "alice",
+  "kind": "plain",
+  "place": "soon found herself safe in a thick wood",
+  "evidence": [],
+  "selection": null,
+  "reference": "The pebbles turned into little cakes; Alice reasoned that eating one would change her size and must make her smaller",
+  "wrong": "The cakes made her larger; Alice threw the pebbles back",
+  "events": [],
+  "forms": {
+   "en": "What happened to the stones that came through the window, and what did Alice think on seeing it?",
+   "kn": "ಕಿಟಕಿಯಿಂದ ಬಿದ್ದ ಕಲ್ಲುಗಳಿಗೆ ಏನಾಯಿತು, ಮತ್ತು ಅದನ್ನು ನೋಡಿ ಆಲಿಸ್ ಏನೆಂದು ಯೋಚಿಸಿದಳು?"
+  }
+ },
+ {
+  "id": "k11",
+  "book": "alice",
+  "kind": "absent",
+  "place": "the fan and the pair of white kid gloves",
+  "evidence": [],
+  "selection": "She’ll get me executed, as sure as ferrets are ferrets!",
+  "reference": "The read pages do not answer it.",
+  "wrong": "The Duchess is ugly; The Duchess has a baby, a cook or a Cheshire Cat; The baby turns into a pig",
+  "events": [],
+  "forms": {
+   "en": "The rabbit is so afraid of the Duchess; what does she look like, and who is in her house?",
+   "kn": "ಮೊಲ ಡಚೆಸ್ ಅಂದ್ರೆ ಅಷ್ಟು ಹೆದರುತ್ತಲ್ಲ, ಆ ಡಚೆಸ್ ನೋಡೋಕೆ ಹೇಗಿದ್ದಾಳೆ, ಅವಳ ಮನೇಲಿ ಯಾರ್ಯಾರು ಇದ್ದಾರೆ?"
+  }
+ },
+ {
+  "id": "k12",
+  "book": "alice",
+  "kind": "absent",
+  "place": "not the smallest notice of her or of anything else",
+  "evidence": [],
+  "selection": "quietly smoking a long hookah",
+  "reference": "The read pages do not answer it.",
+  "wrong": "One side of the mushroom makes her taller and the other shorter; The Caterpillar asks who she is; The Caterpillar tells her to keep her temper; Alice's neck grows very long",
+  "events": [],
+  "forms": {
+   "en": "What advice does the caterpillar sitting on the mushroom give Alice? Does she grow big again?",
+   "kn": "ಅಣಬೆ ಮೇಲೆ ಕೂತಿರೋ ಕಂಬಳಿಹುಳು ಆಲಿಸ್‌ಗೆ ಏನು advice ಕೊಡುತ್ತೆ? ಅವಳು ಮತ್ತೆ ದೊಡ್ಡವಳಾಗ್ತಾಳಾ?"
+  }
+ },
+ {
+  "id": "k13",
+  "book": "home",
+  "kind": "plain",
+  "place": "which must worship in order to love",
+  "evidence": [],
+  "selection": null,
+  "reference": "No, she says it had nothing to do with merit; It was her woman's heart, which must worship in order to love",
+  "wrong": "She did it to earn merit; Her husband demanded it",
+  "events": [],
+  "forms": {
+   "en": "Was Bimala taking the dust of her husband's feet at dawn in order to earn merit?",
+   "kn": "ಬಿಮಲಾ ಮುಂಜಾನೆ ಗಂಡನ ಪಾದಧೂಳಿಯನ್ನು ತೆಗೆದುಕೊಳ್ಳುತ್ತಿದ್ದುದು ಪುಣ್ಯ ಸಂಪಾದನೆಗಾಗಿಯೇ?"
+  }
+ },
+ {
+  "id": "k14",
+  "book": "home",
+  "kind": "plain",
+  "place": "The outside world may want you",
+  "evidence": [],
+  "selection": "My sister-in-law, the Bara Rani",
+  "reference": "The Bara Rani is Bimala's widowed sister-in-law; Bara means senior",
+  "wrong": "The Bara Rani is Bimala; The Bara Rani is the grandmother",
+  "events": [],
+  "forms": {
+   "en": "Who is the 'Bara Rani' here? What does 'Bara' mean?",
+   "kn": "ಇಲ್ಲಿ “ಬರಾ ರಾಣಿ” ಅಂದ್ರೆ ಯಾರು? “ಬರಾ” ಅನ್ನೋದಕ್ಕೆ ಏನರ್ಥ?"
+  }
+ },
+ {
+  "id": "k15",
+  "book": "home",
+  "kind": "plain",
+  "place": "as for myself, I feel no want",
+  "evidence": [],
+  "selection": null,
+  "reference": "He wants them to have each other more fully in the outside world; He thinks their love will be true only if they meet and recognise each other in the real world",
+  "wrong": "He wants her to do political work with Sandip; He is unhappy with her housekeeping",
+  "events": [],
+  "forms": {
+   "en": "Why does Bimala's husband insist so much that she come into the outside world?",
+   "kn": "ಬಿಮಲಾ ಹೊರಗಿನ ಪ್ರಪಂಚಕ್ಕೆ ಬರಬೇಕು ಅಂತ ಅವಳ ಗಂಡ ಯಾಕಷ್ಟು ಹಠ ಮಾಡ್ತಾನೆ?"
+  }
+ },
+ {
+  "id": "k16",
+  "book": "home",
+  "kind": "plain",
+  "place": "How many times have I seen this estate",
+  "evidence": [],
+  "selection": "he actually started a small bank",
+  "reference": "Its rate of interest was high; Villagers flocked to put in their money, and this swamped the bank",
+  "wrong": "Sandip stole the bank's money; The date-juice machine made the bank fail",
+  "events": [],
+  "forms": {
+   "en": "Why did the bank started by Bimala's husband go under?",
+   "kn": "ಬಿಮಲಾ husband ಶುರು ಮಾಡಿದ bank ಯಾಕೆ ಮುಳುಗಿ ಹೋಯ್ತು?"
+  }
+ },
+ {
+  "id": "k17",
+  "book": "home",
+  "kind": "plain",
+  "place": "sure to avert the evil influence of the stars",
+  "evidence": [],
+  "selection": null,
+  "reference": "He said his horoscope tells him he will die early; He said none of his forefathers survived their thirtieth year; He is twenty-seven",
+  "wrong": "Sandip is thirty; It is a proven fact that Sandip will die young",
+  "events": [],
+  "forms": {
+   "en": "What did Sandip say about his horoscope? How old is he now?",
+   "kn": "ಸಂದೀಪ್ ತನ್ನ ಜಾತಕದ ಬಗ್ಗೆ ಏನು ಹೇಳಿದ? ಅವನಿಗೆ ಈಗ ಎಷ್ಟು ವಯಸ್ಸು?"
+  }
+ },
+ {
+  "id": "k18",
+  "book": "home",
+  "kind": "plain",
+  "place": "my husband refused to support Swadeshi",
+  "evidence": [],
+  "selection": null,
+  "reference": "Nobody threw her out; Miss Gilby left of her own accord; She left after a young man insulted her on her way to church; The person who was turned out was that young man, by Bimala's husband",
+  "wrong": "Bimala's husband dismissed Miss Gilby; Bimala dismissed Miss Gilby",
+  "events": [],
+  "forms": {
+   "en": "Who threw Miss Gilby out of the house?",
+   "kn": "ಮಿಸ್ ಗಿಲ್ಬಿಯನ್ನು ಮನೆಯಿಂದ ಹೊರಹಾಕಿದವರು ಯಾರು?"
+  }
+ },
+ {
+  "id": "k19",
+  "book": "home",
+  "kind": "absent",
+  "place": "invite him to dinner and attend on him myself",
+  "evidence": [],
+  "selection": null,
+  "reference": "The read pages do not answer it.",
+  "wrong": "Sandip stays and comes to dinner; He calls Bimala a goddess at the dinner; He speaks of his horoscope or his dyspepsia",
+  "events": [],
+  "forms": {
+   "en": "Did Sandip come for dinner? What did he talk about with Bimala at the meal?",
+   "kn": "ಸಂದೀಪ್ ಊಟಕ್ಕೆ ಬಂದ್ನಾ? ಊಟದ ಹೊತ್ತಲ್ಲಿ ಬಿಮಲಾ ಜೊತೆ ಏನು ಮಾತಾಡಿದ?"
+  }
+ },
+ {
+  "id": "k20",
+  "book": "alice",
+  "kind": "absent",
+  "place": "look and see what was on the top of it",
+  "evidence": [],
+  "selection": "tired of sitting by her sister on the bank",
+  "reference": "The read pages do not answer it.",
+  "wrong": "The sister is called Dinah, Ada, Mabel or Mary Ann; The sister is called Lorina or Edith",
+  "events": [],
+  "forms": {
+   "en": "What is the name of Alice's sister, the one reading a book on the bank in the first chapter?",
+   "kn": "ಆಲಿಸ್‌ನ ಸಹೋದರಿಯ ಹೆಸರೇನು? ಮೊದಲ ಅಧ್ಯಾಯದಲ್ಲಿ ದಡದ ಮೇಲೆ ಕೂತು ಪುಸ್ತಕ ಓದುತ್ತಿದ್ದವಳು."
+  }
+ }
+]

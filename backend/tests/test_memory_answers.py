@@ -82,7 +82,7 @@ def test_a_later_answer_shows_an_earlier_memory(
     assert reader.request(
         "POST", f"/explanations/{answer['explanation_event_id']}/audio"
     ).is_success
-    assert sarvam.calls("/text-to-speech")[-1]["text"].endswith(NOTE)
+    assert sarvam.calls("/text-to-speech/stream")[-1]["text"].endswith(NOTE)
 
 
 def test_the_model_sees_the_question_of_the_reader_and_its_translation(
