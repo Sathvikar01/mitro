@@ -57,6 +57,10 @@ one was real. The new tests fail on the code before the corrections.
 | An error code of the service could bring reader text to the log | Only a name such as `invalid_api_key_error` passes |
 | The trace named steps that did not start, and a ready answer showed a wish | Both are corrected |
 
+The hosted tests then showed a fault of Phase 6.3. The state of a briefing scene was read with two
+queries. A claim of another tab between them gave a short briefing, without a second payment. One
+query reads it now, and a test puts the claim at that moment.
+
 ## What was not checked
 
 - The query for memories with a selection now has the original English words of the book in place of
