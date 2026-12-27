@@ -20,7 +20,9 @@ from mitro.db import Connection
 MAX_CONTEXT_CHARS = 9000
 TOP_PASSAGES = 7
 WINDOW = 2  # Neighbours on each side.
-RECENT = 60  # The last passages, when a search finds nothing. `MAX_CONTEXT_CHARS` cuts them.
+RECENT = (
+    60  # The last passages with text, when a search finds nothing. `MAX_CONTEXT_CHARS` cuts them.
+)
 _RANK_CONSTANT = 20
 
 _COLUMNS = "p.id, p.seq, p.content, p.kind, c.title as chapter_title"
@@ -50,6 +52,12 @@ where book_id = %(book)s and seq <= %(limit)s and kind in ('text', 'verse')
   and embedding is not null
 order by embedding operator(extensions.<=>) %(vector)s::extensions.vector
 limit 25
+"""
+
+_RECENT = """
+select seq from passages
+where book_id = %(book)s and seq <= %(limit)s and kind in ('text', 'verse')
+order by seq desc limit %(most)s
 """
 
 
@@ -150,9 +158,8 @@ async def search(
     if not best:
         # The words do not match, and the vectors or the translation failed. Most questions are
         # about the last pages, so the answer can still come from the book.
-        recent = range(limit_seq, max(0, limit_seq - RECENT), -1)
-        found = await load(conn, book_id, list(recent), limit_seq=limit_seq)
-        return found if any(p.kind in ("text", "verse") for p in found) else []
+        recent = await (await conn.execute(_RECENT, {**params, "most": RECENT})).fetchall()
+        wanted = [row["seq"] for row in recent]
     return await load(conn, book_id, wanted, limit_seq=limit_seq)
 
 

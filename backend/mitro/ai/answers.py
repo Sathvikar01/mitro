@@ -110,7 +110,12 @@ async def answer_question(
     log = CallLog()
     async with db.reader_tx(reader_id) as conn:
         book = await get_book(conn, reader_id, book_id)
-        limit = max(1, book["furthest_seq"] or 1)
+        limit = book["furthest_seq"] or 0  # 0: the reader has not opened the book.
+        # A new try keeps the place of the first one, also when the reader has read on since then.
+        before = await events.find(conn, reader_id, f"question:{question.key}")
+        place = before["payload"].get("furthest_seq") if before else None
+        if place:
+            limit = min(limit, place)
         finished = book["completed_at"] is not None
         selected = await _load_selection(conn, book_id, question.selections)
         quote = "\n".join(text for _, text in selected) or None
@@ -125,7 +130,7 @@ async def answer_question(
                 preset=question.preset,
                 selection=quote,
                 transcript_event_id=question.transcript_event_id,
-                furthest_seq=limit,
+                furthest_seq=place or max(1, limit),
             ),
             f"question:{question.key}",
             book_id=book_id,
@@ -312,6 +317,8 @@ async def _produce(
     attempts = 0
     if passages:  # Without them, no reply of the model could pass the checks.
         checked, attempts = await write(passages, wishes, candidates, MAX_GENERATIONS)
+    else:  # The ready sentence uses no memory, so none is shown.
+        wishes, shown = [], []
     if checked and checked.status == "not_in_text" and selected and route == "explain_selection":
         # The selection was not enough. Search the rest of what the reader has read, once.
         wider_query = await ready.alone()

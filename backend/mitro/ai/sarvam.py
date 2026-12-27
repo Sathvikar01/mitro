@@ -32,7 +32,10 @@ TTS_PER_CHARACTER = 2 / 1000
 TRANSLATE_PER_CHARACTER = 2 / 1000
 
 # What one request holds before it starts, in INR. Each is above the normal cost of all its calls.
-HOLD_ANSWER = 0.2
+# The longest path of an answer has four long calls: the answer, its correction, the wider search
+# and the answer without notes. With about 5,000 tokens in and 1,100 out for each, that is 0.31.
+# The small calls for the notes and the vectors add less than 0.05.
+HOLD_ANSWER = 0.4
 HOLD_SCENE = 0.05
 HOLD_CONNECTION = 0.1
 HOLD_MEMORY = 0.1
