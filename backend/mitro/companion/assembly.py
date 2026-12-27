@@ -24,6 +24,11 @@ _PLACE = {
     "kn": "ನೀವು {title} ಪುಸ್ತಕದಲ್ಲಿ, {chapter} ಅಧ್ಯಾಯದಲ್ಲಿ ನಿಲ್ಲಿಸಿದ್ದೀರಿ.",
     "hi": "आप {title} में, {chapter} अध्याय पर रुके थे।",
 }
+_SHORT_PLACE = {
+    "en": "You stopped in {title}.",
+    "kn": "ನೀವು {title} ಪುಸ್ತಕದಲ್ಲಿ ನಿಲ್ಲಿಸಿದ್ದೀರಿ.",
+    "hi": "आप {title} में रुके थे।",
+}
 # After a long time away: a welcome, and no word about how long it was.
 _BACK = {
     "en": "Welcome back to {title}. Your place is kept, in the chapter {chapter}.",
@@ -106,6 +111,7 @@ def build(facts: Facts, language: str) -> tuple[list[dict[str, Any]], UUID | Non
         parts.append(_part("scene", facts.scene["scene"], {"quotes": quotes}))
     elif facts.line:
         text = _LINE[language].format(quote=facts.line["quote"])
+        text = re.sub(r"“(“.*)”$", r"\1", text, flags=re.S)  # The book brings its own marks.
         parts.append(_part("line", text, {"quotes": [facts.line]}))
     if facts.note:
         parts.append(_part("memory", facts.note["said"], {"memory_id": str(facts.note["id"])}))
@@ -116,7 +122,7 @@ def build(facts: Facts, language: str) -> tuple[list[dict[str, Any]], UUID | Non
         assert facts.scene is not None
         parts.append(_part("question", facts.scene["question"], None))
     parts.append(_time(facts, language))
-    parts = _fit(parts, language)
+    parts = _fit(parts, facts, language)
     used = facts.note is not None and any(p["kind"] == "memory" for p in parts)
     return parts, facts.note["id"] if facts.note and used else None
 
@@ -125,12 +131,15 @@ def _part(kind: str, text: str, evidence: dict[str, Any] | None) -> dict[str, An
     return {"kind": kind, "text": text, "evidence": evidence}
 
 
-def _fit(parts: list[dict[str, Any]], language: str) -> list[dict[str, Any]]:
-    """Too long to listen to: the numbers go first, then half of the scene, then the reminder."""
+def _fit(parts: list[dict[str, Any]], facts: Facts, language: str) -> list[dict[str, Any]]:
+    """Too long to listen to: the numbers go first, then half of the scene, then the chapter's
+    name, then the reminder. The plan is the last thing to go."""
     if spoken_seconds(parts, language) > MAX_SECONDS:
         parts = [p for p in parts if p["kind"] != "progress"]
     if spoken_seconds(parts, language) > MAX_SECONDS:
         parts = [_shorter(p) if p["kind"] == "scene" else p for p in parts]
+    if spoken_seconds(parts, language) > MAX_SECONDS:
+        parts = [{**parts[0], "text": _SHORT_PLACE[language].format(title=facts.title)}, *parts[1:]]
     for extra in ("memory", "plan"):
         if spoken_seconds(parts, language) > MAX_SECONDS:
             parts = [p for p in parts if p["kind"] != extra]
@@ -138,12 +147,12 @@ def _fit(parts: list[dict[str, Any]], language: str) -> list[dict[str, Any]]:
 
 
 def _shorter(part: dict[str, Any]) -> dict[str, Any]:
-    """The first sentence of the scene, only when each sentence has its own quotation."""
+    """The first sentence of the scene. Its quotation comes first when each sentence has one."""
     sentences = re.split(r"(?<=[.!?।])\s+", part["text"].strip())
     quotes = part["evidence"]["quotes"]
-    if len(sentences) != 2 or len(quotes) != 2:
-        return part
-    return _part("scene", sentences[0], {"quotes": quotes[:1]})
+    if len(sentences) == len(quotes):
+        quotes = quotes[:1]
+    return _part("scene", sentences[0], {"quotes": quotes})
 
 
 def _place(facts: Facts, language: str) -> dict[str, Any]:

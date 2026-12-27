@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { CorrectMemory, correctMemory } from "@/components/correct-memory";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { ApiError, getAudio, messageOf } from "@/lib/api";
-import { clock, placeIn } from "@/lib/today";
+import { clock, inMarks, placeIn } from "@/lib/today";
 import type { Briefing, BriefingPart } from "@/lib/types";
 
 const PROOF =
@@ -27,7 +27,7 @@ export function BriefingView({
   briefing: Briefing;
   onHide: () => void;
   /** Asks for the story part at a new place. It fails with a reason that the reader can read. */
-  onStory: () => Promise<unknown>;
+  onStory: () => Promise<Briefing>;
   /** Something behind the briefing changed, so the server makes a new one. */
   onChanged: () => void;
 }) {
@@ -39,7 +39,9 @@ export function BriefingView({
     setStory("writing");
     setProblem(null);
     try {
-      await onStory();
+      const next = await onStory();
+      if (next.story !== "ready")
+        setProblem("Mitro could not write a story part that your pages prove.");
     } catch (error) {
       setProblem(messageOf(error));
     }
@@ -158,7 +160,7 @@ function Proof({
                   lang="en"
                   className={`font-book text-ink ${PROOF}`}
                 >
-                  “{quote}”
+                  {inMarks(quote)}
                 </Link>
               </li>
             ))}
@@ -246,7 +248,7 @@ function Player({ briefing, onGone }: { briefing: Briefing; onGone: () => void }
         setState("idle");
         // The briefing changed in another tab. The new one takes its place.
         if (error instanceof ApiError && error.status === 404) onGone();
-        else setProblem(`${messageOf(error)} The text below says the same.`);
+        else setProblem(messageOf(error));
         return;
       }
     }

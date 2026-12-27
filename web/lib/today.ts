@@ -13,6 +13,9 @@ export const todayPath = (book?: string) => `/companion/today${book ? `?book_id=
 export const visitEnds = (from: number, savedPlace: number, now: number) =>
   from < savedPlace ? now >= savedPlace : now <= savedPlace;
 
+/** A quotation that starts with the marks of the book gets no second pair. */
+export const inMarks = (quote: string) => (quote.startsWith("“") ? quote : `“${quote}”`);
+
 /** 75.4 gives "1:15". Before the sound is loaded, its length can be unknown. */
 export function clock(seconds: number | null | undefined): string {
   if (seconds == null || !Number.isFinite(seconds) || seconds < 0) return "0:00";

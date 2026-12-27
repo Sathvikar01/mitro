@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   clock,
+  inMarks,
   isTelegramLink,
   lastDays,
   placeIn,
@@ -89,5 +90,12 @@ describe("todayPath", () => {
   it("names a book only when the reader chose one", () => {
     expect(todayPath()).toBe("/companion/today");
     expect(todayPath("b")).toBe("/companion/today?book_id=b");
+  });
+});
+
+describe("inMarks", () => {
+  it("adds marks only when the book has none", () => {
+    expect(inMarks("Alice ran")).toBe("“Alice ran”");
+    expect(inMarks("“Oh!” said Alice")).toBe("“Oh!” said Alice");
   });
 });

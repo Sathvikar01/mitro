@@ -428,7 +428,7 @@ export function Reader({ book, at }: { book: BookWithChapters; at: number | null
           {kept !== null && (
             <div
               role="status"
-              className="bg-ground sticky top-15 z-20 mx-auto mb-8 flex max-w-[36rem] flex-wrap items-center gap-x-4 gap-y-1 rounded-lg px-4 py-2 text-[0.9375rem]"
+              className="bg-ground sticky top-13 z-20 mx-auto mb-8 flex max-w-[36rem] flex-wrap items-center gap-x-4 gap-y-1 rounded-lg px-4 py-2 text-[0.9375rem]"
             >
               <span>Your place in the book is kept.</span>
               <button

@@ -533,6 +533,11 @@ def test_a_long_briefing_is_cut_in_order_and_never_too_long(language: str) -> No
     assert parts[-1]["kind"] == "plan"
 
 
+def test_a_line_with_its_own_marks_has_no_second_pair() -> None:
+    line = {"seq": 3, "quote": "“Who are you?” said the Caterpillar."}
+    assert build(replace(FACTS, line=line), "en")[0][1]["text"].endswith(f"says: {line['quote']}")
+
+
 @pytest.mark.parametrize(
     ("content", "quote"),
     [
@@ -557,10 +562,13 @@ def test_the_saved_real_scenes_fit_the_new_briefing(case: dict[str, Any]) -> Non
         "question": old["question"]["text"],
     }
     note = {"id": uuid.uuid4(), "said": old["memory"]["text"]} if "memory" in old else None
-    parts, _ = build(replace(FACTS, scene=scene, note=note), language)
+    title = {"alice": "Alice's Adventures in Wonderland", "home": "The Home and the World"}
+    chapter = old["place"]["evidence"]["chapter_title"]
+    facts = replace(FACTS, title=title[case["book"]], chapter_title=chapter, scene=scene)
+    parts, _ = build(replace(facts, note=note), language)
     assert 20 <= spoken_seconds(parts, language) <= MAX_SECONDS
     assert {"place", "scene", "question", "plan"} <= {p["kind"] for p in parts}
-    again, _ = build(replace(FACTS, scene=scene, ask=False), language)
+    again, _ = build(replace(facts, ask=False), language)
     assert 15 <= spoken_seconds(again, language) <= MAX_SECONDS
 
 

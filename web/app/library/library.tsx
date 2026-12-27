@@ -186,6 +186,7 @@ function TodayView({
       body: { book_id: open!.id, story: true },
     });
     await mutate((now) => now && { ...now, briefing }, { revalidate: false });
+    return briefing;
   }
 
   const nothingToSay = writing.error instanceof ApiError && writing.error.status === 409;
