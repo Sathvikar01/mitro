@@ -23,6 +23,7 @@ LAST_STEP = "14"
 _BUTTONS = {
     "open": {"en": "Continue reading", "kn": "ಓದು ಮುಂದುವರಿಸಿ", "hi": "पढ़ना जारी रखें"},
     "story": {"en": "Story so far", "kn": "ಇಲ್ಲಿಯವರೆಗಿನ ಕಥೆ", "hi": "अब तक की कहानी"},
+    "page": {"en": "Open that page", "kn": "ಆ ಪುಟ ತೆರೆಯಿರಿ", "hi": "वह पन्ना खोलें"},
     "pause": {"en": "Pause for a week", "kn": "ಒಂದು ವಾರ ವಿರಾಮ", "hi": "एक हफ़्ते का विराम"},
 }
 # The number stands there once, as a fact. There is no blame, and no question why.
@@ -66,6 +67,18 @@ _ALMOST_ALL = {
 ALMOST_WORDS = 10 * WORDS_PER_MINUTE
 SHORT_CHAPTER = 5 * WORDS_PER_MINUTE  # The end of such a chapter is always near. That is no news.
 ALMOST_REST = 3  # Days between two such messages.
+_THEN = {
+    "en": "{weeks} weeks ago you marked this in {title}:\n{quote}",
+    "kn": "{weeks} ವಾರಗಳ ಹಿಂದೆ ನೀವು {title} ಪುಸ್ತಕದಲ್ಲಿ ಇದನ್ನು ಗುರುತಿಸಿದ್ದೀರಿ:\n{quote}",
+    "hi": "{weeks} हफ़्ते पहले आपने {title} में यह चुना था:\n{quote}",
+}
+_NOTE = {
+    "en": "Your note: {note}",
+    "kn": "ನಿಮ್ಮ ಟಿಪ್ಪಣಿ: {note}",
+    "hi": "आपका नोट: {note}",
+}
+HIGHLIGHT_REST = 7
+NOTE_CHARS = 600
 
 
 @dataclass(frozen=True, slots=True)
@@ -109,7 +122,7 @@ async def write_message(
     if kind == "away":
         return await _away(conn, day, about, app_url)
     if kind == "briefing":  # On some days a short message says more than a briefing.
-        return await _almost(conn, day, app_url)
+        return await _almost(conn, day, app_url) or await _old_highlight(conn, day, app_url)
     return None
 
 
@@ -142,6 +155,44 @@ async def _almost(conn: Connection, day: Day, app_url: str) -> Message | None:
     text = wording[language].format(minutes=minutes, chapter=chapter, title=facts.title)
     buttons = [open_button(app_url, language, book_id), story_button(language, book_id)]
     return Message("almost", about, text, buttons)
+
+
+async def _old_highlight(conn: Connection, day: Day, app_url: str) -> Message | None:
+    """Words that the reader marked three weeks ago or more, in this book or in a finished one. Each
+    comes once. Those with a note come first: the reader had a thought there."""
+    if await _rests(conn, day, "highlight", HIGHLIGHT_REST):
+        return None
+    marked = await (
+        await conn.execute(
+            "select h.id, h.quote, h.note, h.book_id, b.title, p.seq,"
+            " floor(extract(epoch from now() - h.created_at) / 604800)::int as weeks"
+            " from highlights h join books b on b.id = h.book_id"
+            " join passages p on p.id = h.passage_id"
+            " join reading_progress r on r.reader_id = h.reader_id and r.book_id = h.book_id"
+            " where h.reader_id = %s and h.created_at <= now() - interval '21 days'"
+            " and (h.book_id = %s or r.completed_at is not null)"
+            " and trim(h.quote) <> '' and not exists (select 1 from deliveries d"
+            "  where d.reader_id = h.reader_id and d.kind = 'highlight'"
+            "  and d.about = h.id::text and d.status in ('sent', 'unknown'))"
+            " order by h.note is null, h.created_at, h.id limit 1",
+            (day.reader, day.book["id"]),
+        )
+    ).fetchone()
+    if marked is None:
+        return None
+    language, note = day.language, (marked["note"] or "").strip()
+    quote = quoted(marked["quote"])
+    text = _THEN[language].format(weeks=marked["weeks"], title=marked["title"], quote=quote)
+    if note:
+        if len(note) > NOTE_CHARS:
+            note = note[: NOTE_CHARS + 1].rsplit(maxsplit=1)[0][:NOTE_CHARS] + "…"
+        text += f"\n\n{_NOTE[language].format(note=note)}"
+    page = f"{app_url}/read/{marked['book_id']}?at={marked['seq']}"
+    buttons = [(_BUTTONS["page"][language], page)]
+    if marked["book_id"] == day.book["id"]:  # A message speaks about one book only.
+        text += f"\n\n{place_and_time(await facts_of(conn, day), language)}"
+        buttons.append(open_button(app_url, language, day.book["id"]))
+    return Message("highlight", str(marked["id"]), text, buttons)
 
 
 async def _away(conn: Connection, day: Day, step: str | None, app_url: str) -> Message | None:

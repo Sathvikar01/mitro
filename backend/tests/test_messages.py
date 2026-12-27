@@ -488,3 +488,101 @@ def test_no_end_is_told_when_it_is_not_near(
     sarvam.chat = [brief()]
     run_tick(reader)
     assert last_kind(sql, reader) == "briefing"
+
+
+# An old highlight -------------------------------------------------------------------------
+
+
+def days_of_reading(
+    reader: Reader, sarvam: FakeSarvam, sql: Any, book: str, days: int
+) -> list[str]:
+    """The reader reads the same page each day. The kinds of the messages, in order."""
+    kinds = []
+    for _ in range(days):
+        reader.read_to(book, "torn letter")
+        next_day(sql, reader)
+        sarvam.chat = [brief()]
+        run_tick(reader)
+        kinds.append(last_kind(sql, reader))
+    return kinds
+
+
+def test_an_old_highlight_comes_back_once_with_its_note(
+    reader: Reader, sarvam: FakeSarvam, telegram: FakeTelegram, book: str, sql: Any
+) -> None:
+    link(reader, chat_id())
+    marked = mark(reader, book, "the evening power cut", "This is my street in summer.")
+    next_day(sql, reader, 30)
+    before = len(sarvam.requests)
+    assert days_of_reading(reader, sarvam, sql, book, 1) == ["highlight"]
+    assert telegram.text == (
+        "4 weeks ago you marked this in The Lamp of Hampi:\n“the evening power cut”\n\n"
+        "Your note: This is my street in summer.\n\n"
+        "You stopped in The Lamp of Hampi, in CHAPTER TWO. In about 2 minutes you can finish this"
+        " chapter and start the next one."
+    )
+    seq = next(p["seq"] for p in reader.passages(book) if "power cut" in p["content"])
+    assert telegram.buttons["Open that page"].endswith(f"/read/{book}?at={seq}")
+    assert len(sarvam.requests) == before
+    about = sql("select about from deliveries where reader_id = %s", reader.id)
+    assert about == [{"about": marked}]
+    assert "highlight" not in days_of_reading(reader, sarvam, sql, book, 8)
+
+
+def test_old_highlights_come_one_a_week_and_a_note_goes_first(
+    reader: Reader, sarvam: FakeSarvam, telegram: FakeTelegram, book: str, sql: Any
+) -> None:
+    link(reader, chat_id())
+    mark(reader, book, "the parrot on the wall")
+    next_day(sql, reader)
+    mark(reader, book, "a brass lamp", "Like the one of my grandmother.")
+    next_day(sql, reader, 25)
+    mark(reader, book, "green ink")  # Too new.
+    kinds = days_of_reading(reader, sarvam, sql, book, 1)
+    assert "a brass lamp" in telegram.text
+    kinds += days_of_reading(reader, sarvam, sql, book, 7)
+    assert kinds == ["highlight", *["briefing"] * 6, "highlight"]
+    assert "the parrot on the wall" in telegram.text and "Your note" not in telegram.text
+
+
+def test_an_old_highlight_of_another_book_waits_until_that_book_is_finished(
+    reader: Reader, sarvam: FakeSarvam, telegram: FakeTelegram, book: str, sql: Any
+) -> None:
+    link(reader, chat_id())
+    other = reader.import_story(long_book())
+    reader.read_to(other, "In part 2 of ONE")
+    mark(reader, other, "In part 2 of ONE")
+    next_day(sql, reader, 30)
+    assert days_of_reading(reader, sarvam, sql, book, 1) == ["briefing"]
+    sql("update reading_progress set completed_at = now() - interval '9 days'"
+        " where reader_id = %s and book_id = %s", reader.id, other)  # fmt: skip
+    assert days_of_reading(reader, sarvam, sql, book, 1) == ["highlight"]
+    assert telegram.text.endswith("you marked this in The Long Lamp:\n“In part 2 of ONE”")
+    assert list(telegram.buttons) == ["Open that page"]
+
+
+def test_a_very_long_note_is_cut_between_words(
+    reader: Reader, sarvam: FakeSarvam, telegram: FakeTelegram, book: str, sql: Any
+) -> None:
+    link(reader, chat_id())
+    mark(reader, book, "a brass lamp", "remember " * 400)
+    next_day(sql, reader, 22)
+    days_of_reading(reader, sarvam, sql, book, 1)
+    note = telegram.text.split("Your note: ")[1].split("\n\n")[0]
+    assert note.endswith("remember…") and 580 < len(note) <= 601
+
+
+def test_a_highlight_of_someone_else_never_comes(
+    reader: Reader, sarvam: FakeSarvam, telegram: FakeTelegram, book: str, sql: Any,
+    shared_book: str, new_reader: Callable[[], Reader],
+) -> None:  # fmt: skip
+    other = new_reader()
+    other.read_to(shared_book, "brass lamp")
+    mark(other, shared_book, "a brass lamp", "My secret.")
+    next_day(sql, other, 30)
+    link(reader, chat_id())
+    reader.read_to(shared_book, "torn letter")
+    next_day(sql, reader)
+    sarvam.chat = [brief()]
+    run_tick(reader)
+    assert last_kind(sql, reader) == "briefing" and "secret" not in str(telegram.calls)
