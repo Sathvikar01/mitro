@@ -122,7 +122,7 @@ export function Reader({ book, at }: { book: BookWithChapters; at: number | null
       last = seq;
       here.current = { id: current.dataset.passage!, seq };
       if (kept !== null) {
-        if (!visitEnds(at!, kept, seq)) return;
+        if (!visitEnds(target.seq, kept, seq)) return;
         setKept(null);
       }
       moveTo(current.dataset.passage!, "read");
@@ -135,7 +135,7 @@ export function Reader({ book, at }: { book: BookWithChapters; at: number | null
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", onScroll);
     };
-  }, [chapter, target, moveTo, kept, at]);
+  }, [chapter, target, moveTo, kept]);
 
   const goTo = useCallback(
     (seq: number, passageId?: string, flash = true) => {
@@ -158,7 +158,8 @@ export function Reader({ book, at }: { book: BookWithChapters; at: number | null
       const loaded = await send<Chapter>("GET", path);
       setOrdinal(next.ordinal);
       setTarget({ seq: next.first_seq, flash: false });
-      if (kept !== null && movement === "read" && !visitEnds(at!, kept, next.first_seq)) return;
+      if (kept !== null && movement === "read" && !visitEnds(target.seq, kept, next.first_seq))
+        return;
       setKept(null);
       moveTo(loaded.passages[0].id, movement);
     } catch (problem) {

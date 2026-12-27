@@ -4,7 +4,7 @@ import { Trash2 } from "lucide-react";
 import Link from "next/link";
 import { type ReactNode, useState } from "react";
 import { toast } from "sonner";
-import useSWR from "swr";
+import useSWR, { useSWRConfig } from "swr";
 
 import { Loading, Problem } from "@/components/loading";
 import { BriefingView } from "@/components/today/briefing";
@@ -62,6 +62,7 @@ export function Library() {
   function choose(book: Book) {
     setChosen(book.id);
     window.scrollTo({ top: 0, behavior: "instant" });
+    focusOn("open-book");
   }
 
   const list = (title: string, items: Book[], onChoose?: (book: Book) => void) =>
@@ -126,6 +127,10 @@ export function Library() {
   );
 }
 
+/** The button that the reader pressed goes away, so the focus goes to what came for it. */
+const focusOn = (id: string) =>
+  requestAnimationFrame(() => document.getElementById(id)?.focus({ preventScroll: true }));
+
 /** The open book first. The briefing and the week join it when they are ready. */
 function TodayView({
   books,
@@ -138,11 +143,13 @@ function TodayView({
   chosen: boolean;
   onRemove: () => void;
 }) {
+  const path = todayPath(chosen ? open?.id : undefined);
+  const { mutate: mutateAny } = useSWRConfig();
   const {
     data: today,
     error,
     mutate,
-  } = useSWR<Today>(todayPath(chosen ? open?.id : undefined), getWithPlace, {
+  } = useSWR<Today>(path, getWithPlace, {
     dedupingInterval: 0,
     keepPreviousData: true, // The week stays on the page when another book comes to the top.
     shouldRetryOnError: false,
@@ -172,10 +179,14 @@ function TodayView({
     void mutate();
   };
 
+  // For the book of this moment: the reader can choose another one before the reply comes.
+  const change = (part: Partial<Today>) =>
+    mutateAny<Today>(path, (now) => now && { ...now, ...part }, { revalidate: false });
+
   async function hide(hidden: boolean) {
     try {
       await send("PUT", "/companion/briefing/hidden", { body: { book_id: open!.id, hidden } });
-      await mutate((now) => now && { ...now, hidden }, { revalidate: false });
+      await change({ hidden });
     } catch (problem) {
       toast.error(messageOf(problem));
     }
@@ -185,7 +196,8 @@ function TodayView({
     const briefing = await send<Briefing>("POST", "/companion/briefing", {
       body: { book_id: open!.id, story: true },
     });
-    await mutate((now) => now && { ...now, briefing }, { revalidate: false });
+    await change({ briefing });
+    focusOn("briefing");
     return briefing;
   }
 
@@ -281,7 +293,9 @@ function ContinueReading({
   const line = stopped?.kind === "heading" ? chapter?.passages[1] : stopped;
   return (
     <section className="bg-page rounded-lg px-6 py-8 sm:px-12 sm:py-10">
-      <h2 className="font-book text-3xl leading-tight">{book.title}</h2>
+      <h2 id="open-book" tabIndex={-1} className="font-book text-3xl leading-tight outline-none">
+        {book.title}
+      </h2>
       <p className="text-ink-soft mt-1">
         You stopped in {book.current_chapter_title}, chapter {book.current_chapter} of{" "}
         {book.chapter_count}.

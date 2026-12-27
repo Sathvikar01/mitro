@@ -1,0 +1,30 @@
+ok   desktop a returning reader sees a complete briefing, for one paid text and no sound
+ok   desktop play, pause and play again make the sound once
+ok   desktop a quotation opens its page and the saved place stays
+ok   desktop the briefing opens the book at the exact saved place
+ok   desktop a wrong memory is corrected inside the briefing, for free
+ok   desktop the time of the reader changes the plan
+ok   desktop another open book has its own briefing
+ok   desktop a hidden briefing stays hidden and can come back
+ok   desktop a late reply for one book does not change the other book
+ok   desktop a refused story part and lost sound leave a readable briefing
+ok   desktop after nine days, the reader is welcome and hears no count
+     paid texts for the new reader: 2
+ok   desktop a new reader starts a book and gets a small true briefing
+ok   desktop a Kannada briefing is complete and fits
+all steps passed
+ok   phone a returning reader sees a complete briefing, for one paid text and no sound
+ok   phone play, pause and play again make the sound once
+ok   phone a quotation opens its page and the saved place stays
+ok   phone the briefing opens the book at the exact saved place
+ok   phone a wrong memory is corrected inside the briefing, for free
+ok   phone the time of the reader changes the plan
+ok   phone another open book has its own briefing
+ok   phone a hidden briefing stays hidden and can come back
+ok   phone a late reply for one book does not change the other book
+ok   phone a refused story part and lost sound leave a readable briefing
+ok   phone after nine days, the reader is welcome and hears no count
+     paid texts for the new reader: 2
+ok   phone a new reader starts a book and gets a small true briefing
+ok   phone a Kannada briefing is complete and fits
+all steps passed

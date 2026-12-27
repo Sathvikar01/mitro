@@ -135,6 +135,23 @@ _PLAN = {
 }
 
 
+async def plan_left(
+    conn: Connection, plan: dict[str, Any], current_seq: int
+) -> dict[str, int] | None:
+    """The minutes and words that are left of a plan, when the reader has begun it."""
+    if current_seq <= plan["from_seq"]:
+        return None
+    row = await (
+        await conn.execute(
+            "select coalesce(sum(array_length(regexp_split_to_array(trim(content), '\\s+'), 1)),"
+            " 0)::int as words from passages where book_id = %s and seq between %s and %s",
+            (plan["book_id"], current_seq, plan["to_seq"]),
+        )
+    ).fetchone()
+    assert row is not None
+    return {"words": row["words"], "minutes": max(2, round(row["words"] / WORDS_PER_MINUTE))}
+
+
 def plan_text(plan: dict[str, Any], language: str) -> str:
     whole, part = _PLAN[language]
     words = max(50, round(plan["words"] / 50) * 50)

@@ -24,6 +24,7 @@ from mitro.companion.assembly import (
     Facts,
     build,
     line_at,
+    sentences,
     spoken_seconds,
     spoken_title,
 )
@@ -393,6 +394,20 @@ def test_two_requests_at_once_pay_once(reader: Reader, sarvam: FakeSarvam, book:
     assert sounds == [b"ID3audio"] * 3 and len(sarvam.calls("/text-to-speech")) == 1
 
 
+def test_a_tab_that_waited_for_failed_audio_does_not_pay_again(
+    reader: Reader, sarvam: FakeSarvam, book: str, sql: Any
+) -> None:
+    sarvam.chat = [brief()]
+    path = f"/companion/briefings/{make(reader)['id']}/audio"
+    sql("update briefings set audio_claimed_at = clock_timestamp() where reader_id = %s", reader.id)
+    with ThreadPoolExecutor(1) as pool:
+        waits = pool.submit(lambda: reader.request("POST", path).status_code)
+        time.sleep(1)
+        sql("update briefings set audio_claimed_at = null where reader_id = %s", reader.id)
+        assert waits.result() == 503
+    assert sarvam.calls("/text-to-speech") == []
+
+
 def test_failed_audio_can_be_asked_for_again(reader: Reader, sarvam: FakeSarvam, book: str) -> None:
     sarvam.chat = [brief()]
     path = f"/companion/briefings/{make(reader)['id']}/audio"
@@ -531,6 +546,32 @@ def test_a_long_briefing_is_cut_in_order_and_never_too_long(language: str) -> No
     assert [p["kind"] for p in parts][:3] == ["place", "scene", "memory"] and used == note["id"]
     assert len(parts[1]["evidence"]["quotes"]) == 1
     assert parts[-1]["kind"] == "plan"
+
+
+def test_a_short_title_does_not_end_a_sentence() -> None:
+    assert sentences("Mr. Darcy left. She laughed.") == ["Mr. Darcy left.", "She laughed."]
+    assert len(sentences("Why does Mr. Darcy refuse to dance?")) == 1
+    said = "Mr. Darcy refuses to dance with Elizabeth. " + "She laughs with her friend. " * 12
+    scene = {"scene": said.strip(), "quotes": [{"seq": 1, "quote": "a"}], "question": "Why?"}
+    note = {"id": uuid.uuid4(), "said": "You noted: “I would laugh too.”"}
+    parts, _ = build(replace(FACTS, scene=scene, note=note), "en")
+    assert parts[1]["text"] == "Mr. Darcy refuses to dance with Elizabeth."
+
+
+@pytest.mark.parametrize("language", ["en", "kn", "hi"])
+def test_a_scene_that_cannot_be_cut_gives_its_place_to_the_line(language: str) -> None:
+    scene = {"scene": "word " * 83 + "end.", "quotes": [], "question": "Who " + "x" * 190 + "?"}
+    line = {"seq": 40, "quote": "The lamp was still warm when Meera came back to the temple steps."}
+    parts, _ = build(replace(FACTS, scene=scene, line=line), language)
+    assert spoken_seconds(parts, language) <= MAX_SECONDS
+    assert [p["kind"] for p in parts] == ["place", "line", "plan"]
+
+
+def test_a_begun_plan_tells_only_what_is_left() -> None:
+    plan = {"minutes": 15, "words": 2700, "ends_chapter": True}
+    parts, _ = build(replace(FACTS, plan=plan, plan_left={"minutes": 3, "words": 500}), "en")
+    assert "about 500 words" in parts[-1]["text"] and "3 minutes" in parts[-1]["text"]
+    assert parts[-1]["evidence"]["minutes"] == 15
 
 
 def test_a_line_with_its_own_marks_has_no_second_pair() -> None:
@@ -854,6 +895,16 @@ def test_an_old_code_does_nothing(reader: Reader, telegram: FakeTelegram, sql: A
         " where reader_id = %s", reader.id)  # fmt: skip
     update(reader, chat_id(), text=f"/start {code}")
     assert reader.ok("GET", "/companion/settings")["telegram"]["linked"] is False
+
+
+def test_a_hidden_briefing_is_not_sent(
+    reader: Reader, sarvam: FakeSarvam, telegram: FakeTelegram, book: str, sql: Any
+) -> None:
+    link(reader, chat_id())
+    due(sql, reader)
+    reader.ok("PUT", "/companion/briefing/hidden", json={"book_id": book, "hidden": True})
+    assert run_tick(reader)["sent"] == 0
+    assert paid(sarvam) == 0 and sarvam.calls("/text-to-speech") == []
 
 
 def test_a_due_briefing_is_sent_once(

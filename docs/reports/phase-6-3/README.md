@@ -1,0 +1,100 @@
+# Phase 6.3: daily briefing and reading continuity
+
+27 December 2026. Branch `phase-6-3-briefing`. Not merged and not deployed. Cost of this phase: ₹0.
+
+## What was wrong before
+
+| Finding | Effect |
+| --- | --- |
+| A new day, place or language paid for a new model text | The same scene was paid again |
+| Two requests at the same moment could each pay | Double cost |
+| A failed model text left only the place and the time | A generic briefing with no reason to go on |
+| The time sentence ignored the reader's own minutes | No plan that fits the day |
+| Remarks and questions had no rest | The same hook on many days |
+| Only the book read last had a briefing | Other open books had none |
+| A quotation link moved the saved place | "Continue" opened the wrong page |
+| No way to hide a briefing or correct a remark in it | The reader had to look for the memory page |
+
+## What a briefing is now
+
+Place, one supported detail, a reason to go on, a plan for the reader's minutes, and a button that
+opens the saved place. The model writes only the scene and the question. The prompt `brief_v1` did
+not change. All other sentences are plain code and have their proof beside them.
+
+- **No fitting remark:** the briefing gives the progress in the book.
+- **No scene** (limit, failure, new reader): it quotes the line at the place.
+- **Seven days away or more:** it says welcome back. It does not count the days or blame the reader.
+- **Repetition:** a used remark or question rests for seven days.
+- **Corrected or deleted remark:** the briefing is made again, for free, from the saved scene.
+- **Cost:** one automatic scene a day for each book, at most three tries. Sound only after Listen.
+
+## Checks
+
+| Check | Result |
+| --- | --- |
+| Browser walkthrough, desktop | 13 of 13 steps, [log](walkthrough.txt) |
+| Browser walkthrough, phone | 13 of 13 steps, same log |
+| 10 saved real briefings, built again without a model | 26.4 to 33.9 s, estimated from the text |
+| The same 10 on the next day | 24.3 to 33.6 s |
+| The same 10 without a scene | 24.6 to 31.6 s |
+
+The walkthrough uses the real API, a local database and a fake Sarvam with saved replies. An earlier
+run of both sizes at the same time failed (3 steps and 1 step), because both used the same fake
+replies and counters. Run the sizes one after the other:
+
+```
+cd backend && uv run python tests/walk_server.py
+cd web && node e2e/briefing.mjs desktop <folder>
+cd web && node e2e/briefing.mjs phone <folder>
+```
+
+| Returning reader | Long absence |
+| --- | --- |
+| ![Returning reader](1-returning-desktop.png) | ![Nine days away](8-long-absence-desktop.png) |
+
+| Correct a remark | No sound, no story |
+| --- | --- |
+| ![Correct a remark](4-correct-desktop.png) | ![No sound and no story](7-no-sound-no-story-desktop.png) |
+
+| New reader | Kannada | A quotation keeps the place |
+| --- | --- | --- |
+| ![New reader](9-new-reader-phone.png) | ![Kannada](10-kannada-phone.png) | ![Quotation](3-quotation-phone.png) |
+
+## Independent review
+
+A separate Opus 5.6 agent, which did not write the code, read it. It found no high defect, 4 medium
+and 9 low ones. A planned second review by Astra 6.3 stopped on a usage limit after 22 seconds and
+gave no findings, so there was only one review, by the same model family that wrote the code.
+
+| Finding | Result |
+| --- | --- |
+| A late reply for one book changed the card of another book | Fixed, with a browser step |
+| "Mr." counted as a sentence: a cut scene could be only "Mr." | Fixed, with a test |
+| "Mr." in a question refused a correct, paid text | Fixed, with a test |
+| A very long scene could pass 35 seconds | Fixed: the line of the book takes its place |
+| Requests at the same moment could pass the daily number of scenes | Fixed: counted again under the lock |
+| A begun plan told the words of the whole plan | Fixed, with a test |
+| Old progress after a jump back | Fixed |
+| "At your place" quoted another place after a jump | Fixed: no quotation there |
+| A second visit from a citation could move the saved place | Fixed, with a test |
+| A tab that waited for failed sound paid again | Fixed, with a test |
+| Telegram sent a briefing that the reader had hidden | Fixed, with a test |
+| Keyboard focus was lost after two buttons | Fixed; the browser step checks one of them |
+| A plan made in the same few milliseconds as a briefing can be missed | Open: rare, and the next place or day corrects it |
+
+## Remaining defects and limits
+
+- No person outside the project tested this. Nothing here shows that readers return more often.
+- No live check with the paid model or the real voice. The spoken length is an estimate.
+- No native speaker checked the fixed Kannada and Hindi sentences.
+- The model still writes weak questions and has language faults, mostly in Kannada and Hindi.
+- The scene repeats when the reader opens the same place on a later day.
+- A briefing without a scene can be shorter than 20 seconds when the line at the place is short, or
+  after a jump ahead.
+- A long scene can push the remark out of the briefing (1 of the 10 saved ones).
+- Telegram was tested only with a mocked bot.
+
+## To deploy, after approval
+
+1. Apply `supabase/migrations/20261227090000_briefing_return.sql`. It only adds tables and a column.
+2. Deploy the code. Without the migration, the briefing gives an error.

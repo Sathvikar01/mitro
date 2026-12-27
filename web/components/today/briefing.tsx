@@ -63,7 +63,7 @@ export function BriefingView({
   return (
     <section aria-labelledby="briefing" className="border-rule mt-8 border-t pt-6">
       <div className="flex max-w-[38rem] items-center justify-between gap-4">
-        <h3 id="briefing" className="text-lg">
+        <h3 id="briefing" tabIndex={-1} className="text-lg outline-none">
           Your briefing for today
         </h3>
         <Button variant="ghost" size="lg" className="text-ink-soft text-base" onClick={onHide}>

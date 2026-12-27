@@ -23,7 +23,13 @@ import httpx
 from mitro.ai import speech
 from mitro.ai.sarvam import SarvamClient
 from mitro.companion import settings as prefs
-from mitro.companion.briefing import make_briefing, speak_briefing, spoken_text
+from mitro.companion.briefing import (
+    get_day,
+    is_hidden,
+    make_briefing,
+    speak_briefing,
+    spoken_text,
+)
 from mitro.companion.replies import reply
 from mitro.config import Settings
 from mitro.db import Connection, Database
@@ -306,6 +312,10 @@ async def _deliver(
         return not may
 
     try:
+        async with db.reader_tx(reader) as conn:
+            day = await get_day(conn, reader, None)
+            if day and await is_hidden(conn, day):
+                return "skipped", "hidden"
         briefing = await make_briefing(db, sarvam, reader)
         words = _TEXT["resume"][briefing["language"]]
         link = (words, f"{telegram.settings.app_url}/read/{briefing['book_id']}")

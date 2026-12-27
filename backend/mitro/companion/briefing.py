@@ -29,8 +29,8 @@ from mitro.ai.validation import (
     find_citations,
     latin_names,
 )
-from mitro.companion.assembly import Facts, build, line_at, spoken_text
-from mitro.companion.plan import get_plan
+from mitro.companion.assembly import Facts, build, line_at, sentences, spoken_text
+from mitro.companion.plan import get_plan, plan_left
 from mitro.companion.settings import get_settings as companion_settings
 from mitro.companion.settings import local_day, open_book
 from mitro.db import Connection, Database
@@ -132,6 +132,9 @@ async def _save(conn: Connection, day: Day) -> dict[str, Any]:
     where = await _where(conn, book["id"], book["current_seq"])
     notes = await _memories(conn, day, passages)
     scene = state["content"]
+    plan = await get_plan(conn, day.reader, book["id"], day.date)
+    # After a jump the reader stands at another place than the last line that they read.
+    here = passages and book["current_seq"] == day.place
     facts = Facts(
         title=book["title"],
         seq=book["current_seq"],
@@ -139,10 +142,11 @@ async def _save(conn: Connection, day: Day) -> dict[str, Any]:
         days_away=book["days_away"],
         **where,
         minutes=day.minutes,
-        plan=await get_plan(conn, day.reader, book["id"], day.date),
+        plan=plan,
+        plan_left=await plan_left(conn, plan, book["current_seq"]) if plan else None,
         scene=scene,
         ask=scene is not None and not await _was_asked(conn, day, scene["question"]),
-        line=line_at(passages[-1].seq, passages[-1].content) if passages else None,
+        line=line_at(passages[-1].seq, passages[-1].content) if here else None,
         note=notes[0] if notes else None,
     )
     parts, memory_id = build(facts, day.language)
@@ -181,11 +185,14 @@ async def find_briefing(conn: Connection, day: Day) -> dict[str, Any] | None:
             " from briefings f join books b on b.id = f.book_id"
             " where f.reader_id = %s and f.book_id = %s and f.local_date = %s"
             " and f.current_seq = %s and f.language = %s"
-            # After a jump, "I have read this" opens more of the book at the same place.
-            " and least(f.current_seq, f.furthest_seq) = %s",
-            (day.reader, book["id"], day.date, book["current_seq"], day.language, day.place),
+            # The progress, and what may be told, change with the furthest page.
+            " and f.furthest_seq = %s",
+            (
+                day.reader, book["id"], day.date, book["current_seq"], day.language,
+                book["furthest_seq"],
+            ),
         )
-    ).fetchone()
+    ).fetchone()  # fmt: skip
     if found is None:
         return None
     if any(p["kind"] == "scene" for p in found["parts"]):
@@ -228,9 +235,10 @@ async def _scene_state(conn: Connection, day: Day, passages: list[Passage]) -> d
     """The saved scene of this place, or whether one may be written now."""
     row = await (
         await conn.execute(
-            f"select state, content, attempts, (claimed_at at time zone %s)::date = %s as today"
+            f"select state, content, attempts, (claimed_at at time zone %s)::date = %s as today,"
+            " claimed_at > now() - make_interval(secs => %s) as fresh"
             f" from briefing_scenes where {_KEY}",
-            (day.timezone, day.date, *day.scene_key),
+            (day.timezone, day.date, CLAIM_SECONDS, *day.scene_key),
         )
     ).fetchone()
     spent = await (
@@ -243,8 +251,9 @@ async def _scene_state(conn: Connection, day: Day, passages: list[Passage]) -> d
     ).fetchone()
     assert spent is not None
     worth = sum(len(p.content.split()) for p in passages) >= MIN_SCENE_WORDS
-    tired = row is not None and row["today"] and row["attempts"] >= MAX_TRIES
-    may = worth and spent["tries"] < MAX_EACH_DAY and not (tired and row["state"] == "failed")
+    busy = row is not None and row["state"] == "writing" and row["fresh"]
+    tired = row is not None and row["today"] and row["attempts"] >= MAX_TRIES and not busy
+    may = worth and spent["tries"] < MAX_EACH_DAY and not tired
     if row and row["state"] == "ready":
         return {"content": row["content"], "story": "ready", "written_today": True}
     return {
@@ -259,7 +268,7 @@ async def _write_scene(
     db: Database, sarvam: SarvamClient, day: Day, passages: list[Passage]
 ) -> None:
     """Claim the place, then write. One request pays; another one waits for its result."""
-    claim = await _claim(db, sarvam, day)
+    claim = await _claim(db, sarvam, day, passages)
     if claim is None:
         return await _wait(db, day)
     log = CallLog()
@@ -285,7 +294,9 @@ async def _write_scene(
             )
 
 
-async def _claim(db: Database, sarvam: SarvamClient, day: Day) -> datetime | None:
+async def _claim(
+    db: Database, sarvam: SarvamClient, day: Day, passages: list[Passage]
+) -> datetime | None:
     async with db.reader_tx(day.reader) as conn:
         fresh = await conn.execute(
             f"select 1 from briefing_scenes where {_KEY} and (state = 'ready' or"
@@ -296,6 +307,8 @@ async def _claim(db: Database, sarvam: SarvamClient, day: Day) -> datetime | Non
             return None
         # This takes a lock for the reader, so two claims stand in a line until the commit.
         await enforce_limits(conn, day.reader, sarvam)
+        if (await _scene_state(conn, day, passages))["story"] != "available":
+            return None  # A request before this one in the line used the last try of the day.
         row = await (
             await conn.execute(
                 "insert into briefing_scenes as s (reader_id, book_id, place, language,"
@@ -492,7 +505,7 @@ def check_brief(raw: str, passages: list[Passage], language: str) -> CheckedBrie
             "No citation matched. Copy each quote exactly, word for word, from the named passage."
         )
     question = check_prose(sections["QUESTION"], language, 200, names)
-    if not question.endswith("?") or len(re.findall(r"[.!?।](?:\s|$)", question)) != 1:
+    if not question.endswith("?") or len(sentences(question)) != 1:
         raise InvalidAnswer("QUESTION must be one sentence that ends with a question mark.")
     if _FIRST_PERSON.search(f"{scene} {question}"):
         raise InvalidAnswer(
@@ -565,7 +578,9 @@ _NO_AUDIO = ApiError(503, "speech_unavailable", "Audio is not available now. Rea
 async def _claim_audio(
     db: Database, sarvam: SarvamClient, reader_id: UUID, briefing_id: UUID
 ) -> dict[str, Any]:
-    """The saved audio, or the right to make it. A second tab waits for the first."""
+    """The saved audio, or the right to make it. A second tab waits for the first, and when that
+    one fails, only a new press of the button pays again."""
+    waited = False
     for _ in range(round(WAIT_SECONDS / WAIT_STEP)):
         async with db.reader_tx(reader_id) as conn:
             row = await (
@@ -580,6 +595,8 @@ async def _claim_audio(
                 raise not_found("This briefing")
             if row["audio"]:
                 return row
+            if waited and not row["busy"]:
+                break
             if not row["busy"]:
                 await enforce_limits(conn, reader_id, sarvam)
                 claim = await (
@@ -591,6 +608,7 @@ async def _claim_audio(
                 ).fetchone()
                 assert claim is not None
                 return {**row, **claim}
+        waited = True
         await asyncio.sleep(WAIT_STEP)
     raise _NO_AUDIO
 

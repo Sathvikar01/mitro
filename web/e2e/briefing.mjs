@@ -188,6 +188,28 @@ await step("a hidden briefing stays hidden and can come back", async () => {
   await briefing().waitFor();
 });
 
+await step("a late reply for one book does not change the other book", async () => {
+  await page.route("**/companion/briefing/hidden", async (route) => {
+    await new Promise((done) => setTimeout(done, 1500));
+    await route.continue();
+  });
+  const late = page.waitForResponse("**/companion/briefing/hidden");
+  await button("Hide for today").click();
+  await button("Briefing for The Lamp of Hampi").click();
+  expect(
+    await page.evaluate(() => document.activeElement?.id === "open-book"),
+    "the focus is lost",
+  );
+  await briefing().getByText("You stopped in The Lamp of Hampi").waitFor();
+  await late;
+  await page.waitForTimeout(500);
+  await briefing().getByText("You stopped in The Lamp of Hampi").waitFor();
+  await page.unroute("**/companion/briefing/hidden");
+  await button("Briefing for Alice's Adventures in Wonderland").click();
+  await button("Show it again").click();
+  await briefing().waitFor();
+});
+
 await step("a refused story part and lost sound leave a readable briefing", async () => {
   const chapter = await me.api("GET", `/books/${me.alice}/chapters/8`);
   const passage_id = chapter.passages[6].id;

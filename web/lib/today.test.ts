@@ -83,6 +83,7 @@ describe("a visit to a quotation", () => {
     expect(visitEnds(4, 40, 40)).toBe(true);
     expect(visitEnds(60, 40, 61)).toBe(false);
     expect(visitEnds(60, 40, 40)).toBe(true);
+    expect(visitEnds(40, 40, 41)).toBe(true);
   });
 });
 
