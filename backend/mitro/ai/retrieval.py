@@ -198,7 +198,8 @@ async def search(
     best = sorted(scores, key=lambda seq: -scores[seq])[:TOP_PASSAGES]
     # Neighbours give a short line of dialogue its meaning. They obey the same limit.
     steps = [step * side for step in range(1, WINDOW + 1) for side in (-1, 1)]
-    wanted = best + [seq + step for step in steps for seq in best]
+    # The place of the reader comes first: without it, a plan looks like the end of the story.
+    wanted = [limit_seq, *best, *(seq + step for step in steps for seq in best)]
     return await load(conn, book_id, wanted, limit_seq=limit_seq)
 
 

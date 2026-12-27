@@ -75,7 +75,7 @@ def test_a_later_answer_shows_an_earlier_memory(
         "select payload from reader_events where event_id = %s", answer["explanation_event_id"]
     )[0]["payload"]
     # The saved answer has no words about the reader, so the note can disappear with its memory.
-    assert saved["prompt_version"] == "answer_v5"
+    assert saved["prompt_version"] == "answer_v7"
     assert "brass lamp?" not in json.dumps(saved)
     entry = reader.ok("GET", "/history")["questions"][0]
     assert entry["memories"] == answer["memories"]

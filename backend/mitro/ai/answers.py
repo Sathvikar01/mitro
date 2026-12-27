@@ -450,9 +450,15 @@ async def _generate(
     memories = bool(wishes or notes)
     language = question.answer_language
     prompt = MEMORY_ANSWER_PROMPT if memories else ANSWER_PROMPT
+    proof = route == "ask_book" and not memories
     messages = [
         {"role": "system", "content": answer_system_prompt(route, language, prompt, example)},
-        {"role": "user", "content": _user_message(asked, selected, passages, wishes, notes)},
+        {
+            "role": "user",
+            "content": _user_message(
+                asked, selected, passages, wishes, notes, None if finished else limit, proof
+            ),
+        },
     ]
     for attempt in range(1, budget + 1):
         try:
@@ -467,7 +473,7 @@ async def _generate(
                 UNAVAILABLE,
             ) from error
         try:
-            checked = check_answer(raw, sources, language, memories, bool(notes))
+            checked = check_answer(raw, sources, language, memories, bool(notes), proof)
             if checked.status == "declined_spoiler":
                 return CheckedAnswer("declined_spoiler", SPOILER_ANSWER[language]), attempt
             if checked.status == "from_memory":  # Its text is fixed, so there is nothing to check.
@@ -511,6 +517,7 @@ async def _generate(
 
 def _reason_code(reason: str) -> str:
     for marker, code in (
+        ("PROOF", "no_proof"),
         ("layout marks", "layout_marks"),
         ("layout", "bad_layout"),
         ("longer", "too_long"),
@@ -531,18 +538,35 @@ def _user_message(
     passages: list[Passage],
     wishes: list[Recalled],
     notes: list[Recalled],
+    limit: int | None = None,
+    proof: bool = False,
 ) -> str:
+    """`limit` is the reader's place. It is None when the reader finished the book."""
     parts = [
         f'<passage ref="P{i}" chapter="{inert(p.chapter_title)}">\n{inert(p.content)}\n</passage>'
         for i, p in enumerate(passages, start=1)
     ]
+    if limit and passages and passages[-1].seq == limit:
+        parts.append("(The reader stopped here. The book goes on, and they do not know how.)")
     if selected:
         parts.append(f"<selected>\n{inert(chr(10).join(t for _, t in selected))}\n</selected>")
     parts += [f"<wish>\n{inert(m.text)}\n</wish>" for m in wishes]
     if notes:
         parts.append(note_blocks(notes))
     parts.append(f"<question>\n{inert(question)}\n</question>")
+    if proof:
+        parts.append(_PROOF)
     return "\n\n".join(parts)
+
+
+# At the end, after the question: the model starts with its first idea, and then it keeps to it.
+_PROOF = """Write this line first, in English:
+PROOF: ref | 4 to 20 words copied from that passage | FULL, PLAN, PART or NONE
+FULL: these words say exactly what is asked. For a meaning, they show the use.
+PLAN: somebody only says, wants or expects it.
+PART: they are about another moment, amount, person or cause.
+NONE: no passage says it. Write "- | -" for the ref and the words.
+Only FULL allows STATUS: answered."""
 
 
 async def _record_correction(

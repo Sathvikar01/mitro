@@ -17,7 +17,7 @@ MAX_ANSWER_CHARS = 2400  # One Bulbul request accepts 2,500 characters.
 MIN_QUOTE_CHARS = 8
 MIN_RUN_WORDS = 6  # Words in a row that a joined quote must share with its source.
 
-_HEADING = re.compile(r"^\s*(STATUS|ANSWER|CITATIONS|NAMES|NOTES):\s*(.*)$")
+_HEADING = re.compile(r"^\s*(PROOF|STATUS|ANSWER|CITATIONS|NAMES|NOTES):\s*(.*)$")
 Status = Literal["answered", "from_memory", "not_in_text", "declined_spoiler"]
 _STATUSES = ("answered", "not_in_text", "declined_spoiler")
 _CITATION = re.compile(r"^\W*(?:(P\d{1,2})\b[\]\s]*[|:]?)?[\s|]*(.+)$")
@@ -95,6 +95,7 @@ def check_answer(
     language: str,
     memories: bool = False,
     notes: bool = False,
+    proof: bool = False,
 ) -> CheckedAnswer:
     """`memories` means that the model was shown wishes or notes of the reader, `notes` that it was
     shown notes. Then the reply also says for each note whether it belongs to the question."""
@@ -107,6 +108,11 @@ def check_answer(
         raise InvalidAnswer("The app keeps nothing about this from the reader. Use not_in_text.")
     if status == "from_memory":
         return CheckedAnswer("from_memory", FROM_MEMORY_ANSWER[language], [], names, fits)
+    if proof and status == "answered" and not re.search(r"\bFULL\W*$", sections["PROOF"].strip()):
+        raise InvalidAnswer(
+            "The PROOF line is missing, or it is not FULL. When no passage says exactly "
+            "what is asked, use not_in_text, and say what the passages do not tell."
+        )
     answer = re.sub(r"[ \t]+", " ", sections["ANSWER"]).strip()
     if status not in _STATUSES or not answer:
         raise InvalidAnswer("The reply did not follow the required layout.")
@@ -139,7 +145,7 @@ def _sections(raw: str) -> dict[str, str]:
     """Live replies leave out empty parts, repeat the lists, or put END on the NAMES line.
     Many Kannada and Hindi replies start with a draft before STATUS. Nobody sees it."""
     parts: dict[str, list[str]] = {"STATUS": [], "ANSWER": [], "CITATIONS": [], "NAMES": []}
-    parts["NOTES"] = []
+    parts["NOTES"], parts["PROOF"] = [], []
     current: list[str] | None = None
     for line in raw.strip().splitlines():
         text = re.sub(r"(^|\s)END\s*$", "", line)

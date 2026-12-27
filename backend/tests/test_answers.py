@@ -67,7 +67,7 @@ def test_kannada_question_about_a_selected_english_passage(
     explanation = events_of(sql, reader, "EXPLANATION_GENERATED")[0]
     assert (question["author"], explanation["author"]) == ("reader", "model")
     assert question["payload"]["question"] == QUESTION
-    assert explanation["payload"]["prompt_version"] == "answer_v1"
+    assert explanation["payload"]["prompt_version"] == "answer_v8"
     assert explanation["payload"]["question_event_id"] == str(question["event_id"])
 
 
@@ -153,6 +153,16 @@ def test_a_reply_that_is_not_english_is_recorded_as_invalid(
     assert [(r["status"], r["error_code"]) for r in rows] == [
         ("invalid_output", "query_not_english")
     ]
+
+
+def test_the_model_sees_where_the_reader_stopped(reader: Reader, sarvam: FakeSarvam) -> None:
+    book = reader.import_story()
+    reader.read_to(book, "three mangoes")
+    sarvam.chat = [cites("written in green ink", "The ink was green.")] * 2
+    reader.ask(book, "Which ink was it?", answer_language="en")
+    shown, _, rest = sarvam.prompts[0].partition("(The reader stopped here.")
+    assert rest
+    assert "three mangoes" in shown.rpartition("<passage")[2]
 
 
 def test_jumping_ahead_does_not_widen_the_context(reader: Reader, sarvam: FakeSarvam) -> None:
@@ -349,7 +359,7 @@ def test_cost_latency_and_tokens_are_recorded(reader: Reader, sarvam: FakeSarvam
     assert (row["input_tokens"], row["output_tokens"]) == (1000, 200)
     # 1000 tokens at 10 INR and 200 tokens at 25 INR for one million.
     assert float(row["cost_inr"]) == pytest.approx(0.015)
-    assert row["prompt_version"] == "answer_v1"
+    assert row["prompt_version"] == "answer_v8"
     usage = {u["service"]: u for u in reader.ok("GET", "/usage")}
     assert usage["chat"]["calls"] == 1
 

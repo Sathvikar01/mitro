@@ -8,6 +8,9 @@
 | `dream_v1.md` | Propose memories after a session | the same |
 | `dream_v2.md` | Replaces `dream_v1.md` since phase 2.1 | the same |
 | `answer_v5.md` | Replaces `answer_v4.md` since phase 6.1.1. It answers from the passages first, and then says for each note whether it belongs to the question | the same |
+| `answer_v6.md` | **Failed test, not released.** Would replace `answer_v1.md`: who acts, where the reader stopped, and one line of facts in English before the answer | the same |
+| `answer_v8.md` | **Failed test, not released.** It refuses many questions that the book answers. `answer_v6.md` with a line of proof in place of the facts | the same |
+| `answer_v7.md` | **Never run, not released.** The same change for `answer_v5.md` | the same |
 | `note_check_v1.md` | A second look at the notes that `answer_v5.md` chose | the same |
 | `brief_v1.md` | The scene and the question of a briefing | the same |
 | `connect_v1.md` | Suggest one link between two books | the same |
