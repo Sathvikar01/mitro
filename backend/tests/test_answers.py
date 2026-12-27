@@ -10,6 +10,8 @@ import psycopg
 import pytest
 from conftest import STORY, FakeSarvam, Reader, reply
 
+from mitro.ai import retrieval
+
 KANNADA = "ವಿದ್ಯುತ್ ಹೋದ ಕಾರಣ ಮೆಟ್ಟಿಲುಗಳು ಕತ್ತಲಾಗಿದ್ದವು, ಆದ್ದರಿಂದ ಮೀರಾ ದೀಪವನ್ನು ತಂದಳು."
 QUESTION = "ಮೀರಾ ದೀಪವನ್ನು ಏಕೆ ತಂದಳು?"
 CHAT = "/v2/chat/completions"
@@ -32,6 +34,20 @@ def select(passage: dict[str, Any], words: str) -> dict[str, Any]:
         "start_offset": start,
         "end_offset": start + len(words),
     }
+
+
+def remember(sql: Any, reader: Reader, book: str) -> None:
+    event = sql(
+        "insert into reader_events (reader_id, book_id, event_type, author, payload,"
+        " schema_version, idempotency_key) values (%s, %s, 'REFLECTION_RECORDED', 'reader',"
+        " %s::jsonb, 1, %s) returning event_id",
+        reader.id, book, json.dumps({"text": "The lamp is like ours."}), uuid.uuid4().hex,
+    )[0]["event_id"]  # fmt: skip
+    sql(
+        "insert into memories (reader_id, book_id, kind, text, event_ids)"
+        " values (%s, %s, 'episodic', 'The lamp is like the one at home.', %s)",
+        reader.id, book, [event],
+    )  # fmt: skip
 
 
 def events_of(sql: Any, reader: Reader, kind: str) -> list[dict[str, Any]]:
@@ -467,3 +483,129 @@ def test_unknown_selection_is_refused(reader: Reader) -> None:
     reader.read_to(book, "brass lamp")
     fake = {"passage_id": str(uuid.uuid4()), "start_offset": 0, "end_offset": 4}
     assert reader.ask(book, QUESTION, selections=[fake]).status_code == 404
+
+
+def test_one_question_is_translated_once_and_the_words_of_the_book_never(
+    reader: Reader, sarvam: FakeSarvam, sql: Any
+) -> None:
+    """The longest path: a memory is searched, and the selection is not enough."""
+    book = reader.import_story()
+    reader.read_to(book, "three mangoes")
+    remember(sql, reader, book)
+    first = reader.passages(book)[1]
+    sarvam.requests.clear()
+    sarvam.english = "Where should the mangoes go?"
+    sarvam.chat = [
+        reply("ಇಲ್ಲಿ ಇದು ಇಲ್ಲ.", status="not_in_text"),
+        cites("three mangoes to the river gate", "ಮಾವಿನ ಹಣ್ಣುಗಳನ್ನು ನದಿಯ ಬಾಗಿಲಿಗೆ ತರಬೇಕು."),
+    ]
+    question = "ಮಾವು ಎಲ್ಲಿಗೆ?"
+    answer = reader.ask(book, question, selections=[select(first, "brass lamp")])
+    assert (answer.json()["status"], answer.json()["attempts"]) == ("answered", 2)
+    assert [call["input"] for call in sarvam.calls("/translate")] == [question]
+    # The search for the memory still has the selected words, in both languages of the query.
+    texts = [text for call in sarvam.calls("/v2/embeddings") for text in call["input"]]
+    assert f"task: search result | query: {sarvam.english}\nbrass lamp" in texts
+
+
+def test_a_ready_answer_is_free_also_when_the_money_of_the_day_is_gone(
+    new_reader: Any, sarvam: FakeSarvam, sql: Any
+) -> None:
+    spender, other = new_reader(), new_reader()
+    book = other.import_story()
+    other.read_to(book, "brass lamp")
+    spent = sql(
+        "insert into model_calls (reader_id, request_id, service, model, status, latency_ms,"
+        " cost_inr) values (%s, gen_random_uuid(), 'tts', 'x', 'ok', 1, 500) returning id",
+        spender.id,
+    )[0]["id"]
+    try:
+        answer = other.ask(book, "How does the book end?", answer_language="en")
+        assert answer.json()["status"] == "declined_spoiler"
+        assert other.ask(book, QUESTION).json()["error"]["code"] == "daily_limit"
+    finally:
+        sql("delete from model_calls where id = %s", spent)
+
+
+@pytest.mark.parametrize("language", ["en", "kn", "hi"])
+def test_a_book_without_read_text_gets_a_ready_answer(
+    reader: Reader, sarvam: FakeSarvam, sql: Any, language: str
+) -> None:
+    book = reader.import_story()
+    sql("update passages set kind = 'heading' where book_id = %s and seq = 1", book)
+    reader.open(book)
+    answer = reader.ask(book, QUESTION, answer_language=language).json()
+    assert (answer["status"], answer["attempts"]) == ("not_in_text", 0)
+    assert answer["answer"] and sarvam.calls(CHAT) == []
+
+
+def test_a_search_without_a_result_uses_the_last_pages(reader: Reader, sarvam: FakeSarvam) -> None:
+    """Both services fail, and Kannada words match nothing in an English book."""
+    book = reader.import_story()
+    reader.read_to(book, "brass lamp")
+    down = httpx.Response(500, json={"error": {"code": "internal_server_error"}})
+    sarvam.fail = {"/translate": down, "/v2/embeddings": down}
+    sarvam.chat = [cites("carried a brass lamp")]
+    answer = reader.ask(book, QUESTION).json()
+    assert (answer["status"], answer["citations"][0]["quote"]) == (
+        "answered",
+        "carried a brass lamp",
+    )
+    assert "mangoes" not in sarvam.prompts[0]
+
+
+def test_a_book_that_was_never_opened_shows_no_text_to_the_model(
+    reader: Reader, sarvam: FakeSarvam, sql: Any
+) -> None:
+    book = reader.import_story()
+    sql("update passages set kind = 'text' where book_id = %s and seq = 1", book)
+    down = httpx.Response(500, json={"error": {"code": "internal_server_error"}})
+    sarvam.fail = {"/translate": down, "/v2/embeddings": down}
+    answer = reader.ask(book, QUESTION).json()
+    assert (answer["status"], answer["attempts"]) == ("not_in_text", 0)
+    assert sarvam.calls(CHAT) == []
+
+
+def test_headings_do_not_hide_the_last_read_text(
+    reader: Reader, sarvam: FakeSarvam, sql: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    book = reader.import_story()
+    last = reader.read_to(book, "Who lit this lamp")
+    sql("update passages set kind = 'heading' where id = %s", last["id"])
+    monkeypatch.setattr(retrieval, "RECENT", 1)
+    down = httpx.Response(500, json={"error": {"code": "internal_server_error"}})
+    sarvam.fail = {"/translate": down, "/v2/embeddings": down}
+    sarvam.chat = [cites("carried a brass lamp")]
+    assert reader.ask(book, QUESTION).json()["status"] == "answered"
+
+
+def test_a_new_try_keeps_the_place_of_the_first_one(
+    reader: Reader, sarvam: FakeSarvam, sql: Any
+) -> None:
+    book = reader.import_story()
+    reader.read_to(book, "brass lamp")
+    sarvam.fail = {CHAT: httpx.Response(403, json={"error": {"code": "invalid_api_key_error"}})}
+    assert reader.ask(book, QUESTION, idempotency_key="ask-key-2").status_code == 503
+    reader.read_to(book, "three mangoes")
+    sarvam.fail = {}
+    sarvam.chat = [cites("carried a brass lamp")]
+    again = reader.ask(book, QUESTION, idempotency_key="ask-key-2")
+    assert (again.status_code, again.json()["status"]) == (200, "answered")
+    assert "mangoes" not in sarvam.prompts[-1]
+    assert len(events_of(sql, reader, "QUESTION_ASKED")) == 1
+    other = reader.ask(book, "Who is Meera?", idempotency_key="ask-key-2")
+    assert other.json()["error"]["code"] == "idempotency_conflict"
+
+
+def test_a_ready_answer_shows_no_wish(reader: Reader, sarvam: FakeSarvam, sql: Any) -> None:
+    book = reader.import_story()
+    sql("update passages set kind = 'heading' where book_id = %s and seq = 1", book)
+    reader.open(book)
+    remember(sql, reader, book)
+    sql(
+        "insert into memories (reader_id, kind, text, event_ids) select reader_id, 'preference',"
+        " 'Please keep the answers short.', event_ids from memories where reader_id = %s",
+        reader.id,
+    )
+    answer = reader.ask(book, QUESTION).json()
+    assert (answer["status"], answer["memories"]) == ("not_in_text", [])
