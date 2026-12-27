@@ -22,7 +22,13 @@ from fastapi.testclient import TestClient
 from psycopg.rows import dict_row
 from pydantic import SecretStr
 
-from mitro.ai.prompts import MEMORY_ANSWER_PROMPT, NOTE_CHECK_PROMPT, OWN_WORDS_PROMPT, load
+from mitro.ai.prompts import (
+    MEMORY_ANSWER_PROMPT,
+    NOTE_CHECK_PROMPT,
+    OWN_WORDS_PROMPT,
+    QUERY_PROMPT,
+    load,
+)
 from mitro.ai.sarvam import CallLog, SarvamClient
 from mitro.config import Settings
 from mitro.ingestion import build_book, parse_file
@@ -153,7 +159,7 @@ class FakeSarvam:
         self.fail: dict[str, httpx.Response | Exception] = {}
         self.transcript = "ಮೀರಾ ದೀಪವನ್ನು ಏಕೆ ತಂದಳು?"
         self.transcript_language = "kn-IN"
-        self.english = "Why did Meera bring the lamp?"
+        self.english: str | httpx.Response = "Why did Meera bring the lamp?"
         self.requests: list[tuple[str, dict[str, Any]]] = []
 
     def __call__(self, request: httpx.Request) -> httpx.Response:
@@ -167,7 +173,9 @@ class FakeSarvam:
         if failure is not None:
             return failure
         if path == "/v2/chat/completions":
-            if _is(body, NOTE_CHECK_PROMPT):
+            if _is(body, QUERY_PROMPT):
+                reply = self.english
+            elif _is(body, NOTE_CHECK_PROMPT):
                 shown = re.findall(r'<note ref="(M\d+)"', body["messages"][1]["content"])
                 verdicts = "\n".join(f"{ref} | a lamp | YES" for ref in shown)
                 reply = verdicts if self.check is None else self.check
@@ -201,8 +209,6 @@ class FakeSarvam:
             return httpx.Response(200, content=b"ID3audio")
         if path == "/text-to-speech":
             return httpx.Response(200, json={"audios": [base64.b64encode(b"ID3audio").decode()]})
-        if path == "/translate":
-            return httpx.Response(200, json={"translated_text": self.english})
         if path == "/v2/embeddings":
             data = [{"index": i, "embedding": _vector(t)} for i, t in enumerate(body["input"])]
             return httpx.Response(200, json={"data": data, "usage": {"total_tokens": 10}})
@@ -214,13 +220,18 @@ class FakeSarvam:
     @property
     def prompts(self) -> list[str]:
         calls = self.calls("/v2/chat/completions")
-        others = (NOTE_CHECK_PROMPT, OWN_WORDS_PROMPT)
+        others = (NOTE_CHECK_PROMPT, OWN_WORDS_PROMPT, QUERY_PROMPT)
         return [c["messages"][1]["content"] for c in calls if not any(_is(c, p) for p in others)]
 
     @property
     def checks(self) -> list[str]:
         calls = self.calls("/v2/chat/completions")
         return [c["messages"][1]["content"] for c in calls if _is(c, NOTE_CHECK_PROMPT)]
+
+    @property
+    def rewritten(self) -> list[str]:
+        calls = self.calls("/v2/chat/completions")
+        return [c["messages"][1]["content"] for c in calls if _is(c, QUERY_PROMPT)]
 
     @property
     def routed(self) -> list[str]:

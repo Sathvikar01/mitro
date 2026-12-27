@@ -90,7 +90,7 @@ def test_the_model_sees_the_question_of_the_reader_and_its_translation(
 ) -> None:
     sarvam.chat, sarvam.pick = [cites(LAMP, KANNADA)], "M1"
     ask(reader, book, "ಮೀರಾ ದೀಪವನ್ನು ಏಕೆ ತಂದಳು?", answer_language="kn")
-    both = f"ಮೀರಾ ದೀಪವನ್ನು ಏಕೆ ತಂದಳು?\n(machine translation, names can be wrong: {sarvam.english})"
+    both = f"ಮೀರಾ ದೀಪವನ್ನು ಏಕೆ ತಂದಳು?\n(in English, written by a machine: {sarvam.english})"
     assert both in sarvam.prompts[-1]
     assert both in sarvam.checks[-1]
 

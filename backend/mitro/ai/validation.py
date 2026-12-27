@@ -136,7 +136,8 @@ def fitting(text: str) -> list[str] | None:
 
 
 def _sections(raw: str) -> dict[str, str]:
-    """Live replies leave out empty parts, repeat the lists, or put END on the NAMES line."""
+    """Live replies leave out empty parts, repeat the lists, or put END on the NAMES line.
+    Many Kannada and Hindi replies start with a draft before STATUS. Nobody sees it."""
     parts: dict[str, list[str]] = {"STATUS": [], "ANSWER": [], "CITATIONS": [], "NAMES": []}
     parts["NOTES"] = []
     current: list[str] | None = None
@@ -149,8 +150,6 @@ def _sections(raw: str) -> dict[str, str]:
             current.append(heading[2])
         elif current is not None:
             current.append(text)
-        elif text.strip():
-            raise InvalidAnswer("The reply did not follow the required layout.")
         if text != line:
             current = []  # Text after END belongs to no part.
     return {name: "\n".join(lines) for name, lines in parts.items()}

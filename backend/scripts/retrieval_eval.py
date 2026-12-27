@@ -34,9 +34,12 @@ async def main() -> None:
         await world.open(reach)
         queries = {}
         for row in rows:
-            english = retrieval.is_english(row["question"])
+            book = world.passages[row["book"]][0]["book_id"]
+            limit = world.find(row["book"], row["read_to"])["seq"]
+            async with world.db.reader_tx(uuid.uuid4()) as conn:
+                names = await retrieval.names_in(conn, book, limit)
             queries[row["id"]] = await retrieval.prepare_query(
-                row["question"], english, world.sarvam, CallLog()
+                row["question"], world.sarvam, CallLog(), names
             )
         for top, window in VARIANTS:
             retrieval.TOP_PASSAGES, retrieval.WINDOW = top, window
