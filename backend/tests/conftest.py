@@ -266,7 +266,9 @@ def reply(
     status: str = "answered",
     names: str = "",
 ) -> str:
-    return f"STATUS: {status}\nANSWER:\n{answer}\nCITATIONS:\n{citations}\nNAMES: {names}\nEND"
+    proof = "P1 | any words | FULL" if status == "answered" else "- | - | NONE"
+    head = f"PROOF: {proof}\nSTATUS: {status}"
+    return f"{head}\nANSWER:\n{answer}\nCITATIONS:\n{citations}\nNAMES: {names}\nEND"
 
 
 @pytest.fixture

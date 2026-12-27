@@ -450,12 +450,13 @@ async def _generate(
     memories = bool(wishes or notes)
     language = question.answer_language
     prompt = MEMORY_ANSWER_PROMPT if memories else ANSWER_PROMPT
+    proof = route == "ask_book" and not memories
     messages = [
         {"role": "system", "content": answer_system_prompt(route, language, prompt, example)},
         {
             "role": "user",
             "content": _user_message(
-                asked, selected, passages, wishes, notes, None if finished else limit
+                asked, selected, passages, wishes, notes, None if finished else limit, proof
             ),
         },
     ]
@@ -472,7 +473,7 @@ async def _generate(
                 UNAVAILABLE,
             ) from error
         try:
-            checked = check_answer(raw, sources, language, memories, bool(notes))
+            checked = check_answer(raw, sources, language, memories, bool(notes), proof)
             if checked.status == "declined_spoiler":
                 return CheckedAnswer("declined_spoiler", SPOILER_ANSWER[language]), attempt
             if checked.status == "from_memory":  # Its text is fixed, so there is nothing to check.
@@ -516,6 +517,7 @@ async def _generate(
 
 def _reason_code(reason: str) -> str:
     for marker, code in (
+        ("PROOF", "no_proof"),
         ("layout marks", "layout_marks"),
         ("layout", "bad_layout"),
         ("longer", "too_long"),
@@ -537,6 +539,7 @@ def _user_message(
     wishes: list[Recalled],
     notes: list[Recalled],
     limit: int | None = None,
+    proof: bool = False,
 ) -> str:
     """`limit` is the reader's place. It is None when the reader finished the book."""
     parts = [
@@ -551,7 +554,19 @@ def _user_message(
     if notes:
         parts.append(note_blocks(notes))
     parts.append(f"<question>\n{inert(question)}\n</question>")
+    if proof:
+        parts.append(_PROOF)
     return "\n\n".join(parts)
+
+
+# At the end, after the question: the model starts with its first idea, and then it keeps to it.
+_PROOF = """Write this line first, in English:
+PROOF: ref | 4 to 20 words copied from that passage | FULL, PLAN, PART or NONE
+FULL: these words say exactly what is asked. For a meaning, they show the use.
+PLAN: somebody only says, wants or expects it.
+PART: they are about another moment, amount, person or cause.
+NONE: no passage says it. Write "- | -" for the ref and the words.
+Only FULL allows STATUS: answered."""
 
 
 async def _record_correction(

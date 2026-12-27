@@ -330,6 +330,26 @@ def test_the_line_of_facts_never_reaches_the_reader() -> None:
     assert checked.answer == "The steps were dark."
 
 
+@pytest.mark.parametrize(
+    ("line", "good"),
+    [
+        ("PROOF: P1 | Meera carried a brass lamp | FULL\n", True),
+        ("PROOF: P1 | Meera carried a brass lamp | PLAN\n", False),
+        ("PROOF: - | - | NONE\n", False),
+        ("", False),
+    ],
+)
+def test_only_full_proof_allows_an_answer(line: str, good: bool) -> None:
+    raw = line + reply("The steps were dark.", "P1 | Meera carried a brass lamp").split("\n", 1)[1]
+    sources = {"P1": "Meera carried a brass lamp down the steps."}
+    if good:
+        assert check_answer(raw, sources, "en", proof=True).status == "answered"
+    else:
+        with pytest.raises(InvalidAnswer, match="PROOF"):
+            check_answer(raw, sources, "en", proof=True)
+    assert check_answer(raw, sources, "en").status == "answered"
+
+
 @pytest.mark.parametrize("prompt", ["answer_v6", "answer_v7"])
 def test_the_new_prompts_have_the_layout_and_the_limit(prompt: str) -> None:
     text = answer_system_prompt("ask_book", "kn", prompt)

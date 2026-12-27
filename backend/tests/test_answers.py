@@ -67,7 +67,7 @@ def test_kannada_question_about_a_selected_english_passage(
     explanation = events_of(sql, reader, "EXPLANATION_GENERATED")[0]
     assert (question["author"], explanation["author"]) == ("reader", "model")
     assert question["payload"]["question"] == QUESTION
-    assert explanation["payload"]["prompt_version"] == "answer_v6"
+    assert explanation["payload"]["prompt_version"] == "answer_v8"
     assert explanation["payload"]["question_event_id"] == str(question["event_id"])
 
 
@@ -359,7 +359,7 @@ def test_cost_latency_and_tokens_are_recorded(reader: Reader, sarvam: FakeSarvam
     assert (row["input_tokens"], row["output_tokens"]) == (1000, 200)
     # 1000 tokens at 10 INR and 200 tokens at 25 INR for one million.
     assert float(row["cost_inr"]) == pytest.approx(0.015)
-    assert row["prompt_version"] == "answer_v6"
+    assert row["prompt_version"] == "answer_v8"
     usage = {u["service"]: u for u in reader.ok("GET", "/usage")}
     assert usage["chat"]["calls"] == 1
 
