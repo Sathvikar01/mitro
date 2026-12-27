@@ -96,6 +96,9 @@ _L = r"(?:(?! ki )[^,?.!])*"
 _K = r"[^,?.!]*"
 _SURE = re.compile(
     rf"मैंने {_H}(?:क्या|कौन){_H} (?:कह|पूछ|सोच|लिख|बोल|बता|चुन|नोट|मार्क|महसूस){_H} (?:था|थी|थे)(?:\W|$)"
+    # "What comment did I make?" The noun is necessary: "what did I do" is not about words.
+    rf"|मैंने {_H}क्या {_H}(?:comment|opinion|remark|note|राय|टिप्पणी|कमेंट){_H} (?:किया|की|दिया|दी)"
+    r" (?:था|थी|थे)(?:\W|$)"
     rf"|\bmai?ne\b{_L}\bkya\b{_L}\b(?:kah|keh|pu+[ck]?ch|soch|likh|bol|bata|chun|note|mark){_L}"
     r"\bth[aie]\b"
     rf"|ನಾನ(?:ು|ೇ){_K}(?:ಏನ|ಯಾವ){_K}ದ್ದೆ|ನಾನೇನು {_K}ದ್ದೆ|\bna+nu?\b{_K}\by?enu?\b{_K}(?<!\bni)dde\b",
@@ -107,6 +110,13 @@ _POINTS = re.compile(r"\b(?:this|these|here|(?:the|that) (?:line|sentence|passag
 _NO_THING = re.compile(
     r"^\W*(?:any|none|nothing|this|here|(?:the |selected |last |first |this )*(?:lines?|note|"
     r"question|thing|reading|chapter|book))\W*$|\bI\b"
+)
+_EMPTY = re.compile(
+    r"about|after|again|already|also|asked?|because|been|before|being|comments?|could|does|earlier"
+    r"|feel|felt|from|give|given|have|into|just|know|like|little|made|make|marked|more|much|notes?"
+    r"|noted|opinion|people|person|please|question|really|remark|remember|remind|said|should|some"
+    r"|something|tell|than|that|their|them|then|there|these|they|thing|think|this|those|thought"
+    r"|told|very|want|were|what|when|where|which|while|will|with|would|write|written|wrote|your"
 )
 _LINES = re.IGNORECASE | re.MULTILINE
 
@@ -160,6 +170,8 @@ async def judge(
     else:
         known = {f"M{i}": row for i, row in enumerate(saved, start=1)}
         chosen = [known[ref] for ref in refs or [] if ref in known]
+        if not chosen and kind == "mine":
+            chosen = [row for row in saved if _same_thing(" ".join([thing, *questions]), row)]
     which = parts_of.get("WHICH", "").lower()
     mine = " ".join(q for q in questions if _MINE.search(q))
     if re.search(
@@ -179,6 +191,18 @@ def asks_for(questions: list[str], message: str = "") -> Asks:
     if any(mine) or (_SURE.search(message) and not _WHOM.search(message)):
         return "mine"
     return "both" if any(_REFERS.search(_QUOTED.sub(" ", q)) for q in questions) else "book"
+
+
+def _content(text: str) -> set[str]:
+    """The starts of the words that carry meaning. Names do not count: they are in many notes."""
+    words = re.findall(r"\b[a-z]{4,}", text)
+    return {word[:4] for word in words if not _EMPTY.fullmatch(word)}
+
+
+def _same_thing(asked: str, row: dict[str, Any]) -> bool:
+    """The model can refuse the right words, and "nothing is kept" is then false. Two shared words
+    are enough to show the reader their own words. One is not."""
+    return len(_content(asked) & _content(row["words"] or "")) >= 2
 
 
 def _place(row: dict[str, Any]) -> str:

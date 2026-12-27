@@ -221,6 +221,9 @@ def test_a_quote_needs_the_words_and_not_the_marks() -> None:
         (["What was it she said about the gate?"], "", "book"),
         (["What was said about the gate?"], "gate bagge naan en helidde", "mine"),
         (["What was said about the gate?"], "गेट के बारे में मैंने क्या कहा था?", "mine"),
+        (["What was the view on the ferry?"], "नाव पर मैंने क्या राय दी थी?", "mine"),
+        (["What was the ferry remark?"], "नाव के बारे में मैंने क्या remark किया था?", "mine"),
+        (["What happened to the ferry?"], "मैंने क्या किया था?", "book"),
     ],
 )
 def test_the_source_of_an_answer(questions: list[str], message: str, asks: str) -> None:
@@ -285,3 +288,35 @@ def test_a_question_that_takes_too_long_to_write_is_recorded(
     log, question = CallLog(), "ದೀಪ ಯಾಕೆ?"
     assert asyncio.run(retrieval._in_english(question, Slow(), log, [])) == question  # type: ignore[arg-type]
     assert [(r["status"], r["error_code"]) for r in log.rows] == [("error", "timeout")]
+
+
+@pytest.mark.parametrize(
+    ("asked", "words", "same"),
+    [
+        ("What did I say about burning the wooden bridge?", "They burned a good bridge!", True),
+        ("What did I say about the bridge?", "The bridge is a trap.", False),
+        ("What did I say about Meera and Basava?", "Meera and Basava should talk.", False),
+        ("What comment did I make about something?", "I would write something about that.", False),
+    ],
+)
+def test_two_shared_words_are_the_same_thing_and_names_do_not_count(
+    asked: str, words: str, same: bool
+) -> None:
+    assert intent._same_thing(asked, {"words": words}) is same
+
+
+def test_a_refused_note_with_the_same_words_is_shown() -> None:
+    rows = [
+        {"event_type": "REFLECTION_RECORDED", "words": words, "about": None, "chapter_title": None}
+        for words in ("They burned a good bridge for nothing.", "The ferry was late.")
+    ]
+
+    class Refuses:
+        async def chat(self, *_: Any, **__: Any) -> str:
+            return (
+                "QUESTION: What did I say about burning the bridge?\nTHING: burning the bridge\n"
+                "WHICH: all\nM1 | a waste | NO\nM2 | a ferry | NO"
+            )
+
+    judged = asyncio.run(intent.judge(Refuses(), CallLog(), "q", "", rows))  # type: ignore[arg-type]
+    assert judged is not None and judged.chosen == rows[:1]
