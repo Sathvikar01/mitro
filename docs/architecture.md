@@ -269,11 +269,18 @@ flowchart LR
   Way -->|stop| Off[Messages off]
 ```
 
-**Briefing.** One for each day, place and language. It has at most five parts: the place, two sentences
-about the last scene, one remark of the reader, an open question, and the time to the end of the
-chapter. The model writes only the scene and the question, and it does not see the remark. Each
-scene sentence needs a citation from a passage that the reader has read. Time and place are
-computed. When two replies fail, the briefing has only the fixed sentences.
+**Briefing.** One for each book, day, place and language, 20 to 35 seconds when it is spoken. It has the
+place, the last scene, one remark of the reader, an open question or the progress, and a plan for
+the reader's own minutes. The model writes only the scene and the question, and it does not see the
+remark. The scene needs citations from passages that the reader has read. All other sentences
+are plain code (`companion/assembly.py`).
+
+The paid scene is kept in `briefing_scenes`, one row for each reader, book, place, language and
+prompt version. A request claims the row before it calls the model, so two requests pay once. The
+briefing around it is free: a new day, a corrected remark or a new time makes a new briefing from
+the same scene. A remark or a question that was used rests for seven days. Without a scene (limit,
+failure, or a second place on the same day) the briefing quotes the line at the place. The sound is
+made only when the reader presses Listen, once for each briefing.
 
 **Plan.** The number of minutes becomes a number of words (180 a minute), and the stop is a paragraph
 end that the reader sees as a line in the book. No model is used.

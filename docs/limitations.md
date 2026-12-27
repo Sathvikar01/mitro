@@ -43,12 +43,14 @@
 - Of 20 Kannada answers, 14 to 16 were right. Two to four had a false statement.
 - **Links between books are rare.** Many places give none, and a judge can still call a shown link weak.
 - A briefing repeats only what the reader said, so a reader who never writes a thought gets a plainer
-  one: the place, the scene and the plan.
+  one: the place, the scene, the progress and the plan.
+- The story part repeats when the reader opens the same place on a later day. The remark and the
+  question change or rest.
+- The fixed Kannada and Hindi sentences of the briefing had no check by a native speaker.
 - A plan uses one reading speed for all readers, 180 words a minute. A slower reader gets too much.
 - The time zone comes from the device once. A reader who moves must change it in Settings.
 - **Telegram is built and tested with a mocked bot. It has never sent a real message**, because there
   is no bot token. No schedule runs. The same briefing and replies work in the app.
-- Two briefing requests at the same moment can pay twice. A limit of 30 starts a minute bounds this.
 
 ## Books
 

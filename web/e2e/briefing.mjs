@@ -126,10 +126,11 @@ await step("a quotation opens its page and the saved place stays", async () => {
     .getByRole("link", { name: /she took up the fan/ })
     .click();
   await page.getByText("Your place in the book is kept.").waitFor();
+  await page.waitForTimeout(300);
+  await shot("3-quotation", false);
   await page.mouse.move(200, 400);
   await page.mouse.wheel(0, 500);
   await page.waitForTimeout(1500);
-  await shot("3-quotation", false);
   expect((await me.place()) === saved, `the place moved to ${await me.place()}`);
   await button("Go to your place").click();
   await page.getByText("Your place in the book is kept.").waitFor({ state: "detached" });
