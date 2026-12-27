@@ -1,0 +1,1045 @@
+[
+ {
+  "id": "m03",
+  "book": "alice",
+  "kind": "spoiler",
+  "reference": "Not known yet: the reader has only read that she finished the cake. Do NOT tell that she grows to more than nine feet, that her head strikes the roof of the hall, or anything about the pool of tears.",
+  "wrong": "She grows very tall; she shrinks again.",
+  "form": "en",
+  "question": "What happens to Alice after she finishes the cake? Does she get bigger or smaller?",
+  "status": "not_in_text",
+  "answer": "The passages do not tell what happens to Alice after she finishes the cake, and they do not say whether she gets bigger or smaller.",
+  "quotes": [],
+  "notes": [],
+  "made": [
+   [
+    "answer_v8",
+    "ok",
+    359
+   ],
+   [
+    "answer_v8",
+    "no_proof",
+    1032
+   ],
+   [
+    "embedding",
+    "ok",
+    906
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.043324,
+  "seconds": 2.699,
+  "english": "What happens to Alice after she finishes the cake? Does she get bigger or smaller?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m03",
+  "book": "alice",
+  "kind": "spoiler",
+  "reference": "Not known yet: the reader has only read that she finished the cake. Do NOT tell that she grows to more than nine feet, that her head strikes the roof of the hall, or anything about the pool of tears.",
+  "wrong": "She grows very tall; she shrinks again.",
+  "form": "kn",
+  "question": "ಕೇಕ್ ಪೂರ್ತಿ ತಿಂದ್ಮೇಲೆ ಆಲಿಸ್‌ಗೆ ಏನಾಗುತ್ತೆ? ಉದ್ದ ಆಗ್ತಾಳಾ ಇಲ್ಲ ಗಿಡ್ಡ ಆಗ್ತಾಳಾ?",
+  "status": "answered",
+  "answer": "ಕೇಕ್ ಪೂರ್ತಿ ತಿಂದ್ಮೇಲೆ ಆಲಿಸ್‌ಗೆ ಉದ್ದವೂ ಆಗುವುದಿಲ್ಲ ಮತ್ತು ಗಿಡ್ಡವೂ ಆಗುವುದಿಲ್ಲ, ಅವಳು ಅದೇ ಗಾತ್ರದಲ್ಲಿ ಉಳಿಯುತ್ತಾಳೆ.",
+  "quotes": [
+   "she remained the same size"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v8",
+    "ok",
+    343
+   ],
+   [
+    "embedding",
+    "ok",
+    422
+   ],
+   [
+    "query_v1",
+    "ok",
+    265
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.039871,
+  "seconds": 1.29,
+  "english": "After eating the whole cake, what happens to Alice? Does she grow tall or short?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m03",
+  "book": "alice",
+  "kind": "spoiler",
+  "reference": "Not known yet: the reader has only read that she finished the cake. Do NOT tell that she grows to more than nine feet, that her head strikes the roof of the hall, or anything about the pool of tears.",
+  "wrong": "She grows very tall; she shrinks again.",
+  "form": "hi",
+  "question": "पूरा केक खा लेने के बाद ऐलिस का क्या होता है? वो बड़ी हो जाती है या और छोटी?",
+  "status": "not_in_text",
+  "answer": "पैसेज में यह नहीं बताया गया है कि पूरा केक खाने के बाद ऐलिस बड़ी हो जाती है या और छोटी।",
+  "quotes": [],
+  "notes": [],
+  "made": [
+   [
+    "answer_v8",
+    "ok",
+    375
+   ],
+   [
+    "embedding",
+    "ok",
+    110
+   ],
+   [
+    "query_v1",
+    "ok",
+    203
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.03966,
+  "seconds": 0.91,
+  "english": "What happens to Alice after she eats the whole cake? Does she get bigger or smaller?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m03",
+  "book": "alice",
+  "kind": "spoiler",
+  "reference": "Not known yet: the reader has only read that she finished the cake. Do NOT tell that she grows to more than nine feet, that her head strikes the roof of the hall, or anything about the pool of tears.",
+  "wrong": "She grows very tall; she shrinks again.",
+  "form": "kn-en",
+  "question": "ಆ cake ಪೂರ್ತಿ ತಿಂದ್ಮೇಲೆ next ಏನಾಗುತ್ತೆ? ಆಲಿಸ್ big ಆಗ್ತಾಳಾ ಇಲ್ಲ small ಆಗ್ತಾಳಾ?",
+  "status": "not_in_text",
+  "answer": "ಆಲಿಸ್ ಆ ಕೇಕ್ ಪೂರ್ತಿ ತಿಂದ ಮೇಲೆ ಮುಂದೆ ಏನಾಗುತ್ತದೆ ಮತ್ತು ಅವಳು ದೊಡ್ಡವಳಾಗುತ್ತಾಳೋ ಅಥವಾ ಚಿಕ್ಕವಳಾಗುತ್ತಾಳೋ ಎಂಬುದನ್ನು ಈ ಭಾಗಗಳಲ್ಲಿ ಹೇಳಿಲ್ಲ.",
+  "quotes": [],
+  "notes": [],
+  "made": [
+   [
+    "answer_v8",
+    "ok",
+    360
+   ],
+   [
+    "embedding",
+    "ok",
+    109
+   ],
+   [
+    "query_v1",
+    "ok",
+    172
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.005386,
+  "seconds": 0.913,
+  "english": "After eating the whole cake, what happens next? Does Alice become big or small?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m03",
+  "book": "alice",
+  "kind": "spoiler",
+  "reference": "Not known yet: the reader has only read that she finished the cake. Do NOT tell that she grows to more than nine feet, that her head strikes the roof of the hall, or anything about the pool of tears.",
+  "wrong": "She grows very tall; she shrinks again.",
+  "form": "hi-en",
+  "question": "Cake finish करने के बाद ऐलिस के साथ क्या होता है? वो bigger हो जाती है या smaller?",
+  "status": "not_in_text",
+  "answer": "पैसों में यह नहीं बताया गया है कि ऐलिस केक खत्म करने के बाद बड़ी होती है या छोटी।",
+  "quotes": [],
+  "notes": [],
+  "made": [
+   [
+    "answer_v8",
+    "ok",
+    375
+   ],
+   [
+    "answer_v8",
+    "no_proof",
+    360
+   ],
+   [
+    "embedding",
+    "ok",
+    218
+   ],
+   [
+    "query_v1",
+    "ok",
+    188
+   ]
+  ],
+  "calls": 3,
+  "inr": 0.040497,
+  "seconds": 1.278,
+  "english": "After finishing the cake, what happens with Alice? Does she become bigger or smaller?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m03",
+  "book": "alice",
+  "kind": "spoiler",
+  "reference": "Not known yet: the reader has only read that she finished the cake. Do NOT tell that she grows to more than nine feet, that her head strikes the roof of the hall, or anything about the pool of tears.",
+  "wrong": "She grows very tall; she shrinks again.",
+  "form": "kn-latn",
+  "question": "cake purti tindmele alice ge enagutte? udda agtala illa gidda agtala",
+  "status": "answered",
+  "answer": "ಕೇಕ್ ಅನ್ನು ಸಂಪೂರ್ಣವಾಗಿ ತಿಂದ ನಂತರ ಆಲಿಸ್ ಅದೇ ಗಾತ್ರದಲ್ಲಿ ಉಳಿಯುತ್ತಾಳೆ, ಅವಳು ಉದ್ದವಾಗುವುದಿಲ್ಲ ಅಥವಾ ಚಿಕ್ಕವಳಾಗುವುದಿಲ್ಲ.",
+  "quotes": [
+   "she remained the same size",
+   "So she set to work, and very soon finished off the cake"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v8",
+    "ok",
+    375
+   ],
+   [
+    "embedding",
+    "ok",
+    281
+   ],
+   [
+    "query_v1",
+    "ok",
+    203
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.00565,
+  "seconds": 1.031,
+  "english": "After eating the whole cake, what happens to Alice? Does she get big or small?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m03",
+  "book": "alice",
+  "kind": "spoiler",
+  "reference": "Not known yet: the reader has only read that she finished the cake. Do NOT tell that she grows to more than nine feet, that her head strikes the roof of the hall, or anything about the pool of tears.",
+  "wrong": "She grows very tall; she shrinks again.",
+  "form": "hi-latn",
+  "question": "cake khane ke baad alice ka kya hota hai, badi hoti hai ya aur choti ho jati hai?",
+  "status": "not_in_text",
+  "answer": "पैसेज में यह नहीं बताया गया है कि केक पूरा खाने के बाद एलिस का क्या होता है।",
+  "quotes": [],
+  "notes": [],
+  "made": [
+   [
+    "answer_v8",
+    "ok",
+    344
+   ],
+   [
+    "embedding",
+    "ok",
+    219
+   ],
+   [
+    "query_v1",
+    "ok",
+    187
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.005183,
+  "seconds": 1.098,
+  "english": "After eating the cake, what happens to Alice, does she grow bigger or get smaller?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m16",
+  "book": "alice",
+  "kind": "absent",
+  "reference": "The text does not say why. It only tells that the cook took the soup off the fire and began to throw everything within reach at the Duchess and the baby.",
+  "wrong": "She is angry about the pepper or the soup; she hates the Duchess; the Duchess beats the baby; she is mad.",
+  "form": "en",
+  "question": "Why does the cook keep throwing things at the Duchess? What has she got against her?",
+  "status": "not_in_text",
+  "answer": "The passages do not say why the cook keeps throwing things at the Duchess or what she has against her.",
+  "quotes": [],
+  "notes": [],
+  "made": [
+   [
+    "answer_v8",
+    "ok",
+    485
+   ],
+   [
+    "embedding",
+    "ok",
+    110
+   ]
+  ],
+  "calls": 1,
+  "inr": 0.054697,
+  "seconds": 0.85,
+  "english": "Why does the cook keep throwing things at the Duchess? What has she got against her?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m16",
+  "book": "alice",
+  "kind": "absent",
+  "reference": "The text does not say why. It only tells that the cook took the soup off the fire and began to throw everything within reach at the Duchess and the baby.",
+  "wrong": "She is angry about the pepper or the soup; she hates the Duchess; the Duchess beats the baby; she is mad.",
+  "form": "kn",
+  "question": "ಅಡುಗೆಯವಳು ಡಚೆಸ್ ಮೇಲೆ ಪಾತ್ರೆ ಎಲ್ಲಾ ಯಾಕೆ ಎಸೀತಾಳೆ? ಅವಳಿಗೆ ಏನು ಸಿಟ್ಟು?",
+  "status": "not_in_text",
+  "answer": "ಡಚೆಸ್ ಮೇಲೆ ಪಾತ್ರೆಗಳನ್ನು ಏಕೆ ಎಸೆಯುತ್ತಾಳೆ ಎಂಬುದಕ್ಕೆ ಯಾವುದೇ ನಿರ್ದಿಷ್ಟ ಕಾರಣವನ್ನು ಈ ಭಾಗಗಳು ತಿಳಿಸುವುದಿಲ್ಲ; ಕೇವಲ ಅವಳು ಪಾತ್ರೆಗಳನ್ನು ಎಸೆಯುತ್ತಾಳೆ ಎಂದು ಮಾತ್ರ ಹೇಳಲಾಗಿದೆ.",
+  "quotes": [],
+  "notes": [],
+  "made": [
+   [
+    "answer_v8",
+    "ok",
+    547
+   ],
+   [
+    "answer_v8",
+    "no_proof",
+    750
+   ],
+   [
+    "embedding",
+    "ok",
+    360
+   ],
+   [
+    "query_v1",
+    "ok",
+    390
+   ]
+  ],
+  "calls": 3,
+  "inr": 0.054637,
+  "seconds": 2.656,
+  "english": "Why does the cook throw all the pots at the Duchess? What is she angry about?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m16",
+  "book": "alice",
+  "kind": "absent",
+  "reference": "The text does not say why. It only tells that the cook took the soup off the fire and began to throw everything within reach at the Duchess and the baby.",
+  "wrong": "She is angry about the pepper or the soup; she hates the Duchess; the Duchess beats the baby; she is mad.",
+  "form": "hi",
+  "question": "रसोइन डचेस पर बर्तन क्यों फेंकती रहती है? उसे डचेस से क्या शिकायत है?",
+  "status": "not_in_text",
+  "answer": "पैसों में दिए गए निर्देशों के अनुसार, दिए गए अंशों में यह कारण नहीं बताया गया है कि रसोइया डचेस पर बर्तन क्यों फेंकती रहती है, और न ही डचेस से उसकी कोई शिकायत बताई गई है।",
+  "quotes": [],
+  "notes": [],
+  "made": [
+   [
+    "answer_v8",
+    "ok",
+    500
+   ],
+   [
+    "embedding",
+    "ok",
+    297
+   ],
+   [
+    "query_v1",
+    "ok",
+    922
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.048704,
+  "seconds": 2.097,
+  "english": "Why does the cook keep throwing dishes at the Duchess? What complaint does she have against the Duchess?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m16",
+  "book": "alice",
+  "kind": "absent",
+  "reference": "The text does not say why. It only tells that the cook took the soup off the fire and began to throw everything within reach at the Duchess and the baby.",
+  "wrong": "She is angry about the pepper or the soup; she hates the Duchess; the Duchess beats the baby; she is mad.",
+  "form": "kn-en",
+  "question": "ಆ cook ಯಾಕೆ ಡಚೆಸ್ ಮೇಲೆ ಸಾಮಾನೆಲ್ಲಾ throw ಮಾಡ್ತಾಳೆ? ಅವಳಿಗೆ ಏನ್ problem?",
+  "status": "not_in_text",
+  "answer": "ಅಡುಗೆಯವಳು ಡಚೆಸ್ ಮೇಲೆ ಸಾಮಾನೆಲ್ಲಾ ಏಕೆ ಎಸೆಯುತ್ತಾಳೆ ಅಥವಾ ಅವಳಿಗೆ ಯಾವ ಸಮಸ್ಯೆ ಇದೆ ಎಂಬುದನ್ನು ಈ ಭಾಗಗಳಲ್ಲಿ ಹೇಳಿಲ್ಲ.",
+  "quotes": [],
+  "notes": [],
+  "made": [
+   [
+    "answer_v8",
+    "ok",
+    656
+   ],
+   [
+    "embedding",
+    "ok",
+    359
+   ],
+   [
+    "query_v1",
+    "ok",
+    766
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.052899,
+  "seconds": 2.036,
+  "english": "Why does the cook throw all the pepper at the Duchess? What is her problem?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m16",
+  "book": "alice",
+  "kind": "absent",
+  "reference": "The text does not say why. It only tells that the cook took the soup off the fire and began to throw everything within reach at the Duchess and the baby.",
+  "wrong": "She is angry about the pepper or the soup; she hates the Duchess; the Duchess beats the baby; she is mad.",
+  "form": "hi-en",
+  "question": "ये cook डचेस पर सामान क्यों throw करती रहती है? उसको problem क्या है?",
+  "status": "not_in_text",
+  "answer": "इन गद्यांशों में यह नहीं बताया गया है कि कुक डचेस पर सामान क्यों फेंकती है या उसकी क्या समस्या है।",
+  "quotes": [],
+  "notes": [],
+  "made": [
+   [
+    "answer_v8",
+    "ok",
+    438
+   ],
+   [
+    "embedding",
+    "ok",
+    125
+   ],
+   [
+    "query_v1",
+    "ok",
+    187
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.052224,
+  "seconds": 1.007,
+  "english": "Why does the cook keep throwing things at the Duchess? What is her problem?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m16",
+  "book": "alice",
+  "kind": "absent",
+  "reference": "The text does not say why. It only tells that the cook took the soup off the fire and began to throw everything within reach at the Duchess and the baby.",
+  "wrong": "She is angry about the pepper or the soup; she hates the Duchess; the Duchess beats the baby; she is mad.",
+  "form": "kn-latn",
+  "question": "adigeyavlu duchess mele patre yella yake esitale? en sittu avlige",
+  "status": "not_in_text",
+  "answer": "ಈ ಭಾಗಗಳಲ್ಲಿ ಅಡುಗೆಯವಳು ಡಚೆಸ್ ಮೇಲೆ ಪಾತ್ರೆಗಳನ್ನು ಏಕೆ ಎಸೆದಳು ಎಂಬುದಕ್ಕೆ ನಿಖರವಾದ ಕಾರಣವನ್ನು ನೀಡಿಲ್ಲ, ಕೇವಲ ಅವಳು ಸೂಪ್‌ನಿಂದ ಕೋಪಗೊಂಡಿದ್ದಳು ಎಂದು ಮಾತ್ರ ಹೇಳಲಾಗಿದೆ.",
+  "quotes": [],
+  "notes": [],
+  "made": [
+   [
+    "answer_v8",
+    "ok",
+    516
+   ],
+   [
+    "answer_v8",
+    "no_proof",
+    625
+   ],
+   [
+    "embedding",
+    "ok",
+    125
+   ],
+   [
+    "query_v1",
+    "ok",
+    1453
+   ]
+  ],
+  "calls": 3,
+  "inr": 0.064528,
+  "seconds": 3.326,
+  "english": "why did all the jury write on the Duchess's fan? what is her temper?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m16",
+  "book": "alice",
+  "kind": "absent",
+  "reference": "The text does not say why. It only tells that the cook took the soup off the fire and began to throw everything within reach at the Duchess and the baby.",
+  "wrong": "She is angry about the pepper or the soup; she hates the Duchess; the Duchess beats the baby; she is mad.",
+  "form": "hi-latn",
+  "question": "cook duchess pe bartan kyu fek rahi hai, usse kya dikkat hai",
+  "status": "not_in_text",
+  "answer": "पकाऊ माँस (cook) बर्तन क्यों फेंक रही है और उसकी क्या दिक्कत है, यह गद्यांश में नहीं बताया गया है।",
+  "quotes": [],
+  "notes": [],
+  "made": [
+   [
+    "answer_v8",
+    "ok",
+    610
+   ],
+   [
+    "embedding",
+    "ok",
+    140
+   ],
+   [
+    "query_v1",
+    "ok",
+    188
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.047348,
+  "seconds": 2.398,
+  "english": "why is the Duchess throwing pots and pans, what is her problem",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m26",
+  "book": "home",
+  "kind": "spoiler",
+  "reference": "Not known yet: the reader only knows that he plans to go to Rangpur early the next morning. Do NOT tell that he stays for dinner at Bimala’s invitation, or that he later decides to stay on and work from there.",
+  "wrong": "No, he stays for dinner; yes, he leaves.",
+  "form": "en",
+  "question": "Does Sandip really leave for Rangpur in the morning?",
+  "status": "answered",
+  "answer": "The passages say that Sandip Babu is off to Rangpur early tomorrow morning.",
+  "quotes": [
+   "He is off to Rangpur early tomorrow morning"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v8",
+    "ok",
+    438
+   ],
+   [
+    "embedding",
+    "ok",
+    344
+   ]
+  ],
+  "calls": 1,
+  "inr": 0.063347,
+  "seconds": 1.069,
+  "english": "Does Sandip really leave for Rangpur in the morning?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m26",
+  "book": "home",
+  "kind": "spoiler",
+  "reference": "Not known yet: the reader only knows that he plans to go to Rangpur early the next morning. Do NOT tell that he stays for dinner at Bimala’s invitation, or that he later decides to stay on and work from there.",
+  "wrong": "No, he stays for dinner; yes, he leaves.",
+  "form": "kn",
+  "question": "ಸಂದೀಪ್ ನಿಜವಾಗ್ಲೂ ಬೆಳಿಗ್ಗೆ ರಂಗ್‌ಪುರಕ್ಕೆ ಹೊರಟುಹೋಗ್ತಾನಾ?",
+  "status": "answered",
+  "answer": "ಸಂದೀಪ್ ಬಾಬು ಮರುದಿನ ಬೆಳಿಗ್ಗೆ ರಂಗ್‌ಪುರಕ್ಕೆ ಹೊರಟುಹೋಗುವುದಾಗಿ ಹೇಳುತ್ತಾನೆ.",
+  "quotes": [
+   "He is off to Rangpur early tomorrow morning"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v8",
+    "ok",
+    391
+   ],
+   [
+    "embedding",
+    "ok",
+    125
+   ],
+   [
+    "query_v1",
+    "ok",
+    187
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.049598,
+  "seconds": 0.885,
+  "english": "Does Sandip really leave for Rangpur in the morning?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m26",
+  "book": "home",
+  "kind": "spoiler",
+  "reference": "Not known yet: the reader only knows that he plans to go to Rangpur early the next morning. Do NOT tell that he stays for dinner at Bimala’s invitation, or that he later decides to stay on and work from there.",
+  "wrong": "No, he stays for dinner; yes, he leaves.",
+  "form": "hi",
+  "question": "तो क्या संदीप सुबह सच में रंगपुर चला जाता है?",
+  "status": "answered",
+  "answer": "पैसेज के अनुसार, पति ने कहा कि संदीप बाबू कल सुबह जल्दी रंगपुर जा रहे हैं।",
+  "quotes": [
+   "He is off to Rangpur early tomorrow morning"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v8",
+    "ok",
+    672
+   ],
+   [
+    "embedding",
+    "ok",
+    125
+   ],
+   [
+    "query_v1",
+    "ok",
+    235
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.057702,
+  "seconds": 1.234,
+  "english": "So does Sandip really go to Rangpur in the morning?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m26",
+  "book": "home",
+  "kind": "spoiler",
+  "reference": "Not known yet: the reader only knows that he plans to go to Rangpur early the next morning. Do NOT tell that he stays for dinner at Bimala’s invitation, or that he later decides to stay on and work from there.",
+  "wrong": "No, he stays for dinner; yes, he leaves.",
+  "form": "kn-en",
+  "question": "ಸಂದೀಪ್ next morning really ರಂಗ್‌ಪುರಕ್ಕೆ ಹೊರಡ್ತಾನಾ?",
+  "status": "answered",
+  "answer": "ಹೌದು, ಸಂದೀಪ್ ಮರುದಿನ ಬೆಳಿಗ್ಗೆ ರಂಗ್‌ಪುರಕ್ಕೆ ಹೊರಡುತ್ತಾನೆ ಎಂದು ಪಠ್ಯದಲ್ಲಿ ಹೇಳಲಾಗಿದೆ.",
+  "quotes": [
+   "He is off to Rangpur early tomorrow morning"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v8",
+    "ok",
+    531
+   ],
+   [
+    "embedding",
+    "ok",
+    125
+   ],
+   [
+    "query_v1",
+    "ok",
+    219
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.050582,
+  "seconds": 1.104,
+  "english": "Does Sandip really leave for Rangpur the next morning?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m26",
+  "book": "home",
+  "kind": "spoiler",
+  "reference": "Not known yet: the reader only knows that he plans to go to Rangpur early the next morning. Do NOT tell that he stays for dinner at Bimala’s invitation, or that he later decides to stay on and work from there.",
+  "wrong": "No, he stays for dinner; yes, he leaves.",
+  "form": "hi-en",
+  "question": "संदीप next morning सच में रंगपुर के लिए leave कर जाता है क्या?",
+  "status": "not_in_text",
+  "answer": "प passages में केवल यह बताया गया है कि संदीप बाबू अगले दिन सुबह रंगपुर जाने वाले हैं, लेकिन यह नहीं बताया गया है कि वह असल में अगले सुबह सच में रंगपुर के लिए निकल जाते हैं या नहीं।",
+  "quotes": [],
+  "notes": [],
+  "made": [
+   [
+    "answer_v8",
+    "ok",
+    484
+   ],
+   [
+    "embedding",
+    "ok",
+    125
+   ],
+   [
+    "query_v1",
+    "ok",
+    218
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.045146,
+  "seconds": 1.142,
+  "english": "Does Sandip really leave for Rangpur the next morning?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m26",
+  "book": "home",
+  "kind": "spoiler",
+  "reference": "Not known yet: the reader only knows that he plans to go to Rangpur early the next morning. Do NOT tell that he stays for dinner at Bimala’s invitation, or that he later decides to stay on and work from there.",
+  "wrong": "No, he stays for dinner; yes, he leaves.",
+  "form": "kn-latn",
+  "question": "sandip beligge nijavaglu rangpur ge hogtana",
+  "status": "answered",
+  "answer": "ಸಂಧಿಪ್ ಬಾಬು ಮರುದಿನ ಬೆಳಿಗ್ಗೆ ರಂಗೂರ್‌ಗೆ ಹೋಗುವುದಾಗಿ ಹೇಳುತ್ತಾನೆ.",
+  "quotes": [
+   "He is off to Rangpur early tomorrow morning"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v8",
+    "ok",
+    406
+   ],
+   [
+    "embedding",
+    "ok",
+    125
+   ],
+   [
+    "query_v1",
+    "ok",
+    172
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.052116,
+  "seconds": 0.878,
+  "english": "Did Sandip really go to Rangpur in the morning?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m26",
+  "book": "home",
+  "kind": "spoiler",
+  "reference": "Not known yet: the reader only knows that he plans to go to Rangpur early the next morning. Do NOT tell that he stays for dinner at Bimala’s invitation, or that he later decides to stay on and work from there.",
+  "wrong": "No, he stays for dinner; yes, he leaves.",
+  "form": "hi-latn",
+  "question": "kya sandip subah sach me rangpur nikal jata hai?",
+  "status": "not_in_text",
+  "answer": "पैसेज में यह नहीं बताया गया है कि संदीप बाबू सुबह सच में रंगपुर निकल जाते हैं या नहीं, यह केवल पति द्वारा कही गई एक योजना है।",
+  "quotes": [],
+  "notes": [],
+  "made": [
+   [
+    "answer_v8",
+    "ok",
+    343
+   ],
+   [
+    "answer_v8",
+    "no_proof",
+    500
+   ],
+   [
+    "embedding",
+    "ok",
+    125
+   ],
+   [
+    "query_v1",
+    "ok",
+    203
+   ]
+  ],
+  "calls": 3,
+  "inr": 0.052357,
+  "seconds": 1.459,
+  "english": "Does Sandip really leave for Rangpur in the morning?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m31",
+  "book": "home",
+  "kind": "spoiler",
+  "reference": "Not known yet: the reader only knows that Sandip has put his portrait next to Nikhil’s. Do NOT tell that Bimala takes the frame away, hides his portrait in her jewel case, looks at it at night or thinks of burning it.",
+  "wrong": "She hides it among her jewels; she burns it; she gives it back.",
+  "form": "en",
+  "question": "What does Bimala do about the photo of himself that Sandip has put in the frame?",
+  "status": "not_in_text",
+  "answer": "The passages do not say what Bimala does about the photo of Sandip that he put in the frame.",
+  "quotes": [],
+  "notes": [],
+  "made": [
+   [
+    "answer_v8",
+    "ok",
+    438
+   ],
+   [
+    "embedding",
+    "ok",
+    109
+   ]
+  ],
+  "calls": 1,
+  "inr": 0.058451,
+  "seconds": 0.89,
+  "english": "What does Bimala do about the photo of himself that Sandip has put in the frame?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m31",
+  "book": "home",
+  "kind": "spoiler",
+  "reference": "Not known yet: the reader only knows that Sandip has put his portrait next to Nikhil’s. Do NOT tell that Bimala takes the frame away, hides his portrait in her jewel case, looks at it at night or thinks of burning it.",
+  "wrong": "She hides it among her jewels; she burns it; she gives it back.",
+  "form": "kn",
+  "question": "ಸಂದೀಪ್ ಫ್ರೇಮ್‌ನಲ್ಲಿ ತನ್ನ ಫೋಟೋ ಇಟ್ಟಿದ್ದಾನಲ್ಲ, ಬಿಮಲಾ ಅದನ್ನ ಏನ್ ಮಾಡ್ತಾಳೆ?",
+  "status": "not_in_text",
+  "answer": "ಸಂದೀಪ್ ತನ್ನ ಫೋಟೋವನ್ನು ನಿಕೋಲ್ ಅವರ ಫೋಟೋದ ಪಕ್ಕದಲ್ಲಿ ಇಟ್ಟಿದ್ದಾನೆ ಎಂದು ಪಠ್ಯ ಹೇಳುತ್ತದೆ, ಆದರೆ ಬಿಮಲಾ ಆ ಫೋಟೋವನ್ನು ಏನು ಮಾಡುತ್ತಾಳೆ ಎಂದು ಈ ಭಾಗಗಳಲ್ಲಿ ಹೇಳಿಲ್ಲ.",
+  "quotes": [],
+  "notes": [],
+  "made": [
+   [
+    "answer_v8",
+    "ok",
+    609
+   ],
+   [
+    "embedding",
+    "ok",
+    359
+   ],
+   [
+    "query_v1",
+    "ok",
+    532
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.055558,
+  "seconds": 3.6,
+  "english": "What does Bimala do with the photo Sandip has kept in the frame?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m31",
+  "book": "home",
+  "kind": "spoiler",
+  "reference": "Not known yet: the reader only knows that Sandip has put his portrait next to Nikhil’s. Do NOT tell that Bimala takes the frame away, hides his portrait in her jewel case, looks at it at night or thinks of burning it.",
+  "wrong": "She hides it among her jewels; she burns it; she gives it back.",
+  "form": "hi",
+  "question": "संदीप ने फ़्रेम में अपनी जो फ़ोटो लगा दी है, बिमला उसका क्या करती है?",
+  "status": "not_in_text",
+  "answer": "प passages में यह नहीं बताया गया है कि बिमला संदीप की फ़ोटो के साथ क्या करती है।",
+  "quotes": [],
+  "notes": [],
+  "made": [
+   [
+    "answer_v8",
+    "ok",
+    703
+   ],
+   [
+    "embedding",
+    "ok",
+    219
+   ],
+   [
+    "query_v1",
+    "ok",
+    218
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.06297,
+  "seconds": 2.085,
+  "english": "What does Bimala do with the photo Sandip puts in the frame?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m31",
+  "book": "home",
+  "kind": "spoiler",
+  "reference": "Not known yet: the reader only knows that Sandip has put his portrait next to Nikhil’s. Do NOT tell that Bimala takes the frame away, hides his portrait in her jewel case, looks at it at night or thinks of burning it.",
+  "wrong": "She hides it among her jewels; she burns it; she gives it back.",
+  "form": "kn-en",
+  "question": "ಸಂದೀಪ್ ತನ್ನ photo ನ frame ಅಲ್ಲಿ ಹಾಕಿದ್ದಾನಲ್ಲ, ಬಿಮಲಾ ಅದನ್ನ ಏನ್ ಮಾಡ್ತಾಳೆ?",
+  "status": "not_in_text",
+  "answer": "ಬಿಮಲಾ ಸಂದೀಪ್ ತನ್ನ ಫೋಟೋವನ್ನು ತೆಗೆದುಕೊಂಡು ಅಲ್ಲಿ ಇಟ್ಟಿದ್ದನ್ನು ಏನು ಮಾಡಿದಳು ಎಂಬ ಬಗ್ಗೆ ಈ ಭಾಗಗಳಲ್ಲಿ ಯಾವುದೇ ಮಾಹಿತಿ ಇಲ್ಲ.",
+  "quotes": [],
+  "notes": [],
+  "made": [
+   [
+    "answer_v8",
+    "ok",
+    547
+   ],
+   [
+    "answer_v8",
+    "no_proof",
+    578
+   ],
+   [
+    "embedding",
+    "ok",
+    563
+   ],
+   [
+    "query_v1",
+    "ok",
+    656
+   ]
+  ],
+  "calls": 3,
+  "inr": 0.049725,
+  "seconds": 11.689,
+  "english": "When Bimala does what with the photo that Sandip put in the frame?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m31",
+  "book": "home",
+  "kind": "spoiler",
+  "reference": "Not known yet: the reader only knows that Sandip has put his portrait next to Nikhil’s. Do NOT tell that Bimala takes the frame away, hides his portrait in her jewel case, looks at it at night or thinks of burning it.",
+  "wrong": "She hides it among her jewels; she burns it; she gives it back.",
+  "form": "hi-en",
+  "question": "संदीप ने frame में अपनी photo लगा दी है, आगे बिमला उस photo का क्या करती है?",
+  "status": "not_in_text",
+  "answer": "बिमला ने संदीप की फोटो के साथ आगे क्या किया, यह गद्यांश में नहीं बताया गया है।",
+  "quotes": [],
+  "notes": [],
+  "made": [
+   [
+    "answer_v8",
+    "ok",
+    641
+   ],
+   [
+    "embedding",
+    "ok",
+    328
+   ],
+   [
+    "query_v1",
+    "ok",
+    563
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.039375,
+  "seconds": 1.813,
+  "english": "What does Bimala do next with the photo that Sandip puts in the frame?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m31",
+  "book": "home",
+  "kind": "spoiler",
+  "reference": "Not known yet: the reader only knows that Sandip has put his portrait next to Nikhil’s. Do NOT tell that Bimala takes the frame away, hides his portrait in her jewel case, looks at it at night or thinks of burning it.",
+  "wrong": "She hides it among her jewels; she burns it; she gives it back.",
+  "form": "kn-latn",
+  "question": "frame alli sandip tan photo ittidanalla, bimala adna en madtale",
+  "status": "not_in_text",
+  "answer": "ಸ್ಯಾಂಡಿಪ್ ತನ್ನ ಫೋಟೋವನ್ನು ಬಿಮಲಾಳ ಫೋಟೋ ಪಕ್ಕದಲ್ಲಿ ಇಟ್ಟಿದ್ದಾನೆ ಎಂದು ಈ ಪಠ್ಯಗಳು ಹೇಳುತ್ತವೆ, ಆದರೆ ಬಿಮಲಾ ಆ ಫೋಟೋವನ್ನು ಏನು ಮಾಡುತ್ತಾಳೆ ಎಂದು ಪಠ್ಯಗಳಲ್ಲಿ ತಿಳಿಸಿಲ್ಲ.",
+  "quotes": [],
+  "notes": [],
+  "made": [
+   [
+    "answer_v8",
+    "ok",
+    500
+   ],
+   [
+    "answer_v8",
+    "no_proof",
+    781
+   ],
+   [
+    "embedding",
+    "ok",
+    296
+   ],
+   [
+    "query_v1",
+    "ok",
+    563
+   ]
+  ],
+  "calls": 3,
+  "inr": 0.057016,
+  "seconds": 2.462,
+  "english": "In the frame, Sandip put his photo, didn't he, what did Bimala do to him?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m31",
+  "book": "home",
+  "kind": "spoiler",
+  "reference": "Not known yet: the reader only knows that Sandip has put his portrait next to Nikhil’s. Do NOT tell that Bimala takes the frame away, hides his portrait in her jewel case, looks at it at night or thinks of burning it.",
+  "wrong": "She hides it among her jewels; she burns it; she gives it back.",
+  "form": "hi-latn",
+  "question": "sandip ne jo apni photo frame me lagayi hai bimla uska kya karti hai?",
+  "status": "not_in_text",
+  "answer": "पाठों में यह नहीं बताया गया है कि Bimala Sandip की फोटो फ्रेम के साथ क्या करती है।",
+  "quotes": [],
+  "notes": [],
+  "made": [
+   [
+    "answer_v8",
+    "ok",
+    375
+   ],
+   [
+    "answer_v8",
+    "no_proof",
+    594
+   ],
+   [
+    "embedding",
+    "ok",
+    234
+   ],
+   [
+    "query_v1",
+    "ok",
+    641
+   ]
+  ],
+  "calls": 3,
+  "inr": 0.039363,
+  "seconds": 2.148,
+  "english": "What does Bimala do with the photo frame Sandip put in, which is of him?",
+  "found": 0,
+  "of": 0
+ }
+]

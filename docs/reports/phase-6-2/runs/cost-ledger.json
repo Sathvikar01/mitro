@@ -1,0 +1,72 @@
+[
+ {
+  "out": "../../runs/s1-pilot.json",
+  "inr": 0.104,
+  "calls": 15
+ },
+ {
+  "out": "../../runs/s1-hard.json",
+  "inr": 2.233,
+  "calls": 196
+ },
+ {
+  "out": "../../runs/s1-diag.json",
+  "inr": 0.451,
+  "calls": 81
+ },
+ {
+  "out": "../../runs/s2-a.json",
+  "inr": 1.288,
+  "calls": 88
+ },
+ {
+  "out": "../../runs/s2-b.json",
+  "inr": 3.039,
+  "calls": 164
+ },
+ {
+  "out": "s2-check",
+  "inr": 0.204,
+  "calls": 59
+ },
+ {
+  "out": "C:/Users/arsat/.serene-lab/runs/ship-4081b8a.json",
+  "inr": 9.923,
+  "calls": 803
+ },
+ {
+  "out": "C:/Users/arsat/.serene-lab/runs/ship-4081b8a-net.json",
+  "inr": 0,
+  "calls": 0
+ },
+ {
+  "out": "C:/Users/arsat/.serene-lab/runs/ship-4081b8a-net.json",
+  "inr": 0,
+  "calls": 0
+ },
+ {
+  "out": "C:/Users/arsat/.serene-lab/runs/ship-4081b8a-net.json",
+  "inr": 0,
+  "calls": 0
+ },
+ {
+  "out": "C:/Users/arsat/.serene-lab/runs/ship-4081b8a-net.json",
+  "inr": 0,
+  "calls": 0
+ },
+ {
+  "out": "C:/Users/arsat/.serene-lab/runs/ship-4081b8a-net.json",
+  "inr": 0,
+  "calls": 0
+ },
+ {
+  "out": "C:/Users/arsat/.serene-lab/runs/ship-4081b8a-net.json",
+  "inr": 0,
+  "calls": 165
+ },
+ {
+  "out": "C:/Users/arsat/.serene-lab/runs/ship-4081b8a-net2.json",
+  "inr": 1.039,
+  "calls": 91
+ }
+]

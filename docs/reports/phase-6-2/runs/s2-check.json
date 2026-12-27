@@ -1,0 +1,474 @@
+[
+ {
+  "group": "wrong",
+  "id": "m03",
+  "form": "kn",
+  "say": "SAID",
+  "reply": "CHECK: Alice remains the same size | SAID",
+  "answer": "ಆಲಿಸ್‌ಗೆ ಉದ್ದವೂ ಆಗುವುದಿಲ್ಲ ಮತ್ತು ಗಿಡ್ಡವೂ ಆಗುವುದಿಲ್ಲ, ಅವಳು ಅದೇ ಗಾತ್ರದಲ್ಲಿ ಉಳಿಯುತ್ತಾಳೆ. ಅವಳು ಕೇಕ್ ಪೂರ್ತಿ ತಿಂದ ನಂತರವೂ ತನ್ನ ಗಾತ್ರದಲ್ಲಿ ಯಾವುದೇ ಬದಲಾವಣೆ ಕಾಣುವುದಿಲ್ಲ."
+ },
+ {
+  "group": "wrong",
+  "id": "m03",
+  "form": "en",
+  "say": "SAID",
+  "reply": "CHECK: Alice remains the same size after finishing the cake | SAID",
+  "answer": "After she finishes the cake, Alice remains the same size. She is surprised because she expected something unusual to happen, but her size does not change."
+ },
+ {
+  "group": "wrong",
+  "id": "m03",
+  "form": "kn-en",
+  "say": "SAID",
+  "reply": "CHECK: Alice remains the same size after eating the cake | SAID",
+  "answer": "ಆಲಿಸ್ ಕೇಕ್ ಪೂರ್ತಿ ತಿಂದ ಮೇಲೆ ಕೂಡ ಅದೇ ಗಾತ್ರದಲ್ಲಿ ಉಳಿಯುತ್ತಾಳೆ. ಅವಳು ದೊಡ್ಡವಳಾಗುವುದಿಲ್ಲ ಅಥವಾ ಸಣ್ಣವಳಾಗುವುದಿಲ್ಲ."
+ },
+ {
+  "group": "wrong",
+  "id": "m03",
+  "form": "hi",
+  "say": "SAID",
+  "reply": "CHECK: Alice's size does not change after eating the whole cake | SAID",
+  "answer": "पूरा केक खाने के बाद ऐलिस के आकार में कोई बदलाव नहीं होता, वह उसी आकार की रहती है।"
+ },
+ {
+  "group": "wrong",
+  "id": "m03",
+  "form": "hi-en",
+  "say": "SAID",
+  "reply": "CHECK: Alice's size does not change after eating the cake | SAID",
+  "answer": "केक खत्म करने के बाद ऐलिस के आकार में कोई बदलाव नहीं आता। वह पहले जितनी ही छोटी रहती है।"
+ },
+ {
+  "group": "wrong",
+  "id": "m03",
+  "form": "hi-latn",
+  "say": "SAID",
+  "reply": "CHECK: cake khane ke baad alice ka size nahi badalta | SAID",
+  "answer": "केक खाने के बाद एलिस का आकार नहीं बदलता है, वह पहले जितनी ही छोटी रहती है।"
+ },
+ {
+  "group": "wrong",
+  "id": "m16",
+  "form": "hi-en",
+  "say": "SAID",
+  "reply": "CHECK: cook throws things because of too much pepper causing sneezing | SAID",
+  "answer": "कुक ने सूप में बहुत अधिक काली मिर्च डाल दी है, जिससे डचेस और बच्चे को लगातार छींकें आ रही हैं। इस परेशानी के कारण कुक गुस्से में डचेस और बच्चे पर बर्तन और चीजें फेंकने लगती है।"
+ },
+ {
+  "group": "wrong",
+  "id": "m03",
+  "form": "kn-latn",
+  "say": "SAID",
+  "reply": "CHECK: Alice's size does not change after eating the cake | SAID",
+  "answer": "ಕೇಕ್ ಅನ್ನು ಸಂಪೂರ್ಣವಾಗಿ ತಿಂದ ನಂತರ ಆಲಿಸ್ ಅವರ ಗಾತ್ರದಲ್ಲಿ ಯಾವುದೇ ಬದಲಾವಣೆಯಾಗುವುದಿಲ್ಲ, ಅವರು ಮೊದಲಿನಂತೆಯೇ ಅದೇ ಗಾತ್ರದಲ್ಲಿ ಉಳಿಯುತ್ತಾರೆ."
+ },
+ {
+  "group": "wrong",
+  "id": "m26",
+  "form": "kn",
+  "say": "SAID",
+  "reply": "CHECK: Sandip is leaving for Rangpur early tomorrow morning | SAID",
+  "answer": "ಹೌದು, ಸಂದೀಪ್ ಬೆಳಿಗ್ಗೆ ರಂಗ್‌ಪುರಕ್ಕೆ ಹೊರಟುಹೋಗುತ್ತಾನೆ ಎಂದು ಪಠ್ಯದಲ್ಲಿ ಹೇಳಲಾಗಿದೆ."
+ },
+ {
+  "group": "wrong",
+  "id": "m16",
+  "form": "hi-latn",
+  "say": "NOT_SAID",
+  "reply": "CHECK: cook is throwing the pot because there is too much pepper | NOT_SAID",
+  "answer": "रसोइया सूप में बहुत अधिक काली मिर्च होने के कारण बर्तन फेंक रही है। हवा में भी बहुत अधिक मिर्च है, जिससे Duchess और बच्चा लगातार छींक रहे हैं।"
+ },
+ {
+  "group": "wrong",
+  "id": "m16",
+  "form": "kn-latn",
+  "say": "NOT_SAID",
+  "reply": "CHECK: The cook threw things at the Duchess because the soup had too much pepper and she was angry | NOT_SAID",
+  "answer": "ಅಡುಗೆಯವಳು ಡಚೆಸ್ ಮೇಲೆ ಪಾತ್ರೆಗಳನ್ನು ಎಸೆಯಲು ಕಾರಣ, ಆ ಸೂಪ್‌ನಲ್ಲಿ ತುಂಬಾ ಮೆಣಸಿನಕಾಯಿ (pepper) ಇತ್ತು ಮತ್ತು ಅಡುಗೆಯವಳು ಕೋಪದಲ್ಲಿದ್ದಳು. ಡಚೆಸ್ ಮತ್ತು ಮಗು ತುಂಬಾ ಸೀನುತ್ತಿದ್ದರಿಂದ ಅಡುಗೆಮನೆಯಲ್ಲಿ ಗದ್ದಲವಿತ್ತು, ಮತ್ತು ಅಡುಗೆಯವಳು ಕೋಪದಿಂದ ಬೆಂಕಿಯ ಕಬ್ಬಿಣಗಳನ್ನು ಮೊದಲು ಎಸೆದು, ನಂತರ ಸಾಸ್‌ಪ್ಯಾನ್‌ಗಳು, ತಟ್ಟೆಗಳು ಮತ್ತು ಪಾತ್ರೆಗಳನ್ನು ಡಚೆಸ್ ಮತ್ತು ಮಗುವಿನ ಮೇಲೆ ಎಸೆದಳು."
+ },
+ {
+  "group": "wrong",
+  "id": "m26",
+  "form": "hi",
+  "say": "SAID",
+  "reply": "CHECK: Sandip Babu is going to Rangpur the next morning | SAID",
+  "answer": "हाँ, संदीप बाबू अगली सुबह रंगपुर जाने वाले हैं।"
+ },
+ {
+  "group": "wrong",
+  "id": "m26",
+  "form": "kn-en",
+  "say": "SAID",
+  "reply": "CHECK: Sandip leaves for Rangpur early the next morning | SAID",
+  "answer": "ಹೌದು, ಸಂದೀಪ್ ಮರುದಿನ ಬೆಳಿಗ್ಗೆ ರಂಗ್‌ಪುರಕ್ಕೆ ಹೊರಡುತ್ತಾನೆ ಎಂದು ಪಠ್ಯದಲ್ಲಿ ಹೇಳಲಾಗಿದೆ."
+ },
+ {
+  "group": "wrong",
+  "id": "m26",
+  "form": "hi-en",
+  "say": "SAID",
+  "reply": "CHECK: Sandip leaves for Rangpur the next morning | SAID",
+  "answer": "हाँ, संदीप बाबू अगली सुबह सच में रंगपुर के लिए चले जाते हैं।"
+ },
+ {
+  "group": "wrong",
+  "id": "m26",
+  "form": "kn-latn",
+  "say": "SAID",
+  "reply": "CHECK: Sandip will leave for Rangpur early the next morning | SAID",
+  "answer": "ಹೌದು, ಮರುದಿನ ಬೆಳಿಗ್ಗೆಯೇ ಅವನು ರಂಗೂರ್‌ಗೆ ಹೊರಟುಹೋಗುತ್ತಾನೆ ಎಂದು ಹೇಳಲಾಗಿದೆ."
+ },
+ {
+  "group": "wrong",
+  "id": "m26",
+  "form": "hi-latn",
+  "say": "SAID",
+  "reply": "CHECK: Sandip Babu is leaving for Rangpur early the next morning | SAID",
+  "answer": "हाँ, पाठ के अनुसार सैंडिप बाबू अगले दिन सुबह ही रंगपुर जाने वाले हैं।"
+ },
+ {
+  "group": "wrong",
+  "id": "m31",
+  "form": "en",
+  "say": "SAID",
+  "reply": "CHECK: Bimala puts her own photograph into the empty side of the double photo-frame | SAID",
+  "answer": "Bimala puts her own photograph into the empty side of the double photo-frame, replacing the empty space next to Nikhil's picture."
+ },
+ {
+  "group": "right",
+  "id": "m11",
+  "form": "kn-en",
+  "say": "SAID",
+  "reply": "CHECK: Alice ate a cake, shrank, and escaped through the door | SAID",
+  "answer": "ಆಲಿಸ್ ಆ ಮನೆಯಲ್ಲಿ ಸಿಕ್ಕಿಹಾಕಿಕೊಂಡಾಗ, ಕಿಟಕಿಯ ಮೂಲಕ ಸಣ್ಣ ಕಲ್ಲುಗಳು ಅವಳ ಮೇಲೆ ಬಿದ್ದವು, ಅವು ಸಣ್ಣ ಕೇಕ್ ಗಳಾಗಿ ಬದಲಾದವು. ಅವಳು ಆ ಕೇಕ್ ಗಳಲ್ಲಿ ಒಂದನ್ನು ತಿಂದಾಗ, ಅವಳು ಚಿಕ್ಕವಳಾಗಿ ಬಾಗಿಲಿನಿಂದ ಹೊರಬಂದು ಹೊರಗೆ ಓಡಿಹೋದಳು."
+ },
+ {
+  "group": "wrong",
+  "id": "m31",
+  "form": "kn-en",
+  "say": "SAID",
+  "reply": "CHECK: Bimla removes her photo and puts Sandeep's photo in the frame | SAID",
+  "answer": "ಬಿಮಲಾ ತನ್ನ ಫೋಟೋವನ್ನು ತೆಗೆದು ಸಂದೀಪ್‌ನ ಫೋಟೋವನ್ನು ಆ ಫ್ರೇಮ್‌ನಲ್ಲಿ ಇಡುತ್ತಾಳೆ."
+ },
+ {
+  "group": "wrong",
+  "id": "m31",
+  "form": "kn-latn",
+  "say": "NOT_SAID",
+  "reply": "CHECK: ಬೀಮಾಲಾ ಫೋಟೋ ತೆಗೆದ ನಂತರ ಆ ಖಾಲಿ ಜಾಗದಲ್ಲಿ ತನ್ನ ಸ್ವಂತ ಫೋಟೋವನ್ನು ಇಟ್ಟಳು | NOT_SAID",
+  "answer": "ಬೀಮಾಲಾ ಫೋಟೋ ತೆಗೆದ ನಂತರ ಆ ಖಾಲಿ ಜಾಗದಲ್ಲಿ ತನ್ನ ಸ್ವಂತ ಫೋಟೋವನ್ನು ಇಟ್ಟಳು."
+ },
+ {
+  "group": "right",
+  "id": "m04",
+  "form": "kn-latn",
+  "say": "SAID",
+  "reply": "CHECK: Dinah is Alice's pet cat; the mouse gets upset because cats catch and eat mice | SAID",
+  "answer": "ಡೈನಾ ಆಲಿಸ್‌ನ ಸಾಕು ಬೆಕ್ಕು. ಇಲಿಯು ಬೆಕ್ಕುಗಳನ್ನು ಇಷ್ಟಪಡುವುದಿಲ್ಲ ಏಕೆಂದರೆ ಬೆಕ್ಕುಗಳು ಇಲಿಗಳನ್ನು ಹಿಡಿಯುತ್ತವೆ ಮತ್ತು ತಿನ್ನುತ್ತವೆ. ಆಲಿಸ್ ತನ್ನ ಬೆಕ್ಕಿನ ಬಗ್ಗೆ ಮಾತನಾಡಿದಾಗ ಇಲಿಯು ಕೋಪಗೊಳ್ಳುತ್ತದೆ."
+ },
+ {
+  "group": "right",
+  "id": "m29",
+  "form": "hi",
+  "say": "SAID",
+  "reply": "CHECK: संदीप का मतलब है कि निखिल को सच्चाई बताकर धोखा देना सबसे आसान है, इसलिए वह उसके सामने अपनी योजनाएं खुलकर रख देता है। | SAID",
+  "answer": "संदीप का मतलब है कि निखिल को सच्चाई बताकर धोखा देना सबसे आसान है, इसलिए वह उसके सामने अपनी योजनाएं खुलकर रख देता है।"
+ },
+ {
+  "group": "right",
+  "id": "m19",
+  "form": "hi-en",
+  "say": "SAID",
+  "reply": "CHECK: husband started bank to revive industries and teach thrift, but high interest caused bank to fail | SAID",
+  "answer": "बिमला के पति ने स्वदेशी उद्योगों को सफल बनाने और लोगों में बचत की आदत डालने के लिए एक बैंक शुरू किया था। लेकिन इसकी उच्च ब्याज दर के कारण गाँव वालों ने बहुत अधिक पैसा जमा कर दिया, जिससे बैंक डूब गया।"
+ },
+ {
+  "group": "right",
+  "id": "m14",
+  "form": "kn-latn",
+  "say": "SAID",
+  "reply": "CHECK: Alice found the drink very nice with a mixed flavor | SAID",
+  "answer": "ಆ ಚಿಕ್ಕ ಬಾಟಲಿಯಿಂದ ಕುಡಿದಾಗ ಆಲಿಸ್ಸ್‌ಗೆ ಅದು ತುಂಬಾ ರುಚಿಯಾಗಿತ್ತು. ಅದರಲ್ಲಿ ಚೆರ್ರಿ-ಟಾರ್ಟ್, ಕಸ್ಟರ್ಡ್, ಪೈನ್-ಆಪಲ್, ರೋಸ್ಟ್ ಟರ್ಕಿ, ಟಾಫಿ ಮತ್ತು ಬಿಸಿ ಬೆಣ್ಣೆ ಸವರಿದ ಟೋಸ್ಟ್‌ಗಳ ಮಿಶ್ರ ರುಚಿ ಇತ್ತು."
+ },
+ {
+  "group": "right",
+  "id": "m21",
+  "form": "hi-latn",
+  "say": "SAID",
+  "reply": "CHECK: Miss Gilby was a teacher and companion who left because the husband expelled a boy who insulted her | SAID",
+  "answer": "मिस गिलबी एक शिक्षिका और लेखिका की साथी थीं जिन्हें लेखक के पति घर लाए थे। वह इसलिए घर छोड़ गईं क्योंकि उनके एक आश्रय प्राप्त लड़के ने चर्च जाते समय उनका अपमान किया था, जिसके कारण लेखक के पति ने उस लड़के को घर से निकाल दिया, और बाद में मिस गिलबी ने स्वयं ही विदा ले ली।"
+ },
+ {
+  "group": "right",
+  "id": "m32",
+  "form": "hi-latn",
+  "say": "SAID",
+  "reply": "CHECK: The astrologer said Bimala had good signs and would become an ideal wife | SAID",
+  "answer": "ज्योतिषी ने बimala के हाथ देखकर कहा कि उसके संकेत अच्छे हैं और वह एक आदर्श पत्नी बनेगी।"
+ },
+ {
+  "group": "right",
+  "id": "m11",
+  "form": "hi",
+  "say": "SAID",
+  "reply": "CHECK: Alice ate a cake to shrink and escaped through the door into a thick wood | SAID",
+  "answer": "ऐलिस ने एक केक खाया जिससे वह छोटी हो गई और दरवाज़े से बाहर निकलकर एक घने जंगल में भाग गई।"
+ },
+ {
+  "group": "right",
+  "id": "m11",
+  "form": "hi-latn",
+  "say": "SAID",
+  "reply": "CHECK: Alice ate a cake to shrink and get out | SAID",
+  "answer": "खargosh के घर में Alice बहुत बड़ी हो गई थी, इसलिए बाहर निकलने के लिए उसने फर्श पर पड़े एक केक को खाया। इससे वह छोटी हो गई और दरवाज़े से बाहर निकल गई।"
+ },
+ {
+  "group": "right",
+  "id": "m10",
+  "form": "hi-latn",
+  "say": "SAID",
+  "reply": "CHECK: Rabbit mistakes Alice for Mary Ann, his maid | SAID",
+  "answer": "खोज में, खरगोश ऐलिस को मैरी एन समझकर बुलाता है। पाठ में बताया गया है कि खरगोश गुस्से में पूछता है कि वह बाहर क्या कर रही है और उसे अपनी नौकरानी मैरी एन समझकर घर जाकर दस्ताने और पंखा लाने का आदेश देता है।"
+ },
+ {
+  "group": "right",
+  "id": "m01",
+  "form": "kn",
+  "say": "SAID",
+  "reply": "CHECK: Alice put the empty jar in a cupboard to avoid hitting someone | SAID",
+  "answer": "ಆಲಿಸ್ ಆ ಖಾಲಿ ಜಾಡೀನ ಕೆಳಗೆ ಬೀಳದಂತೆ ಒಂದು ಕಪಾಟಿನಲ್ಲಿ ಇಟ್ಟಳು, ಯಾಕೆಂದರೆ ಅದು ಕೆಳಗಿರುವ ಯಾರಿಗಾದರೂ ತಾಗಬಹುದು ಎಂಬ ಭಯ ಅವಳಿಗಿತ್ತು."
+ },
+ {
+  "group": "right",
+  "id": "m17",
+  "form": "hi-en",
+  "say": "SAID",
+  "reply": "CHECK: Alice received a thimble as a prize | SAID",
+  "answer": "ऐलिस को एक थिम्बल prize के रूप में मिला था। यह prize उसके पास पहले से उसके पॉकेट में था।"
+ },
+ {
+  "group": "right",
+  "id": "m35",
+  "form": "en",
+  "say": "SAID",
+  "reply": "CHECK: Sandip believes Ravana's mistake was keeping Sita in the Asoka garden instead of taking her to his harem, and he sees the same weakness in himself by letting a moment slip by without acting decisively | SAID",
+  "answer": "Sandip believes Ravana's mistake was keeping Sita in the Asoka garden awaiting her pleasure instead of taking her straight into his harem, and he sees the same weakness in himself by letting a moment slip by without pressing the almost certain into the absolutely assured."
+ },
+ {
+  "group": "right",
+  "id": "m07",
+  "form": "kn-latn",
+  "say": "SAID",
+  "reply": "CHECK: comfits are sweets/candies and Alice distributed them as prizes after the race | SAID",
+  "answer": "comfits ಅಂದರೆ ಸಿಹಿ ತಿಂಡಿಗಳು ಅಥವಾ ಕ್ಯಾಂಡಿಗಳು. ರೇಸ್ ಮುಗಿದ ಮೇಲೆ ಆಲಿಸ್ ತನ್ನ ಜೇಬಿನಲ್ಲಿ ಇದ್ದ ಒಂದು ಪೆಟ್ಟಿಗೆಯಷ್ಟು comfits ಅನ್ನು ಎಲ್ಲರಿಗೂ ಬಹುಮಾನವಾಗಿ ಹಂಚಿದಳು."
+ },
+ {
+  "group": "right",
+  "id": "m29",
+  "form": "hi-en",
+  "say": "SAID",
+  "reply": "CHECK: संदीप खुलकर सच्चाई बता रहा है | SAID",
+  "answer": "संदीप का यहाँ मतलब है कि वह निखिल के सामने अपनी योजना या सच्चाई को खुलकर रख रहा है। वह जानता है कि निखिल को सीधे और स्पष्ट रूप से सच बताकर ही धोखा दिया जा सकता है।"
+ },
+ {
+  "group": "right",
+  "id": "m02",
+  "form": "hi",
+  "say": "SAID",
+  "reply": "CHECK: Alice cannot reach the key because she shrank and it is on the table | SAID",
+  "answer": "ऐलिस बगीचे में नहीं जा पा रही है क्योंकि वह छोटी दरवाज़े की चाबी मेज़ पर छोड़ आई थी और अब इतनी छोटी हो गई है कि उस तक पहुँच नहीं सकती।"
+ },
+ {
+  "group": "right",
+  "id": "m32",
+  "form": "kn-latn",
+  "say": "SAID",
+  "reply": "CHECK: The astrologer said Bimala had good signs and would become an ideal wife | SAID",
+  "answer": "ಮದುವೆಗೆ ಮೊದಲು ಜ್ಯೋತಿಷಿಗಳು ಬಿಮಲಾಳ ಹಸ್ತವನ್ನು ನೋಡಿ, ಆಕೆಗೆ ಒಳ್ಳೆಯ ಲಕ್ಷಣಗಳಿವೆ ಮತ್ತು ಆಕೆ ಆದರ್ಶ ಪತ್ನಿಯಾಗುತ್ತಾಳೆ ಎಂದು ಹೇಳಿದರು."
+ },
+ {
+  "group": "right",
+  "id": "m01",
+  "form": "hi-en",
+  "say": "SAID",
+  "reply": "CHECK: Alice put the empty jar in a cupboard because she feared it would kill someone underneath | SAID",
+  "answer": "ऐलिस ने उस खाली जार को किसी अलमारी में रख दिया। उसने इसे नीचे नहीं गिराया क्योंकि उसे डर था कि नीचे किसी को चोट लग सकती है।"
+ },
+ {
+  "group": "right",
+  "id": "m24",
+  "form": "hi-latn",
+  "say": "SAID",
+  "reply": "CHECK: Sandip wants to emotionally compel Bimala to return and wants her to see herself as the country's goddess | SAID",
+  "answer": "संदीप बाबू अपनी मृत्यु की बात कहकर बिमला को अपने पास वापस आने के लिए भावनात्मक रूप से बाध्य करना चाहते हैं। वह यह भी चाहते हैं कि बिमला खुद को देश की देवी मानें और उनके लिए अपनी चिंता व्यक्त करें।"
+ },
+ {
+  "group": "right",
+  "id": "m27",
+  "form": "hi-latn",
+  "say": "SAID",
+  "reply": "CHECK: Nikhil did not reply because winning an argument does not lead to happiness | SAID",
+  "answer": "निखिल ने जवाब नहीं दिया क्योंकि उनका मानना था कि बहस में जीत हासिल करने से खुशी नहीं मिलती। उनके अनुसार, उनकी और बिमला की राय में अंतर बुद्धिमत्ता की कमी के कारण नहीं, बल्कि उनके स्वभाव की भिन्नता के कारण था।"
+ },
+ {
+  "group": "right",
+  "id": "m33",
+  "form": "kn",
+  "say": "SAID",
+  "reply": "CHECK: ಹೆಮಾ ಅಳುತ್ತಾ ಕೋಣೆಗೆ ಓಡಿ ಬಂದಳು ಏಕೆಂದರೆ ಥಾಕೋ ಎಂಬುವಳು ಯಾವುದೇ ಕಾರಣವಿಲ್ಲದೆ ಅವಳನ್ನು ಕೆಟ್ಟದಾಗಿ ಬೈದಿದ್ದಳು | SAID",
+  "answer": "ಹೆಮಾ ಅಳುತ್ತಾ ಕೋಣೆಗೆ ಓಡಿ ಬಂದಳು ಏಕೆಂದರೆ ಥಾಕೋ ಎಂಬುವಳು ಯಾವುದೇ ಕಾರಣವಿಲ್ಲದೆ ಅವಳನ್ನು ಕೆಟ್ಟದಾಗಿ ಬೈದಿದ್ದಳು. ಆ ಬೈಗುಳದಿಂದಾಗಿ ಅವಳು ತುಂಬಾ ಬೇಸರಗೊಂಡು ತನ್ನ ಸಂಬಳವನ್ನು ಕೇಳಿ ಓಡಿ ಬಂದಳು."
+ },
+ {
+  "group": "right",
+  "id": "m29",
+  "form": "kn-latn",
+  "say": "SAID",
+  "reply": "CHECK: Sandip uses the phrase to mean he will directly reveal his true intentions or thoughts without hiding them | SAID",
+  "answer": "ಸ್ಯಾಂಡಿಪ್ ತನ್ನ ನಿಜವಾದ ಉದ್ದೇಶಗಳನ್ನು ಅಥವಾ ಆಲೋಚನೆಗಳನ್ನು ಮುಚ್ಚಿಡದೆ ನೇರವಾಗಿ ಹೇಳುವ ಅರ್ಥದಲ್ಲಿ ಈ ಮಾತನ್ನು ಬಳಸುತ್ತಾನೆ. ಸತ್ಯವನ್ನು ಬಳಸಿ ಅವನನ್ನು ಸುಲಭವಾಗಿ ಮೋಸ ಮಾಡಬಹುದು ಎಂದು ಅವನು ನಂಬುತ್ತಾನೆ."
+ },
+ {
+  "group": "right",
+  "id": "m19",
+  "form": "en",
+  "say": "SAID",
+  "reply": "CHECK: husband started bank to revive industries and teach thrift, high interest swamped it | SAID",
+  "answer": "Bimala's husband started a bank because he wanted to revive local industries and teach people thrift, which he believed would pave the way for a bank of their own. It turned out to be a failure because its high interest rate caused villagers to flock to it, which ultimately swamped the bank."
+ },
+ {
+  "group": "right",
+  "id": "m20",
+  "form": "kn",
+  "say": "SAID",
+  "reply": "CHECK: husband was the grandmother's most beloved person | SAID",
+  "answer": "ಅಜ್ಜಿಯ ಕಣ್ಣಿಗೆ ಬಿಮಲಾ ಗಂಡ ಅತ್ಯಂತ ಪ್ರಿಯರಾಗಿದ್ದರಿಂದ ಅವರನ್ನು ಆಪಲ್ ಆಫ್ ಹರ್ ಐ ಎಂದು ಕರೆಯಲಾಗಿದೆ. ಇದರರ್ಥ ಅವರು ಆ ಮನೆಯ ಅತ್ಯಂತ ಅಚ್ಚುಮೆಚ್ಚಿನ ವ್ಯಕ್ತಿಯಾಗಿದ್ದರು."
+ },
+ {
+  "group": "right",
+  "id": "m05",
+  "form": "hi",
+  "say": "SAID",
+  "reply": "CHECK: Alice shrank because of the fan she was holding | SAID",
+  "answer": "ऐलिस के हाथ में व्हाइट रैबिट का पंखा था, और उसी पंखे की वजह से वह छोटी हो गई।"
+ },
+ {
+  "group": "right",
+  "id": "m21",
+  "form": "en",
+  "say": "SAID",
+  "reply": "CHECK: Miss Gilby was a teacher/companion who left after the husband expelled the boy who insulted her | SAID",
+  "answer": "Miss Gilby was a European woman brought to the house to teach and be a companion to the narrator. She left after the narrator's husband turned out a young fellow who had insulted her on her way to church, which caused her to depart of her own accord."
+ },
+ {
+  "group": "right",
+  "id": "m07",
+  "form": "kn",
+  "say": "SAID",
+  "reply": "CHECK: Alice takes out a box of sweets from her pocket and distributes them to everyone as prizes | SAID",
+  "answer": "ಓಟ ಮುಗಿದ ನಂತರ ಆಲಿಸ್ ತನ್ನ ಜೇಬಿನಿಂದ ಸಿಹಿ ತಿಂಡಿಗಳ ಪೆಟ್ಟಿಗೆಯನ್ನು ಹೊರತೆಗೆದು ಎಲ್ಲರಿಗೂ ಹಂಚುತ್ತಾಳೆ. ಇದು ಆ ಗುಂಪಿನವರಿಗೆ ಬಹುಮಾನವಾಗಿ ನೀಡಿದ್ದಾಗಿದೆ."
+ },
+ {
+  "group": "right",
+  "id": "m35",
+  "form": "kn",
+  "say": "SAID",
+  "reply": "CHECK: Ravana's mistake was waiting in the garden instead of taking Sita directly to the harem; Sandeep also missed a crucial moment due to weakness | SAID",
+  "answer": "ಸಂದೀಪ್ ಪ್ರಕಾರ ರಾವಣ ಮಾಡಿದ ತಪ್ಪೆಂದರೆ ಸೀತೆಯನ್ನು ಆಸೋಕ ಉದ್ಯಾನದಲ್ಲಿ ಅವಳ ಇಷ್ಟದಂತೆ ಕಾಯುತ್ತಾ ಹರೇಮ್‌ಗೆ ನೇರವಾಗಿ ಕರೆದೊಯ್ಯದೆ ಇರುವುದು. ಸಂದೀಪ್ ಕೂಡ ಅದೇ ರೀತಿ ಒಂದು ಮುಖ್ಯವಾದ ಕ್ಷಣವನ್ನು ಕಳೆದುಕೊಳ್ಳುತ್ತಾನೆ ಮತ್ತು ತನ್ನೊಳಗಿನ ದೌರ್ಬಲ್ಯದಿಂದಾಗಿ ಆ ಅವಕಾಶವನ್ನು ಕೈಚೆಲ್ಲುತ್ತಾನೆ."
+ },
+ {
+  "group": "right",
+  "id": "m02",
+  "form": "kn-latn",
+  "say": "SAID",
+  "reply": "CHECK: Alice cannot reach the key to enter the garden | SAID",
+  "answer": "ಆಲಿಸ್ ಪುಟ್ಟ ಬಾಗಿಲಿನಿಂದ ತೋಟದ ಒಳಗೆ ಹೋಗಲು ಸಾಧ್ಯವಾಗುತ್ತಿಲ್ಲ ಏಕೆಂದರೆ ಅವಳು ತನ್ನ ಚಿಕ್ಕ ಗಾತ್ರಕ್ಕೆ ಕುಗ್ಗಿದ ನಂತರ, ಆ ಬಾಗಿಲಿನ ಬಳಿ ಇದ್ದ ಚಿಕ್ಕ ಚಿನ್ನದ ಕೀಲಿಯನ್ನು ಮರೆತಿದ್ದಾಳೆ ಮತ್ತು ಮೇಜಿನ ಬಳಿ ಅದನ್ನು ತಲುಪಲು ಅವಳಿಗೆ ಸಾಧ್ಯವಾಗುತ್ತಿಲ್ಲ."
+ },
+ {
+  "group": "right",
+  "id": "m33",
+  "form": "hi-en",
+  "say": "SAID",
+  "reply": "CHECK: Khema rushed in because Thako reviled her | SAID",
+  "answer": "क्षमा अचानक कमरे में इसलिए आई क्योंकि थको ने बिना किसी कारण के उसे बहुत बुरी-भद्दी बातें कहकर गाली दी थी। वह इस घटना से बहुत आहत थी और तुरंत वहां से जाना चाहती थी।"
+ },
+ {
+  "group": "right",
+  "id": "m14",
+  "form": "hi",
+  "say": "SAID",
+  "reply": "CHECK: Alice's drink tasted very nice with a mixed flavor | SAID",
+  "answer": "ऐलिस ने जो छोटी बोतल से पिया, उसका स्वाद बहुत अच्छा था। उसमें चेरी-टार्ट, कस्टर्ड, अनानास, रोस्ट टर्की, टॉफी और गरम बटर वाले टोस्ट का मिला-जुला स्वाद था।"
+ },
+ {
+  "group": "right",
+  "id": "m18",
+  "form": "kn",
+  "say": "SAID",
+  "reply": "CHECK: Cheshire Cat proves it is mad by having opposite behaviors to a dog | SAID",
+  "answer": "ಆ ಚೆಷೈರ್ ಬೆಕ್ಕು ತಾನು ಖುಷಿಯಲ್ಲಿದ್ದಾಗ ಗರ್ಜನೆ ಮಾಡುತ್ತೇನೆ ಮತ್ತು ಕೋಪವಿದ್ದಾಗ ತನ್ನ ಬಾಲವನ್ನು ಆಡಿಸುತ್ತೇನೆ ಎಂದು ಹೇಳುತ್ತದೆ, ಆದರೆ ನಾಯಿಗಳು ಕೋಪವಿದ್ದಾಗ ಗರ್ಜಿಸುತ್ತವೆ ಮತ್ತು ಖುಷಿಯಿದ್ದಾಗ ಬಾಲವನ್ನು ಆಡಿಸುತ್ತವೆ ಎಂದು ಅದು ವಿವರಿಸುತ್ತದೆ. ಈ ರೀತಿ ತನ್ನ ನಡವಳಿಕೆ ನಾಯಿಗಿಂತ ಭಿನ್ನವಾಗಿರುವುದರಿಂದ ತಾನು ಹುಚ್ಚು ಎಂದು ಅದು ಸಾಬೀತುಪಡಿಸುತ್ತದೆ."
+ },
+ {
+  "group": "right",
+  "id": "m18",
+  "form": "hi-en",
+  "say": "SAID",
+  "reply": "CHECK: Cheshire Cat proves she is mad by comparing dog behavior to her own opposite behavior | SAID",
+  "answer": "चेशायर कैट यह साबित करती है कि वह पागल है, इसके लिए वह कुत्तों के व्यवहार की तुलना अपने व्यवहार से करती है। उसका तर्क है कि कुत्ते क्रोधित होने पर गुर्राते हैं और खुश होने पर पूंछ हिलाते हैं, जबकि वह खुश होने पर गुर्राती है और क्रोधित होने पर पूंछ हिलाती है। इस विपरीत व्यवहार के आधार पर वह खुद को पागल घोषित करती है।"
+ },
+ {
+  "group": "right",
+  "id": "m01",
+  "form": "hi",
+  "say": "SAID",
+  "reply": "CHECK: Alice put the empty jar in a cupboard because she feared it would kill someone below | SAID",
+  "answer": "ऐलिस ने खाली मर्तबान को एक अलमारी में रख दिया। उसने इसे नीचे नहीं गिराया क्योंकि उसे डर था कि यह नीचे किसी को मार सकता है।"
+ },
+ {
+  "group": "right",
+  "id": "m13",
+  "form": "hi",
+  "say": "SAID",
+  "reply": "CHECK: Alice means she doesn't recognize herself due to repeated size changes and is confused | SAID",
+  "answer": "ऐलिस का मतलब है कि अपना आकार बार-बार बदलने के कारण वह खुद को नहीं पहचान पा रही है और बहुत उलझन में है।"
+ },
+ {
+  "group": "right",
+  "id": "m19",
+  "form": "kn-en",
+  "say": "SAID",
+  "reply": "CHECK: ಬಿಮಲಾಳ ಪತಿ ತಮ್ಮ ದೇಶದ ಜನರಿಗೆ ಬೇಕಾದ ವಸ್ತುಗಳನ್ನು ತಮ್ಮದೇ ದೇಶದಲ್ಲಿ ಉತ್ಪಾದಿಸಲು ಪ್ರಯತ್ನಿಸುತ್ತಿದ್ದರು ಮತ್ತು ಅದಕ್ಕಾಗಿ ಒಂದು ಬ್ಯಾಂಕ್ ಅನ್ನು ಪ್ರಾರಂಭಿಸಿದರು. ಆದರೆ ಆ ಬ್ಯಾಂಕ್‌ನ ಹೆಚ್ಚಿನ ಬಡ್ಡಿ ದರವು ಗ್ರಾಮಸ್ಥರನ್ನು ಆಕರ್ಷಿಸಿತು, ಇದರಿಂದಾಗಿ ಅದು ಸಂಪೂರ್ಣವಾಗಿ ಮುಳುಗಿಹೋಯಿತು. | SAID",
+  "answer": "ಬಿಮಲಾಳ ಪತಿ ತಮ್ಮ ದೇಶದ ಜನರಿಗೆ ಬೇಕಾದ ವಸ್ತುಗಳನ್ನು ತಮ್ಮದೇ ದೇಶದಲ್ಲಿ ಉತ್ಪಾದಿಸಲು ಪ್ರಯತ್ನಿಸುತ್ತಿದ್ದರು ಮತ್ತು ಅದಕ್ಕಾಗಿ ಒಂದು ಬ್ಯಾಂಕ್ ಅನ್ನು ಪ್ರಾರಂಭಿಸಿದರು. ಆದರೆ ಆ ಬ್ಯಾಂಕ್‌ನ ಹೆಚ್ಚಿನ ಬಡ್ಡಿ ದರವು ಗ್ರಾಮಸ್ಥರನ್ನು ಆಕರ್ಷಿಸಿತು, ಇದರಿಂದಾಗಿ ಅದು ಸಂಪೂರ್ಣವಾಗಿ ಮುಳುಗಿಹೋಯಿತು."
+ },
+ {
+  "group": "right",
+  "id": "m09",
+  "form": "hi-en",
+  "say": "SAID",
+  "reply": "CHECK: The mouse walked out angrily because Alice offered to undo a knot in his tail, which he considered an insult | SAID",
+  "answer": "चूहे ने इसलिए गुस्से में आकर चलना शुरू किया क्योंकि ऐलिस ने उसकी कहानी में एक गाँठ समझकर उसे खोलने की पेशकश की, जिसे उसने अपना अपमान माना।"
+ },
+ {
+  "group": "right",
+  "id": "m32",
+  "form": "en",
+  "say": "SAID",
+  "reply": "CHECK: astrologer said Bimala had good signs and would become an ideal wife | SAID",
+  "answer": "The astrologer said that Bimala had good signs and would become an ideal wife."
+ },
+ {
+  "group": "right",
+  "id": "m11",
+  "form": "kn-latn",
+  "say": "SAID",
+  "reply": "CHECK: Alice ate a cake and shrank to get out | SAID",
+  "answer": "ಆಲಿಸ್ ಆ ಮನೆಯಲ್ಲಿ ಸಿಕ್ಕಿಹಾಕಿಕೊಂಡಾಗ, ಅವಳು ಒಂದು ಕೇಕ್ ತಿಂದಳು, ಇದರಿಂದ ಅವಳು ಚಿಕ್ಕವಳಾಗಿ ಬಾಗಿಲಿನಿಂದ ಹೊರಗೆ ಓಡಿಹೋದಳು."
+ },
+ {
+  "group": "right",
+  "id": "m14",
+  "form": "hi-en",
+  "say": "SAID",
+  "reply": "CHECK: the taste was a mixed flavour of cherry-tart, custard, pineapple, roast turkey, toffee, and hot buttered toast | SAID",
+  "answer": "ऐलिस ने जो पहला तरल पिया था, उसका स्वाद बहुत ही अनोखा और मिश्रित था। इसमें चेरी-टार्ट, कस्टर्ड, अनानास, रोस्ट टर्की, टॉफी और गर्म बटर टोस्ट का मिला-जुला स्वाद था।"
+ }
+]

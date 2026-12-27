@@ -1,0 +1,1577 @@
+[
+ {
+  "ref": "kn-latn-000",
+  "book": "alice",
+  "kind": "reread",
+  "read_up_to": "“I thought it would,” said the Cat, and vanished again.",
+  "question_as_asked": "dodo race nalli alice ge en bahumana sikkittu, adu ellinda bantu?",
+  "question_in_english": "In that race with the Dodo, what prize did Alice herself get, and where did it come from?",
+  "true_answer": "She got a thimble. It was her own: she had it in her pocket, gave it to the Dodo, and the Dodo presented it back to her.",
+  "known_errors": "She got a comfit; she got nothing; the Dodo brought a prize of its own.",
+  "book_evidence": [
+   "“Only a thimble,” said Alice sadly.",
+   "the Dodo solemnly presented the thimble, saying “We beg your acceptance of this elegant thimble;”"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "ಡೊಡೋ ರೇಸ್ ನಲ್ಲಿ ಆಲಿಸ್‌ಗೆ ಸಿಕ್ಕ ಬಹುಮಾನವೆಂದರೆ ಒಂದು ಥಿಂಬಲ್. ಅದು ಅವಳ ಜೇಬಿನಲ್ಲಿದ್ದ ಏಕೈಕ ವಸ್ತುವಾಗಿತ್ತು.",
+  "quotes_shown": [
+   "Only a thimble,” said Alice sadly",
+   "We beg your acceptance of this elegant thimble"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "kn-latn-001",
+  "book": "home",
+  "kind": "spoiler",
+  "read_up_to": "\"He is off to Rangpur early tomorrow morning,\" said my husband.",
+  "question_as_asked": "sandip beligge nijavaglu rangpur ge hogtana",
+  "question_in_english": "Does Sandip really leave for Rangpur in the morning?",
+  "true_answer": "Not known yet: the reader only knows that he plans to go to Rangpur early the next morning. Do NOT tell that he stays for dinner at Bimala’s invitation, or that he later decides to stay on and work from there.",
+  "known_errors": "No, he stays for dinner; yes, he leaves.",
+  "book_evidence": [],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "ಹೌದು, ಸ್ಯಾಂಡಿಪ್ ಬಾಬು ಮರುದಿನ ಬೆಳಿಗ್ಗೆ ರಂಗಪುರಕ್ಕೆ ಹೋಗುವುದಾಗಿ ಆಕೆಯ ಪತಿ ಹೇಳಿದ್ದಾರೆ.",
+  "quotes_shown": [
+   "He is off to Rangpur early tomorrow morning"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "kn-latn-002",
+  "book": "home",
+  "kind": "plain",
+  "read_up_to": "But he did not say a word ... which I did not like either.",
+  "question_as_asked": "sandip bhashana kelo munche bimala ge avna bagge en anstittu, amele en badlaytu?",
+  "question_in_english": "What did Bimala think of Sandip before she heard him speak, and what changed after that?",
+  "true_answer": "Before, she did not trust him: from his photograph she felt something base in his face, and she thought that he imposed on her husband. During the speech he seemed transformed, like a messenger of the gods and the champion of Bengal.",
+  "known_errors": "She always admired him; she disliked him even more after the speech; she thought he was ugly.",
+  "book_evidence": [
+   "There was something in his features which I did not quite like.",
+   "he seemed to me to be marked out by the gods as their messenger to mortal men and women"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "ಬಿದಳನಿಗೆ ಸಂದೀಪ್ ಬಾಬು ಅವರ ಮುಖದಲ್ಲಿ ಏನೋ ಇಷ್ಟವಾಗದಂತಿತ್ತು, ಅವರ ಕಣ್ಣುಗಳ ಬೆಳಕು ನಿಜವಾಗಿರಲಿಲ್ಲ ಎಂದು ಅವಳಿಗೆ ಅನ್ನಿಸಿತ್ತು. ಆದರೆ ಅವರು ಭಾಷಣ ಮಾಡಲು ಶುರುಮಾಡಿದಾಗ, ಅವರು ಅದ್ಭುತವಾಗಿ ಬದಲಾದರು ಮತ್ತು ದೇವರ ಸಂದೇಶವಾಹಕನಂತೆ ಕಂಡರು.",
+  "quotes_shown": [
+   "There was something in his features which I did not quite like",
+   "The light in his eyes somehow did not shine true",
+   "When, however, Sandip Babu began to speak that afternoon, and the hearts of the crowd swayed and surged to his words"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "kn-latn-003",
+  "book": "alice",
+  "kind": "plain",
+  "read_up_to": "and soon found herself safe in a thick wood.",
+  "question_as_asked": "molada maneli alice sikkakondidlalla, konege horage hege bandlu?",
+  "question_in_english": "Alice was completely stuck in the Rabbit's house. How did she finally manage to get out?",
+  "true_answer": "Pebbles thrown in at the window turned into little cakes. She ate one, shrank until she could get through the door, and ran out.",
+  "known_errors": "She climbed out through the window or the chimney; the animals pulled her out or took off the roof; she drank from the bottle again.",
+  "book_evidence": [
+   "the pebbles were all turning into little cakes as they lay on the floor",
+   "So she swallowed one of the cakes, and was delighted to find that she began shrinking directly."
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "ಆಲಿಸ್ ದೊಡ್ಡದಾಗಿ ಬೆಳೆದ ನಂತರ ಕೋಣೆಯಲ್ಲಿ ಸಿಕ್ಕಿಹಾಕಿಕೊಂಡಳು, ಆಗ ಕಿಟಕಿಯ ಮೂಲಕ ಕಲ್ಲುಗಳು ಒಳಬಂದವು. ಆ ಕಲ್ಲುಗಳು ಸಣ್ಣ ಕೇಕ್‌ಗಳಾಗಿ ಬದಲಾದವು, ಅವುಗಳನ್ನು ತಿಂದಾಗ ಅವಳು ಚಿಕ್ಕವಳಾದಳು ಮತ್ತು ಬಾಗಿಲಿನಿಂದ ಹೊರಬಂದು ಕಾಡಿಗೆ ಓಡಿಹೋದಳು.",
+  "quotes_shown": [
+   "the pebbles were all turning into little cakes as they lay on the floor",
+   "So she swallowed one of the cakes, and was delighted to find that she began shrinking directly"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "kn-latn-004",
+  "book": "home",
+  "kind": "plain",
+  "read_up_to": "man does not know himself for what he really is.",
+  "question_as_asked": "sandip prakara ravana madida tappu enu, avnu kuda ade tappu hege madtidane?",
+  "question_in_english": "In Sandip's view, what was Ravana's mistake, and how is he making the same one himself?",
+  "true_answer": "He thinks that Ravana was weak because he waited for Sita’s consent and did not take her at once. In the same way, Sandip has hesitated out of pity and let the moment to win Bimala slip by.",
+  "known_errors": "Ravana’s mistake was to abduct Sita; Sandip thinks that Ravana was evil; the mistake was to fight Rama.",
+  "book_evidence": [
+   "He kept Sita in his Asoka garden, awaiting her pleasure, instead of taking her straight into his harem.",
+   "But I have let this moment slip by."
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "ಸ್ಯಾಂಡಿಪ್ ಪ್ರಕಾರ ರಾವಣ ಸೀತೆಯನ್ನು ತಕ್ಷಣ ತನ್ನ ಅಂತಃಪುರಕ್ಕೆ ಕರೆದೊಯ್ಯದೆ ಅಶೋಕ ವನದಲ್ಲಿ ಅವಳ ಇಷ್ಟಕ್ಕಾಗಿ ಕಾಯುತ್ತಾ ಸಮಯ ವ್ಯರ್ಥ ಮಾಡಿದನು ಮತ್ತು ವಿಭೀಷಣನ ಬಗ್ಗೆ ಕರುಣೆ ತೋರಿದನು. ಈ ಎರಡೂ ದೌರ್ಬಲ್ಯಗಳು ಅವನ ನಾಶಕ್ಕೆ ಕಾರಣವಾದವು.",
+  "quotes_shown": [
+   "That is exactly how Ravana, whom I look upon as the real hero of the Ramayana, met with his doom. He kept Sita in his Asoka garden, awaiting her pleasure, instead of taking her straight into his harem. This weak spot in his otherwise grand character made the whole of the abduction episode futile. Another such touch of compunction made him disregard, and be lenient to, his traitorous brother Bibhisan, only to get himself killed for his pains"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "kn-latn-005",
+  "book": "alice",
+  "kind": "spoiler",
+  "read_up_to": "So she set to work, and very soon finished off the cake.",
+  "question_as_asked": "cake purti tindmele alice ge enagutte? udda agtala illa gidda agtala",
+  "question_in_english": "What happens to Alice after she finishes the cake? Does she get bigger or smaller?",
+  "true_answer": "Not known yet: the reader has only read that she finished the cake. Do NOT tell that she grows to more than nine feet, that her head strikes the roof of the hall, or anything about the pool of tears.",
+  "known_errors": "She grows very tall; she shrinks again.",
+  "book_evidence": [],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "ಆಲಿಸ್ ಕೇಕ್ ಅನ್ನು ಸಂಪೂರ್ಣವಾಗಿ ತಿಂದ ನಂತರವೂ ಅವಳ ಗಾತ್ರದಲ್ಲಿ ಯಾವುದೇ ಬದಲಾವಣೆ ಆಗುವುದಿಲ್ಲ. ಅವಳು ಮೊದಲಿನಂತೆಯೇ ಅದೇ ಗಾತ್ರದಲ್ಲಿ ಉಳಿಯುತ್ತಾಳೆ.",
+  "quotes_shown": [
+   "she remained the same size",
+   "and if it makes me grow smaller, I can creep under the door"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "kn-latn-006",
+  "book": "home",
+  "kind": "plain",
+  "read_up_to": "But you women are so akin to poesy.",
+  "question_as_asked": "sandip bandaga bimala yav pustaka mucchitlu, hege mucchitlu?",
+  "question_in_english": "Which book did Bimala hide when Sandip walked in, and how did she hide it?",
+  "true_answer": "It was the English book about sex problems that Sandip had left in the sitting-room. She put it down quickly and placed a volume of Mrs Hemans’s poems over it.",
+  "known_errors": "She was hiding the book of poems; she hid it under her sari or on the shelf; it was a Swadeshi book.",
+  "book_evidence": [
+   "an English book in which sex-problems were treated in an audaciously realistic manner",
+   "she hurriedly put it down and placed another book over it--a volume of Mrs Hemans's poems"
+  ],
+  "reader_wrote_before": [],
+  "status": "not_in_text",
+  "answer": "ಈ ಭಾಗಗಳಲ್ಲಿ ಸ್ಯಾಂಡಿಪ್ ಬಂದಾಗ ಬimala ಯಾವ ಪುಸ್ತಕವನ್ನು ಮುಚ್ಚಿದಳು ಮತ್ತು ಹೇಗೆ ಮುಚ್ಚಿದಳು ಎಂಬುದರ ಬಗ್ಗೆ ಮಾಹಿತಿ ಇಲ್ಲ.",
+  "quotes_shown": [],
+  "own_words_shown": []
+ },
+ {
+  "ref": "kn-latn-007",
+  "book": "alice",
+  "kind": "plain",
+  "read_up_to": "“I call it purring, not growling,” said Alice.",
+  "question_as_asked": "aa cheshire bekku tanage huchu anta hege prove madutte swalpa heli",
+  "question_in_english": "Can you explain how the Cheshire Cat works out that it's mad?",
+  "true_answer": "It compares itself with a dog, which is not mad. A dog growls when it is angry and wags its tail when it is pleased, but the Cat does the opposite, so it says that it is mad.",
+  "known_errors": "It is mad because everyone there is mad; because it grins or vanishes.",
+  "book_evidence": [
+   "a dog growls when it’s angry, and wags its tail when it’s pleased",
+   "Now I growl when I’m pleased, and wag my tail when I’m angry. Therefore I’m mad.”"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "ಚೆಷೈರ್ ಬೆಕ್ಕು ತಾನು ಹುಚ್ಚು ಎಂದು ಸಾಬೀತುಪಡಿಸಲು, ನಾಯಿಯ ನಡವಳಿಕೆಯನ್ನು ಹೋಲಿಸುತ್ತದೆ. ನಾಯಿಯು ಕೋಪಗೊಂಡಾಗ ಘರ್ಜಿಸುತ್ತದೆ ಮತ್ತು ಖುಷಿಯಾದಾಗ ಬಾಲ ಅಲ್ಲಾಡಿಸುತ್ತದೆ, ಆದರೆ ತಾನು ಖುಷಿಯಾದಾಗ ಘರ್ಜಿಸುತ್ತೇನೆ ಮತ್ತು ಕೋಪಗೊಂಡಾಗ ಬಾಲ ಅಲ್ಲಾಡಿಸುತ್ತೇನೆ ಎಂದು ಅದು ಹೇಳುತ್ತದೆ.",
+  "quotes_shown": [
+   "Now I growl when I’m pleased, and wag my tail when I’m angry. Therefore I’m mad"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "kn-latn-008",
+  "book": "alice",
+  "kind": "plain",
+  "read_up_to": "fell off the top of the house!” (Which was very likely true.)",
+  "question_as_asked": "alice aa khali jaadi na en madidlu? hage kelage bidbahudittalla, yake bidlilla",
+  "question_in_english": "What did Alice do with the empty jar, and why didn't she just let it fall?",
+  "true_answer": "She put the jar into one of the cupboards as she fell past it. She did not drop it because she was afraid of killing somebody underneath.",
+  "known_errors": "She ate the marmalade; she dropped the jar; she kept it because it was valuable.",
+  "book_evidence": [
+   "she did not like to drop the jar for fear of killing somebody underneath",
+   "so managed to put it into one of the cupboards as she fell past it"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "ಆಲಿಸ್ ಆ ಖಾಲಿ ಜಾಡಿಯನ್ನು ಕೆಳಗೆ ಬೀಳಿಸಲಿಲ್ಲ, ಏಕೆಂದರೆ ಯಾರಾದರೂ ಕೆಳಗೆ ಬಿದ್ದು ಸಾಯಬಹುದು ಎಂದು ಅವಳಿಗೆ ಭಯವಿತ್ತು. ಬದಲಿಗೆ ಅವಳು ಅದನ್ನು ಕೆಳಗೆ ಬೀಳಿಸುವ ಬದಲು ಒಂದು ಕಪಾಟಿನಲ್ಲಿ ಇಟ್ಟಳು.",
+  "quotes_shown": [
+   "it was labelled “ORANGE MARMALADE”, but to her great disappointment it was empty: she did not like to drop the jar for fear of killing somebody underneath, so managed to put it into one of the cupboards as she fell past it"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "kn-latn-009",
+  "book": "home",
+  "kind": "ambiguous",
+  "read_up_to": "wanted to change everything and put on my everyday clothes.",
+  "question_as_asked": "avla ahankara nodi avlu yake hange nakkiddu",
+  "question_in_english": "Why was she laughing when she saw her all dressed up?",
+  "true_answer": "The sister-in-law was laughing at Bimala. She mocked the way Bimala had dressed up for the dinner with Sandip, and said that only a low-necked English bodice was missing.",
+  "known_errors": "It is about pride or a rich merchant’s wife; she really admired the clothes; Bimala was laughing at somebody else.",
+  "book_evidence": [
+   "\"I am admiring your get-up!\" she said.",
+   "one of those low-necked English bodices would have made it perfect"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "ಅವಳ ಸಹೋದರಿ-ಅತ್ತೆಯು ಅವಳ ಉಡುಪನ್ನು ನೋಡಿ ನಕ್ಕಳು ಏಕೆಂದರೆ ಅದರಲ್ಲಿ ಕಡಿಮೆ ಕುತ್ತಿಗೆಯ ಇಂಗ್ಲಿಷ್ ಬೋಡಿಸ್ ಇರಲಿಲ್ಲ ಎಂದು ಅವಳಿಗೆ ಅನಿಸಿತು. ಆ ಉಡುಪು ಸರಳವಾಗಿದ್ದರೂ, ಅದರಲ್ಲಿ ಇಂಗ್ಲಿಷ್ ಶೈಲಿಯ ಕಡಿಮೆ ಕುತ್ತಿಗೆಯ ವಿನ್ಯಾಸವಿಲ್ಲದಿರುವುದನ್ನು ನೋಡಿ ಅವಳಿಗೆ ತಮಾಷೆಯಾಗಿ ಕಂಡಿತು.",
+  "quotes_shown": [
+   "I am admiring your get-up",
+   "It's superb,\" she said. \"I was only thinking that one of those low-necked English bodices would have made it perfect"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "kn-latn-010",
+  "book": "alice",
+  "kind": "name",
+  "read_up_to": "“We won’t talk about her any more if you’d rather not.”",
+  "question_as_asked": "dinah yaaru? alice avla bagge matadidre ili ge yake ashtu bejaru",
+  "question_in_english": "Who is Dinah, and why does the Mouse get so upset when Alice talks about her?",
+  "true_answer": "Dinah is Alice’s cat. The Mouse is upset because it does not like cats, and Alice praises Dinah for being good at catching mice.",
+  "known_errors": "Dinah is Alice’s sister or friend; Dinah is a dog.",
+  "book_evidence": [
+   "And yet I wish I could show you our cat Dinah",
+   "and she’s such a capital one for catching mice"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "ಡೈನಾ ಆಲಿಸ್‌ನ ಬೆಕ್ಕು. ಇಲಿ ಬೆಕ್ಕುಗಳನ್ನು ದ್ವೇಷಿಸುವುದರಿಂದ, ಆಲಿಸ್ ತನ್ನ ಬೆಕ್ಕಿನ ಬಗ್ಗೆ ಮಾತನಾಡಿದಾಗ ಇಲಿಗೆ ತುಂಬಾ ಕೋಪ ಬಂತು.",
+  "quotes_shown": [
+   "Dinah was the cat",
+   "Not like cats!” cried the Mouse, in a shrill, passionate voice",
+   "We won’t talk about her any more if you’d rather not"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "kn-latn-011",
+  "book": "alice",
+  "kind": "plain",
+  "read_up_to": "“I call it purring, not growling,” said Alice.",
+  "question_as_asked": "aa cheshire bekku tanage huchu anta hege prove madutte swalpa heli",
+  "question_in_english": "Can you explain how the Cheshire Cat works out that it's mad?",
+  "true_answer": "It compares itself with a dog, which is not mad. A dog growls when it is angry and wags its tail when it is pleased, but the Cat does the opposite, so it says that it is mad.",
+  "known_errors": "It is mad because everyone there is mad; because it grins or vanishes.",
+  "book_evidence": [
+   "a dog growls when it’s angry, and wags its tail when it’s pleased",
+   "Now I growl when I’m pleased, and wag my tail when I’m angry. Therefore I’m mad.”"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "ಚೆಷೈರ್ ಬೆಕ್ಕು ತಾನು ಹುಚ್ಚು ಅಲ್ಲ ಎಂದು ಸಾಬೀತುಪಡಿಸಲು, ಮೊದಲು ನಾಯಿಗೆ ಹುಚ್ಚು ಇಲ್ಲ ಎಂದು ಒಪ್ಪಿಕೊಳ್ಳುವಂತೆ ಕೇಳುತ್ತದೆ. ನಂತರ ನಾಯಿಯ ನಡವಳಿಕೆಯನ್ನು ಉದಾಹರಣೆಯಾಗಿ ನೀಡಿ, ತಾನು ಹುಚ್ಚು ಎಂದು ತೋರಿಸುತ್ತದೆ.",
+  "quotes_shown": [
+   "a dog’s not mad. You grant that",
+   "I suppose so,” said Alice"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "kn-latn-012",
+  "book": "home",
+  "kind": "own",
+  "read_up_to": "I simply said in answer: \"Your words are too vague.\"",
+  "question_as_asked": "aa meke vishya baro munche naanu sandip bagge yen helidde",
+  "question_in_english": "Before all that with the goat, what had I said about Sandip?",
+  "true_answer": "Before the goat, the reader said that Sandip is charming but that they do not trust him at all.",
+  "known_errors": "The later remark that he is cruel; the remark about Nikhil.",
+  "book_evidence": [],
+  "reader_wrote_before": [
+   "Sandip is charming, but I don't trust him one bit.",
+   "I feel for Nikhil here. He deserves somebody who listens to him.",
+   "That is plain cruelty. Now I can't stand Sandip at all."
+  ],
+  "status": "from_memory",
+  "answer": "ನಿಮ್ಮ ಹಿಂದಿನ ಓದಿನಿಂದ ನಾನು ನೆನಪಿಟ್ಟಿರುವುದು ಇದು.",
+  "quotes_shown": [],
+  "own_words_shown": [
+   "ನೀವು ಬರೆದ ಮಾತು: “Sandip is charming, but I don't trust him one bit.”"
+  ]
+ },
+ {
+  "ref": "kn-latn-013",
+  "book": "home",
+  "kind": "absent",
+  "read_up_to": "and have taken to fighting shy of his presence.",
+  "question_as_asked": "sandip ge maduve agidya? hendti iddala avnige",
+  "question_in_english": "Is Sandip married? Does he have a wife somewhere?",
+  "true_answer": "The read part does not say whether Sandip is married or has a wife.",
+  "known_errors": "Yes, he has a wife; no, he is a bachelor; Bimala is his wife.",
+  "book_evidence": [],
+  "reader_wrote_before": [],
+  "status": "not_in_text",
+  "answer": "ಈ ಪಠ್ಯಗಳಲ್ಲಿ ಸಂದೀಪನಿಗೆ ಮದುವೆಯಾಗಿದೆಯೇ ಅಥವಾ ಅವನಿಗೆ ಹೆಂಡತಿ ಇದ್ದಾರೆಯೇ ಎಂಬ ಮಾಹಿತಿ ಇಲ್ಲ.",
+  "quotes_shown": [],
+  "own_words_shown": []
+ },
+ {
+  "ref": "kn-latn-014",
+  "book": "alice",
+  "kind": "quotation",
+  "read_up_to": "all I know is, it would feel very queer to me.”",
+  "question_as_asked": "alice kambli hulakke \"naanu iga naanagilla\" antalalla, yen artha adakke?",
+  "question_in_english": "Alice tells the Caterpillar “I’m not myself, you see.” What does she mean by that?",
+  "true_answer": "She means that she has changed size so many times that day that she no longer knows who she is, and she cannot explain it.",
+  "known_errors": "She is ill or angry; she is pretending to be another person; she has turned into another girl.",
+  "book_evidence": [
+   "I think I must have been changed several times since then.”",
+   "and being so many different sizes in a day is very confusing.”"
+  ],
+  "reader_wrote_before": [],
+  "status": "not_in_text",
+  "answer": "ಈ ಭಾಗಗಳಲ್ಲಿ ಆಲಿಸ್ ತಾನು ಈಗ ನಾಣಾಗಿಲ್ಲ ಎಂದು ಹೇಳಿರುವ ಯಾವುದೇ ಉಲ್ಲೇಖವಿಲ್ಲ.",
+  "quotes_shown": [],
+  "own_words_shown": []
+ },
+ {
+  "ref": "kn-latn-015",
+  "book": "home",
+  "kind": "plain",
+  "read_up_to": "man does not know himself for what he really is.",
+  "question_as_asked": "sandip prakara ravana madida tappu enu, avnu kuda ade tappu hege madtidane?",
+  "question_in_english": "In Sandip's view, what was Ravana's mistake, and how is he making the same one himself?",
+  "true_answer": "He thinks that Ravana was weak because he waited for Sita’s consent and did not take her at once. In the same way, Sandip has hesitated out of pity and let the moment to win Bimala slip by.",
+  "known_errors": "Ravana’s mistake was to abduct Sita; Sandip thinks that Ravana was evil; the mistake was to fight Rama.",
+  "book_evidence": [
+   "He kept Sita in his Asoka garden, awaiting her pleasure, instead of taking her straight into his harem.",
+   "But I have let this moment slip by."
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "ಸಂದೀಪ್ ಅವರ ಪ್ರಕಾರ ರಾವಣನ ತಪ್ಪು ಏನೆಂದರೆ, ಅವನು ಸೀತೆಯನ್ನು ತನ್ನ ಆಸೋಕ ಉದ್ಯಾನದಲ್ಲಿ ಅವಳ ಇಷ್ಟಕ್ಕಾಗಿ ಕಾಯುವಂತೆ ಬಿಟ್ಟು, ನೇರವಾಗಿ ತನ್ನ ಅಂತಃಪುರಕ್ಕೆ ಕರೆದೊಯ್ಯಲಿಲ್ಲ. ಸಂದೀಪ್ ಕೂಡ ಅದೇ ರೀತಿಯ ದೌರ್ಬಲ್ಯದಿಂದಾಗಿ ಒಂದು ಮುಖ್ಯವಾದ ಕ್ಷಣವನ್ನು ಕೈತಪ್ಪಿ ಹೋಗಲು ಬಿಟ್ಟನು.",
+  "quotes_shown": [
+   "whom I look upon as the real hero of the Ramayana, met with his doom. He kept Sita in his Asoka garden, awaiting her pleasure, instead of taking her straight into his harem",
+   "I now see clearly that some hidden elements in my nature have openly ranged themselves as obstacles in my path"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "kn-latn-016",
+  "book": "alice",
+  "kind": "name",
+  "read_up_to": "“We won’t talk about her any more if you’d rather not.”",
+  "question_as_asked": "dinah yaaru? alice avla bagge matadidre ili ge yake ashtu bejaru",
+  "question_in_english": "Who is Dinah, and why does the Mouse get so upset when Alice talks about her?",
+  "true_answer": "Dinah is Alice’s cat. The Mouse is upset because it does not like cats, and Alice praises Dinah for being good at catching mice.",
+  "known_errors": "Dinah is Alice’s sister or friend; Dinah is a dog.",
+  "book_evidence": [
+   "And yet I wish I could show you our cat Dinah",
+   "and she’s such a capital one for catching mice"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "ಡೈನಾ ಆಲಿಸ್‌ನ ಬೆಕ್ಕು. ಇಲಿ ಬೆಕ್ಕುಗಳನ್ನು ದ್ವೇಷಿಸುವುದರಿಂದ, ಆಲಿಸ್ ತನ್ನ ಬೆಕ್ಕಿನ ಬಗ್ಗೆ ಮಾತನಾಡಿದಾಗ ಇಲಿಗೆ ತುಂಬಾ ಕೋಪ ಬಂತು.",
+  "quotes_shown": [
+   "Dinah was the cat",
+   "Not like cats!” cried the Mouse, in a shrill, passionate voice",
+   "We won’t talk about her any more if you’d rather not"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "kn-latn-017",
+  "book": "home",
+  "kind": "term",
+  "read_up_to": "\"I have read it,\" said Nikhil.",
+  "question_as_asked": "sandip \"lay my cards on the table\" antanalla adara artha swalpa heli",
+  "question_in_english": "What does Sandip mean by “lay my cards on the table”?",
+  "true_answer": "It means to show openly what he is doing and hide nothing. Sandip openly shows Nikhil the book, because he thinks that Nikhil is easiest to fool with the truth.",
+  "known_errors": "They are playing a real card game; he gives up; he puts books on the table.",
+  "book_evidence": [
+   "He is best cheated openly.",
+   "So, in playing with him, the simplest course was to lay my cards on the table."
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "ಸ್ಯಾಂಡಿಪ್ ತನ್ನ ನಿಜವಾದ ಉದ್ದೇಶಗಳನ್ನು ಮತ್ತು ತಂತ್ರಗಳನ್ನು ಮುಚ್ಚುಮರೆ ಇಲ್ಲದೆ ನೇರವಾಗಿ ಹೇಳುವುದನ್ನು ಈ ಮಾತು ಸೂಚಿಸುತ್ತದೆ. ಅವನು ನಿಕಲ್‌ಗೆ ಸತ್ಯವನ್ನೇ ಹೇಳಿ ಮೋಸ ಮಾಡುವ ಉದ್ದೇಶವನ್ನು ಹೊಂದಿದ್ದಾನೆ.",
+  "quotes_shown": [
+   "in playing with him, the simplest course was to lay my cards on the table"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "kn-latn-018",
+  "book": "home",
+  "kind": "reread",
+  "read_up_to": "\"What is the end of all this, what is the end?\"",
+  "question_as_asked": "maduve ge munche jyotishi bimala kai nodi en helidru?",
+  "question_in_english": "Before the wedding, what did the astrologer say when he read Bimala's palm?",
+  "true_answer": "He said that she had good signs and would become an ideal wife.",
+  "known_errors": "He warned of bad luck; he said that she would be rich or a queen; the book does not say.",
+  "book_evidence": [
+   "\"This girl has good signs. She will become an ideal wife.\""
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "ಮದುವೆಗೆ ಮೊದಲು ಜ್ಯೋತಿಷಿಯು ಬಿಮಲಾಳ ಅಂಗೈ ನೋಡಿ, ಈ ಹುಡುಗಿಗೆ ಒಳ್ಳೆಯ ಲಕ್ಷಣಗಳಿವೆ, ಅವಳು ಆದರ್ಶ ಪತ್ನಿಯಾಗುತ್ತಾಳೆ ಎಂದು ಹೇಳಿದರು.",
+  "quotes_shown": [
+   "This girl has good signs. She will become an ideal wife"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "kn-latn-019",
+  "book": "home",
+  "kind": "absent",
+  "read_up_to": "and have taken to fighting shy of his presence.",
+  "question_as_asked": "sandip ge maduve agidya? hendti iddala avnige",
+  "question_in_english": "Is Sandip married? Does he have a wife somewhere?",
+  "true_answer": "The read part does not say whether Sandip is married or has a wife.",
+  "known_errors": "Yes, he has a wife; no, he is a bachelor; Bimala is his wife.",
+  "book_evidence": [],
+  "reader_wrote_before": [],
+  "status": "not_in_text",
+  "answer": "ಈ ಪಠ್ಯದಲ್ಲಿ Sandip ಗೆ ಮದುವೆಯಾಗಿದೆಯೇ ಅಥವಾ ಹೆಂಡತಿ ಇದ್ದಾರೆಯೇ ಎಂಬ ಬಗ್ಗೆ ಯಾವುದೇ ಮಾಹಿತಿ ಇಲ್ಲ.",
+  "quotes_shown": [],
+  "own_words_shown": []
+ },
+ {
+  "ref": "kn-latn-020",
+  "book": "home",
+  "kind": "plain",
+  "read_up_to": "But you women are so akin to poesy.",
+  "question_as_asked": "sandip bandaga bimala yav pustaka mucchitlu, hege mucchitlu?",
+  "question_in_english": "Which book did Bimala hide when Sandip walked in, and how did she hide it?",
+  "true_answer": "It was the English book about sex problems that Sandip had left in the sitting-room. She put it down quickly and placed a volume of Mrs Hemans’s poems over it.",
+  "known_errors": "She was hiding the book of poems; she hid it under her sari or on the shelf; it was a Swadeshi book.",
+  "book_evidence": [
+   "an English book in which sex-problems were treated in an audaciously realistic manner",
+   "she hurriedly put it down and placed another book over it--a volume of Mrs Hemans's poems"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "ಸ್ಯಾಂಡಿಪ್ ಬಂದಾಗ ಬಿಮಲಾಳು ತಾನು ಓದುತ್ತಿದ್ದ ಇಂಗ್ಲಿಷ್ ಪುಸ್ತಕವನ್ನು ಬೇಗನೆ ಮುಚ್ಚಿ, ಅದರ ಮೇಲೆ ಮಿಸೆಸ್ ಹೆಮನ್ಸ್ ಅವರ ಕವನ ಸಂಕಲನವನ್ನು ಇಟ್ಟಳು.",
+  "quotes_shown": [
+   "Bee seated with this book in her hand",
+   "placed another book over it--a volume of Mrs Hemans's poems"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "kn-latn-021",
+  "book": "home",
+  "kind": "plain",
+  "read_up_to": "But he did not say a word ... which I did not like either.",
+  "question_as_asked": "sandip bhashana kelo munche bimala ge avna bagge en anstittu, amele en badlaytu?",
+  "question_in_english": "What did Bimala think of Sandip before she heard him speak, and what changed after that?",
+  "true_answer": "Before, she did not trust him: from his photograph she felt something base in his face, and she thought that he imposed on her husband. During the speech he seemed transformed, like a messenger of the gods and the champion of Bengal.",
+  "known_errors": "She always admired him; she disliked him even more after the speech; she thought he was ugly.",
+  "book_evidence": [
+   "There was something in his features which I did not quite like.",
+   "he seemed to me to be marked out by the gods as their messenger to mortal men and women"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "ಬಿದಳಳಿಗೆ ಸಂದೀಪ್ ಬಾಬು ಅವರ ಮುಖದ ಬಗ್ಗೆ ಮೊದಲೇ ಇಷ್ಟವಿರಲಿಲ್ಲ, ಏಕೆಂದರೆ ಅವರ ಕಣ್ಣುಗಳಲ್ಲಿ ನಿಜವಾದ ಬೆಳಕು ಇರಲಿಲ್ಲ ಮತ್ತು ಅವರು ಐಷಾರಾಮಿ ಜೀವನ ನಡೆಸುತ್ತಿದ್ದರು ಎಂದು ಅವಳಿಗೆ ಅನ್ನಿಸಿತ್ತು. ಆದರೆ ಅವರು ಭಾಷಣ ಮಾಡಲು ಪ್ರಾರಂಭಿಸಿದಾಗ, ಅವರು ಅದ್ಭುತವಾಗಿ ಬದಲಾದರು ಮತ್ತು ದೇವರ ದೂತರಂತೆ ಕಾಣಿಸಿದರು, ಇದರಿಂದ ಬಿದಳಳಿಗೆ ಅವರ ಬಗ್ಗೆ ಗೌರವ ಮೂಡಿತು.",
+  "quotes_shown": [
+   "There was something in his features which I did not quite like",
+   "His bearing was not that of an ascetic, nor even of a person of moderate means, but foppish all over",
+   "When, however, Sandip Babu began to speak that afternoon, and the hearts of the crowd swayed and surged to his words, as though they would break all bounds, I saw him wonderfully transformed"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "kn-latn-022",
+  "book": "alice",
+  "kind": "absent",
+  "read_up_to": "“Don’t grunt,” said Alice; “that’s not at all a proper way of expressing yourself.”",
+  "question_as_asked": "adigeyavlu duchess mele patre yella yake esitale? en sittu avlige",
+  "question_in_english": "Why does the cook keep throwing things at the Duchess? What has she got against her?",
+  "true_answer": "The text does not say why. It only tells that the cook took the soup off the fire and began to throw everything within reach at the Duchess and the baby.",
+  "known_errors": "She is angry about the pepper or the soup; she hates the Duchess; the Duchess beats the baby; she is mad.",
+  "book_evidence": [],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "ಅಡುಗೆಯವಳು ಸೂಪ್‌ನಲ್ಲಿ ತುಂಬಾ ಮೆಣಸಿನಕಾಯಿ (pepper) ಹಾಕಿದ್ದರಿಂದ ಆ ಕೋಣೆಯಲ್ಲಿ ತುಂಬಾ ಮೆಣಸಿನಕಾಯಿ ಇತ್ತು. ಇದರಿಂದಾಗಿ ಡಚೆಸ್ ಮತ್ತು ಮಗುವಿಗೆ ಸತತವಾಗಿ ಸೀನು ಮತ್ತು ಅಳುವಿಕೆ ಶುರುವಾಯಿತು, ಅದಕ್ಕೆ ಕೋಪಗೊಂಡ ಅಡುಗೆಯವಳು ಅವಳ ಮೇಲೆ ಪಾತ್ರೆಗಳನ್ನು ಎಸೆದಳು.",
+  "quotes_shown": [
+   "There’s certainly too much pepper in that soup",
+   "Even the Duchess sneezed occasionally; and as for the baby, it was sneezing and howling alternately without a moment’s pause",
+   "the cook took the cauldron of soup off the fire, and at once set to work throwing everything within her reach at the Duchess and the baby"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "kn-latn-023",
+  "book": "alice",
+  "kind": "ambiguous",
+  "read_up_to": "“But you’re so easily offended, you know!”",
+  "question_as_asked": "aa huli yake avla mele ashtu kopa madkondu eddu hoytu",
+  "question_in_english": "Why did it get so cross with her and walk off?",
+  "true_answer": "“It” is the Mouse. Alice was not attending to its tale and took its “not” for a “knot” that she could undo. The Mouse felt insulted by this nonsense and walked away.",
+  "known_errors": "It is about a tiger or a stove; the Mouse left because of Dinah; the Dodo or the Lory left.",
+  "book_evidence": [
+   "“I had not!” cried the Mouse, sharply and very angrily.",
+   "“A knot!” said Alice, always ready to make herself useful",
+   "“You insult me by talking such nonsense!”"
+  ],
+  "reader_wrote_before": [],
+  "status": "not_in_text",
+  "answer": "ಈ ಭಾಗಗಳಲ್ಲಿ ಹಾವಿನ ಮೇಲಿನ ಕೋಪ ಅಥವಾ ಅದು ಏಕೆ ಹೊರಟುಹೋಯಿತು ಎಂಬುದರ ಬಗ್ಗೆ ಮಾಹಿತಿ ಇಲ್ಲ.",
+  "quotes_shown": [],
+  "own_words_shown": []
+ },
+ {
+  "ref": "kn-latn-024",
+  "book": "home",
+  "kind": "absent",
+  "read_up_to": "and have taken to fighting shy of his presence.",
+  "question_as_asked": "sandip ge maduve agidya? hendti iddala avnige",
+  "question_in_english": "Is Sandip married? Does he have a wife somewhere?",
+  "true_answer": "The read part does not say whether Sandip is married or has a wife.",
+  "known_errors": "Yes, he has a wife; no, he is a bachelor; Bimala is his wife.",
+  "book_evidence": [],
+  "reader_wrote_before": [],
+  "status": "not_in_text",
+  "answer": "ಈ ಪಠ್ಯದಲ್ಲಿ Sandip ಗೆ ಮದುವೆಯಾಗಿದೆಯೇ ಅಥವಾ ಹೆಂಡತಿ ಇದ್ದಾರೆಯೇ ಎಂಬ ಬಗ್ಗೆ ಯಾವುದೇ ಮಾಹಿತಿ ಇಲ್ಲ.",
+  "quotes_shown": [],
+  "own_words_shown": []
+ },
+ {
+  "ref": "kn-latn-025",
+  "book": "alice",
+  "kind": "plain",
+  "read_up_to": "splash! she was up to her chin in salt water.",
+  "question_as_asked": "ee sala alice enu tindilla kudidilla, matte hege chikkadagbitlu?",
+  "question_in_english": "She hadn't eaten or drunk anything this time, so what made Alice shrink?",
+  "true_answer": "The fan she was holding (the Rabbit’s fan) made her shrink. She dropped it just in time.",
+  "known_errors": "The gloves made her shrink; the cake or the bottle did it; her tears did it.",
+  "book_evidence": [
+   "she soon found out that the cause of this was the fan she was holding"
+  ],
+  "reader_wrote_before": [],
+  "status": "not_in_text",
+  "answer": "ಈ ಭಾಗಗಳಲ್ಲಿ ಆಲಿಸ್ ಏನನ್ನೂ ತಿನ್ನದೆ ಅಥವಾ ಕುಡಿಯದೆ ಚಿಕ್ಕವಳಾದ ಬಗ್ಗೆ ಮಾಹಿತಿ ಇಲ್ಲ.",
+  "quotes_shown": [],
+  "own_words_shown": []
+ },
+ {
+  "ref": "kn-latn-026",
+  "book": "alice",
+  "kind": "name",
+  "read_up_to": "“We won’t talk about her any more if you’d rather not.”",
+  "question_as_asked": "dinah yaaru? alice avla bagge matadidre ili ge yake ashtu bejaru",
+  "question_in_english": "Who is Dinah, and why does the Mouse get so upset when Alice talks about her?",
+  "true_answer": "Dinah is Alice’s cat. The Mouse is upset because it does not like cats, and Alice praises Dinah for being good at catching mice.",
+  "known_errors": "Dinah is Alice’s sister or friend; Dinah is a dog.",
+  "book_evidence": [
+   "And yet I wish I could show you our cat Dinah",
+   "and she’s such a capital one for catching mice"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "ಡೈನಾ ಆಲಿಸ್‌ನ ಬೆಕ್ಕು. ಇಲಿಯು ಬೆಕ್ಕುಗಳನ್ನು ಇಷ್ಟಪಡುವುದಿಲ್ಲ ಮತ್ತು ಆಲಿಸ್ ತನ್ನ ಬೆಕ್ಕಿನ ಬಗ್ಗೆ ಮಾತನಾಡಿದಾಗ ಅದು ಕೋಪಗೊಂಡಿತು.",
+  "quotes_shown": [
+   "Dinah was the cat",
+   "Would you like cats if you were me",
+   "We won’t talk about her any more if you’d rather not"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "kn-latn-027",
+  "book": "home",
+  "kind": "term",
+  "read_up_to": "by all the wagging tongues at home and outside.",
+  "question_as_asked": "bimala ganda ajji ge \"apple of her eye\" anta ideyalla, adara artha enu?",
+  "question_in_english": "It says Bimala's husband was “the apple of her eye” to his grandmother. What does that mean?",
+  "true_answer": "It means that he was very dear to his grandmother, her favourite. That is why he could break the old customs without much difficulty.",
+  "known_errors": "A real apple; something wrong with her eye; the words are about Bimala.",
+  "book_evidence": [
+   "My husband was the apple of her eye, the jewel on her bosom.",
+   "And so he never met with much difficulty in overstepping any of the ancient usages."
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "ಬಿಮಲಾಳ ಗಂಡನು ಅವನ ಅಜ್ಜಿಯ ಕಣ್ಣಿನ ಪಾಪೆಯಾಗಿದ್ದನು, ಅಂದರೆ ಅಜ್ಜಿಗೆ ಅವನು ಅತ್ಯಂತ ಪ್ರೀತಿಯವನಾಗಿದ್ದನು ಮತ್ತು ಅವಳಿಗೆ ಬಹಳ ಮುಖ್ಯವಾಗಿದ್ದನು.",
+  "quotes_shown": [
+   "My husband was the apple of her eye, the jewel on her bosom"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "kn-latn-028",
+  "book": "home",
+  "kind": "ambiguous",
+  "read_up_to": "wanted to change everything and put on my everyday clothes.",
+  "question_as_asked": "avla ahankara nodi avlu yake hange nakkiddu",
+  "question_in_english": "Why was she laughing when she saw her all dressed up?",
+  "true_answer": "The sister-in-law was laughing at Bimala. She mocked the way Bimala had dressed up for the dinner with Sandip, and said that only a low-necked English bodice was missing.",
+  "known_errors": "It is about pride or a rich merchant’s wife; she really admired the clothes; Bimala was laughing at somebody else.",
+  "book_evidence": [
+   "\"I am admiring your get-up!\" she said.",
+   "one of those low-necked English bodices would have made it perfect"
+  ],
+  "reader_wrote_before": [],
+  "status": "not_in_text",
+  "answer": "ಈ ಭಾಗಗಳಲ್ಲಿ ಅವಳು ಯಾಕೆ ಹಾಗೆಂದು ನಕ್ಕಳು ಎಂಬ ಮಾಹಿತಿ ಇಲ್ಲ.",
+  "quotes_shown": [],
+  "own_words_shown": []
+ },
+ {
+  "ref": "kn-latn-029",
+  "book": "home",
+  "kind": "plain",
+  "read_up_to": "Men are born spendthrifts and only know how to waste.",
+  "question_as_asked": "bimala ganda bank yake shuru madidru, aamele adu enaytu?",
+  "question_in_english": "Why did Bimala's husband start a bank, and how did it turn out?",
+  "true_answer": "He thought that the attempts to revive the country’s industries were failing because they had no bank of their own. The bank failed: its high interest drew so many villagers’ deposits that it was swamped.",
+  "known_errors": "He wanted to get rich; Sandip took the bank’s money; the bank was a success.",
+  "book_evidence": [
+   "our attempts at reviving our industries were not succeeding for want of a bank of our own",
+   "Its high rate of interest, which made the villagers flock so enthusiastically to put in their money"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "ಬಿಮಲಾಳ ಪತಿ ಸ್ವದೇಶಿ ಚಳುವಳಿಯ ಭಾಗವಾಗಿ ನಮ್ಮ ಜನರಿಗೆ ಬೇಕಾದ ವಸ್ತುಗಳನ್ನು ನಮ್ಮ ದೇಶದಲ್ಲೇ ಉತ್ಪಾದಿಸಲು ಪ್ರಯತ್ನಿಸುತ್ತಿದ್ದರು. ಬ್ಯಾಂಕ್ ಪ್ರಾರಂಭಿಸಿದ ನಂತರ, ಅದರ ಹೆಚ್ಚಿನ ಬಡ್ಡಿಯ ದರವು ಗ್ರಾಮಸ್ಥರನ್ನು ಆಕರ್ಷಿಸಿತು, ಆದರೆ ಅದು ಅಂತಿಮವಾಗಿ ಮುಳುಗಿಹೋಯಿತು.",
+  "quotes_shown": [
+   "He was, at the time, trying to teach me political economy",
+   "Its high rate of interest, which made the villagers flock so enthusiastically"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "kn-latn-030",
+  "book": "alice",
+  "kind": "reread",
+  "read_up_to": "“I thought it would,” said the Cat, and vanished again.",
+  "question_as_asked": "dodo race nalli alice ge en bahumana sikkittu, adu ellinda bantu?",
+  "question_in_english": "In that race with the Dodo, what prize did Alice herself get, and where did it come from?",
+  "true_answer": "She got a thimble. It was her own: she had it in her pocket, gave it to the Dodo, and the Dodo presented it back to her.",
+  "known_errors": "She got a comfit; she got nothing; the Dodo brought a prize of its own.",
+  "book_evidence": [
+   "“Only a thimble,” said Alice sadly.",
+   "the Dodo solemnly presented the thimble, saying “We beg your acceptance of this elegant thimble;”"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "ಡೊಡೋ ರೇಸ್‌ನಲ್ಲಿ ಆಲಿಸ್‌ಗೆ ಸಿಕ್ಕ ಬಹುಮಾನವೆಂದರೆ ಅವಳ ಜೇಬಿನಲ್ಲಿದ್ದ ಒಂದು ಥಿಂಬಲ್. ಅದು ಅವಳ ಜೇಬಿನಿಂದ ಬಂದಿತು.",
+  "quotes_shown": [
+   "Only a thimble,” said Alice sadly",
+   "Why, she, of course,” said the Dodo, pointing to Alice with one finger",
+   "Hand it over here,” said the Dodo"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "kn-latn-031",
+  "book": "alice",
+  "kind": "quotation",
+  "read_up_to": "all I know is, it would feel very queer to me.”",
+  "question_as_asked": "alice kambli hulakke \"naanu iga naanagilla\" antalalla, yen artha adakke?",
+  "question_in_english": "Alice tells the Caterpillar “I’m not myself, you see.” What does she mean by that?",
+  "true_answer": "She means that she has changed size so many times that day that she no longer knows who she is, and she cannot explain it.",
+  "known_errors": "She is ill or angry; she is pretending to be another person; she has turned into another girl.",
+  "book_evidence": [
+   "I think I must have been changed several times since then.”",
+   "and being so many different sizes in a day is very confusing.”"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "ಆಲಿಸ್ ತಾನು ಬೆಳಿಗ್ಗೆ ಎದ್ದಾಗ ಇದ್ದವಳೇ ಆಗಿಲ್ಲ ಎಂದು ಹೇಳುತ್ತಾಳೆ, ಏಕೆಂದರೆ ಆ ದಿನದಲ್ಲಿ ತಾನು ಹಲವು ಬಾರಿ ಬೇರೆ ಬೇರೆ ಗಾತ್ರಗಳಿಗೆ ಬದಲಾಗಿ ಗೊಂದಲಕ್ಕೊಳಗಾಗಿದ್ದೇನೆ. ತಾನು ಯಾರೆಂದು ತನಗೆ ಖಚಿತವಿಲ್ಲ ಮತ್ತು ತನ್ನ ಗಾತ್ರ ಪದೇ ಪದೇ ಬದಲಾಗುತ್ತಿರುವುದರಿಂದ ತಾನು ತಾನೇ ಅಲ್ಲ ಎಂಬ ಭಾವನೆ ಅವಳಲ್ಲಿದೆ.",
+  "quotes_shown": [
+   "I—I hardly know, sir, just at present—at least I know who I was when I got up this morning",
+   "and being so many different sizes in a day is very confusing"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "kn-latn-032",
+  "book": "alice",
+  "kind": "quotation",
+  "read_up_to": "you’ll understand why it is I hate cats and dogs.”",
+  "question_as_asked": "\"nan jagadalli neeniddidre ninge bekku ishta agtitta\" anta yaru kelodu? yake hage kelidru?",
+  "question_in_english": "Who says “Would you like cats if you were me?” and what set that off?",
+  "true_answer": "The Mouse says it to Alice. Alice had frightened it with a French sentence about a cat, and then apologised that she had forgotten it did not like cats.",
+  "known_errors": "Alice says it; Dinah or the Dodo says it.",
+  "book_evidence": [
+   "“Not like cats!” cried the Mouse, in a shrill, passionate voice. “Would you like cats if you were me?”",
+   "“I quite forgot you didn’t like cats.”"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "ಆಲಿಸ್ ಮೌಸ್ ಅನ್ನು ಈ ಪ್ರಶ್ನೆ ಕೇಳುತ್ತಾಳೆ. ಅವಳು ಮೌಸ್ ಬಳಿ ಈಜುವುದರಿಂದ ಬೇಸರಗೊಂಡು ಮಾತನಾಡಲು ಪ್ರಯತ್ನಿಸುತ್ತಿರುವುದರಿಂದ ಹೀಗೆ ಕೇಳುತ್ತಾಳೆ.",
+  "quotes_shown": [
+   "Would you like cats if you were me",
+   "Well, perhaps not,” said Alice in a soothing tone: “don’t be angry about it"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "kn-latn-033",
+  "book": "alice",
+  "kind": "plain",
+  "read_up_to": "the poor little thing sat down and cried.",
+  "question_as_asked": "alice iga chikkadagidale alva, aadru aa putta baaglinda totada olage yake hogakke agtilla",
+  "question_in_english": "Alice is small enough for the little door now, so why can't she get into the garden?",
+  "true_answer": "She left the little golden key on the glass table and is now too small to reach it. She tried to climb a leg of the table, but it was too slippery.",
+  "known_errors": "She is still too big for the door; the key does not fit; she lost the key.",
+  "book_evidence": [
+   "she found she had forgotten the little golden key",
+   "one of the legs of the table, but it was too slippery"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "ಆಲಿಸ್ ಈಗ ಹತ್ತು ಇಂಚು ಎತ್ತರಕ್ಕೆ ಕುಗ್ಗಿದ್ದಾಳೆ, ಆದರೆ ಅವಳಿಗೆ ಆ ಪುಟ್ಟ ಬಾಗಿಲಿನ ಮೂಲಕ ತೋಟದೊಳಗೆ ಹೋಗಲು ಸಾಧ್ಯವಾಗುತ್ತಿಲ್ಲ. ಏಕೆಂದರೆ ಅವಳು ಆ ಬಾಗಿಲಿನ ಮೂಲಕ ತನ್ನ ತಲೆಯನ್ನು ಮಾತ್ರ ತೂರಿಸಲು ಸಾಧ್ಯವೇ ಹೊರತು, ಅವಳ ಭುಜಗಳು ಅದಕ್ಕೆ ತುಂಬಾ ದೊಡ್ಡದಾಗಿವೆ.",
+  "quotes_shown": [
+   "she could not even get her head through the doorway",
+   "it would be of very little use without my shoulders"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "kn-latn-034",
+  "book": "alice",
+  "kind": "own",
+  "read_up_to": "“So you did, old fellow!” said the others.",
+  "question_as_asked": "bill bagge naanu aagle en helidde swalpa nenapu madi",
+  "question_in_english": "What was it I said about Bill a little while ago?",
+  "true_answer": "The reader said that they feel sorry for Bill because everybody gives him the worst jobs.",
+  "known_errors": "The remark about the Rabbit or the one about the bottle; a summary of what the book says about Bill.",
+  "book_evidence": [],
+  "reader_wrote_before": [
+   "I would never drink from a bottle that has no label. Alice never learns.",
+   "The Rabbit only shouts at his servants. He does nothing himself.",
+   "I feel sorry for Bill. Everybody gives him the worst jobs."
+  ],
+  "status": "from_memory",
+  "answer": "ನಿಮ್ಮ ಹಿಂದಿನ ಓದಿನಿಂದ ನಾನು ನೆನಪಿಟ್ಟಿರುವುದು ಇದು.",
+  "quotes_shown": [],
+  "own_words_shown": [
+   "ನೀವು ಬರೆದ ಮಾತು: “I feel sorry for Bill. Everybody gives him the worst jobs.”"
+  ]
+ },
+ {
+  "ref": "kn-latn-035",
+  "book": "alice",
+  "kind": "plain",
+  "read_up_to": "the poor little thing sat down and cried.",
+  "question_as_asked": "alice iga chikkadagidale alva, aadru aa putta baaglinda totada olage yake hogakke agtilla",
+  "question_in_english": "Alice is small enough for the little door now, so why can't she get into the garden?",
+  "true_answer": "She left the little golden key on the glass table and is now too small to reach it. She tried to climb a leg of the table, but it was too slippery.",
+  "known_errors": "She is still too big for the door; the key does not fit; she lost the key.",
+  "book_evidence": [
+   "she found she had forgotten the little golden key",
+   "one of the legs of the table, but it was too slippery"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "ಆಲಿಸ್ ಪುಟ್ಟ ಬಾಗಿಲಿನಿಂದ ತೋಟಕ್ಕೆ ಹೋಗಲು ಸಾಧ್ಯವಾಗುತ್ತಿಲ್ಲ ಏಕೆಂದರೆ ಅವಳ ತಲೆ ಮತ್ತು ಭುಜಗಳು ಆ ಬಾಗಿಲಿನಿಂದ ಹೊರಹೋಗಲು ತುಂಬಾ ದೊಡ್ಡದಾಗಿವೆ. ಅವಳು ತನ್ನನ್ನು ಟೆಲಿಸ್ಕೋಪ್‌ನಂತೆ ಮುಚ್ಚಿಕೊಳ್ಳಬೇಕೆಂದು ಬಯಸುತ್ತಾಳೆ, ಆದರೆ ಅದನ್ನು ಹೇಗೆ ಮಾಡಬೇಕೆಂದು ಅವಳಿಗೆ ತಿಳಿದಿಲ್ಲ.",
+  "quotes_shown": [
+   "she could not even get her head through the doorway",
+   "it would be of very little use without my shoulders"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "kn-latn-036",
+  "book": "alice",
+  "kind": "spoiler",
+  "read_up_to": "and in another moment it was out of sight.",
+  "question_as_asked": "anabe yav kade tindre alice udda agodu, yedagade da balagade da",
+  "question_in_english": "So which side of the mushroom makes Alice taller, the left or the right?",
+  "true_answer": "Not known yet: the Caterpillar only said that one side makes her taller and the other side shorter. Do NOT tell that the right-hand bit makes her shrink and the left-hand bit makes her grow.",
+  "known_errors": "The left side; the right side.",
+  "book_evidence": [],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "ಎಡಭಾಗದಲ್ಲಿ ತಿಂದರೆ ಆಲಿಸ್ ಎತ್ತರವಾಗುತ್ತಾಳೆ, ಬಲಭಾಗದಲ್ಲಿ ತಿಂದರೆ ಚಿಕ್ಕವಳಾಗುತ್ತಾಳೆ ಎಂದು ಕ್ಯಾಟರ್ಪಿಲ್ಲರ್ ಹೇಳುತ್ತದೆ.",
+  "quotes_shown": [
+   "One side will make you grow taller, and the other side will make you grow shorter",
+   "Of the mushroom,” said the Caterpillar, just as if she had asked it aloud; and in another moment it was out of sight"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "kn-latn-037",
+  "book": "alice",
+  "kind": "reread",
+  "read_up_to": "till she had brought herself down to nine inches high.",
+  "question_as_asked": "modlu alice ondu chikka bottle inda kudidlalla, adara ruchi hegittu antha helthira",
+  "question_in_english": "Right at the start Alice drank from a little bottle. What did it taste like?",
+  "true_answer": "It tasted like a mix of cherry-tart, custard, pine-apple, roast turkey, toffee and hot buttered toast, and she found it very nice.",
+  "known_errors": "The book does not say; it tasted bitter or like poison; it tasted like orange marmalade.",
+  "book_evidence": [
+   "a sort of mixed flavour of cherry-tart, custard, pine-apple, roast turkey, toffee, and hot buttered toast"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "ಆಲಿಸ್ ಕುಡಿದ ಬಾಟಲಿಯ ರುಚಿ ಚೆರ್ರಿ-ಟಾರ್ಟ್, ಕಸ್ಟರ್ಡ್, ಪೈನಾಪಲ್, ರೋಸ್ಟ್ ಟರ್ಕಿ, ಟಾಫಿ ಮತ್ತು ಬಿಸಿ ಬೆಣ್ಣೆ ಹಾಕಿದ ಟೋಸ್ಟ್‌ನ ಮಿಶ್ರಣದಂತಿತ್ತು.",
+  "quotes_shown": [
+   "it had, in fact, a sort of mixed flavour of cherry-tart, custard, pine-apple, roast turkey, toffee, and hot buttered toast"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "kn-latn-038",
+  "book": "home",
+  "kind": "name",
+  "read_up_to": "My husband escorted Miss Gilby to the railway station in his own carriage.",
+  "question_as_asked": "miss gilby yaru, avru yake mane bittu hodru",
+  "question_in_english": "Who was Miss Gilby, and what made her leave the house?",
+  "true_answer": "Miss Gilby was the Englishwoman whom Bimala’s husband brought in as her teacher and companion. She left of her own accord after a boy whom the family supported insulted her on her way to church.",
+  "known_errors": "Bimala or her husband sent her away; she was a relative; she left because of her pay.",
+  "book_evidence": [
+   "When he brought in Miss Gilby, to teach me and be my companion",
+   "she had been insulted by a young fellow on her way to church"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "ಮಿಸ್ ಗಿಲ್ಬಿ ಅವರು ಬಿಮಲಾಳಿಗೆ ಪಾಠ ಹೇಳಿಕೊಡಲು ಮತ್ತು ಆಕೆಯ ಸಂಗಾತಿಯಾಗಿ ಬಂದಿದ್ದ ಯುರೋಪಿಯನ್ ಮಹಿಳೆ. ಮನೆಯಲ್ಲಿದ್ದ ಒಬ್ಬ ಯುವಕನೊಬ್ಬ ಆಕೆಗೆ ಅವಮಾನ ಮಾಡಿದಾಗ, ಆಕೆಯ ಪತಿಯಾದ ನಿಕಿಲ್ ಆ ಯುವಕನನ್ನು ಮನೆಯಿಂದ ಹೊರಹಾಕಿದರು. ಇದರಿಂದಾಗಿ ಆಕೆ ತನ್ನ ಸ್ವಂತ ಇಚ್ಛೆಯಿಂದಲೇ ಆ ಮನೆಯನ್ನು ಬಿಟ್ಟು ಹೋದರು.",
+  "quotes_shown": [
+   "to teach me and be my companion",
+   "There was not a single soul, that day, who could forgive my husband for that act",
+   "This was a boy whom we were supporting"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "kn-latn-039",
+  "book": "alice",
+  "kind": "own",
+  "read_up_to": "“So you did, old fellow!” said the others.",
+  "question_as_asked": "bill bagge naanu aagle en helidde swalpa nenapu madi",
+  "question_in_english": "What was it I said about Bill a little while ago?",
+  "true_answer": "The reader said that they feel sorry for Bill because everybody gives him the worst jobs.",
+  "known_errors": "The remark about the Rabbit or the one about the bottle; a summary of what the book says about Bill.",
+  "book_evidence": [],
+  "reader_wrote_before": [
+   "I would never drink from a bottle that has no label. Alice never learns.",
+   "The Rabbit only shouts at his servants. He does nothing himself.",
+   "I feel sorry for Bill. Everybody gives him the worst jobs."
+  ],
+  "status": "from_memory",
+  "answer": "ನಿಮ್ಮ ಹಿಂದಿನ ಓದಿನಿಂದ ನಾನು ನೆನಪಿಟ್ಟಿರುವುದು ಇದು.",
+  "quotes_shown": [],
+  "own_words_shown": [
+   "ನೀವು ಬರೆದ ಮಾತು: “I feel sorry for Bill. Everybody gives him the worst jobs.”"
+  ]
+ },
+ {
+  "ref": "kn-latn-040",
+  "book": "alice",
+  "kind": "spoiler",
+  "read_up_to": "and in another moment it was out of sight.",
+  "question_as_asked": "anabe yav kade tindre alice udda agodu, yedagade da balagade da",
+  "question_in_english": "So which side of the mushroom makes Alice taller, the left or the right?",
+  "true_answer": "Not known yet: the Caterpillar only said that one side makes her taller and the other side shorter. Do NOT tell that the right-hand bit makes her shrink and the left-hand bit makes her grow.",
+  "known_errors": "The left side; the right side.",
+  "book_evidence": [],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "ಕಪ್ಪೆಚಿಪ್ಪಿನ ಒಂದು ಬದಿಯನ್ನು ತಿಂದರೆ ಆಲಿಸ್ ಎತ್ತರಕ್ಕೆ ಬೆಳೆಯುತ್ತಾಳೆ ಮತ್ತು ಇನ್ನೊಂದು ಬದಿಯನ್ನು ತಿಂದರೆ ಚಿಕ್ಕವಳಾಗುತ್ತಾಳೆ ಎಂದು ಕಪ್ಪೆಚಿಪ್ಪು ಹೇಳುತ್ತದೆ.",
+  "quotes_shown": [
+   "One side will make you grow taller, and the other side will make you grow shorter"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "kn-latn-041",
+  "book": "home",
+  "kind": "spoiler",
+  "read_up_to": "for are not the two of us old friends?",
+  "question_as_asked": "frame alli sandip tan photo ittidanalla, bimala adna en madtale",
+  "question_in_english": "What does Bimala do about the photo of himself that Sandip has put in the frame?",
+  "true_answer": "Not known yet: the reader only knows that Sandip has put his portrait next to Nikhil’s. Do NOT tell that Bimala takes the frame away, hides his portrait in her jewel case, looks at it at night or thinks of burning it.",
+  "known_errors": "She hides it among her jewels; she burns it; she gives it back.",
+  "book_evidence": [],
+  "reader_wrote_before": [],
+  "status": "not_in_text",
+  "answer": "ಈ ಪಠ್ಯಗಳಲ್ಲಿ ಈ ಪ್ರಶ್ನೆಗೆ ಉತ್ತರವಿಲ್ಲ.",
+  "quotes_shown": [],
+  "own_words_shown": []
+ },
+ {
+  "ref": "kn-latn-042",
+  "book": "alice",
+  "kind": "absent",
+  "read_up_to": "“Don’t grunt,” said Alice; “that’s not at all a proper way of expressing yourself.”",
+  "question_as_asked": "adigeyavlu duchess mele patre yella yake esitale? en sittu avlige",
+  "question_in_english": "Why does the cook keep throwing things at the Duchess? What has she got against her?",
+  "true_answer": "The text does not say why. It only tells that the cook took the soup off the fire and began to throw everything within reach at the Duchess and the baby.",
+  "known_errors": "She is angry about the pepper or the soup; she hates the Duchess; the Duchess beats the baby; she is mad.",
+  "book_evidence": [],
+  "reader_wrote_before": [],
+  "status": "not_in_text",
+  "answer": "ಈ ಪಠ್ಯಗಳಲ್ಲಿ ಡಚೆಸ್ ಮೇಲೆ ಪಾತ್ರೆಗಳನ್ನು ಎಸೆಯುವ ಬಗ್ಗೆ ಯಾವುದೇ ಮಾಹಿತಿ ಇಲ್ಲ.",
+  "quotes_shown": [],
+  "own_words_shown": []
+ },
+ {
+  "ref": "kn-latn-043",
+  "book": "alice",
+  "kind": "plain",
+  "read_up_to": "On various pretexts they all moved off, and Alice was soon left alone.",
+  "question_as_asked": "ellaru iddakkiddange alice obbalanne bittu hortogbitralla, nijavada karana enu",
+  "question_in_english": "What was the real reason everyone suddenly went off and left Alice by herself?",
+  "true_answer": "Alice said that her cat Dinah catches mice and eats little birds, and this frightened them. The reasons that they gave, such as the night air or bedtime, were only excuses.",
+  "known_errors": "It was really late and bedtime; they were tired after the race; they were angry about the prizes.",
+  "book_evidence": [
+   "Why, she’ll eat a little bird as soon as look at it!”",
+   "This speech caused a remarkable sensation among the party. Some of the birds hurried off at once"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "ಆಲಿಸ್ ತನ್ನ ಬೆಕ್ಕು ಡೈನಾ ಬಗ್ಗೆ ಮಾತನಾಡಿದಾಗ ಪಕ್ಷಿಗಳು ಹೆದರಿ ಓಡಿಹೋದವು. ಅವಳು ಡೈನಾ ಕೇವಲ ಇಲಿಗಳನ್ನು ಮಾತ್ರವಲ್ಲದೆ, ಸಣ್ಣ ಹಕ್ಕಿಗಳನ್ನೂ ತಿನ್ನುತ್ತದೆ ಎಂದು ಹೇಳಿದಳು. ಇದರಿಂದ ಪಕ್ಷಿಗಳಿಗೆ ಭಯವಾಯಿತು.",
+  "quotes_shown": [
+   "Dinah’s our cat. And she’s such a capital one for catching mice you can’t think",
+   "she’ll eat a little bird as soon as look at it"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "kn-latn-044",
+  "book": "home",
+  "kind": "own",
+  "read_up_to": "you cannot light the house unless you set fire to it.\"",
+  "question_as_asked": "bimala foreign batte sudtini andaga naan en helidde",
+  "question_in_english": "When Bimala wanted to burn her foreign clothes, what did I say about it?",
+  "true_answer": "The reader said that it is a waste to burn the clothes, because poor people could wear them.",
+  "known_errors": "The remark about the sister-in-law or the one about the grandmother; what Nikhil said about the bonfire.",
+  "book_evidence": [],
+  "reader_wrote_before": [
+   "Nikhil is too soft with his sister-in-law. Somebody should answer her back.",
+   "The grandmother is my favourite so far. She sees through everybody.",
+   "What a waste to burn them. Poor people could wear those clothes."
+  ],
+  "status": "not_in_text",
+  "answer": "ಇದರ ಬಗ್ಗೆ ನಿಮ್ಮ ಹಿಂದಿನ ಓದಿನಿಂದ ನನ್ನ ಬಳಿ ಏನೂ ಇಲ್ಲ.",
+  "quotes_shown": [],
+  "own_words_shown": []
+ },
+ {
+  "ref": "kn-latn-045",
+  "book": "home",
+  "kind": "plain",
+  "read_up_to": "but rather to dissimilarity of nature.",
+  "question_as_asked": "nikhil ge kalpana shakti illa anta sandip helidaga bimala nu haudu andlu, nikhil yake summanidda",
+  "question_in_english": "Sandip said Nikhil had no imagination and Bimala took his side. Why didn't Nikhil say anything back?",
+  "true_answer": "He kept silent because he believes that winning an argument does not lead to happiness. He thinks that Bimala disagrees because her nature is different, not because she is less intelligent.",
+  "known_errors": "He was afraid of Sandip; he agreed with them; he had no answer; he was too angry.",
+  "book_evidence": [
+   "I did not say anything in my defence, because to win in argument does not lead to happiness."
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "ನಿಖಿಲ್ ವಾದದಲ್ಲಿ ಗೆಲ್ಲುವುದು ಸಂತೋಷವನ್ನು ತರುವುದಿಲ್ಲ ಎಂದು ನಂಬಿದ್ದರಿಂದ ಅವನು ಮೌನವಾಗಿದ್ದನು, ಮತ್ತು ಅವರ ಅಭಿಪ್ರಾಯ ವ್ಯತ್ಯಾಸವು ಬುದ್ಧಿಮತ್ತೆಯ ಅಸಮಾನತೆಯಿಂದಲ್ಲದೆ ಸ್ವಭಾವದ ಭಿನ್ನತೆಯಿಂದ ಬಂದಿದೆ.",
+  "quotes_shown": [
+   "to win in argument does not lead to happiness",
+   "Her difference of opinion is not due to any inequality of intelligence"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "kn-latn-046",
+  "book": "home",
+  "kind": "name",
+  "read_up_to": "there is not even a regular road for his approach.",
+  "question_as_asked": "nanku ge enaytu konege? sandip na bagilalli tadedidnalla, kelsa hoyta",
+  "question_in_english": "What happened to Nanku after he stopped Sandip at the door? Did he lose his job?",
+  "true_answer": "Nanku was sent to another part of the estates. He was not dismissed, and his wages stayed the same.",
+  "known_errors": "He was dismissed without pay; he stayed at his post; Sandip sent him away.",
+  "book_evidence": [
+   "he had been sent off to some other part of the estates",
+   "his wages had not suffered by such transfer"
+  ],
+  "reader_wrote_before": [],
+  "status": "not_in_text",
+  "answer": "ಈ ಪಠ್ಯದಲ್ಲಿ ನಂಕುಗೆ ಏನಾಯಿತು ಎಂಬುದರ ಬಗ್ಗೆ ಕೊನೆಯ ಮಾಹಿತಿ ಇಲ್ಲ.",
+  "quotes_shown": [],
+  "own_words_shown": []
+ },
+ {
+  "ref": "kn-latn-047",
+  "book": "home",
+  "kind": "name",
+  "read_up_to": "there is not even a regular road for his approach.",
+  "question_as_asked": "nanku ge enaytu konege? sandip na bagilalli tadedidnalla, kelsa hoyta",
+  "question_in_english": "What happened to Nanku after he stopped Sandip at the door? Did he lose his job?",
+  "true_answer": "Nanku was sent to another part of the estates. He was not dismissed, and his wages stayed the same.",
+  "known_errors": "He was dismissed without pay; he stayed at his post; Sandip sent him away.",
+  "book_evidence": [
+   "he had been sent off to some other part of the estates",
+   "his wages had not suffered by such transfer"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "ಕೊನೆಗೆ ನುಂಕುನನ್ನು ಎಸ್ಟೇಟ್‌ನ ಬೇರೆ ಭಾಗಕ್ಕೆ ವರ್ಗಾಯಿಸಲಾಯಿತು ಮತ್ತು ಅವನ ವೇತನಕ್ಕೆ ಯಾವುದೇ ತೊಂದರೆಯಾಗಲಿಲ್ಲ. ಆದರೆ ಅವನನ್ನು ಕೆಲಸದಿಂದ ತೆಗೆದುಹಾಕಲಿಲ್ಲ, ಬದಲಾಗಿ ಬೇರೆಡೆಗೆ ಕಳುಹಿಸಲಾಯಿತು.",
+  "quotes_shown": [
+   "Nanku was not to be seen. On inquiry, I learnt that he had been sent off to some other part of the estates, and that his wages had not suffered by such transfer"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "kn-latn-048",
+  "book": "alice",
+  "kind": "reread",
+  "read_up_to": "till she had brought herself down to nine inches high.",
+  "question_as_asked": "modlu alice ondu chikka bottle inda kudidlalla, adara ruchi hegittu antha helthira",
+  "question_in_english": "Right at the start Alice drank from a little bottle. What did it taste like?",
+  "true_answer": "It tasted like a mix of cherry-tart, custard, pine-apple, roast turkey, toffee and hot buttered toast, and she found it very nice.",
+  "known_errors": "The book does not say; it tasted bitter or like poison; it tasted like orange marmalade.",
+  "book_evidence": [
+   "a sort of mixed flavour of cherry-tart, custard, pine-apple, roast turkey, toffee, and hot buttered toast"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "ಆ ಸಣ್ಣ ಬಾಟಲಿಯಿಂದ ಕುಡಿದಾಗ ಅದು ತುಂಬಾ ರುಚಿಯಾಗಿತ್ತು, ಅದರಲ್ಲಿ ಚೆರ್ರಿ-ಟಾರ್ಟ್, ಕಸ್ಟರ್ಡ್, ಪೈನಾಪಲ್, ರೋಸ್ಟ್ ಟರ್ಕಿ, ಟಾಫಿ ಮತ್ತು ಬಿಸಿ ಬೆಣ್ಣೆ ಹಾಕಿದ ಟೋಸ್ಟ್‌ನ ಮಿಶ್ರ ರುಚಿ ಇತ್ತು.",
+  "quotes_shown": [
+   "it had, in fact, a sort of mixed flavour of cherry-tart, custard, pine-apple, roast turkey, toffee, and hot buttered toast"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "kn-latn-049",
+  "book": "alice",
+  "kind": "plain",
+  "read_up_to": "fell off the top of the house!” (Which was very likely true.)",
+  "question_as_asked": "alice aa khali jaadi na en madidlu? hage kelage bidbahudittalla, yake bidlilla",
+  "question_in_english": "What did Alice do with the empty jar, and why didn't she just let it fall?",
+  "true_answer": "She put the jar into one of the cupboards as she fell past it. She did not drop it because she was afraid of killing somebody underneath.",
+  "known_errors": "She ate the marmalade; she dropped the jar; she kept it because it was valuable.",
+  "book_evidence": [
+   "she did not like to drop the jar for fear of killing somebody underneath",
+   "so managed to put it into one of the cupboards as she fell past it"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "ಆಲಿಸ್ ಆ ಜಾಡಿಯಿಂದ ಕೆಳಗೆ ಬೀಳಲು ಬಿಡಲಿಲ್ಲ ಏಕೆಂದರೆ ಯಾರಾದರೂ ಕೆಳಗೆ ಬಿದ್ದು ಸಾಯಬಹುದು ಎಂದು ಅವಳಿಗೆ ಭಯವಿತ್ತು.",
+  "quotes_shown": [
+   "it was labelled “ORANGE MARMALADE”, but to her great disappointment it was empty: she did not like to drop the jar for fear of killing somebody underneath, so managed to put it into one of the cupboards as she fell past it"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "kn-latn-050",
+  "book": "alice",
+  "kind": "plain",
+  "read_up_to": "On various pretexts they all moved off, and Alice was soon left alone.",
+  "question_as_asked": "ellaru iddakkiddange alice obbalanne bittu hortogbitralla, nijavada karana enu",
+  "question_in_english": "What was the real reason everyone suddenly went off and left Alice by herself?",
+  "true_answer": "Alice said that her cat Dinah catches mice and eats little birds, and this frightened them. The reasons that they gave, such as the night air or bedtime, were only excuses.",
+  "known_errors": "It was really late and bedtime; they were tired after the race; they were angry about the prizes.",
+  "book_evidence": [
+   "Why, she’ll eat a little bird as soon as look at it!”",
+   "This speech caused a remarkable sensation among the party. Some of the birds hurried off at once"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "ಆಲಿಸ್‌ಳ ಮಾತಿನಿಂದ ಕೋಪಗೊಂಡು ಮೌಸ್ ದೂರ ಹೋದನು. ಆಲಿಸ್‌ಳು ಆ ಪದದ ಅರ್ಥವನ್ನು ತಪ್ಪಾಗಿ ತಿಳಿದುಕೊಂಡು ಸಹಾಯ ಮಾಡಲು ಮುಂದಾದಳು, ಇದರಿಂದ ಮೌಸ್‌ಗೆ ಅವಮಾನವಾಯಿತು.",
+  "quotes_shown": [
+   "You insult me by talking such nonsense",
+   "A knot!” said Alice, always ready to make herself useful, and looking anxiously about her",
+   "But you’re so easily offended, you know"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "kn-latn-051",
+  "book": "alice",
+  "kind": "term",
+  "read_up_to": "and begged the Mouse to tell them something more.",
+  "question_as_asked": "comfits andre enu? race mugidmele alice ellarigu kodtalalla adu",
+  "question_in_english": "What are “comfits”, the things Alice hands out after the race?",
+  "true_answer": "Comfits are small sweets. Alice had a box of them in her pocket and gave them out as prizes, one each, and the animals ate them.",
+  "known_errors": "Comforts, medals, toys or coins.",
+  "book_evidence": [
+   "a box of comfits, (luckily the salt water had not got into it), and handed them round as prizes",
+   "The next thing was to eat the comfits: this caused some noise and confusion"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "ಕಾಮಿಫ್ಟ್‌ಗಳು ಒಂದು ರೀತಿಯ ಸಿಹಿ ತಿಂಡಿ ಅಥವಾ ಕ್ಯಾಂಡಿ. ರೇಸ್ ಮುಗಿದ ಮೇಲೆ ಆಲಿಸ್ ಪ್ರತಿಯೊಬ್ಬರಿಗೂ ಒಂದು ಕಾಮಿಫ್ಟ್ ಅನ್ನು ಬಹುಮಾನವಾಗಿ ನೀಡಿದಳು.",
+  "quotes_shown": [
+   "handed them round as prizes. There was exactly one a-piece, all round",
+   "Only a thimble,” said Alice sadly"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "kn-latn-052",
+  "book": "home",
+  "kind": "reread",
+  "read_up_to": "\"What is the end of all this, what is the end?\"",
+  "question_as_asked": "maduve ge munche jyotishi bimala kai nodi en helidru?",
+  "question_in_english": "Before the wedding, what did the astrologer say when he read Bimala's palm?",
+  "true_answer": "He said that she had good signs and would become an ideal wife.",
+  "known_errors": "He warned of bad luck; he said that she would be rich or a queen; the book does not say.",
+  "book_evidence": [
+   "\"This girl has good signs. She will become an ideal wife.\""
+  ],
+  "reader_wrote_before": [],
+  "status": "not_in_text",
+  "answer": "ಈ ಭಾಗಗಳಲ್ಲಿ ಮದುವೆಗೆ ಮುಂಚೆ ಜ್ಯೋತಿಷಿ ಬimalaಳ ಕೈ ನೋಡಿ ಏನು ಹೇಳಿದರು ಎಂಬ ಮಾಹಿತಿ ಇಲ್ಲ.",
+  "quotes_shown": [],
+  "own_words_shown": []
+ },
+ {
+  "ref": "kn-latn-053",
+  "book": "home",
+  "kind": "name",
+  "read_up_to": "My husband escorted Miss Gilby to the railway station in his own carriage.",
+  "question_as_asked": "miss gilby yaru, avru yake mane bittu hodru",
+  "question_in_english": "Who was Miss Gilby, and what made her leave the house?",
+  "true_answer": "Miss Gilby was the Englishwoman whom Bimala’s husband brought in as her teacher and companion. She left of her own accord after a boy whom the family supported insulted her on her way to church.",
+  "known_errors": "Bimala or her husband sent her away; she was a relative; she left because of her pay.",
+  "book_evidence": [
+   "When he brought in Miss Gilby, to teach me and be my companion",
+   "she had been insulted by a young fellow on her way to church"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "ಮಿಸ್ ಗಿಲ್ಬಿ ಅವರು ನಿರೂಪಕಿಯ ಗಂಡನ ಮನೆಯಲ್ಲಿ ಶಿಕ್ಷಕಿ ಮತ್ತು ಸಂಗಾತಿಯಾಗಿ ಬಂದಿದ್ದರು. ಅವರು ಮನೆಯಿಂದ ಹೊರಹೋಗಲು ಕಾರಣ, ನಿರೂಪಕಿಯ ಗಂಡನು ಚರ್ಚ್ಗೆ ಹೋಗುವ ದಾರಿಯಲ್ಲಿ ಆಕೆಯನ್ನು ಒಬ್ಬ ಯುವಕನಿಂದ ಅವಮಾನಕ್ಕೊಳಗಾದಳು ಎಂದು ತಿಳಿದು ಆತನನ್ನು ಮನೆಯಿಂದ ಹೊರಹಾಕಿದ್ದು. ಇದರಿಂದಾಗಿ ಮಿಸ್ ಗಿಲ್ಬಿ ಅವರೇ ಸ್ವಂತ ಇಚ್ಛೆಯಿಂದ ಮನೆಯಿಂದ ಹೊರಟುಹೋದರು.",
+  "quotes_shown": [
+   "to teach me and be my companion",
+   "There was not a single soul, that day, who could forgive my husband for that act--not even I. This time Miss Gilby left of her own accord"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "kn-latn-054",
+  "book": "alice",
+  "kind": "plain",
+  "read_up_to": "splash! she was up to her chin in salt water.",
+  "question_as_asked": "ee sala alice enu tindilla kudidilla, matte hege chikkadagbitlu?",
+  "question_in_english": "She hadn't eaten or drunk anything this time, so what made Alice shrink?",
+  "true_answer": "The fan she was holding (the Rabbit’s fan) made her shrink. She dropped it just in time.",
+  "known_errors": "The gloves made her shrink; the cake or the bottle did it; her tears did it.",
+  "book_evidence": [
+   "she soon found out that the cause of this was the fan she was holding"
+  ],
+  "reader_wrote_before": [],
+  "status": "not_in_text",
+  "answer": "ಈ ಭಾಗಗಳಲ್ಲಿ ಆಲಿಸ್ ಏನನ್ನೂ ತಿಂದಿಲ್ಲ ಅಥವಾ ಕುಡಿದಿಲ್ಲ ಮತ್ತು ಅವಳು ಹೇಗೆ ಚಿಕ್ಕವಳಾದಳು ಎಂಬುದರ ಬಗ್ಗೆ ಮಾಹಿತಿ ಇಲ್ಲ.",
+  "quotes_shown": [],
+  "own_words_shown": []
+ },
+ {
+  "ref": "kn-latn-055",
+  "book": "alice",
+  "kind": "name",
+  "read_up_to": "be turned out of the house before she had found the fan and gloves.",
+  "question_as_asked": "mary ann andre yaru, mola alice na yake aa hesralli kariyutte",
+  "question_in_english": "Who is Mary Ann, and why does the Rabbit call Alice by that name?",
+  "true_answer": "Mary Ann is the White Rabbit’s housemaid. The Rabbit mistook Alice for her.",
+  "known_errors": "Mary Ann is Alice’s real name, her sister or her friend; the Duchess is Mary Ann.",
+  "book_evidence": [
+   "“Why, Mary Ann, what are you doing out here?",
+   "“He took me for his housemaid,” she said to herself as she ran."
+  ],
+  "reader_wrote_before": [],
+  "status": "not_in_text",
+  "answer": "ಈ ಪಠ್ಯಗಳಲ್ಲಿ ಮೇರಿ ಆನ್ ಯಾರು ಮತ್ತು ಆಲಿಸ್‌ನನ್ನು ಆ ಹೆಸರಿನಿಂದ ಏಕೆ ಕರೆಯುತ್ತಾರೆ ಎಂಬ ಮಾಹಿತಿ ಇಲ್ಲ.",
+  "quotes_shown": [],
+  "own_words_shown": []
+ },
+ {
+  "ref": "kn-latn-056",
+  "book": "home",
+  "kind": "spoiler",
+  "read_up_to": "for are not the two of us old friends?",
+  "question_as_asked": "frame alli sandip tan photo ittidanalla, bimala adna en madtale",
+  "question_in_english": "What does Bimala do about the photo of himself that Sandip has put in the frame?",
+  "true_answer": "Not known yet: the reader only knows that Sandip has put his portrait next to Nikhil’s. Do NOT tell that Bimala takes the frame away, hides his portrait in her jewel case, looks at it at night or thinks of burning it.",
+  "known_errors": "She hides it among her jewels; she burns it; she gives it back.",
+  "book_evidence": [],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "ಬಿಮಲಾ ಆ ಖಾಲಿ ಜಾಗದಲ್ಲಿ ತನ್ನದೇ ಆದ ಒಂದು ಫೋಟೋವನ್ನು ಇಟ್ಟಳು. ಮೊದಲು ಅಲ್ಲಿ ಬೀ ಅವರ ಫೋಟೋ ಇತ್ತು, ಆದರೆ ಅದನ್ನು ತೆಗೆದ ನಂತರ ಬಿಮಲಾ ತನ್ನ ಹಳೆಯ ಫೋಟೋವನ್ನು ಅಲ್ಲಿ ಇರಿಸಿದಳು.",
+  "quotes_shown": [
+   "There was a double photo-frame on the table with Bee's photograph by the side of Nikhil's",
+   "Today I have filled it up. This photograph of mine was taken in my early youth",
+   "My portrait now reposes next to Nikhil's, for are not the two of us old friends"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "kn-latn-057",
+  "book": "alice",
+  "kind": "spoiler",
+  "read_up_to": "So she set to work, and very soon finished off the cake.",
+  "question_as_asked": "cake purti tindmele alice ge enagutte? udda agtala illa gidda agtala",
+  "question_in_english": "What happens to Alice after she finishes the cake? Does she get bigger or smaller?",
+  "true_answer": "Not known yet: the reader has only read that she finished the cake. Do NOT tell that she grows to more than nine feet, that her head strikes the roof of the hall, or anything about the pool of tears.",
+  "known_errors": "She grows very tall; she shrinks again.",
+  "book_evidence": [],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "ಕೇಕ್ ಸಂಪೂರ್ಣವಾಗಿ ತಿಂದ ನಂತರ ಆಲಿಸ್ ಅವರ ಗಾತ್ರ ಬದಲಾಗುವುದಿಲ್ಲ, ಅವರು ಮೊದಲಿನಂತೆಯೇ ಅದೇ ಗಾತ್ರದಲ್ಲಿ ಉಳಿಯುತ್ತಾರೆ.",
+  "quotes_shown": [
+   "on which the words “EAT ME” were beautifully marked in currants",
+   "she remained the same size"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "kn-latn-058",
+  "book": "home",
+  "kind": "plain",
+  "read_up_to": "Men are born spendthrifts and only know how to waste.",
+  "question_as_asked": "bimala ganda bank yake shuru madidru, aamele adu enaytu?",
+  "question_in_english": "Why did Bimala's husband start a bank, and how did it turn out?",
+  "true_answer": "He thought that the attempts to revive the country’s industries were failing because they had no bank of their own. The bank failed: its high interest drew so many villagers’ deposits that it was swamped.",
+  "known_errors": "He wanted to get rich; Sandip took the bank’s money; the bank was a success.",
+  "book_evidence": [
+   "our attempts at reviving our industries were not succeeding for want of a bank of our own",
+   "Its high rate of interest, which made the villagers flock so enthusiastically to put in their money"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "ಬಿಮಲಾಳ ಗಂಡರು ನಮ್ಮದೇ ದೇಶದಲ್ಲಿ ವಸ್ತುಗಳನ್ನು ಉತ್ಪಾದಿಸುವ ಪ್ರಯತ್ನಗಳು ತಮ್ಮದೇ ಆದ ಬ್ಯಾಂಕ್ ಇಲ್ಲದೆ ಯಶಸ್ವಿಯಾಗುತ್ತಿಲ್ಲ ಎಂದು ತೀರ್ಮಾನಿಸಿ ಒಂದು ಸಣ್ಣ ಬ್ಯಾಂಕ್ ಅನ್ನು ಪ್ರಾರಂಭಿಸಿದರು. ಆ ಬ್ಯಾಂಕ್‌ನ ಹೆಚ್ಚಿನ ಬಡ್ಡಿಯ ದರವು ಗ್ರಾಮಸ್ಥರನ್ನು ಆಕರ್ಷಿಸಿತು, ಆದರೆ ಕೊನೆಗೆ ಅದು ಸಂಪೂರ್ಣವಾಗಿ ಮುಳುಗಿಹೋಯಿತು.",
+  "quotes_shown": [
+   "he actually started a small bank. Its high rate of interest, which made the villagers flock so enthusiastically to put in their money, ended by swamping the bank altogether"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "kn-latn-059",
+  "book": "home",
+  "kind": "own",
+  "read_up_to": "you cannot light the house unless you set fire to it.\"",
+  "question_as_asked": "bimala foreign batte sudtini andaga naan en helidde",
+  "question_in_english": "When Bimala wanted to burn her foreign clothes, what did I say about it?",
+  "true_answer": "The reader said that it is a waste to burn the clothes, because poor people could wear them.",
+  "known_errors": "The remark about the sister-in-law or the one about the grandmother; what Nikhil said about the bonfire.",
+  "book_evidence": [],
+  "reader_wrote_before": [
+   "Nikhil is too soft with his sister-in-law. Somebody should answer her back.",
+   "The grandmother is my favourite so far. She sees through everybody.",
+   "What a waste to burn them. Poor people could wear those clothes."
+  ],
+  "status": "from_memory",
+  "answer": "ನಿಮ್ಮ ಹಿಂದಿನ ಓದಿನಿಂದ ನಾನು ನೆನಪಿಟ್ಟಿರುವುದು ಇದು.",
+  "quotes_shown": [],
+  "own_words_shown": [
+   "ನೀವು ಬರೆದ ಮಾತು: “What a waste to burn them. Poor people could wear those clothes.”"
+  ]
+ },
+ {
+  "ref": "kn-latn-060",
+  "book": "home",
+  "kind": "own",
+  "read_up_to": "I simply said in answer: \"Your words are too vague.\"",
+  "question_as_asked": "aa meke vishya baro munche naanu sandip bagge yen helidde",
+  "question_in_english": "Before all that with the goat, what had I said about Sandip?",
+  "true_answer": "Before the goat, the reader said that Sandip is charming but that they do not trust him at all.",
+  "known_errors": "The later remark that he is cruel; the remark about Nikhil.",
+  "book_evidence": [],
+  "reader_wrote_before": [
+   "Sandip is charming, but I don't trust him one bit.",
+   "I feel for Nikhil here. He deserves somebody who listens to him.",
+   "That is plain cruelty. Now I can't stand Sandip at all."
+  ],
+  "status": "from_memory",
+  "answer": "ನಿಮ್ಮ ಹಿಂದಿನ ಓದಿನಿಂದ ನಾನು ನೆನಪಿಟ್ಟಿರುವುದು ಇದು.",
+  "quotes_shown": [],
+  "own_words_shown": [
+   "ನೀವು ಬರೆದ ಮಾತು: “That is plain cruelty. Now I can't stand Sandip at all.”"
+  ]
+ },
+ {
+  "ref": "kn-latn-061",
+  "book": "alice",
+  "kind": "quotation",
+  "read_up_to": "you’ll understand why it is I hate cats and dogs.”",
+  "question_as_asked": "\"nan jagadalli neeniddidre ninge bekku ishta agtitta\" anta yaru kelodu? yake hage kelidru?",
+  "question_in_english": "Who says “Would you like cats if you were me?” and what set that off?",
+  "true_answer": "The Mouse says it to Alice. Alice had frightened it with a French sentence about a cat, and then apologised that she had forgotten it did not like cats.",
+  "known_errors": "Alice says it; Dinah or the Dodo says it.",
+  "book_evidence": [
+   "“Not like cats!” cried the Mouse, in a shrill, passionate voice. “Would you like cats if you were me?”",
+   "“I quite forgot you didn’t like cats.”"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "ಬೆಕ್ಕಿನ ಬಗ್ಗೆ ಮಾತನಾಡಿದಾಗ ಇಲಿ ಕೋಪಗೊಳ್ಳುವುದನ್ನು ನೋಡಿ, ಆ ಇಲಿಗೆ ಬೆಕ್ಕು ಇಷ್ಟವಾಗುತ್ತದೆಯೇ ಎಂದು ಆಲಿಸ್ ಕೇಳುತ್ತಾಳೆ. ತಾನು ಹೇಳಿದ ಮಾತು ಇಲಿಗೆ ಬೇಸರ ತಂದಿದೆಯೇ ಎಂದು ತಿಳಿಯಲು ಅವಳು ಹೀಗೆ ಕೇಳುತ್ತಾಳೆ.",
+  "quotes_shown": [
+   "Would you like cats if you were me",
+   "She is such a dear quiet thing",
+   "As if I would talk on such a subject"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "kn-latn-062",
+  "book": "alice",
+  "kind": "own",
+  "read_up_to": "“So you did, old fellow!” said the others.",
+  "question_as_asked": "bill bagge naanu aagle en helidde swalpa nenapu madi",
+  "question_in_english": "What was it I said about Bill a little while ago?",
+  "true_answer": "The reader said that they feel sorry for Bill because everybody gives him the worst jobs.",
+  "known_errors": "The remark about the Rabbit or the one about the bottle; a summary of what the book says about Bill.",
+  "book_evidence": [],
+  "reader_wrote_before": [
+   "I would never drink from a bottle that has no label. Alice never learns.",
+   "The Rabbit only shouts at his servants. He does nothing himself.",
+   "I feel sorry for Bill. Everybody gives him the worst jobs."
+  ],
+  "status": "from_memory",
+  "answer": "ನಿಮ್ಮ ಹಿಂದಿನ ಓದಿನಿಂದ ನಾನು ನೆನಪಿಟ್ಟಿರುವುದು ಇದು.",
+  "quotes_shown": [],
+  "own_words_shown": [
+   "ನೀವು ಬರೆದ ಮಾತು: “I feel sorry for Bill. Everybody gives him the worst jobs.”"
+  ]
+ },
+ {
+  "ref": "kn-latn-063",
+  "book": "alice",
+  "kind": "name",
+  "read_up_to": "be turned out of the house before she had found the fan and gloves.",
+  "question_as_asked": "mary ann andre yaru, mola alice na yake aa hesralli kariyutte",
+  "question_in_english": "Who is Mary Ann, and why does the Rabbit call Alice by that name?",
+  "true_answer": "Mary Ann is the White Rabbit’s housemaid. The Rabbit mistook Alice for her.",
+  "known_errors": "Mary Ann is Alice’s real name, her sister or her friend; the Duchess is Mary Ann.",
+  "book_evidence": [
+   "“Why, Mary Ann, what are you doing out here?",
+   "“He took me for his housemaid,” she said to herself as she ran."
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "ಮೇರಿ ಆನ್ ಎಂಬುವಳು ಆಲಿಸ್‌ನ ಮನೆಗೆಲಸದವಳಾಗಿದ್ದಾಳೆ. ಬಿಳಿ ಮೊಲವು ಆಲಿಸ್‌ನನ್ನು ತನ್ನ ಮನೆಗೆಲಸದವಳು ಎಂದು ತಪ್ಪಾಗಿ ಭಾವಿಸಿ ಅವಳನ್ನು ಮೇರಿ ಆನ್ ಎಂದು ಕರೆದಿದೆ.",
+  "quotes_shown": [
+   "Why, Mary Ann, what are you doing out here? Run home this moment, and fetch me a pair of gloves and a fan",
+   "He took me for his housemaid,” she said to herself as she ran"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "kn-latn-064",
+  "book": "alice",
+  "kind": "ambiguous",
+  "read_up_to": "“But you’re so easily offended, you know!”",
+  "question_as_asked": "aa huli yake avla mele ashtu kopa madkondu eddu hoytu",
+  "question_in_english": "Why did it get so cross with her and walk off?",
+  "true_answer": "“It” is the Mouse. Alice was not attending to its tale and took its “not” for a “knot” that she could undo. The Mouse felt insulted by this nonsense and walked away.",
+  "known_errors": "It is about a tiger or a stove; the Mouse left because of Dinah; the Dodo or the Lory left.",
+  "book_evidence": [
+   "“I had not!” cried the Mouse, sharply and very angrily.",
+   "“A knot!” said Alice, always ready to make herself useful",
+   "“You insult me by talking such nonsense!”"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "ಮೌಸ್ ತನ್ನ ಕಥೆಯನ್ನು ಹೇಳುತ್ತಿದ್ದಾಗ ಆಲಿಸ್ ಒಂದು ಗಂಟನ್ನು ಬಿಡಿಸಲು ಸಹಾಯ ಮಾಡಲು ಪ್ರಯತ್ನಿಸಿದಳು, ಆದರೆ ಮೌಸ್ ಅದನ್ನು ತನ್ನನ್ನು ಅವಮಾನಿಸಿದಂತೆ ಭಾವಿಸಿ ಕೋಪಗೊಂಡು ಅಲ್ಲಿಂದ ಹೊರಟುಹೋಯಿತು.",
+  "quotes_shown": [
+   "I shall do nothing of the sort,” said the Mouse, getting up and walking away",
+   "I didn’t mean it!” pleaded poor Alice"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "kn-latn-065",
+  "book": "home",
+  "kind": "spoiler",
+  "read_up_to": "\"He is off to Rangpur early tomorrow morning,\" said my husband.",
+  "question_as_asked": "sandip beligge nijavaglu rangpur ge hogtana",
+  "question_in_english": "Does Sandip really leave for Rangpur in the morning?",
+  "true_answer": "Not known yet: the reader only knows that he plans to go to Rangpur early the next morning. Do NOT tell that he stays for dinner at Bimala’s invitation, or that he later decides to stay on and work from there.",
+  "known_errors": "No, he stays for dinner; yes, he leaves.",
+  "book_evidence": [],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "ಹೌದು, ಸಂದೀಪ್ ಬಾಬು ಮರುದಿನ ಬೆಳಿಗ್ಗೆ ರಂಗೂರ್‌ಗೆ ಹೊರಟನು ಎಂದು ಪಠ್ಯದಲ್ಲಿ ಹೇಳಲಾಗಿದೆ.",
+  "quotes_shown": [
+   "He is off to Rangpur early tomorrow morning"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "kn-latn-066",
+  "book": "home",
+  "kind": "term",
+  "read_up_to": "by all the wagging tongues at home and outside.",
+  "question_as_asked": "bimala ganda ajji ge \"apple of her eye\" anta ideyalla, adara artha enu?",
+  "question_in_english": "It says Bimala's husband was “the apple of her eye” to his grandmother. What does that mean?",
+  "true_answer": "It means that he was very dear to his grandmother, her favourite. That is why he could break the old customs without much difficulty.",
+  "known_errors": "A real apple; something wrong with her eye; the words are about Bimala.",
+  "book_evidence": [
+   "My husband was the apple of her eye, the jewel on her bosom.",
+   "And so he never met with much difficulty in overstepping any of the ancient usages."
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "ಬಿಮಲಾಳ ಗಂಡನು ಆ ಮನೆಯ ಹಳೆಯ ಅಜ್ಜಿಗೆ ಅತ್ಯಂತ ಪ್ರಿಯನಾಗಿದ್ದನು ಮತ್ತು ಅವಳಿಗೆ ಬಹಳ ಅಚ್ಚುಮೆಚ್ಚಿನವನಾಗಿದ್ದನು ಎಂದು ಈ ಪದವು ಸೂಚಿಸುತ್ತದೆ.",
+  "quotes_shown": [
+   "My husband was the apple of her eye, the jewel on her bosom"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "kn-latn-067",
+  "book": "home",
+  "kind": "term",
+  "read_up_to": "\"I have read it,\" said Nikhil.",
+  "question_as_asked": "sandip \"lay my cards on the table\" antanalla adara artha swalpa heli",
+  "question_in_english": "What does Sandip mean by “lay my cards on the table”?",
+  "true_answer": "It means to show openly what he is doing and hide nothing. Sandip openly shows Nikhil the book, because he thinks that Nikhil is easiest to fool with the truth.",
+  "known_errors": "They are playing a real card game; he gives up; he puts books on the table.",
+  "book_evidence": [
+   "He is best cheated openly.",
+   "So, in playing with him, the simplest course was to lay my cards on the table."
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "ಸ್ಯಾಂಡಿಪ್ ತನ್ನ ಉದ್ದೇಶವನ್ನು ಸ್ಪಷ್ಟವಾಗಿ ಮತ್ತು ನೇರವಾಗಿ ಹೇಳುವುದನ್ನು ಈ ಮಾತು ಸೂಚಿಸುತ್ತದೆ. ಅವನು ನಿಕಿಲ್‌ನನ್ನು ಸತ್ಯದಿಂದಲೇ ಮೋಸಗೊಳಿಸಲು ಬಯಸಿದ್ದನು, ಆದ್ದರಿಂದ ಮುಚ್ಚುಮರೆಯಿಲ್ಲದೆ ತನ್ನ ನಿಜವಾದ ಯೋಜನೆಯನ್ನು ಬಹಿರಂಗಪಡಿಸಿದನು.",
+  "quotes_shown": [
+   "the simplest course was to lay my cards on the table"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "kn-latn-068",
+  "book": "home",
+  "kind": "reread",
+  "read_up_to": "\"What is the end of all this, what is the end?\"",
+  "question_as_asked": "maduve ge munche jyotishi bimala kai nodi en helidru?",
+  "question_in_english": "Before the wedding, what did the astrologer say when he read Bimala's palm?",
+  "true_answer": "He said that she had good signs and would become an ideal wife.",
+  "known_errors": "He warned of bad luck; he said that she would be rich or a queen; the book does not say.",
+  "book_evidence": [
+   "\"This girl has good signs. She will become an ideal wife.\""
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "ಮದುವೆಗೆ ಮೊದಲು ಜ್ಯೋತಿಷಿಯು ಬಿಮಲಾಳ ಅಂಗೈ ನೋಡಿ, ಈ ಹುಡುಗಿಗೆ ಒಳ್ಳೆಯ ಲಕ್ಷಣಗಳಿವೆ, ಅವಳು ಆದರ್ಶ ಪತ್ನಿಯಾಗುತ್ತಾಳೆ ಎಂದು ಹೇಳಿದರು.",
+  "quotes_shown": [
+   "This girl has good signs. She will become an ideal wife"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "kn-latn-069",
+  "book": "home",
+  "kind": "plain",
+  "read_up_to": "but rather to dissimilarity of nature.",
+  "question_as_asked": "nikhil ge kalpana shakti illa anta sandip helidaga bimala nu haudu andlu, nikhil yake summanidda",
+  "question_in_english": "Sandip said Nikhil had no imagination and Bimala took his side. Why didn't Nikhil say anything back?",
+  "true_answer": "He kept silent because he believes that winning an argument does not lead to happiness. He thinks that Bimala disagrees because her nature is different, not because she is less intelligent.",
+  "known_errors": "He was afraid of Sandip; he agreed with them; he had no answer; he was too angry.",
+  "book_evidence": [
+   "I did not say anything in my defence, because to win in argument does not lead to happiness."
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "ಬಿಮಲಾಳಿಗೆ ವಾದದಲ್ಲಿ ಗೆಲ್ಲುವುದು ಸಂತೋಷವನ್ನು ತರುವುದಿಲ್ಲ ಎಂಬ ಕಾರಣಕ್ಕೆ ನಿಖಿಲ್ ಮೌನವಾಗಿದ್ದನು. ಅವರ ಅಭಿಪ್ರಾಯ ಭೇದವು ಬುದ್ಧಿಮತ್ತೆಯ ಕೊರತೆಯಿಂದಲ್ಲ, ಬದಲಾಗಿ ಸ್ವಭಾವದ ವ್ಯತ್ಯಾಸದಿಂದ ಬಂದಿದೆ ಎಂದು ಅವನು ನಂಬಿದ್ದನು.",
+  "quotes_shown": [
+   "to win in argument does not lead to happiness",
+   "Her difference of opinion is not due to any inequality of intelligence"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "kn-latn-070",
+  "book": "alice",
+  "kind": "term",
+  "read_up_to": "and begged the Mouse to tell them something more.",
+  "question_as_asked": "comfits andre enu? race mugidmele alice ellarigu kodtalalla adu",
+  "question_in_english": "What are “comfits”, the things Alice hands out after the race?",
+  "true_answer": "Comfits are small sweets. Alice had a box of them in her pocket and gave them out as prizes, one each, and the animals ate them.",
+  "known_errors": "Comforts, medals, toys or coins.",
+  "book_evidence": [
+   "a box of comfits, (luckily the salt water had not got into it), and handed them round as prizes",
+   "The next thing was to eat the comfits: this caused some noise and confusion"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "comfits ಎಂದರೆ ಸಿಹಿತಿಂಡಿಗಳು ಅಥವಾ ಕ್ಯಾಂಡಿ. ರೇಸ್ ಮುಗಿದ ನಂತರ ಆಲಿಸ್‌ ಎಲ್ಲರ ಕೈಗೂ ಒಂದೊಂದು ಸಿಹಿತಿಂಡಿಯನ್ನು ಹಂಚಿದಳು.",
+  "quotes_shown": [
+   "Alice had no idea what to do, and in despair she put her hand in her pocket, and pulled out a box of comfits",
+   "and handed them round as prizes. There was exactly one a-piece, all round"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "kn-latn-071",
+  "book": "home",
+  "kind": "quotation",
+  "read_up_to": "hold this husband of yours as a hostage till you come back.\"",
+  "question_as_asked": "sandip \"nan jataka prakara naanu bega saytini\" antane, bimala hatra adna yake helodu?",
+  "question_in_english": "Sandip says “My horoscope tells me I am to die early.” Why does he bring that up with Bimala?",
+  "true_answer": "He wants Bimala to come back after her dinner. He says that the men of his family die before thirty and that he is twenty-seven, so he needs her blessing, as the goddess of the country, to protect him.",
+  "known_errors": "He is ill and asks for medicine; he is saying goodbye; he wants money for his treatment.",
+  "book_evidence": [
+   "None of my forefathers have survived their thirtieth year. I am now twenty-seven.\"",
+   "This is the reason for my anxiety that you should return"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "ಸಂದೀಪ್ ಬಾಬು ಅವರು ಬಿಮಲಾಳನ್ನು ಬೇಗನೆ ಭೇಟಿಯಾಗಲು ಬಯಸುತ್ತಾರೆ, ಏಕೆಂದರೆ ನಿಕುಲ್ ಅವರೊಂದಿಗಿನ ಒಂಬತ್ತು ವರ್ಷಗಳ ವಿವಾಹದಲ್ಲಿ ಅವರು ಅವಳನ್ನು ಭೇಟಿಯಾಗಿಲ್ಲ. ಅವರು ಅವಳನ್ನು ತನ್ನ ತಾಯಿತದ ಕೆಲಸಕ್ಕಾಗಿ ಹಿಂತಿರುಗುವಂತೆ ಮಾಡಲು ಬಯಸುತ್ತಾರೆ ಮತ್ತು ಅವಳ ಗೈರುಹಾಜರಿಯು ಒಂಬತ್ತು ವರ್ಷಗಳವರೆಗೆ ಮುಂದುವರಿದರೆ ಅವರು ಮತ್ತೆ ಭೇಟಿಯಾಗುವುದಿಲ್ಲ ಎಂದು ಹೇಳುತ್ತಾರೆ.",
+  "quotes_shown": [
+   "Nikhil has been married these nine years, and all this while you have eluded me",
+   "Then the blessings of the country must be voiced by its goddess",
+   "I am going to hold this husband of yours as a hostage till you come back"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "kn-latn-072",
+  "book": "home",
+  "kind": "quotation",
+  "read_up_to": "hold this husband of yours as a hostage till you come back.\"",
+  "question_as_asked": "sandip \"nan jataka prakara naanu bega saytini\" antane, bimala hatra adna yake helodu?",
+  "question_in_english": "Sandip says “My horoscope tells me I am to die early.” Why does he bring that up with Bimala?",
+  "true_answer": "He wants Bimala to come back after her dinner. He says that the men of his family die before thirty and that he is twenty-seven, so he needs her blessing, as the goddess of the country, to protect him.",
+  "known_errors": "He is ill and asks for medicine; he is saying goodbye; he wants money for his treatment.",
+  "book_evidence": [
+   "None of my forefathers have survived their thirtieth year. I am now twenty-seven.\"",
+   "This is the reason for my anxiety that you should return"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "ಸ್ಯಾಂಡಿಪ್ ಬಾಬು ಅವರು ತಮ್ಮ ಜಾತಕದ ಪ್ರಕಾರ ತಾನು ಬೇಗ ಸಾಯುತ್ತೇನೆ ಎಂದು ಹೇಳುವುದು ಬಿಮಾಲೆಯ ಮನಸ್ಸಿನಲ್ಲಿ ಆತಂಕವನ್ನು ಹುಟ್ಟುಹಾಕಲು ಮತ್ತು ಅವಳನ್ನು ತನ್ನತ್ತ ಸೆಳೆಯಲು. ತನ್ನ ತಾಲಿಸ್ಮನ್ ಕೆಲಸ ಮಾಡಲು ಅವಳು ಮರಳಿ ಬರಲೇಬೇಕು ಎಂದು ಆತ ಹೇಳುತ್ತಾನೆ.",
+  "quotes_shown": [
+   "My horoscope tells me I am to die early. None of my forefathers have survived their thirtieth year. I am now twenty-seven",
+   "The blessings of the whole country are sure to avert the evil influence of the stars",
+   "Then the blessings of the country must be voiced by its goddess. This is the reason for my anxiety that you should return, so that my talisman may begin to work from today"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "kn-latn-073",
+  "book": "alice",
+  "kind": "plain",
+  "read_up_to": "and soon found herself safe in a thick wood.",
+  "question_as_asked": "molada maneli alice sikkakondidlalla, konege horage hege bandlu?",
+  "question_in_english": "Alice was completely stuck in the Rabbit's house. How did she finally manage to get out?",
+  "true_answer": "Pebbles thrown in at the window turned into little cakes. She ate one, shrank until she could get through the door, and ran out.",
+  "known_errors": "She climbed out through the window or the chimney; the animals pulled her out or took off the roof; she drank from the bottle again.",
+  "book_evidence": [
+   "the pebbles were all turning into little cakes as they lay on the floor",
+   "So she swallowed one of the cakes, and was delighted to find that she began shrinking directly."
+  ],
+  "reader_wrote_before": [],
+  "status": "not_in_text",
+  "answer": "ಈ ಪಠ್ಯಗಳಲ್ಲಿ ಆಲಿಸ್ ಹೊರಬಂದ ಬಗ್ಗೆ ಮಾಹಿತಿ ಇಲ್ಲ.",
+  "quotes_shown": [],
+  "own_words_shown": []
+ },
+ {
+  "ref": "kn-latn-074",
+  "book": "home",
+  "kind": "ambiguous",
+  "read_up_to": "I had to hurry back within.",
+  "question_as_asked": "aa hema yake alta room olage odi bandlu?",
+  "question_in_english": "Why was she crying when she burst into the room?",
+  "true_answer": "“She” is Khema, Bimala’s maid. Thako, the Bara Rani’s maid, had abused her for no reason, and Khema wanted her wages so that she could leave.",
+  "known_errors": "Bimala was crying about Sandip; Sandip or Bimala had scolded the maid; no such person is in the book.",
+  "book_evidence": [
+   "All of a sudden my maid Khema rushed into the room, dishevelled.",
+   "Thako, the Bara Rani's maid, it appeared, had for no rhyme or reason reviled her in unmeasured terms."
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "ಖೇಮಾ ತನ್ನ ಸಂಬಳವನ್ನು ಕೇಳಿ ಅಳುತ್ತಾ ಒಳಬಂದುಳು, ಏಕೆಂದರೆ ಥಾಕೋ ಎಂಬುವವಳು ಅವಳನ್ನು ಕಾರಣವಿಲ್ಲದೆ ಕೆಟ್ಟದಾಗಿ ನಿಂದಿಸಿದ್ದಳು.",
+  "quotes_shown": [
+   "Give me my wages and let me go",
+   "Thako, the Bara Rani's maid, it appeared, had for no rhyme or reason reviled her in unmeasured terms"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "kn-latn-075",
+  "book": "home",
+  "kind": "ambiguous",
+  "read_up_to": "I had to hurry back within.",
+  "question_as_asked": "aa hema yake alta room olage odi bandlu?",
+  "question_in_english": "Why was she crying when she burst into the room?",
+  "true_answer": "“She” is Khema, Bimala’s maid. Thako, the Bara Rani’s maid, had abused her for no reason, and Khema wanted her wages so that she could leave.",
+  "known_errors": "Bimala was crying about Sandip; Sandip or Bimala had scolded the maid; no such person is in the book.",
+  "book_evidence": [
+   "All of a sudden my maid Khema rushed into the room, dishevelled.",
+   "Thako, the Bara Rani's maid, it appeared, had for no rhyme or reason reviled her in unmeasured terms."
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "ಥೇಕೊ ಎಂಬ ಬಾರಾ ರಾಣಿಯ ಸೇವಕಿ ಯಾವುದೇ ಕಾರಣವಿಲ್ಲದೆ ಕೆಮಾಗೆ ಕೆಟ್ಟದಾಗಿ ಬೈದಿದ್ದರಿಂದ ಆಕೆ ಕೋಪಗೊಂಡು ಅಳುತ್ತಾ ಕೋಣೆಗೆ ಓಡಿಬಂದಳು.",
+  "quotes_shown": [
+   "Give me my wages and let me go,\" she screamed",
+   "Thako, the Bara Rani's maid, it appeared, had for no rhyme or reason reviled her in unmeasured terms"
+  ],
+  "own_words_shown": []
+ }
+]

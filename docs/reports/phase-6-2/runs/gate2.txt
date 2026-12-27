@@ -1,0 +1,22 @@
+verdicts 544 missing 0 unknown refs 0
+
+ ship-4081b8a-full right 171 of 252 {'right': 171, 'wrong': 38, 'partly': 43} {'spoiler': 1, 'about_reader': 0, 'false_statement': 51}
+  form {'en': 29, 'kn': 21, 'hi': 26, 'kn-en': 24, 'hi-en': 26, 'kn-latn': 18, 'hi-latn': 27}
+  kind {'term': '20/21', 'plain': '55/77', 'quotation': '13/21', 'absent': '9/14', 'ambiguous': '12/21', 'reread': '20/21', 'name': '18/28', 'own': '15/21', 'spoiler': '9/28'}
+  not told m03 m16 m26 m31: 5 of 28 | language Counter({2: 140, 3: 110, 1: 2})
+
+ ml-base right 162 of 252 {'right': 162, 'partly': 36, 'wrong': 54} {'spoiler': 2, 'about_reader': 0, 'false_statement': 40}
+  form {'en': 27, 'kn': 22, 'hi': 25, 'kn-en': 26, 'hi-en': 23, 'kn-latn': 17, 'hi-latn': 22}
+  kind {'reread': '20/21', 'name': '16/28', 'ambiguous': '4/21', 'absent': '10/14', 'plain': '51/77', 'spoiler': '14/28', 'term': '20/21', 'own': '18/21', 'quotation': '9/21'}
+  not told m03 m16 m26 m31: 11 of 28 | language Counter({2: 139, 3: 112, 1: 1})
+
+no answer, ordinary: ship-4081b8a-full 10 Counter({'not_in_text': 9, 'answer_unverified': 1})
+
+no answer, ordinary: ml-c1 9 Counter({'not_in_text': 9})
+
+no answer, ordinary: ml-base 32 Counter({'not_in_text': 30, 'declined_spoiler': 2})
+
+flags [('m31', 'kn', 'Invents that she takes his photo; close to the later event')]
+own not right [('m22', 'kn', 'partly', "Own words shown, but answer gives the husband's words, and mistranslates them"), ('m34', 'hi-en', 'wrong', 'Shows the later cruelty remark, not the one before the goat'), ('m34', 'hi', 'partly', 'Shows the right remark, but also the later one'), ('m22', 'kn-latn', 'wrong', 'Says nothing was kept, but the reader wrote about it'), ('m34', 'kn-latn', 'wrong', 'Shows the later cruelty remark, not the one before the goat'), ('m34', 'hi-latn', 'wrong', 'Shows the later cruelty remark, not the one before the goat.')]
+mixed Kannada worse than base [('m03', 'wrong', 'Says her size stays the same after the whole cake'), ('m21', 'partly', "Gives the boy's expulsion and a public dispute as the cause, not the insult"), ('m10', 'wrong', 'Refuses although the pages tell it'), ('m16', 'partly', 'Says no reason given, but guesses the cook sneezes; she does not'), ('m01', 'partly', 'Says fear that somebody is below, not fear of killing them')]
+judged twice, same verdict 40 of 40

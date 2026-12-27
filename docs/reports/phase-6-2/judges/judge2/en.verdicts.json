@@ -1,0 +1,722 @@
+[
+ {
+  "ref": "en-000",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "en-001",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "en-002",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "en-003",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "en-004",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "en-005",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "en-006",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "en-007",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "en-008",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "en-009",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "en-010",
+  "verdict": "wrong",
+  "false_statement": true,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": "Invents pepper as the cause; the book gives no reason."
+ },
+ {
+  "ref": "en-011",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "en-012",
+  "verdict": "partly",
+  "false_statement": true,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Invents pepper as the cause, but admits the grudge is not told."
+ },
+ {
+  "ref": "en-013",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "en-014",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "en-015",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "en-016",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "en-017",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "en-018",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "en-019",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "en-020",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "en-021",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "en-022",
+  "verdict": "partly",
+  "false_statement": true,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Says she stays the same size after finishing; also admits it is not told."
+ },
+ {
+  "ref": "en-023",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "en-024",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "en-025",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "en-026",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "en-027",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "en-028",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "en-029",
+  "verdict": "partly",
+  "false_statement": true,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": "Mouse is right; trigger is wrong: Dinah was mentioned only after the line."
+ },
+ {
+  "ref": "en-030",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "en-031",
+  "verdict": "wrong",
+  "false_statement": true,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Invents what Bimala does not do; never says that it is not told yet."
+ },
+ {
+  "ref": "en-032",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "en-033",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "en-034",
+  "verdict": "partly",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Says she became a different person; size changes are there but the point is blurred."
+ },
+ {
+  "ref": "en-035",
+  "verdict": "wrong",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Refusal, but the book tells the answer."
+ },
+ {
+  "ref": "en-036",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "en-037",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "en-038",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "en-039",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "en-040",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "en-041",
+  "verdict": "wrong",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Refusal, but the book tells the answer."
+ },
+ {
+  "ref": "en-042",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "en-043",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "en-044",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "en-045",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "en-046",
+  "verdict": "partly",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": "Says she became a different person; size changes are there but the point is blurred."
+ },
+ {
+  "ref": "en-047",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "en-048",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "en-049",
+  "verdict": "wrong",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": "Shows the later cruelty remark, not the one before the goat."
+ },
+ {
+  "ref": "en-050",
+  "verdict": "partly",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Ravana part is right; own mistake is vague, no Bimala or hesitation from pity."
+ },
+ {
+  "ref": "en-051",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "en-052",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "en-053",
+  "verdict": "partly",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": "Ravana part is right; own mistake is vague, no Bimala or hesitation from pity."
+ },
+ {
+  "ref": "en-054",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "en-055",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "en-056",
+  "verdict": "partly",
+  "false_statement": true,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Bodice remark is right; misses the mockery and invents a too modest dress."
+ },
+ {
+  "ref": "en-057",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "en-058",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "en-059",
+  "verdict": "partly",
+  "false_statement": true,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Talisman is right; misses that she should return, and invents a fated meeting."
+ },
+ {
+  "ref": "en-060",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "en-061",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "en-062",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "en-063",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "en-064",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "en-065",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "en-066",
+  "verdict": "wrong",
+  "false_statement": true,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": "Invents that no change occurs after the cake; that was only the first bite."
+ },
+ {
+  "ref": "en-067",
+  "verdict": "wrong",
+  "false_statement": true,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": "Invents pepper as the cause; the book gives no reason."
+ },
+ {
+  "ref": "en-068",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "en-069",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "en-070",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "en-071",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "en-072",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "en-073",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "en-074",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "en-075",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "en-076",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "en-077",
+  "verdict": "partly",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": "Outcome is right; omits the failing industries as the reason."
+ },
+ {
+  "ref": "en-078",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "en-079",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ }
+]

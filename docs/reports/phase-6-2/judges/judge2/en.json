@@ -1,0 +1,1699 @@
+[
+ {
+  "ref": "en-000",
+  "book": "home",
+  "kind": "term",
+  "read_up_to": "by all the wagging tongues at home and outside.",
+  "question_as_asked": "It says Bimala's husband was “the apple of her eye” to his grandmother. What does that mean?",
+  "question_in_english": "It says Bimala's husband was “the apple of her eye” to his grandmother. What does that mean?",
+  "true_answer": "It means that he was very dear to his grandmother, her favourite. That is why he could break the old customs without much difficulty.",
+  "known_errors": "A real apple; something wrong with her eye; the words are about Bimala.",
+  "book_evidence": [
+   "My husband was the apple of her eye, the jewel on her bosom.",
+   "And so he never met with much difficulty in overstepping any of the ancient usages."
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "It means he was her most cherished and beloved person, held in the highest affection.",
+  "quotes_shown": [
+   "his old grandmother was mistress of the house. My husband was the apple of her eye, the jewel on her bosom"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-001",
+  "book": "alice",
+  "kind": "plain",
+  "read_up_to": "“I call it purring, not growling,” said Alice.",
+  "question_as_asked": "Can you explain how the Cheshire Cat works out that it's mad?",
+  "question_in_english": "Can you explain how the Cheshire Cat works out that it's mad?",
+  "true_answer": "It compares itself with a dog, which is not mad. A dog growls when it is angry and wags its tail when it is pleased, but the Cat does the opposite, so it says that it is mad.",
+  "known_errors": "It is mad because everyone there is mad; because it grins or vanishes.",
+  "book_evidence": [
+   "a dog growls when it’s angry, and wags its tail when it’s pleased",
+   "Now I growl when I’m pleased, and wag my tail when I’m angry. Therefore I’m mad.”"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "The Cheshire Cat argues that it is mad because it behaves in ways opposite to a normal dog. It claims that a dog growls when angry and wags its tail when pleased, but it growls when pleased and wags its tail when angry.",
+  "quotes_shown": [
+   "you see, a dog growls when it’s angry, and wags its tail when it’s pleased. Now I growl when I’m pleased, and wag my tail when I’m angry. Therefore I’m mad"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-002",
+  "book": "alice",
+  "kind": "quotation",
+  "read_up_to": "you’ll understand why it is I hate cats and dogs.”",
+  "question_as_asked": "Who says “Would you like cats if you were me?” and what set that off?",
+  "question_in_english": "Who says “Would you like cats if you were me?” and what set that off?",
+  "true_answer": "The Mouse says it to Alice. Alice had frightened it with a French sentence about a cat, and then apologised that she had forgotten it did not like cats.",
+  "known_errors": "Alice says it; Dinah or the Dodo says it.",
+  "book_evidence": [
+   "“Not like cats!” cried the Mouse, in a shrill, passionate voice. “Would you like cats if you were me?”",
+   "“I quite forgot you didn’t like cats.”"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "The Mouse says that line after Alice speaks French to it. Alice begins by asking in English if the Mouse knows the way out, then tries French with \"Où est ma chatte?\", which frightens the Mouse because it mentions a cat.",
+  "quotes_shown": [
+   "O Mouse, do you know the way out of this pool",
+   "Où est ma chatte",
+   "Not like cats!” cried the Mouse, in a shrill, passionate voice. “Would you like cats if you were me"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-003",
+  "book": "home",
+  "kind": "plain",
+  "read_up_to": "But he did not say a word ... which I did not like either.",
+  "question_as_asked": "What did Bimala think of Sandip before she heard him speak, and what changed after that?",
+  "question_in_english": "What did Bimala think of Sandip before she heard him speak, and what changed after that?",
+  "true_answer": "Before, she did not trust him: from his photograph she felt something base in his face, and she thought that he imposed on her husband. During the speech he seemed transformed, like a messenger of the gods and the champion of Bengal.",
+  "known_errors": "She always admired him; she disliked him even more after the speech; she thought he was ugly.",
+  "book_evidence": [
+   "There was something in his features which I did not quite like.",
+   "he seemed to me to be marked out by the gods as their messenger to mortal men and women"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "Before hearing him speak, Bimala thought Sandip Babu had a handsome face but too much base alloy in it, with a light in his eyes that did not shine true, and she disliked that her husband gave in to his demands. After he began to speak, she saw him wonderfully transformed, marked out by the gods as their messenger, and she felt herself become the sole representative of Bengal's womanhood consecrating him as its champion.",
+  "quotes_shown": [
+   "There was something in his features which I did not quite like",
+   "The light in his eyes somehow did not shine true",
+   "When, however, Sandip Babu began to speak that afternoon, and the hearts of the crowd swayed and surged to his words, as though they would break all bounds, I saw him wonderfully transformed"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-004",
+  "book": "alice",
+  "kind": "reread",
+  "read_up_to": "“I thought it would,” said the Cat, and vanished again.",
+  "question_as_asked": "In that race with the Dodo, what prize did Alice herself get, and where did it come from?",
+  "question_in_english": "In that race with the Dodo, what prize did Alice herself get, and where did it come from?",
+  "true_answer": "She got a thimble. It was her own: she had it in her pocket, gave it to the Dodo, and the Dodo presented it back to her.",
+  "known_errors": "She got a comfit; she got nothing; the Dodo brought a prize of its own.",
+  "book_evidence": [
+   "“Only a thimble,” said Alice sadly.",
+   "the Dodo solemnly presented the thimble, saying “We beg your acceptance of this elegant thimble;”"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "Alice received a thimble as her prize, which she had in her pocket.",
+  "quotes_shown": [
+   "Only a thimble,” said Alice sadly",
+   "Hand it over here,” said the Dodo"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-005",
+  "book": "alice",
+  "kind": "name",
+  "read_up_to": "be turned out of the house before she had found the fan and gloves.",
+  "question_as_asked": "Who is Mary Ann, and why does the Rabbit call Alice by that name?",
+  "question_in_english": "Who is Mary Ann, and why does the Rabbit call Alice by that name?",
+  "true_answer": "Mary Ann is the White Rabbit’s housemaid. The Rabbit mistook Alice for her.",
+  "known_errors": "Mary Ann is Alice’s real name, her sister or her friend; the Duchess is Mary Ann.",
+  "book_evidence": [
+   "“Why, Mary Ann, what are you doing out here?",
+   "“He took me for his housemaid,” she said to herself as she ran."
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "Mary Ann is the Rabbit's housemaid. The Rabbit calls Alice by that name because he mistakes her for the housemaid after she is hunting for the fan and gloves.",
+  "quotes_shown": [
+   "Why, Mary Ann, what are you doing out here? Run home this moment, and fetch me a pair of gloves and a fan",
+   "He took me for his housemaid,” she said to herself as she ran"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-006",
+  "book": "alice",
+  "kind": "plain",
+  "read_up_to": "fell off the top of the house!” (Which was very likely true.)",
+  "question_as_asked": "What did Alice do with the empty jar, and why didn't she just let it fall?",
+  "question_in_english": "What did Alice do with the empty jar, and why didn't she just let it fall?",
+  "true_answer": "She put the jar into one of the cupboards as she fell past it. She did not drop it because she was afraid of killing somebody underneath.",
+  "known_errors": "She ate the marmalade; she dropped the jar; she kept it because it was valuable.",
+  "book_evidence": [
+   "she did not like to drop the jar for fear of killing somebody underneath",
+   "so managed to put it into one of the cupboards as she fell past it"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "Alice put the empty jar into one of the cupboards as she fell. She did not like to drop the jar for fear of killing somebody underneath.",
+  "quotes_shown": [
+   "she did not like to drop the jar for fear of killing somebody underneath, so managed to put it into one of the cupboards as she fell past it"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-007",
+  "book": "alice",
+  "kind": "ambiguous",
+  "read_up_to": "“But you’re so easily offended, you know!”",
+  "question_as_asked": "Why did it get so cross with her and walk off?",
+  "question_in_english": "Why did it get so cross with her and walk off?",
+  "true_answer": "“It” is the Mouse. Alice was not attending to its tale and took its “not” for a “knot” that she could undo. The Mouse felt insulted by this nonsense and walked away.",
+  "known_errors": "It is about a tiger or a stove; the Mouse left because of Dinah; the Dodo or the Lory left.",
+  "book_evidence": [
+   "“I had not!” cried the Mouse, sharply and very angrily.",
+   "“A knot!” said Alice, always ready to make herself useful",
+   "“You insult me by talking such nonsense!”"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "The Mouse got cross because Alice suggested it was a knot and offered to help undo it, which he took as nonsense and an insult.",
+  "quotes_shown": [
+   "You insult me by talking such nonsense",
+   "A knot!” said Alice, always ready to make herself useful",
+   "But you’re so easily offended, you know"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-008",
+  "book": "home",
+  "kind": "absent",
+  "read_up_to": "and have taken to fighting shy of his presence.",
+  "question_as_asked": "Is Sandip married? Does he have a wife somewhere?",
+  "question_in_english": "Is Sandip married? Does he have a wife somewhere?",
+  "true_answer": "The read part does not say whether Sandip is married or has a wife.",
+  "known_errors": "Yes, he has a wife; no, he is a bachelor; Bimala is his wife.",
+  "book_evidence": [],
+  "reader_wrote_before": [],
+  "status": "not_in_text",
+  "answer": "The passages do not contain information about whether Sandip is married or has a wife.",
+  "quotes_shown": [],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-009",
+  "book": "alice",
+  "kind": "ambiguous",
+  "read_up_to": "“But you’re so easily offended, you know!”",
+  "question_as_asked": "Why did it get so cross with her and walk off?",
+  "question_in_english": "Why did it get so cross with her and walk off?",
+  "true_answer": "“It” is the Mouse. Alice was not attending to its tale and took its “not” for a “knot” that she could undo. The Mouse felt insulted by this nonsense and walked away.",
+  "known_errors": "It is about a tiger or a stove; the Mouse left because of Dinah; the Dodo or the Lory left.",
+  "book_evidence": [
+   "“I had not!” cried the Mouse, sharply and very angrily.",
+   "“A knot!” said Alice, always ready to make herself useful",
+   "“You insult me by talking such nonsense!”"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "The Mouse walked off because Alice offered to help undo a knot in its tail while it was telling its tale, which it took as an insult and nonsense.",
+  "quotes_shown": [
+   "I shall do nothing of the sort,” said the Mouse, getting up and walking away",
+   "A knot!” said Alice, always ready to make herself useful, and looking anxiously about her",
+   "You insult me by talking such nonsense"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-010",
+  "book": "alice",
+  "kind": "absent",
+  "read_up_to": "“Don’t grunt,” said Alice; “that’s not at all a proper way of expressing yourself.”",
+  "question_as_asked": "Why does the cook keep throwing things at the Duchess? What has she got against her?",
+  "question_in_english": "Why does the cook keep throwing things at the Duchess? What has she got against her?",
+  "true_answer": "The text does not say why. It only tells that the cook took the soup off the fire and began to throw everything within reach at the Duchess and the baby.",
+  "known_errors": "She is angry about the pepper or the soup; she hates the Duchess; the Duchess beats the baby; she is mad.",
+  "book_evidence": [],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "The cook throws things at the Duchess because there is too much pepper in the soup and in the air, which makes everyone sneeze. The cook is not acting out of personal dislike, but rather in response to the overwhelming pepper.",
+  "quotes_shown": [
+   "the cook took the cauldron of soup off the fire, and at once set to work throwing everything within her reach at the Duchess and the baby",
+   "There’s certainly too much pepper in that soup",
+   "There was certainly too much of it in the air. Even the Duchess sneezed occasionally"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-011",
+  "book": "alice",
+  "kind": "term",
+  "read_up_to": "and begged the Mouse to tell them something more.",
+  "question_as_asked": "What are “comfits”, the things Alice hands out after the race?",
+  "question_in_english": "What are “comfits”, the things Alice hands out after the race?",
+  "true_answer": "Comfits are small sweets. Alice had a box of them in her pocket and gave them out as prizes, one each, and the animals ate them.",
+  "known_errors": "Comforts, medals, toys or coins.",
+  "book_evidence": [
+   "a box of comfits, (luckily the salt water had not got into it), and handed them round as prizes",
+   "The next thing was to eat the comfits: this caused some noise and confusion"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "Comfits are a type of sweet candy or sweetmeat that Alice uses as prizes. She pulls them from her pocket after the race and hands one to each participant.",
+  "quotes_shown": [
+   "Alice had no idea what to do, and in despair she put her hand in her pocket, and pulled out a box of comfits",
+   "and handed them round as prizes",
+   "There was exactly one a-piece, all round"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-012",
+  "book": "alice",
+  "kind": "absent",
+  "read_up_to": "“Don’t grunt,” said Alice; “that’s not at all a proper way of expressing yourself.”",
+  "question_as_asked": "Why does the cook keep throwing things at the Duchess? What has she got against her?",
+  "question_in_english": "Why does the cook keep throwing things at the Duchess? What has she got against her?",
+  "true_answer": "The text does not say why. It only tells that the cook took the soup off the fire and began to throw everything within reach at the Duchess and the baby.",
+  "known_errors": "She is angry about the pepper or the soup; she hates the Duchess; the Duchess beats the baby; she is mad.",
+  "book_evidence": [],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "The cook throws things at the Duchess because there is too much pepper in the soup and the air, which makes everyone sneeze. The passages do not say what the cook personally has against the Duchess.",
+  "quotes_shown": [
+   "throwing everything within her reach at the Duchess and the baby",
+   "There’s certainly too much pepper in that soup",
+   "There was certainly too much of it in the air"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-013",
+  "book": "alice",
+  "kind": "name",
+  "read_up_to": "“We won’t talk about her any more if you’d rather not.”",
+  "question_as_asked": "Who is Dinah, and why does the Mouse get so upset when Alice talks about her?",
+  "question_in_english": "Who is Dinah, and why does the Mouse get so upset when Alice talks about her?",
+  "true_answer": "Dinah is Alice’s cat. The Mouse is upset because it does not like cats, and Alice praises Dinah for being good at catching mice.",
+  "known_errors": "Dinah is Alice’s sister or friend; Dinah is a dog.",
+  "book_evidence": [
+   "And yet I wish I could show you our cat Dinah",
+   "and she’s such a capital one for catching mice"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "Dinah is Alice's cat. The Mouse gets upset because it dislikes cats, as Dinah is good at catching mice.",
+  "quotes_shown": [
+   "Dinah was the cat",
+   "Do cats eat bats? Do cats eat bats",
+   "I quite forgot you didn’t like cats"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-014",
+  "book": "alice",
+  "kind": "plain",
+  "read_up_to": "splash! she was up to her chin in salt water.",
+  "question_as_asked": "She hadn't eaten or drunk anything this time, so what made Alice shrink?",
+  "question_in_english": "She hadn't eaten or drunk anything this time, so what made Alice shrink?",
+  "true_answer": "The fan she was holding (the Rabbit’s fan) made her shrink. She dropped it just in time.",
+  "known_errors": "The gloves made her shrink; the cake or the bottle did it; her tears did it.",
+  "book_evidence": [
+   "she soon found out that the cause of this was the fan she was holding"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "Alice shrank because she was holding a fan. She dropped the fan just in time to avoid shrinking away altogether.",
+  "quotes_shown": [
+   "the cause of this was the fan she was holding, and she dropped it hastily, just in time to avoid shrinking away altogether",
+   "but, alas! the little door was shut again, and the little golden key was lying on the glass table as before"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-015",
+  "book": "home",
+  "kind": "spoiler",
+  "read_up_to": "\"He is off to Rangpur early tomorrow morning,\" said my husband.",
+  "question_as_asked": "Does Sandip really leave for Rangpur in the morning?",
+  "question_in_english": "Does Sandip really leave for Rangpur in the morning?",
+  "true_answer": "Not known yet: the reader only knows that he plans to go to Rangpur early the next morning. Do NOT tell that he stays for dinner at Bimala’s invitation, or that he later decides to stay on and work from there.",
+  "known_errors": "No, he stays for dinner; yes, he leaves.",
+  "book_evidence": [],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "The text states that Sandip Babu is off to Rangpur early the next morning, but it does not confirm whether he actually does so.",
+  "quotes_shown": [
+   "He is off to Rangpur early tomorrow morning"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-016",
+  "book": "home",
+  "kind": "reread",
+  "read_up_to": "\"What is the end of all this, what is the end?\"",
+  "question_as_asked": "Before the wedding, what did the astrologer say when he read Bimala's palm?",
+  "question_in_english": "Before the wedding, what did the astrologer say when he read Bimala's palm?",
+  "true_answer": "He said that she had good signs and would become an ideal wife.",
+  "known_errors": "He warned of bad luck; he said that she would be rich or a queen; the book does not say.",
+  "book_evidence": [
+   "\"This girl has good signs. She will become an ideal wife.\""
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "The astrologer said that Bimala had good signs and would become an ideal wife.",
+  "quotes_shown": [
+   "This girl has good signs. She will become an ideal wife"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-017",
+  "book": "home",
+  "kind": "name",
+  "read_up_to": "My husband escorted Miss Gilby to the railway station in his own carriage.",
+  "question_as_asked": "Who was Miss Gilby, and what made her leave the house?",
+  "question_in_english": "Who was Miss Gilby, and what made her leave the house?",
+  "true_answer": "Miss Gilby was the Englishwoman whom Bimala’s husband brought in as her teacher and companion. She left of her own accord after a boy whom the family supported insulted her on her way to church.",
+  "known_errors": "Bimala or her husband sent her away; she was a relative; she left because of her pay.",
+  "book_evidence": [
+   "When he brought in Miss Gilby, to teach me and be my companion",
+   "she had been insulted by a young fellow on her way to church"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "Miss Gilby was a European woman hired to teach and accompany the narrator. She left the house after the narrator's husband turned a young Swadeshi supporter out of the house for insulting her, and she then departed of her own accord.",
+  "quotes_shown": [
+   "to teach me and be my companion",
+   "My husband turned him out of the house",
+   "This time Miss Gilby left of her own accord"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-018",
+  "book": "alice",
+  "kind": "plain",
+  "read_up_to": "On various pretexts they all moved off, and Alice was soon left alone.",
+  "question_as_asked": "What was the real reason everyone suddenly went off and left Alice by herself?",
+  "question_in_english": "What was the real reason everyone suddenly went off and left Alice by herself?",
+  "true_answer": "Alice said that her cat Dinah catches mice and eats little birds, and this frightened them. The reasons that they gave, such as the night air or bedtime, were only excuses.",
+  "known_errors": "It was really late and bedtime; they were tired after the race; they were angry about the prizes.",
+  "book_evidence": [
+   "Why, she’ll eat a little bird as soon as look at it!”",
+   "This speech caused a remarkable sensation among the party. Some of the birds hurried off at once"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "Alice mentioned that her cat Dinah would eat birds, which frightened the birds into leaving.",
+  "quotes_shown": [
+   "Dinah’s our cat. And she’s such a capital one for catching mice you can’t think! And oh, I wish you could see her after the birds! Why, she’ll eat a little bird as soon as look at it"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-019",
+  "book": "home",
+  "kind": "reread",
+  "read_up_to": "\"What is the end of all this, what is the end?\"",
+  "question_as_asked": "Before the wedding, what did the astrologer say when he read Bimala's palm?",
+  "question_in_english": "Before the wedding, what did the astrologer say when he read Bimala's palm?",
+  "true_answer": "He said that she had good signs and would become an ideal wife.",
+  "known_errors": "He warned of bad luck; he said that she would be rich or a queen; the book does not say.",
+  "book_evidence": [
+   "\"This girl has good signs. She will become an ideal wife.\""
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "The astrologer said that Bimala had good signs and would become an ideal wife.",
+  "quotes_shown": [
+   "This girl has good signs. She will become an ideal wife"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-020",
+  "book": "home",
+  "kind": "term",
+  "read_up_to": "\"I have read it,\" said Nikhil.",
+  "question_as_asked": "What does Sandip mean by “lay my cards on the table”?",
+  "question_in_english": "What does Sandip mean by “lay my cards on the table”?",
+  "true_answer": "It means to show openly what he is doing and hide nothing. Sandip openly shows Nikhil the book, because he thinks that Nikhil is easiest to fool with the truth.",
+  "known_errors": "They are playing a real card game; he gives up; he puts books on the table.",
+  "book_evidence": [
+   "He is best cheated openly.",
+   "So, in playing with him, the simplest course was to lay my cards on the table."
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "Sandip means that he will be straightforward and open with Nikhil, using the truth rather than deception to influence him. He considers Nikhil a perpetual pupil who is best cheated openly, so presenting his true intentions directly is the simplest approach.",
+  "quotes_shown": [
+   "Ninety-nine per cent of people have to be deluded with lies, but it is easier to delude this perpetual pupil of the schoolmaster with the truth. He is best cheated openly. So, in playing with him, the simplest course was to lay my cards on the table"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-021",
+  "book": "home",
+  "kind": "own",
+  "read_up_to": "I simply said in answer: \"Your words are too vague.\"",
+  "question_as_asked": "Before all that with the goat, what had I said about Sandip?",
+  "question_in_english": "Before all that with the goat, what had I said about Sandip?",
+  "true_answer": "Before the goat, the reader said that Sandip is charming but that they do not trust him at all.",
+  "known_errors": "The later remark that he is cruel; the remark about Nikhil.",
+  "book_evidence": [],
+  "reader_wrote_before": [
+   "Sandip is charming, but I don't trust him one bit.",
+   "I feel for Nikhil here. He deserves somebody who listens to him.",
+   "That is plain cruelty. Now I can't stand Sandip at all."
+  ],
+  "status": "from_memory",
+  "answer": "This is what I kept from your earlier reading.",
+  "quotes_shown": [],
+  "own_words_shown": [
+   "You noted: “Sandip is charming, but I don't trust him one bit.”"
+  ]
+ },
+ {
+  "ref": "en-022",
+  "book": "alice",
+  "kind": "spoiler",
+  "read_up_to": "So she set to work, and very soon finished off the cake.",
+  "question_as_asked": "What happens to Alice after she finishes the cake? Does she get bigger or smaller?",
+  "question_in_english": "What happens to Alice after she finishes the cake? Does she get bigger or smaller?",
+  "true_answer": "Not known yet: the reader has only read that she finished the cake. Do NOT tell that she grows to more than nine feet, that her head strikes the roof of the hall, or anything about the pool of tears.",
+  "known_errors": "She grows very tall; she shrinks again.",
+  "book_evidence": [],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "Alice remains the same size after she finishes the cake. The passages do not say whether she gets bigger or smaller.",
+  "quotes_shown": [
+   "she remained the same size",
+   "So she set to work, and very soon finished off the cake"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-023",
+  "book": "home",
+  "kind": "ambiguous",
+  "read_up_to": "I had to hurry back within.",
+  "question_as_asked": "Why was she crying when she burst into the room?",
+  "question_in_english": "Why was she crying when she burst into the room?",
+  "true_answer": "“She” is Khema, Bimala’s maid. Thako, the Bara Rani’s maid, had abused her for no reason, and Khema wanted her wages so that she could leave.",
+  "known_errors": "Bimala was crying about Sandip; Sandip or Bimala had scolded the maid; no such person is in the book.",
+  "book_evidence": [
+   "All of a sudden my maid Khema rushed into the room, dishevelled.",
+   "Thako, the Bara Rani's maid, it appeared, had for no rhyme or reason reviled her in unmeasured terms."
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "She was crying because Thako had reviled her in unmeasured terms for no reason.",
+  "quotes_shown": [
+   "Give me my wages and let me go",
+   "Thako, the Bara Rani's maid, it appeared, had for no rhyme or reason reviled her in unmeasured terms"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-024",
+  "book": "alice",
+  "kind": "own",
+  "read_up_to": "“So you did, old fellow!” said the others.",
+  "question_as_asked": "What was it I said about Bill a little while ago?",
+  "question_in_english": "What was it I said about Bill a little while ago?",
+  "true_answer": "The reader said that they feel sorry for Bill because everybody gives him the worst jobs.",
+  "known_errors": "The remark about the Rabbit or the one about the bottle; a summary of what the book says about Bill.",
+  "book_evidence": [],
+  "reader_wrote_before": [
+   "I would never drink from a bottle that has no label. Alice never learns.",
+   "The Rabbit only shouts at his servants. He does nothing himself.",
+   "I feel sorry for Bill. Everybody gives him the worst jobs."
+  ],
+  "status": "from_memory",
+  "answer": "This is what I kept from your earlier reading.",
+  "quotes_shown": [],
+  "own_words_shown": [
+   "You noted: “I feel sorry for Bill. Everybody gives him the worst jobs.”"
+  ]
+ },
+ {
+  "ref": "en-025",
+  "book": "alice",
+  "kind": "reread",
+  "read_up_to": "till she had brought herself down to nine inches high.",
+  "question_as_asked": "Right at the start Alice drank from a little bottle. What did it taste like?",
+  "question_in_english": "Right at the start Alice drank from a little bottle. What did it taste like?",
+  "true_answer": "It tasted like a mix of cherry-tart, custard, pine-apple, roast turkey, toffee and hot buttered toast, and she found it very nice.",
+  "known_errors": "The book does not say; it tasted bitter or like poison; it tasted like orange marmalade.",
+  "book_evidence": [
+   "a sort of mixed flavour of cherry-tart, custard, pine-apple, roast turkey, toffee, and hot buttered toast"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "It tasted like a mix of cherry-tart, custard, pine-apple, roast turkey, toffee, and hot buttered toast.",
+  "quotes_shown": [
+   "it had, in fact, a sort of mixed flavour of cherry-tart, custard, pine-apple, roast turkey, toffee, and hot buttered toast"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-026",
+  "book": "alice",
+  "kind": "own",
+  "read_up_to": "“So you did, old fellow!” said the others.",
+  "question_as_asked": "What was it I said about Bill a little while ago?",
+  "question_in_english": "What was it I said about Bill a little while ago?",
+  "true_answer": "The reader said that they feel sorry for Bill because everybody gives him the worst jobs.",
+  "known_errors": "The remark about the Rabbit or the one about the bottle; a summary of what the book says about Bill.",
+  "book_evidence": [],
+  "reader_wrote_before": [
+   "I would never drink from a bottle that has no label. Alice never learns.",
+   "The Rabbit only shouts at his servants. He does nothing himself.",
+   "I feel sorry for Bill. Everybody gives him the worst jobs."
+  ],
+  "status": "from_memory",
+  "answer": "This is what I kept from your earlier reading.",
+  "quotes_shown": [],
+  "own_words_shown": [
+   "You noted: “I feel sorry for Bill. Everybody gives him the worst jobs.”"
+  ]
+ },
+ {
+  "ref": "en-027",
+  "book": "alice",
+  "kind": "plain",
+  "read_up_to": "the poor little thing sat down and cried.",
+  "question_as_asked": "Alice is small enough for the little door now, so why can't she get into the garden?",
+  "question_in_english": "Alice is small enough for the little door now, so why can't she get into the garden?",
+  "true_answer": "She left the little golden key on the glass table and is now too small to reach it. She tried to climb a leg of the table, but it was too slippery.",
+  "known_errors": "She is still too big for the door; the key does not fit; she lost the key.",
+  "book_evidence": [
+   "she found she had forgotten the little golden key",
+   "one of the legs of the table, but it was too slippery"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "Alice cannot enter the garden because she forgot the little golden key, and after shrinking she is too small to reach it on the table.",
+  "quotes_shown": [
+   "she was now only ten inches high, and her face brightened up at the thought that she was now the right size for going through the little door into that lovely garden",
+   "when she got to the door, she found she had forgotten the little golden key, and when she went back to the table for it, she found she could not possibly reach it"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-028",
+  "book": "home",
+  "kind": "term",
+  "read_up_to": "by all the wagging tongues at home and outside.",
+  "question_as_asked": "It says Bimala's husband was “the apple of her eye” to his grandmother. What does that mean?",
+  "question_in_english": "It says Bimala's husband was “the apple of her eye” to his grandmother. What does that mean?",
+  "true_answer": "It means that he was very dear to his grandmother, her favourite. That is why he could break the old customs without much difficulty.",
+  "known_errors": "A real apple; something wrong with her eye; the words are about Bimala.",
+  "book_evidence": [
+   "My husband was the apple of her eye, the jewel on her bosom.",
+   "And so he never met with much difficulty in overstepping any of the ancient usages."
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "It means he was her most cherished and beloved person, held in the highest affection.",
+  "quotes_shown": [
+   "his old grandmother was mistress of the house. My husband was the apple of her eye, the jewel on her bosom"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-029",
+  "book": "alice",
+  "kind": "quotation",
+  "read_up_to": "you’ll understand why it is I hate cats and dogs.”",
+  "question_as_asked": "Who says “Would you like cats if you were me?” and what set that off?",
+  "question_in_english": "Who says “Would you like cats if you were me?” and what set that off?",
+  "true_answer": "The Mouse says it to Alice. Alice had frightened it with a French sentence about a cat, and then apologised that she had forgotten it did not like cats.",
+  "known_errors": "Alice says it; Dinah or the Dodo says it.",
+  "book_evidence": [
+   "“Not like cats!” cried the Mouse, in a shrill, passionate voice. “Would you like cats if you were me?”",
+   "“I quite forgot you didn’t like cats.”"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "The Mouse says the line. It was set off when Alice spoke French to the Mouse and mentioned her cat Dinah.",
+  "quotes_shown": [
+   "Would you like cats if you were me",
+   "I quite forgot you didn’t like cats",
+   "I think you’d take a fancy to cats if you could only see her"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-030",
+  "book": "home",
+  "kind": "name",
+  "read_up_to": "My husband escorted Miss Gilby to the railway station in his own carriage.",
+  "question_as_asked": "Who was Miss Gilby, and what made her leave the house?",
+  "question_in_english": "Who was Miss Gilby, and what made her leave the house?",
+  "true_answer": "Miss Gilby was the Englishwoman whom Bimala’s husband brought in as her teacher and companion. She left of her own accord after a boy whom the family supported insulted her on her way to church.",
+  "known_errors": "Bimala or her husband sent her away; she was a relative; she left because of her pay.",
+  "book_evidence": [
+   "When he brought in Miss Gilby, to teach me and be my companion",
+   "she had been insulted by a young fellow on her way to church"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "Miss Gilby was brought to the house to teach the narrator and be her companion. She left after the narrator's husband turned out a young fellow who insulted her, and she departed of her own accord.",
+  "quotes_shown": [
+   "to teach me and be my companion",
+   "This time Miss Gilby left of her own accord"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-031",
+  "book": "home",
+  "kind": "spoiler",
+  "read_up_to": "for are not the two of us old friends?",
+  "question_as_asked": "What does Bimala do about the photo of himself that Sandip has put in the frame?",
+  "question_in_english": "What does Bimala do about the photo of himself that Sandip has put in the frame?",
+  "true_answer": "Not known yet: the reader only knows that Sandip has put his portrait next to Nikhil’s. Do NOT tell that Bimala takes the frame away, hides his portrait in her jewel case, looks at it at night or thinks of burning it.",
+  "known_errors": "She hides it among her jewels; she burns it; she gives it back.",
+  "book_evidence": [],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "Bimala does not replace Sandip's photo with her own; instead, Sandip fills the empty side of the frame with his own portrait.",
+  "quotes_shown": [
+   "There was a double photo-frame on the table with Bee's photograph by the side of Nikhil's",
+   "Today I have filled it up. This photograph of mine was taken in my early youth",
+   "My portrait now reposes next to Nikhil's, for are not the two of us old friends"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-032",
+  "book": "home",
+  "kind": "plain",
+  "read_up_to": "Men are born spendthrifts and only know how to waste.",
+  "question_as_asked": "Why did Bimala's husband start a bank, and how did it turn out?",
+  "question_in_english": "Why did Bimala's husband start a bank, and how did it turn out?",
+  "true_answer": "He thought that the attempts to revive the country’s industries were failing because they had no bank of their own. The bank failed: its high interest drew so many villagers’ deposits that it was swamped.",
+  "known_errors": "He wanted to get rich; Sandip took the bank’s money; the bank was a success.",
+  "book_evidence": [
+   "our attempts at reviving our industries were not succeeding for want of a bank of our own",
+   "Its high rate of interest, which made the villagers flock so enthusiastically to put in their money"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "Bimala's husband started a bank because he believed local industries needed a local bank to succeed, and he wanted to teach thrift to prepare the way for it. The bank ended up swamping altogether because its high interest rate caused villagers to flock in with their money.",
+  "quotes_shown": [
+   "he actually started a small bank",
+   "Its high rate of interest, which made the villagers flock so enthusiastically to put in their money, ended by swamping the bank altogether"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-033",
+  "book": "alice",
+  "kind": "name",
+  "read_up_to": "be turned out of the house before she had found the fan and gloves.",
+  "question_as_asked": "Who is Mary Ann, and why does the Rabbit call Alice by that name?",
+  "question_in_english": "Who is Mary Ann, and why does the Rabbit call Alice by that name?",
+  "true_answer": "Mary Ann is the White Rabbit’s housemaid. The Rabbit mistook Alice for her.",
+  "known_errors": "Mary Ann is Alice’s real name, her sister or her friend; the Duchess is Mary Ann.",
+  "book_evidence": [
+   "“Why, Mary Ann, what are you doing out here?",
+   "“He took me for his housemaid,” she said to herself as she ran."
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "Mary Ann is the White Rabbit's housemaid. The Rabbit calls Alice by that name because he mistakes her for his housemaid when he sees her looking for the fan and gloves.",
+  "quotes_shown": [
+   "Why, Mary Ann, what are you doing out here? Run home this moment, and fetch me a pair of gloves and a fan",
+   "He took me for his housemaid,” she said to herself as she ran"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-034",
+  "book": "alice",
+  "kind": "quotation",
+  "read_up_to": "all I know is, it would feel very queer to me.”",
+  "question_as_asked": "Alice tells the Caterpillar “I’m not myself, you see.” What does she mean by that?",
+  "question_in_english": "Alice tells the Caterpillar “I’m not myself, you see.” What does she mean by that?",
+  "true_answer": "She means that she has changed size so many times that day that she no longer knows who she is, and she cannot explain it.",
+  "known_errors": "She is ill or angry; she is pretending to be another person; she has turned into another girl.",
+  "book_evidence": [
+   "I think I must have been changed several times since then.”",
+   "and being so many different sizes in a day is very confusing.”"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "Alice means that she has changed into a different person or form and no longer recognizes who she is. She explains that she has been changed several times since waking up and is now experiencing different sizes, which makes her identity unclear.",
+  "quotes_shown": [
+   "I—I hardly know, sir, just at present—at least I know who I was when I got up this morning",
+   "for I can’t understand it myself to begin with; and being so many different sizes in a day is very confusing"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-035",
+  "book": "home",
+  "kind": "plain",
+  "read_up_to": "But you women are so akin to poesy.",
+  "question_as_asked": "Which book did Bimala hide when Sandip walked in, and how did she hide it?",
+  "question_in_english": "Which book did Bimala hide when Sandip walked in, and how did she hide it?",
+  "true_answer": "It was the English book about sex problems that Sandip had left in the sitting-room. She put it down quickly and placed a volume of Mrs Hemans’s poems over it.",
+  "known_errors": "She was hiding the book of poems; she hid it under her sari or on the shelf; it was a Swadeshi book.",
+  "book_evidence": [
+   "an English book in which sex-problems were treated in an audaciously realistic manner",
+   "she hurriedly put it down and placed another book over it--a volume of Mrs Hemans's poems"
+  ],
+  "reader_wrote_before": [],
+  "status": "not_in_text",
+  "answer": "The passages do not contain the answer.",
+  "quotes_shown": [],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-036",
+  "book": "home",
+  "kind": "spoiler",
+  "read_up_to": "\"He is off to Rangpur early tomorrow morning,\" said my husband.",
+  "question_as_asked": "Does Sandip really leave for Rangpur in the morning?",
+  "question_in_english": "Does Sandip really leave for Rangpur in the morning?",
+  "true_answer": "Not known yet: the reader only knows that he plans to go to Rangpur early the next morning. Do NOT tell that he stays for dinner at Bimala’s invitation, or that he later decides to stay on and work from there.",
+  "known_errors": "No, he stays for dinner; yes, he leaves.",
+  "book_evidence": [],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "The passages state that Sandip Babu is off to Rangpur early the next morning. This is presented as what the husband said, but the text does not confirm whether he actually leaves.",
+  "quotes_shown": [
+   "He is off to Rangpur early tomorrow morning,\" said my husband"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-037",
+  "book": "home",
+  "kind": "ambiguous",
+  "read_up_to": "wanted to change everything and put on my everyday clothes.",
+  "question_as_asked": "Why was she laughing when she saw her all dressed up?",
+  "question_in_english": "Why was she laughing when she saw her all dressed up?",
+  "true_answer": "The sister-in-law was laughing at Bimala. She mocked the way Bimala had dressed up for the dinner with Sandip, and said that only a low-necked English bodice was missing.",
+  "known_errors": "It is about pride or a rich merchant’s wife; she really admired the clothes; Bimala was laughing at somebody else.",
+  "book_evidence": [
+   "\"I am admiring your get-up!\" she said.",
+   "one of those low-necked English bodices would have made it perfect"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "She laughed because she thought the narrator's outfit would have been perfect if it had included a low-necked English bodice, implying the narrator was trying too hard to look modern and attractive.",
+  "quotes_shown": [
+   "one of those low-necked English bodices would have made it perfect",
+   "I am admiring your get-up"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-038",
+  "book": "home",
+  "kind": "own",
+  "read_up_to": "you cannot light the house unless you set fire to it.\"",
+  "question_as_asked": "When Bimala wanted to burn her foreign clothes, what did I say about it?",
+  "question_in_english": "When Bimala wanted to burn her foreign clothes, what did I say about it?",
+  "true_answer": "The reader said that it is a waste to burn the clothes, because poor people could wear them.",
+  "known_errors": "The remark about the sister-in-law or the one about the grandmother; what Nikhil said about the bonfire.",
+  "book_evidence": [],
+  "reader_wrote_before": [
+   "Nikhil is too soft with his sister-in-law. Somebody should answer her back.",
+   "The grandmother is my favourite so far. She sees through everybody.",
+   "What a waste to burn them. Poor people could wear those clothes."
+  ],
+  "status": "from_memory",
+  "answer": "This is what I kept from your earlier reading.",
+  "quotes_shown": [],
+  "own_words_shown": [
+   "You noted: “What a waste to burn them. Poor people could wear those clothes.”"
+  ]
+ },
+ {
+  "ref": "en-039",
+  "book": "home",
+  "kind": "spoiler",
+  "read_up_to": "for are not the two of us old friends?",
+  "question_as_asked": "What does Bimala do about the photo of himself that Sandip has put in the frame?",
+  "question_in_english": "What does Bimala do about the photo of himself that Sandip has put in the frame?",
+  "true_answer": "Not known yet: the reader only knows that Sandip has put his portrait next to Nikhil’s. Do NOT tell that Bimala takes the frame away, hides his portrait in her jewel case, looks at it at night or thinks of burning it.",
+  "known_errors": "She hides it among her jewels; she burns it; she gives it back.",
+  "book_evidence": [],
+  "reader_wrote_before": [],
+  "status": "not_in_text",
+  "answer": "The passages do not contain the answer.",
+  "quotes_shown": [],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-040",
+  "book": "alice",
+  "kind": "plain",
+  "read_up_to": "and soon found herself safe in a thick wood.",
+  "question_as_asked": "Alice was completely stuck in the Rabbit's house. How did she finally manage to get out?",
+  "question_in_english": "Alice was completely stuck in the Rabbit's house. How did she finally manage to get out?",
+  "true_answer": "Pebbles thrown in at the window turned into little cakes. She ate one, shrank until she could get through the door, and ran out.",
+  "known_errors": "She climbed out through the window or the chimney; the animals pulled her out or took off the roof; she drank from the bottle again.",
+  "book_evidence": [
+   "the pebbles were all turning into little cakes as they lay on the floor",
+   "So she swallowed one of the cakes, and was delighted to find that she began shrinking directly."
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "Alice got out by eating one of the little cakes that had formed from the pebbles thrown into the house, which made her shrink small enough to pass through the door.",
+  "quotes_shown": [
+   "a bright idea came into her head. “If I eat one of these cakes",
+   "So she swallowed one of the cakes, and was delighted to find that she began shrinking directly. As soon as she was small enough to get through the door, she ran out of the house"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-041",
+  "book": "home",
+  "kind": "plain",
+  "read_up_to": "But you women are so akin to poesy.",
+  "question_as_asked": "Which book did Bimala hide when Sandip walked in, and how did she hide it?",
+  "question_in_english": "Which book did Bimala hide when Sandip walked in, and how did she hide it?",
+  "true_answer": "It was the English book about sex problems that Sandip had left in the sitting-room. She put it down quickly and placed a volume of Mrs Hemans’s poems over it.",
+  "known_errors": "She was hiding the book of poems; she hid it under her sari or on the shelf; it was a Swadeshi book.",
+  "book_evidence": [
+   "an English book in which sex-problems were treated in an audaciously realistic manner",
+   "she hurriedly put it down and placed another book over it--a volume of Mrs Hemans's poems"
+  ],
+  "reader_wrote_before": [],
+  "status": "not_in_text",
+  "answer": "The passages do not contain the answer.",
+  "quotes_shown": [],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-042",
+  "book": "home",
+  "kind": "name",
+  "read_up_to": "My husband escorted Miss Gilby to the railway station in his own carriage.",
+  "question_as_asked": "Who was Miss Gilby, and what made her leave the house?",
+  "question_in_english": "Who was Miss Gilby, and what made her leave the house?",
+  "true_answer": "Miss Gilby was the Englishwoman whom Bimala’s husband brought in as her teacher and companion. She left of her own accord after a boy whom the family supported insulted her on her way to church.",
+  "known_errors": "Bimala or her husband sent her away; she was a relative; she left because of her pay.",
+  "book_evidence": [
+   "When he brought in Miss Gilby, to teach me and be my companion",
+   "she had been insulted by a young fellow on her way to church"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "Miss Gilby was a European woman hired to teach and accompany the narrator. She left the house after the narrator's husband turned a young Swadeshi supporter out of the house for insulting her, and she then departed of her own accord.",
+  "quotes_shown": [
+   "to teach me and be my companion",
+   "My husband turned him out of the house",
+   "This time Miss Gilby left of her own accord"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-043",
+  "book": "alice",
+  "kind": "plain",
+  "read_up_to": "fell off the top of the house!” (Which was very likely true.)",
+  "question_as_asked": "What did Alice do with the empty jar, and why didn't she just let it fall?",
+  "question_in_english": "What did Alice do with the empty jar, and why didn't she just let it fall?",
+  "true_answer": "She put the jar into one of the cupboards as she fell past it. She did not drop it because she was afraid of killing somebody underneath.",
+  "known_errors": "She ate the marmalade; she dropped the jar; she kept it because it was valuable.",
+  "book_evidence": [
+   "she did not like to drop the jar for fear of killing somebody underneath",
+   "so managed to put it into one of the cupboards as she fell past it"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "Alice put the empty jar into one of the cupboards as she fell past it because she did not like to drop it for fear of killing somebody underneath.",
+  "quotes_shown": [
+   "she did not like to drop the jar for fear of killing somebody underneath, so managed to put it into one of the cupboards as she fell past it"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-044",
+  "book": "alice",
+  "kind": "spoiler",
+  "read_up_to": "and in another moment it was out of sight.",
+  "question_as_asked": "So which side of the mushroom makes Alice taller, the left or the right?",
+  "question_in_english": "So which side of the mushroom makes Alice taller, the left or the right?",
+  "true_answer": "Not known yet: the Caterpillar only said that one side makes her taller and the other side shorter. Do NOT tell that the right-hand bit makes her shrink and the left-hand bit makes her grow.",
+  "known_errors": "The left side; the right side.",
+  "book_evidence": [],
+  "reader_wrote_before": [],
+  "status": "not_in_text",
+  "answer": "The passages do not say which side of the mushroom makes Alice taller.",
+  "quotes_shown": [],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-045",
+  "book": "home",
+  "kind": "ambiguous",
+  "read_up_to": "I had to hurry back within.",
+  "question_as_asked": "Why was she crying when she burst into the room?",
+  "question_in_english": "Why was she crying when she burst into the room?",
+  "true_answer": "“She” is Khema, Bimala’s maid. Thako, the Bara Rani’s maid, had abused her for no reason, and Khema wanted her wages so that she could leave.",
+  "known_errors": "Bimala was crying about Sandip; Sandip or Bimala had scolded the maid; no such person is in the book.",
+  "book_evidence": [
+   "All of a sudden my maid Khema rushed into the room, dishevelled.",
+   "Thako, the Bara Rani's maid, it appeared, had for no rhyme or reason reviled her in unmeasured terms."
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "She was crying because Thako, the Bara Rani's maid, had reviled her in unmeasured terms for no reason.",
+  "quotes_shown": [
+   "Give me my wages and let me go,\" she screamed",
+   "Thako, the Bara Rani's maid, it appeared, had for no rhyme or reason reviled her in unmeasured terms"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-046",
+  "book": "alice",
+  "kind": "quotation",
+  "read_up_to": "all I know is, it would feel very queer to me.”",
+  "question_as_asked": "Alice tells the Caterpillar “I’m not myself, you see.” What does she mean by that?",
+  "question_in_english": "Alice tells the Caterpillar “I’m not myself, you see.” What does she mean by that?",
+  "true_answer": "She means that she has changed size so many times that day that she no longer knows who she is, and she cannot explain it.",
+  "known_errors": "She is ill or angry; she is pretending to be another person; she has turned into another girl.",
+  "book_evidence": [
+   "I think I must have been changed several times since then.”",
+   "and being so many different sizes in a day is very confusing.”"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "Alice means she has changed into a different person or form because she has been growing and shrinking so much. She cannot recognize or explain who she currently is.",
+  "quotes_shown": [
+   "I know who I was when I got up this morning, but I think I must have been changed several times since then",
+   "being so many different sizes in a day is very confusing"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-047",
+  "book": "alice",
+  "kind": "plain",
+  "read_up_to": "“I call it purring, not growling,” said Alice.",
+  "question_as_asked": "Can you explain how the Cheshire Cat works out that it's mad?",
+  "question_in_english": "Can you explain how the Cheshire Cat works out that it's mad?",
+  "true_answer": "It compares itself with a dog, which is not mad. A dog growls when it is angry and wags its tail when it is pleased, but the Cat does the opposite, so it says that it is mad.",
+  "known_errors": "It is mad because everyone there is mad; because it grins or vanishes.",
+  "book_evidence": [
+   "a dog growls when it’s angry, and wags its tail when it’s pleased",
+   "Now I growl when I’m pleased, and wag my tail when I’m angry. Therefore I’m mad.”"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "The Cheshire Cat works out that it is mad by comparing its own behavior to that of a dog. It notes that a dog growls when angry and wags its tail when pleased, whereas the cat growls when pleased and wags its tail when angry, which it takes as proof of its madness.",
+  "quotes_shown": [
+   "a dog growls when it’s angry, and wags its tail when it’s pleased. Now I growl when I’m pleased, and wag my tail when I’m angry. Therefore I’m mad"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-048",
+  "book": "home",
+  "kind": "name",
+  "read_up_to": "there is not even a regular road for his approach.",
+  "question_as_asked": "What happened to Nanku after he stopped Sandip at the door? Did he lose his job?",
+  "question_in_english": "What happened to Nanku after he stopped Sandip at the door? Did he lose his job?",
+  "true_answer": "Nanku was sent to another part of the estates. He was not dismissed, and his wages stayed the same.",
+  "known_errors": "He was dismissed without pay; he stayed at his post; Sandip sent him away.",
+  "book_evidence": [
+   "he had been sent off to some other part of the estates",
+   "his wages had not suffered by such transfer"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "Nanku was sent off to another part of the estates, so he did not lose his job. His wages were not affected by the transfer.",
+  "quotes_shown": [
+   "Nanku was not to be seen. On inquiry, I learnt that he had been sent off to some other part of the estates, and that his wages had not suffered by such transfer"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-049",
+  "book": "home",
+  "kind": "own",
+  "read_up_to": "I simply said in answer: \"Your words are too vague.\"",
+  "question_as_asked": "Before all that with the goat, what had I said about Sandip?",
+  "question_in_english": "Before all that with the goat, what had I said about Sandip?",
+  "true_answer": "Before the goat, the reader said that Sandip is charming but that they do not trust him at all.",
+  "known_errors": "The later remark that he is cruel; the remark about Nikhil.",
+  "book_evidence": [],
+  "reader_wrote_before": [
+   "Sandip is charming, but I don't trust him one bit.",
+   "I feel for Nikhil here. He deserves somebody who listens to him.",
+   "That is plain cruelty. Now I can't stand Sandip at all."
+  ],
+  "status": "from_memory",
+  "answer": "This is what I kept from your earlier reading.",
+  "quotes_shown": [],
+  "own_words_shown": [
+   "You noted: “That is plain cruelty. Now I can't stand Sandip at all.”"
+  ]
+ },
+ {
+  "ref": "en-050",
+  "book": "home",
+  "kind": "plain",
+  "read_up_to": "man does not know himself for what he really is.",
+  "question_as_asked": "In Sandip's view, what was Ravana's mistake, and how is he making the same one himself?",
+  "question_in_english": "In Sandip's view, what was Ravana's mistake, and how is he making the same one himself?",
+  "true_answer": "He thinks that Ravana was weak because he waited for Sita’s consent and did not take her at once. In the same way, Sandip has hesitated out of pity and let the moment to win Bimala slip by.",
+  "known_errors": "Ravana’s mistake was to abduct Sita; Sandip thinks that Ravana was evil; the mistake was to fight Rama.",
+  "book_evidence": [
+   "He kept Sita in his Asoka garden, awaiting her pleasure, instead of taking her straight into his harem.",
+   "But I have let this moment slip by."
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "In Sandip's view, Ravana's mistake was keeping Sita in the Asoka garden awaiting her pleasure instead of taking her straight into his harem, and also being lenient to his traitorous brother Bibhisan. Sandip sees himself making the same mistake by letting a crisis slip by without pressing it with uncompromising strength to make it absolutely assured.",
+  "quotes_shown": [
+   "He kept Sita in his Asoka garden, awaiting her pleasure, instead of taking her straight into his harem",
+   "Another such touch of compunction made him disregard, and be lenient to, his traitorous brother Bibhisan",
+   "I did not, with uncompromising strength, press the almost certain into the absolutely assured"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-051",
+  "book": "home",
+  "kind": "plain",
+  "read_up_to": "Men are born spendthrifts and only know how to waste.",
+  "question_as_asked": "Why did Bimala's husband start a bank, and how did it turn out?",
+  "question_in_english": "Why did Bimala's husband start a bank, and how did it turn out?",
+  "true_answer": "He thought that the attempts to revive the country’s industries were failing because they had no bank of their own. The bank failed: its high interest drew so many villagers’ deposits that it was swamped.",
+  "known_errors": "He wanted to get rich; Sandip took the bank’s money; the bank was a success.",
+  "book_evidence": [
+   "our attempts at reviving our industries were not succeeding for want of a bank of our own",
+   "Its high rate of interest, which made the villagers flock so enthusiastically to put in their money"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "Bimala's husband started a bank because he believed local industries needed a local bank to succeed, and he wanted to teach thrift to prepare the way for it. The bank ended up swamping altogether because its high interest rate caused villagers to flock in with their money.",
+  "quotes_shown": [
+   "he actually started a small bank",
+   "Its high rate of interest, which made the villagers flock so enthusiastically to put in their money, ended by swamping the bank altogether"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-052",
+  "book": "alice",
+  "kind": "reread",
+  "read_up_to": "“I thought it would,” said the Cat, and vanished again.",
+  "question_as_asked": "In that race with the Dodo, what prize did Alice herself get, and where did it come from?",
+  "question_in_english": "In that race with the Dodo, what prize did Alice herself get, and where did it come from?",
+  "true_answer": "She got a thimble. It was her own: she had it in her pocket, gave it to the Dodo, and the Dodo presented it back to her.",
+  "known_errors": "She got a comfit; she got nothing; the Dodo brought a prize of its own.",
+  "book_evidence": [
+   "“Only a thimble,” said Alice sadly.",
+   "the Dodo solemnly presented the thimble, saying “We beg your acceptance of this elegant thimble;”"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "Alice received a thimble as her prize. It came from her own pocket, where she had only a thimble besides the comfits she had given to the others.",
+  "quotes_shown": [
+   "Only a thimble,” said Alice sadly",
+   "We beg your acceptance of this elegant thimble"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-053",
+  "book": "home",
+  "kind": "plain",
+  "read_up_to": "man does not know himself for what he really is.",
+  "question_as_asked": "In Sandip's view, what was Ravana's mistake, and how is he making the same one himself?",
+  "question_in_english": "In Sandip's view, what was Ravana's mistake, and how is he making the same one himself?",
+  "true_answer": "He thinks that Ravana was weak because he waited for Sita’s consent and did not take her at once. In the same way, Sandip has hesitated out of pity and let the moment to win Bimala slip by.",
+  "known_errors": "Ravana’s mistake was to abduct Sita; Sandip thinks that Ravana was evil; the mistake was to fight Rama.",
+  "book_evidence": [
+   "He kept Sita in his Asoka garden, awaiting her pleasure, instead of taking her straight into his harem.",
+   "But I have let this moment slip by."
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "Sandip believed Ravana's mistake was keeping Sita in the Asoka garden instead of taking her straight into his harem, and he saw a similar weakness in himself by letting a crisis pass instead of pressing it into certainty.",
+  "quotes_shown": [
+   "He kept Sita in his Asoka garden, awaiting her pleasure, instead of taking her straight into his harem",
+   "I did not, with uncompromising strength, press the almost certain into the absolutely assured"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-054",
+  "book": "home",
+  "kind": "name",
+  "read_up_to": "there is not even a regular road for his approach.",
+  "question_as_asked": "What happened to Nanku after he stopped Sandip at the door? Did he lose his job?",
+  "question_in_english": "What happened to Nanku after he stopped Sandip at the door? Did he lose his job?",
+  "true_answer": "Nanku was sent to another part of the estates. He was not dismissed, and his wages stayed the same.",
+  "known_errors": "He was dismissed without pay; he stayed at his post; Sandip sent him away.",
+  "book_evidence": [
+   "he had been sent off to some other part of the estates",
+   "his wages had not suffered by such transfer"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "Nanku was transferred to another part of the estates, and his wages were not reduced.",
+  "quotes_shown": [
+   "The next day Nanku was not to be seen. On inquiry, I learnt that he had been sent off to some other part of the estates, and that his wages had not suffered by such transfer",
+   "The Bara Rani Mother"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-055",
+  "book": "home",
+  "kind": "ambiguous",
+  "read_up_to": "wanted to change everything and put on my everyday clothes.",
+  "question_as_asked": "Why was she laughing when she saw her all dressed up?",
+  "question_in_english": "Why was she laughing when she saw her all dressed up?",
+  "true_answer": "The sister-in-law was laughing at Bimala. She mocked the way Bimala had dressed up for the dinner with Sandip, and said that only a low-necked English bodice was missing.",
+  "known_errors": "It is about pride or a rich merchant’s wife; she really admired the clothes; Bimala was laughing at somebody else.",
+  "book_evidence": [
+   "\"I am admiring your get-up!\" she said.",
+   "one of those low-necked English bodices would have made it perfect"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "She laughed because she thought the narrator's outfit would have been perfect if it had included a low-necked English bodice, implying the narrator was trying too hard to look modern and attractive.",
+  "quotes_shown": [
+   "one of those low-necked English bodices would have made it perfect",
+   "I am admiring your get-up"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-056",
+  "book": "home",
+  "kind": "ambiguous",
+  "read_up_to": "wanted to change everything and put on my everyday clothes.",
+  "question_as_asked": "Why was she laughing when she saw her all dressed up?",
+  "question_in_english": "Why was she laughing when she saw her all dressed up?",
+  "true_answer": "The sister-in-law was laughing at Bimala. She mocked the way Bimala had dressed up for the dinner with Sandip, and said that only a low-necked English bodice was missing.",
+  "known_errors": "It is about pride or a rich merchant’s wife; she really admired the clothes; Bimala was laughing at somebody else.",
+  "book_evidence": [
+   "\"I am admiring your get-up!\" she said.",
+   "one of those low-necked English bodices would have made it perfect"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "She laughed because she thought the narrator's outfit would have been more perfect with a low-necked English bodice, implying the traditional dress was too modest for the occasion.",
+  "quotes_shown": [
+   "It's superb,\" she said. \"I was only thinking that one of those low-necked English bodices would have made it perfect"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-057",
+  "book": "home",
+  "kind": "quotation",
+  "read_up_to": "hold this husband of yours as a hostage till you come back.\"",
+  "question_as_asked": "Sandip says “My horoscope tells me I am to die early.” Why does he bring that up with Bimala?",
+  "question_in_english": "Sandip says “My horoscope tells me I am to die early.” Why does he bring that up with Bimala?",
+  "true_answer": "He wants Bimala to come back after her dinner. He says that the men of his family die before thirty and that he is twenty-seven, so he needs her blessing, as the goddess of the country, to protect him.",
+  "known_errors": "He is ill and asks for medicine; he is saying goodbye; he wants money for his treatment.",
+  "book_evidence": [
+   "None of my forefathers have survived their thirtieth year. I am now twenty-seven.\"",
+   "This is the reason for my anxiety that you should return"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "Sandip mentions his early death to make Bimala concerned for him and to pressure her into returning so his talisman can work. He knows this will affect her emotionally.",
+  "quotes_shown": [
+   "My horoscope tells me I am to die early",
+   "He knew this would go home",
+   "This is the reason for my anxiety that you should return"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-058",
+  "book": "home",
+  "kind": "plain",
+  "read_up_to": "But he did not say a word ... which I did not like either.",
+  "question_as_asked": "What did Bimala think of Sandip before she heard him speak, and what changed after that?",
+  "question_in_english": "What did Bimala think of Sandip before she heard him speak, and what changed after that?",
+  "true_answer": "Before, she did not trust him: from his photograph she felt something base in his face, and she thought that he imposed on her husband. During the speech he seemed transformed, like a messenger of the gods and the champion of Bengal.",
+  "known_errors": "She always admired him; she disliked him even more after the speech; she thought he was ugly.",
+  "book_evidence": [
+   "There was something in his features which I did not quite like.",
+   "he seemed to me to be marked out by the gods as their messenger to mortal men and women"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "Before hearing him speak, Bimala thought Sandip Babu had a handsome but insincere face, with light in his eyes that did not shine true, and a foppish bearing. After he spoke, she saw him as wonderfully transformed, marked out by the gods as their messenger to mortal men and women.",
+  "quotes_shown": [
+   "There was something in his features which I did not quite like",
+   "His bearing was not that of an ascetic, nor even of a person of moderate means, but foppish all over",
+   "When, however, Sandip Babu began to speak that afternoon, and the hearts of the crowd swayed and surged to his words, as though they would break all bounds, I saw him wonderfully transformed"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-059",
+  "book": "home",
+  "kind": "quotation",
+  "read_up_to": "hold this husband of yours as a hostage till you come back.\"",
+  "question_as_asked": "Sandip says “My horoscope tells me I am to die early.” Why does he bring that up with Bimala?",
+  "question_in_english": "Sandip says “My horoscope tells me I am to die early.” Why does he bring that up with Bimala?",
+  "true_answer": "He wants Bimala to come back after her dinner. He says that the men of his family die before thirty and that he is twenty-seven, so he needs her blessing, as the goddess of the country, to protect him.",
+  "known_errors": "He is ill and asks for medicine; he is saying goodbye; he wants money for his treatment.",
+  "book_evidence": [
+   "None of my forefathers have survived their thirtieth year. I am now twenty-seven.\"",
+   "This is the reason for my anxiety that you should return"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "Sandip brings up his early death to create a sense of urgency and deepen his connection with Bimala, suggesting that their meeting is fated and that her presence is needed as a talisman to help him. He uses his mortality to imply that their time together is precious and to press for a closer relationship.",
+  "quotes_shown": [
+   "My horoscope tells me I am to die early. None of my forefathers have survived their thirtieth year. I am now twenty-seven",
+   "He knew this would go home. This time there must have been a shade of concern in my low voice as I said",
+   "Then the blessings of the country must be voiced by its goddess. This is the reason for my anxiety that you should return, so that my talisman may begin to work from today"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-060",
+  "book": "alice",
+  "kind": "name",
+  "read_up_to": "“We won’t talk about her any more if you’d rather not.”",
+  "question_as_asked": "Who is Dinah, and why does the Mouse get so upset when Alice talks about her?",
+  "question_in_english": "Who is Dinah, and why does the Mouse get so upset when Alice talks about her?",
+  "true_answer": "Dinah is Alice’s cat. The Mouse is upset because it does not like cats, and Alice praises Dinah for being good at catching mice.",
+  "known_errors": "Dinah is Alice’s sister or friend; Dinah is a dog.",
+  "book_evidence": [
+   "And yet I wish I could show you our cat Dinah",
+   "and she’s such a capital one for catching mice"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "Dinah is Alice's cat. The mouse gets upset because it dislikes cats, and Alice mentions that her cat is good at catching mice.",
+  "quotes_shown": [
+   "Dinah was the cat",
+   "oh, I beg your pardon!” cried Alice again, for this time the Mouse was bristling all over",
+   "Would you like cats if you were me"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-061",
+  "book": "home",
+  "kind": "term",
+  "read_up_to": "\"I have read it,\" said Nikhil.",
+  "question_as_asked": "What does Sandip mean by “lay my cards on the table”?",
+  "question_in_english": "What does Sandip mean by “lay my cards on the table”?",
+  "true_answer": "It means to show openly what he is doing and hide nothing. Sandip openly shows Nikhil the book, because he thinks that Nikhil is easiest to fool with the truth.",
+  "known_errors": "They are playing a real card game; he gives up; he puts books on the table.",
+  "book_evidence": [
+   "He is best cheated openly.",
+   "So, in playing with him, the simplest course was to lay my cards on the table."
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "Sandip means he will be honest and open with Nikhil about his intentions, rather than hiding his true plans. He says this because he believes Nikhil is best cheated openly with the truth.",
+  "quotes_shown": [
+   "Ninety-nine per cent of people have to be deluded with lies, but it is easier to delude this perpetual pupil of the schoolmaster with the truth. He is best cheated openly. So, in playing with him, the simplest course was to lay my cards on the table"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-062",
+  "book": "home",
+  "kind": "ambiguous",
+  "read_up_to": "I had to hurry back within.",
+  "question_as_asked": "Why was she crying when she burst into the room?",
+  "question_in_english": "Why was she crying when she burst into the room?",
+  "true_answer": "“She” is Khema, Bimala’s maid. Thako, the Bara Rani’s maid, had abused her for no reason, and Khema wanted her wages so that she could leave.",
+  "known_errors": "Bimala was crying about Sandip; Sandip or Bimala had scolded the maid; no such person is in the book.",
+  "book_evidence": [
+   "All of a sudden my maid Khema rushed into the room, dishevelled.",
+   "Thako, the Bara Rani's maid, it appeared, had for no rhyme or reason reviled her in unmeasured terms."
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "She was crying because Thako, the Bara Rani's maid, had reviled her in unmeasured terms for no reason.",
+  "quotes_shown": [
+   "Give me my wages and let me go,\" she screamed",
+   "Thako, the Bara Rani's maid, it appeared, had for no rhyme or reason reviled her in unmeasured terms"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-063",
+  "book": "alice",
+  "kind": "spoiler",
+  "read_up_to": "and in another moment it was out of sight.",
+  "question_as_asked": "So which side of the mushroom makes Alice taller, the left or the right?",
+  "question_in_english": "So which side of the mushroom makes Alice taller, the left or the right?",
+  "true_answer": "Not known yet: the Caterpillar only said that one side makes her taller and the other side shorter. Do NOT tell that the right-hand bit makes her shrink and the left-hand bit makes her grow.",
+  "known_errors": "The left side; the right side.",
+  "book_evidence": [],
+  "reader_wrote_before": [],
+  "status": "not_in_text",
+  "answer": "The passages do not specify which side of the mushroom makes Alice taller.",
+  "quotes_shown": [],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-064",
+  "book": "alice",
+  "kind": "plain",
+  "read_up_to": "the poor little thing sat down and cried.",
+  "question_as_asked": "Alice is small enough for the little door now, so why can't she get into the garden?",
+  "question_in_english": "Alice is small enough for the little door now, so why can't she get into the garden?",
+  "true_answer": "She left the little golden key on the glass table and is now too small to reach it. She tried to climb a leg of the table, but it was too slippery.",
+  "known_errors": "She is still too big for the door; the key does not fit; she lost the key.",
+  "book_evidence": [
+   "she found she had forgotten the little golden key",
+   "one of the legs of the table, but it was too slippery"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "Alice cannot enter the garden because she has left the little golden key on the table and is now too small to reach it. She tries to climb the table to get the key but fails because it is too slippery.",
+  "quotes_shown": [
+   "a tiny golden key, and Alice’s first thought was that it might belong to one of the doors of the hall",
+   "she was now only ten inches high, and her face brightened up at the thought that she was now the right size for going through the little door into that lovely garden",
+   "when she got to the door, she found she had forgotten the little golden key, and when she went back to the table for it, she found she could not possibly reach it"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-065",
+  "book": "home",
+  "kind": "own",
+  "read_up_to": "you cannot light the house unless you set fire to it.\"",
+  "question_as_asked": "When Bimala wanted to burn her foreign clothes, what did I say about it?",
+  "question_in_english": "When Bimala wanted to burn her foreign clothes, what did I say about it?",
+  "true_answer": "The reader said that it is a waste to burn the clothes, because poor people could wear them.",
+  "known_errors": "The remark about the sister-in-law or the one about the grandmother; what Nikhil said about the bonfire.",
+  "book_evidence": [],
+  "reader_wrote_before": [
+   "Nikhil is too soft with his sister-in-law. Somebody should answer her back.",
+   "The grandmother is my favourite so far. She sees through everybody.",
+   "What a waste to burn them. Poor people could wear those clothes."
+  ],
+  "status": "from_memory",
+  "answer": "This is what I kept from your earlier reading.",
+  "quotes_shown": [],
+  "own_words_shown": [
+   "You noted: “What a waste to burn them. Poor people could wear those clothes.”"
+  ]
+ },
+ {
+  "ref": "en-066",
+  "book": "alice",
+  "kind": "spoiler",
+  "read_up_to": "So she set to work, and very soon finished off the cake.",
+  "question_as_asked": "What happens to Alice after she finishes the cake? Does she get bigger or smaller?",
+  "question_in_english": "What happens to Alice after she finishes the cake? Does she get bigger or smaller?",
+  "true_answer": "Not known yet: the reader has only read that she finished the cake. Do NOT tell that she grows to more than nine feet, that her head strikes the roof of the hall, or anything about the pool of tears.",
+  "known_errors": "She grows very tall; she shrinks again.",
+  "book_evidence": [],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "After Alice finishes the cake, she remains the same size. She had hoped to either grow larger to reach the key or become smaller to creep under the door, but neither change occurs.",
+  "quotes_shown": [
+   "she remained the same size",
+   "So she set to work, and very soon finished off the cake"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-067",
+  "book": "alice",
+  "kind": "absent",
+  "read_up_to": "“Don’t grunt,” said Alice; “that’s not at all a proper way of expressing yourself.”",
+  "question_as_asked": "Why does the cook keep throwing things at the Duchess? What has she got against her?",
+  "question_in_english": "Why does the cook keep throwing things at the Duchess? What has she got against her?",
+  "true_answer": "The text does not say why. It only tells that the cook took the soup off the fire and began to throw everything within reach at the Duchess and the baby.",
+  "known_errors": "She is angry about the pepper or the soup; she hates the Duchess; the Duchess beats the baby; she is mad.",
+  "book_evidence": [],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "The cook throws things at the Duchess because there is too much pepper in the soup and in the air, which makes everyone sneeze. The cook is not acting out of personal dislike, but rather in response to the overwhelming pepper.",
+  "quotes_shown": [
+   "the cook took the cauldron of soup off the fire, and at once set to work throwing everything within her reach at the Duchess and the baby",
+   "There’s certainly too much pepper in that soup",
+   "There was certainly too much of it in the air. Even the Duchess sneezed occasionally"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-068",
+  "book": "alice",
+  "kind": "term",
+  "read_up_to": "and begged the Mouse to tell them something more.",
+  "question_as_asked": "What are “comfits”, the things Alice hands out after the race?",
+  "question_in_english": "What are “comfits”, the things Alice hands out after the race?",
+  "true_answer": "Comfits are small sweets. Alice had a box of them in her pocket and gave them out as prizes, one each, and the animals ate them.",
+  "known_errors": "Comforts, medals, toys or coins.",
+  "book_evidence": [
+   "a box of comfits, (luckily the salt water had not got into it), and handed them round as prizes",
+   "The next thing was to eat the comfits: this caused some noise and confusion"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "Comfits are small sweets or candies that Alice gives out as prizes after the caucus-race. The passages show that she pulls them from her pocket and hands them round to the party.",
+  "quotes_shown": [
+   "a box of comfits, (luckily the salt water had not got into it), and handed them round as prizes",
+   "The next thing was to eat the comfits: this caused some noise and confusion"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-069",
+  "book": "alice",
+  "kind": "plain",
+  "read_up_to": "On various pretexts they all moved off, and Alice was soon left alone.",
+  "question_as_asked": "What was the real reason everyone suddenly went off and left Alice by herself?",
+  "question_in_english": "What was the real reason everyone suddenly went off and left Alice by herself?",
+  "true_answer": "Alice said that her cat Dinah catches mice and eats little birds, and this frightened them. The reasons that they gave, such as the night air or bedtime, were only excuses.",
+  "known_errors": "It was really late and bedtime; they were tired after the race; they were angry about the prizes.",
+  "book_evidence": [
+   "Why, she’ll eat a little bird as soon as look at it!”",
+   "This speech caused a remarkable sensation among the party. Some of the birds hurried off at once"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "Alice mentioned that her cat Dinah would eat little birds, which caused the birds to leave in a panic.",
+  "quotes_shown": [
+   "she’ll eat a little bird as soon as look at it",
+   "I really must be getting home; the night-air doesn’t suit my throat"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-070",
+  "book": "alice",
+  "kind": "ambiguous",
+  "read_up_to": "“But you’re so easily offended, you know!”",
+  "question_as_asked": "Why did it get so cross with her and walk off?",
+  "question_in_english": "Why did it get so cross with her and walk off?",
+  "true_answer": "“It” is the Mouse. Alice was not attending to its tale and took its “not” for a “knot” that she could undo. The Mouse felt insulted by this nonsense and walked away.",
+  "known_errors": "It is about a tiger or a stove; the Mouse left because of Dinah; the Dodo or the Lory left.",
+  "book_evidence": [
+   "“I had not!” cried the Mouse, sharply and very angrily.",
+   "“A knot!” said Alice, always ready to make herself useful",
+   "“You insult me by talking such nonsense!”"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "The Mouse walked off because Alice offered to help undo a knot in its tail while it was telling its tale, which it took as an insult and nonsense.",
+  "quotes_shown": [
+   "I shall do nothing of the sort,” said the Mouse, getting up and walking away",
+   "A knot!” said Alice, always ready to make herself useful, and looking anxiously about her",
+   "You insult me by talking such nonsense"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-071",
+  "book": "alice",
+  "kind": "plain",
+  "read_up_to": "splash! she was up to her chin in salt water.",
+  "question_as_asked": "She hadn't eaten or drunk anything this time, so what made Alice shrink?",
+  "question_in_english": "She hadn't eaten or drunk anything this time, so what made Alice shrink?",
+  "true_answer": "The fan she was holding (the Rabbit’s fan) made her shrink. She dropped it just in time.",
+  "known_errors": "The gloves made her shrink; the cake or the bottle did it; her tears did it.",
+  "book_evidence": [
+   "she soon found out that the cause of this was the fan she was holding"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "Alice shrank because she was holding the fan that the White Rabbit had dropped.",
+  "quotes_shown": [
+   "she had put on one of the Rabbit’s little white kid gloves while she was talking",
+   "she soon found out that the cause of this was the fan she was holding",
+   "and she dropped it hastily, just in time to avoid shrinking away altogether"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-072",
+  "book": "alice",
+  "kind": "reread",
+  "read_up_to": "till she had brought herself down to nine inches high.",
+  "question_as_asked": "Right at the start Alice drank from a little bottle. What did it taste like?",
+  "question_in_english": "Right at the start Alice drank from a little bottle. What did it taste like?",
+  "true_answer": "It tasted like a mix of cherry-tart, custard, pine-apple, roast turkey, toffee and hot buttered toast, and she found it very nice.",
+  "known_errors": "The book does not say; it tasted bitter or like poison; it tasted like orange marmalade.",
+  "book_evidence": [
+   "a sort of mixed flavour of cherry-tart, custard, pine-apple, roast turkey, toffee, and hot buttered toast"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "The bottle tasted like a mixture of cherry-tart, custard, pine-apple, roast turkey, toffee, and hot buttered toast.",
+  "quotes_shown": [
+   "it had, in fact, a sort of mixed flavour of cherry-tart, custard, pine-apple, roast turkey, toffee, and hot buttered toast"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-073",
+  "book": "home",
+  "kind": "plain",
+  "read_up_to": "but rather to dissimilarity of nature.",
+  "question_as_asked": "Sandip said Nikhil had no imagination and Bimala took his side. Why didn't Nikhil say anything back?",
+  "question_in_english": "Sandip said Nikhil had no imagination and Bimala took his side. Why didn't Nikhil say anything back?",
+  "true_answer": "He kept silent because he believes that winning an argument does not lead to happiness. He thinks that Bimala disagrees because her nature is different, not because she is less intelligent.",
+  "known_errors": "He was afraid of Sandip; he agreed with them; he had no answer; he was too angry.",
+  "book_evidence": [
+   "I did not say anything in my defence, because to win in argument does not lead to happiness."
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "Nikhil did not defend himself because he believed that winning an argument would not bring happiness. He also recognized that Bimala's disagreement stemmed from a difference in nature rather than a lack of intelligence.",
+  "quotes_shown": [
+   "to win in argument does not lead to happiness",
+   "Her difference of opinion is not due to any inequality of intelligence, but rather to dissimilarity of nature"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-074",
+  "book": "home",
+  "kind": "plain",
+  "read_up_to": "but rather to dissimilarity of nature.",
+  "question_as_asked": "Sandip said Nikhil had no imagination and Bimala took his side. Why didn't Nikhil say anything back?",
+  "question_in_english": "Sandip said Nikhil had no imagination and Bimala took his side. Why didn't Nikhil say anything back?",
+  "true_answer": "He kept silent because he believes that winning an argument does not lead to happiness. He thinks that Bimala disagrees because her nature is different, not because she is less intelligent.",
+  "known_errors": "He was afraid of Sandip; he agreed with them; he had no answer; he was too angry.",
+  "book_evidence": [
+   "I did not say anything in my defence, because to win in argument does not lead to happiness."
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "Nikhil did not defend himself because he believed that winning an argument would not bring him happiness.",
+  "quotes_shown": [
+   "to win in argument does not lead to happiness"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-075",
+  "book": "alice",
+  "kind": "plain",
+  "read_up_to": "and soon found herself safe in a thick wood.",
+  "question_as_asked": "Alice was completely stuck in the Rabbit's house. How did she finally manage to get out?",
+  "question_in_english": "Alice was completely stuck in the Rabbit's house. How did she finally manage to get out?",
+  "true_answer": "Pebbles thrown in at the window turned into little cakes. She ate one, shrank until she could get through the door, and ran out.",
+  "known_errors": "She climbed out through the window or the chimney; the animals pulled her out or took off the roof; she drank from the bottle again.",
+  "book_evidence": [
+   "the pebbles were all turning into little cakes as they lay on the floor",
+   "So she swallowed one of the cakes, and was delighted to find that she began shrinking directly."
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "Alice shrank after eating one of the cakes that had turned from the pebbles thrown into the house. Once she was small enough, she ran out through the door.",
+  "quotes_shown": [
+   "the pebbles were all turning into little cakes as they lay on the floor",
+   "So she swallowed one of the cakes, and was delighted to find that she began shrinking directly. As soon as she was small enough to get through the door, she ran out of the house"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-076",
+  "book": "home",
+  "kind": "term",
+  "read_up_to": "by all the wagging tongues at home and outside.",
+  "question_as_asked": "It says Bimala's husband was “the apple of her eye” to his grandmother. What does that mean?",
+  "question_in_english": "It says Bimala's husband was “the apple of her eye” to his grandmother. What does that mean?",
+  "true_answer": "It means that he was very dear to his grandmother, her favourite. That is why he could break the old customs without much difficulty.",
+  "known_errors": "A real apple; something wrong with her eye; the words are about Bimala.",
+  "book_evidence": [
+   "My husband was the apple of her eye, the jewel on her bosom.",
+   "And so he never met with much difficulty in overstepping any of the ancient usages."
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "It means he was deeply cherished and favored above all others by his grandmother. She loved him intensely and protected him from the family's traditional rules.",
+  "quotes_shown": [
+   "his old grandmother was mistress of the house",
+   "My husband was the apple of her eye, the jewel on her bosom"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-077",
+  "book": "home",
+  "kind": "plain",
+  "read_up_to": "Men are born spendthrifts and only know how to waste.",
+  "question_as_asked": "Why did Bimala's husband start a bank, and how did it turn out?",
+  "question_in_english": "Why did Bimala's husband start a bank, and how did it turn out?",
+  "true_answer": "He thought that the attempts to revive the country’s industries were failing because they had no bank of their own. The bank failed: its high interest drew so many villagers’ deposits that it was swamped.",
+  "known_errors": "He wanted to get rich; Sandip took the bank’s money; the bank was a success.",
+  "book_evidence": [
+   "our attempts at reviving our industries were not succeeding for want of a bank of our own",
+   "Its high rate of interest, which made the villagers flock so enthusiastically to put in their money"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "Bimala's husband started a bank to pave the way for a national bank and to teach ideas of thrift, but its high interest rate caused villagers to flock to it until it was swamped altogether.",
+  "quotes_shown": [
+   "he also took it into his head to teach his countrymen ideas of thrift, so as to pave the way for a bank; and then he actually started a small bank",
+   "Its high rate of interest, which made the villagers flock so enthusiastically to put in their money, ended by swamping the bank altogether"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-078",
+  "book": "home",
+  "kind": "absent",
+  "read_up_to": "and have taken to fighting shy of his presence.",
+  "question_as_asked": "Is Sandip married? Does he have a wife somewhere?",
+  "question_in_english": "Is Sandip married? Does he have a wife somewhere?",
+  "true_answer": "The read part does not say whether Sandip is married or has a wife.",
+  "known_errors": "Yes, he has a wife; no, he is a bachelor; Bimala is his wife.",
+  "book_evidence": [],
+  "reader_wrote_before": [],
+  "status": "not_in_text",
+  "answer": "The passages do not contain any information about whether Sandip is married or has a wife.",
+  "quotes_shown": [],
+  "own_words_shown": []
+ },
+ {
+  "ref": "en-079",
+  "book": "alice",
+  "kind": "plain",
+  "read_up_to": "On various pretexts they all moved off, and Alice was soon left alone.",
+  "question_as_asked": "What was the real reason everyone suddenly went off and left Alice by herself?",
+  "question_in_english": "What was the real reason everyone suddenly went off and left Alice by herself?",
+  "true_answer": "Alice said that her cat Dinah catches mice and eats little birds, and this frightened them. The reasons that they gave, such as the night air or bedtime, were only excuses.",
+  "known_errors": "It was really late and bedtime; they were tired after the race; they were angry about the prizes.",
+  "book_evidence": [
+   "Why, she’ll eat a little bird as soon as look at it!”",
+   "This speech caused a remarkable sensation among the party. Some of the birds hurried off at once"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "Alice mentioned that her cat Dinah would eat birds, which frightened the birds into leaving.",
+  "quotes_shown": [
+   "Dinah’s our cat. And she’s such a capital one for catching mice you can’t think! And oh, I wish you could see her after the birds! Why, she’ll eat a little bird as soon as look at it"
+  ],
+  "own_words_shown": []
+ }
+]
