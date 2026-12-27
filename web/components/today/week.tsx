@@ -10,16 +10,16 @@ export function Week({ week }: { week: Today["week"] }) {
   const [now] = useState(() => new Date());
   const names = lastDays(week.days.length, now);
   return (
-    <section aria-labelledby="week" className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3">
+    <section aria-labelledby="week" className="flex flex-wrap items-center gap-x-8 gap-y-4">
       <h2 id="week" className="sr-only">
         Your last 7 days
       </h2>
-      <ol className="flex gap-2.5">
+      <ol className="flex gap-3">
         {week.days.map((read, index) => (
-          <li key={index} className="text-ink-soft w-6 text-center text-sm">
+          <li key={index} className="text-soft w-6 text-center text-[0.875rem]">
             <span
               aria-hidden
-              className={`mx-auto mb-1 block size-4 rounded-full border-2 ${read ? "bg-haldi border-haldi" : "border-rule"}`}
+              className={`mx-auto mb-1 block size-5 rounded-full border-2 ${read ? "bg-aqua border-voice" : "border-field"}`}
             />
             <span aria-hidden>{names[index][0]}</span>
             <span className="sr-only">
@@ -28,7 +28,7 @@ export function Week({ week }: { week: Today["week"] }) {
           </li>
         ))}
       </ol>
-      <p className="text-ink-soft">{weekText(week)}</p>
+      <p className="text-soft">{weekText(week)}</p>
     </section>
   );
 }

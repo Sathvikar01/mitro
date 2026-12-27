@@ -33,37 +33,33 @@ export function ConnectionView({
   }
 
   return (
-    <article
-      aria-label={`${a.book_title} and ${b.book_title}`}
-      className="bg-page rounded-lg px-6 py-7 sm:px-10"
-    >
+    <article aria-label={`${a.book_title} and ${b.book_title}`} className="reveal">
       <div className="grid gap-x-10 gap-y-6 md:grid-cols-2">
         <Side side={a} />
         <Side side={b} />
       </div>
       {note && (
         <div className="mt-6">
-          <h3 className="text-ink-soft text-[0.9375rem]">From your own words</h3>
+          <h3 className="text-soft text-small">From your own words</h3>
           <p lang={language} className="mt-1">
             {memory_id ? (
-              <Link href={`/memory#${memory_id}`} className="mark px-1 underline-offset-4">
+              <Link href={`/memory#${memory_id}`} className="mark px-1">
                 {note}
               </Link>
             ) : (
-              <span className="mark cursor-auto px-1">{note}</span>
+              <span className="mark px-1">{note}</span>
             )}
           </p>
         </div>
       )}
-      <div className="border-rule mt-6 border-t pt-5">
-        <h3 className="text-ink-soft text-[0.9375rem]">Mitro put these side by side</h3>
+      <div className="mt-8">
+        <h3 className="text-soft text-small">Mitro put these side by side</h3>
         <p className="mt-1 max-w-[38rem]">
           It is a guess, and neither book says it. Does one passage make you see the other in a new
           way? You decide.
         </p>
         <Button
-          variant="outline"
-          size="lg"
+          variant="quiet"
           className="mt-4"
           disabled={busy}
           aria-label={`This does not fit: ${a.book_title} and ${b.book_title}`}
@@ -79,14 +75,11 @@ export function ConnectionView({
 function Side({ side }: { side: ConnectionSide }) {
   return (
     <figure className="min-w-0">
-      <blockquote lang="en" className="font-book text-[1.1875rem] leading-relaxed break-words">
+      <blockquote lang="en" className="font-book text-[1.375rem] leading-relaxed break-words">
         “{side.quote}”
       </blockquote>
-      <figcaption className="mt-2 text-[0.9375rem]">
-        <Link
-          href={placeIn(side.book_id, side.seq)}
-          className="text-ink-soft hover:text-peacock underline decoration-transparent underline-offset-4 hover:decoration-current"
-        >
+      <figcaption className="text-small mt-3">
+        <Link href={placeIn(side.book_id, side.seq)} className="link">
           {side.book_title}, {side.chapter_title}
         </Link>
       </figcaption>

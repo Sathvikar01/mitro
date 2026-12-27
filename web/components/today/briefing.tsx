@@ -1,18 +1,18 @@
 "use client";
 
-import { LoaderCircle, Pause, Play } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { type CSSProperties, useState } from "react";
 import { toast } from "sonner";
 
 import { CorrectMemory, correctMemory } from "@/components/correct-memory";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { ApiError, getAudio, messageOf } from "@/lib/api";
-import { clock, inMarks, placeIn } from "@/lib/today";
+import { LoadingIcon } from "@/components/icons";
+import { Button } from "@/components/ui/button";
+import { VoicePlayer } from "@/components/voice/player";
+import { getAudio, messageOf } from "@/lib/api";
+import { inMarks, placeIn } from "@/lib/today";
 import type { Briefing, BriefingPart } from "@/lib/types";
 
-const PROOF =
-  "underline decoration-transparent decoration-2 underline-offset-4 hover:decoration-haldi";
+const PROOF = "link";
 
 /**
  * The briefing of the day: it can be heard or read, every sentence shows where it comes from, and
@@ -61,22 +61,33 @@ export function BriefingView({
   }
 
   return (
-    <section aria-labelledby="briefing" className="border-rule mt-8 border-t pt-6">
-      <div className="flex max-w-[38rem] items-center justify-between gap-4">
-        <h3 id="briefing" tabIndex={-1} className="text-lg outline-none">
-          Your briefing for today
+    <section aria-labelledby="briefing" className="pt-16 lg:pt-24">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+        <h3 id="briefing" tabIndex={-1} className="display text-page outline-none">
+          Your briefing
         </h3>
-        <Button variant="ghost" size="lg" className="text-ink-soft text-base" onClick={onHide}>
+        <Button variant="ghost" className="-mx-5" onClick={onHide}>
           Hide for today
         </Button>
       </div>
-      <Player briefing={briefing} onGone={onChanged} />
-      <ul className="mt-5 max-w-[38rem] space-y-4">
+      <VoicePlayer
+        load={() => getAudio(`/companion/briefings/${briefing.id}/audio`)}
+        name="Listen"
+        place="Place in the briefing"
+        length={briefing.audio_seconds}
+        onGone={onChanged} // The briefing changed in another tab. The new one takes its place.
+        className="mt-8 max-w-[40rem]"
+      />
+      <ul className="mt-10 space-y-7 lg:space-y-5">
         {briefing.parts.map((part, index) => (
-          <li key={index}>
+          <li
+            key={index}
+            className="rise grid gap-x-16 gap-y-1.5 lg:grid-cols-[minmax(0,40rem)_minmax(0,1fr)] lg:items-baseline"
+            style={{ "--i": index + 1 } as CSSProperties}
+          >
             <p
               lang={briefing.language}
-              className="font-book text-peacock text-[1.1875rem] leading-relaxed"
+              className="font-book text-voice text-[clamp(1.25rem,0.6vw+1.1rem,1.5rem)] leading-[1.5] text-pretty"
             >
               {part.text}
             </p>
@@ -88,34 +99,20 @@ export function BriefingView({
           </li>
         ))}
       </ul>
-      {briefing.story === "available" && (
-        <div className="mt-5">
-          <Button
-            variant="outline"
-            size="lg"
-            className="h-11 px-4 text-base"
-            disabled={story === "writing"}
-            onClick={addStory}
-          >
-            {story === "writing" && <LoaderCircle className="animate-spin" />}
+      <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+        {briefing.story === "available" && (
+          <Button variant="outline" disabled={story === "writing"} onClick={addStory}>
+            {story === "writing" && <LoadingIcon />}
             {story === "writing" ? "Writing the story so far…" : "Add the story so far"}
           </Button>
-        </div>
-      )}
+        )}
+        <p className="text-soft text-small">Written by AI. It can be wrong.</p>
+      </div>
       {problem && (
-        <p role="alert" className="text-madder mt-2">
+        <p role="alert" className="text-brick mt-3">
           {problem}
         </p>
       )}
-      <p className="mt-6">
-        <Link
-          href={`/read/${briefing.book_id}`}
-          className={buttonVariants({ size: "lg", className: "h-11 px-5 text-base" })}
-        >
-          Open the book at your place
-        </Link>
-      </p>
-      <p className="text-ink-soft mt-5 text-[0.9375rem]">Written by AI. It can be wrong.</p>
       <CorrectMemory
         key={correcting?.id}
         remembered={correcting?.said ?? null}
@@ -136,7 +133,7 @@ function Proof({
   bookId: string;
   onCorrect: (memoryId: string) => void;
 }) {
-  const quiet = "text-ink-soft mt-1 text-[0.9375rem]";
+  const quiet = "text-soft text-small";
   switch (part.kind) {
     case "place":
       return (
@@ -155,11 +152,7 @@ function Proof({
           <ul>
             {part.evidence.quotes.map(({ seq, quote }) => (
               <li key={`${seq}${quote}`}>
-                <Link
-                  href={placeIn(bookId, seq)}
-                  lang="en"
-                  className={`font-book text-ink ${PROOF}`}
-                >
+                <Link href={placeIn(bookId, seq)} lang="en" className={`font-book ${PROOF}`}>
                   {inMarks(quote)}
                 </Link>
               </li>
@@ -171,11 +164,11 @@ function Proof({
       return (
         <p className={quiet}>
           <Link href={`/memory#${part.evidence.memory_id}`} className={PROOF}>
-            <mark className="mark px-1">From your own words</mark>
+            From your own words
           </Link>
           <button
             type="button"
-            className="text-peacock ml-3 min-h-11 underline underline-offset-4"
+            className="link tap ml-4"
             onClick={() => onCorrect(part.evidence.memory_id)}
           >
             Correct this
@@ -206,104 +199,4 @@ function Proof({
         </p>
       );
   }
-}
-
-function Player({ briefing, onGone }: { briefing: Briefing; onGone: () => void }) {
-  const [state, setState] = useState<"idle" | "loading" | "playing">("idle");
-  const [at, setAt] = useState(0);
-  const [length, setLength] = useState(briefing.audio_seconds);
-  const [problem, setProblem] = useState<string | null>(null);
-  const player = useRef<HTMLAudioElement | null>(null);
-  const here = useRef(true);
-
-  useEffect(() => {
-    here.current = true;
-    return () => {
-      here.current = false;
-      if (player.current) {
-        player.current.pause();
-        URL.revokeObjectURL(player.current.src);
-        player.current = null;
-      }
-    };
-  }, []);
-
-  async function play() {
-    setProblem(null);
-    if (!player.current) {
-      setState("loading");
-      try {
-        const audio = await getAudio(`/companion/briefings/${briefing.id}/audio`);
-        if (!here.current) return;
-        const element = new Audio(URL.createObjectURL(audio));
-        element.onplay = () => setState("playing");
-        element.onpause = () => setState("idle");
-        element.ontimeupdate = () => setAt(element.currentTime);
-        element.ondurationchange = () => {
-          if (Number.isFinite(element.duration)) setLength(element.duration);
-        };
-        player.current = element;
-      } catch (error) {
-        if (!here.current) return;
-        setState("idle");
-        // The briefing changed in another tab. The new one takes its place.
-        if (error instanceof ApiError && error.status === 404) onGone();
-        else setProblem(messageOf(error));
-        return;
-      }
-    }
-    // A browser can refuse sound without a click. Then the button stays ready.
-    await player.current.play().catch(() => setState("idle"));
-  }
-
-  const total = length ?? 0;
-  const known = total > 0;
-  return (
-    <div className="mt-3">
-      <div className="flex max-w-[38rem] items-center gap-3">
-        <Button
-          size="lg"
-          className="h-11 px-4 text-base"
-          disabled={state === "loading"}
-          onClick={() => (state === "playing" ? player.current?.pause() : play())}
-        >
-          {state === "loading" ? (
-            <LoaderCircle className="animate-spin" />
-          ) : state === "playing" ? (
-            <Pause />
-          ) : (
-            <Play />
-          )}
-          {state === "loading" ? "Preparing audio…" : state === "playing" ? "Pause" : "Listen"}
-        </Button>
-        <input
-          type="range"
-          aria-label="Place in the briefing"
-          aria-valuetext={`${clock(at)} of ${clock(total)}`}
-          min={0}
-          max={known ? total : 1}
-          step={0.1}
-          value={Math.min(at, total)}
-          // The sound is loaded with the first play. Before that, there is nothing to move in.
-          disabled={!known || state === "loading" || (state === "idle" && at === 0)}
-          onChange={(event) => {
-            const next = Number(event.target.value);
-            setAt(next);
-            if (player.current) player.current.currentTime = next;
-          }}
-          className="accent-peacock min-w-0 flex-1"
-        />
-        {known && (
-          <span className="text-ink-soft shrink-0 text-[0.9375rem] tabular-nums">
-            {clock(at)} / {clock(total)}
-          </span>
-        )}
-      </div>
-      {problem && (
-        <p role="alert" className="text-madder mt-2">
-          {problem}
-        </p>
-      )}
-    </div>
-  );
 }

@@ -18,23 +18,18 @@ export function Connections() {
   if (!data) return <Loading label="Opening your connections" />;
   return (
     <>
-      <h1 className="font-book text-4xl">Connections</h1>
-      <p className="text-ink-soft mt-2 max-w-[56ch] text-pretty">
-        Places where two of your books touch, only from pages that you have read. The quotes are
-        from the books. That they belong together is a guess of Mitro, and you can remove it.
-      </p>
-      <p role="status" className="text-ink-soft mt-4 min-h-6 text-[0.9375rem]">
+      <p role="status" className="text-soft text-small min-h-6">
         {looking.isLoading && "Looking at the pages you have read…"}
       </p>
       {data.length === 0 && !looking.isLoading && (
         <p className="mt-4 max-w-[56ch] text-pretty">
           Nothing here yet. Read some pages in two books, and Mitro looks for a connection.{" "}
-          <Link href="/library" className="text-peacock underline underline-offset-4">
+          <Link href="/library" className="link">
             Go to your library
           </Link>
         </p>
       )}
-      <ul className="mt-4 space-y-8">
+      <ul className="mt-6 space-y-20">
         {data.map((connection) => (
           <li key={connection.id}>
             <h2 className="sr-only">

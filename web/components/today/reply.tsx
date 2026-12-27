@@ -1,18 +1,23 @@
 "use client";
 
-import { LoaderCircle, Mic, Square } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { type FormEvent, useCallback, useRef, useState } from "react";
+import { type FormEvent, useRef, useState } from "react";
 
 import { AnswerView } from "@/components/reader/answer-view";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  Heard,
+  SpeakButton,
+  useVoice,
+  VoiceProblem,
+  VoiceStage,
+} from "@/components/voice/recorder";
+import { Waterline } from "@/components/voice/waterline";
 import { messageOf, send } from "@/lib/api";
 import { placeIn, planText } from "@/lib/today";
-import { transcribe } from "@/lib/transcribe";
-import type { Language, Reply, Transcript } from "@/lib/types";
-import { MAX_SECONDS, type Recording, useRecorder } from "@/lib/use-recorder";
+import type { Language, Reply } from "@/lib/types";
 
 /** One reply to the briefing: the time for today, a question, or a thought. It is not a chat. */
 export function ReplyToBriefing({
@@ -25,31 +30,15 @@ export function ReplyToBriefing({
   onPlan: () => void;
 }) {
   const [text, setText] = useState("");
-  const [heard, setHeard] = useState<Transcript | null>(null);
-  const [stage, setStage] = useState<"ready" | "listening" | "sending">("ready");
+  const [sending, setSending] = useState(false);
   const [reply, setReply] = useState<Reply | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const field = useRef<HTMLTextAreaElement>(null);
   // The same words keep their key, so that a second try after a lost answer counts once.
   const last = useRef<{ text: string; key: string } | null>(null);
 
-  const hear = useCallback(
-    async (recording: Recording) => {
-      setStage("listening");
-      try {
-        const result = await transcribe(bookId, recording);
-        setHeard(result);
-        setText(result.transcript);
-      } catch (error) {
-        setProblem(messageOf(error));
-      }
-      setStage("ready");
-      requestAnimationFrame(() => field.current?.focus());
-    },
-    [bookId],
-  );
-  const recorder = useRecorder(hear);
-  const recording = recorder.state === "recording";
+  const voice = useVoice({ bookId, field, onWords: setText });
+  const { heard } = voice;
 
   async function submit(event?: FormEvent) {
     event?.preventDefault();
@@ -60,7 +49,7 @@ export function ReplyToBriefing({
     }
     if (last.current?.text !== words) last.current = { text: words, key: crypto.randomUUID() };
     setProblem(null);
-    setStage("sending");
+    setSending(true);
     try {
       const result = await send<Reply>("POST", "/companion/replies", {
         body: {
@@ -73,102 +62,72 @@ export function ReplyToBriefing({
       });
       setReply(result);
       setText("");
-      setHeard(null);
+      voice.forget();
       last.current = null;
       if (result.kind === "plan") onPlan();
     } catch (error) {
       setProblem(messageOf(error));
     }
-    setStage("ready");
+    setSending(false);
   }
 
-  const busy = stage !== "ready";
+  const speaking = voice.recording || voice.writing;
   return (
-    <div className="border-rule mt-8 border-t pt-6">
-      <form onSubmit={submit} className="max-w-[38rem]">
-        <label htmlFor="reply" className="text-lg">
-          Tell Mitro about today
-        </label>
-        <p id="reply-help" className="text-ink-soft mt-1 text-[0.9375rem]">
+    <section className="grid gap-x-16 gap-y-6 pt-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,36rem)] lg:pt-28">
+      <div>
+        <h3 className="display text-title">
+          <label htmlFor="reply">Tell Mitro about today</label>
+        </h3>
+        <p id="reply-help" className="text-soft mt-3 max-w-[40ch] text-pretty">
           Say how much time you have, ask about the book, or leave a thought. For example: “I only
           have ten minutes today”.
         </p>
-        <Textarea
-          id="reply"
-          ref={field}
-          value={text}
-          rows={2}
-          maxLength={600}
-          aria-describedby="reply-help"
-          placeholder={recording ? "Listening…" : "In Kannada, Hindi or English"}
-          disabled={recording || busy}
-          onChange={(event) => setText(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
-              event.preventDefault();
-              void submit();
-            }
-          }}
-          className="mt-3 min-h-16 text-base md:text-base"
-        />
-        {heard && !recording && stage === "ready" && (
-          <p className="text-ink-soft mt-2 text-[0.9375rem]">
-            This is what Mitro heard. Correct it if a word is wrong, then send it.
-          </p>
-        )}
-        <div className="mt-3 flex gap-2">
-          {recording ? (
-            <Button
-              type="button"
-              variant="destructive"
-              className="h-11 flex-1 text-base tabular-nums sm:flex-none sm:px-5"
-              onClick={recorder.stop}
-            >
-              <Square />
-              Stop, {MAX_SECONDS - recorder.seconds} s left
-            </Button>
-          ) : (
-            <Button
-              type="button"
-              variant="secondary"
-              className="h-11 flex-1 text-base sm:flex-none sm:px-5"
-              disabled={recorder.state === "starting" || busy}
-              onClick={() => {
-                setProblem(null);
-                void recorder.start();
-              }}
-            >
-              {stage === "listening" ? <LoaderCircle className="animate-spin" /> : <Mic />}
-              {stage === "listening" ? "Writing it down…" : heard ? "Speak again" : "Speak"}
-            </Button>
-          )}
-          <Button
-            type="submit"
-            variant="outline"
-            className="h-11 flex-1 text-base sm:flex-none sm:px-5"
-            disabled={recording || busy}
-          >
-            Send
-          </Button>
-        </div>
-      </form>
-      <div aria-live="polite" className="max-w-[38rem]">
-        {stage === "sending" && (
-          <p className="text-peacock mt-4 flex items-center gap-2">
-            <LoaderCircle className="size-4 animate-spin" aria-hidden />
-            One moment…
-          </p>
-        )}
-        {(problem ?? recorder.problem) && (
-          <p role="alert" className="text-madder mt-3">
-            {problem ?? recorder.problem}
-          </p>
-        )}
-        {reply && stage !== "sending" && (
-          <Result reply={reply} bookId={bookId} language={language} />
-        )}
       </div>
-    </div>
+      <div className="min-w-0">
+        <form onSubmit={submit}>
+          {speaking ? (
+            <VoiceStage voice={voice} />
+          ) : (
+            <>
+              <Textarea
+                id="reply"
+                ref={field}
+                value={text}
+                rows={3}
+                maxLength={600}
+                aria-describedby="reply-help"
+                placeholder="In Kannada, Hindi or English"
+                disabled={sending}
+                onChange={(event) => setText(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+                    event.preventDefault();
+                    void submit();
+                  }
+                }}
+              />
+              {!sending && <Heard voice={voice} />}
+              <div className="mt-3 flex gap-3">
+                <SpeakButton voice={voice} disabled={sending} />
+                <Button type="submit" className="flex-1 sm:flex-none" disabled={sending}>
+                  Send
+                </Button>
+              </div>
+            </>
+          )}
+        </form>
+        <div aria-live="polite">
+          {sending && (
+            <div className="mt-6">
+              <p className="text-voice">Mitro thinks…</p>
+              <Waterline className="mt-2" line={{ mode: "thinking" }} />
+            </div>
+          )}
+          <VoiceProblem message={problem} voice={voice} />
+          {reply && !sending && <Result reply={reply} bookId={bookId} language={language} />}
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -199,30 +158,30 @@ function Result({
             memories: answer.memories,
           }}
         />
-        <p className="text-ink-soft mt-4 text-[0.9375rem]">Written by AI. It can be wrong.</p>
+        <p className="text-soft text-small mt-4">Written by AI. It can be wrong.</p>
       </div>
     );
   }
   return (
     <div className="mt-5">
-      <p lang={language} className="font-book text-peacock text-[1.1875rem] leading-relaxed">
+      <p lang={language} className="font-book text-voice text-xl leading-relaxed">
         {reply.text}
       </p>
       {reply.kind === "plan" && (
         <>
-          <p className="text-ink-soft mt-1 text-[0.9375rem]">
+          <p className="text-soft text-small mt-1">
             {planText(reply.plan)}. The page shows a line at your stop.
           </p>
           <Link
             href={placeIn(reply.plan.book_id)}
-            className={buttonVariants({ size: "lg", className: "mt-3 h-11 px-5 text-base" })}
+            className={buttonVariants({ className: "mt-4" })}
           >
             Start reading
           </Link>
         </>
       )}
       {reply.kind === "paused" && (
-        <Link href="/settings" className="mt-1 inline-block underline underline-offset-4">
+        <Link href="/settings" className="link mt-2 inline-block">
           Change this in Settings
         </Link>
       )}

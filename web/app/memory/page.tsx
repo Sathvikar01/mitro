@@ -1,21 +1,26 @@
 import type { Metadata } from "next";
 
+import { Band } from "@/components/band";
 import { RequireReader } from "@/components/require-reader";
-import { SiteHeader } from "@/components/site-header";
+import { Page } from "@/components/site-header";
+import { COLUMN } from "@/lib/column";
 
 import { MemoryCenter } from "./memory-center";
 
-export const metadata: Metadata = { title: "Memory" };
+export const metadata: Metadata = { title: "Journal" };
 
-export default function MemoryPage() {
+export default function JournalPage() {
   return (
-    <>
-      <SiteHeader />
-      <main className="mx-auto max-w-3xl px-4 pt-8 pb-24 sm:px-8">
+    <Page water>
+      <Band title="Journal">
+        What Mitro keeps from your own words, to answer you better. Every page is yours to correct
+        or delete.
+      </Band>
+      <div className={`${COLUMN} pt-10 md:pt-14`}>
         <RequireReader>
           <MemoryCenter />
         </RequireReader>
-      </main>
-    </>
+      </div>
+    </Page>
   );
 }
