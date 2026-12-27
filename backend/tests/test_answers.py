@@ -364,6 +364,7 @@ def test_requests_at_the_same_moment_cannot_pass_the_spend_limit(
     """Twelve requests, and money for three. Before, all twelve saw the old sum and passed."""
     readers = [new_reader() for _ in range(3)]
     sql("delete from model_calls")
+    sql("delete from paid_starts")
 
     with ThreadPoolExecutor(12) as pool:
         tries = pool.map(lambda n: hold(database_url, readers[n % 3], 1, 3), range(12))
@@ -386,6 +387,7 @@ def test_a_stopped_server_does_not_hold_money_for_long(
 ) -> None:
     one, two = new_reader(), new_reader()
     sql("delete from model_calls")
+    sql("delete from paid_starts")
     assert hold(database_url, one, 1, 1)
     assert not hold(database_url, two, 1, 1)
     sql("update paid_starts set started_at = now() - interval '4 minutes'")
@@ -397,6 +399,7 @@ def test_the_demo_part_is_kept_and_costs_other_readers_only_that_part(
 ) -> None:
     demo, other = new_reader(), new_reader()
     sql("delete from model_calls")
+    sql("delete from paid_starts")
     assert hold(database_url, other, 7, 10, demo.id, 3)
     assert not hold(database_url, other, 0.5, 10, demo.id, 3)
     assert hold(database_url, demo, 3, 10, demo.id, 3)
