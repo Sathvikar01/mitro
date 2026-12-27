@@ -114,7 +114,7 @@ read from the files here. What they expect from a repair is only a judgement. Ma
 | --- | --- |
 | Show the reader's own words when the model refuses notes that share two words with the question | In `feature/6-2-language`, tests without a model |
 | Hindi "what comment did I make" without the English question | In `feature/6-2-language`, tests without a model |
-| Where the reader stopped, who acts, wrong words from speech, facts first (`answer_v6`, `answer_v7`) | In `experiment/6-2-answer-step`. Measured 2026-12-27, failed (below) |
+| Where the reader stopped, who acts, wrong words from speech, facts first (`answer_v6`, `answer_v7`) | In `experiment/6-2-answer-step`. `answer_v6` measured 2026-12-27, failed (below). `answer_v7`, for questions with memories, was never measured |
 | Rewrite only when the first search gives no answer, to reach 1.5 calls | Not built. It needs a comparison with the model |
 | "Before the goat" as a limit in time; 25 passages and 30,000 characters | Not built |
 
