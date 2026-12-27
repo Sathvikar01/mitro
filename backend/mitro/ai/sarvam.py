@@ -7,6 +7,7 @@ import base64
 import binascii
 import time
 from dataclasses import dataclass, field
+from math import inf
 from typing import Any, Literal
 from uuid import UUID, uuid4
 
@@ -20,6 +21,8 @@ Service = Literal["chat", "stt", "tts", "translate", "embedding"]
 BCP47 = {"en": "en-IN", "kn": "kn-IN", "hi": "hi-IN"}
 VOICE = {"en": "chandrika_en_stories", "kn": "chaitra_kn_narration", "hi": "ishita_hi_edtech"}
 MAX_ATTEMPTS = 2
+MAX_SECONDS = 30.0  # For one try.
+MIN_SECONDS = 1.0  # With less time left, a call cannot end in time and is not started.
 _RETRY_STATUS = frozenset((408, 429, 500, 502, 503, 504))
 
 # INR, pay-as-you-go, without GST. Source: docs.sarvam.ai/api/pricing on 2026-12-25.
@@ -54,6 +57,11 @@ class CallLog:
 
     request_id: UUID = field(default_factory=uuid4)
     rows: list[dict[str, Any]] = field(default_factory=list)
+    # When the request must end, on the clock of `time.monotonic`. None: it can take its time.
+    ends_at: float | None = None
+
+    def seconds_left(self) -> float:
+        return inf if self.ends_at is None else self.ends_at - time.monotonic()
 
     def add(self, **row: Any) -> dict[str, Any]:
         self.rows.append(row)
@@ -91,7 +99,7 @@ class SarvamClient:
         self.settings = settings
         self.http = http or httpx.AsyncClient(
             base_url=settings.sarvam_base_url,
-            timeout=httpx.Timeout(30, connect=5),
+            timeout=httpx.Timeout(MAX_SECONDS, connect=5),
             headers={"api-subscription-key": settings.sarvam_api_key.get_secret_value()},
         )
 
@@ -229,10 +237,14 @@ class SarvamClient:
     ) -> tuple[dict[str, Any], dict[str, Any]]:
         code = "unknown"
         for attempt in range(1, MAX_ATTEMPTS + 1):
+            seconds = min(MAX_SECONDS, log.seconds_left())
+            if seconds < MIN_SECONDS:
+                raise SarvamError(service, "out_of_time")
             started = time.monotonic()
             response: httpx.Response | None = None
+            timeout = httpx.Timeout(seconds, connect=min(5, seconds))
             try:
-                response = await self.http.post(path, **request)
+                response = await self.http.post(path, timeout=timeout, **request)
                 body = response.json()
                 code = "ok" if response.is_success else _error_code(body, response.status_code)
             except httpx.TimeoutException:
@@ -241,15 +253,19 @@ class SarvamClient:
                 code = "network"
             except ValueError:
                 code = "bad_response"
-            row = log.add(
-                service=service,
-                model=model,
-                prompt_version=prompt_version,
-                attempt=attempt,
-                status="ok" if code == "ok" else "error",
-                error_code=None if code == "ok" else code,
-                latency_ms=round((time.monotonic() - started) * 1000),
-            )
+            except asyncio.CancelledError:  # Our own time limit, for example of the note check.
+                code = "stopped"
+                raise
+            finally:
+                row = log.add(
+                    service=service,
+                    model=model,
+                    prompt_version=prompt_version,
+                    attempt=attempt,
+                    status="ok" if code == "ok" else "error",
+                    error_code=None if code == "ok" else code,
+                    latency_ms=round((time.monotonic() - started) * 1000),
+                )
             if code == "ok" and isinstance(body, dict):
                 return body, row
             retryable = response is None or response.status_code in _RETRY_STATUS

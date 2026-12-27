@@ -71,7 +71,12 @@ FROM_MEMORY_ANSWER = {
 
 
 class InvalidAnswer(ValueError):
-    """The reason is written for the model: it goes into the one correction request."""
+    """The reason is written for the model: it goes into the one correction request. The code is
+    for the statistics, and for the steps that depend on what was wrong."""
+
+    def __init__(self, reason: str, code: str = "invalid") -> None:
+        super().__init__(reason)
+        self.code = code
 
 
 @dataclass(frozen=True, slots=True)
@@ -104,26 +109,34 @@ def check_answer(
     names = [n for n in names if 1 < len(n) < 60]
     fits = fitting(sections["NOTES"]) if notes else []
     if status == "from_memory" and not notes:
-        raise InvalidAnswer("The app keeps nothing about this from the reader. Use not_in_text.")
+        raise InvalidAnswer(
+            "The app keeps nothing about this from the reader. Use not_in_text.", "nothing_kept"
+        )
     if status == "from_memory":
         return CheckedAnswer("from_memory", FROM_MEMORY_ANSWER[language], [], names, fits)
     answer = re.sub(r"[ \t]+", " ", sections["ANSWER"]).strip()
     if status not in _STATUSES or not answer:
-        raise InvalidAnswer("The reply did not follow the required layout.")
+        raise InvalidAnswer("The reply did not follow the required layout.", "bad_layout")
     if len(answer) > MAX_ANSWER_CHARS:
-        raise InvalidAnswer(f"The answer is longer than {MAX_ANSWER_CHARS} characters.")
+        raise InvalidAnswer(f"The answer is longer than {MAX_ANSWER_CHARS} characters.", "too_long")
     if re.search(r"</?(?:passage|selected|question|memory|note|wish)\b|\bP\d{1,2}\b\s*\|", answer):
-        raise InvalidAnswer("The answer contains layout marks. Write plain sentences only.")
+        raise InvalidAnswer(
+            "The answer contains layout marks. Write plain sentences only.", "layout_marks"
+        )
     if script_share(answer, language) < 0.6:
-        raise InvalidAnswer("The answer is not in the requested language and script.")
+        raise InvalidAnswer(
+            "The answer is not in the requested language and script.", "wrong_language"
+        )
     if _INVENTED_PAST.search(answer) or (memories and _ABOUT_READER.search(answer)):
         raise InvalidAnswer(
-            "ANSWER contains a claim about the reader. Write there only what the passages say."
+            "ANSWER contains a claim about the reader. Write there only what the passages say.",
+            "claim_about_reader",
         )
     citations = find_citations(sections["CITATIONS"], sources) if status == "answered" else []
     if status == "answered" and not citations:
         raise InvalidAnswer(
-            "No citation matched. Copy each quote exactly, word for word, from the named passage."
+            "No citation matched. Copy each quote exactly, word for word, from the named passage.",
+            "no_valid_citation",
         )
     return CheckedAnswer(status, answer, citations, names, fits)
 
@@ -145,12 +158,12 @@ def _sections(raw: str) -> dict[str, str]:
         if heading := _HEADING.match(text):
             current = parts[heading[1]]
             if current and heading[1] in ("STATUS", "ANSWER"):
-                raise InvalidAnswer("The reply did not follow the required layout.")
+                raise InvalidAnswer("The reply did not follow the required layout.", "bad_layout")
             current.append(heading[2])
         elif current is not None:
             current.append(text)
         elif text.strip():
-            raise InvalidAnswer("The reply did not follow the required layout.")
+            raise InvalidAnswer("The reply did not follow the required layout.", "bad_layout")
         if text != line:
             current = []  # Text after END belongs to no part.
     return {name: "\n".join(lines) for name, lines in parts.items()}
@@ -162,16 +175,20 @@ def check_prose(text: str, language: str, most: int, names: Sequence[str] = ()) 
     `names` may stand in English letters in any language."""
     text = " ".join(text.split())
     if not 8 <= len(text) <= most:
-        raise InvalidAnswer(f"A part is empty or longer than {most} characters.")
+        raise InvalidAnswer(f"A part is empty or longer than {most} characters.", "too_long")
     if re.search(r"<|\||\b[MP]\d{1,2}\b", text):
-        raise InvalidAnswer("The answer contains layout marks. Write plain sentences only.")
+        raise InvalidAnswer(
+            "The answer contains layout marks. Write plain sentences only.", "layout_marks"
+        )
     plain = text
     for name in names:
         plain = plain.replace(name, "")
     if script_share(plain, language) < 0.6:
-        raise InvalidAnswer("The answer is not in the requested language and script.")
+        raise InvalidAnswer(
+            "The answer is not in the requested language and script.", "wrong_language"
+        )
     if _ABOUT_READER.search(text) or _ABILITY.search(text):
-        raise InvalidAnswer("Say nothing about the reader.")
+        raise InvalidAnswer("Say nothing about the reader.", "claim_about_reader")
     return text
 
 

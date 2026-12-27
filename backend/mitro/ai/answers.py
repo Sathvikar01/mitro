@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import asyncio
+import logging
+import time
 from collections.abc import Coroutine
 from dataclasses import dataclass, field, replace
 from typing import Any, Literal
@@ -45,6 +47,10 @@ from mitro.memory.recall import Recalled, asks_for_example
 from mitro.reading.books import get_book
 from mitro.reading.text import utf16_slice
 
+logger = logging.getLogger(__name__)
+
+# The web page waits 90 s, and the hold of the money ends after 180 s.
+MAX_REQUEST_SECONDS = 75.0
 MAX_GENERATIONS = 2  # One answer, and at most one correction.
 MAX_OUTPUT_TOKENS = 1100
 CHECK_SECONDS = 3.0  # The check of the chosen notes takes about 0.5 s.
@@ -87,6 +93,35 @@ class Question:
     key: str
 
 
+@dataclass(slots=True)
+class Trace:
+    """What the request did, for the event of the answer and for the log. No words of the reader."""
+
+    route: str
+    asks: intent.Asks | None = None
+    steps: list[str] = field(default_factory=list)
+    seen: set[int] = field(default_factory=set)
+
+    def of(self, log: CallLog) -> events.AnswerTrace:
+        return events.AnswerTrace(
+            request_id=log.request_id,
+            route=self.route,
+            asks=self.asks,
+            steps=self.steps,
+            seen=sorted(self.seen),
+        )
+
+    def write(self, log: CallLog, outcome: str, started: float) -> None:
+        ready = ("answered", "from_memory", "not_in_text", "declined_spoiler")
+        logger.log(
+            logging.INFO if outcome in ready else logging.WARNING,
+            "answer %s: %s route=%s asks=%s steps=%s calls=%d errors=%s cost=%.4f seconds=%.1f",
+            log.request_id, outcome, self.route, self.asks, ",".join(self.steps), len(log.rows),
+            ",".join(row["error_code"] for row in log.rows if row.get("error_code")) or "none",
+            log.cost_inr, time.monotonic() - started,
+        )  # fmt: skip
+
+
 @dataclass(frozen=True, slots=True)
 class Produced:
     checked: CheckedAnswer
@@ -107,7 +142,8 @@ class Produced:
 async def answer_question(
     db: Database, sarvam: SarvamClient, reader_id: UUID, book_id: UUID, question: Question
 ) -> dict[str, Any]:
-    log = CallLog()
+    started = time.monotonic()
+    log = CallLog(ends_at=started + MAX_REQUEST_SECONDS)
     async with db.reader_tx(reader_id) as conn:
         book = await get_book(conn, reader_id, book_id)
         limit = max(1, book["furthest_seq"] or 1)
@@ -148,12 +184,22 @@ async def answer_question(
             hold = _most(question, _topic(selected))
             await enforce_limits(conn, reader_id, sarvam, log, hold)
 
+    trace = Trace(route)
+    outcome = "failed"
     try:
         produced = await _produce(
-            db, sarvam, log, reader_id, book_id, event["event_id"], question, route, selected,
+            db, sarvam, log, trace, reader_id, book_id, event["event_id"], question, selected,
             limit, finished,
         )  # fmt: skip
+        outcome = produced.checked.status
+    except ApiError as error:
+        outcome = error.code
+        raise
+    except SarvamError as error:
+        outcome = f"{error.service}_{error.code}"
+        raise ApiError(503, "answer_unavailable", UNAVAILABLE) from error
     finally:
+        trace.write(log, outcome, started)
         # Cost and errors are saved also when no answer comes back.
         async with db.reader_tx(reader_id) as conn:
             saved = CallLog(log.request_id, list(log.rows))
@@ -185,6 +231,7 @@ async def answer_question(
                 prompt_version=produced.prompt,
                 attempts=produced.attempts,
                 own_event_ids=produced.own,
+                trace=trace.of(log),
             ),
             f"explanation:{event['event_id']}",
             book_id=book_id,
@@ -204,16 +251,16 @@ async def _produce(
     db: Database,
     sarvam: SarvamClient,
     log: CallLog,
+    trace: Trace,
     reader_id: UUID,
     book_id: UUID,
     question_id: UUID,
     question: Question,
-    route: str,
     selected: list[tuple[Passage, str]],
     limit: int,
     finished: bool,
 ) -> Produced:
-    language = question.answer_language
+    language, route = question.answer_language, trace.route
     if route == "spoiler_request":
         return Produced(CheckedAnswer("declined_spoiler", SPOILER_ANSWER[language]))
 
@@ -228,6 +275,7 @@ async def _produce(
 
     async def look_back() -> Judged:
         """Whether the question asks for the reader's own words, and which saved words fit."""
+        trace.steps.append("look_back")
         query = await ready.alone()
         async with db.reader_tx(reader_id) as conn:
             saved = await own_words.saved(
@@ -241,9 +289,11 @@ async def _produce(
         if judged is None:
             # "I thought she slept, right?" is only about the book, also without the call.
             if intent.asks_for([question.text, query.english], question.text) == "book":
+                trace.asks = "book"
                 return Judged("book")
             # "Nothing is kept" would be false here.
             raise ApiError(503, "answer_unavailable", UNAVAILABLE)
+        trace.asks = judged.asks
         return replace(judged, chosen=judged.chosen[-MAX_OWN_WORDS:])
 
     def only_own(judged: Judged, attempts: int = 0) -> Produced:
@@ -300,8 +350,14 @@ async def _produce(
         asked += f"\n({BOOK_PART})"
 
     async def write(
-        sources: list[Passage], wishes: list[Recalled], notes: list[Recalled], budget: int
+        step: str,
+        sources: list[Passage],
+        wishes: list[Recalled],
+        notes: list[Recalled],
+        budget: int,
     ) -> tuple[CheckedAnswer | None, int]:
+        trace.steps.append(step)
+        trace.seen.update(p.seq for p in sources)
         return await _generate(
             db, sarvam, log, reader_id, book_id, question, route, selected, sources, wishes, notes,
             asked, limit, finished, budget=budget,
@@ -311,14 +367,17 @@ async def _produce(
     checked: CheckedAnswer | None = CheckedAnswer("not_in_text", NOTHING_READ_ANSWER[language])
     attempts = 0
     if passages:  # Without them, no reply of the model could pass the checks.
-        checked, attempts = await write(passages, wishes, candidates, MAX_GENERATIONS)
+        checked, attempts = await write("answer", passages, wishes, candidates, MAX_GENERATIONS)
     if checked and checked.status == "not_in_text" and selected and route == "explain_selection":
         # The selection was not enough. Search the rest of what the reader has read, once.
         wider_query = await ready.alone()
         async with db.reader_tx(reader_id) as conn:
             wider = await retrieval.search(conn, book_id, limit, wider_query)
         merged = sorted({p.seq: p for p in [*wider, *passages]}.values(), key=lambda p: p.seq)
-        again, more = await write(merged, wishes, candidates, 1)
+        try:
+            again, more = await write("wider", merged, wishes, candidates, 1)
+        except SarvamError:  # The first answer passed its checks and stays.
+            again, more = None, 1
         attempts += more
         if again and again.status != "not_in_text":
             checked, passages = again, merged
@@ -337,7 +396,7 @@ async def _produce(
         checked = None  # The question has a part about the book, and this reply left it out.
     if checked is None and shown:
         # A memory must never cost the reader an answer about the book.
-        checked, more = await write(passages, [], [], 1)
+        checked, more = await write("without_notes", passages, [], [], 1)
         attempts, wishes, shown = attempts + more, [], []
     both = looked is not None and looked.asks == "both"
     own = [row["event_id"] for row in looked.chosen] if looked and both else []
@@ -357,6 +416,7 @@ async def _produce(
     elif both and not own and checked.status == "answered":
         checked = replace(checked, answer=f"{checked.answer}\n\n{NOTHING_KEPT_ANSWER[language]}")
     elif not both and shown and (fitting := by_refs(checked.fitting or [], candidates)):
+        trace.steps.append("note_check")
         one = check(sarvam, log, asked, words, checked, fitting[:1])
         picked = await _within(one, CHECK_SECONDS) or []
     prompt = MEMORY_ANSWER_PROMPT if shown else ANSWER_PROMPT
@@ -455,17 +515,8 @@ async def _generate(
         {"role": "user", "content": _user_message(asked, selected, passages, wishes, notes)},
     ]
     for attempt in range(1, budget + 1):
-        try:
-            raw = await sarvam.chat(
-                messages, log, prompt_version=prompt, max_tokens=MAX_OUTPUT_TOKENS
-            )
-            row = log.rows[-1]  # The choice of the notes adds its own row at any time.
-        except SarvamError as error:
-            raise ApiError(
-                503,
-                "answer_unavailable",
-                UNAVAILABLE,
-            ) from error
+        raw = await sarvam.chat(messages, log, prompt_version=prompt, max_tokens=MAX_OUTPUT_TOKENS)
+        row = log.rows[-1]
         try:
             checked = check_answer(raw, sources, language, memories, bool(notes))
             if checked.status == "declined_spoiler":
@@ -475,7 +526,8 @@ async def _generate(
             if repeats_memory(checked.answer, own, " ".join([question.text, *sources.values()])):
                 raise InvalidAnswer(
                     "ANSWER repeats the words of a note. Write there only what the passages say, "
-                    "and take an example from somewhere else."
+                    "and take an example from somewhere else.",
+                    "memory_in_answer",
                 )
             names = [*checked.names, *(latin_names(checked.answer) if language == "en" else [])]
             known = " ".join([asked, *sources.values(), *(m.text for m in wishes)])
@@ -484,7 +536,8 @@ async def _generate(
                     suspects = await retrieval.not_in_book(conn, book_id, limit, suspects)
             if suspects:
                 raise InvalidAnswer(
-                    "The answer used a name that only a note has. Use only what the passages say."
+                    "The answer used a name that only a note has. Use only what the passages say.",
+                    "unread_name",
                 )
             if not finished:
                 async with db.reader_tx(reader_id) as conn:
@@ -493,11 +546,12 @@ async def _generate(
                     # Do not repeat the names: the correction must not teach them to the model.
                     raise InvalidAnswer(
                         "The answer used a name that the passages do not contain. "
-                        "Use only what the passages say."
+                        "Use only what the passages say.",
+                        "unread_name",
                     )
             return checked, attempt
         except InvalidAnswer as problem:
-            row.update(status="invalid_output", error_code=_reason_code(str(problem)))
+            row.update(status="invalid_output", error_code=problem.code)
             messages += [
                 {"role": "assistant", "content": raw[:3000] or "(empty)"},
                 {
@@ -506,22 +560,6 @@ async def _generate(
                 },
             ]
     return None, budget
-
-
-def _reason_code(reason: str) -> str:
-    for marker, code in (
-        ("layout marks", "layout_marks"),
-        ("layout", "bad_layout"),
-        ("longer", "too_long"),
-        ("language", "wrong_language"),
-        ("citation", "no_valid_citation"),
-        ("about the reader", "claim_about_reader"),
-        ("words of a note", "memory_in_answer"),
-        ("name", "unread_name"),
-    ):
-        if marker in reason:
-            return code
-    return "invalid"
 
 
 def _user_message(

@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+import asyncio
 import json
+import logging
+import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any
@@ -9,6 +12,10 @@ import httpx
 import psycopg
 import pytest
 from conftest import STORY, FakeSarvam, Reader, reply
+
+from mitro.ai import answers
+from mitro.ai.sarvam import CallLog, SarvamClient, SarvamError
+from mitro.config import Settings
 
 KANNADA = "ವಿದ್ಯುತ್ ಹೋದ ಕಾರಣ ಮೆಟ್ಟಿಲುಗಳು ಕತ್ತಲಾಗಿದ್ದವು, ಆದ್ದರಿಂದ ಮೀರಾ ದೀಪವನ್ನು ತಂದಳು."
 QUESTION = "ಮೀರಾ ದೀಪವನ್ನು ಏಕೆ ತಂದಳು?"
@@ -535,6 +542,106 @@ def test_a_book_without_read_text_gets_a_ready_answer(
     answer = reader.ask(book, QUESTION, answer_language=language).json()
     assert (answer["status"], answer["attempts"]) == ("not_in_text", 0)
     assert answer["answer"] and sarvam.calls(CHAT) == []
+
+
+def test_an_answer_tells_how_it_was_made(
+    reader: Reader, sarvam: FakeSarvam, sql: Any, caplog: pytest.LogCaptureFixture
+) -> None:
+    book = reader.import_story()
+    reader.read_to(book, "three mangoes")
+    first = reader.passages(book)[1]
+    sarvam.english = "Where should the mangoes go?"
+    sarvam.chat = [
+        reply("ಇಲ್ಲಿ ಇದು ಇಲ್ಲ.", status="not_in_text"),
+        cites("three mangoes to the river gate", "ಮಾವಿನ ಹಣ್ಣುಗಳನ್ನು ನದಿಯ ಬಾಗಿಲಿಗೆ ತರಬೇಕು."),
+    ]
+    question = "ಮಾವು ಎಲ್ಲಿಗೆ?"
+    with caplog.at_level(logging.INFO, "mitro.ai.answers"):
+        answer = reader.ask(book, question, selections=[select(first, "brass lamp")]).json()
+    payload = events_of(sql, reader, "EXPLANATION_GENERATED")[0]["payload"]
+    trace = payload["trace"]
+    assert (trace["request_id"], trace["route"]) == (answer["request_id"], "explain_selection")
+    assert (trace["steps"], trace["asks"]) == (["answer", "wider"], None)
+    # Each citation is from a passage that the model saw, and no such passage is after the place.
+    assert {c["seq"] for c in payload["citations"]} <= set(trace["seen"])
+    limit = events_of(sql, reader, "QUESTION_ASKED")[0]["payload"]["furthest_seq"]
+    assert max(trace["seen"]) <= limit
+    line = next(r.getMessage() for r in caplog.records if r.name == "mitro.ai.answers")
+    assert "steps=answer,wider" in line
+    assert question not in line and "mangoes" not in line
+
+
+def test_a_checked_answer_stays_when_the_wider_search_fails(
+    reader: Reader, sarvam: FakeSarvam, sql: Any
+) -> None:
+    book = reader.import_story()
+    reader.read_to(book, "three mangoes")
+    first = reader.passages(book)[1]
+    down = httpx.Response(500, json={"error": {"code": "internal_server_error"}})
+    sarvam.chat = [reply("ಇಲ್ಲಿ ಇದು ಇಲ್ಲ.", status="not_in_text"), down, down]
+    answer = reader.ask(book, "ಮಾವು ಎಲ್ಲಿಗೆ?", selections=[select(first, "brass lamp")])
+    assert answer.status_code == 200, answer.text
+    assert (answer.json()["status"], answer.json()["answer"]) == ("not_in_text", "ಇಲ್ಲಿ ಇದು ಇಲ್ಲ.")
+
+
+def test_no_call_starts_after_the_time_of_the_request(
+    reader: Reader, sarvam: FakeSarvam, sql: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The web page has stopped to wait by then, so the reader would pay for nothing."""
+    book = reader.import_story()
+    reader.read_to(book, "brass lamp")
+    sarvam.requests.clear()
+    monkeypatch.setattr(answers, "MAX_REQUEST_SECONDS", 0.0)
+    late = reader.ask(book, QUESTION, idempotency_key="too-late-1")
+    assert (late.status_code, late.json()["error"]["code"]) == (503, "answer_unavailable")
+    assert sarvam.requests == []
+    held = sql("select sum(hold_inr) as inr from paid_starts where reader_id = %s", reader.id)
+    assert held[0]["inr"] == 0
+    # The question is saved, and the same request works later.
+    monkeypatch.undo()
+    sarvam.chat = [cites("carried a brass lamp")]
+    assert reader.ask(book, QUESTION, idempotency_key="too-late-1").status_code == 200
+
+
+def client_that(answer: Any) -> SarvamClient:
+    http = httpx.AsyncClient(transport=httpx.MockTransport(answer), base_url="https://x")
+    settings = Settings(
+        _env_file=None, database_url="postgresql://x", supabase_url="https://x", sarvam_api_key="x"
+    )
+    return SarvamClient(settings, http)
+
+
+def test_one_call_gets_only_the_time_that_is_left() -> None:
+    waits: list[float] = []
+
+    def slow(request: httpx.Request) -> httpx.Response:
+        waits.append(request.extensions["timeout"]["read"])
+        raise httpx.ReadTimeout("slow")
+
+    async def run(log: CallLog) -> None:
+        with pytest.raises(SarvamError):
+            await client_that(slow).embed(["x"], log)
+
+    asyncio.run(run(CallLog(ends_at=time.monotonic() + 5)))
+    asyncio.run(run(CallLog()))
+    assert all(4 < wait <= 5 for wait in waits[:2])
+    assert waits[2:] == [30, 30]
+
+
+def test_a_call_that_we_stop_is_recorded() -> None:
+    async def never(request: httpx.Request) -> httpx.Response:
+        await asyncio.sleep(60)
+        raise AssertionError
+
+    async def run() -> CallLog:
+        log = CallLog()
+        with pytest.raises(TimeoutError):
+            async with asyncio.timeout(0.05):
+                await client_that(never).embed(["x"], log)
+        return log
+
+    rows = asyncio.run(run()).rows
+    assert [(row["status"], row["error_code"]) for row in rows] == [("error", "stopped")]
 
 
 def test_a_search_without_a_result_uses_the_last_pages(reader: Reader, sarvam: FakeSarvam) -> None:
