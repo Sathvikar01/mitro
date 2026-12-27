@@ -92,6 +92,40 @@ tests, but no run with the live models: the scores in this report are from befor
 | Low | Old speech after a memory was deleted, and speech kept after sign-out | Repaired, `333d55b` |
 | Low | A stream that breaks after its first part is recorded as `ok` | Open |
 
+## Second look at the results by two models
+
+Claude Opus 5.6 and GPT-6.3 Astra read the raw answers and verdicts independently, after the target was missed. Their numbers were
+read from the files here. What they expect from a repair is only a judgement. Main points, with corrections to this report:
+
+- **c1 changed two things.** Besides the English question, the search gives up to 20 passages and 24,000 characters (before: 7 and
+  9,000). In a search simulation by Opus with the saved vectors, the larger context alone found 175 of 189, and with the rewrite 181.
+  So this report gives the rewrite too much credit.
+- **The largest group** is a question about something that the read pages do not tell yet: 19 of the 73 answers that are not right (m03, m16,
+  m26, m31). The app reports a plan or a state as the result.
+- **Own words, 10 answers:** 5 come from the router. In 2, the model refused the right note and the app said that nothing is kept. In 3,
+  "before the goat" was ignored. The router repair can help only the first 5.
+- **Mixed Kannada** lost 4 answers and gained 1. Two losses come from the router. This is too few to prove a separate problem.
+- m09 and m23 contain wrong words on purpose, as speech recognition makes them. They cost 10 answers.
+- The judges are not consistent on some equal errors, and no answer was judged twice. 36 questions cannot prove 95%.
+- The number of calls before phase 6.2 leaves out the translation service and the calls for own words, so the two columns are not equal.
+- Both models say that 95% is not realistic now. Opus expects 80 to 85% after the repairs.
+
+| Repair | State |
+| --- | --- |
+| Show the reader's own words when the model refuses notes that share two words with the question | In `feature/6-2-language`, tests without a model |
+| Hindi "what comment did I make" without the English question | In `feature/6-2-language`, tests without a model |
+| Where the reader stopped, who acts, wrong words from speech, facts first (`answer_v6`, `answer_v7`) | In `experiment/6-2-answer-step`. **Not measured** |
+| Rewrite only when the first search gives no answer, to reach 1.5 calls | Not built. It needs a comparison with the model |
+| "Before the goat" as a limit in time; 25 passages and 30,000 characters | Not built |
+
+The next run, in this order. Stop when a step fails.
+
+1. The 9 unknown and own questions in 7 forms, and the 27 others in English and Kannada. Stop below 32 of 42 for unknown, or 19 of 21
+   for own words, or with more than 3 extra refusals.
+2. All 252, against a version with one call for each question. Blind judges, and 40 answers judged twice.
+3. 40 to 60 new questions, two runs. Stop below 80%.
+4. The sealed set, once.
+
 ## To finish, when there are credits
 
 1. Run the development set on the current language branch, then with `answer_v6`. Judge both blind.
