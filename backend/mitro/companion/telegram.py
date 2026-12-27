@@ -3,10 +3,14 @@
 A chat gets a message only after its reader made a code in the app and sent it from that chat.
 Text from an unknown chat is never stored and gets one fixed line. The token never leaves this
 module: errors of the HTTP client hold the address, so they are not logged.
+
+A button either opens an address or sends a command, as if the reader had typed it. So a press and
+a typed word take the same way.
 """
 
 from __future__ import annotations
 
+import asyncio
 import contextlib
 import hashlib
 import hmac
@@ -14,6 +18,7 @@ import json
 import logging
 import re
 import secrets
+from collections.abc import AsyncIterator, Sequence
 from datetime import UTC, datetime, timedelta
 from typing import Any
 from uuid import UUID, uuid5
@@ -41,6 +46,12 @@ log = logging.getLogger(__name__)
 logging.getLogger("httpx").setLevel(logging.WARNING)
 CODE_MINUTES = 10
 MAX_VOICE_BYTES = 3 * 1024 * 1024
+# The limits of Telegram: core.telegram.org/bots/api
+MAX_TEXT, MAX_CAPTION, MAX_BUTTON_BYTES = 4096, 1024, 64
+MAX_WAIT_SECONDS = 5  # A longer wait is for the next run of the schedule, not for this request.
+TYPING_SECONDS = 4.5  # Telegram shows "typing" for five seconds.
+# The words of a button, and what it opens (an address) or sends (a command).
+Button = tuple[str, str]
 _KEYS = UUID("5e5e1a7e-0000-4000-8000-0000000be11e")
 
 _TEXT = {
@@ -100,12 +111,57 @@ class Telegram:
         secret = self.settings.telegram_webhook_secret.get_secret_value()
         return bool(secret) and hmac.compare_digest((header or "").encode(), secret.encode())
 
-    async def send_text(self, chat: int, text: str, link: tuple[str, str] | None = None) -> None:
-        await self._call("sendMessage", {"chat_id": chat, "text": text[:4000], **_button(link)})
+    async def send_text(self, chat: int, text: str, buttons: Sequence[Button] = ()) -> None:
+        """A long text goes out in several messages. The buttons stand under the last one."""
+        parts = split_text(text, MAX_TEXT)
+        for number, part in enumerate(parts, start=1):
+            body = {"chat_id": chat, "text": part, "link_preview_options": {"is_disabled": True}}
+            try:
+                await self._call(
+                    "sendMessage", {**body, **_keyboard(buttons if number == len(parts) else ())}
+                )
+            except TelegramError as error:
+                # The reader has the first part. To send all again would repeat it.
+                raise TelegramError(error.code, sure=error.sure and number == 1) from None
 
-    async def send_voice(self, chat: int, audio: bytes, text: str, link: tuple[str, str]) -> None:
-        body = {"chat_id": str(chat), "caption": text[:1000], **_button(link)}
-        await self._call("sendVoice", body, files={"voice": ("briefing.mp3", audio, "audio/mpeg")})
+    async def send_voice(
+        self, chat: int, audio: bytes, text: str, buttons: Sequence[Button] = ()
+    ) -> None:
+        """A reader can refuse voice messages in Telegram. Then the text comes without the sound."""
+        if len(text) > MAX_CAPTION:
+            return await self.send_text(chat, text, buttons)
+        body = {"chat_id": str(chat), "caption": text, **_keyboard(buttons)}
+        files = {"voice": ("briefing.mp3", audio, "audio/mpeg")}
+        try:
+            await self._call("sendVoice", body, files=files)
+        except TelegramError as error:
+            if error.code != "voice_forbidden":
+                raise
+            await self.send_text(chat, text, buttons)
+
+    async def answer_press(self, press_id: str) -> None:
+        """Stops the spinner on a button. Telegram refuses it when the press is old. The work that
+        the reader asked for goes on all the same."""
+        with contextlib.suppress(TelegramError):
+            await self._call("answerCallbackQuery", {"callback_query_id": press_id})
+
+    @contextlib.asynccontextmanager
+    async def typing(self, chat: int) -> AsyncIterator[None]:
+        """Shows "typing" while the block runs. A failure of it changes nothing."""
+
+        async def show() -> None:
+            while True:
+                with contextlib.suppress(TelegramError):
+                    await self._call("sendChatAction", {"chat_id": chat, "action": "typing"})
+                await asyncio.sleep(TYPING_SECONDS)
+
+        showing = asyncio.create_task(show())
+        try:
+            yield
+        finally:
+            showing.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await showing
 
     async def download(self, file_id: str) -> bytes:
         found = await self._call("getFile", {"file_id": file_id})
@@ -124,25 +180,52 @@ class Telegram:
         self, method: str, body: dict[str, Any], files: dict[str, Any] | None = None
     ) -> dict[str, Any]:
         sent = {"data": body, "files": files} if files else {"json": body}
-        try:
-            response = await self.http.post(f"/bot{self._token}/{method}", **sent)
-            data = response.json()
-        except httpx.ConnectError:
-            raise TelegramError("network", sure=True) from None
-        except (httpx.HTTPError, ValueError):
-            # Telegram may have the message. To send it again could send it twice.
-            raise TelegramError("no_reply", sure=False) from None
-        if not response.is_success or not data.get("ok"):
-            raise TelegramError(f"http_{response.status_code}", sure=response.status_code < 500)
-        result = data.get("result")
-        return result if isinstance(result, dict) else {}
+        waited = False
+        while True:
+            try:
+                response = await self.http.post(f"/bot{self._token}/{method}", **sent)
+                data = response.json()
+            except httpx.ConnectError:
+                raise TelegramError("network", sure=True) from None
+            except (httpx.HTTPError, ValueError):
+                # Telegram may have the message. To send it again could send it twice.
+                raise TelegramError("no_reply", sure=False) from None
+            if response.is_success and data.get("ok"):
+                result = data.get("result")
+                return result if isinstance(result, dict) else {}
+            wait = (data.get("parameters") or {}).get("retry_after")
+            short = isinstance(wait, int) and 0 < wait <= MAX_WAIT_SECONDS
+            if waited or response.status_code != 429 or not short:
+                break
+            waited = True
+            await asyncio.sleep(wait)
+        code = f"http_{response.status_code}"
+        if "VOICE_MESSAGES_FORBIDDEN" in str(data.get("description")):
+            code = "voice_forbidden"
+        raise TelegramError(code, sure=response.status_code < 500)
 
 
-def _button(link: tuple[str, str] | None) -> dict[str, Any]:
-    if link is None:
+def _keyboard(buttons: Sequence[Button]) -> dict[str, Any]:
+    if not buttons:
         return {}
-    words, url = link
-    return {"reply_markup": json.dumps({"inline_keyboard": [[{"text": words, "url": url}]]})}
+    rows = [
+        [{"text": words, ("url" if "://" in to else "callback_data"): to}] for words, to in buttons
+    ]
+    return {"reply_markup": json.dumps({"inline_keyboard": rows})}
+
+
+def split_text(text: str, most: int) -> list[str]:
+    """Pieces that Telegram takes, cut between paragraphs, or else lines, sentences or words."""
+    pieces: list[str] = []
+    rest = text.strip()
+    while len(rest) > most:
+        # A cut in the first half would make many small messages.
+        places = (rest.rfind(mark, most // 2, most) for mark in ("\n\n", "\n", ". ", " "))
+        cut = next((place for place in places if place > 0), most)
+        cut += rest.startswith(". ", cut)  # The full stop stays with its sentence.
+        pieces.append(rest[:cut].rstrip())
+        rest = rest[cut:].lstrip()
+    return [*pieces, rest] if rest else pieces
 
 
 async def make_code(conn: Connection, telegram: Telegram, reader_id: UUID) -> dict[str, Any]:
@@ -175,6 +258,10 @@ async def receive(
 ) -> None:
     """One update from the webhook. Telegram repeats an update, so each id counts once."""
     number, message = update.get("update_id"), update.get("message")
+    press = update.get("callback_query")
+    if isinstance(press, dict) and isinstance(press.get("message"), dict):
+        # The message holds the words of Mitro and maybe an old voice. Only the chat counts.
+        message = {"chat": press["message"].get("chat"), "text": press.get("data")}
     if not isinstance(number, int) or not isinstance(message, dict):
         return
     chat = message.get("chat")
@@ -187,6 +274,8 @@ async def receive(
         if await _value(conn, "select app.telegram_seen(%s) as value", number):
             return
     try:
+        if isinstance(press, dict):
+            await telegram.answer_press(str(press.get("id")))
         await _handle(db, sarvam, telegram, chat_id, number, message)
     except TelegramError as error:
         log.warning("telegram reply failed: %s", error.code)
@@ -235,44 +324,50 @@ async def _handle(
         return await telegram.send_text(chat_id, help_text(language))
     if book is None:
         return await telegram.send_text(chat_id, _TEXT["no_book"][language])
-    link = (_TEXT["resume"][language], f"{telegram.settings.app_url}/read/{book['id']}")
+    link = _open_button(telegram, language, book["id"])
 
     voice, transcript = message.get("voice"), None
     key = uuid5(_KEYS, f"{chat_id}:{number}").hex
     try:
-        if isinstance(voice, dict):
-            heard = await speech.transcribe(
+        async with telegram.typing(chat_id):
+            if isinstance(voice, dict):
+                heard = await speech.transcribe(
+                    db,
+                    sarvam,
+                    reader,
+                    book_id=book["id"],
+                    session_id=None,
+                    audio=await telegram.download(str(voice.get("file_id"))),
+                    mime=str(voice.get("mime_type") or "audio/ogg"),
+                    seconds=float(voice.get("duration") or 0),
+                    hint=None,
+                    key=key,
+                )
+                text, transcript = heard["transcript"], heard["transcript_event_id"]
+            if len(text) < 2:
+                return None
+            answer = await reply(
                 db,
                 sarvam,
                 reader,
-                book_id=book["id"],
-                session_id=None,
-                audio=await telegram.download(str(voice.get("file_id"))),
-                mime=str(voice.get("mime_type") or "audio/ogg"),
-                seconds=float(voice.get("duration") or 0),
-                hint=None,
+                book["id"],
+                text=text[:2000],
+                input_mode="voice" if transcript else "text",
+                transcript_event_id=transcript,
                 key=key,
             )
-            text, transcript = heard["transcript"], heard["transcript_event_id"]
-        if len(text) < 2:
-            return None
-        answer = await reply(
-            db,
-            sarvam,
-            reader,
-            book["id"],
-            text=text[:2000],
-            input_mode="voice" if transcript else "text",
-            transcript_event_id=transcript,
-            key=key,
-        )
     except ApiError as error:
         return await telegram.send_text(chat_id, str(error))
     # The reader did not see the transcript before it was used, so it is shown now.
     said = f"“{text}”\n\n" if transcript else ""
     # "This is what I kept from you" is empty without the words themselves.
     notes = [m["note"] for m in answer.get("answer", {}).get("memories", []) if m["note"]]
-    return await telegram.send_text(chat_id, "\n\n".join([said + answer["text"], *notes]), link)
+    whole = "\n\n".join([said + answer["text"], *notes])
+    return await telegram.send_text(chat_id, whole, [link])
+
+
+def _open_button(telegram: Telegram, language: str, book_id: UUID) -> Button:
+    return _TEXT["resume"][language], f"{telegram.settings.app_url}/read/{book_id}"
 
 
 async def _value(conn: Connection, query: str, *params: Any) -> Any:
@@ -319,8 +414,7 @@ async def _deliver(
             if day and await is_hidden(conn, day):
                 return "skipped", "hidden"
         briefing = await make_briefing(db, sarvam, reader)
-        words = _TEXT["resume"][briefing["language"]]
-        link = (words, f"{telegram.settings.app_url}/read/{briefing['book_id']}")
+        buttons = [_open_button(telegram, briefing["language"], briefing["book_id"])]
         text = spoken_text(briefing["parts"])
         audio: bytes | None = None
         with contextlib.suppress(ApiError):
@@ -336,9 +430,9 @@ async def _deliver(
             if await is_hidden(conn, day):
                 return "skipped", "hidden"
         if audio is None:
-            await telegram.send_text(chat, text, link)
+            await telegram.send_text(chat, text, buttons)
         else:
-            await telegram.send_voice(chat, audio, text, link)
+            await telegram.send_voice(chat, audio, text, buttons)
     except TelegramError as error:
         if error.code == "http_403":
             # The reader blocked the bot. That is a clear no.

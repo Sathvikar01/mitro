@@ -5,7 +5,7 @@ import logging
 import re
 import time
 import uuid
-from collections.abc import Callable, Iterator
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from typing import Any
@@ -13,8 +13,19 @@ from typing import Any
 import httpx
 import psycopg
 import pytest
-from conftest import ROOT, STORY, SUPABASE, FakeSarvam, Reader
-from pydantic import SecretStr
+from conftest import (
+    ROOT,
+    STORY,
+    SUPABASE,
+    FakeSarvam,
+    FakeTelegram,
+    Reader,
+    chat_id,
+    due,
+    link,
+    run_tick,
+    update,
+)
 from test_isolation import COMPANION
 
 from mitro.ai.retrieval import Passage
@@ -33,7 +44,6 @@ from mitro.companion.briefing import check_brief, mp3_seconds
 from mitro.companion.connections import Side, choose, confirmed
 from mitro.companion.plan import minutes_in
 from mitro.companion.replies import choose_way
-from mitro.companion.telegram import Telegram
 from mitro.companion.themes import THEMES, in_words, sentences_with
 from mitro.config import Settings
 
@@ -50,13 +60,6 @@ def brief(
     names: str = "Meera",
 ) -> str:
     return f"SCENE:\n{scene}\nCITATIONS:\nP1 | {quote}\nQUESTION:\n{question}\nNAMES: {names}\nEND"
-
-
-@pytest.fixture
-def book(reader: Reader) -> str:
-    book_id = reader.import_story()
-    reader.read_to(book_id, "torn letter")
-    return book_id
 
 
 def remember(reader: Reader, sarvam: FakeSarvam, book: str, words: str, memory: str) -> str:
@@ -778,90 +781,6 @@ def test_settings_start_silent_and_are_checked(reader: Reader) -> None:
 
 
 # Telegram -------------------------------------------------------------------------------
-
-
-class FakeTelegram:
-    def __init__(self) -> None:
-        self.sent: list[tuple[str, str]] = []
-        self.fail: httpx.Response | Exception | None = None
-
-    def __call__(self, request: httpx.Request) -> httpx.Response:
-        method = request.url.path.rsplit("/", 1)[-1]
-        if request.method == "GET":
-            return httpx.Response(200, content=b"OggS-voice")
-        if method == "getFile":
-            return httpx.Response(200, json={"ok": True, "result": {"file_path": "voice/f.oga"}})
-        if isinstance(self.fail, Exception):
-            raise self.fail
-        if self.fail:
-            return self.fail
-        self.sent.append((method, request.content.decode("utf-8", "ignore")))
-        return httpx.Response(200, json={"ok": True, "result": {}})
-
-
-@pytest.fixture
-def telegram(reader: Reader, sql: Any) -> Iterator[FakeTelegram]:
-    fake = FakeTelegram()
-    settings = Settings(
-        _env_file=None,
-        supabase_url=SUPABASE,
-        telegram_bot_token=SecretStr("1:token"),
-        telegram_webhook_secret=SecretStr("hook"),
-        telegram_bot_name="mitro_bot",
-        cron_secret=SecretStr("cron"),
-    )
-    state = reader.client.app.state
-    http = httpx.AsyncClient(
-        transport=httpx.MockTransport(fake), base_url="https://api.telegram.org"
-    )
-    state.telegram, state.settings = Telegram(settings, http), settings
-    yield fake
-
-
-_numbers = iter(range(1, 10_000))
-
-
-def update(reader: Reader, chat: int, number: int | None = None, **message: Any) -> int:
-    body = {
-        "update_id": number or uuid.uuid4().int % 2**52,
-        "message": {"chat": {"id": chat, "type": "private"}, **message},
-    }
-    return reader.client.post(
-        "/api/v1/telegram/webhook",
-        json=body,
-        headers={"x-telegram-bot-api-secret-token": "hook"},
-    ).status_code
-
-
-def link(reader: Reader, chat: int) -> str:
-    url = reader.ok("POST", "/companion/telegram/link")["url"]
-    code = url.split("start=")[1]
-    assert update(reader, chat, text=f"/start {code}") == 200
-    update(reader, chat, text="/yes")
-    return code
-
-
-def chat_id() -> int:
-    return uuid.uuid4().int % 2**40
-
-
-def run_tick(reader: Reader) -> dict[str, int]:
-    return reader.client.post(
-        "/api/v1/companion/tick", headers={"authorization": "Bearer cron"}
-    ).json()
-
-
-def due(sql: Any, reader: Reader) -> None:
-    """The reader's hour is now, and the last reading was yesterday."""
-    sql(
-        "update companion_settings set timezone = (select name from pg_timezone_names where"
-        " (now() at time zone name)::time between '09:00' and '20:00' and name like 'Etc/%%'"
-        " limit 1) where reader_id = %s", reader.id)  # fmt: skip
-    sql(
-        "update companion_settings set brief_at = date_trunc('minute', (now() at time zone"
-        " timezone) - interval '5 minutes')::time where reader_id = %s", reader.id)  # fmt: skip
-    sql("update reading_progress set updated_at = now() - interval '1 day' where reader_id = %s",
-        reader.id)  # fmt: skip
 
 
 def test_a_code_links_one_chat_once(
