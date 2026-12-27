@@ -390,9 +390,10 @@ async def _where(conn: Connection, book_id: UUID, seq: int) -> dict[str, Any]:
             "select c.title as chapter_title, c.ordinal as chapter,"
             " (select count(*) from chapters where book_id = %(book)s)::int as chapters,"
             " (select count(*) from passages where book_id = %(book)s)::int as passages,"
-            " coalesce(sum(array_length(regexp_split_to_array("
-            " trim(p.content), '\\s+'), 1)) filter (where p.seq > %(seq)s), 0)::int as words_left"
-            " from chapters c join passages p on p.chapter_id = c.id"
+            " coalesce(sum(w.words), 0)::int as chapter_words,"
+            " coalesce(sum(w.words) filter (where p.seq > %(seq)s), 0)::int as words_left"
+            " from chapters c join passages p on p.chapter_id = c.id cross join lateral"
+            "  (select array_length(regexp_split_to_array(trim(p.content), '\\s+'), 1) as words) w"
             " where c.book_id = %(book)s and %(seq)s between c.first_seq and c.last_seq"
             " group by c.id",
             {"book": book_id, "seq": seq},

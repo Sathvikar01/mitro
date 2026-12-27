@@ -406,3 +406,85 @@ def test_long_marked_words_are_cut_and_never_changed() -> None:
     long = "The lamp of the temple was dark and the steps were old " * 9
     cut = quoted(long)
     assert len(cut) <= 203 and cut.endswith("…”") and long.startswith(cut[1:-2])
+
+
+# Almost finished --------------------------------------------------------------------------
+
+
+def long_book(title: str = "The Long Lamp") -> str:
+    """Three chapters of about 11 minutes, each in 20 passages of 100 words, and a short one."""
+    text = f"Title: {title}\nAuthor: Test Author\nLanguage: English\n"
+    for chapter in ("ONE", "TWO", "THREE"):
+        text += f"\nCHAPTER {chapter}\n"
+        for n in range(1, 21):
+            text += f"\nIn part {n} of {chapter} the lamp" + " burned" * 91 + ".\n"
+    return text
+
+
+@pytest.fixture
+def long(reader: Reader) -> str:
+    return reader.import_story(long_book())
+
+
+def test_the_end_of_a_chapter_is_told_when_it_is_near(
+    reader: Reader, sarvam: FakeSarvam, telegram: FakeTelegram, long: str, sql: Any
+) -> None:
+    link(reader, chat_id())
+    reader.read_to(long, "In part 13 of ONE")
+    next_day(sql, reader)
+    before = len(sarvam.requests)
+    assert run_tick(reader) == {"sent": 1, "failed": 0}
+    assert telegram.text == (
+        "You are about 4 minutes from the end of CHAPTER ONE, in The Long Lamp."
+    )
+    assert list(telegram.buttons) == ["Continue reading", "Story so far"]
+    assert last_kind(sql, reader) == "almost" and len(sarvam.requests) == before
+
+
+def test_the_end_of_a_chapter_is_told_only_once(
+    reader: Reader, sarvam: FakeSarvam, telegram: FakeTelegram, long: str, sql: Any
+) -> None:
+    link(reader, chat_id())
+    kinds = []
+    # The reader comes back each day. Day 2 is the same chapter, day 3 is too soon for a new one.
+    for part in (
+        "In part 13 of ONE",
+        "In part 15 of ONE",
+        "In part 13 of TWO",
+        "In part 15 of TWO",
+    ):
+        reader.read_to(long, part)
+        next_day(sql, reader)
+        sarvam.chat = [brief()]
+        run_tick(reader)
+        kinds.append(last_kind(sql, reader))
+    assert kinds == ["almost", "briefing", "briefing", "almost"]
+
+
+def test_the_last_chapter_is_the_end_of_the_book(
+    reader: Reader, telegram: FakeTelegram, long: str, sql: Any
+) -> None:
+    link(reader, chat_id())
+    reader.read_to(long, "In part 18 of THREE")
+    next_day(sql, reader)
+    run_tick(reader)
+    assert telegram.text == (
+        "You are about 2 minutes from the end of The Long Lamp. This is the last chapter."
+    )
+
+
+@pytest.mark.parametrize("where", ["In part 8 of ONE", "In part 20 of ONE", "a jump"])
+def test_no_end_is_told_when_it_is_not_near(
+    reader: Reader, sarvam: FakeSarvam, telegram: FakeTelegram, long: str, sql: Any, where: str
+) -> None:
+    link(reader, chat_id())
+    if where == "a jump":
+        reader.read_to(long, "In part 2 of ONE")
+        far = next(p for p in reader.passages(long) if "In part 18 of TWO" in p["content"])
+        reader.move(long, far["id"], "jump")
+    else:
+        reader.read_to(long, where)
+    next_day(sql, reader)
+    sarvam.chat = [brief()]
+    run_tick(reader)
+    assert last_kind(sql, reader) == "briefing"

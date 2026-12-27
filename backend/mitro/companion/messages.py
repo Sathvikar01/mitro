@@ -9,8 +9,9 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from uuid import UUID
 
-from mitro.companion.assembly import line_at, place_and_time
+from mitro.companion.assembly import line_at, place_and_time, spoken_title
 from mitro.companion.briefing import Day, facts_of
+from mitro.companion.plan import WORDS_PER_MINUTE
 from mitro.companion.settings import get_settings, week
 from mitro.db import Connection
 
@@ -52,6 +53,20 @@ _MARKED = {
     "hi": "{title} में आपने सबसे बाद में यह पंक्ति चुनी: {quote}",
 }
 
+_ALMOST = {
+    "en": "You are about {minutes} minutes from the end of {chapter}, in {title}.",
+    "kn": "{title} ಪುಸ್ತಕದಲ್ಲಿ {chapter} ಅಧ್ಯಾಯ ಮುಗಿಯಲು ಸುಮಾರು {minutes} ನಿಮಿಷ ಉಳಿದಿದೆ.",
+    "hi": "{title} में {chapter} अध्याय पूरा होने में लगभग {minutes} मिनट बाकी हैं।",
+}
+_ALMOST_ALL = {
+    "en": "You are about {minutes} minutes from the end of {title}. This is the last chapter.",
+    "kn": "{title} ಪುಸ್ತಕ ಮುಗಿಯಲು ಸುಮಾರು {minutes} ನಿಮಿಷ ಉಳಿದಿದೆ. ಇದು ಕೊನೆಯ ಅಧ್ಯಾಯ.",
+    "hi": "{title} पूरी होने में लगभग {minutes} मिनट बाकी हैं। यह आख़िरी अध्याय है।",
+}
+ALMOST_WORDS = 10 * WORDS_PER_MINUTE
+SHORT_CHAPTER = 5 * WORDS_PER_MINUTE  # The end of such a chapter is always near. That is no news.
+ALMOST_REST = 3  # Days between two such messages.
+
 
 @dataclass(frozen=True, slots=True)
 class Message:
@@ -77,10 +92,10 @@ def quoted(text: str) -> str:
     """The first sentences of the words of a book or a reader, never changed."""
     text = text.strip()
     short = line_at(0, text)["quote"]
-    if short != text and short[-1] not in '.!?।"”':
+    if short != text and short[-1:] not in '.!?।"”':
         short += "…"
     # The book can bring its own marks.
-    return short if short[0] in '“"' and short[-1] in '”"' else f"“{short}”"
+    return short if short[:1] in '“"' and short[-1:] in '”"' else f"“{short}”"
 
 
 async def write_message(
@@ -93,7 +108,40 @@ async def write_message(
         return None
     if kind == "away":
         return await _away(conn, day, about, app_url)
+    if kind == "briefing":  # On some days a short message says more than a briefing.
+        return await _almost(conn, day, app_url)
     return None
+
+
+async def _rests(conn: Connection, day: Day, kind: str, days: int, about: str = "") -> bool:
+    """Was a message of this kind sent in the last days, or one about this at any time?"""
+    found = await conn.execute(
+        "select 1 from deliveries where reader_id = %s and kind = %s"
+        " and status in ('sent', 'unknown') and (local_date > %s::date - %s or about = %s) limit 1",
+        (day.reader, kind, day.date, days, about),
+    )
+    return await found.fetchone() is not None
+
+
+async def _almost(conn: Connection, day: Day, app_url: str) -> Message | None:
+    """The end of the chapter is near. It is told once for each chapter."""
+    facts, language, book_id = await facts_of(conn, day), day.language, day.book["id"]
+    left, whole = facts.words_left, facts.chapter_words
+    near = 0 < left <= ALMOST_WORDS and 2 * left <= whole and whole > SHORT_CHAPTER
+    # After a jump, the end of the chapter is near on the page, but not for the reader.
+    if not near or facts.seq > facts.furthest:
+        return None
+    about = f"{book_id}:{facts.chapter}"
+    if await _rests(conn, day, "almost", ALMOST_REST, about):
+        return None
+    chapter = spoken_title(facts.chapter_title)
+    if language == "en" and not chapter.lower().startswith("chapter"):
+        chapter = f"the chapter {chapter}"
+    wording = _ALMOST_ALL if facts.chapter == facts.chapters else _ALMOST
+    minutes = max(2, round(left / WORDS_PER_MINUTE))
+    text = wording[language].format(minutes=minutes, chapter=chapter, title=facts.title)
+    buttons = [open_button(app_url, language, book_id), story_button(language, book_id)]
+    return Message("almost", about, text, buttons)
 
 
 async def _away(conn: Connection, day: Day, step: str | None, app_url: str) -> Message | None:
