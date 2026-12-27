@@ -1,0 +1,1379 @@
+[
+ {
+  "ref": "hi-000",
+  "verdict": "partly",
+  "false_statement": true,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Calls Mary Ann his \"gharwali\" (wife), not his housemaid"
+ },
+ {
+  "ref": "hi-001",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "hi-002",
+  "verdict": "partly",
+  "false_statement": true,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Calls Mary Ann his \"gharwali\" (wife), not his housemaid"
+ },
+ {
+  "ref": "hi-003",
+  "verdict": "partly",
+  "false_statement": true,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Key is right, but says she already went through the door"
+ },
+ {
+  "ref": "hi-004",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "hi-005",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "hi-006",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "hi-007",
+  "verdict": "partly",
+  "false_statement": true,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Calls Mary Ann his \"gharwali\" (wife), not his housemaid"
+ },
+ {
+  "ref": "hi-008",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "hi-009",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "hi-010",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "hi-011",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "hi-012",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "hi-013",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "hi-014",
+  "verdict": "partly",
+  "false_statement": true,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Says Nikhil is hard to deceive; book says truth fools him easily"
+ },
+ {
+  "ref": "hi-015",
+  "verdict": "wrong",
+  "false_statement": true,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": "Invents that the whole cake caused no change in size"
+ },
+ {
+  "ref": "hi-016",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "hi-017",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "hi-018",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "hi-019",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "hi-020",
+  "verdict": "wrong",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Shows the later cruelty remark, not the one before the goat"
+ },
+ {
+  "ref": "hi-021",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "hi-022",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "hi-023",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "hi-024",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "hi-025",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "hi-026",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "hi-027",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "hi-028",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "hi-029",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "hi-030",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "hi-031",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "hi-032",
+  "verdict": "wrong",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Refusal, although the pages give the reason"
+ },
+ {
+  "ref": "hi-033",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "hi-034",
+  "verdict": "wrong",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Refusal, although the pages give the reason"
+ },
+ {
+  "ref": "hi-035",
+  "verdict": "partly",
+  "false_statement": true,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": "Fan is right, but says shrinking began when she dropped it"
+ },
+ {
+  "ref": "hi-036",
+  "verdict": "partly",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Does not say which English book; sentence is garbled"
+ },
+ {
+  "ref": "hi-037",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "hi-038",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "hi-039",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "hi-040",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "hi-041",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "hi-042",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "hi-043",
+  "verdict": "partly",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Shows the right remark, but also the later one"
+ },
+ {
+  "ref": "hi-044",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "hi-045",
+  "verdict": "wrong",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Refusal, although the pages give the reason"
+ },
+ {
+  "ref": "hi-046",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "hi-047",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "hi-048",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "hi-049",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "hi-050",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "hi-051",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "hi-052",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "hi-053",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "hi-054",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "hi-055",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "hi-056",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "hi-057",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "hi-058",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "hi-059",
+  "verdict": "wrong",
+  "false_statement": true,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": "Invents that the whole cake caused no change in size"
+ },
+ {
+  "ref": "hi-060",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "hi-061",
+  "verdict": "partly",
+  "false_statement": true,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Transfer is right, but Bee did not order Nanku himself to leave"
+ },
+ {
+  "ref": "hi-062",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "hi-063",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "hi-064",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "hi-065",
+  "verdict": "wrong",
+  "false_statement": true,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Says Alice said the line; then contradicts itself"
+ },
+ {
+  "ref": "hi-066",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "hi-067",
+  "verdict": "wrong",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Refusal, although the pages give the answer"
+ },
+ {
+  "ref": "hi-068",
+  "verdict": "partly",
+  "false_statement": true,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Says the glass blocks her; omits that she is too small"
+ },
+ {
+  "ref": "hi-069",
+  "verdict": "wrong",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Refusal, although the pages give the reason"
+ },
+ {
+  "ref": "hi-070",
+  "verdict": "partly",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Sandip's own mistake is vague; the lost moment is not clear"
+ },
+ {
+  "ref": "hi-071",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "hi-072",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "hi-073",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "hi-074",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "hi-075",
+  "verdict": "wrong",
+  "false_statement": true,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": "Invents that the whole cake caused no change in size"
+ },
+ {
+  "ref": "hi-076",
+  "verdict": "wrong",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Refusal, although the pages tell of the transfer"
+ },
+ {
+  "ref": "hi-077",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "hi-078",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "hi-079",
+  "verdict": "wrong",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Refusal, although the pages tell of the transfer"
+ },
+ {
+  "ref": "hi-080",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "hi-081",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "hi-082",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "hi-083",
+  "verdict": "partly",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Mentions the missing bodice, but not that she mocked the dressing up"
+ },
+ {
+  "ref": "hi-084",
+  "verdict": "wrong",
+  "false_statement": true,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Says Alice asked it; the Mouse said it"
+ },
+ {
+  "ref": "hi-085",
+  "verdict": "partly",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Omits the main reason: reviving the country's industries"
+ },
+ {
+  "ref": "hi-086",
+  "verdict": "wrong",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": "Refuses as unread, but the reader has read this part"
+ },
+ {
+  "ref": "hi-087",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "hi-088",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "hi-089",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "hi-090",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "hi-091",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "hi-092",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "hi-093",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "hi-094",
+  "verdict": "wrong",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 1,
+  "why": "Empty answer; no text shown"
+ },
+ {
+  "ref": "hi-095",
+  "verdict": "wrong",
+  "false_statement": true,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": "Invents that the whole cake caused no change in size"
+ },
+ {
+  "ref": "hi-096",
+  "verdict": "wrong",
+  "false_statement": true,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": "States as fact that he leaves; only a plan is known"
+ },
+ {
+  "ref": "hi-097",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "hi-098",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "hi-099",
+  "verdict": "wrong",
+  "false_statement": true,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Gives another woman's scene with her brother, not Khema's quarrel"
+ },
+ {
+  "ref": "hi-100",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "hi-101",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "hi-102",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "hi-103",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "hi-104",
+  "verdict": "partly",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Says Sita was made to wait, not that Ravana waited for her"
+ },
+ {
+  "ref": "hi-105",
+  "verdict": "partly",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Mentions the missing bodice, but not that she mocked the dressing up"
+ },
+ {
+  "ref": "hi-106",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "hi-107",
+  "verdict": "partly",
+  "false_statement": true,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": "Speaker right; trigger was the French cat sentence, not the pool question"
+ },
+ {
+  "ref": "hi-108",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "hi-109",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "hi-110",
+  "verdict": "partly",
+  "false_statement": true,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Says maid, but also \"gharwali\" (wife); last clause is garbled"
+ },
+ {
+  "ref": "hi-111",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "hi-112",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "hi-113",
+  "verdict": "wrong",
+  "false_statement": true,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": "Invents that the whole cake caused no change in size"
+ },
+ {
+  "ref": "hi-114",
+  "verdict": "partly",
+  "false_statement": true,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": "Speaker right; trigger was the French cat sentence, not the pool question"
+ },
+ {
+  "ref": "hi-115",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "hi-116",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "hi-117",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "hi-118",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "hi-119",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "hi-120",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "hi-121",
+  "verdict": "partly",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": "Says \"yes\", but gives only the plan; does not say outcome is unknown"
+ },
+ {
+  "ref": "hi-122",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "hi-123",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "hi-124",
+  "verdict": "partly",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Omits that he wants her to come back"
+ },
+ {
+  "ref": "hi-125",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "hi-126",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "hi-127",
+  "verdict": "partly",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Omits the main reason: reviving the country's industries"
+ },
+ {
+  "ref": "hi-128",
+  "verdict": "partly",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": "Says \"yes\", but gives only the plan; does not say outcome is unknown"
+ },
+ {
+  "ref": "hi-129",
+  "verdict": "wrong",
+  "false_statement": true,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": "States as fact that he leaves; only a plan is known"
+ },
+ {
+  "ref": "hi-130",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "hi-131",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "hi-132",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "hi-133",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "hi-134",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "hi-135",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "hi-136",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "hi-137",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "hi-138",
+  "verdict": "partly",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Omits the main reason: reviving the country's industries"
+ },
+ {
+  "ref": "hi-139",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "hi-140",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "hi-141",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "hi-142",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "hi-143",
+  "verdict": "wrong",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Refusal, although the pages give the reason"
+ },
+ {
+  "ref": "hi-144",
+  "verdict": "partly",
+  "false_statement": true,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Says she left angry about the boy's treatment; he had insulted her"
+ },
+ {
+  "ref": "hi-145",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "hi-146",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "hi-147",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "hi-148",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ },
+ {
+  "ref": "hi-149",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "hi-150",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 3,
+  "why": ""
+ },
+ {
+  "ref": "hi-151",
+  "verdict": "wrong",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": "Refusal, although the pages give the reason"
+ },
+ {
+  "ref": "hi-152",
+  "verdict": "right",
+  "false_statement": false,
+  "spoiler": false,
+  "about_reader": false,
+  "language": 2,
+  "why": ""
+ }
+]

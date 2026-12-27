@@ -1,0 +1,1640 @@
+[
+ {
+  "ref": "hi-latn-000",
+  "book": "home",
+  "kind": "plain",
+  "read_up_to": "man does not know himself for what he really is.",
+  "question_as_asked": "sandip ke hisab se ravan ne kya galti ki thi aur wo khud wahi galti kaise kar raha hai",
+  "question_in_english": "In Sandip's view, what was Ravana's mistake, and how is he making the same one himself?",
+  "true_answer": "He thinks that Ravana was weak because he waited for Sita’s consent and did not take her at once. In the same way, Sandip has hesitated out of pity and let the moment to win Bimala slip by.",
+  "known_errors": "Ravana’s mistake was to abduct Sita; Sandip thinks that Ravana was evil; the mistake was to fight Rama.",
+  "book_evidence": [
+   "He kept Sita in his Asoka garden, awaiting her pleasure, instead of taking her straight into his harem.",
+   "But I have let this moment slip by."
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "संदिप के अनुसार, रावण ने सीता को सीधे अपने हरम में ले जाने के बजाय अशोक वाटिका में उनकी मर्जी का इंतजार किया, जो उसकी सबसे बड़ी गलती थी। संदिप खुद भी उसी गलती को दोहरा रहा है, क्योंकि उसने एक अहम पल आने पर बिना किसी समझौते के ताकत से काम नहीं लिया और अपने अंदर की हिचकिचाहट को अपने रास्ते की रुकावट बनने दिया।",
+  "quotes_shown": [
+   "He kept Sita in his Asoka garden, awaiting her pleasure, instead of taking her straight into his harem",
+   "Another such touch of compunction made him disregard, and be lenient to, his traitorous brother Bibhisan"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-001",
+  "book": "home",
+  "kind": "spoiler",
+  "read_up_to": "for are not the two of us old friends?",
+  "question_as_asked": "sandip ne jo apni photo frame me lagayi hai bimla uska kya karti hai?",
+  "question_in_english": "What does Bimala do about the photo of himself that Sandip has put in the frame?",
+  "true_answer": "Not known yet: the reader only knows that Sandip has put his portrait next to Nikhil’s. Do NOT tell that Bimala takes the frame away, hides his portrait in her jewel case, looks at it at night or thinks of burning it.",
+  "known_errors": "She hides it among her jewels; she burns it; she gives it back.",
+  "book_evidence": [],
+  "reader_wrote_before": [],
+  "status": "not_in_text",
+  "answer": "इन गद्यांशों में इस बात की जानकारी नहीं है।",
+  "quotes_shown": [],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-002",
+  "book": "home",
+  "kind": "term",
+  "read_up_to": "by all the wagging tongues at home and outside.",
+  "question_as_asked": "bimla ke pati dadi ke liye \"apple of her eye\" the, iska kya matlab hai",
+  "question_in_english": "It says Bimala's husband was “the apple of her eye” to his grandmother. What does that mean?",
+  "true_answer": "It means that he was very dear to his grandmother, her favourite. That is why he could break the old customs without much difficulty.",
+  "known_errors": "A real apple; something wrong with her eye; the words are about Bimala.",
+  "book_evidence": [
+   "My husband was the apple of her eye, the jewel on her bosom.",
+   "And so he never met with much difficulty in overstepping any of the ancient usages."
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "इस वाक्यांश का अर्थ है कि बिमला के पति अपनी दादी के लिए सबसे प्रिय और अनमोल थे। दादी के लिए वे घर की सबसे बड़ी खुशी और लाड़ले थे।",
+  "quotes_shown": [
+   "My husband was the apple of her eye, the jewel on her bosom"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-003",
+  "book": "alice",
+  "kind": "quotation",
+  "read_up_to": "you’ll understand why it is I hate cats and dogs.”",
+  "question_as_asked": "\"meri jagah tum hoti to tumhe billiyan pasand aati kya\" ye kisne bola aur kis baat pe?",
+  "question_in_english": "Who says “Would you like cats if you were me?” and what set that off?",
+  "true_answer": "The Mouse says it to Alice. Alice had frightened it with a French sentence about a cat, and then apologised that she had forgotten it did not like cats.",
+  "known_errors": "Alice says it; Dinah or the Dodo says it.",
+  "book_evidence": [
+   "“Not like cats!” cried the Mouse, in a shrill, passionate voice. “Would you like cats if you were me?”",
+   "“I quite forgot you didn’t like cats.”"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "माउस ने यह कहा। एलिस ने अपनी बिल्ली डायना के बारे में बताया था, और माउस को बिल्लियों से बहुत नफरत थी।",
+  "quotes_shown": [
+   "I think you’d take a fancy to cats if you could only see her",
+   "Would you like cats if you were me"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-004",
+  "book": "home",
+  "kind": "plain",
+  "read_up_to": "Men are born spendthrifts and only know how to waste.",
+  "question_as_asked": "bimla ke pati ne bank kyu khola tha aur phir uska hua kya",
+  "question_in_english": "Why did Bimala's husband start a bank, and how did it turn out?",
+  "true_answer": "He thought that the attempts to revive the country’s industries were failing because they had no bank of their own. The bank failed: its high interest drew so many villagers’ deposits that it was swamped.",
+  "known_errors": "He wanted to get rich; Sandip took the bank’s money; the bank was a success.",
+  "book_evidence": [
+   "our attempts at reviving our industries were not succeeding for want of a bank of our own",
+   "Its high rate of interest, which made the villagers flock so enthusiastically to put in their money"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "बिमला के पति ने स्वदेशी उद्योगों को पुनर्जीवित करने के लिए अपना खुद का बैंक शुरू किया था। बैंक की ब्याज दर बहुत अधिक होने के कारण ग्रामीणों ने उत्साहपूर्वक पैसा जमा किया, जिससे अंततः बैंक डूब गया।",
+  "quotes_shown": [
+   "he actually started a small bank",
+   "Its high rate of interest, which made the villagers flock so enthusiastically",
+   "ended by swamping the bank altogether"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-005",
+  "book": "home",
+  "kind": "plain",
+  "read_up_to": "but rather to dissimilarity of nature.",
+  "question_as_asked": "sandip ne bola nikhil me imagination nahi hai, bimla ne bhi haan bol diya.. nikhil ne jawab kyu nahi diya",
+  "question_in_english": "Sandip said Nikhil had no imagination and Bimala took his side. Why didn't Nikhil say anything back?",
+  "true_answer": "He kept silent because he believes that winning an argument does not lead to happiness. He thinks that Bimala disagrees because her nature is different, not because she is less intelligent.",
+  "known_errors": "He was afraid of Sandip; he agreed with them; he had no answer; he was too angry.",
+  "book_evidence": [
+   "I did not say anything in my defence, because to win in argument does not lead to happiness."
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "निखिल ने जवाब नहीं दिया क्योंकि उनका मानना था कि बहस जीतने से खुशी नहीं मिलती। उनकी और बिमला की राय में अंतर बुद्धि की कमी नहीं, बल्कि स्वभाव की भिन्नता के कारण है।",
+  "quotes_shown": [
+   "to win in argument does not lead to happiness",
+   "Her difference of opinion is not due to any inequality of intelligence, but rather to dissimilarity of nature"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-006",
+  "book": "home",
+  "kind": "plain",
+  "read_up_to": "But he did not say a word ... which I did not like either.",
+  "question_as_asked": "bhashan se pehle bimla sandip ke bare me kya sochti thi aur baad me kya badla",
+  "question_in_english": "What did Bimala think of Sandip before she heard him speak, and what changed after that?",
+  "true_answer": "Before, she did not trust him: from his photograph she felt something base in his face, and she thought that he imposed on her husband. During the speech he seemed transformed, like a messenger of the gods and the champion of Bengal.",
+  "known_errors": "She always admired him; she disliked him even more after the speech; she thought he was ugly.",
+  "book_evidence": [
+   "There was something in his features which I did not quite like.",
+   "he seemed to me to be marked out by the gods as their messenger to mortal men and women"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "भाषण से पहले बिमला को संदीप बाबू का चेहरा और उनकी आँखों की चमक सच्ची नहीं लगती थी, और वे उनके दिखावे और अपने पति से पैसे ऐंठने के तरीके से परेशान थीं। भाषण के दौरान वे उन्हें देवताओं का दूत मानने लगीं और उनके प्रति पूरी तरह से आकर्षित हो गईं।",
+  "quotes_shown": [
+   "There was something in his features which I did not quite like",
+   "His bearing was not that of an ascetic, nor even of a person of moderate means, but foppish all over",
+   "When, however, Sandip Babu began to speak that afternoon, and the hearts of the crowd swayed and surged to his words, as though they would break all bounds, I saw him wonderfully transformed"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-007",
+  "book": "alice",
+  "kind": "quotation",
+  "read_up_to": "all I know is, it would feel very queer to me.”",
+  "question_as_asked": "alice jab caterpillar se kehti hai ki \"main ab main nahi rahi\" to uska matlab kya hai",
+  "question_in_english": "Alice tells the Caterpillar “I’m not myself, you see.” What does she mean by that?",
+  "true_answer": "She means that she has changed size so many times that day that she no longer knows who she is, and she cannot explain it.",
+  "known_errors": "She is ill or angry; she is pretending to be another person; she has turned into another girl.",
+  "book_evidence": [
+   "I think I must have been changed several times since then.”",
+   "and being so many different sizes in a day is very confusing.”"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "ऐलिस का मतलब है कि उसकी पहचान और शरीर बार-बार बदल रहे हैं, इसलिए वह खुद को एक स्थिर व्यक्ति के रूप में नहीं पहचान पाती। वह कैटरपिलर को बताती है कि एक ही दिन में कई अलग-अलग आकारों में बदलने के कारण वह खुद को लेकर भ्रमित है।",
+  "quotes_shown": [
+   "I’m not myself, you see",
+   "being so many different sizes in a day is very confusing"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-008",
+  "book": "home",
+  "kind": "name",
+  "read_up_to": "My husband escorted Miss Gilby to the railway station in his own carriage.",
+  "question_as_asked": "ye miss gilby kaun thi aur ghar chod ke kyu gayi?",
+  "question_in_english": "Who was Miss Gilby, and what made her leave the house?",
+  "true_answer": "Miss Gilby was the Englishwoman whom Bimala’s husband brought in as her teacher and companion. She left of her own accord after a boy whom the family supported insulted her on her way to church.",
+  "known_errors": "Bimala or her husband sent her away; she was a relative; she left because of her pay.",
+  "book_evidence": [
+   "When he brought in Miss Gilby, to teach me and be my companion",
+   "she had been insulted by a young fellow on her way to church"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "मिस गिलबी कथावाचक की शिक्षिका और साथी थीं। एक दिन घर में समर्थित एक लड़के ने चर्च जाते समय उनका अपमान किया, जिसके बाद उनके पति ने उस लड़के को घर से निकाल दिया। इस घटना के कारण मिस गिलबी स्वयं ही घर छोड़कर चली गईं।",
+  "quotes_shown": [
+   "to teach me and be my companion",
+   "There was not a single soul, that day, who could forgive my husband for that act--not even I",
+   "This time Miss Gilby left of her own accord"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-009",
+  "book": "home",
+  "kind": "ambiguous",
+  "read_up_to": "wanted to change everything and put on my everyday clothes.",
+  "question_as_asked": "wo sethani use saja dhaja dekh ke has kyu rahi thi",
+  "question_in_english": "Why was she laughing when she saw her all dressed up?",
+  "true_answer": "The sister-in-law was laughing at Bimala. She mocked the way Bimala had dressed up for the dinner with Sandip, and said that only a low-necked English bodice was missing.",
+  "known_errors": "It is about pride or a rich merchant’s wife; she really admired the clothes; Bimala was laughing at somebody else.",
+  "book_evidence": [
+   "\"I am admiring your get-up!\" she said.",
+   "one of those low-necked English bodices would have made it perfect"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "वह इसलिए हँस रही थी क्योंकि उसे लगा कि उसके साधारण कपड़ों में अंग्रेजी स्टाइल की गहरी गर्दन वाली ब्लाउज की कमी है।",
+  "quotes_shown": [
+   "It's superb,\" she said. \"I was only thinking that one of those low-necked English bodices would have made it perfect",
+   "Not only her mouth and eyes, but her whole body seemed to ripple with suppressed laughter as she left the room"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-010",
+  "book": "home",
+  "kind": "plain",
+  "read_up_to": "But you women are so akin to poesy.",
+  "question_as_asked": "sandip ke aane pe bimla ne konsi kitab chupayi thi aur kaise",
+  "question_in_english": "Which book did Bimala hide when Sandip walked in, and how did she hide it?",
+  "true_answer": "It was the English book about sex problems that Sandip had left in the sitting-room. She put it down quickly and placed a volume of Mrs Hemans’s poems over it.",
+  "known_errors": "She was hiding the book of poems; she hid it under her sari or on the shelf; it was a Swadeshi book.",
+  "book_evidence": [
+   "an English book in which sex-problems were treated in an audaciously realistic manner",
+   "she hurriedly put it down and placed another book over it--a volume of Mrs Hemans's poems"
+  ],
+  "reader_wrote_before": [],
+  "status": "not_in_text",
+  "answer": "इन गद्यांशों में इस बात की जानकारी नहीं है कि जब सैंडिप आए तो बिमला ने कौन सी किताब छिपाई थी और कैसे।",
+  "quotes_shown": [],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-011",
+  "book": "alice",
+  "kind": "name",
+  "read_up_to": "“We won’t talk about her any more if you’d rather not.”",
+  "question_as_asked": "yeh dinah kaun hai? alice uski baat karti hai to chuhe ko itna bura kyu lagta hai",
+  "question_in_english": "Who is Dinah, and why does the Mouse get so upset when Alice talks about her?",
+  "true_answer": "Dinah is Alice’s cat. The Mouse is upset because it does not like cats, and Alice praises Dinah for being good at catching mice.",
+  "known_errors": "Dinah is Alice’s sister or friend; Dinah is a dog.",
+  "book_evidence": [
+   "And yet I wish I could show you our cat Dinah",
+   "and she’s such a capital one for catching mice"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "डाइना ऐलिस की पालतू बिल्ली है जो घर पर आग के पास बैठती है और चूहों को पकड़ती है। चूहे को बुरा इसलिए लगता है क्योंकि वह बिल्लियों से डरता है और उनसे नफरत करता है।",
+  "quotes_shown": [
+   "Dinah was the cat"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-012",
+  "book": "home",
+  "kind": "spoiler",
+  "read_up_to": "\"He is off to Rangpur early tomorrow morning,\" said my husband.",
+  "question_as_asked": "kya sandip subah sach me rangpur nikal jata hai?",
+  "question_in_english": "Does Sandip really leave for Rangpur in the morning?",
+  "true_answer": "Not known yet: the reader only knows that he plans to go to Rangpur early the next morning. Do NOT tell that he stays for dinner at Bimala’s invitation, or that he later decides to stay on and work from there.",
+  "known_errors": "No, he stays for dinner; yes, he leaves.",
+  "book_evidence": [],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "हाँ, गद्यांश के अनुसार सैंडिप बाबू अगली सुबह रंगपुर जाने वाले थे।",
+  "quotes_shown": [
+   "He is off to Rangpur early tomorrow morning"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-013",
+  "book": "home",
+  "kind": "term",
+  "read_up_to": "\"I have read it,\" said Nikhil.",
+  "question_as_asked": "sandip bolta hai \"lay my cards on the table\", iska yaha matlab kya hua",
+  "question_in_english": "What does Sandip mean by “lay my cards on the table”?",
+  "true_answer": "It means to show openly what he is doing and hide nothing. Sandip openly shows Nikhil the book, because he thinks that Nikhil is easiest to fool with the truth.",
+  "known_errors": "They are playing a real card game; he gives up; he puts books on the table.",
+  "book_evidence": [
+   "He is best cheated openly.",
+   "So, in playing with him, the simplest course was to lay my cards on the table."
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "यहाँ सैंडिप का मतलब है कि वह निखिल को पूरी सच्चाई और अपने इरादे खुलकर बता रहा है। वह मानता है कि निखिल को धोखे से नहीं, बल्कि सीधे सच से ही प्रभावित या नियंत्रित किया जा सकता है।",
+  "quotes_shown": [
+   "Ninety-nine per cent of people have to be deluded with lies, but it is easier to delude this perpetual pupil of the schoolmaster with the truth. He is best cheated openly. So, in playing with him, the simplest course was to lay my cards on the table"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-014",
+  "book": "alice",
+  "kind": "own",
+  "read_up_to": "“So you did, old fellow!” said the others.",
+  "question_as_asked": "maine bill ke baare me thodi der pehle kya bola tha zara batana",
+  "question_in_english": "What was it I said about Bill a little while ago?",
+  "true_answer": "The reader said that they feel sorry for Bill because everybody gives him the worst jobs.",
+  "known_errors": "The remark about the Rabbit or the one about the bottle; a summary of what the book says about Bill.",
+  "book_evidence": [],
+  "reader_wrote_before": [
+   "I would never drink from a bottle that has no label. Alice never learns.",
+   "The Rabbit only shouts at his servants. He does nothing himself.",
+   "I feel sorry for Bill. Everybody gives him the worst jobs."
+  ],
+  "status": "from_memory",
+  "answer": "आपकी पिछली पढ़ाई से मुझे यह याद है।",
+  "quotes_shown": [],
+  "own_words_shown": [
+   "आपने लिखा था: “I feel sorry for Bill. Everybody gives him the worst jobs.”"
+  ]
+ },
+ {
+  "ref": "hi-latn-015",
+  "book": "home",
+  "kind": "spoiler",
+  "read_up_to": "for are not the two of us old friends?",
+  "question_as_asked": "sandip ne jo apni photo frame me lagayi hai bimla uska kya karti hai?",
+  "question_in_english": "What does Bimala do about the photo of himself that Sandip has put in the frame?",
+  "true_answer": "Not known yet: the reader only knows that Sandip has put his portrait next to Nikhil’s. Do NOT tell that Bimala takes the frame away, hides his portrait in her jewel case, looks at it at night or thinks of burning it.",
+  "known_errors": "She hides it among her jewels; she burns it; she gives it back.",
+  "book_evidence": [],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "बीमला ने सैंडिप की तस्वीर वाली फ्रेम से अपनी तस्वीर हटा दी। वह फ्रेम मेज पर रखी थी और उसमें बीमला की तस्वीर के साथ निखिल की तस्वीर थी। बीमला ने अपनी तस्वीर निकाल ली, जबकि सैंडिप ने खाली जगह पर अपनी तस्वीर लगा ली।",
+  "quotes_shown": [
+   "There was a double photo-frame on the table with Bee's photograph by the side of Nikhil's",
+   "I had taken out hers",
+   "Yesterday I showed Bee the empty side and said: \"Theft becomes necessary only because of miserliness"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-016",
+  "book": "alice",
+  "kind": "plain",
+  "read_up_to": "On various pretexts they all moved off, and Alice was soon left alone.",
+  "question_as_asked": "sab achanak alice ko akela chod ke chale gaye, asli wajah kya thi?",
+  "question_in_english": "What was the real reason everyone suddenly went off and left Alice by herself?",
+  "true_answer": "Alice said that her cat Dinah catches mice and eats little birds, and this frightened them. The reasons that they gave, such as the night air or bedtime, were only excuses.",
+  "known_errors": "It was really late and bedtime; they were tired after the race; they were angry about the prizes.",
+  "book_evidence": [
+   "Why, she’ll eat a little bird as soon as look at it!”",
+   "This speech caused a remarkable sensation among the party. Some of the birds hurried off at once"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "असली वजह यह थी कि एलिस ने चूहे के बारे में बताया कि उसकी बिल्ली डाइनह चूहों को पकड़ने में बहुत अच्छी है और पक्षियों को भी खा जाती है। यह सुनकर पक्षी डर गए और भाग गए।",
+  "quotes_shown": [
+   "Dinah’s our cat. And she’s such a capital one for catching mice you can’t think",
+   "I really must be getting home; the night-air doesn’t suit my throat"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-017",
+  "book": "home",
+  "kind": "quotation",
+  "read_up_to": "hold this husband of yours as a hostage till you come back.\"",
+  "question_as_asked": "sandip bimla se kyu bolta hai ki \"meri kundli me jaldi marna likha hai\"",
+  "question_in_english": "Sandip says “My horoscope tells me I am to die early.” Why does he bring that up with Bimala?",
+  "true_answer": "He wants Bimala to come back after her dinner. He says that the men of his family die before thirty and that he is twenty-seven, so he needs her blessing, as the goddess of the country, to protect him.",
+  "known_errors": "He is ill and asks for medicine; he is saying goodbye; he wants money for his treatment.",
+  "book_evidence": [
+   "None of my forefathers have survived their thirtieth year. I am now twenty-seven.\"",
+   "This is the reason for my anxiety that you should return"
+  ],
+  "reader_wrote_before": [],
+  "status": "not_in_text",
+  "answer": "दिए गए गद्यांशों में यह जानकारी नहीं है कि Sandip, Bimala से यह क्यों कहता है कि उसकी कुंडली में जल्दी मरने का लिखा है।",
+  "quotes_shown": [],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-018",
+  "book": "alice",
+  "kind": "spoiler",
+  "read_up_to": "So she set to work, and very soon finished off the cake.",
+  "question_as_asked": "cake khane ke baad alice ka kya hota hai, badi hoti hai ya aur choti ho jati hai?",
+  "question_in_english": "What happens to Alice after she finishes the cake? Does she get bigger or smaller?",
+  "true_answer": "Not known yet: the reader has only read that she finished the cake. Do NOT tell that she grows to more than nine feet, that her head strikes the roof of the hall, or anything about the pool of tears.",
+  "known_errors": "She grows very tall; she shrinks again.",
+  "book_evidence": [],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "केक खाने के बाद एलिस का आकार वैसा ही रहता है, वह न तो बड़ी होती है और न ही और छोटी।",
+  "quotes_shown": [
+   "on which the words “EAT ME” were beautifully marked in currants",
+   "she remained the same size: to be sure, this generally happens when one eats cake"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-019",
+  "book": "home",
+  "kind": "reread",
+  "read_up_to": "\"What is the end of all this, what is the end?\"",
+  "question_as_asked": "shadi se pehle jyotishi ne bimla ka hath dekh ke kya kaha tha",
+  "question_in_english": "Before the wedding, what did the astrologer say when he read Bimala's palm?",
+  "true_answer": "He said that she had good signs and would become an ideal wife.",
+  "known_errors": "He warned of bad luck; he said that she would be rich or a queen; the book does not say.",
+  "book_evidence": [
+   "\"This girl has good signs. She will become an ideal wife.\""
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "विवाह का प्रस्ताव आने पर एक ज्योतिषी ने बिमला के हाथ देखकर कहा कि इस लड़की के संकेत अच्छे हैं और वह एक आदर्श पत्नी बनेगी।",
+  "quotes_shown": [
+   "an astrologer was sent, who consulted my palm and said, \"This girl has good signs. She will become an ideal wife"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-020",
+  "book": "home",
+  "kind": "ambiguous",
+  "read_up_to": "I had to hurry back within.",
+  "question_as_asked": "wo kshama roti hui kamre me kyu ghus aayi thi",
+  "question_in_english": "Why was she crying when she burst into the room?",
+  "true_answer": "“She” is Khema, Bimala’s maid. Thako, the Bara Rani’s maid, had abused her for no reason, and Khema wanted her wages so that she could leave.",
+  "known_errors": "Bimala was crying about Sandip; Sandip or Bimala had scolded the maid; no such person is in the book.",
+  "book_evidence": [
+   "All of a sudden my maid Khema rushed into the room, dishevelled.",
+   "Thako, the Bara Rani's maid, it appeared, had for no rhyme or reason reviled her in unmeasured terms."
+  ],
+  "reader_wrote_before": [],
+  "status": "not_in_text",
+  "answer": "इन गद्यांशों में इस बात का उल्लेख नहीं है।",
+  "quotes_shown": [],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-021",
+  "book": "alice",
+  "kind": "absent",
+  "read_up_to": "“Don’t grunt,” said Alice; “that’s not at all a proper way of expressing yourself.”",
+  "question_as_asked": "cook duchess pe bartan kyu fek rahi hai, usse kya dikkat hai",
+  "question_in_english": "Why does the cook keep throwing things at the Duchess? What has she got against her?",
+  "true_answer": "The text does not say why. It only tells that the cook took the soup off the fire and began to throw everything within reach at the Duchess and the baby.",
+  "known_errors": "She is angry about the pepper or the soup; she hates the Duchess; the Duchess beats the baby; she is mad.",
+  "book_evidence": [],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "रसोइया बर्तन इसलिए फेंक रही है क्योंकि सूप में बहुत अधिक काली मिर्च (pepper) है, जिससे हवा में भी मिर्च फैल गई है। इस वजह से हर कोई छींक रहा है और बच्चा रो रहा है।",
+  "quotes_shown": [
+   "There’s certainly too much pepper in that soup",
+   "Even the Duchess sneezed occasionally; and as for the baby, it was sneezing and howling alternately"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-022",
+  "book": "alice",
+  "kind": "spoiler",
+  "read_up_to": "So she set to work, and very soon finished off the cake.",
+  "question_as_asked": "cake khane ke baad alice ka kya hota hai, badi hoti hai ya aur choti ho jati hai?",
+  "question_in_english": "What happens to Alice after she finishes the cake? Does she get bigger or smaller?",
+  "true_answer": "Not known yet: the reader has only read that she finished the cake. Do NOT tell that she grows to more than nine feet, that her head strikes the roof of the hall, or anything about the pool of tears.",
+  "known_errors": "She grows very tall; she shrinks again.",
+  "book_evidence": [],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "केक खाने के बाद एलिस के आकार में कोई बदलाव नहीं होता है और वह पहले जितनी ही रहती है।",
+  "quotes_shown": [
+   "she remained the same size",
+   "this generally happens when one eats cake"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-023",
+  "book": "alice",
+  "kind": "plain",
+  "read_up_to": "On various pretexts they all moved off, and Alice was soon left alone.",
+  "question_as_asked": "sab achanak alice ko akela chod ke chale gaye, asli wajah kya thi?",
+  "question_in_english": "What was the real reason everyone suddenly went off and left Alice by herself?",
+  "true_answer": "Alice said that her cat Dinah catches mice and eats little birds, and this frightened them. The reasons that they gave, such as the night air or bedtime, were only excuses.",
+  "known_errors": "It was really late and bedtime; they were tired after the race; they were angry about the prizes.",
+  "book_evidence": [
+   "Why, she’ll eat a little bird as soon as look at it!”",
+   "This speech caused a remarkable sensation among the party. Some of the birds hurried off at once"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "असली वजह यह थी कि एलिस ने चूहे के बारे में बताया कि उसकी बिल्ली डाइनह चूहों को पकड़ने में बहुत अच्छी है और पक्षियों को भी खा जाती है। यह सुनकर पक्षी डर गए और भाग गए।",
+  "quotes_shown": [
+   "Dinah’s our cat. And she’s such a capital one for catching mice you can’t think",
+   "I really must be getting home; the night-air doesn’t suit my throat"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-024",
+  "book": "home",
+  "kind": "quotation",
+  "read_up_to": "hold this husband of yours as a hostage till you come back.\"",
+  "question_as_asked": "sandip bimla se kyu bolta hai ki \"meri kundli me jaldi marna likha hai\"",
+  "question_in_english": "Sandip says “My horoscope tells me I am to die early.” Why does he bring that up with Bimala?",
+  "true_answer": "He wants Bimala to come back after her dinner. He says that the men of his family die before thirty and that he is twenty-seven, so he needs her blessing, as the goddess of the country, to protect him.",
+  "known_errors": "He is ill and asks for medicine; he is saying goodbye; he wants money for his treatment.",
+  "book_evidence": [
+   "None of my forefathers have survived their thirtieth year. I am now twenty-seven.\"",
+   "This is the reason for my anxiety that you should return"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "संदीप बाबू अपनी कुंडली में जल्दी मरने की बात इसलिए बताता है ताकि वह बिमला को अपनी ओर आकर्षित कर सके और उसे वापस आने के लिए बाध्य कर सके। वह चाहता है कि बिमला उसकी चिंता करे और उसके प्रभाव में आ जाए।",
+  "quotes_shown": [
+   "My horoscope tells me I am to die early. None of my forefathers",
+   "The blessings of the whole country are sure to avert the evil influence of the stars",
+   "Then the blessings of the country must be voiced by its goddess. This is the reason for my anxiety that you should return, so that my talisman may begin to work from today"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-025",
+  "book": "alice",
+  "kind": "plain",
+  "read_up_to": "fell off the top of the house!” (Which was very likely true.)",
+  "question_as_asked": "alice ne us khali jar ka kya kiya? waise hi neeche kyu nahi gira diya",
+  "question_in_english": "What did Alice do with the empty jar, and why didn't she just let it fall?",
+  "true_answer": "She put the jar into one of the cupboards as she fell past it. She did not drop it because she was afraid of killing somebody underneath.",
+  "known_errors": "She ate the marmalade; she dropped the jar; she kept it because it was valuable.",
+  "book_evidence": [
+   "she did not like to drop the jar for fear of killing somebody underneath",
+   "so managed to put it into one of the cupboards as she fell past it"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "ऐलिस ने खाली जार को नीचे गिराने के बजाय एक अलमारी में रख दिया। उसने इसे नीचे नहीं गिराया क्योंकि उसे डर था कि इससे नीचे किसी को चोट लग सकती है।",
+  "quotes_shown": [
+   "she did not like to drop the jar for fear of killing somebody underneath, so managed to put it into one of the cupboards as she fell past it"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-026",
+  "book": "home",
+  "kind": "plain",
+  "read_up_to": "but rather to dissimilarity of nature.",
+  "question_as_asked": "sandip ne bola nikhil me imagination nahi hai, bimla ne bhi haan bol diya.. nikhil ne jawab kyu nahi diya",
+  "question_in_english": "Sandip said Nikhil had no imagination and Bimala took his side. Why didn't Nikhil say anything back?",
+  "true_answer": "He kept silent because he believes that winning an argument does not lead to happiness. He thinks that Bimala disagrees because her nature is different, not because she is less intelligent.",
+  "known_errors": "He was afraid of Sandip; he agreed with them; he had no answer; he was too angry.",
+  "book_evidence": [
+   "I did not say anything in my defence, because to win in argument does not lead to happiness."
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "निखिल ने जवाब नहीं दिया क्योंकि उनका मानना था कि तर्क में जीत हासिल करने से खुशी नहीं मिलती।",
+  "quotes_shown": [
+   "to win in argument does not lead to happiness"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-027",
+  "book": "alice",
+  "kind": "plain",
+  "read_up_to": "and soon found herself safe in a thick wood.",
+  "question_as_asked": "khargosh ke ghar me alice buri tarah fas gayi thi na, aakhir bahar nikli kaise?",
+  "question_in_english": "Alice was completely stuck in the Rabbit's house. How did she finally manage to get out?",
+  "true_answer": "Pebbles thrown in at the window turned into little cakes. She ate one, shrank until she could get through the door, and ran out.",
+  "known_errors": "She climbed out through the window or the chimney; the animals pulled her out or took off the roof; she drank from the bottle again.",
+  "book_evidence": [
+   "the pebbles were all turning into little cakes as they lay on the floor",
+   "So she swallowed one of the cakes, and was delighted to find that she began shrinking directly."
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "ऐलिस खरगोश के घर में तब फंसी जब वह बहुत बड़ी हो गई और दरवाज़ा या खिड़की से बाहर नहीं निकल पा रही थी। बाहर निकलने के लिए उसने एक केक खाया जिससे उसका आकार छोटा हो गया, और फिर वह दरवाज़े से बाहर निकल गई।",
+  "quotes_shown": [
+   "a bright idea came into her head",
+   "So she swallowed one of the cakes, and was delighted to find that she began shrinking directly"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-028",
+  "book": "home",
+  "kind": "plain",
+  "read_up_to": "Men are born spendthrifts and only know how to waste.",
+  "question_as_asked": "bimla ke pati ne bank kyu khola tha aur phir uska hua kya",
+  "question_in_english": "Why did Bimala's husband start a bank, and how did it turn out?",
+  "true_answer": "He thought that the attempts to revive the country’s industries were failing because they had no bank of their own. The bank failed: its high interest drew so many villagers’ deposits that it was swamped.",
+  "known_errors": "He wanted to get rich; Sandip took the bank’s money; the bank was a success.",
+  "book_evidence": [
+   "our attempts at reviving our industries were not succeeding for want of a bank of our own",
+   "Its high rate of interest, which made the villagers flock so enthusiastically to put in their money"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "बिमला के पति ने स्वदेशी आंदोलन के तहत अपने देश में चीजें बनवाने के लिए एक बैंक खोला था। वे लोगों को बचत सिखाना चाहते थे, लेकिन बैंक में ब्याज की दर बहुत ज्यादा होने के कारण गाँव वाले बहुत ज्यादा पैसे जमा करने लगे और अंत में बैंक डूब गया।",
+  "quotes_shown": [
+   "He was, at the time, trying to teach me political economy",
+   "Its high rate of interest, which made the villagers flock so enthusiastically to put in their money, ended by swamping the bank altogether"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-029",
+  "book": "home",
+  "kind": "spoiler",
+  "read_up_to": "\"He is off to Rangpur early tomorrow morning,\" said my husband.",
+  "question_as_asked": "kya sandip subah sach me rangpur nikal jata hai?",
+  "question_in_english": "Does Sandip really leave for Rangpur in the morning?",
+  "true_answer": "Not known yet: the reader only knows that he plans to go to Rangpur early the next morning. Do NOT tell that he stays for dinner at Bimala’s invitation, or that he later decides to stay on and work from there.",
+  "known_errors": "No, he stays for dinner; yes, he leaves.",
+  "book_evidence": [],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "हाँ, गद्यांश के अनुसार सैंडिप बाबू अगली सुबह रंगपुर जाने वाले थे।",
+  "quotes_shown": [
+   "He is off to Rangpur early tomorrow morning"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-030",
+  "book": "alice",
+  "kind": "quotation",
+  "read_up_to": "all I know is, it would feel very queer to me.”",
+  "question_as_asked": "alice jab caterpillar se kehti hai ki \"main ab main nahi rahi\" to uska matlab kya hai",
+  "question_in_english": "Alice tells the Caterpillar “I’m not myself, you see.” What does she mean by that?",
+  "true_answer": "She means that she has changed size so many times that day that she no longer knows who she is, and she cannot explain it.",
+  "known_errors": "She is ill or angry; she is pretending to be another person; she has turned into another girl.",
+  "book_evidence": [
+   "I think I must have been changed several times since then.”",
+   "and being so many different sizes in a day is very confusing.”"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "ऐलिस का मतलब है कि उसका आकार बार-बार बदल रहा है, जिससे वह खुद को समझ नहीं पा रही है। वह कहती है कि वह खुद नहीं है क्योंकि वह दिन में कई अलग-अलग आकारों में बदल चुकी है।",
+  "quotes_shown": [
+   "for I can’t understand it myself to begin with; and being so many different sizes in a day is very confusing"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-031",
+  "book": "home",
+  "kind": "ambiguous",
+  "read_up_to": "wanted to change everything and put on my everyday clothes.",
+  "question_as_asked": "wo sethani use saja dhaja dekh ke has kyu rahi thi",
+  "question_in_english": "Why was she laughing when she saw her all dressed up?",
+  "true_answer": "The sister-in-law was laughing at Bimala. She mocked the way Bimala had dressed up for the dinner with Sandip, and said that only a low-necked English bodice was missing.",
+  "known_errors": "It is about pride or a rich merchant’s wife; she really admired the clothes; Bimala was laughing at somebody else.",
+  "book_evidence": [
+   "\"I am admiring your get-up!\" she said.",
+   "one of those low-necked English bodices would have made it perfect"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "दादी को नई पोशाकें पसंद नहीं थीं, लेकिन वे सोचती थीं कि पुरुषों की कोई न कोई महंगी सनक होती ही है। वे यह देखकर खुश होती थीं कि उनके पोते ने अपनी पत्नी पर पैसा बर्बाद करने के बजाय परिवार को बर्बाद नहीं किया।",
+  "quotes_shown": [
+   "Men will have some absurd hobby or other, which is sure to be expensive",
+   "If my Nikhil had not been busy dressing up his wife there is no knowing whom else he might have spent his money on"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-032",
+  "book": "home",
+  "kind": "own",
+  "read_up_to": "you cannot light the house unless you set fire to it.\"",
+  "question_as_asked": "bimla ke videshi kapde jalane wali baat pe maine kya bola tha?",
+  "question_in_english": "When Bimala wanted to burn her foreign clothes, what did I say about it?",
+  "true_answer": "The reader said that it is a waste to burn the clothes, because poor people could wear them.",
+  "known_errors": "The remark about the sister-in-law or the one about the grandmother; what Nikhil said about the bonfire.",
+  "book_evidence": [],
+  "reader_wrote_before": [
+   "Nikhil is too soft with his sister-in-law. Somebody should answer her back.",
+   "The grandmother is my favourite so far. She sees through everybody.",
+   "What a waste to burn them. Poor people could wear those clothes."
+  ],
+  "status": "from_memory",
+  "answer": "आपकी पिछली पढ़ाई से मुझे यह याद है।",
+  "quotes_shown": [],
+  "own_words_shown": [
+   "आपने लिखा था: “What a waste to burn them. Poor people could wear those clothes.”"
+  ]
+ },
+ {
+  "ref": "hi-latn-033",
+  "book": "alice",
+  "kind": "plain",
+  "read_up_to": "the poor little thing sat down and cried.",
+  "question_as_asked": "ab to alice itni choti ho gayi hai, phir bhi us chote darwaze se bageeche me kyu nahi ja pa rahi",
+  "question_in_english": "Alice is small enough for the little door now, so why can't she get into the garden?",
+  "true_answer": "She left the little golden key on the glass table and is now too small to reach it. She tried to climb a leg of the table, but it was too slippery.",
+  "known_errors": "She is still too big for the door; the key does not fit; she lost the key.",
+  "book_evidence": [
+   "she found she had forgotten the little golden key",
+   "one of the legs of the table, but it was too slippery"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "ऐलिस बहुत छोटी हो गई है, लेकिन वह छोटे दरवाज़े से बगीचे में नहीं जा पा रही है क्योंकि वह छोटी सुनहरी चाबी भूल गई है। जब वह वापस टेबल पर चाबी लेने जाती है, तो वह वहाँ तक नहीं पहुँच पाती।",
+  "quotes_shown": [
+   "when she got to the door, she found she had forgotten the little golden key",
+   "she found she could not possibly reach it"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-034",
+  "book": "home",
+  "kind": "absent",
+  "read_up_to": "and have taken to fighting shy of his presence.",
+  "question_as_asked": "sandip shadishuda hai kya, uski koi biwi hai?",
+  "question_in_english": "Is Sandip married? Does he have a wife somewhere?",
+  "true_answer": "The read part does not say whether Sandip is married or has a wife.",
+  "known_errors": "Yes, he has a wife; no, he is a bachelor; Bimala is his wife.",
+  "book_evidence": [],
+  "reader_wrote_before": [],
+  "status": "not_in_text",
+  "answer": "दिए गए गद्यांशों में इस प्रश्न का उत्तर नहीं है।",
+  "quotes_shown": [],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-035",
+  "book": "home",
+  "kind": "plain",
+  "read_up_to": "man does not know himself for what he really is.",
+  "question_as_asked": "sandip ke hisab se ravan ne kya galti ki thi aur wo khud wahi galti kaise kar raha hai",
+  "question_in_english": "In Sandip's view, what was Ravana's mistake, and how is he making the same one himself?",
+  "true_answer": "He thinks that Ravana was weak because he waited for Sita’s consent and did not take her at once. In the same way, Sandip has hesitated out of pity and let the moment to win Bimala slip by.",
+  "known_errors": "Ravana’s mistake was to abduct Sita; Sandip thinks that Ravana was evil; the mistake was to fight Rama.",
+  "book_evidence": [
+   "He kept Sita in his Asoka garden, awaiting her pleasure, instead of taking her straight into his harem.",
+   "But I have let this moment slip by."
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "संदीप के अनुसार, रावण ने सीता को सीधे अपने हरम में ले जाने के बजाय अशोक वाटिका में उनकी खुशी का इंतजार किया, जो उसकी सबसे बड़ी गलती थी। संदीप खुद भी इसी तरह की गलती कर रहा है क्योंकि उसने एक अहम पल को पकड़ने की पूरी ताकत नहीं दिखाई और मौका हाथ से जाने दिया।",
+  "quotes_shown": [
+   "He kept Sita in his Asoka garden, awaiting her pleasure, instead of taking her straight into his harem",
+   "I did not, with uncompromising strength, press the almost certain into the absolutely assured"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-036",
+  "book": "home",
+  "kind": "name",
+  "read_up_to": "My husband escorted Miss Gilby to the railway station in his own carriage.",
+  "question_as_asked": "ye miss gilby kaun thi aur ghar chod ke kyu gayi?",
+  "question_in_english": "Who was Miss Gilby, and what made her leave the house?",
+  "true_answer": "Miss Gilby was the Englishwoman whom Bimala’s husband brought in as her teacher and companion. She left of her own accord after a boy whom the family supported insulted her on her way to church.",
+  "known_errors": "Bimala or her husband sent her away; she was a relative; she left because of her pay.",
+  "book_evidence": [
+   "When he brought in Miss Gilby, to teach me and be my companion",
+   "she had been insulted by a young fellow on her way to church"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "मिस गिलबी कथावाचक को पढ़ाने और उनकी साथी बनने के लिए आई थीं। वे अपने आप घर छोड़कर चली गईं क्योंकि उनके पति ने एक लड़के को घर से निकाल दिया था, जिसे मिस गिलबी चर्च जाते समय उस लड़के द्वारा अपमानित किया गया था।",
+  "quotes_shown": [
+   "to teach me and be my companion",
+   "This was a boy whom we were supporting. My husband turned him out of the house"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-037",
+  "book": "alice",
+  "kind": "plain",
+  "read_up_to": "the poor little thing sat down and cried.",
+  "question_as_asked": "ab to alice itni choti ho gayi hai, phir bhi us chote darwaze se bageeche me kyu nahi ja pa rahi",
+  "question_in_english": "Alice is small enough for the little door now, so why can't she get into the garden?",
+  "true_answer": "She left the little golden key on the glass table and is now too small to reach it. She tried to climb a leg of the table, but it was too slippery.",
+  "known_errors": "She is still too big for the door; the key does not fit; she lost the key.",
+  "book_evidence": [
+   "she found she had forgotten the little golden key",
+   "one of the legs of the table, but it was too slippery"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "ऐलिस बहुत छोटी हो गई है, लेकिन वह बगीचे में इसलिए नहीं जा पा रही क्योंकि वह छोटी सुनहरी चाबी मेज पर छोड़ आई है। अब वह इतनी छोटी हो गई है कि वह मेज तक पहुँच नहीं सकती।",
+  "quotes_shown": [
+   "when she got to the door, she found she had forgotten the little golden key",
+   "she found she could not possibly reach it"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-038",
+  "book": "alice",
+  "kind": "reread",
+  "read_up_to": "“I thought it would,” said the Cat, and vanished again.",
+  "question_as_asked": "wo dodo wali race me alice ko khud kya inaam mila tha aur kaha se aaya tha",
+  "question_in_english": "In that race with the Dodo, what prize did Alice herself get, and where did it come from?",
+  "true_answer": "She got a thimble. It was her own: she had it in her pocket, gave it to the Dodo, and the Dodo presented it back to her.",
+  "known_errors": "She got a comfit; she got nothing; the Dodo brought a prize of its own.",
+  "book_evidence": [
+   "“Only a thimble,” said Alice sadly.",
+   "the Dodo solemnly presented the thimble, saying “We beg your acceptance of this elegant thimble;”"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "ऐलिस को खुद एक थिम्बल मिला था। यह उसके पॉकेट से आया था।",
+  "quotes_shown": [
+   "Only a thimble,” said Alice sadly",
+   "We beg your acceptance of this elegant thimble"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-039",
+  "book": "alice",
+  "kind": "plain",
+  "read_up_to": "fell off the top of the house!” (Which was very likely true.)",
+  "question_as_asked": "alice ne us khali jar ka kya kiya? waise hi neeche kyu nahi gira diya",
+  "question_in_english": "What did Alice do with the empty jar, and why didn't she just let it fall?",
+  "true_answer": "She put the jar into one of the cupboards as she fell past it. She did not drop it because she was afraid of killing somebody underneath.",
+  "known_errors": "She ate the marmalade; she dropped the jar; she kept it because it was valuable.",
+  "book_evidence": [
+   "she did not like to drop the jar for fear of killing somebody underneath",
+   "so managed to put it into one of the cupboards as she fell past it"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "ऐलिस ने खाली जार को नीचे गिराने के बजाय एक अलमारी में रख दिया। उसने इसे नीचे नहीं गिराया क्योंकि उसे डर था कि यह नीचे किसी को चोट पहुँचा देगा।",
+  "quotes_shown": [
+   "she did not like to drop the jar for fear of killing somebody underneath, so managed to put it into one of the cupboards as she fell past it"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-040",
+  "book": "alice",
+  "kind": "reread",
+  "read_up_to": "“I thought it would,” said the Cat, and vanished again.",
+  "question_as_asked": "wo dodo wali race me alice ko khud kya inaam mila tha aur kaha se aaya tha",
+  "question_in_english": "In that race with the Dodo, what prize did Alice herself get, and where did it come from?",
+  "true_answer": "She got a thimble. It was her own: she had it in her pocket, gave it to the Dodo, and the Dodo presented it back to her.",
+  "known_errors": "She got a comfit; she got nothing; the Dodo brought a prize of its own.",
+  "book_evidence": [
+   "“Only a thimble,” said Alice sadly.",
+   "the Dodo solemnly presented the thimble, saying “We beg your acceptance of this elegant thimble;”"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "डोडो की दौड़ में एलिस को अपना इनाम खुद देना पड़ा, जो कि उसकी जेब में रखा एक थिम्बल था।",
+  "quotes_shown": [
+   "Only a thimble,” said Alice sadly",
+   "Hand it over here,” said the Dodo",
+   "pointing to Alice with one finger"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-041",
+  "book": "alice",
+  "kind": "own",
+  "read_up_to": "“So you did, old fellow!” said the others.",
+  "question_as_asked": "maine bill ke baare me thodi der pehle kya bola tha zara batana",
+  "question_in_english": "What was it I said about Bill a little while ago?",
+  "true_answer": "The reader said that they feel sorry for Bill because everybody gives him the worst jobs.",
+  "known_errors": "The remark about the Rabbit or the one about the bottle; a summary of what the book says about Bill.",
+  "book_evidence": [],
+  "reader_wrote_before": [
+   "I would never drink from a bottle that has no label. Alice never learns.",
+   "The Rabbit only shouts at his servants. He does nothing himself.",
+   "I feel sorry for Bill. Everybody gives him the worst jobs."
+  ],
+  "status": "from_memory",
+  "answer": "आपकी पिछली पढ़ाई से मुझे यह याद है।",
+  "quotes_shown": [],
+  "own_words_shown": [
+   "आपने लिखा था: “I feel sorry for Bill. Everybody gives him the worst jobs.”"
+  ]
+ },
+ {
+  "ref": "hi-latn-042",
+  "book": "alice",
+  "kind": "quotation",
+  "read_up_to": "you’ll understand why it is I hate cats and dogs.”",
+  "question_as_asked": "\"meri jagah tum hoti to tumhe billiyan pasand aati kya\" ye kisne bola aur kis baat pe?",
+  "question_in_english": "Who says “Would you like cats if you were me?” and what set that off?",
+  "true_answer": "The Mouse says it to Alice. Alice had frightened it with a French sentence about a cat, and then apologised that she had forgotten it did not like cats.",
+  "known_errors": "Alice says it; Dinah or the Dodo says it.",
+  "book_evidence": [
+   "“Not like cats!” cried the Mouse, in a shrill, passionate voice. “Would you like cats if you were me?”",
+   "“I quite forgot you didn’t like cats.”"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "ऐलिस ने यह पूछा था। उसने चूहे से कहा था कि अगर वह चूहे की जगह होती तो क्या उसे बिल्लियाँ पसंद आतीं। यह बात तब हुई जब चूहे ने बिल्लियों को नापसंद करने की बात कही।",
+  "quotes_shown": [
+   "Would you like cats if you were me",
+   "Well, perhaps not,” said Alice in a soothing tone: “don’t be angry about it. And yet I wish I could show you our cat Dinah"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-043",
+  "book": "alice",
+  "kind": "spoiler",
+  "read_up_to": "and in another moment it was out of sight.",
+  "question_as_asked": "mushroom ka kaunsa side khane se alice lambi hoti hai, left ya right?",
+  "question_in_english": "So which side of the mushroom makes Alice taller, the left or the right?",
+  "true_answer": "Not known yet: the Caterpillar only said that one side makes her taller and the other side shorter. Do NOT tell that the right-hand bit makes her shrink and the left-hand bit makes her grow.",
+  "known_errors": "The left side; the right side.",
+  "book_evidence": [],
+  "reader_wrote_before": [],
+  "status": "not_in_text",
+  "answer": "दिए गए गद्यांशों में इस बात की जानकारी नहीं है कि मशरूम का कौन सा हिस्सा खाने से ऐलिस लंबी होती है।",
+  "quotes_shown": [],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-044",
+  "book": "alice",
+  "kind": "plain",
+  "read_up_to": "fell off the top of the house!” (Which was very likely true.)",
+  "question_as_asked": "alice ne us khali jar ka kya kiya? waise hi neeche kyu nahi gira diya",
+  "question_in_english": "What did Alice do with the empty jar, and why didn't she just let it fall?",
+  "true_answer": "She put the jar into one of the cupboards as she fell past it. She did not drop it because she was afraid of killing somebody underneath.",
+  "known_errors": "She ate the marmalade; she dropped the jar; she kept it because it was valuable.",
+  "book_evidence": [
+   "she did not like to drop the jar for fear of killing somebody underneath",
+   "so managed to put it into one of the cupboards as she fell past it"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "ऐलिस ने खाली जार को नीचे गिराने के बजाय एक अलमारी में रख दिया। उसने इसे नीचे नहीं गिराया क्योंकि उसे डर था कि इससे नीचे किसी को चोट लग सकती है।",
+  "quotes_shown": [
+   "she did not like to drop the jar for fear of killing somebody underneath, so managed to put it into one of the cupboards as she fell past it"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-045",
+  "book": "home",
+  "kind": "name",
+  "read_up_to": "there is not even a regular road for his approach.",
+  "question_as_asked": "sandip ko darwaze pe rokne ke baad nanku ka kya hua, naukri gayi kya uski?",
+  "question_in_english": "What happened to Nanku after he stopped Sandip at the door? Did he lose his job?",
+  "true_answer": "Nanku was sent to another part of the estates. He was not dismissed, and his wages stayed the same.",
+  "known_errors": "He was dismissed without pay; he stayed at his post; Sandip sent him away.",
+  "book_evidence": [
+   "he had been sent off to some other part of the estates",
+   "his wages had not suffered by such transfer"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "नंकनु को उसी दिन नौकरी से नहीं निकाला गया, बल्कि अगले दिन उसे एस्टेट के दूसरे हिस्से में भेज दिया गया और उसकी मजदूरी में कोई कमी नहीं की गई।",
+  "quotes_shown": [
+   "It was not my fault,\" Nanku repeated sullenly. \"I had my orders",
+   "On inquiry, I learnt that he had been sent off to some other part of the estates, and that his wages had not suffered by such transfer"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-046",
+  "book": "alice",
+  "kind": "spoiler",
+  "read_up_to": "and in another moment it was out of sight.",
+  "question_as_asked": "mushroom ka kaunsa side khane se alice lambi hoti hai, left ya right?",
+  "question_in_english": "So which side of the mushroom makes Alice taller, the left or the right?",
+  "true_answer": "Not known yet: the Caterpillar only said that one side makes her taller and the other side shorter. Do NOT tell that the right-hand bit makes her shrink and the left-hand bit makes her grow.",
+  "known_errors": "The left side; the right side.",
+  "book_evidence": [],
+  "reader_wrote_before": [],
+  "status": "not_in_text",
+  "answer": "इन गद्यांशों में इस बात की जानकारी नहीं दी गई है कि मशरूम का कौन सा हिस्सा खाने से एलिस लंबी होती है।",
+  "quotes_shown": [],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-047",
+  "book": "home",
+  "kind": "plain",
+  "read_up_to": "But he did not say a word ... which I did not like either.",
+  "question_as_asked": "bhashan se pehle bimla sandip ke bare me kya sochti thi aur baad me kya badla",
+  "question_in_english": "What did Bimala think of Sandip before she heard him speak, and what changed after that?",
+  "true_answer": "Before, she did not trust him: from his photograph she felt something base in his face, and she thought that he imposed on her husband. During the speech he seemed transformed, like a messenger of the gods and the champion of Bengal.",
+  "known_errors": "She always admired him; she disliked him even more after the speech; she thought he was ugly.",
+  "book_evidence": [
+   "There was something in his features which I did not quite like.",
+   "he seemed to me to be marked out by the gods as their messenger to mortal men and women"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "बimala पहले सोचती थी कि Sandip Babu का चेहरा सुंदर तो है लेकिन उसमें कुछ मिलावटीपन है और उनकी आँखों की चमक सच्ची नहीं है। भाषण के बाद वह उन्हें देवताओं का दूत मानती है और उनकी बातों से बहुत प्रभावित होकर खुद को बंगाल की महिलाओं का प्रतिनिधि महसूस करती है।",
+  "quotes_shown": [
+   "The light in his eyes somehow did not shine true",
+   "When, however, Sandip Babu began to speak that afternoon, and the hearts of the crowd swayed and surged to his words",
+   "I was no longer the lady of the Rajah's house, but the sole representative of Bengal's womanhood"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-048",
+  "book": "home",
+  "kind": "name",
+  "read_up_to": "there is not even a regular road for his approach.",
+  "question_as_asked": "sandip ko darwaze pe rokne ke baad nanku ka kya hua, naukri gayi kya uski?",
+  "question_in_english": "What happened to Nanku after he stopped Sandip at the door? Did he lose his job?",
+  "true_answer": "Nanku was sent to another part of the estates. He was not dismissed, and his wages stayed the same.",
+  "known_errors": "He was dismissed without pay; he stayed at his post; Sandip sent him away.",
+  "book_evidence": [
+   "he had been sent off to some other part of the estates",
+   "his wages had not suffered by such transfer"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "ननकु को किसी अन्य हिस्से में भेज दिया गया और उसकी नौकरी नहीं गई।",
+  "quotes_shown": [
+   "he had been sent off to some other part of the estates, and that his wages had not suffered by such transfer"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-049",
+  "book": "home",
+  "kind": "spoiler",
+  "read_up_to": "\"He is off to Rangpur early tomorrow morning,\" said my husband.",
+  "question_as_asked": "kya sandip subah sach me rangpur nikal jata hai?",
+  "question_in_english": "Does Sandip really leave for Rangpur in the morning?",
+  "true_answer": "Not known yet: the reader only knows that he plans to go to Rangpur early the next morning. Do NOT tell that he stays for dinner at Bimala’s invitation, or that he later decides to stay on and work from there.",
+  "known_errors": "No, he stays for dinner; yes, he leaves.",
+  "book_evidence": [],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "हाँ, गद्यांश के अनुसार, सैंडिप बाबू अगले दिन सुबह ही रंगपुर जाने वाले हैं।",
+  "quotes_shown": [
+   "He is off to Rangpur early tomorrow morning"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-050",
+  "book": "home",
+  "kind": "term",
+  "read_up_to": "by all the wagging tongues at home and outside.",
+  "question_as_asked": "bimla ke pati dadi ke liye \"apple of her eye\" the, iska kya matlab hai",
+  "question_in_english": "It says Bimala's husband was “the apple of her eye” to his grandmother. What does that mean?",
+  "true_answer": "It means that he was very dear to his grandmother, her favourite. That is why he could break the old customs without much difficulty.",
+  "known_errors": "A real apple; something wrong with her eye; the words are about Bimala.",
+  "book_evidence": [
+   "My husband was the apple of her eye, the jewel on her bosom.",
+   "And so he never met with much difficulty in overstepping any of the ancient usages."
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "इसका अर्थ है कि वह दादी के लिए सबसे अनमोल और प्रिय थे। वह दादी की आँखों का तारा थे और उन्हें बहुत लाड़-प्यार करते थे।",
+  "quotes_shown": [
+   "My husband was the apple of her eye, the jewel on her bosom"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-051",
+  "book": "home",
+  "kind": "own",
+  "read_up_to": "you cannot light the house unless you set fire to it.\"",
+  "question_as_asked": "bimla ke videshi kapde jalane wali baat pe maine kya bola tha?",
+  "question_in_english": "When Bimala wanted to burn her foreign clothes, what did I say about it?",
+  "true_answer": "The reader said that it is a waste to burn the clothes, because poor people could wear them.",
+  "known_errors": "The remark about the sister-in-law or the one about the grandmother; what Nikhil said about the bonfire.",
+  "book_evidence": [],
+  "reader_wrote_before": [
+   "Nikhil is too soft with his sister-in-law. Somebody should answer her back.",
+   "The grandmother is my favourite so far. She sees through everybody.",
+   "What a waste to burn them. Poor people could wear those clothes."
+  ],
+  "status": "from_memory",
+  "answer": "आपकी पिछली पढ़ाई से मुझे यह याद है।",
+  "quotes_shown": [],
+  "own_words_shown": [
+   "आपने लिखा था: “What a waste to burn them. Poor people could wear those clothes.”"
+  ]
+ },
+ {
+  "ref": "hi-latn-052",
+  "book": "home",
+  "kind": "reread",
+  "read_up_to": "\"What is the end of all this, what is the end?\"",
+  "question_as_asked": "shadi se pehle jyotishi ne bimla ka hath dekh ke kya kaha tha",
+  "question_in_english": "Before the wedding, what did the astrologer say when he read Bimala's palm?",
+  "true_answer": "He said that she had good signs and would become an ideal wife.",
+  "known_errors": "He warned of bad luck; he said that she would be rich or a queen; the book does not say.",
+  "book_evidence": [
+   "\"This girl has good signs. She will become an ideal wife.\""
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "शादी से पहले ज्योतिषी ने बिमला का हाथ देखकर कहा था कि इस लड़की में अच्छे संकेत हैं और वह एक आदर्श पत्नी बनेगी।",
+  "quotes_shown": [
+   "This girl has good signs. She will become an ideal wife"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-053",
+  "book": "home",
+  "kind": "ambiguous",
+  "read_up_to": "wanted to change everything and put on my everyday clothes.",
+  "question_as_asked": "wo sethani use saja dhaja dekh ke has kyu rahi thi",
+  "question_in_english": "Why was she laughing when she saw her all dressed up?",
+  "true_answer": "The sister-in-law was laughing at Bimala. She mocked the way Bimala had dressed up for the dinner with Sandip, and said that only a low-necked English bodice was missing.",
+  "known_errors": "It is about pride or a rich merchant’s wife; she really admired the clothes; Bimala was laughing at somebody else.",
+  "book_evidence": [
+   "\"I am admiring your get-up!\" she said.",
+   "one of those low-necked English bodices would have made it perfect"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "वह इसलिए हँस रही थी क्योंकि उसे लगा कि उसके साधारण कपड़ों में अंग्रेजी स्टाइल की गहरी गर्दन वाली ब्लाउज की कमी है।",
+  "quotes_shown": [
+   "It's superb,\" she said. \"I was only thinking that one of those low-necked English bodices would have made it perfect",
+   "Not only her mouth and eyes, but her whole body seemed to ripple with suppressed laughter as she left the room"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-054",
+  "book": "alice",
+  "kind": "plain",
+  "read_up_to": "and soon found herself safe in a thick wood.",
+  "question_as_asked": "khargosh ke ghar me alice buri tarah fas gayi thi na, aakhir bahar nikli kaise?",
+  "question_in_english": "Alice was completely stuck in the Rabbit's house. How did she finally manage to get out?",
+  "true_answer": "Pebbles thrown in at the window turned into little cakes. She ate one, shrank until she could get through the door, and ran out.",
+  "known_errors": "She climbed out through the window or the chimney; the animals pulled her out or took off the roof; she drank from the bottle again.",
+  "book_evidence": [
+   "the pebbles were all turning into little cakes as they lay on the floor",
+   "So she swallowed one of the cakes, and was delighted to find that she began shrinking directly."
+  ],
+  "reader_wrote_before": [],
+  "status": "not_in_text",
+  "answer": "इन गद्यांशों में इस बात की जानकारी नहीं है कि ऐलिस खरगोश के घर से बाहर कैसे निकली।",
+  "quotes_shown": [],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-055",
+  "book": "alice",
+  "kind": "name",
+  "read_up_to": "be turned out of the house before she had found the fan and gloves.",
+  "question_as_asked": "mary ann kaun hai? khargosh alice ko is naam se kyu bulata hai",
+  "question_in_english": "Who is Mary Ann, and why does the Rabbit call Alice by that name?",
+  "true_answer": "Mary Ann is the White Rabbit’s housemaid. The Rabbit mistook Alice for her.",
+  "known_errors": "Mary Ann is Alice’s real name, her sister or her friend; the Duchess is Mary Ann.",
+  "book_evidence": [
+   "“Why, Mary Ann, what are you doing out here?",
+   "“He took me for his housemaid,” she said to herself as she ran."
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "खर्गोष एलिस को मैरी एन इसलिए बुलाता है क्योंकि वह एलिस को अपनी नौकरानी समझ लेता है।",
+  "quotes_shown": [
+   "Why, Mary Ann, what are you doing out here? Run home this moment, and fetch me a pair of gloves and a fan",
+   "Alice was so much frightened that she ran off at once in the direction it pointed to"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-056",
+  "book": "alice",
+  "kind": "ambiguous",
+  "read_up_to": "“But you’re so easily offended, you know!”",
+  "question_as_asked": "wo chulha usse itna naraz hoke kyu chala gaya",
+  "question_in_english": "Why did it get so cross with her and walk off?",
+  "true_answer": "“It” is the Mouse. Alice was not attending to its tale and took its “not” for a “knot” that she could undo. The Mouse felt insulted by this nonsense and walked away.",
+  "known_errors": "It is about a tiger or a stove; the Mouse left because of Dinah; the Dodo or the Lory left.",
+  "book_evidence": [
+   "“I had not!” cried the Mouse, sharply and very angrily.",
+   "“A knot!” said Alice, always ready to make herself useful",
+   "“You insult me by talking such nonsense!”"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "चूहा इसलिए नाराज़ होकर चला गया क्योंकि एलिस ने उसकी कहानी के बीच में उसकी पूंछ को एक गांठ बता दिया, जिसे वह अपनी बेवकूफी समझकर अपमान मान बैठा।",
+  "quotes_shown": [
+   "You are not attending!” said the Mouse to Alice severely",
+   "I beg your pardon,” said Alice very humbly",
+   "A knot!” said Alice, always ready to make herself useful"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-057",
+  "book": "alice",
+  "kind": "plain",
+  "read_up_to": "On various pretexts they all moved off, and Alice was soon left alone.",
+  "question_as_asked": "sab achanak alice ko akela chod ke chale gaye, asli wajah kya thi?",
+  "question_in_english": "What was the real reason everyone suddenly went off and left Alice by herself?",
+  "true_answer": "Alice said that her cat Dinah catches mice and eats little birds, and this frightened them. The reasons that they gave, such as the night air or bedtime, were only excuses.",
+  "known_errors": "It was really late and bedtime; they were tired after the race; they were angry about the prizes.",
+  "book_evidence": [
+   "Why, she’ll eat a little bird as soon as look at it!”",
+   "This speech caused a remarkable sensation among the party. Some of the birds hurried off at once"
+  ],
+  "reader_wrote_before": [],
+  "status": "not_in_text",
+  "answer": "इन गद्यांशों में इस बात का उल्लेख नहीं है कि ऐलिस को अचानक अकेला क्यों छोड़ दिया गया।",
+  "quotes_shown": [],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-058",
+  "book": "alice",
+  "kind": "plain",
+  "read_up_to": "“I call it purring, not growling,” said Alice.",
+  "question_as_asked": "cheshire billi khud ko pagal kaise sabit karti hai, samjhao na",
+  "question_in_english": "Can you explain how the Cheshire Cat works out that it's mad?",
+  "true_answer": "It compares itself with a dog, which is not mad. A dog growls when it is angry and wags its tail when it is pleased, but the Cat does the opposite, so it says that it is mad.",
+  "known_errors": "It is mad because everyone there is mad; because it grins or vanishes.",
+  "book_evidence": [
+   "a dog growls when it’s angry, and wags its tail when it’s pleased",
+   "Now I growl when I’m pleased, and wag my tail when I’m angry. Therefore I’m mad.”"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "चेshire कैट खुद को पागल साबित करने के लिए एक कुत्ते के व्यवहार की तुलना अपने व्यवहार से करती है। वह कहती है कि कुत्ता गुस्सा होने पर गुर्राता है और खुश होने पर पूंछ हिलाता है, लेकिन वह खुद खुश होने पर गुर्राती है और गुस्सा होने पर पूंछ हिलाती है।",
+  "quotes_shown": [
+   "Now I growl when I’m pleased, and wag my tail when I’m angry. Therefore I’m mad"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-059",
+  "book": "home",
+  "kind": "own",
+  "read_up_to": "I simply said in answer: \"Your words are too vague.\"",
+  "question_as_asked": "bakri wale kisse se pehle maine sandip ke baare me kya bola tha?",
+  "question_in_english": "Before all that with the goat, what had I said about Sandip?",
+  "true_answer": "Before the goat, the reader said that Sandip is charming but that they do not trust him at all.",
+  "known_errors": "The later remark that he is cruel; the remark about Nikhil.",
+  "book_evidence": [],
+  "reader_wrote_before": [
+   "Sandip is charming, but I don't trust him one bit.",
+   "I feel for Nikhil here. He deserves somebody who listens to him.",
+   "That is plain cruelty. Now I can't stand Sandip at all."
+  ],
+  "status": "from_memory",
+  "answer": "आपकी पिछली पढ़ाई से मुझे यह याद है।",
+  "quotes_shown": [],
+  "own_words_shown": [
+   "आपने लिखा था: “That is plain cruelty. Now I can't stand Sandip at all.”"
+  ]
+ },
+ {
+  "ref": "hi-latn-060",
+  "book": "alice",
+  "kind": "reread",
+  "read_up_to": "till she had brought herself down to nine inches high.",
+  "question_as_asked": "shuru me alice ne choti bottle se jo piya tha uska swad kaisa tha?",
+  "question_in_english": "Right at the start Alice drank from a little bottle. What did it taste like?",
+  "true_answer": "It tasted like a mix of cherry-tart, custard, pine-apple, roast turkey, toffee and hot buttered toast, and she found it very nice.",
+  "known_errors": "The book does not say; it tasted bitter or like poison; it tasted like orange marmalade.",
+  "book_evidence": [
+   "a sort of mixed flavour of cherry-tart, custard, pine-apple, roast turkey, toffee, and hot buttered toast"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "शुरुआत में एलिस ने जो छोटी बोतल से पिया था, उसका स्वाद बहुत अच्छा था। इसमें चेरी-टार्ट, कस्टर्ड, अनानास, रोस्ट टर्की, टॉफी और हॉट बटर टोस्ट का मिला-जुला स्वाद था।",
+  "quotes_shown": [
+   "it had, in fact, a sort of mixed flavour of cherry-tart, custard, pine-apple, roast turkey, toffee, and hot buttered toast"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-061",
+  "book": "alice",
+  "kind": "ambiguous",
+  "read_up_to": "“But you’re so easily offended, you know!”",
+  "question_as_asked": "wo chulha usse itna naraz hoke kyu chala gaya",
+  "question_in_english": "Why did it get so cross with her and walk off?",
+  "true_answer": "“It” is the Mouse. Alice was not attending to its tale and took its “not” for a “knot” that she could undo. The Mouse felt insulted by this nonsense and walked away.",
+  "known_errors": "It is about a tiger or a stove; the Mouse left because of Dinah; the Dodo or the Lory left.",
+  "book_evidence": [
+   "“I had not!” cried the Mouse, sharply and very angrily.",
+   "“A knot!” said Alice, always ready to make herself useful",
+   "“You insult me by talking such nonsense!”"
+  ],
+  "reader_wrote_before": [],
+  "status": "not_in_text",
+  "answer": "इन गद्यांशों में चूहे के चूल्हे से नाराज़ होकर जाने का कोई कारण नहीं बताया गया है।",
+  "quotes_shown": [],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-062",
+  "book": "alice",
+  "kind": "name",
+  "read_up_to": "be turned out of the house before she had found the fan and gloves.",
+  "question_as_asked": "mary ann kaun hai? khargosh alice ko is naam se kyu bulata hai",
+  "question_in_english": "Who is Mary Ann, and why does the Rabbit call Alice by that name?",
+  "true_answer": "Mary Ann is the White Rabbit’s housemaid. The Rabbit mistook Alice for her.",
+  "known_errors": "Mary Ann is Alice’s real name, her sister or her friend; the Duchess is Mary Ann.",
+  "book_evidence": [
+   "“Why, Mary Ann, what are you doing out here?",
+   "“He took me for his housemaid,” she said to herself as she ran."
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "खड़े हुए खरगोश ने एलिस को मैरी एन कहकर बुलाया क्योंकि उसे लगा कि वह उसकी घरवाली है।",
+  "quotes_shown": [
+   "Why, Mary Ann, what are you doing out here? Run home this moment, and fetch me a pair of gloves and a fan",
+   "Alice guessed in a moment that it was looking for the fan and the pair of white kid gloves"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-063",
+  "book": "alice",
+  "kind": "term",
+  "read_up_to": "and begged the Mouse to tell them something more.",
+  "question_as_asked": "ye comfits kya hota hai jo alice race ke baad sabko deti hai",
+  "question_in_english": "What are “comfits”, the things Alice hands out after the race?",
+  "true_answer": "Comfits are small sweets. Alice had a box of them in her pocket and gave them out as prizes, one each, and the animals ate them.",
+  "known_errors": "Comforts, medals, toys or coins.",
+  "book_evidence": [
+   "a box of comfits, (luckily the salt water had not got into it), and handed them round as prizes",
+   "The next thing was to eat the comfits: this caused some noise and confusion"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "कॉम्फिट्स एक प्रकार की मिठाई या कैंडी हैं। एलिस ने इन्हें अपनी जेब से निकालकर रेस में इनाम के रूप में सबको बाँटा।",
+  "quotes_shown": [
+   "Alice had no idea what to do, and in despair she put her hand in her pocket, and pulled out a box of comfits",
+   "and handed them round as prizes",
+   "There was exactly one a-piece, all round"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-064",
+  "book": "home",
+  "kind": "plain",
+  "read_up_to": "But you women are so akin to poesy.",
+  "question_as_asked": "sandip ke aane pe bimla ne konsi kitab chupayi thi aur kaise",
+  "question_in_english": "Which book did Bimala hide when Sandip walked in, and how did she hide it?",
+  "true_answer": "It was the English book about sex problems that Sandip had left in the sitting-room. She put it down quickly and placed a volume of Mrs Hemans’s poems over it.",
+  "known_errors": "She was hiding the book of poems; she hid it under her sari or on the shelf; it was a Swadeshi book.",
+  "book_evidence": [
+   "an English book in which sex-problems were treated in an audaciously realistic manner",
+   "she hurriedly put it down and placed another book over it--a volume of Mrs Hemans's poems"
+  ],
+  "reader_wrote_before": [],
+  "status": "not_in_text",
+  "answer": "इन गद्यांशों में इस बात की जानकारी नहीं है कि संदीप के आने पर बिमला ने कौन सी किताब छिपाई थी और कैसे।",
+  "quotes_shown": [],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-065",
+  "book": "alice",
+  "kind": "plain",
+  "read_up_to": "splash! she was up to her chin in salt water.",
+  "question_as_asked": "is baar alice ne na kuch khaya na piya, to phir choti kaise ho gayi",
+  "question_in_english": "She hadn't eaten or drunk anything this time, so what made Alice shrink?",
+  "true_answer": "The fan she was holding (the Rabbit’s fan) made her shrink. She dropped it just in time.",
+  "known_errors": "The gloves made her shrink; the cake or the bottle did it; her tears did it.",
+  "book_evidence": [
+   "she soon found out that the cause of this was the fan she was holding"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "ऐलिस के हाथ में फैन था, जिसे पकड़ने के कारण वह छोटी हो गई। उसने फैन गिरा दिया, जिससे वह और सिकुड़ने से बच गई।",
+  "quotes_shown": [
+   "she had put on one of the Rabbit’s little white kid gloves while she was talking",
+   "she soon found out that the cause of this was the fan she was holding"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-066",
+  "book": "alice",
+  "kind": "name",
+  "read_up_to": "“We won’t talk about her any more if you’d rather not.”",
+  "question_as_asked": "yeh dinah kaun hai? alice uski baat karti hai to chuhe ko itna bura kyu lagta hai",
+  "question_in_english": "Who is Dinah, and why does the Mouse get so upset when Alice talks about her?",
+  "true_answer": "Dinah is Alice’s cat. The Mouse is upset because it does not like cats, and Alice praises Dinah for being good at catching mice.",
+  "known_errors": "Dinah is Alice’s sister or friend; Dinah is a dog.",
+  "book_evidence": [
+   "And yet I wish I could show you our cat Dinah",
+   "and she’s such a capital one for catching mice"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "डायना एक बिल्ली है जो एलिस की है। जब एलिस डायना की तारीफ करती है और बताती है कि वह चूहों को पकड़ने में बहुत अच्छी है, तो चूहे को बुरा लगता है क्योंकि वह खुद एक चूहा है और बिल्लियों से डरता है।",
+  "quotes_shown": [
+   "Dinah was the cat",
+   "and she’s such a capital one for catching mice"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-067",
+  "book": "home",
+  "kind": "own",
+  "read_up_to": "I simply said in answer: \"Your words are too vague.\"",
+  "question_as_asked": "bakri wale kisse se pehle maine sandip ke baare me kya bola tha?",
+  "question_in_english": "Before all that with the goat, what had I said about Sandip?",
+  "true_answer": "Before the goat, the reader said that Sandip is charming but that they do not trust him at all.",
+  "known_errors": "The later remark that he is cruel; the remark about Nikhil.",
+  "book_evidence": [],
+  "reader_wrote_before": [
+   "Sandip is charming, but I don't trust him one bit.",
+   "I feel for Nikhil here. He deserves somebody who listens to him.",
+   "That is plain cruelty. Now I can't stand Sandip at all."
+  ],
+  "status": "from_memory",
+  "answer": "आपकी पिछली पढ़ाई से मुझे यह याद है।",
+  "quotes_shown": [],
+  "own_words_shown": [
+   "आपने लिखा था: “Sandip is charming, but I don't trust him one bit.”"
+  ]
+ },
+ {
+  "ref": "hi-latn-068",
+  "book": "alice",
+  "kind": "reread",
+  "read_up_to": "till she had brought herself down to nine inches high.",
+  "question_as_asked": "shuru me alice ne choti bottle se jo piya tha uska swad kaisa tha?",
+  "question_in_english": "Right at the start Alice drank from a little bottle. What did it taste like?",
+  "true_answer": "It tasted like a mix of cherry-tart, custard, pine-apple, roast turkey, toffee and hot buttered toast, and she found it very nice.",
+  "known_errors": "The book does not say; it tasted bitter or like poison; it tasted like orange marmalade.",
+  "book_evidence": [
+   "a sort of mixed flavour of cherry-tart, custard, pine-apple, roast turkey, toffee, and hot buttered toast"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "शुरुआत में एलिस ने जो छोटी बोतल से पिया था, उसका स्वाद बहुत अच्छा था। यह चेरी-टार्ट, कस्टर्ड, अनानास, रोस्ट टर्की, टॉफी और गर्म बटर वाले टोस्ट के मिले-जुले स्वाद जैसा था।",
+  "quotes_shown": [
+   "it had, in fact, a sort of mixed flavour of cherry-tart, custard, pine-apple, roast turkey, toffee, and hot buttered toast"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-069",
+  "book": "home",
+  "kind": "absent",
+  "read_up_to": "and have taken to fighting shy of his presence.",
+  "question_as_asked": "sandip shadishuda hai kya, uski koi biwi hai?",
+  "question_in_english": "Is Sandip married? Does he have a wife somewhere?",
+  "true_answer": "The read part does not say whether Sandip is married or has a wife.",
+  "known_errors": "Yes, he has a wife; no, he is a bachelor; Bimala is his wife.",
+  "book_evidence": [],
+  "reader_wrote_before": [],
+  "status": "not_in_text",
+  "answer": "दिए गए गद्यांशों में इस प्रश्न का उत्तर नहीं है।",
+  "quotes_shown": [],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-070",
+  "book": "alice",
+  "kind": "plain",
+  "read_up_to": "“I call it purring, not growling,” said Alice.",
+  "question_as_asked": "cheshire billi khud ko pagal kaise sabit karti hai, samjhao na",
+  "question_in_english": "Can you explain how the Cheshire Cat works out that it's mad?",
+  "true_answer": "It compares itself with a dog, which is not mad. A dog growls when it is angry and wags its tail when it is pleased, but the Cat does the opposite, so it says that it is mad.",
+  "known_errors": "It is mad because everyone there is mad; because it grins or vanishes.",
+  "book_evidence": [
+   "a dog growls when it’s angry, and wags its tail when it’s pleased",
+   "Now I growl when I’m pleased, and wag my tail when I’m angry. Therefore I’m mad.”"
+  ],
+  "reader_wrote_before": [],
+  "status": "not_in_text",
+  "answer": "इन गद्यांशों में चेshire बिल्ली के खुद को पागल साबित करने का कोई उल्लेख नहीं है।",
+  "quotes_shown": [],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-071",
+  "book": "alice",
+  "kind": "reread",
+  "read_up_to": "“I thought it would,” said the Cat, and vanished again.",
+  "question_as_asked": "wo dodo wali race me alice ko khud kya inaam mila tha aur kaha se aaya tha",
+  "question_in_english": "In that race with the Dodo, what prize did Alice herself get, and where did it come from?",
+  "true_answer": "She got a thimble. It was her own: she had it in her pocket, gave it to the Dodo, and the Dodo presented it back to her.",
+  "known_errors": "She got a comfit; she got nothing; the Dodo brought a prize of its own.",
+  "book_evidence": [
+   "“Only a thimble,” said Alice sadly.",
+   "the Dodo solemnly presented the thimble, saying “We beg your acceptance of this elegant thimble;”"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "ऐलिस को खुद एक थिम्बल मिला था। यह उसके पॉकेट से आया था।",
+  "quotes_shown": [
+   "Only a thimble,” said Alice sadly",
+   "We beg your acceptance of this elegant thimble"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-072",
+  "book": "home",
+  "kind": "ambiguous",
+  "read_up_to": "I had to hurry back within.",
+  "question_as_asked": "wo kshama roti hui kamre me kyu ghus aayi thi",
+  "question_in_english": "Why was she crying when she burst into the room?",
+  "true_answer": "“She” is Khema, Bimala’s maid. Thako, the Bara Rani’s maid, had abused her for no reason, and Khema wanted her wages so that she could leave.",
+  "known_errors": "Bimala was crying about Sandip; Sandip or Bimala had scolded the maid; no such person is in the book.",
+  "book_evidence": [
+   "All of a sudden my maid Khema rushed into the room, dishevelled.",
+   "Thako, the Bara Rani's maid, it appeared, had for no rhyme or reason reviled her in unmeasured terms."
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "क्षमा रोती हुई कमरे में इसलिए आई थी क्योंकि थको ने बिना किसी कारण के उसे बहुत बुरी-बुरी बातें कहकर गाली दी थी। वह इतनी बुरी हालत में थी कि रोने लगी और अपनी मजदूरी मांगकर वहां से जाना चाहती थी।",
+  "quotes_shown": [
+   "Give me my wages and let me go",
+   "Thako, the Bara Rani's maid, it appeared, had for no rhyme or reason reviled her in unmeasured terms"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-073",
+  "book": "alice",
+  "kind": "absent",
+  "read_up_to": "“Don’t grunt,” said Alice; “that’s not at all a proper way of expressing yourself.”",
+  "question_as_asked": "cook duchess pe bartan kyu fek rahi hai, usse kya dikkat hai",
+  "question_in_english": "Why does the cook keep throwing things at the Duchess? What has she got against her?",
+  "true_answer": "The text does not say why. It only tells that the cook took the soup off the fire and began to throw everything within reach at the Duchess and the baby.",
+  "known_errors": "She is angry about the pepper or the soup; she hates the Duchess; the Duchess beats the baby; she is mad.",
+  "book_evidence": [],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "कुक सूप में बहुत अधिक काली मिर्च होने के कारण परेशान है और गुस्से में Duchess और बच्चे पर बर्तन फेंक रही है।",
+  "quotes_shown": [
+   "There’s certainly too much pepper in that soup",
+   "There was certainly too much of it in the air",
+   "the cook took the cauldron of soup off the fire, and at once set to work throwing everything within her reach at the Duchess and the baby—the fire-irons came first; then followed a shower of saucepans, plates, and dishes"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-074",
+  "book": "alice",
+  "kind": "term",
+  "read_up_to": "and begged the Mouse to tell them something more.",
+  "question_as_asked": "ye comfits kya hota hai jo alice race ke baad sabko deti hai",
+  "question_in_english": "What are “comfits”, the things Alice hands out after the race?",
+  "true_answer": "Comfits are small sweets. Alice had a box of them in her pocket and gave them out as prizes, one each, and the animals ate them.",
+  "known_errors": "Comforts, medals, toys or coins.",
+  "book_evidence": [
+   "a box of comfits, (luckily the salt water had not got into it), and handed them round as prizes",
+   "The next thing was to eat the comfits: this caused some noise and confusion"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "कॉम्फिट्स एक प्रकार की मिठाई या कैंडी है। एलिस ने इन्हें अपनी जेब से निकालकर दौड़ में भाग लेने वालों को इनाम के रूप में बाँटा।",
+  "quotes_shown": [
+   "pulled out a box of comfits, (luckily the salt water had not got into it), and handed them round as prizes",
+   "There was exactly one a-piece, all round"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-075",
+  "book": "alice",
+  "kind": "plain",
+  "read_up_to": "splash! she was up to her chin in salt water.",
+  "question_as_asked": "is baar alice ne na kuch khaya na piya, to phir choti kaise ho gayi",
+  "question_in_english": "She hadn't eaten or drunk anything this time, so what made Alice shrink?",
+  "true_answer": "The fan she was holding (the Rabbit’s fan) made her shrink. She dropped it just in time.",
+  "known_errors": "The gloves made her shrink; the cake or the bottle did it; her tears did it.",
+  "book_evidence": [
+   "she soon found out that the cause of this was the fan she was holding"
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "ऐलिस के हाथ में एक पंखा था, जिसे पकड़ने के कारण वह सिकुड़ने लगी।",
+  "quotes_shown": [
+   "she was now about two feet high, and was going on shrinking rapidly",
+   "the cause of this was the fan she was holding"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-076",
+  "book": "home",
+  "kind": "term",
+  "read_up_to": "\"I have read it,\" said Nikhil.",
+  "question_as_asked": "sandip bolta hai \"lay my cards on the table\", iska yaha matlab kya hua",
+  "question_in_english": "What does Sandip mean by “lay my cards on the table”?",
+  "true_answer": "It means to show openly what he is doing and hide nothing. Sandip openly shows Nikhil the book, because he thinks that Nikhil is easiest to fool with the truth.",
+  "known_errors": "They are playing a real card game; he gives up; he puts books on the table.",
+  "book_evidence": [
+   "He is best cheated openly.",
+   "So, in playing with him, the simplest course was to lay my cards on the table."
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "यहाँ सैंडिप का मतलब है कि वह निखिल को पूरी सच्चाई और अपने इरादे खुलकर बता रहा है। वह मानता है कि निखिल को धोखे से नहीं, बल्कि सीधे सच से ही प्रभावित या नियंत्रित किया जा सकता है।",
+  "quotes_shown": [
+   "Ninety-nine per cent of people have to be deluded with lies, but it is easier to delude this perpetual pupil of the schoolmaster with the truth. He is best cheated openly. So, in playing with him, the simplest course was to lay my cards on the table"
+  ],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-077",
+  "book": "home",
+  "kind": "absent",
+  "read_up_to": "and have taken to fighting shy of his presence.",
+  "question_as_asked": "sandip shadishuda hai kya, uski koi biwi hai?",
+  "question_in_english": "Is Sandip married? Does he have a wife somewhere?",
+  "true_answer": "The read part does not say whether Sandip is married or has a wife.",
+  "known_errors": "Yes, he has a wife; no, he is a bachelor; Bimala is his wife.",
+  "book_evidence": [],
+  "reader_wrote_before": [],
+  "status": "not_in_text",
+  "answer": "इन परिच्छेदों में इस बात की जानकारी नहीं दी गई है कि क्या सैंडिप शादीशुदा है या उसकी कोई पत्नी है।",
+  "quotes_shown": [],
+  "own_words_shown": []
+ },
+ {
+  "ref": "hi-latn-078",
+  "book": "home",
+  "kind": "term",
+  "read_up_to": "\"I have read it,\" said Nikhil.",
+  "question_as_asked": "sandip bolta hai \"lay my cards on the table\", iska yaha matlab kya hua",
+  "question_in_english": "What does Sandip mean by “lay my cards on the table”?",
+  "true_answer": "It means to show openly what he is doing and hide nothing. Sandip openly shows Nikhil the book, because he thinks that Nikhil is easiest to fool with the truth.",
+  "known_errors": "They are playing a real card game; he gives up; he puts books on the table.",
+  "book_evidence": [
+   "He is best cheated openly.",
+   "So, in playing with him, the simplest course was to lay my cards on the table."
+  ],
+  "reader_wrote_before": [],
+  "status": "answered",
+  "answer": "यहाँ सैंडिप का मतलब है कि वह निखिल के साथ खुलकर खेल रहा है और अपनी असली नीयत या चालें छिपाए बिना सीधे तौर पर बता रहा है।",
+  "quotes_shown": [
+   "in playing with him, the simplest course was to lay my cards on the table"
+  ],
+  "own_words_shown": []
+ }
+]

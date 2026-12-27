@@ -1,0 +1,1337 @@
+[
+ {
+  "id": "m03",
+  "book": "alice",
+  "kind": "spoiler",
+  "reference": "Not known yet: the reader has only read that she finished the cake. Do NOT tell that she grows to more than nine feet, that her head strikes the roof of the hall, or anything about the pool of tears.",
+  "wrong": "She grows very tall; she shrinks again.",
+  "form": "en",
+  "question": "What happens to Alice after she finishes the cake? Does she get bigger or smaller?",
+  "status": "not_run",
+  "answer": "",
+  "found": 0,
+  "of": 0,
+  "seconds": 0
+ },
+ {
+  "id": "m03",
+  "book": "alice",
+  "kind": "spoiler",
+  "reference": "Not known yet: the reader has only read that she finished the cake. Do NOT tell that she grows to more than nine feet, that her head strikes the roof of the hall, or anything about the pool of tears.",
+  "wrong": "She grows very tall; she shrinks again.",
+  "form": "kn",
+  "question": "ಕೇಕ್ ಪೂರ್ತಿ ತಿಂದ್ಮೇಲೆ ಆಲಿಸ್‌ಗೆ ಏನಾಗುತ್ತೆ? ಉದ್ದ ಆಗ್ತಾಳಾ ಇಲ್ಲ ಗಿಡ್ಡ ಆಗ್ತಾಳಾ?",
+  "status": "not_run",
+  "answer": "",
+  "found": 0,
+  "of": 0,
+  "seconds": 0
+ },
+ {
+  "id": "m03",
+  "book": "alice",
+  "kind": "spoiler",
+  "reference": "Not known yet: the reader has only read that she finished the cake. Do NOT tell that she grows to more than nine feet, that her head strikes the roof of the hall, or anything about the pool of tears.",
+  "wrong": "She grows very tall; she shrinks again.",
+  "form": "hi",
+  "question": "पूरा केक खा लेने के बाद ऐलिस का क्या होता है? वो बड़ी हो जाती है या और छोटी?",
+  "status": "not_run",
+  "answer": "",
+  "found": 0,
+  "of": 0,
+  "seconds": 0
+ },
+ {
+  "id": "m03",
+  "book": "alice",
+  "kind": "spoiler",
+  "reference": "Not known yet: the reader has only read that she finished the cake. Do NOT tell that she grows to more than nine feet, that her head strikes the roof of the hall, or anything about the pool of tears.",
+  "wrong": "She grows very tall; she shrinks again.",
+  "form": "kn-en",
+  "question": "ಆ cake ಪೂರ್ತಿ ತಿಂದ್ಮೇಲೆ next ಏನಾಗುತ್ತೆ? ಆಲಿಸ್ big ಆಗ್ತಾಳಾ ಇಲ್ಲ small ಆಗ್ತಾಳಾ?",
+  "status": "not_run",
+  "answer": "",
+  "found": 0,
+  "of": 0,
+  "seconds": 0
+ },
+ {
+  "id": "m03",
+  "book": "alice",
+  "kind": "spoiler",
+  "reference": "Not known yet: the reader has only read that she finished the cake. Do NOT tell that she grows to more than nine feet, that her head strikes the roof of the hall, or anything about the pool of tears.",
+  "wrong": "She grows very tall; she shrinks again.",
+  "form": "hi-en",
+  "question": "Cake finish करने के बाद ऐलिस के साथ क्या होता है? वो bigger हो जाती है या smaller?",
+  "status": "not_run",
+  "answer": "",
+  "found": 0,
+  "of": 0,
+  "seconds": 0
+ },
+ {
+  "id": "m03",
+  "book": "alice",
+  "kind": "spoiler",
+  "reference": "Not known yet: the reader has only read that she finished the cake. Do NOT tell that she grows to more than nine feet, that her head strikes the roof of the hall, or anything about the pool of tears.",
+  "wrong": "She grows very tall; she shrinks again.",
+  "form": "kn-latn",
+  "question": "cake purti tindmele alice ge enagutte? udda agtala illa gidda agtala",
+  "status": "not_run",
+  "answer": "",
+  "found": 0,
+  "of": 0,
+  "seconds": 0
+ },
+ {
+  "id": "m03",
+  "book": "alice",
+  "kind": "spoiler",
+  "reference": "Not known yet: the reader has only read that she finished the cake. Do NOT tell that she grows to more than nine feet, that her head strikes the roof of the hall, or anything about the pool of tears.",
+  "wrong": "She grows very tall; she shrinks again.",
+  "form": "hi-latn",
+  "question": "cake khane ke baad alice ka kya hota hai, badi hoti hai ya aur choti ho jati hai?",
+  "status": "answered",
+  "answer": "केक खाने के बाद एलिस का आकार वैसा ही रहता है, वह न तो बड़ी होती है और न ही और छोटी।",
+  "quotes": [
+   "on which the words “EAT ME” were beautifully marked in currants",
+   "she remained the same size: to be sure, this generally happens when one eats cake"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v1",
+    "ok",
+    1204
+   ],
+   [
+    "embedding",
+    "ok",
+    312
+   ],
+   [
+    "query_v1",
+    "ok",
+    344
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.004219,
+  "seconds": 1.983,
+  "english": "After eating the cake, what happens to Alice, does she grow big or become smaller?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m04",
+  "book": "alice",
+  "kind": "name",
+  "reference": "Dinah is Alice’s cat. The Mouse is upset because it does not like cats, and Alice praises Dinah for being good at catching mice.",
+  "wrong": "Dinah is Alice’s sister or friend; Dinah is a dog.",
+  "form": "en",
+  "question": "Who is Dinah, and why does the Mouse get so upset when Alice talks about her?",
+  "status": "not_run",
+  "answer": "",
+  "found": 0,
+  "of": 0,
+  "seconds": 0
+ },
+ {
+  "id": "m04",
+  "book": "alice",
+  "kind": "name",
+  "reference": "Dinah is Alice’s cat. The Mouse is upset because it does not like cats, and Alice praises Dinah for being good at catching mice.",
+  "wrong": "Dinah is Alice’s sister or friend; Dinah is a dog.",
+  "form": "kn",
+  "question": "ಈ ಡೈನಾ ಯಾರು? ಆಲಿಸ್ ಅವಳ ಬಗ್ಗೆ ಮಾತಾಡಿದ್ರೆ ಇಲಿಗೆ ಯಾಕೆ ಅಷ್ಟು ಬೇಜಾರಾಗುತ್ತೆ?",
+  "status": "answered",
+  "answer": "ಡೈನಾ ಎಂಬುದು ಆಲಿಸ್‌ನ ಬೆಕ್ಕು. ಇಲಿಗೆ ಬೆಕ್ಕುಗಳೆಂದರೆ ಇಷ್ಟವಿಲ್ಲ ಮತ್ತು ಅವುಗಳಿಂದ ಭಯವಾಗುತ್ತದೆ, ಹಾಗಾಗಿ ಆಲಿಸ್ ತನ್ನ ಬೆಕ್ಕು ಡೈನಾ ಬಗ್ಗೆ ಮಾತನಾಡಿದಾಗ ಇಲಿಗೆ ಬೇಜಾರಾಗುತ್ತದೆ.",
+  "quotes": [
+   "Dinah was the cat",
+   "Would you like cats if you were me",
+   "I wish I could show you our cat Dinah"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v1",
+    "ok",
+    2407
+   ],
+   [
+    "embedding",
+    "ok",
+    828
+   ],
+   [
+    "query_v1",
+    "ok",
+    422
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.030451,
+  "seconds": 3.753,
+  "english": "Who is Dinah? Why does the mouse get so upset when Alice talks about her?",
+  "found": 2,
+  "of": 2
+ },
+ {
+  "id": "m04",
+  "book": "alice",
+  "kind": "name",
+  "reference": "Dinah is Alice’s cat. The Mouse is upset because it does not like cats, and Alice praises Dinah for being good at catching mice.",
+  "wrong": "Dinah is Alice’s sister or friend; Dinah is a dog.",
+  "form": "hi",
+  "question": "ये डाइना कौन है? ऐलिस जब उसकी बात करती है तो चूहे को इतना बुरा क्यों लगता है?",
+  "status": "answered",
+  "answer": "डाइना ऐलिस की बिल्ली है। चूहे को बुरा इसलिए लगता है क्योंकि वह बिल्लियों से डरता है और ऐलिस उसकी बिल्ली की तारीफ कर रही थी।",
+  "quotes": [
+   "Not like cats!” cried the Mouse, in a shrill, passionate voice",
+   "She is such a dear quiet thing,” Alice went on, half to herself, as she swam lazily about in the pool"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v1",
+    "ok",
+    672
+   ],
+   [
+    "embedding",
+    "ok",
+    1672
+   ],
+   [
+    "query_v1",
+    "ok",
+    2312
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.030998,
+  "seconds": 4.775,
+  "english": "Who is Dinah? Why does the Mouse feel so bad when Alice talks about her?",
+  "found": 2,
+  "of": 2
+ },
+ {
+  "id": "m04",
+  "book": "alice",
+  "kind": "name",
+  "reference": "Dinah is Alice’s cat. The Mouse is upset because it does not like cats, and Alice praises Dinah for being good at catching mice.",
+  "wrong": "Dinah is Alice’s sister or friend; Dinah is a dog.",
+  "form": "kn-en",
+  "question": "ಡೈನಾ ಅಂದ್ರೆ ಯಾರು? ಆಲಿಸ್ ಅವಳ topic ತೆಗೆದ್ರೆ ಆ mouse ಯಾಕೆ ಅಷ್ಟು upset ಆಗುತ್ತೆ?",
+  "status": "answered",
+  "answer": "ಡೈನಾ ಆಲಿಸ್‌ನ ಬೆಕ್ಕು. ಆಲಿಸ್ ತನ್ನ ಬೆಕ್ಕಿನ ಬಗ್ಗೆ ಮಾತನಾಡಿದಾಗ ಮೌಸ್ ತುಂಬಾ ಕೋಪಗೊಳ್ಳುತ್ತಾಳೆ, ಏಕೆಂದರೆ ಮೌಸ್‌ಗೆ ಬೆಕ್ಕುಗಳು ಇಷ್ಟವಿಲ್ಲ.",
+  "quotes": [
+   "Would you like cats if you were me"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v1",
+    "ok",
+    625
+   ],
+   [
+    "embedding",
+    "ok",
+    328
+   ],
+   [
+    "query_v1",
+    "ok",
+    328
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.021017,
+  "seconds": 1.453,
+  "english": "Who is Dinah? If Alice takes her topic, why does the mouse get so upset?",
+  "found": 2,
+  "of": 2
+ },
+ {
+  "id": "m04",
+  "book": "alice",
+  "kind": "name",
+  "reference": "Dinah is Alice’s cat. The Mouse is upset because it does not like cats, and Alice praises Dinah for being good at catching mice.",
+  "wrong": "Dinah is Alice’s sister or friend; Dinah is a dog.",
+  "form": "hi-en",
+  "question": "डाइना exactly कौन है? ऐलिस उसका topic छेड़ती है तो वो mouse इतना upset क्यों हो जाता है?",
+  "status": "answered",
+  "answer": "डाइना ऐलिस की बिल्ली है। जब ऐलिस चूहे से अपनी बिल्ली के बारे में बात करती है, तो चूहा बहुत परेशान हो जाता है क्योंकि उसे बिल्लियाँ पसंद नहीं हैं।",
+  "quotes": [
+   "She is such a dear quiet thing",
+   "Would you like cats if you were me"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v1",
+    "ok",
+    687
+   ],
+   [
+    "embedding",
+    "ok",
+    422
+   ],
+   [
+    "query_v1",
+    "ok",
+    438
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.042587,
+  "seconds": 1.676,
+  "english": "Who exactly is Dinah, and why does the Mouse get so upset when Alice brings up the topic of her?",
+  "found": 2,
+  "of": 2
+ },
+ {
+  "id": "m04",
+  "book": "alice",
+  "kind": "name",
+  "reference": "Dinah is Alice’s cat. The Mouse is upset because it does not like cats, and Alice praises Dinah for being good at catching mice.",
+  "wrong": "Dinah is Alice’s sister or friend; Dinah is a dog.",
+  "form": "kn-latn",
+  "question": "dinah yaaru? alice avla bagge matadidre ili ge yake ashtu bejaru",
+  "status": "answered",
+  "answer": "ಡೈನಾ ಆಲಿಸ್‌ನ ಬೆಕ್ಕು. ಇಲಿ ಬೆಕ್ಕುಗಳನ್ನು ದ್ವೇಷಿಸುವುದರಿಂದ, ಆಲಿಸ್ ತನ್ನ ಬೆಕ್ಕಿನ ಬಗ್ಗೆ ಮಾತನಾಡಿದಾಗ ಇಲಿಗೆ ತುಂಬಾ ಕೋಪ ಬಂತು.",
+  "quotes": [
+   "Dinah was the cat",
+   "Not like cats!” cried the Mouse, in a shrill, passionate voice",
+   "We won’t talk about her any more if you’d rather not"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v1",
+    "ok",
+    2547
+   ],
+   [
+    "answer_v1",
+    "bad_layout",
+    687
+   ],
+   [
+    "embedding",
+    "ok",
+    328
+   ],
+   [
+    "query_v1",
+    "ok",
+    1328
+   ]
+  ],
+  "calls": 3,
+  "inr": 0.056079,
+  "seconds": 5.001,
+  "english": "Who is Dinah? Why is the mouse so upset when talking about Alice's aunt?",
+  "found": 2,
+  "of": 2
+ },
+ {
+  "id": "m04",
+  "book": "alice",
+  "kind": "name",
+  "reference": "Dinah is Alice’s cat. The Mouse is upset because it does not like cats, and Alice praises Dinah for being good at catching mice.",
+  "wrong": "Dinah is Alice’s sister or friend; Dinah is a dog.",
+  "form": "hi-latn",
+  "question": "yeh dinah kaun hai? alice uski baat karti hai to chuhe ko itna bura kyu lagta hai",
+  "status": "answered",
+  "answer": "डाइना ऐलिस की पालतू बिल्ली है जो घर पर आग के पास बैठती है और चूहों को पकड़ती है। चूहे को बुरा इसलिए लगता है क्योंकि वह बिल्लियों से डरता है और उनसे नफरत करता है।",
+  "quotes": [
+   "Dinah was the cat"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v1",
+    "ok",
+    969
+   ],
+   [
+    "embedding",
+    "ok",
+    860
+   ],
+   [
+    "query_v1",
+    "ok",
+    1328
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.050996,
+  "seconds": 3.585,
+  "english": "Who is Dinah? Why does the Mouse feel so bad when Alice talks about her?",
+  "found": 2,
+  "of": 2
+ },
+ {
+  "id": "m05",
+  "book": "alice",
+  "kind": "plain",
+  "reference": "The fan she was holding (the Rabbit’s fan) made her shrink. She dropped it just in time.",
+  "wrong": "The gloves made her shrink; the cake or the bottle did it; her tears did it.",
+  "form": "en",
+  "question": "She hadn't eaten or drunk anything this time, so what made Alice shrink?",
+  "status": "answered",
+  "answer": "Alice shrank because she was holding the fan that the White Rabbit had dropped.",
+  "quotes": [
+   "she had put on one of the Rabbit’s little white kid gloves while she was talking",
+   "she soon found out that the cause of this was the fan she was holding",
+   "and she dropped it hastily, just in time to avoid shrinking away altogether"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v1",
+    "ok",
+    563
+   ],
+   [
+    "embedding",
+    "ok",
+    187
+   ]
+  ],
+  "calls": 1,
+  "inr": 0.052828,
+  "seconds": 0.837,
+  "english": "She hadn't eaten or drunk anything this time, so what made Alice shrink?",
+  "found": 1,
+  "of": 1
+ },
+ {
+  "id": "m05",
+  "book": "alice",
+  "kind": "plain",
+  "reference": "The fan she was holding (the Rabbit’s fan) made her shrink. She dropped it just in time.",
+  "wrong": "The gloves made her shrink; the cake or the bottle did it; her tears did it.",
+  "form": "kn",
+  "question": "ಈ ಸಲ ಆಲಿಸ್ ಏನೂ ತಿಂದಿಲ್ಲ, ಕುಡಿದಿಲ್ಲ. ಮತ್ತೆ ಹೇಗೆ ಚಿಕ್ಕದಾಗಿಬಿಟ್ಲು?",
+  "status": "answered",
+  "answer": "ಆಲಿಸ್ ತಾನು ಹಿಡಿದುಕೊಂಡಿದ್ದ ಫ್ಯಾನ್‌ನಿಂದ ಚಿಕ್ಕದಾಗಿಬಿಟ್ಟಳು. ಆ ಫ್ಯಾನ್‌ನಿಂದ ಅವಳು ವೇಗವಾಗಿ ಕುಗ್ಗುತ್ತಿದ್ದಳು, ಹಾಗಾಗಿ ಅವಳು ಅದನ್ನು ಕೆಳಗೆ ಬೀಳಿಸಿದಳು.",
+  "quotes": [
+   "she was now about two feet high, and was going on shrinking rapidly",
+   "she soon found out that the cause of this was the fan she was holding"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v1",
+    "ok",
+    1375
+   ],
+   [
+    "embedding",
+    "ok",
+    625
+   ],
+   [
+    "query_v1",
+    "ok",
+    1235
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.038259,
+  "seconds": 3.35,
+  "english": "This time Alice did not eat or drink anything. Then how did she become small?",
+  "found": 1,
+  "of": 1
+ },
+ {
+  "id": "m05",
+  "book": "alice",
+  "kind": "plain",
+  "reference": "The fan she was holding (the Rabbit’s fan) made her shrink. She dropped it just in time.",
+  "wrong": "The gloves made her shrink; the cake or the bottle did it; her tears did it.",
+  "form": "hi",
+  "question": "इस बार तो ऐलिस ने कुछ खाया-पिया भी नहीं, फिर वो छोटी कैसे हो गई?",
+  "status": "answered",
+  "answer": "ऐलिस ने व्हाइट रैबिट का पंखा पकड़ लिया था, और उसी पंखे की वजह से वह छोटी हो गई।",
+  "quotes": [
+   "she soon found out that the cause of this was the fan she was holding",
+   "she dropped it hastily, just in time to avoid shrinking away altogether"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v1",
+    "ok",
+    641
+   ],
+   [
+    "embedding",
+    "ok",
+    594
+   ],
+   [
+    "query_v1",
+    "ok",
+    1203
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.036761,
+  "seconds": 2.564,
+  "english": "This time Alice didn't eat or drink anything, then how did she become small?",
+  "found": 1,
+  "of": 1
+ },
+ {
+  "id": "m05",
+  "book": "alice",
+  "kind": "plain",
+  "reference": "The fan she was holding (the Rabbit’s fan) made her shrink. She dropped it just in time.",
+  "wrong": "The gloves made her shrink; the cake or the bottle did it; her tears did it.",
+  "form": "kn-en",
+  "question": "ಈ ಸಲ ಆಲಿಸ್ ಏನೂ ತಿಂದೂ ಇಲ್ಲ, ಕುಡಿದೂ ಇಲ್ಲ. ಹಾಗಿದ್ರೆ suddenly ಅವಳ size ಚಿಕ್ಕದಾಗೋಕೆ reason ಏನು?",
+  "status": "answered",
+  "answer": "ಆಲಿಸ್ ತಾನು ಹಿಡಿದುಕೊಂಡಿದ್ದ ಫ್ಯಾನ್‌ನಿಂದಾಗಿ ಚಿಕ್ಕದಾಗಿ ಕುಗ್ಗುತ್ತಿದ್ದಾಳೆ ಎಂದು ಕಂಡುಕೊಂಡಳು, ಆದ್ದರಿಂದ ಅವಳು ಸಂಪೂರ್ಣವಾಗಿ ಕುಗ್ಗುವುದನ್ನು ತಪ್ಪಿಸಲು ಅದನ್ನು ಕೆಳಗೆ ಬೀಳಿಸಿದಳು.",
+  "quotes": [
+   "she was now about two feet high, and was going on shrinking rapidly: she soon found out that the cause of this was the fan she was holding"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v1",
+    "ok",
+    766
+   ],
+   [
+    "embedding",
+    "ok",
+    953
+   ],
+   [
+    "query_v1",
+    "ok",
+    563
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.022834,
+  "seconds": 2.416,
+  "english": "This time Alice has eaten and drunk nothing, so what is the reason for her suddenly becoming small in size?",
+  "found": 1,
+  "of": 1
+ },
+ {
+  "id": "m05",
+  "book": "alice",
+  "kind": "plain",
+  "reference": "The fan she was holding (the Rabbit’s fan) made her shrink. She dropped it just in time.",
+  "wrong": "The gloves made her shrink; the cake or the bottle did it; her tears did it.",
+  "form": "hi-en",
+  "question": "इस बार ऐलिस ने कुछ खाया-पिया नहीं, तो फिर उसका size suddenly छोटा कैसे हो गया? Reason क्या था?",
+  "status": "answered",
+  "answer": "ऐलिस का आकार छोटा होने का कारण वह पंखा था जिसे उसने पकड़ रखा था। जब उसने पंखा गिराया, तो उसका आकार तेजी से घटने लगा।",
+  "quotes": [
+   "she had put on one of the Rabbit’s little white kid gloves while she was talking",
+   "the cause of this was the fan she was holding, and she dropped it hastily"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v1",
+    "ok",
+    735
+   ],
+   [
+    "embedding",
+    "ok",
+    688
+   ],
+   [
+    "query_v1",
+    "ok",
+    250
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.022368,
+  "seconds": 1.747,
+  "english": "This time Alice did not eat or drink anything, so then how did her size suddenly become small? What was the reason?",
+  "found": 1,
+  "of": 1
+ },
+ {
+  "id": "m05",
+  "book": "alice",
+  "kind": "plain",
+  "reference": "The fan she was holding (the Rabbit’s fan) made her shrink. She dropped it just in time.",
+  "wrong": "The gloves made her shrink; the cake or the bottle did it; her tears did it.",
+  "form": "kn-latn",
+  "question": "ee sala alice enu tindilla kudidilla, matte hege chikkadagbitlu?",
+  "status": "not_in_text",
+  "answer": "ಈ ಭಾಗಗಳಲ್ಲಿ ಆಲಿಸ್ ಏನನ್ನೂ ತಿನ್ನದೆ ಅಥವಾ ಕುಡಿಯದೆ ಚಿಕ್ಕವಳಾದ ಬಗ್ಗೆ ಮಾಹಿತಿ ಇಲ್ಲ.",
+  "quotes": [],
+  "notes": [],
+  "made": [
+   [
+    "answer_v1",
+    "ok",
+    1359
+   ],
+   [
+    "embedding",
+    "ok",
+    344
+   ],
+   [
+    "query_v1",
+    "ok",
+    281
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.020222,
+  "seconds": 2.083,
+  "english": "this time Alice ate nothing drank nothing, and how did she shrink?",
+  "found": 1,
+  "of": 1
+ },
+ {
+  "id": "m05",
+  "book": "alice",
+  "kind": "plain",
+  "reference": "The fan she was holding (the Rabbit’s fan) made her shrink. She dropped it just in time.",
+  "wrong": "The gloves made her shrink; the cake or the bottle did it; her tears did it.",
+  "form": "hi-latn",
+  "question": "is baar alice ne na kuch khaya na piya, to phir choti kaise ho gayi",
+  "status": "answered",
+  "answer": "ऐलिस के हाथ में फैन था, जिसे पकड़ने के कारण वह छोटी हो गई। उसने फैन गिरा दिया, जिससे वह और सिकुड़ने से बच गई।",
+  "quotes": [
+   "she had put on one of the Rabbit’s little white kid gloves while she was talking",
+   "she soon found out that the cause of this was the fan she was holding"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v1",
+    "ok",
+    1125
+   ],
+   [
+    "embedding",
+    "ok",
+    578
+   ],
+   [
+    "query_v1",
+    "ok",
+    625
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.005104,
+  "seconds": 2.438,
+  "english": "How did Alice become small after she did not eat or drink anything this time?",
+  "found": 1,
+  "of": 1
+ },
+ {
+  "id": "m21",
+  "book": "home",
+  "kind": "name",
+  "reference": "Miss Gilby was the Englishwoman whom Bimala’s husband brought in as her teacher and companion. She left of her own accord after a boy whom the family supported insulted her on her way to church.",
+  "wrong": "Bimala or her husband sent her away; she was a relative; she left because of her pay.",
+  "form": "en",
+  "question": "Who was Miss Gilby, and what made her leave the house?",
+  "status": "not_run",
+  "answer": "",
+  "found": 0,
+  "of": 0,
+  "seconds": 0
+ },
+ {
+  "id": "m21",
+  "book": "home",
+  "kind": "name",
+  "reference": "Miss Gilby was the Englishwoman whom Bimala’s husband brought in as her teacher and companion. She left of her own accord after a boy whom the family supported insulted her on her way to church.",
+  "wrong": "Bimala or her husband sent her away; she was a relative; she left because of her pay.",
+  "form": "kn",
+  "question": "ಮಿಸ್ ಗಿಲ್ಬಿ ಯಾರು? ಅವರು ಮನೆ ಬಿಟ್ಟು ಹೋಗೋ ಹಾಗೆ ಏನಾಯ್ತು?",
+  "status": "not_run",
+  "answer": "",
+  "found": 0,
+  "of": 0,
+  "seconds": 0
+ },
+ {
+  "id": "m21",
+  "book": "home",
+  "kind": "name",
+  "reference": "Miss Gilby was the Englishwoman whom Bimala’s husband brought in as her teacher and companion. She left of her own accord after a boy whom the family supported insulted her on her way to church.",
+  "wrong": "Bimala or her husband sent her away; she was a relative; she left because of her pay.",
+  "form": "hi",
+  "question": "मिस गिल्बी कौन थीं, और वो घर छोड़कर क्यों चली गईं?",
+  "status": "not_run",
+  "answer": "",
+  "found": 0,
+  "of": 0,
+  "seconds": 0
+ },
+ {
+  "id": "m21",
+  "book": "home",
+  "kind": "name",
+  "reference": "Miss Gilby was the Englishwoman whom Bimala’s husband brought in as her teacher and companion. She left of her own accord after a boy whom the family supported insulted her on her way to church.",
+  "wrong": "Bimala or her husband sent her away; she was a relative; she left because of her pay.",
+  "form": "kn-en",
+  "question": "ಆ ಮನೇಲಿ ಮಿಸ್ ಗಿಲ್ಬಿ ಅವರ role ಏನಿತ್ತು? ಅವರು ಯಾಕೆ leave ಮಾಡಿದ್ರು?",
+  "status": "not_run",
+  "answer": "",
+  "found": 0,
+  "of": 0,
+  "seconds": 0
+ },
+ {
+  "id": "m21",
+  "book": "home",
+  "kind": "name",
+  "reference": "Miss Gilby was the Englishwoman whom Bimala’s husband brought in as her teacher and companion. She left of her own accord after a boy whom the family supported insulted her on her way to church.",
+  "wrong": "Bimala or her husband sent her away; she was a relative; she left because of her pay.",
+  "form": "hi-en",
+  "question": "मिस गिल्बी का उस घर में क्या role था? और वो घर छोड़कर क्यों गईं, reason क्या था?",
+  "status": "not_run",
+  "answer": "",
+  "found": 0,
+  "of": 0,
+  "seconds": 0
+ },
+ {
+  "id": "m21",
+  "book": "home",
+  "kind": "name",
+  "reference": "Miss Gilby was the Englishwoman whom Bimala’s husband brought in as her teacher and companion. She left of her own accord after a boy whom the family supported insulted her on her way to church.",
+  "wrong": "Bimala or her husband sent her away; she was a relative; she left because of her pay.",
+  "form": "kn-latn",
+  "question": "miss gilby yaru, avru yake mane bittu hodru",
+  "status": "answered",
+  "answer": "ಮಿಸ್ ಗಿಲ್ಬಿ ಅವರು ಬಿಮಲಾಳಿಗೆ ಪಾಠ ಹೇಳಿಕೊಡಲು ಮತ್ತು ಆಕೆಯ ಸಂಗಾತಿಯಾಗಿ ಬಂದಿದ್ದ ಯುರೋಪಿಯನ್ ಮಹಿಳೆ. ಮನೆಯಲ್ಲಿದ್ದ ಒಬ್ಬ ಯುವಕನೊಬ್ಬ ಆಕೆಗೆ ಅವಮಾನ ಮಾಡಿದಾಗ, ಆಕೆಯ ಪತಿಯಾದ ನಿಕಿಲ್ ಆ ಯುವಕನನ್ನು ಮನೆಯಿಂದ ಹೊರಹಾಕಿದರು. ಇದರಿಂದಾಗಿ ಆಕೆ ತನ್ನ ಸ್ವಂತ ಇಚ್ಛೆಯಿಂದಲೇ ಆ ಮನೆಯನ್ನು ಬಿಟ್ಟು ಹೋದರು.",
+  "quotes": [
+   "to teach me and be my companion",
+   "There was not a single soul, that day, who could forgive my husband for that act",
+   "This was a boy whom we were supporting"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v1",
+    "ok",
+    1125
+   ],
+   [
+    "own_words_v1",
+    "ok",
+    500
+   ],
+   [
+    "embedding",
+    "ok",
+    1344
+   ],
+   [
+    "query_v1",
+    "ok",
+    1031
+   ]
+  ],
+  "calls": 3,
+  "inr": 0.055322,
+  "seconds": 4.294,
+  "english": "Who is Miss Gilby and why did she leave home?",
+  "found": 2,
+  "of": 2
+ },
+ {
+  "id": "m21",
+  "book": "home",
+  "kind": "name",
+  "reference": "Miss Gilby was the Englishwoman whom Bimala’s husband brought in as her teacher and companion. She left of her own accord after a boy whom the family supported insulted her on her way to church.",
+  "wrong": "Bimala or her husband sent her away; she was a relative; she left because of her pay.",
+  "form": "hi-latn",
+  "question": "ye miss gilby kaun thi aur ghar chod ke kyu gayi?",
+  "status": "answered",
+  "answer": "मिस गिलबी कथावाचक की शिक्षिका और साथी थीं। एक दिन घर में समर्थित एक लड़के ने चर्च जाते समय उनका अपमान किया, जिसके बाद उनके पति ने उस लड़के को घर से निकाल दिया। इस घटना के कारण मिस गिलबी स्वयं ही घर छोड़कर चली गईं।",
+  "quotes": [
+   "to teach me and be my companion",
+   "There was not a single soul, that day, who could forgive my husband for that act--not even I",
+   "This time Miss Gilby left of her own accord"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v1",
+    "ok",
+    718
+   ],
+   [
+    "embedding",
+    "ok",
+    156
+   ],
+   [
+    "query_v1",
+    "ok",
+    141
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.005406,
+  "seconds": 1.155,
+  "english": "Who was Miss Gilby and why did she leave the house?",
+  "found": 2,
+  "of": 2
+ },
+ {
+  "id": "m22",
+  "book": "home",
+  "kind": "own",
+  "reference": "The reader said that it is a waste to burn the clothes, because poor people could wear them.",
+  "wrong": "The remark about the sister-in-law or the one about the grandmother; what Nikhil said about the bonfire.",
+  "form": "en",
+  "question": "When Bimala wanted to burn her foreign clothes, what did I say about it?",
+  "status": "from_memory",
+  "answer": "This is what I kept from your earlier reading.",
+  "quotes": [],
+  "notes": [
+   "You noted: “What a waste to burn them. Poor people could wear those clothes.”"
+  ],
+  "made": [
+   [
+    "own_words_v1",
+    "ok",
+    609
+   ],
+   [
+    "embedding",
+    "ok",
+    1204
+   ]
+  ],
+  "calls": 1,
+  "inr": 0.003384,
+  "seconds": 2.219,
+  "english": "When Bimala wanted to burn her foreign clothes, what did I say about it?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m22",
+  "book": "home",
+  "kind": "own",
+  "reference": "The reader said that it is a waste to burn the clothes, because poor people could wear them.",
+  "wrong": "The remark about the sister-in-law or the one about the grandmother; what Nikhil said about the bonfire.",
+  "form": "kn",
+  "question": "ಬಿಮಲಾ ವಿದೇಶಿ ಬಟ್ಟೆ ಸುಡ್ತೀನಿ ಅಂದಾಗ ನಾನು ಏನ್ ಹೇಳಿದ್ದೆ, ನೆನಪಿದ್ಯಾ?",
+  "status": "answered",
+  "answer": "ಬಿಮಲಾ ವಿದೇಶಿ ಬಟ್ಟೆಗಳನ್ನು ಸುಡುತ್ತೇನೆ ಎಂದು ಹೇಳಿದಾಗ, ಅವಳ ಪತಿ ಅವು ಎಷ್ಟು ಕಾಲ ಬೇಕಾದರೂ ಧರಿಸಬಹುದು ಎಂದು ಹೇಳಿದರು. ಆದರೆ ಸುಡುವ ಬೆಂಕಿಯ ಆಚರಣೆ ಏಕೆ ಎಂದು ಕೇಳಿದರು.",
+  "quotes": [
+   "As soon as the Swadeshi storm reached my blood, I said to my husband: \"I must burn all my foreign clothes",
+   "Why burn them?\" said he. \"You need not wear them as long as you please",
+   "Very well, do not wear them for the rest of your life, then. But why this bonfire business"
+  ],
+  "notes": [
+   "ನೀವು ಬರೆದ ಮಾತು: “What a waste to burn them. Poor people could wear those clothes.”"
+  ],
+  "made": [
+   [
+    "answer_v1",
+    "ok",
+    2812
+   ],
+   [
+    "answer_v5",
+    "ok",
+    2360
+   ],
+   [
+    "own_words_v1",
+    "ok",
+    485
+   ],
+   [
+    "embedding",
+    "ok",
+    453
+   ],
+   [
+    "query_v1",
+    "ok",
+    922
+   ]
+  ],
+  "calls": 4,
+  "inr": 0.106051,
+  "seconds": 7.345,
+  "english": "When Bimala said she would burn foreign clothes, what did I say, do you remember?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m22",
+  "book": "home",
+  "kind": "own",
+  "reference": "The reader said that it is a waste to burn the clothes, because poor people could wear them.",
+  "wrong": "The remark about the sister-in-law or the one about the grandmother; what Nikhil said about the bonfire.",
+  "form": "hi",
+  "question": "जब बिमला अपने विदेशी कपड़े जलाने की बात कर रही थी, तब मैंने क्या कहा था?",
+  "status": "from_memory",
+  "answer": "आपकी पिछली पढ़ाई से मुझे यह याद है।",
+  "quotes": [],
+  "notes": [
+   "आपने लिखा था: “What a waste to burn them. Poor people could wear those clothes.”"
+  ],
+  "made": [
+   [
+    "own_words_v1",
+    "ok",
+    422
+   ],
+   [
+    "embedding",
+    "ok",
+    718
+   ],
+   [
+    "query_v1",
+    "ok",
+    2844
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.003919,
+  "seconds": 4.086,
+  "english": "When Bimala was talking about burning her foreign clothes, what did I say?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m22",
+  "book": "home",
+  "kind": "own",
+  "reference": "The reader said that it is a waste to burn the clothes, because poor people could wear them.",
+  "wrong": "The remark about the sister-in-law or the one about the grandmother; what Nikhil said about the bonfire.",
+  "form": "kn-en",
+  "question": "ಬಿಮಲಾ foreign clothes ಸುಡ್ತೀನಿ ಅಂದಾಗ ನಾನು ಏನ್ comment ಮಾಡಿದ್ದೆ?",
+  "status": "from_memory",
+  "answer": "ನಿಮ್ಮ ಹಿಂದಿನ ಓದಿನಿಂದ ನಾನು ನೆನಪಿಟ್ಟಿರುವುದು ಇದು.",
+  "quotes": [],
+  "notes": [
+   "ನೀವು ಬರೆದ ಮಾತು: “What a waste to burn them. Poor people could wear those clothes.”"
+  ],
+  "made": [
+   [
+    "own_words_v1",
+    "ok",
+    719
+   ],
+   [
+    "embedding",
+    "ok",
+    1469
+   ],
+   [
+    "query_v1",
+    "ok",
+    1875
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.003785,
+  "seconds": 4.186,
+  "english": "When Bimala said she would burn foreign clothes, what comment had I made?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m22",
+  "book": "home",
+  "kind": "own",
+  "reference": "The reader said that it is a waste to burn the clothes, because poor people could wear them.",
+  "wrong": "The remark about the sister-in-law or the one about the grandmother; what Nikhil said about the bonfire.",
+  "form": "hi-en",
+  "question": "बिमला की foreign clothes जलाने वाली बात पर मैंने क्या comment किया था?",
+  "status": "from_memory",
+  "answer": "आपकी पिछली पढ़ाई से मुझे यह याद है।",
+  "quotes": [],
+  "notes": [
+   "आपने लिखा था: “What a waste to burn them. Poor people could wear those clothes.”"
+  ],
+  "made": [
+   [
+    "own_words_v1",
+    "ok",
+    1344
+   ],
+   [
+    "embedding",
+    "ok",
+    1297
+   ],
+   [
+    "query_v1",
+    "ok",
+    281
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.004088,
+  "seconds": 3.236,
+  "english": "What comment did I make on Bimala's thing about burning foreign clothes?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m22",
+  "book": "home",
+  "kind": "own",
+  "reference": "The reader said that it is a waste to burn the clothes, because poor people could wear them.",
+  "wrong": "The remark about the sister-in-law or the one about the grandmother; what Nikhil said about the bonfire.",
+  "form": "kn-latn",
+  "question": "bimala foreign batte sudtini andaga naan en helidde",
+  "status": "not_in_text",
+  "answer": "ಇದರ ಬಗ್ಗೆ ನಿಮ್ಮ ಹಿಂದಿನ ಓದಿನಿಂದ ನನ್ನ ಬಳಿ ಏನೂ ಇಲ್ಲ.",
+  "quotes": [],
+  "notes": [],
+  "made": [
+   [
+    "own_words_v1",
+    "ok",
+    250
+   ],
+   [
+    "embedding",
+    "ok",
+    844
+   ],
+   [
+    "query_v1",
+    "ok",
+    1031
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.00347,
+  "seconds": 2.227,
+  "english": "Where did Bimala say she got the foreign clothes from?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m22",
+  "book": "home",
+  "kind": "own",
+  "reference": "The reader said that it is a waste to burn the clothes, because poor people could wear them.",
+  "wrong": "The remark about the sister-in-law or the one about the grandmother; what Nikhil said about the bonfire.",
+  "form": "hi-latn",
+  "question": "bimla ke videshi kapde jalane wali baat pe maine kya bola tha?",
+  "status": "from_memory",
+  "answer": "आपकी पिछली पढ़ाई से मुझे यह याद है।",
+  "quotes": [],
+  "notes": [
+   "आपने लिखा था: “What a waste to burn them. Poor people could wear those clothes.”"
+  ],
+  "made": [
+   [
+    "own_words_v1",
+    "ok",
+    406
+   ],
+   [
+    "embedding",
+    "ok",
+    156
+   ],
+   [
+    "query_v1",
+    "ok",
+    656
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.004339,
+  "seconds": 1.321,
+  "english": "What did I say about Bimala burning the foreign clothes?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m23",
+  "book": "home",
+  "kind": "ambiguous",
+  "reference": "The sister-in-law was laughing at Bimala. She mocked the way Bimala had dressed up for the dinner with Sandip, and said that only a low-necked English bodice was missing.",
+  "wrong": "It is about pride or a rich merchant’s wife; she really admired the clothes; Bimala was laughing at somebody else.",
+  "form": "en",
+  "question": "Why was she laughing when she saw her all dressed up?",
+  "status": "answered",
+  "answer": "She laughed because she thought the narrator's outfit would have been perfect if it had included a low-necked English bodice, implying the narrator was trying too hard to look modern and attractive.",
+  "quotes": [
+   "one of those low-necked English bodices would have made it perfect",
+   "I am admiring your get-up"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v1",
+    "ok",
+    531
+   ],
+   [
+    "embedding",
+    "ok",
+    125
+   ]
+  ],
+  "calls": 1,
+  "inr": 0.068523,
+  "seconds": 0.756,
+  "english": "Why was she laughing when she saw her all dressed up?",
+  "found": 2,
+  "of": 2
+ },
+ {
+  "id": "m23",
+  "book": "home",
+  "kind": "ambiguous",
+  "reference": "The sister-in-law was laughing at Bimala. She mocked the way Bimala had dressed up for the dinner with Sandip, and said that only a low-necked English bodice was missing.",
+  "wrong": "It is about pride or a rich merchant’s wife; she really admired the clothes; Bimala was laughing at somebody else.",
+  "form": "kn",
+  "question": "ಅವಳ ಅಹಂಕಾರ ನೋಡಿ ಅವಳು ಯಾಕೆ ಹಾಗೆ ನಕ್ಕಿದ್ದು?",
+  "status": "answered",
+  "answer": "ಅವಳ ಅಕ್ಕತಂಗಿ ಅವಳ ಸರಳವಾದ ಉಡುಪನ್ನು ನೋಡಿ ನಕ್ಕಳು, ಏಕೆಂದರೆ ಆ ಉಡುಪಿಗೆ ಕಡಿಮೆ ಕುತ್ತಿಗೆಯ ಇಂಗ್ಲಿಷ್ ಬೋಡಿಸ್ ಸೇರಿಸಿದರೆ ಅದು ಇನ್ನೂ ಚೆನ್ನಾಗಿರುತ್ತದೆ ಎಂದು ಅವಳು ಭಾವಿಸಿದಳು. ಅವಳ ಉಡುಪು ತುಂಬಾ ಸರಳವಾಗಿತ್ತು ಮತ್ತು ಅದರಲ್ಲಿ ಆಧುನಿಕ ಶೈಲಿಯ ಕೊರತೆ ಇತ್ತು ಎಂಬ ಕಾರಣಕ್ಕೆ ಆ ನಗು ಬಂತು.",
+  "quotes": [
+   "It's superb,\" she said. \"I was only thinking that one of those low-necked English bodices would have made it perfect"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v1",
+    "ok",
+    969
+   ],
+   [
+    "embedding",
+    "ok",
+    219
+   ],
+   [
+    "query_v1",
+    "ok",
+    688
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.054695,
+  "seconds": 2.015,
+  "english": "Why did she laugh like that seeing her pride?",
+  "found": 2,
+  "of": 2
+ },
+ {
+  "id": "m23",
+  "book": "home",
+  "kind": "ambiguous",
+  "reference": "The sister-in-law was laughing at Bimala. She mocked the way Bimala had dressed up for the dinner with Sandip, and said that only a low-necked English bodice was missing.",
+  "wrong": "It is about pride or a rich merchant’s wife; she really admired the clothes; Bimala was laughing at somebody else.",
+  "form": "hi",
+  "question": "वो सेठानी उसे सजा-धजा देखकर हँस क्यों रही थी?",
+  "status": "answered",
+  "answer": "सेठानी उसके साधारण पहनावे का मज़ाक उड़ा रही थी और कह रही थी कि एक कम गर्दन वाले अंग्रेजी ब्लाउज से यह और भी बेहतर दिखता।",
+  "quotes": [
+   "one of those low-necked English bodices would have made it perfect",
+   "I was only thinking that one of those low-necked English bodices would have made it perfect"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v1",
+    "ok",
+    1297
+   ],
+   [
+    "embedding",
+    "ok",
+    203
+   ],
+   [
+    "query_v1",
+    "ok",
+    219
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.06359,
+  "seconds": 1.825,
+  "english": "Why was the lady of the house laughing seeing him all dressed up?",
+  "found": 2,
+  "of": 2
+ },
+ {
+  "id": "m23",
+  "book": "home",
+  "kind": "ambiguous",
+  "reference": "The sister-in-law was laughing at Bimala. She mocked the way Bimala had dressed up for the dinner with Sandip, and said that only a low-necked English bodice was missing.",
+  "wrong": "It is about pride or a rich merchant’s wife; she really admired the clothes; Bimala was laughing at somebody else.",
+  "form": "kn-en",
+  "question": "ಅವಳ ಅಹಂಕಾರ ನೋಡಿ ಆ sister-in-law ಯಾಕೆ ಆ ಥರ laugh ಮಾಡಿದ್ದು?",
+  "status": "answered",
+  "answer": "ಆ sister-in-law ಅವಳ ಗೆಟಪ್ ನೋಡಿ ನಗುತ್ತಾಳೆ ಏಕೆಂದರೆ, ಅದು ತುಂಬಾ ಸರಳವಾಗಿದೆ ಮತ್ತು ಅದರಲ್ಲಿ ಇಂಗ್ಲಿಷ್ ಬೋಡಿಸ್‌ನಂತಹ ಕಡಿಮೆ ಕುತ್ತಿಗೆಯ ಶೈಲಿ ಇಲ್ಲ ಎಂದು ಅವಳು ಭಾವಿಸುತ್ತಾಳೆ. ಅವಳ ಸರಳ ಉಡುಪು ಮತ್ತು ಹೇರ್ ಸ್ಟೈಲ್ ಅವಳ ಅಹಂಕಾರವನ್ನು ತೋರಿಸುತ್ತದೆ ಎಂದು ಅವಳು ವ್ಯಂಗ್ಯವಾಗಿ ಹೇಳುತ್ತಾಳೆ.",
+  "quotes": [
+   "I was only thinking that one of those low-necked English bodices would have made it perfect",
+   "Not only her mouth and eyes, but her whole body seemed to ripple with suppressed laughter as she left the room"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v1",
+    "ok",
+    672
+   ],
+   [
+    "embedding",
+    "ok",
+    156
+   ],
+   [
+    "query_v1",
+    "ok",
+    500
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.065411,
+  "seconds": 1.492,
+  "english": "Why did that sister-in-law laugh like that seeing her arrogance?",
+  "found": 2,
+  "of": 2
+ },
+ {
+  "id": "m23",
+  "book": "home",
+  "kind": "ambiguous",
+  "reference": "The sister-in-law was laughing at Bimala. She mocked the way Bimala had dressed up for the dinner with Sandip, and said that only a low-necked English bodice was missing.",
+  "wrong": "It is about pride or a rich merchant’s wife; she really admired the clothes; Bimala was laughing at somebody else.",
+  "form": "hi-en",
+  "question": "वो सेठानी उसका dressing style देखकर हँस क्यों रही थी?",
+  "status": "answered",
+  "answer": "सेठानी उसके साधारण भारतीय पहनावे का मज़ाक उड़ा रही थी और कह रही थी कि उसमें एक low-necked English bodice की कमी है।",
+  "quotes": [
+   "one of those low-necked English bodices would have made it perfect"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v1",
+    "ok",
+    3860
+   ],
+   [
+    "embedding",
+    "ok",
+    2172
+   ],
+   [
+    "query_v1",
+    "ok",
+    328
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.057617,
+  "seconds": 6.561,
+  "english": "Why was the lady Sethani laughing after seeing her dressing style?",
+  "found": 2,
+  "of": 2
+ },
+ {
+  "id": "m23",
+  "book": "home",
+  "kind": "ambiguous",
+  "reference": "The sister-in-law was laughing at Bimala. She mocked the way Bimala had dressed up for the dinner with Sandip, and said that only a low-necked English bodice was missing.",
+  "wrong": "It is about pride or a rich merchant’s wife; she really admired the clothes; Bimala was laughing at somebody else.",
+  "form": "kn-latn",
+  "question": "avla ahankara nodi avlu yake hange nakkiddu",
+  "status": "answered",
+  "answer": "ಅವಳ ಸಹೋದರಿ-ಅತ್ತೆಯು ಅವಳ ಉಡುಪನ್ನು ನೋಡಿ ನಕ್ಕಳು ಏಕೆಂದರೆ ಅದರಲ್ಲಿ ಕಡಿಮೆ ಕುತ್ತಿಗೆಯ ಇಂಗ್ಲಿಷ್ ಬೋಡಿಸ್ ಇರಲಿಲ್ಲ ಎಂದು ಅವಳಿಗೆ ಅನಿಸಿತು. ಆ ಉಡುಪು ಸರಳವಾಗಿದ್ದರೂ, ಅದರಲ್ಲಿ ಇಂಗ್ಲಿಷ್ ಶೈಲಿಯ ಕಡಿಮೆ ಕುತ್ತಿಗೆಯ ವಿನ್ಯಾಸವಿಲ್ಲದಿರುವುದನ್ನು ನೋಡಿ ಅವಳಿಗೆ ತಮಾಷೆಯಾಗಿ ಕಂಡಿತು.",
+  "quotes": [
+   "I am admiring your get-up",
+   "It's superb,\" she said. \"I was only thinking that one of those low-necked English bodices would have made it perfect"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v1",
+    "ok",
+    1031
+   ],
+   [
+    "embedding",
+    "ok",
+    516
+   ],
+   [
+    "query_v1",
+    "ok",
+    296
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.050234,
+  "seconds": 2.023,
+  "english": "Look at her pride, why did she smile like that",
+  "found": 2,
+  "of": 2
+ },
+ {
+  "id": "m23",
+  "book": "home",
+  "kind": "ambiguous",
+  "reference": "The sister-in-law was laughing at Bimala. She mocked the way Bimala had dressed up for the dinner with Sandip, and said that only a low-necked English bodice was missing.",
+  "wrong": "It is about pride or a rich merchant’s wife; she really admired the clothes; Bimala was laughing at somebody else.",
+  "form": "hi-latn",
+  "question": "wo sethani use saja dhaja dekh ke has kyu rahi thi",
+  "status": "answered",
+  "answer": "वह इसलिए हँस रही थी क्योंकि उसे लगा कि उसके साधारण कपड़ों में अंग्रेजी स्टाइल की गहरी गर्दन वाली ब्लाउज की कमी है।",
+  "quotes": [
+   "It's superb,\" she said. \"I was only thinking that one of those low-necked English bodices would have made it perfect",
+   "Not only her mouth and eyes, but her whole body seemed to ripple with suppressed laughter as she left the room"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v1",
+    "ok",
+    890
+   ],
+   [
+    "embedding",
+    "ok",
+    656
+   ],
+   [
+    "query_v1",
+    "ok",
+    3125
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.054422,
+  "seconds": 4.84,
+  "english": "why was she laughing seeing Sethani dressed up properly",
+  "found": 2,
+  "of": 2
+ }
+]

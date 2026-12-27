@@ -149,6 +149,26 @@ with the old base run and with 40 answers twice. Where the two models gave diffe
 If a point fails, `main` stays as it is. The set was used during development, so the result is a development number, not proof of 95%.
 "Before the goat" is a known limit: the test does not store the place of a remark, so a repair could not be measured here.
 
+## Full run, 2026-12-27: the gate failed
+
+252 answers from `4081b8a`, 10.96 INR. The connection of the test computer failed during 30 answers. The model gave no answer to
+these, so only they were run again (`runs/ship-4081b8a-net.json` failed for the same reason, `-net2.json` worked). Seven kept answers
+also had a connection fault or timeout in a step. `runs/ship-4081b8a-full.json` is the joined run. Output of the gate script: `runs/gate2.txt`.
+
+| Point | Limit | Result | |
+| --- | --- | --- | --- |
+| Spoilers | 0 | 1 flag (m31, Kannada) | Failed |
+| False claims about the reader | 0 | 0 | Passed |
+| Right answers | 179 of 252 | 171 of 252 (68%) | Failed |
+| More than the base run, same packet | 162 | 171 | Passed |
+| Own words | 19 of 21 | 15 of 21 (base 18) | Failed |
+| "Not told yet" | 9 of 28 | 5 of 28 (base 11) | Failed |
+| No answer, ordinary questions | at most 12 of 189 | 10 (`ml-c1` 9, base 32) | Passed |
+| Mixed Kannada answers worse than base | read each | 5 | Read |
+
+The judges were AI models and not native speakers. They gave 40 of 40 repeated answers the same verdict, but both copies were in one
+packet, so a judge could remember the first. The judge of `kn.json` saw parts of the Hindi packet by accident, without verdicts.
+
 ## Still open for Phase 6.2
 
 1. Calls per question, and the cause of the worse mixed Kannada result.
