@@ -9,7 +9,6 @@ import useSWR, { useSWRConfig } from "swr";
 import { Loading, Problem } from "@/components/loading";
 import { BriefingView } from "@/components/today/briefing";
 import { ReplyToBriefing } from "@/components/today/reply";
-import { useFreshConnections } from "@/components/today/use-fresh-connections";
 import { Week } from "@/components/today/week";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -162,8 +161,6 @@ function TodayView({
         void mutate((now) => now && { ...now, briefing }, { revalidate: false }),
     },
   );
-  const settled = (today && !writing.isValidating) || error;
-  useFreshConnections(settled ? books : undefined, () => void mutate());
 
   const briefing = mine && !mine.hidden ? mine.briefing : null;
   const plan = mine?.plan;
@@ -262,11 +259,11 @@ function TodayView({
         </p>
       )}
       {today && <Week week={today.week} />}
-      {today && today.connections.length > 0 && (
+      {books.filter((book) => book.last_read_at).length > 1 && (
         <p className="text-ink-soft mt-10">
           An experiment:{" "}
           <Link href="/connections" className="text-peacock underline underline-offset-4">
-            two passages from your books, side by side
+            the same situation in two of your books
           </Link>
         </p>
       )}

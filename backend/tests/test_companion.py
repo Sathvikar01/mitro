@@ -1052,38 +1052,42 @@ def test_the_service_role_reads_no_table(database_url: str) -> None:
 
 # Connections ----------------------------------------------------------------------------
 
-SHELL = (
-    "Title: The Shell Seller\nAuthor: Test\nLanguage: English\n\nCHAPTER ONE\n\n"
-    + "\n\n".join(
-        f"Ravi kept shell number {n} in a wooden box by the sea and told nobody why he had "
-        f"hidden it there, although his sister asked him about the box each evening."
-        for n in range(1, 16)
+
+def story(title: str, *said: str) -> str:
+    """Twenty passages. The given ones come after passage 12, the last chapter is not read."""
+    filler = "The carts of {} went slowly to the market on day {}, and the road was dry and long."
+    return (
+        f"Title: {title}\nAuthor: Test\nLanguage: English\n\nCHAPTER ONE\n\n"
+        + "\n\n".join(filler.format(title, n) for n in range(1, 14))
+        + "".join(f"\n\n{text}" for text in said)
+        + "\n\nThe lamp was put out at the end of the evening."
+        + "\n\nCHAPTER TWO\n\nCaptain Joshi asked himself: who am I, after all these years at sea?"
     )
-    + "\n\nCHAPTER TWO\n\nCaptain Joshi stole the wooden box at last and sold it in the city."
-)
-KEYS = (
-    SHELL.replace("The Shell Seller", "The Key Keeper")
-    .replace("Ravi", "Leela")
-    .replace("shell", "key")
-)
 
 
-@pytest.fixture
-def two_books(reader: Reader) -> tuple[str, str]:
+LOST = 'Leela looked at the river for a long time. "Who am I, now that the school is gone?"'
+SURE = 'Ravi laughed at the clerk. "I know who I am, and what I truly am is a boatman\'s son."'
+LEFT = "Ravi stood at the gate. He wished he had never said those words to his old father."
+
+
+def two(reader: Reader, first: tuple[str, ...], second: tuple[str, ...]) -> tuple[str, str]:
     ids = []
-    for text in (SHELL, KEYS):
-        book_id = reader.import_story(text)
-        reader.read_to(book_id, "number 15")
+    for title, said in (("The Ferry", first), ("The School", second)):
+        book_id = reader.import_story(story(title, *said))
+        reader.read_to(book_id, "The lamp was put out")
         ids.append(book_id)
     return ids[0], ids[1]
 
 
-def joined(idea: str = "In both books somebody hides a small thing and tells nobody why.") -> Any:
+def says(**answers: int) -> Any:
+    """The model, with one answer for each passage that holds the word."""
+
     def write(prompt: str) -> str:
-        a, b = (p.split("\n", 1)[1] for p in prompt.split("Book ")[1:3])
-        return (
-            f"PAIR: 1\nQUOTE A: {' '.join(a.split()[:9])}\nQUOTE B: {' '.join(b.split()[:9])}\n"
-            f"IDEA: {idea}\nNAMES:\nEND"
+        blocks = re.findall(r'<passage number="(\d+)">\n(.*?)\n</passage>', prompt, re.DOTALL)
+        return "\n".join(
+            f"{number} | a short reason | "
+            f"{next((side for word, side in answers.items() if word in text), 0)}"
+            for number, text in blocks
         )
 
     return write
@@ -1094,48 +1098,124 @@ def refresh(reader: Reader) -> str:
 
 
 def test_a_connection_shows_both_books_and_can_be_dismissed(
-    reader: Reader, sarvam: FakeSarvam, two_books: tuple[str, str], sql: Any
+    reader: Reader, sarvam: FakeSarvam, sql: Any
 ) -> None:
-    sarvam.chat = [joined(), "A: x\nB: y\nVERDICT: yes"]
+    ids = two(reader, (SURE,), (LOST,))
+    sarvam.chat = [says(Leela=1, Ravi=2)]
     assert refresh(reader) == "found"
-    found = reader.ok("GET", "/connections")
-    assert len(found) == 1
-    assert "idea" not in found[0]  # A text that the model may have invented.
-    assert {found[0]["a"]["book_id"], found[0]["b"]["book_id"]} == set(two_books)
-    assert "Captain" not in sarvam.prompts[-1]
+    (link,) = reader.ok("GET", "/connections")
+    sides = {side["book_id"]: side for side in (link["a"], link["b"])}
+    assert set(sides) == set(ids)
+    # Each quote is in the passage that its link opens.
+    for side, text in ((sides[ids[0]], SURE), (sides[ids[1]], LOST)):
+        assert side["quote"] in text
+        passage = sql(
+            "select content from passages where book_id = %s and seq = %s",
+            side["book_id"], side["seq"],
+        )  # fmt: skip
+        assert side["quote"] in passage[0]["content"]
+    # The two sides differ, and the text names the right book for each of them.
+    assert "but they differ" in link["explanation"]
+    assert "In The School, someone is unsure who they are." in link["explanation"]
+    assert "In The Ferry, someone is sure who they are." in link["explanation"]
+    assert "a short reason" not in str(link)  # Words of the model are never shown.
+    # The model was not told that a link is wanted, and it saw nothing that is not read.
+    assert not re.search("Captain|The Ferry|The School|connection", sarvam.prompts[-1])
+
+    calls = len(sarvam.prompts)
     assert refresh(reader) == "idle"  # Nothing new was read, so nothing is paid.
-    reader.ok("POST", f"/connections/{found[0]['id']}/dismissal")
+    reader.ok("POST", f"/connections/{link['id']}/dismissal")
     assert reader.ok("GET", "/connections") == []
     sql("update connection_checks set checked_at = now() - interval '2 days', state = 'x'"
         " where reader_id = %s", reader.id)  # fmt: skip
-    sarvam.chat = ["NONE"]
-    assert refresh(reader) == "none"
-    old = found[0]["a"]["quote"].split(" in a")[0]
-    assert old not in sarvam.prompts[-1]
+    assert refresh(reader) == "none"  # The same passages do not come back.
+    assert len(sarvam.prompts) == calls
+
+
+def test_the_same_side_is_said_as_the_same(reader: Reader, sarvam: FakeSarvam) -> None:
+    two(reader, (SURE.replace("I know who I am", "Who am I, then"),), (LOST,))
+    sarvam.chat = [says(Leela=1, Ravi=1)]
+    assert refresh(reader) == "found"
+    (link,) = reader.ok("GET", "/connections")
+    assert link["explanation"] == (
+        "Both passages are about being sure or unsure of who you are."
+        " In both, someone is unsure who they are."
+    )
 
 
 @pytest.mark.parametrize(
-    "idea",
+    "reply",
     [
-        "Captain Joshi would steal both of these boxes.",
-        "You said that both boxes are sad.",
-        "Short.",
+        says(Leela=1),  # One passage only uses the words.
+        says(),
+        "",
+        "They are both about identity.",
+        "1 | a | 1\n1 | a | 2\n2 | b | 1",  # Two answers for one passage.
+        "1 | a | 3\n2 | b | 1",
+        "1 | a | 1",
+        "7 | a | 1\n8 | b | 1",
     ],
 )
-def test_a_weak_connection_is_not_shown(
-    reader: Reader, sarvam: FakeSarvam, two_books: tuple[str, str], idea: str
+def test_without_two_clear_answers_there_is_no_connection(
+    reader: Reader, sarvam: FakeSarvam, reply: Any
 ) -> None:
-    sarvam.chat = [joined(idea), "NONE"]
+    two(reader, (SURE,), (LOST,))
+    sarvam.chat = [reply]
     assert refresh(reader) == "none"
     assert reader.ok("GET", "/connections") == []
 
 
-def test_an_idea_that_one_passage_does_not_show_is_not_shown(
-    reader: Reader, sarvam: FakeSarvam, two_books: tuple[str, str]
-) -> None:
-    sarvam.chat = [joined(), "A: x\nB: y\nVERDICT: no", "NONE"]
+def test_shared_things_and_words_are_not_asked_about(reader: Reader, sarvam: FakeSarvam) -> None:
+    key = "{} put the little golden key on the glass table and looked at the garden door."
+    two(reader, (key.format("Ravi"),), (key.format("Leela"),))
     assert refresh(reader) == "none"
-    assert reader.ok("GET", "/connections") == []
+    assert sarvam.prompts == []
+
+
+def test_an_unread_passage_is_not_used(reader: Reader, sarvam: FakeSarvam) -> None:
+    """Both books ask "who am I" in the chapter that is not read yet."""
+    two(reader, (LEFT,), (LOST,))
+    assert refresh(reader) == "none"
+    assert sarvam.prompts == []
+
+
+def test_a_later_look_asks_only_about_new_pages(
+    reader: Reader, sarvam: FakeSarvam, sql: Any
+) -> None:
+    ids = two(reader, (SURE,), (LOST,))
+    sarvam.chat = [says()]
+    assert refresh(reader) == "none"
+    calls = len(sarvam.prompts)
+    old = "update connection_checks set checked_at = now() - interval '2 days' where reader_id = %s"
+    sql(old, reader.id)
+    reader.read_to(ids[0], "Captain Joshi")
+    sarvam.chat = [says(Leela=1, Captain=1)]
+    assert refresh(reader) == "found"
+    assert len(sarvam.prompts) == calls + 1
+    assert "Ravi" not in sarvam.prompts[-1]
+
+
+def test_a_failed_call_is_tried_again(reader: Reader, sarvam: FakeSarvam) -> None:
+    two(reader, (SURE,), (LOST,))
+    sarvam.fail["/v2/chat/completions"] = httpx.Response(500, json={})
+    assert refresh(reader) == "none"
+    sarvam.fail.clear()
+    sarvam.chat = [says(Leela=1, Ravi=2)]
+    assert refresh(reader) == "found"
+
+
+def test_another_reader_sees_and_removes_nothing(
+    reader: Reader, sarvam: FakeSarvam, new_reader: Any
+) -> None:
+    two(reader, (SURE,), (LOST,))
+    sarvam.chat = [says(Leela=1, Ravi=2)]
+    assert refresh(reader) == "found"
+    (link,) = reader.ok("GET", "/connections")
+    other = new_reader()
+    assert refresh(other) == "idle"
+    assert other.ok("GET", "/connections") == []
+    assert other.request("POST", f"/connections/{link['id']}/dismissal").status_code == 404
+    assert len(reader.ok("GET", "/connections")) == 1
 
 
 def test_one_book_needs_no_model(reader: Reader, sarvam: FakeSarvam, book: str) -> None:
@@ -1148,17 +1228,18 @@ def test_one_book_needs_no_model(reader: Reader, sarvam: FakeSarvam, book: str) 
 
 
 def test_a_stranger_cannot_touch_the_companion(
-    reader: Reader, sarvam: FakeSarvam, two_books: tuple[str, str],
+    reader: Reader, sarvam: FakeSarvam,
     new_reader: Callable[[], Reader], database_url: str, telegram: FakeTelegram, sql: Any,
 ) -> None:  # fmt: skip
-    sarvam.chat = [joined(), "A: x\nB: y\nVERDICT: yes"]
+    ids = two(reader, (SURE,), (LOST,))
+    sarvam.chat = [says(Leela=1, Ravi=2)]
     refresh(reader)
     connection = reader.ok("GET", "/connections")[0]["id"]
     sarvam.chat = ["bad", "bad"]
-    send(reader, two_books[0], "I have ten minutes")
+    send(reader, ids[0], "I have ten minutes")
     reader.ok("PATCH", "/companion/settings", json={"daily_minutes": 20})
     briefing = make(reader)["id"]
-    hide = {"book_id": two_books[0], "hidden": True}
+    hide = {"book_id": ids[0], "hidden": True}
     reader.ok("PUT", "/companion/briefing/hidden", json=hide)
     link(reader, chat_id())
     reader.ok("POST", "/companion/telegram/link")
@@ -1170,7 +1251,7 @@ def test_a_stranger_cannot_touch_the_companion(
     assert stranger.ok("GET", "/connections") == []
     for path in (f"/companion/briefings/{briefing}/audio", f"/connections/{connection}/dismissal"):
         assert stranger.request("POST", path).status_code == 404
-    body = {"text": "ten minutes", "book_id": two_books[0], "idempotency_key": uuid.uuid4().hex}
+    body = {"text": "ten minutes", "book_id": ids[0], "idempotency_key": uuid.uuid4().hex}
     assert stranger.request("POST", "/companion/replies", json=body).status_code == 404
     # The same without the API.
     with psycopg.connect(database_url) as conn:

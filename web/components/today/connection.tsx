@@ -18,7 +18,7 @@ export function ConnectionView({
   onDismissed: () => Promise<unknown> | void;
 }) {
   const [busy, setBusy] = useState(false);
-  const { a, b, note, memory_id, language } = connection;
+  const { a, b, explanation, note, memory_id, language } = connection;
 
   async function dismiss() {
     setBusy(true);
@@ -56,10 +56,10 @@ export function ConnectionView({
         </div>
       )}
       <div className="border-rule mt-6 border-t pt-5">
-        <h3 className="text-ink-soft text-[0.9375rem]">Mitro put these side by side</h3>
-        <p className="mt-1 max-w-[38rem]">
-          It is a guess, and neither book says it. Does one passage make you see the other in a new
-          way? You decide.
+        <h3 className="text-ink-soft text-[0.9375rem]">Why Mitro put these side by side</h3>
+        {explanation && <p className="mt-1 max-w-[38rem] text-pretty">{explanation}</p>}
+        <p className="text-ink-soft mt-1 max-w-[38rem] text-[0.9375rem] text-pretty">
+          This is Mitro’s guess and can be wrong. Neither book says it.
         </p>
         <Button
           variant="outline"
@@ -78,18 +78,20 @@ export function ConnectionView({
 
 function Side({ side }: { side: ConnectionSide }) {
   return (
-    <figure className="min-w-0">
+    <figure className="flex min-w-0 flex-col">
+      <figcaption className="mb-2">
+        <h3 className="font-semibold break-words">{side.book_title}</h3>
+        <Link
+          href={placeIn(side.book_id, side.seq)}
+          aria-label={`Open this passage in ${side.book_title}, ${side.chapter_title}`}
+          className="text-ink-soft hover:text-peacock text-[0.9375rem] underline decoration-current/40 underline-offset-4 hover:decoration-current"
+        >
+          Open in {side.chapter_title}
+        </Link>
+      </figcaption>
       <blockquote lang="en" className="font-book text-[1.1875rem] leading-relaxed break-words">
         “{side.quote}”
       </blockquote>
-      <figcaption className="mt-2 text-[0.9375rem]">
-        <Link
-          href={placeIn(side.book_id, side.seq)}
-          className="text-ink-soft hover:text-peacock underline decoration-transparent underline-offset-4 hover:decoration-current"
-        >
-          {side.book_title}, {side.chapter_title}
-        </Link>
-      </figcaption>
     </figure>
   );
 }
