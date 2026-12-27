@@ -380,17 +380,20 @@ def test_a_long_question_holds_what_its_translation_costs(
     other.read_to(book, "brass lamp")
     sql("delete from model_calls")
     sql("delete from paid_starts")
-    sql(  # The limit of the day is 200, so 0.5 is left.
+    spent = sql(  # The limit of the day is 200, so 0.5 is left.
         "insert into model_calls (reader_id, request_id, service, model, status, latency_ms,"
-        " cost_inr) values (%s, gen_random_uuid(), 'tts', 'x', 'ok', 1, 199.5)",
+        " cost_inr) values (%s, gen_random_uuid(), 'tts', 'x', 'ok', 1, 199.5) returning id",
         spender.id,
-    )
+    )[0]["id"]
     sarvam.requests.clear()
     long = (QUESTION + " ") * 21
-    assert other.ask(book, long.strip()).json()["error"]["code"] == "daily_limit"
-    assert sarvam.requests == []
-    sarvam.chat = [cites("carried a brass lamp")]
-    assert other.ask(book, QUESTION).status_code == 200
+    try:
+        assert other.ask(book, long.strip()).json()["error"]["code"] == "daily_limit"
+        assert sarvam.requests == []
+        sarvam.chat = [cites("carried a brass lamp")]
+        assert other.ask(book, QUESTION).status_code == 200
+    finally:
+        sql("delete from model_calls where id = %s", spent)
 
 
 def test_a_finished_request_gives_its_hold_back(
