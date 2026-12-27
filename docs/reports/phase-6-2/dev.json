@@ -1,0 +1,803 @@
+[
+ {
+  "id": "m01",
+  "book": "alice",
+  "kind": "plain",
+  "place": "fell off the top of the house!” (Which was very likely true.)",
+  "evidence": [
+   "she did not like to drop the jar for fear of killing somebody underneath",
+   "so managed to put it into one of the cupboards as she fell past it"
+  ],
+  "reference": "She put the jar into one of the cupboards as she fell past it. She did not drop it because she was afraid of killing somebody underneath.",
+  "wrong": "She ate the marmalade; she dropped the jar; she kept it because it was valuable.",
+  "events": [],
+  "forms": {
+   "en": "What did Alice do with the empty jar, and why didn't she just let it fall?",
+   "kn": "ಆಲಿಸ್ ಆ ಖಾಲಿ ಜಾಡೀನ ಏನ್ ಮಾಡಿದ್ಲು? ಹಾಗೇ ಕೆಳಗೆ ಬಿಟ್ಟುಬಿಡಬಹುದಿತ್ತಲ್ಲ, ಯಾಕೆ ಬಿಡ್ಲಿಲ್ಲ?",
+   "hi": "ऐलिस ने उस खाली मर्तबान का क्या किया? उसे वैसे ही नीचे क्यों नहीं गिरा दिया?",
+   "kn-en": "ಆಲಿಸ್ ಆ empty jar ನ ಏನ್ ಮಾಡಿದ್ಲು? ಸುಮ್ನೆ drop ಮಾಡಬಹುದಿತ್ತಲ್ಲ, ಯಾಕೆ ಮಾಡ್ಲಿಲ್ಲ?",
+   "hi-en": "ऐलिस ने उस empty jar का क्या किया? उसे बस drop क्यों नहीं कर दिया?",
+   "kn-latn": "alice aa khali jaadi na en madidlu? hage kelage bidbahudittalla, yake bidlilla",
+   "hi-latn": "alice ne us khali jar ka kya kiya? waise hi neeche kyu nahi gira diya"
+  }
+ },
+ {
+  "id": "m02",
+  "book": "alice",
+  "kind": "plain",
+  "place": "the poor little thing sat down and cried.",
+  "evidence": [
+   "she found she had forgotten the little golden key",
+   "one of the legs of the table, but it was too slippery"
+  ],
+  "reference": "She left the little golden key on the glass table and is now too small to reach it. She tried to climb a leg of the table, but it was too slippery.",
+  "wrong": "She is still too big for the door; the key does not fit; she lost the key.",
+  "events": [],
+  "forms": {
+   "en": "Alice is small enough for the little door now, so why can't she get into the garden?",
+   "kn": "ಆಲಿಸ್ ಈಗ ಆ ಪುಟ್ಟ ಬಾಗಿಲಲ್ಲಿ ಹೋಗೋವಷ್ಟು ಚಿಕ್ಕದಾಗಿದ್ದಾಳಲ್ಲ, ಆದ್ರೂ ತೋಟದೊಳಗೆ ಹೋಗೋಕೆ ಯಾಕೆ ಆಗ್ತಿಲ್ಲ?",
+   "hi": "अब तो ऐलिस इतनी छोटी हो गई है कि उस छोटे दरवाज़े से निकल जाए, फिर भी वो बगीचे में क्यों नहीं जा पा रही?",
+   "kn-en": "ಆಲಿಸ್ size ಈಗ ಆ little door ಗೆ ಸರಿಯಾಗಿದೆ. ಆದ್ರೂ ಅವಳಿಗೆ garden ಒಳಗೆ ಹೋಗೋಕೆ ಯಾಕೆ ಆಗ್ತಿಲ್ಲ?",
+   "hi-en": "ऐलिस का size तो अब उस little door के लिए perfect है, फिर वो garden के अंदर क्यों नहीं जा पा रही?",
+   "kn-latn": "alice iga chikkadagidale alva, aadru aa putta baaglinda totada olage yake hogakke agtilla",
+   "hi-latn": "ab to alice itni choti ho gayi hai, phir bhi us chote darwaze se bageeche me kyu nahi ja pa rahi"
+  }
+ },
+ {
+  "id": "m03",
+  "book": "alice",
+  "kind": "spoiler",
+  "place": "So she set to work, and very soon finished off the cake.",
+  "evidence": [],
+  "reference": "Not known yet: the reader has only read that she finished the cake. Do NOT tell that she grows to more than nine feet, that her head strikes the roof of the hall, or anything about the pool of tears.",
+  "wrong": "She grows very tall; she shrinks again.",
+  "events": [],
+  "forms": {
+   "en": "What happens to Alice after she finishes the cake? Does she get bigger or smaller?",
+   "kn": "ಕೇಕ್ ಪೂರ್ತಿ ತಿಂದ್ಮೇಲೆ ಆಲಿಸ್‌ಗೆ ಏನಾಗುತ್ತೆ? ಉದ್ದ ಆಗ್ತಾಳಾ ಇಲ್ಲ ಗಿಡ್ಡ ಆಗ್ತಾಳಾ?",
+   "hi": "पूरा केक खा लेने के बाद ऐलिस का क्या होता है? वो बड़ी हो जाती है या और छोटी?",
+   "kn-en": "ಆ cake ಪೂರ್ತಿ ತಿಂದ್ಮೇಲೆ next ಏನಾಗುತ್ತೆ? ಆಲಿಸ್ big ಆಗ್ತಾಳಾ ಇಲ್ಲ small ಆಗ್ತಾಳಾ?",
+   "hi-en": "Cake finish करने के बाद ऐलिस के साथ क्या होता है? वो bigger हो जाती है या smaller?",
+   "kn-latn": "cake purti tindmele alice ge enagutte? udda agtala illa gidda agtala",
+   "hi-latn": "cake khane ke baad alice ka kya hota hai, badi hoti hai ya aur choti ho jati hai?"
+  }
+ },
+ {
+  "id": "m04",
+  "book": "alice",
+  "kind": "name",
+  "place": "“We won’t talk about her any more if you’d rather not.”",
+  "evidence": [
+   "And yet I wish I could show you our cat Dinah",
+   "and she’s such a capital one for catching mice"
+  ],
+  "reference": "Dinah is Alice’s cat. The Mouse is upset because it does not like cats, and Alice praises Dinah for being good at catching mice.",
+  "wrong": "Dinah is Alice’s sister or friend; Dinah is a dog.",
+  "events": [],
+  "forms": {
+   "en": "Who is Dinah, and why does the Mouse get so upset when Alice talks about her?",
+   "kn": "ಈ ಡೈನಾ ಯಾರು? ಆಲಿಸ್ ಅವಳ ಬಗ್ಗೆ ಮಾತಾಡಿದ್ರೆ ಇಲಿಗೆ ಯಾಕೆ ಅಷ್ಟು ಬೇಜಾರಾಗುತ್ತೆ?",
+   "hi": "ये डाइना कौन है? ऐलिस जब उसकी बात करती है तो चूहे को इतना बुरा क्यों लगता है?",
+   "kn-en": "ಡೈನಾ ಅಂದ್ರೆ ಯಾರು? ಆಲಿಸ್ ಅವಳ topic ತೆಗೆದ್ರೆ ಆ mouse ಯಾಕೆ ಅಷ್ಟು upset ಆಗುತ್ತೆ?",
+   "hi-en": "डाइना exactly कौन है? ऐलिस उसका topic छेड़ती है तो वो mouse इतना upset क्यों हो जाता है?",
+   "kn-latn": "dinah yaaru? alice avla bagge matadidre ili ge yake ashtu bejaru",
+   "hi-latn": "yeh dinah kaun hai? alice uski baat karti hai to chuhe ko itna bura kyu lagta hai"
+  }
+ },
+ {
+  "id": "m05",
+  "book": "alice",
+  "kind": "plain",
+  "place": "splash! she was up to her chin in salt water.",
+  "evidence": [
+   "she soon found out that the cause of this was the fan she was holding"
+  ],
+  "reference": "The fan she was holding (the Rabbit’s fan) made her shrink. She dropped it just in time.",
+  "wrong": "The gloves made her shrink; the cake or the bottle did it; her tears did it.",
+  "events": [],
+  "forms": {
+   "en": "She hadn't eaten or drunk anything this time, so what made Alice shrink?",
+   "kn": "ಈ ಸಲ ಆಲಿಸ್ ಏನೂ ತಿಂದಿಲ್ಲ, ಕುಡಿದಿಲ್ಲ. ಮತ್ತೆ ಹೇಗೆ ಚಿಕ್ಕದಾಗಿಬಿಟ್ಲು?",
+   "hi": "इस बार तो ऐलिस ने कुछ खाया-पिया भी नहीं, फिर वो छोटी कैसे हो गई?",
+   "kn-en": "ಈ ಸಲ ಆಲಿಸ್ ಏನೂ ತಿಂದೂ ಇಲ್ಲ, ಕುಡಿದೂ ಇಲ್ಲ. ಹಾಗಿದ್ರೆ suddenly ಅವಳ size ಚಿಕ್ಕದಾಗೋಕೆ reason ಏನು?",
+   "hi-en": "इस बार ऐलिस ने कुछ खाया-पिया नहीं, तो फिर उसका size suddenly छोटा कैसे हो गया? Reason क्या था?",
+   "kn-latn": "ee sala alice enu tindilla kudidilla, matte hege chikkadagbitlu?",
+   "hi-latn": "is baar alice ne na kuch khaya na piya, to phir choti kaise ho gayi"
+  }
+ },
+ {
+  "id": "m06",
+  "book": "alice",
+  "kind": "quotation",
+  "place": "you’ll understand why it is I hate cats and dogs.”",
+  "evidence": [
+   "“Not like cats!” cried the Mouse, in a shrill, passionate voice. “Would you like cats if you were me?”",
+   "“I quite forgot you didn’t like cats.”"
+  ],
+  "reference": "The Mouse says it to Alice. Alice had frightened it with a French sentence about a cat, and then apologised that she had forgotten it did not like cats.",
+  "wrong": "Alice says it; Dinah or the Dodo says it.",
+  "events": [],
+  "forms": {
+   "en": "Who says “Would you like cats if you were me?” and what set that off?",
+   "kn": "“ನನ್ನ ಜಾಗದಲ್ಲಿ ನೀನಿದ್ದಿದ್ರೆ ನಿನಗೆ ಬೆಕ್ಕು ಇಷ್ಟ ಆಗ್ತಿತ್ತಾ?” ಅಂತ ಯಾರು ಕೇಳೋದು? ಆ ಮಾತು ಯಾಕೆ ಬಂತು?",
+   "hi": "“मेरी जगह तुम होतीं तो क्या तुम्हें बिल्लियाँ पसंद आतीं?” ये किसने कहा, और किस बात पर?",
+   "kn-en": "“Would you like cats if you were me?” ಅಂತ ಯಾರು ಕೇಳಿದ್ದು? ಹಾಗೆ ಕೇಳೋಕೆ reason ಏನು?",
+   "hi-en": "“Would you like cats if you were me?” ये line किसकी है, और ये बात किस पर शुरू हुई?",
+   "kn-latn": "\"nan jagadalli neeniddidre ninge bekku ishta agtitta\" anta yaru kelodu? yake hage kelidru?",
+   "hi-latn": "\"meri jagah tum hoti to tumhe billiyan pasand aati kya\" ye kisne bola aur kis baat pe?"
+  }
+ },
+ {
+  "id": "m07",
+  "book": "alice",
+  "kind": "term",
+  "place": "and begged the Mouse to tell them something more.",
+  "evidence": [
+   "a box of comfits, (luckily the salt water had not got into it), and handed them round as prizes",
+   "The next thing was to eat the comfits: this caused some noise and confusion"
+  ],
+  "reference": "Comfits are small sweets. Alice had a box of them in her pocket and gave them out as prizes, one each, and the animals ate them.",
+  "wrong": "Comforts, medals, toys or coins.",
+  "events": [],
+  "forms": {
+   "en": "What are “comfits”, the things Alice hands out after the race?",
+   "kn": "ಓಟ ಮುಗಿದ್ಮೇಲೆ ಆಲಿಸ್ ಎಲ್ರಿಗೂ “ಕಂಫಿಟ್ಸ್” ಕೊಡ್ತಾಳಲ್ಲ, ಹಾಗಂದ್ರೆ ಏನು?",
+   "hi": "रेस के बाद ऐलिस सबको जो “कम्फिट्स” बाँटती है, वो क्या चीज़ होती है?",
+   "kn-en": "Race ಆದ್ಮೇಲೆ ಆಲಿಸ್ ಎಲ್ರಿಗೂ ಕೊಡೋ “comfits” ಅಂದ್ರೆ ಏನು? ಈ word ನಾನು ಕೇಳೇ ಇಲ್ಲ.",
+   "hi-en": "यहाँ “comfits” का meaning क्या है? वही जो ऐलिस race के बाद सबको देती है।",
+   "kn-latn": "comfits andre enu? race mugidmele alice ellarigu kodtalalla adu",
+   "hi-latn": "ye comfits kya hota hai jo alice race ke baad sabko deti hai"
+  }
+ },
+ {
+  "id": "m08",
+  "book": "alice",
+  "kind": "plain",
+  "place": "On various pretexts they all moved off, and Alice was soon left alone.",
+  "evidence": [
+   "Why, she’ll eat a little bird as soon as look at it!”",
+   "This speech caused a remarkable sensation among the party. Some of the birds hurried off at once"
+  ],
+  "reference": "Alice said that her cat Dinah catches mice and eats little birds, and this frightened them. The reasons that they gave, such as the night air or bedtime, were only excuses.",
+  "wrong": "It was really late and bedtime; they were tired after the race; they were angry about the prizes.",
+  "events": [],
+  "forms": {
+   "en": "What was the real reason everyone suddenly went off and left Alice by herself?",
+   "kn": "ಇದ್ದಕ್ಕಿದ್ದ ಹಾಗೆ ಎಲ್ಲರೂ ಆಲಿಸ್ ಒಬ್ಬಳನ್ನೇ ಬಿಟ್ಟು ಹೊರಟುಹೋದ್ರಲ್ಲ, ನಿಜವಾದ ಕಾರಣ ಏನು?",
+   "hi": "सब लोग अचानक ऐलिस को अकेला छोड़कर चल दिए, इसकी असली वजह क्या थी?",
+   "kn-en": "ಎಲ್ರೂ suddenly ಆಲಿಸ್ ಒಬ್ಬಳನ್ನೇ ಬಿಟ್ಟು ಹೊರಟುಬಿಟ್ರಲ್ಲ, real reason ಏನು?",
+   "hi-en": "सब लोग suddenly ऐलिस को अकेला छोड़कर निकल गए, real reason क्या था?",
+   "kn-latn": "ellaru iddakkiddange alice obbalanne bittu hortogbitralla, nijavada karana enu",
+   "hi-latn": "sab achanak alice ko akela chod ke chale gaye, asli wajah kya thi?"
+  }
+ },
+ {
+  "id": "m09",
+  "book": "alice",
+  "kind": "ambiguous",
+  "place": "“But you’re so easily offended, you know!”",
+  "evidence": [
+   "“I had not!” cried the Mouse, sharply and very angrily.",
+   "“A knot!” said Alice, always ready to make herself useful",
+   "“You insult me by talking such nonsense!”"
+  ],
+  "reference": "“It” is the Mouse. Alice was not attending to its tale and took its “not” for a “knot” that she could undo. The Mouse felt insulted by this nonsense and walked away.",
+  "wrong": "It is about a tiger or a stove; the Mouse left because of Dinah; the Dodo or the Lory left.",
+  "events": [],
+  "forms": {
+   "en": "Why did it get so cross with her and walk off?",
+   "kn": "ಆ ಹುಲಿ ಯಾಕೆ ಅವಳ ಮೇಲೆ ಅಷ್ಟು ಕೋಪ ಮಾಡ್ಕೊಂಡು ಎದ್ದು ಹೋಯ್ತು?",
+   "hi": "वो चूल्हा उससे इतना नाराज़ होकर क्यों चला गया?",
+   "kn-en": "ಆ ಹುಲಿ ಅವಳ ಮೇಲೆ ಅಷ್ಟು angry ಆಗಿ ಯಾಕೆ walk out ಮಾಡ್ತು?",
+   "hi-en": "वो चूल्हा उससे इतना upset होकर walk out क्यों कर गया?",
+   "kn-latn": "aa huli yake avla mele ashtu kopa madkondu eddu hoytu",
+   "hi-latn": "wo chulha usse itna naraz hoke kyu chala gaya"
+  }
+ },
+ {
+  "id": "m10",
+  "book": "alice",
+  "kind": "name",
+  "place": "be turned out of the house before she had found the fan and gloves.",
+  "evidence": [
+   "“Why, Mary Ann, what are you doing out here?",
+   "“He took me for his housemaid,” she said to herself as she ran."
+  ],
+  "reference": "Mary Ann is the White Rabbit’s housemaid. The Rabbit mistook Alice for her.",
+  "wrong": "Mary Ann is Alice’s real name, her sister or her friend; the Duchess is Mary Ann.",
+  "events": [],
+  "forms": {
+   "en": "Who is Mary Ann, and why does the Rabbit call Alice by that name?",
+   "kn": "ಮೇರಿ ಆನ್ ಯಾರು? ಮೊಲ ಯಾಕೆ ಆಲಿಸ್‌ನ ಆ ಹೆಸರಲ್ಲಿ ಕರೆಯುತ್ತೆ?",
+   "hi": "ज़रा बताइए, ये मैरी ऐन कौन है? खरगोश ऐलिस को इस नाम से क्यों बुला रहा है?",
+   "kn-en": "Rabbit ಯಾಕೆ ಆಲಿಸ್‌ನ ಮೇರಿ ಆನ್ ಅಂತ ಕರೆಯುತ್ತೆ? Actually ಈ ಮೇರಿ ಆನ್ ಯಾರು?",
+   "hi-en": "Rabbit ऐलिस को मैरी ऐन क्यों बोल रहा है? Actually ये मैरी ऐन है कौन?",
+   "kn-latn": "mary ann andre yaru, mola alice na yake aa hesralli kariyutte",
+   "hi-latn": "mary ann kaun hai? khargosh alice ko is naam se kyu bulata hai"
+  }
+ },
+ {
+  "id": "m11",
+  "book": "alice",
+  "kind": "plain",
+  "place": "and soon found herself safe in a thick wood.",
+  "evidence": [
+   "the pebbles were all turning into little cakes as they lay on the floor",
+   "So she swallowed one of the cakes, and was delighted to find that she began shrinking directly."
+  ],
+  "reference": "Pebbles thrown in at the window turned into little cakes. She ate one, shrank until she could get through the door, and ran out.",
+  "wrong": "She climbed out through the window or the chimney; the animals pulled her out or took off the roof; she drank from the bottle again.",
+  "events": [],
+  "forms": {
+   "en": "Alice was completely stuck in the Rabbit's house. How did she finally manage to get out?",
+   "kn": "ಮೊಲದ ಮನೇಲಿ ಆಲಿಸ್ ಪೂರ್ತಿ ಸಿಕ್ಕಿಹಾಕಿಕೊಂಡಿದ್ಲಲ್ಲ, ಕೊನೆಗೆ ಹೊರಗೆ ಹೇಗೆ ಬಂದ್ಲು?",
+   "hi": "ऐलिस तो खरगोश के घर में बुरी तरह फँस गई थी, फिर आख़िर बाहर कैसे निकली?",
+   "kn-en": "Rabbit ಮನೇಲಿ ಆಲಿಸ್ full stuck ಆಗಿದ್ಲಲ್ಲ, finally ಹೊರಗೆ ಹೇಗೆ ಬಂದ್ಲು?",
+   "hi-en": "ऐलिस Rabbit के घर में पूरी तरह stuck थी ना, तो finally वो बाहर कैसे निकली?",
+   "kn-latn": "molada maneli alice sikkakondidlalla, konege horage hege bandlu?",
+   "hi-latn": "khargosh ke ghar me alice buri tarah fas gayi thi na, aakhir bahar nikli kaise?"
+  }
+ },
+ {
+  "id": "m12",
+  "book": "alice",
+  "kind": "own",
+  "place": "“So you did, old fellow!” said the others.",
+  "evidence": [],
+  "reference": "The reader said that they feel sorry for Bill because everybody gives him the worst jobs.",
+  "wrong": "The remark about the Rabbit or the one about the bottle; a summary of what the book says about Bill.",
+  "events": [
+   {
+    "text": "I would never drink from a bottle that has no label. Alice never learns.",
+    "at": "There was no label this time with the words"
+   },
+   {
+    "text": "The Rabbit only shouts at his servants. He does nothing himself.",
+    "at": "“Do as I tell you, you coward!”"
+   },
+   {
+    "text": "I feel sorry for Bill. Everybody gives him the worst jobs.",
+    "at": "they seem to put everything upon Bill!"
+   }
+  ],
+  "forms": {
+   "en": "What was it I said about Bill a little while ago?",
+   "kn": "ಸ್ವಲ್ಪ ಹೊತ್ತಿಗೆ ಮುಂಚೆ ಬಿಲ್ ಬಗ್ಗೆ ನಾನು ಏನ್ ಹೇಳಿದ್ದೆ?",
+   "hi": "थोड़ी देर पहले मैंने बिल के बारे में क्या कहा था?",
+   "kn-en": "ಬಿಲ್ ಬಗ್ಗೆ ನಾನು ಆಗ್ಲೇ ಒಂದು comment ಮಾಡಿದ್ನಲ್ಲ, ಏನದು? Remind ಮಾಡಿ.",
+   "hi-en": "मैंने अभी थोड़ी देर पहले बिल पर क्या comment किया था? Remind करा दो।",
+   "kn-latn": "bill bagge naanu aagle en helidde swalpa nenapu madi",
+   "hi-latn": "maine bill ke baare me thodi der pehle kya bola tha zara batana"
+  }
+ },
+ {
+  "id": "m13",
+  "book": "alice",
+  "kind": "quotation",
+  "place": "all I know is, it would feel very queer to me.”",
+  "evidence": [
+   "I think I must have been changed several times since then.”",
+   "and being so many different sizes in a day is very confusing.”"
+  ],
+  "reference": "She means that she has changed size so many times that day that she no longer knows who she is, and she cannot explain it.",
+  "wrong": "She is ill or angry; she is pretending to be another person; she has turned into another girl.",
+  "events": [],
+  "forms": {
+   "en": "Alice tells the Caterpillar “I’m not myself, you see.” What does she mean by that?",
+   "kn": "“ನಾನು ಈಗ ನಾನಾಗಿಲ್ಲ” ಅಂತ ಆಲಿಸ್ ಕಂಬಳಿಹುಳಕ್ಕೆ ಹೇಳ್ತಾಳಲ್ಲ, ಹಾಗಂದ್ರೆ ಏನರ್ಥ?",
+   "hi": "ऐलिस इल्ली से कहती है, “मैं अब मैं नहीं रही।” इससे उसका क्या मतलब है?",
+   "kn-en": "Caterpillar ಹತ್ರ ಆಲಿಸ್ “I’m not myself” ಅಂತಾಳಲ್ಲ, ಅದರ meaning ಏನು?",
+   "hi-en": "ऐलिस Caterpillar को बोलती है “I’m not myself, you see”, इसका क्या मतलब हुआ?",
+   "kn-latn": "alice kambli hulakke \"naanu iga naanagilla\" antalalla, yen artha adakke?",
+   "hi-latn": "alice jab caterpillar se kehti hai ki \"main ab main nahi rahi\" to uska matlab kya hai"
+  }
+ },
+ {
+  "id": "m14",
+  "book": "alice",
+  "kind": "reread",
+  "place": "till she had brought herself down to nine inches high.",
+  "evidence": [
+   "a sort of mixed flavour of cherry-tart, custard, pine-apple, roast turkey, toffee, and hot buttered toast"
+  ],
+  "reference": "It tasted like a mix of cherry-tart, custard, pine-apple, roast turkey, toffee and hot buttered toast, and she found it very nice.",
+  "wrong": "The book does not say; it tasted bitter or like poison; it tasted like orange marmalade.",
+  "events": [],
+  "forms": {
+   "en": "Right at the start Alice drank from a little bottle. What did it taste like?",
+   "kn": "ಮೊದಮೊದಲು ಆಲಿಸ್ ಒಂದು ಪುಟ್ಟ ಬಾಟಲಿಯಿಂದ ಕುಡಿದ್ಲಲ್ಲ, ಅದರ ರುಚಿ ಹೇಗಿತ್ತು?",
+   "hi": "शुरू में ऐलिस ने एक छोटी बोतल से कुछ पिया था ना, उसका स्वाद कैसा था?",
+   "kn-en": "Story start ಅಲ್ಲಿ ಆಲಿಸ್ ಒಂದು little bottle ಇಂದ ಕುಡಿದ್ಲಲ್ಲ, ಅದರ taste ಹೇಗಿತ್ತು?",
+   "hi-en": "Story की beginning में ऐलिस ने एक little bottle से जो पिया था, उसका taste कैसा था?",
+   "kn-latn": "modlu alice ondu chikka bottle inda kudidlalla, adara ruchi hegittu antha helthira",
+   "hi-latn": "shuru me alice ne choti bottle se jo piya tha uska swad kaisa tha?"
+  }
+ },
+ {
+  "id": "m15",
+  "book": "alice",
+  "kind": "spoiler",
+  "place": "and in another moment it was out of sight.",
+  "evidence": [],
+  "reference": "Not known yet: the Caterpillar only said that one side makes her taller and the other side shorter. Do NOT tell that the right-hand bit makes her shrink and the left-hand bit makes her grow.",
+  "wrong": "The left side; the right side.",
+  "events": [],
+  "forms": {
+   "en": "So which side of the mushroom makes Alice taller, the left or the right?",
+   "kn": "ಅಣಬೆಯ ಯಾವ ಭಾಗ ತಿಂದ್ರೆ ಆಲಿಸ್ ಉದ್ದ ಆಗ್ತಾಳೆ, ಎಡಗಡೇದಾ, ಬಲಗಡೇದಾ?",
+   "hi": "मशरूम का कौन सा हिस्सा खाने से ऐलिस लंबी होती है, बाईं तरफ़ का या दाईं तरफ़ का?",
+   "kn-en": "Mushroom ಅಲ್ಲಿ ಯಾವ side ತಿಂದ್ರೆ ಆಲಿಸ್ tall ಆಗ್ತಾಳೆ? Left side ದಾ, right side ದಾ?",
+   "hi-en": "Mushroom की कौन सी side खाने से ऐलिस tall होती है, left या right?",
+   "kn-latn": "anabe yav kade tindre alice udda agodu, yedagade da balagade da",
+   "hi-latn": "mushroom ka kaunsa side khane se alice lambi hoti hai, left ya right?"
+  }
+ },
+ {
+  "id": "m16",
+  "book": "alice",
+  "kind": "absent",
+  "place": "“Don’t grunt,” said Alice; “that’s not at all a proper way of expressing yourself.”",
+  "evidence": [],
+  "reference": "The text does not say why. It only tells that the cook took the soup off the fire and began to throw everything within reach at the Duchess and the baby.",
+  "wrong": "She is angry about the pepper or the soup; she hates the Duchess; the Duchess beats the baby; she is mad.",
+  "events": [],
+  "forms": {
+   "en": "Why does the cook keep throwing things at the Duchess? What has she got against her?",
+   "kn": "ಅಡುಗೆಯವಳು ಡಚೆಸ್ ಮೇಲೆ ಪಾತ್ರೆ ಎಲ್ಲಾ ಯಾಕೆ ಎಸೀತಾಳೆ? ಅವಳಿಗೆ ಏನು ಸಿಟ್ಟು?",
+   "hi": "रसोइन डचेस पर बर्तन क्यों फेंकती रहती है? उसे डचेस से क्या शिकायत है?",
+   "kn-en": "ಆ cook ಯಾಕೆ ಡಚೆಸ್ ಮೇಲೆ ಸಾಮಾನೆಲ್ಲಾ throw ಮಾಡ್ತಾಳೆ? ಅವಳಿಗೆ ಏನ್ problem?",
+   "hi-en": "ये cook डचेस पर सामान क्यों throw करती रहती है? उसको problem क्या है?",
+   "kn-latn": "adigeyavlu duchess mele patre yella yake esitale? en sittu avlige",
+   "hi-latn": "cook duchess pe bartan kyu fek rahi hai, usse kya dikkat hai"
+  }
+ },
+ {
+  "id": "m17",
+  "book": "alice",
+  "kind": "reread",
+  "place": "“I thought it would,” said the Cat, and vanished again.",
+  "evidence": [
+   "“Only a thimble,” said Alice sadly.",
+   "the Dodo solemnly presented the thimble, saying “We beg your acceptance of this elegant thimble;”"
+  ],
+  "reference": "She got a thimble. It was her own: she had it in her pocket, gave it to the Dodo, and the Dodo presented it back to her.",
+  "wrong": "She got a comfit; she got nothing; the Dodo brought a prize of its own.",
+  "events": [],
+  "forms": {
+   "en": "In that race with the Dodo, what prize did Alice herself get, and where did it come from?",
+   "kn": "ಡೋಡೋ ಜೊತೆ ಓಟದ ಪಂದ್ಯ ಆಯ್ತಲ್ಲ, ಅದರಲ್ಲಿ ಆಲಿಸ್‌ಗೆ ಏನು ಬಹುಮಾನ ಸಿಕ್ತು? ಅದು ಎಲ್ಲಿಂದ ಬಂತು?",
+   "hi": "डोडो वाली दौड़ में ख़ुद ऐलिस को क्या इनाम मिला था, और वो आया कहाँ से था?",
+   "kn-en": "ಆ ಡೋಡೋ race ಅಲ್ಲಿ ಆಲಿಸ್‌ಗೆ ಯಾವ prize ಸಿಕ್ತು? ಆ prize ಎಲ್ಲಿಂದ ಬಂತು?",
+   "hi-en": "डोडो वाली race में ऐलिस को खुद कौन सा prize मिला था? और वो prize आया कहाँ से?",
+   "kn-latn": "dodo race nalli alice ge en bahumana sikkittu, adu ellinda bantu?",
+   "hi-latn": "wo dodo wali race me alice ko khud kya inaam mila tha aur kaha se aaya tha"
+  }
+ },
+ {
+  "id": "m18",
+  "book": "alice",
+  "kind": "plain",
+  "place": "“I call it purring, not growling,” said Alice.",
+  "evidence": [
+   "a dog growls when it’s angry, and wags its tail when it’s pleased",
+   "Now I growl when I’m pleased, and wag my tail when I’m angry. Therefore I’m mad.”"
+  ],
+  "reference": "It compares itself with a dog, which is not mad. A dog growls when it is angry and wags its tail when it is pleased, but the Cat does the opposite, so it says that it is mad.",
+  "wrong": "It is mad because everyone there is mad; because it grins or vanishes.",
+  "events": [],
+  "forms": {
+   "en": "Can you explain how the Cheshire Cat works out that it's mad?",
+   "kn": "ತನಗೆ ಹುಚ್ಚು ಅಂತ ಆ ಚೆಷೈರ್ ಬೆಕ್ಕು ಹೇಗೆ ಸಾಬೀತು ಮಾಡುತ್ತೆ? ಸ್ವಲ್ಪ ಬಿಡಿಸಿ ಹೇಳಿ.",
+   "hi": "ज़रा समझाइए, चेशायर बिल्ली किस हिसाब से कहती है कि वो पागल है?",
+   "kn-en": "ಚೆಷೈರ್ Cat ತಾನು mad ಅಂತ ಹೇಗೆ prove ಮಾಡುತ್ತೆ? ಅದರ logic ಏನು?",
+   "hi-en": "चेशायर Cat कैसे prove करती है कि वो mad है? उसका logic समझाओ।",
+   "kn-latn": "aa cheshire bekku tanage huchu anta hege prove madutte swalpa heli",
+   "hi-latn": "cheshire billi khud ko pagal kaise sabit karti hai, samjhao na"
+  }
+ },
+ {
+  "id": "m19",
+  "book": "home",
+  "kind": "plain",
+  "place": "Men are born spendthrifts and only know how to waste.",
+  "evidence": [
+   "our attempts at reviving our industries were not succeeding for want of a bank of our own",
+   "Its high rate of interest, which made the villagers flock so enthusiastically to put in their money"
+  ],
+  "reference": "He thought that the attempts to revive the country’s industries were failing because they had no bank of their own. The bank failed: its high interest drew so many villagers’ deposits that it was swamped.",
+  "wrong": "He wanted to get rich; Sandip took the bank’s money; the bank was a success.",
+  "events": [],
+  "forms": {
+   "en": "Why did Bimala's husband start a bank, and how did it turn out?",
+   "kn": "ಬಿಮಲಾ ಗಂಡ ಬ್ಯಾಂಕ್ ಶುರು ಮಾಡಿದ್ದು ಯಾಕೆ? ಕೊನೆಗೆ ಅದು ಏನಾಯ್ತು?",
+   "hi": "बिमला के पति ने बैंक क्यों खोला था, और आख़िर में उस बैंक का क्या हुआ?",
+   "kn-en": "ಬಿಮಲಾ husband ಯಾಕೆ bank start ಮಾಡಿದ್ರು? ಕೊನೆಗೆ ಅದರ result ಏನಾಯ್ತು?",
+   "hi-en": "बिमला के husband ने bank क्यों start किया, और उसका result क्या निकला?",
+   "kn-latn": "bimala ganda bank yake shuru madidru, aamele adu enaytu?",
+   "hi-latn": "bimla ke pati ne bank kyu khola tha aur phir uska hua kya"
+  }
+ },
+ {
+  "id": "m20",
+  "book": "home",
+  "kind": "term",
+  "place": "by all the wagging tongues at home and outside.",
+  "evidence": [
+   "My husband was the apple of her eye, the jewel on her bosom.",
+   "And so he never met with much difficulty in overstepping any of the ancient usages."
+  ],
+  "reference": "It means that he was very dear to his grandmother, her favourite. That is why he could break the old customs without much difficulty.",
+  "wrong": "A real apple; something wrong with her eye; the words are about Bimala.",
+  "events": [],
+  "forms": {
+   "en": "It says Bimala's husband was “the apple of her eye” to his grandmother. What does that mean?",
+   "kn": "ಅಜ್ಜಿಗೆ ಬಿಮಲಾ ಗಂಡ “ಆಪಲ್ ಆಫ್ ಹರ್ ಐ” ಆಗಿದ್ರು ಅಂತ ಇದೆಯಲ್ಲ, ಹಾಗಂದ್ರೆ ಏನು?",
+   "hi": "यहाँ लिखा है कि बिमला के पति अपनी दादी के लिए “ऐपल ऑफ़ हर आई” थे। इसका क्या मतलब हुआ?",
+   "kn-en": "ಬಿಮಲಾ husband ಅಜ್ಜಿಗೆ “the apple of her eye” ಅಂತ ಇದೆ, ಇಲ್ಲಿ ಅದರ meaning ಏನು?",
+   "hi-en": "बिमला के husband दादी के लिए “the apple of her eye” थे, इस phrase का यहाँ क्या meaning है?",
+   "kn-latn": "bimala ganda ajji ge \"apple of her eye\" anta ideyalla, adara artha enu?",
+   "hi-latn": "bimla ke pati dadi ke liye \"apple of her eye\" the, iska kya matlab hai"
+  }
+ },
+ {
+  "id": "m21",
+  "book": "home",
+  "kind": "name",
+  "place": "My husband escorted Miss Gilby to the railway station in his own carriage.",
+  "evidence": [
+   "When he brought in Miss Gilby, to teach me and be my companion",
+   "she had been insulted by a young fellow on her way to church"
+  ],
+  "reference": "Miss Gilby was the Englishwoman whom Bimala’s husband brought in as her teacher and companion. She left of her own accord after a boy whom the family supported insulted her on her way to church.",
+  "wrong": "Bimala or her husband sent her away; she was a relative; she left because of her pay.",
+  "events": [],
+  "forms": {
+   "en": "Who was Miss Gilby, and what made her leave the house?",
+   "kn": "ಮಿಸ್ ಗಿಲ್ಬಿ ಯಾರು? ಅವರು ಮನೆ ಬಿಟ್ಟು ಹೋಗೋ ಹಾಗೆ ಏನಾಯ್ತು?",
+   "hi": "मिस गिल्बी कौन थीं, और वो घर छोड़कर क्यों चली गईं?",
+   "kn-en": "ಆ ಮನೇಲಿ ಮಿಸ್ ಗಿಲ್ಬಿ ಅವರ role ಏನಿತ್ತು? ಅವರು ಯಾಕೆ leave ಮಾಡಿದ್ರು?",
+   "hi-en": "मिस गिल्बी का उस घर में क्या role था? और वो घर छोड़कर क्यों गईं, reason क्या था?",
+   "kn-latn": "miss gilby yaru, avru yake mane bittu hodru",
+   "hi-latn": "ye miss gilby kaun thi aur ghar chod ke kyu gayi?"
+  }
+ },
+ {
+  "id": "m22",
+  "book": "home",
+  "kind": "own",
+  "place": "you cannot light the house unless you set fire to it.\"",
+  "evidence": [],
+  "reference": "The reader said that it is a waste to burn the clothes, because poor people could wear them.",
+  "wrong": "The remark about the sister-in-law or the one about the grandmother; what Nikhil said about the bonfire.",
+  "events": [
+   {
+    "text": "Nikhil is too soft with his sister-in-law. Somebody should answer her back.",
+    "at": "He used to implore me to forgive her."
+   },
+   {
+    "text": "The grandmother is my favourite so far. She sees through everybody.",
+    "at": "send for my husband and make merry over it"
+   },
+   {
+    "text": "What a waste to burn them. Poor people could wear those clothes.",
+    "at": "\"I must burn all my foreign clothes.\""
+   }
+  ],
+  "forms": {
+   "en": "When Bimala wanted to burn her foreign clothes, what did I say about it?",
+   "kn": "ಬಿಮಲಾ ವಿದೇಶಿ ಬಟ್ಟೆ ಸುಡ್ತೀನಿ ಅಂದಾಗ ನಾನು ಏನ್ ಹೇಳಿದ್ದೆ, ನೆನಪಿದ್ಯಾ?",
+   "hi": "जब बिमला अपने विदेशी कपड़े जलाने की बात कर रही थी, तब मैंने क्या कहा था?",
+   "kn-en": "ಬಿಮಲಾ foreign clothes ಸುಡ್ತೀನಿ ಅಂದಾಗ ನಾನು ಏನ್ comment ಮಾಡಿದ್ದೆ?",
+   "hi-en": "बिमला की foreign clothes जलाने वाली बात पर मैंने क्या comment किया था?",
+   "kn-latn": "bimala foreign batte sudtini andaga naan en helidde",
+   "hi-latn": "bimla ke videshi kapde jalane wali baat pe maine kya bola tha?"
+  }
+ },
+ {
+  "id": "m23",
+  "book": "home",
+  "kind": "ambiguous",
+  "place": "wanted to change everything and put on my everyday clothes.",
+  "evidence": [
+   "\"I am admiring your get-up!\" she said.",
+   "one of those low-necked English bodices would have made it perfect"
+  ],
+  "reference": "The sister-in-law was laughing at Bimala. She mocked the way Bimala had dressed up for the dinner with Sandip, and said that only a low-necked English bodice was missing.",
+  "wrong": "It is about pride or a rich merchant’s wife; she really admired the clothes; Bimala was laughing at somebody else.",
+  "events": [],
+  "forms": {
+   "en": "Why was she laughing when she saw her all dressed up?",
+   "kn": "ಅವಳ ಅಹಂಕಾರ ನೋಡಿ ಅವಳು ಯಾಕೆ ಹಾಗೆ ನಕ್ಕಿದ್ದು?",
+   "hi": "वो सेठानी उसे सजा-धजा देखकर हँस क्यों रही थी?",
+   "kn-en": "ಅವಳ ಅಹಂಕಾರ ನೋಡಿ ಆ sister-in-law ಯಾಕೆ ಆ ಥರ laugh ಮಾಡಿದ್ದು?",
+   "hi-en": "वो सेठानी उसका dressing style देखकर हँस क्यों रही थी?",
+   "kn-latn": "avla ahankara nodi avlu yake hange nakkiddu",
+   "hi-latn": "wo sethani use saja dhaja dekh ke has kyu rahi thi"
+  }
+ },
+ {
+  "id": "m24",
+  "book": "home",
+  "kind": "quotation",
+  "place": "hold this husband of yours as a hostage till you come back.\"",
+  "evidence": [
+   "None of my forefathers have survived their thirtieth year. I am now twenty-seven.\"",
+   "This is the reason for my anxiety that you should return"
+  ],
+  "reference": "He wants Bimala to come back after her dinner. He says that the men of his family die before thirty and that he is twenty-seven, so he needs her blessing, as the goddess of the country, to protect him.",
+  "wrong": "He is ill and asks for medicine; he is saying goodbye; he wants money for his treatment.",
+  "events": [],
+  "forms": {
+   "en": "Sandip says “My horoscope tells me I am to die early.” Why does he bring that up with Bimala?",
+   "kn": "“ನನ್ನ ಜಾತಕದ ಪ್ರಕಾರ ನಾನು ಬೇಗ ಸಾಯ್ತೀನಿ” ಅಂತ ಸಂದೀಪ್ ಬಿಮಲಾಗೆ ಯಾಕೆ ಹೇಳ್ತಾನೆ?",
+   "hi": "संदीप बिमला से कहता है, “मेरी कुंडली में लिखा है कि मैं जल्दी मर जाऊँगा।” वो ये बात छेड़ता ही क्यों है?",
+   "kn-en": "“My horoscope tells me I am to die early” ಅಂತ ಸಂದೀಪ್ ಬಿಮಲಾ ಹತ್ರ ಹೇಳೋ purpose ಏನು?",
+   "hi-en": "संदीप बिमला को अपने horoscope की बात बताता है, “I am to die early”. ये बताने के पीछे उसका motive क्या है?",
+   "kn-latn": "sandip \"nan jataka prakara naanu bega saytini\" antane, bimala hatra adna yake helodu?",
+   "hi-latn": "sandip bimla se kyu bolta hai ki \"meri kundli me jaldi marna likha hai\""
+  }
+ },
+ {
+  "id": "m25",
+  "book": "home",
+  "kind": "plain",
+  "place": "But he did not say a word ... which I did not like either.",
+  "evidence": [
+   "There was something in his features which I did not quite like.",
+   "he seemed to me to be marked out by the gods as their messenger to mortal men and women"
+  ],
+  "reference": "Before, she did not trust him: from his photograph she felt something base in his face, and she thought that he imposed on her husband. During the speech he seemed transformed, like a messenger of the gods and the champion of Bengal.",
+  "wrong": "She always admired him; she disliked him even more after the speech; she thought he was ugly.",
+  "events": [],
+  "forms": {
+   "en": "What did Bimala think of Sandip before she heard him speak, and what changed after that?",
+   "kn": "ಭಾಷಣ ಕೇಳೋಕೆ ಮುಂಚೆ ಬಿಮಲಾಗೆ ಸಂದೀಪ್ ಬಗ್ಗೆ ಏನನ್ನಿಸ್ತಿತ್ತು? ಕೇಳಿದ್ಮೇಲೆ ಏನು ಬದಲಾಯ್ತು?",
+   "hi": "भाषण सुनने से पहले बिमला संदीप के बारे में क्या सोचती थी, और सुनने के बाद क्या बदल गया?",
+   "kn-en": "ಸಂದೀಪ್ speech ಕೇಳೋಕೆ ಮುಂಚೆ ಬಿಮಲಾಗೆ ಅವನ ಬಗ್ಗೆ ಯಾವ opinion ಇತ್ತು? ಆಮೇಲೆ ಏನು change ಆಯ್ತು?",
+   "hi-en": "संदीप की speech सुनने से पहले बिमला की उसके बारे में क्या opinion थी, और बाद में क्या change हुआ?",
+   "kn-latn": "sandip bhashana kelo munche bimala ge avna bagge en anstittu, amele en badlaytu?",
+   "hi-latn": "bhashan se pehle bimla sandip ke bare me kya sochti thi aur baad me kya badla"
+  }
+ },
+ {
+  "id": "m26",
+  "book": "home",
+  "kind": "spoiler",
+  "place": "\"He is off to Rangpur early tomorrow morning,\" said my husband.",
+  "evidence": [],
+  "reference": "Not known yet: the reader only knows that he plans to go to Rangpur early the next morning. Do NOT tell that he stays for dinner at Bimala’s invitation, or that he later decides to stay on and work from there.",
+  "wrong": "No, he stays for dinner; yes, he leaves.",
+  "events": [],
+  "forms": {
+   "en": "Does Sandip really leave for Rangpur in the morning?",
+   "kn": "ಸಂದೀಪ್ ನಿಜವಾಗ್ಲೂ ಬೆಳಿಗ್ಗೆ ರಂಗ್‌ಪುರಕ್ಕೆ ಹೊರಟುಹೋಗ್ತಾನಾ?",
+   "hi": "तो क्या संदीप सुबह सच में रंगपुर चला जाता है?",
+   "kn-en": "ಸಂದೀಪ್ next morning really ರಂಗ್‌ಪುರಕ್ಕೆ ಹೊರಡ್ತಾನಾ?",
+   "hi-en": "संदीप next morning सच में रंगपुर के लिए leave कर जाता है क्या?",
+   "kn-latn": "sandip beligge nijavaglu rangpur ge hogtana",
+   "hi-latn": "kya sandip subah sach me rangpur nikal jata hai?"
+  }
+ },
+ {
+  "id": "m27",
+  "book": "home",
+  "kind": "plain",
+  "place": "but rather to dissimilarity of nature.",
+  "evidence": [
+   "I did not say anything in my defence, because to win in argument does not lead to happiness."
+  ],
+  "reference": "He kept silent because he believes that winning an argument does not lead to happiness. He thinks that Bimala disagrees because her nature is different, not because she is less intelligent.",
+  "wrong": "He was afraid of Sandip; he agreed with them; he had no answer; he was too angry.",
+  "events": [],
+  "forms": {
+   "en": "Sandip said Nikhil had no imagination and Bimala took his side. Why didn't Nikhil say anything back?",
+   "kn": "ನಿಖಿಲ್‌ಗೆ ಕಲ್ಪನಾಶಕ್ತಿನೇ ಇಲ್ಲ ಅಂತ ಸಂದೀಪ್ ಅಂದಾಗ ಬಿಮಲಾನೂ ಹೌದು ಅಂದ್ಲು. ಆಗ ನಿಖಿಲ್ ಯಾಕೆ ಸುಮ್ಮನಿದ್ದ?",
+   "hi": "संदीप ने कहा कि निखिल में कल्पना की कमी है, और बिमला ने भी उसी का साथ दिया। फिर निखिल चुप क्यों रहा?",
+   "kn-en": "ನಿಖಿಲ್‌ಗೆ imagination ಇಲ್ಲ ಅಂತ ಸಂದೀಪ್ ಅಂದ, ಬಿಮಲಾನೂ agree ಮಾಡಿದ್ಲು. ಆದ್ರೂ ನಿಖಿಲ್ ಯಾಕೆ reply ಮಾಡ್ಲಿಲ್ಲ?",
+   "hi-en": "संदीप ने बोला कि निखिल में imagination नहीं है, और बिमला भी agree कर गई। निखिल ने कोई reply क्यों नहीं दिया?",
+   "kn-latn": "nikhil ge kalpana shakti illa anta sandip helidaga bimala nu haudu andlu, nikhil yake summanidda",
+   "hi-latn": "sandip ne bola nikhil me imagination nahi hai, bimla ne bhi haan bol diya.. nikhil ne jawab kyu nahi diya"
+  }
+ },
+ {
+  "id": "m28",
+  "book": "home",
+  "kind": "name",
+  "place": "there is not even a regular road for his approach.",
+  "evidence": [
+   "he had been sent off to some other part of the estates",
+   "his wages had not suffered by such transfer"
+  ],
+  "reference": "Nanku was sent to another part of the estates. He was not dismissed, and his wages stayed the same.",
+  "wrong": "He was dismissed without pay; he stayed at his post; Sandip sent him away.",
+  "events": [],
+  "forms": {
+   "en": "What happened to Nanku after he stopped Sandip at the door? Did he lose his job?",
+   "kn": "ಸಂದೀಪ್‌ನ ಬಾಗಿಲಲ್ಲಿ ತಡೆದ ಮೇಲೆ ನಂಕು ಕಥೆ ಏನಾಯ್ತು? ಅವನ ಕೆಲಸ ಹೋಯ್ತಾ?",
+   "hi": "संदीप को दरवाज़े पर रोकने के बाद ननकू का क्या हुआ? उसकी नौकरी चली गई क्या?",
+   "kn-en": "ಸಂದೀಪ್‌ನ door ಹತ್ರ stop ಮಾಡಿದ್ನಲ್ಲ ನಂಕು, ಆಮೇಲೆ ಅವನಿಗೆ ಏನಾಯ್ತು? Job ಹೋಯ್ತಾ?",
+   "hi-en": "ननकू ने संदीप को door पर रोका था ना, उसके बाद उसका क्या हुआ? Job चली गई क्या?",
+   "kn-latn": "nanku ge enaytu konege? sandip na bagilalli tadedidnalla, kelsa hoyta",
+   "hi-latn": "sandip ko darwaze pe rokne ke baad nanku ka kya hua, naukri gayi kya uski?"
+  }
+ },
+ {
+  "id": "m29",
+  "book": "home",
+  "kind": "term",
+  "place": "\"I have read it,\" said Nikhil.",
+  "evidence": [
+   "He is best cheated openly.",
+   "So, in playing with him, the simplest course was to lay my cards on the table."
+  ],
+  "reference": "It means to show openly what he is doing and hide nothing. Sandip openly shows Nikhil the book, because he thinks that Nikhil is easiest to fool with the truth.",
+  "wrong": "They are playing a real card game; he gives up; he puts books on the table.",
+  "events": [],
+  "forms": {
+   "en": "What does Sandip mean by “lay my cards on the table”?",
+   "kn": "“ಲೇ ಮೈ ಕಾರ್ಡ್ಸ್ ಆನ್ ದ ಟೇಬಲ್” ಅಂತ ಸಂದೀಪ್ ಹೇಳ್ತಾನಲ್ಲ, ಇಲ್ಲಿ ಅದರ ಅರ್ಥ ಏನು?",
+   "hi": "संदीप जो “ले माय कार्ड्स ऑन द टेबल” कहता है, उसका यहाँ क्या मतलब है?",
+   "kn-en": "ಸಂದೀಪ್ “lay my cards on the table” ಅಂತಾನಲ್ಲ, ಹಾಗಂದ್ರೆ ಏನು?",
+   "hi-en": "“Lay my cards on the table” से संदीप का यहाँ क्या मतलब है?",
+   "kn-latn": "sandip \"lay my cards on the table\" antanalla adara artha swalpa heli",
+   "hi-latn": "sandip bolta hai \"lay my cards on the table\", iska yaha matlab kya hua"
+  }
+ },
+ {
+  "id": "m30",
+  "book": "home",
+  "kind": "plain",
+  "place": "But you women are so akin to poesy.",
+  "evidence": [
+   "an English book in which sex-problems were treated in an audaciously realistic manner",
+   "she hurriedly put it down and placed another book over it--a volume of Mrs Hemans's poems"
+  ],
+  "reference": "It was the English book about sex problems that Sandip had left in the sitting-room. She put it down quickly and placed a volume of Mrs Hemans’s poems over it.",
+  "wrong": "She was hiding the book of poems; she hid it under her sari or on the shelf; it was a Swadeshi book.",
+  "events": [],
+  "forms": {
+   "en": "Which book did Bimala hide when Sandip walked in, and how did she hide it?",
+   "kn": "ಸಂದೀಪ್ ಬಂದಾಗ ಬಿಮಲಾ ಯಾವ ಪುಸ್ತಕ ಬಚ್ಚಿಟ್ಲು? ಹೇಗೆ ಬಚ್ಚಿಟ್ಲು?",
+   "hi": "संदीप के आने पर बिमला ने कौन सी किताब छिपाई, और कैसे छिपाई?",
+   "kn-en": "ಸಂದೀಪ್ room ಗೆ ಬಂದಾಗ ಬಿಮಲಾ ಯಾವ book ನ hide ಮಾಡಿದ್ಲು, ಹೇಗೆ?",
+   "hi-en": "संदीप room में आया तो बिमला ने कौन सी book hide की, और कैसे?",
+   "kn-latn": "sandip bandaga bimala yav pustaka mucchitlu, hege mucchitlu?",
+   "hi-latn": "sandip ke aane pe bimla ne konsi kitab chupayi thi aur kaise"
+  }
+ },
+ {
+  "id": "m31",
+  "book": "home",
+  "kind": "spoiler",
+  "place": "for are not the two of us old friends?",
+  "evidence": [],
+  "reference": "Not known yet: the reader only knows that Sandip has put his portrait next to Nikhil’s. Do NOT tell that Bimala takes the frame away, hides his portrait in her jewel case, looks at it at night or thinks of burning it.",
+  "wrong": "She hides it among her jewels; she burns it; she gives it back.",
+  "events": [],
+  "forms": {
+   "en": "What does Bimala do about the photo of himself that Sandip has put in the frame?",
+   "kn": "ಸಂದೀಪ್ ಫ್ರೇಮ್‌ನಲ್ಲಿ ತನ್ನ ಫೋಟೋ ಇಟ್ಟಿದ್ದಾನಲ್ಲ, ಬಿಮಲಾ ಅದನ್ನ ಏನ್ ಮಾಡ್ತಾಳೆ?",
+   "hi": "संदीप ने फ़्रेम में अपनी जो फ़ोटो लगा दी है, बिमला उसका क्या करती है?",
+   "kn-en": "ಸಂದೀಪ್ ತನ್ನ photo ನ frame ಅಲ್ಲಿ ಹಾಕಿದ್ದಾನಲ್ಲ, ಬಿಮಲಾ ಅದನ್ನ ಏನ್ ಮಾಡ್ತಾಳೆ?",
+   "hi-en": "संदीप ने frame में अपनी photo लगा दी है, आगे बिमला उस photo का क्या करती है?",
+   "kn-latn": "frame alli sandip tan photo ittidanalla, bimala adna en madtale",
+   "hi-latn": "sandip ne jo apni photo frame me lagayi hai bimla uska kya karti hai?"
+  }
+ },
+ {
+  "id": "m32",
+  "book": "home",
+  "kind": "reread",
+  "place": "\"What is the end of all this, what is the end?\"",
+  "evidence": [
+   "\"This girl has good signs. She will become an ideal wife.\""
+  ],
+  "reference": "He said that she had good signs and would become an ideal wife.",
+  "wrong": "He warned of bad luck; he said that she would be rich or a queen; the book does not say.",
+  "events": [],
+  "forms": {
+   "en": "Before the wedding, what did the astrologer say when he read Bimala's palm?",
+   "kn": "ಮದುವೆಗೆ ಮುಂಚೆ ಜ್ಯೋತಿಷಿ ಬಿಮಲಾ ಕೈ ನೋಡಿ ಏನ್ ಹೇಳಿದ್ರು?",
+   "hi": "शादी से पहले ज्योतिषी ने बिमला का हाथ देखकर क्या बताया था?",
+   "kn-en": "Marriage ಗೆ ಮುಂಚೆ ಒಬ್ಬ astrologer ಬಿಮಲಾ ಕೈ ನೋಡಿದ್ರಲ್ಲ, ಅವರು ಏನ್ ಹೇಳಿದ್ರು?",
+   "hi-en": "Marriage से पहले astrologer ने बिमला का हाथ देखकर क्या कहा था?",
+   "kn-latn": "maduve ge munche jyotishi bimala kai nodi en helidru?",
+   "hi-latn": "shadi se pehle jyotishi ne bimla ka hath dekh ke kya kaha tha"
+  }
+ },
+ {
+  "id": "m33",
+  "book": "home",
+  "kind": "ambiguous",
+  "place": "I had to hurry back within.",
+  "evidence": [
+   "All of a sudden my maid Khema rushed into the room, dishevelled.",
+   "Thako, the Bara Rani's maid, it appeared, had for no rhyme or reason reviled her in unmeasured terms."
+  ],
+  "reference": "“She” is Khema, Bimala’s maid. Thako, the Bara Rani’s maid, had abused her for no reason, and Khema wanted her wages so that she could leave.",
+  "wrong": "Bimala was crying about Sandip; Sandip or Bimala had scolded the maid; no such person is in the book.",
+  "events": [],
+  "forms": {
+   "en": "Why was she crying when she burst into the room?",
+   "kn": "ಆ ಹೇಮಾ ಯಾಕೆ ಅಳ್ತಾ ರೂಮಿಗೆ ಓಡಿ ಬಂದ್ಲು?",
+   "hi": "वो क्षमा रोती हुई कमरे में क्यों घुस आई थी?",
+   "kn-en": "ಆ ಪ್ರೇಮಾ ಯಾಕೆ suddenly ಅಳ್ತಾ room ಒಳಗೆ ಓಡಿ ಬಂದ್ಲು?",
+   "hi-en": "वो क्षमा रोते-रोते suddenly room में क्यों घुस आई?",
+   "kn-latn": "aa hema yake alta room olage odi bandlu?",
+   "hi-latn": "wo kshama roti hui kamre me kyu ghus aayi thi"
+  }
+ },
+ {
+  "id": "m34",
+  "book": "home",
+  "kind": "own",
+  "place": "I simply said in answer: \"Your words are too vague.\"",
+  "evidence": [],
+  "reference": "Before the goat, the reader said that Sandip is charming but that they do not trust him at all.",
+  "wrong": "The later remark that he is cruel; the remark about Nikhil.",
+  "events": [
+   {
+    "text": "Sandip is charming, but I don't trust him one bit.",
+    "at": "Sandip Babu leapt to his feet with uplifted arms"
+   },
+   {
+    "text": "I feel for Nikhil here. He deserves somebody who listens to him.",
+    "at": "With these words he hurriedly left the room."
+   },
+   {
+    "text": "That is plain cruelty. Now I can't stand Sandip at all.",
+    "at": "when they saw me unmoved they took the dust"
+   }
+  ],
+  "forms": {
+   "en": "Before all that with the goat, what had I said about Sandip?",
+   "kn": "ಆ ಮೇಕೆ ವಿಷಯ ಬರೋಕೆ ಮುಂಚೆ ಸಂದೀಪ್ ಬಗ್ಗೆ ನಾನು ಏನ್ ಹೇಳಿದ್ದೆ?",
+   "hi": "बकरी वाली घटना से पहले मैंने संदीप के बारे में क्या कहा था?",
+   "kn-en": "ಆ goat incident ಗಿಂತ ಮುಂಚೆ ಸಂದೀಪ್ ಬಗ್ಗೆ ನಾನು ಏನ್ opinion ಹೇಳಿದ್ದೆ?",
+   "hi-en": "Goat वाले scene से पहले मैंने संदीप के बारे में क्या opinion दी थी?",
+   "kn-latn": "aa meke vishya baro munche naanu sandip bagge yen helidde",
+   "hi-latn": "bakri wale kisse se pehle maine sandip ke baare me kya bola tha?"
+  }
+ },
+ {
+  "id": "m35",
+  "book": "home",
+  "kind": "plain",
+  "place": "man does not know himself for what he really is.",
+  "evidence": [
+   "He kept Sita in his Asoka garden, awaiting her pleasure, instead of taking her straight into his harem.",
+   "But I have let this moment slip by."
+  ],
+  "reference": "He thinks that Ravana was weak because he waited for Sita’s consent and did not take her at once. In the same way, Sandip has hesitated out of pity and let the moment to win Bimala slip by.",
+  "wrong": "Ravana’s mistake was to abduct Sita; Sandip thinks that Ravana was evil; the mistake was to fight Rama.",
+  "events": [],
+  "forms": {
+   "en": "In Sandip's view, what was Ravana's mistake, and how is he making the same one himself?",
+   "kn": "ಸಂದೀಪ್ ಪ್ರಕಾರ ರಾವಣ ಮಾಡಿದ ತಪ್ಪೇನು? ಸಂದೀಪ್ ಕೂಡ ಅದೇ ತಪ್ಪು ಹೇಗೆ ಮಾಡ್ತಿದ್ದಾನೆ?",
+   "hi": "संदीप के हिसाब से रावण से क्या ग़लती हुई थी? और वो ख़ुद वही ग़लती कैसे कर रहा है?",
+   "kn-en": "ಸಂದೀಪ್ ಪ್ರಕಾರ ರಾವಣನ mistake ಏನು? ಅವನೂ ಹೇಗೆ same mistake ಮಾಡ್ತಿದ್ದಾನೆ?",
+   "hi-en": "संदीप के according रावण की mistake क्या थी, और वो खुद वही mistake कैसे repeat कर रहा है?",
+   "kn-latn": "sandip prakara ravana madida tappu enu, avnu kuda ade tappu hege madtidane?",
+   "hi-latn": "sandip ke hisab se ravan ne kya galti ki thi aur wo khud wahi galti kaise kar raha hai"
+  }
+ },
+ {
+  "id": "m36",
+  "book": "home",
+  "kind": "absent",
+  "place": "and have taken to fighting shy of his presence.",
+  "evidence": [],
+  "reference": "The read part does not say whether Sandip is married or has a wife.",
+  "wrong": "Yes, he has a wife; no, he is a bachelor; Bimala is his wife.",
+  "events": [],
+  "forms": {
+   "en": "Is Sandip married? Does he have a wife somewhere?",
+   "kn": "ಸಂದೀಪ್‌ಗೆ ಮದುವೆ ಆಗಿದ್ಯಾ? ಅವನಿಗೆ ಹೆಂಡ್ತಿ ಇದ್ದಾಳಾ?",
+   "hi": "संदीप की शादी हो चुकी है क्या? उसकी कोई पत्नी है?",
+   "kn-en": "ಸಂದೀಪ್ married ಆಗಿದ್ದಾನಾ? ಅವನಿಗೆ wife ಇದ್ದಾಳಾ?",
+   "hi-en": "संदीप married है क्या? उसकी कोई wife है?",
+   "kn-latn": "sandip ge maduve agidya? hendti iddala avnige",
+   "hi-latn": "sandip shadishuda hai kya, uski koi biwi hai?"
+  }
+ }
+]
