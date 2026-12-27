@@ -10,8 +10,9 @@
 | `answer_v5.md` | Replaces `answer_v4.md` since phase 6.1.1. It answers from the passages first, and then says for each note whether it belongs to the question | the same |
 | `note_check_v1.md` | A second look at the notes that `answer_v5.md` chose | the same |
 | `brief_v1.md` | The scene and the question of a briefing | the same |
-| `connect_v1.md` | Suggest one link between two books | the same |
-| `link_check_v1.md` | Check that both passages show the link | the same |
+| `connect_v1.md` | Until phase 6.4: suggest one link between two books | the same |
+| `link_check_v1.md` | Until phase 6.4: check that both passages show the link | the same |
+| `theme_check_v1.md` | Replaces the two above since phase 6.4. It answers one question about each passage alone and writes nothing that is shown | the same |
 
 `ai/prompts.py` fills in the language, the script, the task and the form of the answer.
 
@@ -33,6 +34,6 @@
 `evals/memory/dev.json`. The 30 frozen scenarios were run after the last change. `answer_v3.md` was an
 experiment that was never released. `answer_v4.md` and `dream_v2.md` were tuned only on `interference.json`
 and `dev.json`. `brief_v1.md`, `connect_v1.md` and `link_check_v1.md` were tuned only on
-`evals/companion`. `answer_v5.md` and `note_check_v1.md` were tuned only on
+`evals/companion`. `theme_check_v1.md` has not run against a live model yet. `answer_v5.md` and `note_check_v1.md` were tuned only on
 the development sets of `evals/memory/phase-6-1` and `evals/memory/phase-6-1-1`. `pick_v1.md` and `fits_v1.md` of phase
 6.1 were replaced before a release and are in the Git history. See `docs/experiments.md`.

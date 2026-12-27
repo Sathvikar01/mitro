@@ -9,7 +9,6 @@ import useSWR, { useSWRConfig } from "swr";
 import { Loading, Problem } from "@/components/loading";
 import { BriefingView } from "@/components/today/briefing";
 import { ReplyToBriefing } from "@/components/today/reply";
-import { useFreshConnections } from "@/components/today/use-fresh-connections";
 import { Week } from "@/components/today/week";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -87,7 +86,7 @@ export function Library() {
       <h1 className="sr-only">Library</h1>
       {reading.length + completed.length > 0 ? (
         <>
-          <TodayView books={books} open={open} onRemove={() => open && setRemoving(open)} />
+          <TodayView open={open} onRemove={() => open && setRemoving(open)} />
           {list(
             "Also reading",
             reading.filter((b) => b !== open),
@@ -127,15 +126,7 @@ const focusOn = (id: string) =>
   requestAnimationFrame(() => document.getElementById(id)?.focus({ preventScroll: true }));
 
 /** The open book first. The briefing and the week join it when they are ready. */
-function TodayView({
-  books,
-  open,
-  onRemove,
-}: {
-  books: Book[];
-  open: Book | undefined;
-  onRemove: () => void;
-}) {
+function TodayView({ open, onRemove }: { open: Book | undefined; onRemove: () => void }) {
   const path = todayPath(open?.id);
   const { mutate: mutateAny } = useSWRConfig();
   const {
@@ -162,8 +153,6 @@ function TodayView({
         void mutate((now) => now && { ...now, briefing }, { revalidate: false }),
     },
   );
-  const settled = (today && !writing.isValidating) || error;
-  useFreshConnections(settled ? books : undefined, () => void mutate());
 
   const briefing = mine && !mine.hidden ? mine.briefing : null;
   const plan = mine?.plan;
@@ -262,14 +251,6 @@ function TodayView({
         </p>
       )}
       {today && <Week week={today.week} />}
-      {today && today.connections.length > 0 && (
-        <p className="text-ink-soft mt-10">
-          An experiment:{" "}
-          <Link href="/connections" className="text-peacock underline underline-offset-4">
-            two passages from your books, side by side
-          </Link>
-        </p>
-      )}
     </>
   );
 }

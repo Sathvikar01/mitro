@@ -13,8 +13,7 @@ NOTE_CHECK_PROMPT = "note_check_v1"
 OWN_WORDS_PROMPT = "own_words_v1"
 DREAM_PROMPT = "dream_v2"
 BRIEF_PROMPT = "brief_v1"
-CONNECT_PROMPT = "connect_v1"
-LINK_CHECK_PROMPT = "link_check_v1"
+THEME_CHECK_PROMPT = "theme_check_v1"
 
 LANGUAGES = {
     "en": ("English", "Latin"),
@@ -91,8 +90,3 @@ def brief_system_prompt(language: str, scene: str) -> str:
         example_scene=example_scene,
         example_question=example_question,
     )
-
-
-def connect_system_prompt(language: str) -> str:
-    name, script = LANGUAGES[language]
-    return load(CONNECT_PROMPT).format(language=name, script=script)

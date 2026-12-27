@@ -18,7 +18,7 @@ two books that you read.
 | Phase 2: memory | Done and live |
 | Phase 2.1: does memory harm answers? | Examined. [Report](docs/phase-2-1-report.md) |
 | Phase 3: daily briefing, voice replies | Done in the app. Telegram is built, but no bot is connected |
-| Phase 4: links between books | Done. Links are rare |
+| Phase 4: links between books | An experiment, reached from the Memory page. Phase 6.4 rebuilt it: [report](docs/reports/phase-6-4/README.md) |
 | Phase 5: evaluation | Done with synthetic readers and AI judges. [Report](docs/evaluation-report.md) |
 | Phase 6.1: memory quality | Measured on a sealed set. [Report](docs/phase-6-1-report.md) |
 | Phase 6.1.1: better use of memory | Measured on a new sealed set. 90% use is not reached. [Report](docs/phase-6-1-1-report.md) |
