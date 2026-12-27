@@ -29,9 +29,11 @@ from mitro.companion.assembly import (
     spoken_title,
 )
 from mitro.companion.briefing import check_brief, mp3_seconds
+from mitro.companion.connections import choose
 from mitro.companion.plan import minutes_in
 from mitro.companion.replies import choose_way
 from mitro.companion.telegram import Telegram
+from mitro.companion.themes import THEMES, in_words, sentences_with
 from mitro.config import Settings
 
 SAVED = json.loads((ROOT / "docs/reports/final-eval.json").read_text(encoding="utf-8"))["outputs"][
@@ -1154,6 +1156,10 @@ def test_the_same_side_is_said_as_the_same(reader: Reader, sarvam: FakeSarvam) -
         "1 | a | 3\n2 | b | 1",
         "1 | a | 1",
         "7 | a | 1\n8 | b | 1",
+        "1 | a | 1\n1 | a | 1\n2 | b | 1",
+        "1 | no | 0 | 1\n2 | b | 1",
+        "1 | a | 1 or 2\n1 | a | 1\n2 | b | 1",
+        "1 |  | 1\n2 | b | 1",
     ],
 )
 def test_without_two_clear_answers_there_is_no_connection(
@@ -1179,20 +1185,47 @@ def test_an_unread_passage_is_not_used(reader: Reader, sarvam: FakeSarvam) -> No
     assert sarvam.prompts == []
 
 
-def test_a_later_look_asks_only_about_new_pages(
-    reader: Reader, sarvam: FakeSarvam, sql: Any
-) -> None:
+def test_a_later_look_keeps_the_answers(reader: Reader, sarvam: FakeSarvam, sql: Any) -> None:
     ids = two(reader, (SURE,), (LOST,))
-    sarvam.chat = [says()]
+    sarvam.chat = [says(Leela=1)]
     assert refresh(reader) == "none"
     calls = len(sarvam.prompts)
-    old = "update connection_checks set checked_at = now() - interval '2 days' where reader_id = %s"
-    sql(old, reader.id)
+    sql("update connection_checks set checked_at = now() - interval '2 days'"
+        " where reader_id = %s", reader.id)  # fmt: skip
     reader.read_to(ids[0], "Captain Joshi")
-    sarvam.chat = [says(Leela=1, Captain=1)]
+    sarvam.chat = [says(Captain=1)]
     assert refresh(reader) == "found"
+    # Only the new page was asked about. The first book's passage was refused, the second's kept.
     assert len(sarvam.prompts) == calls + 1
-    assert "Ravi" not in sarvam.prompts[-1]
+    assert "Captain" in sarvam.prompts[-1]
+    assert "Ravi" not in sarvam.prompts[-1] and "Leela" not in sarvam.prompts[-1]
+
+
+def test_a_third_open_book_does_not_hide_the_other_two(reader: Reader, sarvam: FakeSarvam) -> None:
+    two(reader, (SURE,), (LOST,))
+    third = reader.import_story(story("The Market"))
+    reader.read_to(third, "The lamp was put out")
+    sarvam.chat = [says(Leela=1, Ravi=2)]
+    assert refresh(reader) == "found"
+
+
+def test_only_whole_sentences_are_quoted() -> None:
+    assert sentences_with("He said that Mr. Rao was so ashamed that he hid in the boat house.") == {
+        "shame": "He said that Mr. Rao was so ashamed that he hid in the boat house."
+    }
+    cut = "I was so ashamed that I hid in the boat house until the rain and then I w"
+    assert sentences_with(cut) == {}
+
+
+def test_long_titles_fit_and_large_books_stay_small() -> None:
+    says_it = in_words(THEMES[0], "A" * 300, 1, "B" * 300, 2)
+    assert len(says_it) <= 600
+    rows = [
+        {"id": n, "book_id": n % 2, "title": str(n % 2), "seq": n,
+         "content": f"I was so ashamed on day {n} that I hid in the boat house until the rain."}
+        for n in range(4000)
+    ]  # fmt: skip
+    assert len(choose(rows, {})) == 1
 
 
 def test_a_failed_call_is_tried_again(reader: Reader, sarvam: FakeSarvam) -> None:

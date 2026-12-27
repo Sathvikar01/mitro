@@ -56,7 +56,7 @@ export function ConnectionView({
         </div>
       )}
       <div className="border-rule mt-6 border-t pt-5">
-        <h3 className="text-ink-soft text-[0.9375rem]">Why Mitro put these side by side</h3>
+        <h3 className="text-ink-soft text-[0.9375rem]">{explanation ? "Why Mitro put these side by side" : "Mitro put these side by side"}</h3>
         {explanation && <p className="mt-1 max-w-[38rem] text-pretty">{explanation}</p>}
         <p className="text-ink-soft mt-1 max-w-[38rem] text-[0.9375rem] text-pretty">
           This is Mitro’s guess and can be wrong. Neither book says it.

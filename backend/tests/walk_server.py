@@ -2,6 +2,7 @@
 
 The scenes are the saved ones of the last paid run (docs/reports/final-eval.json). For any other
 place the fake model answers with nonsense, so the page shows what a refused scene looks like.
+The answers about single passages are saved ones (evals/companion/situations.json).
 
   TEST_DATABASE_URL=… python tests/walk_server.py [port]
 """
@@ -34,6 +35,14 @@ PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8763
 SAVED = json.loads((ROOT / "docs/reports/final-eval.json").read_text(encoding="utf-8"))["outputs"][
     "briefings"
 ]
+ANSWERS = {
+    side["quote"]: side["answers"]["opus"]
+    for pair in json.loads(
+        (ROOT / "backend/evals/companion/situations.json").read_text(encoding="utf-8")
+    )
+    for side in (pair["a"], pair["b"])
+}
+HOME = (ROOT / "demo-books/the-home-and-the-world.txt").read_bytes()
 ALICE = (ROOT / "demo-books/alices-adventures-in-wonderland.epub").read_bytes()
 # 24 seconds of silence as a true MP3 file: MPEG-2 layer III, 32 kbit/s, 24 kHz.
 SILENCE = (bytes([0xFF, 0xF3, 0x44, 0xC0]) + bytes(92)) * 1000
@@ -51,6 +60,9 @@ class SavedSarvam(FakeSarvam):
 
 def saved_scene(prompt: str) -> str:
     """A scene of the paid run whose quotations all stand in the passages of this prompt."""
+    marked = re.findall(r"^Marked sentence: (.*)$", prompt, re.M)
+    if marked:
+        return "\n".join(f"{n} | saved | {ANSWERS.get(q, 0)}" for n, q in enumerate(marked, 1))
     passages = dict(re.findall(r'<passage ref="(P\d+)">\n(.*?)\n</passage>', prompt, re.S))
     for case in SAVED:
         parts = {p["kind"]: p for p in case["parts"]}
@@ -116,18 +128,22 @@ async def main() -> None:
         reader = account()
         reader.ok("GET", "/me")
         alice = reader.upload(ALICE, "alice.epub").json()["book"]["id"]
-        lamp = None
+        lamp = home = None
         if kind == "returning":
             lamp = reader.import_story()
             reader.read_to(lamp, "torn letter")
             reader.read_to(alice, "I almost wish I hadn’t gone down that rabbit-hole")
             words = "I argue with myself like Alice does before a big meeting."
             remember(reader, alice, words, "Argues with themselves like Alice.")
+        elif kind == "two-books":
+            home = reader.upload(HOME, "home.txt").json()["book"]["id"]
+            reader.read_to(home, "Who am I, that I should dare do such a thing?")
+            reader.read_to(alice, "because I’m not myself, you see")
         elif kind == "kannada":
             reader.ok("PATCH", "/companion/settings", json={"answer_language": "kn"})
             reader.read_to(alice, "looking as solemn as she could")
         token = reader.headers["authorization"].split()[1]
-        return {"id": str(reader.id), "token": token, "alice": alice, "lamp": lamp}
+        return {"id": str(reader.id), "token": token, "alice": alice, "lamp": lamp, "home": home}
 
     @app.post("/walk/account/{kind}")
     def make_account(kind: str) -> dict[str, Any]:

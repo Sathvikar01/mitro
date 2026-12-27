@@ -13,13 +13,22 @@ from __future__ import annotations
 import json
 import re
 from collections.abc import Iterable
+from itertools import combinations
 from typing import Any, Literal, NamedTuple
 from uuid import UUID
 
 from mitro.ai.answers import enforce_limits
 from mitro.ai.prompts import THEME_CHECK_PROMPT, load
 from mitro.ai.sarvam import CallLog, SarvamClient, SarvamError
-from mitro.companion.themes import ANY_CUE, BY_NAME, THEMES, in_words, sentences_with
+from mitro.companion.themes import (
+    ANY_LETTERS,
+    BY_NAME,
+    THEMES,
+    in_words,
+    opening,
+    sentences_with,
+    weight,
+)
 from mitro.db import Connection, Database
 from mitro.errors import not_found
 from mitro.memory.own_words import with_own_words
@@ -27,39 +36,33 @@ from mitro.memory.pick import inert
 from mitro.memory.recall import LANGUAGE_MEMORY, is_wish
 
 MIN_READ = 12  # Passages read in a book before it can take part.
-PAIRS = 6  # Pairs that one look asks about, each with another situation.
+MOST_ASKED = 12  # Passages that one look asks about.
 MOST_LINKS = 2  # Links that one look may add. A few good ones are worth more than many.
 EACH_PASSAGE = 900  # Characters of one passage.
 
 
-class Pair(NamedTuple):
+class Side(NamedTuple):
     theme: str
-    a: dict[str, Any]
-    b: dict[str, Any]
-    quote_a: str
-    quote_b: str
+    row: dict[str, Any]  # The passage: id, book_id, title, seq, content.
+    quote: str
+
+    @property
+    def key(self) -> str:
+        return f"{self.theme}:{self.row['id']}"
 
 
-# Every read passage with a cue, in the book that was read last and in the others. `fresh` is false
-# for a passage that an earlier look has already seen.
+Pair = tuple[Side, Side]
+Answers = dict[str, int]  # What each passage showed: 0, 1 or 2. A passage is asked about once.
+
+# Every read passage that may hold a cue.
 _FOUND = """
-with mine as (
-  select r.book_id, r.furthest_seq, row_number() over (order by r.updated_at desc) as place
-  from reading_progress r where r.reader_id = %(reader)s and r.furthest_seq >= %(least)s
-)
-select p.id, p.book_id, p.seq, p.content, b.title, mine.place = 1 as latest,
-  p.seq > coalesce((%(before)s::jsonb ->> p.book_id::text)::int, 0) as fresh
-from mine join passages p on p.book_id = mine.book_id and p.seq <= mine.furthest_seq
+select p.id, p.book_id, p.seq, p.content, b.title
+from reading_progress r join passages p on p.book_id = r.book_id and p.seq <= r.furthest_seq
 join books b on b.id = p.book_id
-where p.kind = 'text' and p.content ~* %(cues)s
+where r.reader_id = %(reader)s and r.furthest_seq >= %(least)s
+  and p.kind = 'text' and lower(p.content) ~ %(letters)s
   and not exists (select 1 from connections c where c.reader_id = %(reader)s
     and p.id in (c.passage_a, c.passage_b))
-"""
-
-_NEAREST = """
-select n.a, n.b, coalesce(1 - (a.embedding operator(extensions.<=>) b.embedding), 0) as score
-from unnest(%s::uuid[], %s::uuid[]) as n(a, b)
-join passages a on a.id = n.a join passages b on b.id = n.b
 """
 
 _LIST = """
@@ -97,77 +100,82 @@ async def dismiss(conn: Connection, reader_id: UUID, connection_id: UUID) -> Non
 
 
 async def refresh(db: Database, sarvam: SarvamClient, reader_id: UUID) -> Outcome:
-    """Look for new links. Paid at most once in 20 hours, and only for passages read since then."""
+    """Look for new links. Paid at most once in 20 hours, and never twice for one passage."""
     async with db.reader_tx(reader_id) as conn:
         found = await (
             await conn.execute(
                 "select count(*) as books, string_agg(book_id || ':' || furthest_seq, ','"
-                " order by book_id) as state, (select c.state from connection_checks c"
-                " where c.reader_id = %s) as before from reading_progress"
+                " order by book_id) as state from reading_progress"
                 " where reader_id = %s and furthest_seq >= %s",
-                (reader_id, reader_id, MIN_READ),
+                (reader_id, MIN_READ),
             )
         ).fetchone()
         assert found is not None
         if found["books"] < 2:
             return "idle"
         # The row is the claim: a second request at the same time changes nothing and stops.
-        claim = await conn.execute(
-            "insert into connection_checks as c (reader_id, state) values (%s, %s)"
-            " on conflict (reader_id) do update set state = excluded.state, checked_at = now()"
-            " where c.state <> excluded.state and c.checked_at < now() - interval '20 hours'"
-            " returning 1",
-            (reader_id, found["state"]),
-        )
-        if await claim.fetchone() is None:
+        claim = await (
+            await conn.execute(
+                "insert into connection_checks as c (reader_id, state) values (%s, %s)"
+                " on conflict (reader_id) do update set state = excluded.state, checked_at = now()"
+                " where c.state <> excluded.state and c.checked_at < now() - interval '20 hours'"
+                " returning answers",
+                (reader_id, found["state"]),
+            )
+        ).fetchone()
+        if claim is None:
             return "idle"
-        pairs = await _candidates(conn, reader_id, _places(found["before"]))
+        answers: Answers = claim["answers"]
+        pairs = await _candidates(conn, reader_id, answers)
         if not pairs:
             return "none"
+        asked = list({s.key: s for pair in pairs for s in pair if s.key not in answers}.values())
         profile = await (
             await conn.execute("select answer_language from profiles where id = %s", (reader_id,))
         ).fetchone()
         assert profile is not None
         language = profile["answer_language"]
         log = CallLog()
-        await enforce_limits(conn, reader_id, sarvam)
+        if asked:
+            await enforce_limits(conn, reader_id, sarvam)
 
-    try:
-        raw = await sarvam.chat(
-            [
-                {"role": "system", "content": load(THEME_CHECK_PROMPT)},
-                {"role": "user", "content": _questions(pairs)},
-            ],
-            log,
-            prompt_version=THEME_CHECK_PROMPT,
-            max_tokens=500,
-        )
-    except SarvamError:
-        async with db.reader_tx(reader_id) as conn:  # Not looked at, so the next visit may try.
-            if found["before"] is None:
+    if asked:
+        try:
+            raw = await sarvam.chat(
+                [
+                    {"role": "system", "content": load(THEME_CHECK_PROMPT)},
+                    {"role": "user", "content": questions(asked)},
+                ],
+                log,
+                prompt_version=THEME_CHECK_PROMPT,
+                max_tokens=500,
+            )
+        except SarvamError:
+            async with db.reader_tx(reader_id) as conn:  # Not looked at: the next visit may try.
                 await conn.execute(
-                    "delete from connection_checks where reader_id = %s", (reader_id,)
+                    "update connection_checks set state = '', checked_at = now() - interval '1 day'"
+                    " where reader_id = %s",
+                    (reader_id,),
                 )
-            else:
-                await conn.execute(
-                    "update connection_checks set state = %s,"
-                    " checked_at = now() - interval '1 day' where reader_id = %s",
-                    (found["before"], reader_id),
-                )
-        return "none"
-    finally:
-        async with db.reader_tx(reader_id) as conn:
-            await log.save(conn, reader_id)
+            return "none"
+        finally:
+            async with db.reader_tx(reader_id) as conn:
+                await log.save(conn, reader_id)
+        answers = answers | read_answers(asked, raw)
 
     added = 0
     async with db.reader_tx(reader_id) as conn:
-        for pair, idea in confirmed(pairs, raw)[:MOST_LINKS]:
-            note = await _memory(conn, reader_id, pair, language)
+        await conn.execute(
+            "update connection_checks set answers = %s where reader_id = %s",
+            (json.dumps(answers), reader_id),
+        )
+        for (a, b), idea in confirmed(pairs, answers)[:MOST_LINKS]:
+            note = await _memory(conn, reader_id, (a, b), language)
             link = {
-                "passage_a": pair.a["id"],
-                "passage_b": pair.b["id"],
-                "quote_a": pair.quote_a,
-                "quote_b": pair.quote_b,
+                "passage_a": a.row["id"],
+                "passage_b": b.row["id"],
+                "quote_a": a.quote,
+                "quote_b": b.quote,
                 "idea": idea,
                 "note": note["said"] if note else None,
                 "memory_id": note["id"] if note else None,
@@ -186,23 +194,9 @@ async def refresh(db: Database, sarvam: SarvamClient, reader_id: UUID) -> Outcom
     return "found" if added else "none"
 
 
-def _places(state: str | None) -> dict[str, int]:
-    """How far each book was read at the last look."""
-    parts = (part.split(":") for part in (state or "").split(",") if part.count(":") == 1)
-    return {book: int(seq) for book, seq in parts if seq.isdigit()}
-
-
-async def _candidates(conn: Connection, reader_id: UUID, before: dict[str, int]) -> list[Pair]:
+async def _candidates(conn: Connection, reader_id: UUID, answers: Answers) -> list[Pair]:
     rows = await (
-        await conn.execute(
-            _FOUND,
-            {
-                "reader": reader_id,
-                "least": MIN_READ,
-                "before": json.dumps(before),
-                "cues": ANY_CUE,
-            },
-        )
+        await conn.execute(_FOUND, {"reader": reader_id, "least": MIN_READ, "letters": ANY_LETTERS})
     ).fetchall()
     used = await (
         await conn.execute(
@@ -212,94 +206,105 @@ async def _candidates(conn: Connection, reader_id: UUID, before: dict[str, int])
             (reader_id, THEME_CHECK_PROMPT),
         )
     ).fetchall()
-    pairs = [
-        pair
-        for pair in same_situation(rows)
-        # One link for a situation and two books, also when the reader removed it.
-        if not any(
-            {row["one"], row["two"]} == {pair.a["book_id"], pair.b["book_id"]}
-            and BY_NAME[pair.theme].shared in row["idea"]
-            for row in used
-        )
+    # One link for a situation and two books, also when the reader removed it.
+    done = {
+        (theme.name, frozenset((row["one"], row["two"])))
+        for row in used
+        for theme in THEMES
+        if row["idea"].startswith(opening(theme))
+    }
+    return choose(rows, answers, done)
+
+
+def choose(
+    rows: list[dict[str, Any]],
+    answers: Answers,
+    done: Iterable[tuple[str, frozenset[Any]]] = (),
+) -> list[Pair]:
+    """For each situation, one pair from two books: a passage that showed it before, or else the
+    strongest sentence that was not asked about. A passage is used once."""
+    said: dict[str, dict[Any, tuple[tuple[Any, ...], Side]]] = {theme.name: {} for theme in THEMES}
+    for row in rows:
+        for theme, quote in sentences_with(row["content"]).items():
+            side = Side(theme, row, quote)
+            answer = answers.get(side.key)
+            if answer == 0:
+                continue
+            strength = (bool(answer), weight(quote), row["seq"])  # The latest page wins a tie.
+            best = said[theme].get(row["book_id"])
+            if best is None or strength > best[0]:
+                said[theme][row["book_id"]] = (strength, side)
+    skip = set(done)
+    options = [
+        ((bool(p[0]) + bool(q[0]), p[1] + q[1]), a, b)
+        for theme, books in said.items()
+        for (p, a), (q, b) in combinations(books.values(), 2)
+        if (theme, frozenset((a.row["book_id"], b.row["book_id"]))) not in skip
+        and a.row["title"] != b.row["title"]
+        and _bare(a.quote) != _bare(b.quote)
     ]
-    if not pairs:
-        return []
-    near = await (
-        await conn.execute(_NEAREST, ([p.a["id"] for p in pairs], [p.b["id"] for p in pairs]))
-    ).fetchall()
-    return best(pairs, {(row["a"], row["b"]): row["score"] for row in near})
-
-
-def same_situation(rows: list[dict[str, Any]]) -> list[Pair]:
-    """Every pair of sentences with a cue of the same situation. One side was read last, the two
-    books differ, and at least one side is new since the last look."""
-    seen = [(row, sentences_with(row["content"][:EACH_PASSAGE])) for row in rows]
-    return [
-        Pair(theme, a, b, said_a[theme], said_b[theme])
-        for a, said_a in seen
-        if a["latest"]
-        for b, said_b in seen
-        if not b["latest"] and b["title"] != a["title"] and (a["fresh"] or b["fresh"])
-        for theme in BY_NAME
-        if theme in said_a and theme in said_b and _bare(said_a[theme]) != _bare(said_b[theme])
-    ]
-
-
-def best(pairs: Iterable[Pair], score: dict[tuple[Any, Any], float]) -> list[Pair]:
-    """The nearest pair of each situation. A passage is used once."""
-    order = {theme.name: place for place, theme in enumerate(THEMES)}
     chosen: list[Pair] = []
-    used: set[Any] = set()
-    for pair in sorted(
-        pairs,
-        key=lambda p: (
-            -score.get((p.a["id"], p.b["id"]), 0),
-            order[p.theme],
-            p.a["seq"],
-            p.b["seq"],
-        ),
-    ):
-        keys = {pair.theme, pair.a["id"], pair.b["id"]}
-        if not keys & used:
-            used |= keys
-            chosen.append(pair)
-    return chosen[:PAIRS]
+    taken: set[Any] = set()
+    asked = 0
+    for _, a, b in sorted(options, key=lambda option: option[0], reverse=True):
+        keys = {a.theme, a.row["id"], b.row["id"]}
+        new = sum(side.key not in answers for side in (a, b))
+        if not keys & taken and asked + new <= MOST_ASKED:
+            asked += new
+            taken |= keys
+            chosen.append((a, b))
+    return chosen
 
 
-def confirmed(pairs: list[Pair], raw: str) -> list[tuple[Pair, str]]:
-    """The final gate. A pair stays only when the model found the situation in both passages, each
-    one alone. A missing, double or unclear answer counts as "not shown"."""
-    given: dict[int, set[int]] = {}
+def read_answers(asked: list[Side], raw: str) -> Answers:
+    """One clear answer for each passage. A missing, double or unclear one is "not shown"."""
+    lines: dict[int, list[str]] = {}
     for line in raw.splitlines():
-        reply = re.fullmatch(r"\s*(\d{1,2})\s*\|.*\|\s*([012])\s*\.?\s*", line)
-        if reply:
-            given.setdefault(int(reply[1]), set()).add(int(reply[2]))
-    answers = {number: only for number, (only, *more) in given.items() if not more}
+        if number := re.match(r"\W*(\d{1,2})\b", line):
+            lines.setdefault(int(number[1]), []).append(line)
+    answers = {}
+    for number, side in enumerate(asked, start=1):
+        given = lines.get(number, [])
+        reply = (
+            re.fullmatch(r"\s*\d{1,2}\s*\|\s*[^|\s][^|]*\|\s*([012])\s*", given[0])
+            if len(given) == 1
+            else None
+        )
+        answers[side.key] = int(reply[1]) if reply else 0
+    return answers
+
+
+def confirmed(pairs: list[Pair], answers: Answers) -> list[tuple[Pair, str]]:
+    """The final gate: both passages show the situation, each one alone, and hold their quote.
+    Two books that differ come first, because they say more than two that agree."""
     links = []
-    for place, pair in enumerate(pairs):
-        side_a, side_b = answers.get(2 * place + 1, 0), answers.get(2 * place + 2, 0)
-        if (
-            side_a
-            and side_b
-            and pair.quote_a in pair.a["content"]
-            and pair.quote_b in pair.b["content"]
-        ):
-            theme = BY_NAME[pair.theme]
-            links.append((pair, in_words(theme, pair.a["title"], side_a, pair.b["title"], side_b)))
-    return links
+    for a, b in pairs:
+        side_a, side_b = answers.get(a.key, 0), answers.get(b.key, 0)
+        if side_a and side_b and all(side.quote in side.row["content"] for side in (a, b)):
+            says = in_words(BY_NAME[a.theme], a.row["title"], side_a, b.row["title"], side_b)
+            links.append((side_a == side_b, (a, b), says))
+    links.sort(key=lambda link: link[0])
+    return [(pair, says) for _, pair, says in links]
 
 
-def _questions(pairs: list[Pair]) -> str:
+def questions(asked: list[Side]) -> str:
     """Each passage alone, without its book. Nothing says that two of them belong together."""
     parts = []
-    for place, pair in enumerate(pairs):
-        one, two = BY_NAME[pair.theme].sides
-        for side, (row, quote) in enumerate(((pair.a, pair.quote_a), (pair.b, pair.quote_b)), 1):
-            parts.append(
-                f'<passage number="{2 * place + side}">\n{_quiet(row["content"][:EACH_PASSAGE])}\n'
-                f"</passage>\nMarked sentence: {_quiet(quote)}\n1 = {one}\n2 = {two}\n0 = neither"
-            )
+    for number, (theme, row, quote) in enumerate(asked, start=1):
+        one, two = BY_NAME[theme].sides
+        parts.append(
+            f'<passage number="{number}">\n{_quiet(_around(row["content"], quote))}\n'
+            f"</passage>\nMarked sentence: {_quiet(quote)}\n1 = {one}\n2 = {two}\n0 = neither"
+        )
     return "\n\n".join(parts)
+
+
+def _around(text: str, quote: str) -> str:
+    """The part of a long passage with the quote in its middle."""
+    start = max(
+        0, min(text.find(quote) + (len(quote) - EACH_PASSAGE) // 2, len(text) - EACH_PASSAGE)
+    )
+    return text[start : start + EACH_PASSAGE]
 
 
 def _quiet(text: str) -> str:
@@ -324,8 +329,8 @@ async def _memory(
             {
                 "reader": reader_id,
                 "language": list(LANGUAGE_MEMORY.values()),
-                "a": pair.a["id"],
-                "b": pair.b["id"],
+                "a": pair[0].row["id"],
+                "b": pair[1].row["id"],
             },
         )
     ).fetchall()

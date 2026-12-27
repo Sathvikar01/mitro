@@ -264,6 +264,59 @@ await step("a Kannada briefing is complete and fits", async () => {
   await shot("10-kannada");
 });
 
+await step("two books: a link shows both sentences, the reason and its label", async () => {
+  me = await signIn("two-books");
+  const before = await calls();
+  await page.goto("/connections");
+  const card = page.getByRole("article").first();
+  await card.getByText("Both passages are about").waitFor();
+  await card.getByRole("heading", { name: "Alice's Adventures in Wonderland" }).waitFor();
+  await card.getByRole("heading", { name: "The Home and the World" }).waitFor();
+  await card.getByText("This is Mitro’s guess and can be wrong").waitFor();
+  await page.getByText("An experiment.").waitFor();
+  expect((await calls()).chat - before.chat === 1, "one look costs one call");
+  await fits();
+  await shot("11-connection");
+});
+
+await step("a link opens the sentence in its book and keeps the reader's place", async () => {
+  for (const [title, id] of [
+    ["Alice's Adventures in Wonderland", me.alice],
+    ["The Home and the World", me.home],
+  ]) {
+    await page.goto("/connections");
+    const link = page.getByRole("link", { name: `Open this passage in ${title}` }).first();
+    const [other] = (await me.api("GET", "/connections")).flatMap(({ a, b }) =>
+      [a, b].filter((side) => side.book_id === id),
+    );
+    const before = await me.place(id);
+    await link.click();
+    const passage = page.locator(`[data-seq="${other.seq}"]`);
+    await passage.waitFor();
+    const text = (await passage.innerText()).replace(/\s+/g, " ");
+    expect(text.includes(other.quote.slice(0, 40).replace(/\s+/g, " ")), text);
+    await page.waitForTimeout(1500);
+    expect((await me.place(id)) === before, "the saved place moved");
+  }
+});
+
+await step("a dismissed link stays away and costs nothing", async () => {
+  const before = await calls();
+  await page.goto("/connections");
+  await page.getByRole("article").first().waitFor();
+  const cards = await page.getByRole("article").count();
+  await page
+    .getByRole("button", { name: /^This does not fit/ })
+    .first()
+    .click();
+  await page.getByText("Mitro will not connect these two passages again").waitFor();
+  await page.reload();
+  await page.getByRole("heading", { name: "Connections", level: 1 }).waitFor();
+  await page.waitForTimeout(1000);
+  expect((await page.getByRole("article").count()) === cards - 1, "the link came back");
+  expect((await calls()).chat === before.chat, "a new visit was paid");
+});
+
 expect(problems.length === 0, problems.join("\n"));
 await browser.close();
 console.log(failed ? `${failed} steps failed` : "all steps passed");
