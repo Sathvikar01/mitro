@@ -9,8 +9,9 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from uuid import UUID
 
-from mitro.companion.assembly import place_and_time
+from mitro.companion.assembly import line_at, place_and_time
 from mitro.companion.briefing import Day, facts_of
+from mitro.companion.settings import get_settings, week
 from mitro.db import Connection
 
 # The words of a button, and what it opens (an address) or sends (a command).
@@ -34,6 +35,22 @@ _LAST = {
     "kn": "ನೀವು ಮತ್ತೆ ಓದುವವರೆಗೆ ಇದು ನನ್ನ ಕೊನೆಯ ಸಂದೇಶ. ನೀವು ನಿಲ್ಲಿಸಿದ ಜಾಗ ಹಾಗೆಯೇ ಇರುತ್ತದೆ.",
     "hi": "जब तक आप फिर से नहीं पढ़ते, यह मेरा आख़िरी संदेश है। आपकी जगह सुरक्षित है।",
 }
+# Only what the sessions show. A week with little reading gets the same words as a full one.
+_WEEK = {
+    "en": "You read on {days} of the last 7 days.",
+    "kn": "ಕಳೆದ 7 ದಿನಗಳಲ್ಲಿ ನೀವು {days} ದಿನ ಓದಿದ್ದೀರಿ.",
+    "hi": "पिछले 7 दिनों में आपने {days} दिन पढ़ा।",
+}
+_MINUTES = {
+    "en": " That is about {minutes} minutes in all.",
+    "kn": " ಒಟ್ಟು ಸುಮಾರು {minutes} ನಿಮಿಷ.",
+    "hi": " कुल मिलाकर लगभग {minutes} मिनट।",
+}
+_MARKED = {
+    "en": "The last line that you marked, in {title}: {quote}",
+    "kn": "ನೀವು ಕೊನೆಯದಾಗಿ ಗುರುತಿಸಿದ ಸಾಲು, {title} ಪುಸ್ತಕದಲ್ಲಿ: {quote}",
+    "hi": "{title} में आपने सबसे बाद में यह पंक्ति चुनी: {quote}",
+}
 
 
 @dataclass(frozen=True, slots=True)
@@ -56,9 +73,22 @@ def pause_button(language: str) -> Button:
     return _BUTTONS["pause"][language], "/pause 7"
 
 
+def quoted(text: str) -> str:
+    """The first sentences of the words of a book or a reader, never changed."""
+    text = text.strip()
+    short = line_at(0, text)["quote"]
+    if short != text and short[-1] not in '.!?।"”':
+        short += "…"
+    # The book can bring its own marks.
+    return short if short[0] in '“"' and short[-1] in '”"' else f"“{short}”"
+
+
 async def write_message(
-    conn: Connection, day: Day | None, kind: str, about: str | None, app_url: str
+    conn: Connection, reader_id: UUID, day: Day | None, kind: str, about: str | None, app_url: str
 ) -> Message | None:
+    """`day` is None for a reader without an open book."""
+    if kind == "weekly":
+        return await _weekly(conn, reader_id, day, app_url)
     if day is None:
         return None
     if kind == "away":
@@ -86,3 +116,33 @@ async def _away(conn: Connection, day: Day, step: str | None, app_url: str) -> M
     else:
         buttons.append(pause_button(day.language))
     return Message("away", step, text, buttons)
+
+
+async def _weekly(
+    conn: Connection, reader_id: UUID, day: Day | None, app_url: str
+) -> Message | None:
+    prefs = await get_settings(conn, reader_id)
+    language, read = prefs["answer_language"], await week(conn, reader_id, prefs["timezone"])
+    if not any(read["days"]):
+        return None
+    text = _WEEK[language].format(days=sum(read["days"]))
+    if read["minutes"] >= 2:
+        text += _MINUTES[language].format(minutes=read["minutes"])
+    marked = await (
+        await conn.execute(
+            "select h.quote, b.title from highlights h join books b on b.id = h.book_id"
+            " where h.reader_id = %s and h.created_at > now() - interval '7 days'"
+            " order by h.created_at desc limit 1",
+            (reader_id,),
+        )
+    ).fetchone()
+    parts = [text]
+    if marked:
+        quote = quoted(marked["quote"])
+        parts.append(_MARKED[language].format(title=marked["title"], quote=quote))
+    buttons: list[Button] = []
+    if day:
+        parts.append(place_and_time(await facts_of(conn, day), language))
+        book_id = day.book["id"]
+        buttons = [open_button(app_url, language, book_id), story_button(language, book_id)]
+    return Message("weekly", None, "\n\n".join(parts), buttons)

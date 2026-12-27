@@ -419,7 +419,7 @@ async def _deliver(
             day = await get_day(conn, reader, None)
             if day and await is_hidden(conn, day):
                 return "skipped", "hidden"
-            message = await write_message(conn, day, due["kind"], due["about"], app_url)
+            message = await write_message(conn, reader, day, due["kind"], due["about"], app_url)
         if message:
             due.update(kind=message.kind, about=message.about)
             if await stopped():

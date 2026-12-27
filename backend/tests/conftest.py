@@ -486,6 +486,7 @@ def _form(raw: str) -> dict[str, Any]:
 def telegram(reader: Reader, sql: Any) -> FakeTelegram:
     # The schedule works for all readers. Those of an earlier test get no message in this one.
     sql("update companion_settings set push_enabled = false")
+    sunday(sql, False)
     fake = FakeTelegram()
     settings = Settings(
         _env_file=None,
@@ -555,6 +556,14 @@ def due(sql: Any, reader: Reader) -> None:
     morning(sql, reader)
     sql("update reading_progress set updated_at = now() - interval '1 day' where reader_id = %s",
         reader.id)  # fmt: skip
+
+
+def sunday(sql: Any, today: bool) -> None:
+    """The tests must give the same result on each day of the week."""
+    sql(
+        "create or replace function app.ends_week(day date) returns boolean"
+        f" language sql immutable set search_path = '' as 'select {today}'"
+    )
 
 
 def next_day(sql: Any, reader: Reader, days: int = 1) -> None:

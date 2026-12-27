@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+import uuid
 from collections.abc import Callable
 from datetime import date, timedelta
 from typing import Any
@@ -9,6 +11,7 @@ from typing import Any
 import httpx
 import pytest
 from conftest import (
+    ROOT,
     FakeSarvam,
     FakeTelegram,
     Reader,
@@ -18,10 +21,12 @@ from conftest import (
     next_day,
     press,
     run_tick,
+    sunday,
     update,
 )
 from test_companion import brief, send
 
+from mitro.companion.messages import quoted
 from mitro.companion.pause import pause_days, wants_again
 
 
@@ -41,6 +46,25 @@ def sent_on(reader: Reader, sarvam: FakeSarvam, sql: Any, days: range) -> dict[i
             )[0]
             got[day] = " ".join(filter(None, (row["kind"], row["about"])))
     return got
+
+
+def mark(reader: Reader, book: str, words: str, note: str | None = None) -> str:
+    """Highlight these words, like a reader in the app."""
+    passage = next(p for p in reader.passages(book) if words in p["content"])
+    start = passage["content"].index(words)
+    body = {
+        "id": str(uuid.uuid4()),
+        "passage_id": passage["id"],
+        "start_offset": start,
+        "end_offset": start + len(words),
+        "note": note,
+    }
+    return reader.ok("POST", f"/books/{book}/highlights", json=body)["id"]
+
+
+def last_kind(sql: Any, reader: Reader) -> str:
+    query = "select kind from deliveries where reader_id = %s order by local_date desc limit 1"
+    return sql(query, reader.id)[0]["kind"]
 
 
 # Away -------------------------------------------------------------------------------------
@@ -296,3 +320,89 @@ def test_a_reader_cannot_pause_someone_else(
     link(reader, chat_id())
     new_reader().ok("PATCH", "/companion/settings", json={"pause_days": 7})
     assert reader.ok("GET", "/companion/settings")["paused_until"] is None
+
+
+# The week ---------------------------------------------------------------------------------
+
+
+def test_sunday_looks_back_at_the_week(
+    reader: Reader, sarvam: FakeSarvam, telegram: FakeTelegram, book: str, sql: Any
+) -> None:
+    link(reader, chat_id())
+    mark(reader, book, "the evening power cut")
+    mark(reader, book, "It was written in green ink.")
+    next_day(sql, reader)
+    sql(
+        "update reading_sessions set ended_at = started_at + interval '24 minutes',"
+        " end_reason = 'closed' where reader_id = %s",
+        reader.id,
+    )
+    sunday(sql, True)
+    before = len(sarvam.requests)
+    assert run_tick(reader) == {"sent": 1, "failed": 0}
+    assert telegram.text == (
+        "You read on 1 of the last 7 days. That is about 24 minutes in all.\n\n"
+        "The last line that you marked, in The Lamp of Hampi: “It was written in green ink.”\n\n"
+        "You stopped in The Lamp of Hampi, in CHAPTER TWO. In about 2 minutes you can finish this"
+        " chapter and start the next one."
+    )
+    assert list(telegram.buttons) == ["Continue reading", "Story so far"]
+    assert len(sarvam.requests) == before
+    assert run_tick(reader) == {"sent": 0, "failed": 0}  # It is the message of this day.
+
+
+def test_three_days_away_count_more_than_sunday(
+    reader: Reader, telegram: FakeTelegram, book: str, sql: Any
+) -> None:
+    link(reader, chat_id())
+    next_day(sql, reader, 3)
+    sunday(sql, True)
+    run_tick(reader)
+    assert last_kind(sql, reader) == "away"
+
+
+def test_a_week_without_a_session_has_the_usual_briefing(
+    reader: Reader, sarvam: FakeSarvam, telegram: FakeTelegram, book: str, sql: Any
+) -> None:
+    link(reader, chat_id())
+    next_day(sql, reader)
+    sql("delete from reading_sessions where reader_id = %s", reader.id)
+    sunday(sql, True)
+    sarvam.chat = [brief()]
+    run_tick(reader)
+    assert last_kind(sql, reader) == "briefing"
+
+
+def test_the_week_is_also_for_a_reader_who_finished_every_book(
+    reader: Reader, telegram: FakeTelegram, book: str, sql: Any
+) -> None:
+    link(reader, chat_id())
+    reader.read_to(book, "twenty years at sea")
+    next_day(sql, reader)
+    sql(
+        "update reading_progress set completed_at = now() - interval '9 days' where reader_id = %s",
+        reader.id,
+    )
+    sunday(sql, True)
+    run_tick(reader)
+    assert telegram.text.startswith("You read on 1 of the last 7 days.")
+    assert "You stopped" not in telegram.text and telegram.buttons == {}
+
+
+def test_the_week_ends_on_sunday(telegram: FakeTelegram, sql: Any) -> None:
+    name = "supabase/migrations/20261227223000_weekly_look_back.sql"
+    text = (ROOT / name).read_text(encoding="utf-8")
+    made = re.search(r"create (function app\.ends_week.*?\$\$;)", text, re.DOTALL)
+    assert made
+    sql(f"create or replace {made[1]}")
+    days = [date(2027, 1, 1) + timedelta(days=n) for n in range(7)]
+    ends = [day for day in days if sql("select app.ends_week(%s) as it", day)[0]["it"]]
+    assert ends == [date(2027, 1, 3)]
+
+
+def test_long_marked_words_are_cut_and_never_changed() -> None:
+    assert quoted("green ink") == "“green ink”"
+    assert quoted("“Who lit this lamp?”") == "“Who lit this lamp?”"
+    long = "The lamp of the temple was dark and the steps were old " * 9
+    cut = quoted(long)
+    assert len(cut) <= 203 and cut.endswith("…”") and long.startswith(cut[1:-2])
