@@ -165,7 +165,10 @@ function Result({
   }
   return (
     <div className="mt-5">
-      <p lang={language} className="font-book text-voice text-xl leading-relaxed">
+      <p
+        lang={language}
+        className="font-book text-voice text-xl leading-relaxed whitespace-pre-line"
+      >
         {reply.text}
       </p>
       {reply.kind === "plan" && (

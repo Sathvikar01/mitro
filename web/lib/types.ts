@@ -266,8 +266,7 @@ export type Today = {
 export type Reply =
   | { kind: "plan"; text: string; plan: Plan }
   | { kind: "answer"; text: string; answer: Answer }
-  | { kind: "noted"; text: string }
-  | { kind: "paused"; text: string };
+  | { kind: "noted" | "paused" | "help"; text: string };
 
 export type CompanionSettings = {
   push_enabled: boolean;

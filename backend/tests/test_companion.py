@@ -707,6 +707,10 @@ def test_the_time_of_the_reader_is_understood(text: str, minutes: int | None) ->
         ("Why did Meera bring the lamp?", "answer"),
         ("ಮೀರಾ ದೀಪ ಯಾಕೆ ತಂದಳು", "answer"),
         ("The lamp makes me think of home", "noted"),
+        ("/stop", "paused"),
+        ("/help", "help"),
+        ("/sotp", "help"),
+        ("/recap please", "help"),
     ],
 )
 def test_a_reply_goes_one_way(text: str, way: str) -> None:
@@ -745,6 +749,12 @@ def test_a_thought_becomes_the_readers_own_words(reader: Reader, book: str, sql:
             },
         }
     ]
+
+
+def test_a_command_is_never_kept_as_a_thought(reader: Reader, book: str) -> None:
+    answer = send(reader, book, "/sumary")
+    assert answer["kind"] == "help" and "/stop" in answer["text"]
+    assert reader.ok("GET", "/history")["reflections"] == []
 
 
 def test_the_week_counts_only_sessions(reader: Reader, book: str) -> None:
@@ -1056,6 +1066,18 @@ def test_stop_ends_the_link(reader: Reader, telegram: FakeTelegram) -> None:
     update(reader, chat, text="/stop")
     state = reader.ok("GET", "/companion/settings")
     assert not state["push_enabled"] and not state["telegram"]["linked"]
+
+
+def test_help_needs_no_open_book_and_a_command_can_name_the_bot(
+    reader: Reader, telegram: FakeTelegram
+) -> None:
+    chat = chat_id()
+    link(reader, chat)
+    for text in ("/help", "/start", "/help@mitro_bot"):
+        update(reader, chat, text=text)
+        assert "Ask about your book" in telegram.sent[-1][1]
+    update(reader, chat, text="/stop@mitro_bot")
+    assert not reader.ok("GET", "/companion/settings")["telegram"]["linked"]
 
 
 def test_strangers_cannot_call_the_schedule_or_the_webhook(

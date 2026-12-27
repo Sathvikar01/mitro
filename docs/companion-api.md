@@ -48,8 +48,7 @@ type Today = {
 type Reply =
   | { kind: "plan"; text: string; plan: Plan }
   | { kind: "answer"; text: string; answer: Answer }   // Answer = the response of /questions
-  | { kind: "noted"; text: string }
-  | { kind: "paused"; text: string };
+  | { kind: "noted" | "paused" | "help"; text: string };   // help: a command that Mitro does not know
 type Settings = { push_enabled: boolean; brief_at: string /* "08:00" */; timezone: string;
   daily_minutes: number; answer_language: "en" | "kn" | "hi";
   telegram: { available: boolean; linked: boolean } };

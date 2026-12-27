@@ -31,7 +31,7 @@ from mitro.companion.briefing import (
     speak_briefing,
     spoken_text,
 )
-from mitro.companion.replies import reply
+from mitro.companion.replies import help_text, reply
 from mitro.config import Settings
 from mitro.db import Connection, Database
 from mitro.errors import ApiError
@@ -201,13 +201,12 @@ async def _handle(
     message: dict[str, Any],
 ) -> None:
     text = str(message.get("text") or "").strip()
-    if text == "/stop":
+    text = re.sub(r"^(/\w+)@\w+", r"\1", text)  # A command can name the bot: /stop@mitro_bot.
+    if text.lower() == "/stop":
         async with db.service_tx() as conn:
             await conn.execute("select app.telegram_stop(%s)", (chat_id,))
         return await telegram.send_text(chat_id, ENDED)
-    if match := re.fullmatch(r"/start(?: ([\w-]{10,64}))?", text):
-        if not match[1]:
-            return await telegram.send_text(chat_id, UNKNOWN_CHAT)
+    if match := re.fullmatch(r"/start ([\w-]{10,64})", text):
         async with db.service_tx() as conn:
             account = await _value(
                 conn, "select app.telegram_open(%s, %s) as value", _hash(match[1]), chat_id
@@ -232,6 +231,8 @@ async def _handle(
     async with db.reader_tx(reader) as conn:
         language = (await prefs.get_settings(conn, reader))["answer_language"]
         book = await prefs.open_book(conn, reader)
+    if text.lower() in ("/start", "/help"):  # These need no open book.
+        return await telegram.send_text(chat_id, help_text(language))
     if book is None:
         return await telegram.send_text(chat_id, _TEXT["no_book"][language])
     link = (_TEXT["resume"][language], f"{telegram.settings.app_url}/read/{book['id']}")
