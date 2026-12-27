@@ -144,7 +144,7 @@ export function Companion(props: Props) {
       {boundary && stage === "compose" && (
         <div className="bg-haldi-soft mt-4 rounded-md p-3 text-[0.9375rem]">
           <p className="text-pretty">
-            You jumped ahead. Answers stop at {boundary.chapter}, the last part you read.
+            You jumped ahead. Mitro searches only up to {boundary.chapter}, the last part you read.
           </p>
           <button
             type="button"
