@@ -6,9 +6,9 @@ from functools import cache
 from pathlib import Path
 
 PROMPT_DIR = Path(__file__).resolve().parents[1] / "prompts"
-ANSWER_PROMPT = "answer_v1"
+ANSWER_PROMPT = "answer_v6"
 # Only when the reader has a wish about the answers, or asks what they said before.
-MEMORY_ANSWER_PROMPT = "answer_v5"
+MEMORY_ANSWER_PROMPT = "answer_v7"
 NOTE_CHECK_PROMPT = "note_check_v1"
 OWN_WORDS_PROMPT = "own_words_v1"
 QUERY_PROMPT = "query_v1"

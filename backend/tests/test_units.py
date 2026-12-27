@@ -320,3 +320,18 @@ def test_a_refused_note_with_the_same_words_is_shown() -> None:
 
     judged = asyncio.run(intent.judge(Refuses(), CallLog(), "q", "", rows))  # type: ignore[arg-type]
     assert judged is not None and judged.chosen == rows[:1]
+
+
+def test_the_line_of_facts_never_reaches_the_reader() -> None:
+    raw = "FACTS: Meera carried the lamp. The question asks why.\n" + reply(
+        "The steps were dark.", "P1 | Meera carried a brass lamp"
+    )
+    checked = check_answer(raw, {"P1": "Meera carried a brass lamp down the steps."}, "en")
+    assert checked.answer == "The steps were dark."
+
+
+@pytest.mark.parametrize("prompt", ["answer_v6", "answer_v7"])
+def test_the_new_prompts_have_the_layout_and_the_limit(prompt: str) -> None:
+    text = answer_system_prompt("ask_book", "kn", prompt)
+    assert len(text.splitlines()) <= 100
+    assert "FACTS:" in text and "where the reader stopped" in text

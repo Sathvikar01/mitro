@@ -452,7 +452,12 @@ async def _generate(
     prompt = MEMORY_ANSWER_PROMPT if memories else ANSWER_PROMPT
     messages = [
         {"role": "system", "content": answer_system_prompt(route, language, prompt, example)},
-        {"role": "user", "content": _user_message(asked, selected, passages, wishes, notes)},
+        {
+            "role": "user",
+            "content": _user_message(
+                asked, selected, passages, wishes, notes, None if finished else limit
+            ),
+        },
     ]
     for attempt in range(1, budget + 1):
         try:
@@ -531,11 +536,15 @@ def _user_message(
     passages: list[Passage],
     wishes: list[Recalled],
     notes: list[Recalled],
+    limit: int | None = None,
 ) -> str:
+    """`limit` is the reader's place. It is None when the reader finished the book."""
     parts = [
         f'<passage ref="P{i}" chapter="{inert(p.chapter_title)}">\n{inert(p.content)}\n</passage>'
         for i, p in enumerate(passages, start=1)
     ]
+    if limit and passages and passages[-1].seq == limit:
+        parts.append("(The reader stopped here. The book goes on, and they do not know how.)")
     if selected:
         parts.append(f"<selected>\n{inert(chr(10).join(t for _, t in selected))}\n</selected>")
     parts += [f"<wish>\n{inert(m.text)}\n</wish>" for m in wishes]
