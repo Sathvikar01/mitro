@@ -87,6 +87,7 @@ class Message:
     about: str | None  # Written down with the delivery, so that it does not come twice.
     text: str
     buttons: list[Button] = field(default_factory=list)
+    book: UUID | None = None  # The next words of the reader are about this book.
 
 
 def open_button(app_url: str, language: str, book_id: UUID) -> Button:
@@ -154,7 +155,7 @@ async def _almost(conn: Connection, day: Day, app_url: str) -> Message | None:
     minutes = max(2, round(left / WORDS_PER_MINUTE))
     text = wording[language].format(minutes=minutes, chapter=chapter, title=facts.title)
     buttons = [open_button(app_url, language, book_id), story_button(language, book_id)]
-    return Message("almost", about, text, buttons)
+    return Message("almost", about, text, buttons, book_id)
 
 
 async def _old_highlight(conn: Connection, day: Day, app_url: str) -> Message | None:
@@ -192,7 +193,7 @@ async def _old_highlight(conn: Connection, day: Day, app_url: str) -> Message | 
     if marked["book_id"] == day.book["id"]:  # A message speaks about one book only.
         text += f"\n\n{place_and_time(await facts_of(conn, day), language)}"
         buttons.append(open_button(app_url, language, day.book["id"]))
-    return Message("highlight", str(marked["id"]), text, buttons)
+    return Message("highlight", str(marked["id"]), text, buttons, marked["book_id"])
 
 
 async def _away(conn: Connection, day: Day, step: str | None, app_url: str) -> Message | None:
@@ -214,7 +215,7 @@ async def _away(conn: Connection, day: Day, step: str | None, app_url: str) -> M
         text += f"\n\n{_LAST[day.language]}"
     else:
         buttons.append(pause_button(day.language))
-    return Message("away", step, text, buttons)
+    return Message("away", step, text, buttons, book_id)
 
 
 async def _weekly(
@@ -244,4 +245,4 @@ async def _weekly(
         parts.append(place_and_time(await facts_of(conn, day), language))
         book_id = day.book["id"]
         buttons = [open_button(app_url, language, book_id), story_button(language, book_id)]
-    return Message("weekly", None, "\n\n".join(parts), buttons)
+    return Message("weekly", None, "\n\n".join(parts), buttons, day.book["id"] if day else None)

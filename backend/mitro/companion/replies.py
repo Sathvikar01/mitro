@@ -63,6 +63,11 @@ COMMANDS: dict[str, dict[str, str]] = {
         "kn": "ನಿಮ್ಮ ಪುಟದವರೆಗಿನ ಕಥೆ",
         "hi": "आपके पन्ने तक की कहानी",
     },
+    "books": {
+        "en": "Choose the book for this chat",
+        "kn": "ಈ ಚಾಟ್‌ಗೆ ಪುಸ್ತಕ ಆರಿಸಿ",
+        "hi": "इस चैट के लिए किताब चुनें",
+    },
     "pause": {
         "en": "No messages for a week, or /pause 3 for three days",
         "kn": "ಒಂದು ವಾರ ಸಂದೇಶ ಬೇಡ, ಅಥವಾ ಮೂರು ದಿನಕ್ಕೆ /pause 3",
@@ -84,6 +89,7 @@ COMMANDS: dict[str, dict[str, str]] = {
         "hi": "संदेश बंद करें",
     },
 }
+CHAT_ONLY = ("books",)  # In the app, the reader chooses a book by its page.
 _WAY_OF: dict[str, Way] = {
     "stop": "paused",
     "pause": "quiet",
@@ -119,8 +125,12 @@ _HELP = {
 }
 
 
-def help_text(language: str) -> str:
-    menu = "\n".join(f"/{name}: {words[language]}" for name, words in COMMANDS.items())
+def help_text(language: str, chat: bool) -> str:
+    menu = "\n".join(
+        f"/{name}: {words[language]}"
+        for name, words in COMMANDS.items()
+        if chat or name not in CHAT_ONLY
+    )
     return f"{_HELP[language]}\n\n{menu}"
 
 
@@ -150,12 +160,14 @@ def language_of(text: str, usual: str) -> str:
     return usual
 
 
-async def obey(conn: Connection, reader_id: UUID, way: Way, text: str) -> dict[str, Any]:
+async def obey(
+    conn: Connection, reader_id: UUID, way: Way, text: str, *, chat: bool = False
+) -> dict[str, Any]:
     """One of the ORDERS. An order about the messages changes them for the app and for the chat."""
     prefs = await settings.get_settings(conn, reader_id)
     language = language_of(text, prefs["answer_language"])
     if way == "help":
-        return {"kind": way, "text": help_text(language)}
+        return {"kind": way, "text": help_text(language, chat)}
     if way == "resumed" and not prefs["linked"]:
         return {"kind": "paused", "text": _NO_CHAT[language]}
     if way == "resumed":

@@ -4,15 +4,29 @@ from __future__ import annotations
 
 import asyncio
 import re
+from collections.abc import Callable
 from typing import Any
 
 import httpx
+import psycopg
 import pytest
-from conftest import FakeSarvam, FakeTelegram, Reader, chat_id, due, link, press, run_tick, update
+from conftest import (
+    STORY,
+    FakeSarvam,
+    FakeTelegram,
+    Reader,
+    chat_id,
+    due,
+    link,
+    next_day,
+    press,
+    run_tick,
+    update,
+)
 from pydantic import SecretStr
-from test_companion import brief
+from test_companion import brief, send
 
-from mitro.companion.replies import COMMANDS, choose_way
+from mitro.companion.replies import CHAT_ONLY, COMMANDS, choose_way
 from mitro.companion.telegram import Telegram, TelegramError, split_text
 from mitro.config import Settings
 
@@ -128,4 +142,147 @@ def test_the_menu_obeys_the_rules_of_telegram_and_each_command_works() -> None:
         assert re.fullmatch(r"[a-z0-9_]{1,32}", name)
         assert set(words) == {"en", "kn", "hi"}
         assert all(1 <= len(text) <= 256 for text in words.values())
-        assert name == "help" or choose_way(f"/{name}") != "help"
+        assert name in ("help", *CHAT_ONLY) or choose_way(f"/{name}") != "help"
+
+
+# The book of the chat ---------------------------------------------------------------------
+
+
+@pytest.fixture
+def second(reader: Reader, book: str) -> str:
+    """Another book, read after the first one. The same story twice would be the same book."""
+    other = reader.import_story(STORY.replace("Hampi", "Badami").replace("green", "blue"))
+    reader.read_to(other, "brass lamp")
+    return other
+
+
+def reflections(reader: Reader) -> list[tuple[str, str]]:
+    kept = reader.ok("GET", "/history")["reflections"]
+    return [(row["book_id"], row["payload"]["text"]) for row in kept]
+
+
+def test_the_reader_chooses_the_book_of_the_chat(
+    reader: Reader, telegram: FakeTelegram, book: str, second: str
+) -> None:
+    chat = chat_id()
+    link(reader, chat)
+    update(reader, chat, text="/books")
+    assert telegram.buttons == {
+        "✓ The Lamp of Badami": f"/book {second}",
+        "The Lamp of Hampi": f"/book {book}",
+    }
+    press(reader, chat, f"/book {book}")
+    assert telegram.text.startswith("This chat is now about The Lamp of Hampi")
+    assert telegram.buttons["Continue reading"].endswith(f"/read/{book}")
+    update(reader, chat, text="The lamp makes me think of home")
+    # To read another book ends the choice. To read the chosen one does not.
+    reader.read_to(book, "three mangoes")
+    update(reader, chat, text="The mangoes are for the ferryman")
+    reader.read_to(second, "torn letter")
+    update(reader, chat, text="Blue ink is a sign")
+    assert sorted(reflections(reader)) == sorted([
+        (book, "The lamp makes me think of home"),
+        (book, "The mangoes are for the ferryman"),
+        (second, "Blue ink is a sign"),
+    ])  # fmt: skip
+
+
+def test_the_message_of_the_day_is_about_the_chosen_book(
+    reader: Reader, sarvam: FakeSarvam, telegram: FakeTelegram, book: str, second: str, sql: Any
+) -> None:
+    chat = chat_id()
+    link(reader, chat)
+    press(reader, chat, f"/book {book}")
+    due(sql, reader)
+    sql("update telegram_links set chosen_at = now() - interval '1 day' where reader_id = %s",
+        reader.id)  # fmt: skip
+    sql("update reading_progress set updated_at = now() - interval '2 days'"
+        " where reader_id = %s and book_id = %s", reader.id, book)  # fmt: skip
+    sql("update reading_progress set updated_at = now() - interval '26 hours'"
+        " where reader_id = %s and book_id = %s", reader.id, second)  # fmt: skip
+    sarvam.chat = [brief()]
+    assert run_tick(reader)["sent"] == 1
+    assert "The Lamp of Hampi" in telegram.text
+    assert telegram.buttons["Continue reading"].endswith(f"/read/{book}")
+
+
+def test_a_reader_can_talk_about_a_finished_book(
+    reader: Reader, telegram: FakeTelegram, book: str
+) -> None:
+    chat = chat_id()
+    link(reader, chat)
+    reader.read_to(book, "twenty years at sea")
+    update(reader, chat, text="I did not expect the grandfather")
+    assert reflections(reader) == [(book, "I did not expect the grandfather")]
+
+
+def test_words_after_a_message_are_about_the_book_of_the_message(
+    reader: Reader, telegram: FakeTelegram, book: str, second: str, sql: Any
+) -> None:
+    chat = chat_id()
+    link(reader, chat)
+    reader.read_to(book, "twenty years at sea")
+    press(reader, chat, f"/book {book}")
+    next_day(sql, reader)
+    # The finished book is old news, so the message is about the open one.
+    sql("update reading_progress set completed_at = completed_at - interval '9 days'"
+        " where reader_id = %s", reader.id)  # fmt: skip
+    next_day(sql, reader, 2)
+    assert run_tick(reader)["sent"] == 1 and "The Lamp of Badami" in telegram.text
+    update(reader, chat, text="The parrot knows more than it says")
+    assert reflections(reader) == [(second, "The parrot knows more than it says")]
+
+
+def test_no_book_of_someone_else_can_be_chosen(
+    reader: Reader,
+    telegram: FakeTelegram,
+    book: str,
+    new_reader: Callable[[], Reader],
+    database_url: str,
+) -> None:
+    other = new_reader()
+    theirs = other.import_story(STORY.replace("Hampi", "Hidden"))
+    chat = chat_id()
+    link(reader, chat)
+    press(reader, chat, f"/book {theirs}")
+    assert "Hidden" not in telegram.text and telegram.buttons == {}
+    update(reader, chat, text="/books")
+    assert list(telegram.buttons) == ["✓ The Lamp of Hampi"]
+    # The same without the API. And the chat itself cannot be moved.
+    with psycopg.connect(database_url, autocommit=True) as conn:
+        conn.execute("set role authenticated")
+        conn.execute("select set_config('request.jwt.claim.sub', %s, false)", (str(reader.id),))
+        for change, value in (("book_id", theirs), ("chat_id", 5)):
+            with pytest.raises(psycopg.errors.InsufficientPrivilege):
+                conn.execute(f"update telegram_links set {change} = %s", (value,))
+        conn.execute("update telegram_links set book_id = %s", (book,))
+
+
+def test_deleted_history_forgets_the_book_of_the_chat_and_of_the_messages(
+    reader: Reader, telegram: FakeTelegram, book: str, second: str, sql: Any
+) -> None:
+    chat = chat_id()
+    link(reader, chat)
+    press(reader, chat, f"/book {book}")
+    next_day(sql, reader, 3)
+    run_tick(reader)
+    sql("update deliveries set about = %s where reader_id = %s", f"{book}:2", reader.id)
+    query = "select l.book_id, d.about, d.kind from telegram_links l join deliveries d"
+    query += " using (reader_id) where l.reader_id = %s"
+    reader.ok("DELETE", f"/history?book_id={second}")
+    assert str(sql(query, reader.id)[0]["book_id"]) == book
+    reader.ok("DELETE", f"/history?book_id={book}")
+    assert sql(query, reader.id) == [{"book_id": None, "about": None, "kind": "away"}]
+    update(reader, chat, text="/books")
+    assert telegram.text.startswith("Open a book in the app first")
+
+
+def test_books_is_a_command_of_the_chat_only(
+    reader: Reader, telegram: FakeTelegram, book: str
+) -> None:
+    chat = chat_id()
+    link(reader, chat)
+    update(reader, chat, text="/help")
+    assert "/books" in telegram.text
+    answer = send(reader, book, "/books")
+    assert answer["kind"] == "help" and "/books" not in answer["text"]

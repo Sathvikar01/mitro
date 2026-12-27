@@ -29,6 +29,7 @@ from mitro.ai import speech
 from mitro.ai.sarvam import SarvamClient
 from mitro.companion import settings as prefs
 from mitro.companion.briefing import (
+    Day,
     find_briefing,
     get_day,
     is_hidden,
@@ -51,6 +52,7 @@ MAX_VOICE_BYTES = 3 * 1024 * 1024
 # The limits of Telegram: core.telegram.org/bots/api
 MAX_TEXT, MAX_CAPTION, MAX_BUTTON_BYTES = 4096, 1024, 64
 MAX_WAIT_SECONDS = 5  # A longer wait is for the next run of the schedule, not for this request.
+MAX_BOOKS, TITLE_CHARS = 8, 60  # What fits on the screen of a phone.
 TYPING_SECONDS = 4.5  # Telegram shows "typing" for five seconds.
 _ID = r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}"
 _KEYS = UUID("5e5e1a7e-0000-4000-8000-0000000be11e")
@@ -65,6 +67,16 @@ _TEXT = {
         "en": "Open a book in the app first. Then I can help you here.",
         "kn": "ಮೊದಲು ಆ್ಯಪ್‌ನಲ್ಲಿ ಒಂದು ಪುಸ್ತಕ ತೆರೆಯಿರಿ. ಆಮೇಲೆ ಇಲ್ಲಿ ಸಹಾಯ ಮಾಡುತ್ತೇನೆ.",
         "hi": "पहले ऐप में कोई किताब खोलिए। फिर मैं यहाँ मदद कर सकती हूँ।",
+    },
+    "books": {
+        "en": "The books that you started. This chat is about the one with the ✓.",
+        "kn": "ನೀವು ಶುರು ಮಾಡಿದ ಪುಸ್ತಕಗಳು. ಈ ಚಾಟ್ ✓ ಗುರುತಿನ ಪುಸ್ತಕದ ಬಗ್ಗೆ ಇದೆ.",
+        "hi": "आपकी शुरू की हुई किताबें। यह चैट ✓ वाली किताब के बारे में है।",
+    },
+    "chosen": {
+        "en": "This chat is now about {title}. Send /books to change it.",
+        "kn": "ಈ ಚಾಟ್ ಈಗ {title} ಬಗ್ಗೆ ಇದೆ. ಬದಲಾಯಿಸಲು /books ಕಳುಹಿಸಿ.",
+        "hi": "यह चैट अब {title} के बारे में है। बदलने के लिए /books भेजें।",
     },
 }
 UNKNOWN_CHAT = "Open Mitro, go to Settings and choose Telegram to link this chat."
@@ -321,9 +333,12 @@ async def _handle(
         reader = await _value(conn, "select app.telegram_reader(%s) as value", chat_id)
     if reader is None:
         return await telegram.send_text(chat_id, UNKNOWN_CHAT)
+    if match := re.fullmatch(rf"/books?(?:\s+({_ID}))?", text, re.IGNORECASE):
+        chosen = UUID(match[1]) if match[1] else None
+        return await _choose_book(db, telegram, chat_id, reader, chosen)
     if (way := choose_way(text)) in ORDERS:
         async with db.reader_tx(reader) as conn:
-            order = await obey(conn, reader, way, text)
+            order = await obey(conn, reader, way, text, chat=True)
         return await telegram.send_text(chat_id, order["text"])
     async with db.reader_tx(reader) as conn:
         language = (await prefs.get_settings(conn, reader))["answer_language"]
@@ -331,7 +346,7 @@ async def _handle(
             # The button of an older message: the book of that message, also a finished one.
             book, text = await get_book(conn, reader, UUID(about[1])), "/recap"
         else:
-            book = await prefs.open_book(conn, reader)
+            book = await prefs.chat_book(conn, reader)
     if book is None:
         return await telegram.send_text(chat_id, _TEXT["no_book"][language])
     link = open_button(telegram.settings.app_url, language, book["id"])
@@ -376,6 +391,30 @@ async def _handle(
     return await telegram.send_text(chat_id, whole, [link])
 
 
+async def _choose_book(
+    db: Database, telegram: Telegram, chat_id: int, reader: UUID, chosen: UUID | None
+) -> None:
+    """Show the books that the reader started, or take the one that they pressed."""
+    async with db.reader_tx(reader) as conn:
+        language = (await prefs.get_settings(conn, reader))["answer_language"]
+        if chosen:
+            await get_book(conn, reader, chosen)  # It refuses a book that is not there any more.
+            await prefs.choose_book(conn, reader, chosen)
+        books = await prefs.started_books(conn, reader, MAX_BOOKS)
+    if not books:
+        return await telegram.send_text(chat_id, _TEXT["no_book"][language])
+    if books[0]["id"] == chosen:
+        text = _TEXT["chosen"][language].format(title=books[0]["title"])
+        link = open_button(telegram.settings.app_url, language, chosen)
+        return await telegram.send_text(chat_id, text, [link, story_button(language, chosen)])
+    buttons = []
+    for number, book in enumerate(books):
+        title = book["title"]
+        title = title if len(title) <= TITLE_CHARS else title[: TITLE_CHARS - 1] + "…"
+        buttons.append((title if number else f"✓ {title}", f"/book {book['id']}"))
+    return await telegram.send_text(chat_id, _TEXT["books"][language], buttons)
+
+
 async def _value(conn: Connection, query: str, *params: Any) -> Any:
     row = await (await conn.execute(query, params)).fetchone()
     return row["value"] if row else None
@@ -398,13 +437,22 @@ async def tick(
                 "select app.finish_message(%s, %s, %s, %s, %s)",
                 (row["delivery_id"], status, code, row["kind"], row["about"]),
             )
+        if status in ("sent", "unknown") and row.get("book"):
+            async with db.reader_tx(row["reader"]) as conn:
+                await prefs.follow_message(conn, row["reader"], row["book"])
     return counts
+
+
+async def _day(conn: Connection, reader: UUID) -> Day | None:
+    """Today, for the book that the chat is about. A finished book has no briefing."""
+    book = await prefs.chat_book(conn, reader)
+    return await get_day(conn, reader, None if book is None or book["finished"] else book["id"])
 
 
 async def _deliver(
     db: Database, sarvam: SarvamClient, telegram: Telegram, due: dict[str, Any]
 ) -> tuple[str, str | None]:
-    """`due` leaves with the kind of the message that was really sent."""
+    """`due` leaves with the kind and the book of the message that was really sent."""
     reader, chat, app_url = due["reader"], due["chat"], telegram.settings.app_url
 
     async def stopped() -> bool:
@@ -416,19 +464,20 @@ async def _deliver(
 
     try:
         async with db.reader_tx(reader) as conn:
-            day = await get_day(conn, reader, None)
+            day = await _day(conn, reader)
             if day and await is_hidden(conn, day):
                 return "skipped", "hidden"
             message = await write_message(conn, reader, day, due["kind"], due["about"], app_url)
         if message:
-            due.update(kind=message.kind, about=message.about)
+            due.update(kind=message.kind, about=message.about, book=message.book)
             if await stopped():
                 return "skipped", "stopped"
             await telegram.send_text(chat, message.text, message.buttons)
             return "sent", None
-        if due["kind"] != "briefing":
+        if due["kind"] != "briefing" or day is None:
             return "skipped", "changed"
-        briefing = await make_briefing(db, sarvam, reader)
+        due["book"] = day.book["id"]
+        briefing = await make_briefing(db, sarvam, reader, day.book["id"])
         buttons = [
             open_button(app_url, briefing["language"], briefing["book_id"]),
             story_button(briefing["language"], briefing["book_id"]),
@@ -440,7 +489,7 @@ async def _deliver(
         if await stopped():
             return "skipped", "stopped"
         async with db.reader_tx(reader) as conn:
-            day = await get_day(conn, reader, None)
+            day = await _day(conn, reader)
             now = await find_briefing(conn, day) if day else None
             # The reader corrected a memory, hid the briefing or read on in the last seconds.
             if day is None or now is None or now["id"] != briefing["id"]:
