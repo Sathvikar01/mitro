@@ -19,6 +19,7 @@ from test_isolation import COMPANION
 
 from mitro.ai.retrieval import Passage
 from mitro.ai.validation import InvalidAnswer
+from mitro.companion import briefing
 from mitro.companion.assembly import (
     MAX_SECONDS,
     Facts,
@@ -376,6 +377,37 @@ def test_a_used_up_budget_still_gives_a_briefing(
     body = {"book_id": book, "story": True}
     assert reader.request("POST", "/companion/briefing", json=body).status_code == 429
     assert reader.request("POST", f"/companion/briefings/{made['id']}/audio").status_code == 429
+
+
+def test_a_claim_during_the_check_is_seen_complete_or_not_at_all(
+    reader: Reader, sarvam: FakeSarvam, book: str, sql: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Else a second tab does not wait for the scene, and shows the short briefing."""
+    check, states = briefing._scene_state, []
+
+    async def interrupted(conn: Any, day: Any, passages: Any) -> dict[str, Any]:
+        if states:
+            return await check(conn, day, passages)
+
+        class Claimed:
+            async def execute(self, *query: Any) -> Any:
+                found = await conn.execute(*query)
+                sql(
+                    "insert into briefing_scenes (reader_id, book_id, place, language,"
+                    " prompt_version, claimed_at) values (%s, %s, %s, %s, %s, now())"
+                    " on conflict do nothing",
+                    *day.scene_key,
+                )
+                return found
+
+        states.append(await check(Claimed(), day, passages))  # type: ignore[arg-type]
+        sql("delete from briefing_scenes where reader_id = %s", day.reader)
+        return states[0]
+
+    monkeypatch.setattr(briefing, "_scene_state", interrupted)
+    sarvam.chat = [brief()]
+    make(reader)
+    assert (states[0]["story"], states[0]["written_today"]) == ("available", False)
 
 
 def test_two_requests_at_once_pay_once(reader: Reader, sarvam: FakeSarvam, book: str) -> None:
