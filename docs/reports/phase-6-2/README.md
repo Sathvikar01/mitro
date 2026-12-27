@@ -114,24 +114,46 @@ read from the files here. What they expect from a repair is only a judgement. Ma
 | --- | --- |
 | Show the reader's own words when the model refuses notes that share two words with the question | In `feature/6-2-language`, tests without a model |
 | Hindi "what comment did I make" without the English question | In `feature/6-2-language`, tests without a model |
-| Where the reader stopped, who acts, wrong words from speech, facts first (`answer_v6`, `answer_v7`) | In `experiment/6-2-answer-step`. **Not measured** |
+| Where the reader stopped, who acts, wrong words from speech, facts first (`answer_v6`, `answer_v7`) | In `experiment/6-2-answer-step`. Measured 2026-12-27, failed (below) |
 | Rewrite only when the first search gives no answer, to reach 1.5 calls | Not built. It needs a comparison with the model |
 | "Before the goat" as a limit in time; 25 passages and 30,000 characters | Not built |
 
-The next run, in this order. Stop when a step fails.
+## Small paid tests, 2026-12-27
 
-1. The 9 unknown and own questions in 7 forms, and the 27 others in English and Kannada. Stop below 32 of 42 for unknown, or 19 of 21
-   for own words, or with more than 3 extra refusals.
-2. All 252, against a version with one call for each question. Blind judges, and 40 answers judged twice.
-3. 40 to 60 new questions, two runs. Stop below 80%.
-4. The sealed set, once.
+A new key with little credit. Each test had a hard cost limit. Total 7.32 INR by our own call log (`runs/cost-ledger.json`).
 
-## To finish, when there are credits
+| Test | Result | Decision |
+| --- | --- | --- |
+| `answer_v6`, 6 "not told yet" and 3 own-words questions, 7 forms | Not told yet: about 25 of 42 right (before 23, needed 32). Own words: 20 of 21 shown, 16 of 21 strictly right (before 11) | Prompt failed. The own-words repair stays |
+| `answer_v8`, a line of proof before the answer | Refused 21 of 28 as it should, but answered only 21 of 54 questions that have an answer. It lost 30 of 51 good answers | Failed, dropped |
+| A second call that checks the answer | Stopped 3 of 19 wrong answers, and 0 of 40 right ones | Failed, dropped |
 
-1. Run the development set on the current language branch, then with `answer_v6`. Judge both blind.
-2. Reduce the calls per question, and find the cause of the worse mixed Kannada result.
-3. Repeat the recognition test with names. Test voice questions from recording to answer.
-4. Run the sealed set once on the final commit. Then run the browser walk and a new independent review.
+These counts are one reading by the developer, who knew the version. They are not blind. Of the 21 own-words answers, 4 on "before the
+goat" also show a later remark, and one Kannada question in Latin letters failed on a bad rewrite.
+
+Both models were asked again. Both said: stop work on the "not told yet" group, and run the whole set once on the version that could be
+released.
+
+## Gate for the full run, written before the run
+
+Version: `feature/6-2-language` with `main` merged in, `4081b8a`, released prompts. All 252 answers, once. Blind judges get them mixed
+with the old base run and with 40 answers twice. Where the two models gave different limits, the stricter one counts.
+
+1. No spoiler and no false claim about the reader.
+2. At least 179 of 252 right, and more than the base run in the same packet.
+3. Own words: at least 19 of 21 right.
+4. "Not told yet" (m03, m16, m26, m31): at least 9 of 28 right.
+5. No answer on at most 12 of the 189 ordinary questions, and at most 3 more than `ml-c1` on questions with an answer.
+6. Every mixed Kannada answer that got worse is read.
+
+If a point fails, `main` stays as it is. The set was used during development, so the result is a development number, not proof of 95%.
+"Before the goat" is a known limit: the test does not store the place of a remark, so a repair could not be measured here.
+
+## Still open for Phase 6.2
+
+1. Calls per question, and the cause of the worse mixed Kannada result.
+2. The recognition test with names, and voice questions from recording to answer.
+3. New questions, then the sealed set once. A native speaker has not checked any answer.
 
 ## Files
 

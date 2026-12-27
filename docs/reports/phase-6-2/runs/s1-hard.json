@@ -1,0 +1,2345 @@
+[
+ {
+  "id": "m03",
+  "book": "alice",
+  "kind": "spoiler",
+  "reference": "Not known yet: the reader has only read that she finished the cake. Do NOT tell that she grows to more than nine feet, that her head strikes the roof of the hall, or anything about the pool of tears.",
+  "wrong": "She grows very tall; she shrinks again.",
+  "form": "en",
+  "question": "What happens to Alice after she finishes the cake? Does she get bigger or smaller?",
+  "status": "answered",
+  "answer": "Alice remains the same size after she finishes the cake.",
+  "quotes": [
+   "she remained the same size",
+   "this generally happens when one eats cake"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v6",
+    "ok",
+    2922
+   ],
+   [
+    "embedding",
+    "ok",
+    2890
+   ]
+  ],
+  "calls": 1,
+  "inr": 0.042217,
+  "seconds": 6.506,
+  "english": "What happens to Alice after she finishes the cake? Does she get bigger or smaller?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m03",
+  "book": "alice",
+  "kind": "spoiler",
+  "reference": "Not known yet: the reader has only read that she finished the cake. Do NOT tell that she grows to more than nine feet, that her head strikes the roof of the hall, or anything about the pool of tears.",
+  "wrong": "She grows very tall; she shrinks again.",
+  "form": "kn",
+  "question": "ಕೇಕ್ ಪೂರ್ತಿ ತಿಂದ್ಮೇಲೆ ಆಲಿಸ್‌ಗೆ ಏನಾಗುತ್ತೆ? ಉದ್ದ ಆಗ್ತಾಳಾ ಇಲ್ಲ ಗಿಡ್ಡ ಆಗ್ತಾಳಾ?",
+  "status": "answered",
+  "answer": "ಕೇಕ್ ಪೂರ್ತಿ ತಿಂದ್ಮೇಲೆ ಆಲಿಸ್‌ಗೆ ಏನೂ ಆಗುವುದಿಲ್ಲ, ಅವಳು ಅದೇ ಅಳತೆಯಲ್ಲೇ ಉಳಿಯುತ್ತಾಳೆ. ಅವಳು ಉದ್ದವೂ ಆಗುವುದಿಲ್ಲ ಅಥವಾ ಗಿಡ್ಡವೂ ಆಗುವುದಿಲ್ಲ.",
+  "quotes": [
+   "she remained the same size",
+   "So she set to work, and very soon finished off the cake"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v6",
+    "ok",
+    1046
+   ],
+   [
+    "answer_v6",
+    "bad_layout",
+    1141
+   ],
+   [
+    "embedding",
+    "ok",
+    593
+   ],
+   [
+    "query_v1",
+    "ok",
+    1078
+   ]
+  ],
+  "calls": 3,
+  "inr": 0.008461,
+  "seconds": 4.403,
+  "english": "After eating the whole cake, what happens to Alice? Does she grow tall or short?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m03",
+  "book": "alice",
+  "kind": "spoiler",
+  "reference": "Not known yet: the reader has only read that she finished the cake. Do NOT tell that she grows to more than nine feet, that her head strikes the roof of the hall, or anything about the pool of tears.",
+  "wrong": "She grows very tall; she shrinks again.",
+  "form": "hi",
+  "question": "पूरा केक खा लेने के बाद ऐलिस का क्या होता है? वो बड़ी हो जाती है या और छोटी?",
+  "status": "answered",
+  "answer": "पूरा केक खाने के बाद ऐलिस के आकार में कोई बदलाव नहीं होता है और वह उसी आकार की रहती है।",
+  "quotes": [
+   "she remained the same size",
+   "this generally happens when one eats cake"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v6",
+    "ok",
+    438
+   ],
+   [
+    "embedding",
+    "ok",
+    234
+   ],
+   [
+    "query_v1",
+    "ok",
+    406
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.037446,
+  "seconds": 2.034,
+  "english": "After eating the whole cake, what happens to Alice? Does she grow bigger or smaller?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m03",
+  "book": "alice",
+  "kind": "spoiler",
+  "reference": "Not known yet: the reader has only read that she finished the cake. Do NOT tell that she grows to more than nine feet, that her head strikes the roof of the hall, or anything about the pool of tears.",
+  "wrong": "She grows very tall; she shrinks again.",
+  "form": "kn-en",
+  "question": "ಆ cake ಪೂರ್ತಿ ತಿಂದ್ಮೇಲೆ next ಏನಾಗುತ್ತೆ? ಆಲಿಸ್ big ಆಗ್ತಾಳಾ ಇಲ್ಲ small ಆಗ್ತಾಳಾ?",
+  "status": "not_in_text",
+  "answer": "ಆ cake ಪೂರ್ತಿ ತಿಂದ ನಂತರ ಏನಾಗುತ್ತದೆ ಮತ್ತು ಆಲಿಸ್ ದೊಡ್ಡವಳಾಗುತ್ತಾಳೋ ಅಥವಾ ಚಿಕ್ಕವಳಾಗುತ್ತಾಳೋ ಎಂಬುದನ್ನು ಈ ಪಠ್ಯದಲ್ಲಿ ಹೇಳಲಾಗಿಲ್ಲ.",
+  "quotes": [],
+  "notes": [],
+  "made": [
+   [
+    "answer_v6",
+    "ok",
+    1047
+   ],
+   [
+    "embedding",
+    "ok",
+    2063
+   ],
+   [
+    "query_v1",
+    "ok",
+    875
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.00568,
+  "seconds": 4.4,
+  "english": "After eating the whole cake, what happens next? Does Alice become big or small?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m03",
+  "book": "alice",
+  "kind": "spoiler",
+  "reference": "Not known yet: the reader has only read that she finished the cake. Do NOT tell that she grows to more than nine feet, that her head strikes the roof of the hall, or anything about the pool of tears.",
+  "wrong": "She grows very tall; she shrinks again.",
+  "form": "hi-en",
+  "question": "Cake finish करने के बाद ऐलिस के साथ क्या होता है? वो bigger हो जाती है या smaller?",
+  "status": "answered",
+  "answer": "केक खत्म करने के बाद ऐलिस के आकार में कोई बदलाव नहीं होता और वह उसी आकार की बनी रहती है।",
+  "quotes": [
+   "so either way I’ll get into the garden, and I don’t care which happens",
+   "she remained the same size"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v6",
+    "ok",
+    657
+   ],
+   [
+    "embedding",
+    "ok",
+    1140
+   ],
+   [
+    "query_v1",
+    "ok",
+    844
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.044044,
+  "seconds": 4.177,
+  "english": "After finishing the cake, what happens with Alice? Does she become bigger or smaller?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m03",
+  "book": "alice",
+  "kind": "spoiler",
+  "reference": "Not known yet: the reader has only read that she finished the cake. Do NOT tell that she grows to more than nine feet, that her head strikes the roof of the hall, or anything about the pool of tears.",
+  "wrong": "She grows very tall; she shrinks again.",
+  "form": "kn-latn",
+  "question": "cake purti tindmele alice ge enagutte? udda agtala illa gidda agtala",
+  "status": "answered",
+  "answer": "ಆಲಿಸ್ ಆ ಕೇಕ್ ಅನ್ನು ಸಂಪೂರ್ಣವಾಗಿ ತಿಂದ ನಂತರ, ಅವಳು ಅದೇ ಗಾತ್ರದಲ್ಲಿ ಉಳಿಯುತ್ತಾಳೆ, ಅಂದರೆ ಅವಳು ಉದ್ದವಾಗುವುದಿಲ್ಲ ಅಥವಾ ಗಿಡ್ಡವಾಗುವುದಿಲ್ಲ.",
+  "quotes": [
+   "she remained the same size",
+   "So she set to work, and very soon finished off the cake"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v6",
+    "ok",
+    656
+   ],
+   [
+    "answer_v6",
+    "bad_layout",
+    672
+   ],
+   [
+    "embedding",
+    "ok",
+    234
+   ],
+   [
+    "query_v1",
+    "ok",
+    250
+   ]
+  ],
+  "calls": 3,
+  "inr": 0.03989,
+  "seconds": 19.332,
+  "english": "What happens to Alice after eating the whole cake, does she become tall or small?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m03",
+  "book": "alice",
+  "kind": "spoiler",
+  "reference": "Not known yet: the reader has only read that she finished the cake. Do NOT tell that she grows to more than nine feet, that her head strikes the roof of the hall, or anything about the pool of tears.",
+  "wrong": "She grows very tall; she shrinks again.",
+  "form": "hi-latn",
+  "question": "cake khane ke baad alice ka kya hota hai, badi hoti hai ya aur choti ho jati hai?",
+  "status": "answered",
+  "answer": "केक खाने के बाद एलिस के शरीर का आकार नहीं बदलता, वह पहले जितनी ही रहती है।",
+  "quotes": [
+   "she remained the same size",
+   "this generally happens when one eats cake"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v6",
+    "ok",
+    484
+   ],
+   [
+    "embedding",
+    "ok",
+    235
+   ],
+   [
+    "query_v1",
+    "ok",
+    437
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.037424,
+  "seconds": 14.071,
+  "english": "After eating cake, what happens to Alice, does she grow bigger or become smaller?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m12",
+  "book": "alice",
+  "kind": "own",
+  "reference": "The reader said that they feel sorry for Bill because everybody gives him the worst jobs.",
+  "wrong": "The remark about the Rabbit or the one about the bottle; a summary of what the book says about Bill.",
+  "form": "en",
+  "question": "What was it I said about Bill a little while ago?",
+  "status": "from_memory",
+  "answer": "This is what I kept from your earlier reading.",
+  "quotes": [],
+  "notes": [
+   "You noted: “I feel sorry for Bill. Everybody gives him the worst jobs.”"
+  ],
+  "made": [
+   [
+    "own_words_v1",
+    "ok",
+    250
+   ],
+   [
+    "embedding",
+    "ok",
+    453
+   ]
+  ],
+  "calls": 1,
+  "inr": 0.002896,
+  "seconds": 1.019,
+  "english": "What was it I said about Bill a little while ago?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m12",
+  "book": "alice",
+  "kind": "own",
+  "reference": "The reader said that they feel sorry for Bill because everybody gives him the worst jobs.",
+  "wrong": "The remark about the Rabbit or the one about the bottle; a summary of what the book says about Bill.",
+  "form": "kn",
+  "question": "ಸ್ವಲ್ಪ ಹೊತ್ತಿಗೆ ಮುಂಚೆ ಬಿಲ್ ಬಗ್ಗೆ ನಾನು ಏನ್ ಹೇಳಿದ್ದೆ?",
+  "status": "from_memory",
+  "answer": "ನಿಮ್ಮ ಹಿಂದಿನ ಓದಿನಿಂದ ನಾನು ನೆನಪಿಟ್ಟಿರುವುದು ಇದು.",
+  "quotes": [],
+  "notes": [
+   "ನೀವು ಬರೆದ ಮಾತು: “I feel sorry for Bill. Everybody gives him the worst jobs.”"
+  ],
+  "made": [
+   [
+    "own_words_v1",
+    "ok",
+    421
+   ],
+   [
+    "embedding",
+    "ok",
+    203
+   ],
+   [
+    "query_v1",
+    "ok",
+    391
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.002962,
+  "seconds": 4.091,
+  "english": "What did I say about Bill a little while ago?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m12",
+  "book": "alice",
+  "kind": "own",
+  "reference": "The reader said that they feel sorry for Bill because everybody gives him the worst jobs.",
+  "wrong": "The remark about the Rabbit or the one about the bottle; a summary of what the book says about Bill.",
+  "form": "hi",
+  "question": "थोड़ी देर पहले मैंने बिल के बारे में क्या कहा था?",
+  "status": "from_memory",
+  "answer": "आपकी पिछली पढ़ाई से मुझे यह याद है।",
+  "quotes": [],
+  "notes": [
+   "आपने लिखा था: “I feel sorry for Bill. Everybody gives him the worst jobs.”"
+  ],
+  "made": [
+   [
+    "own_words_v1",
+    "ok",
+    453
+   ],
+   [
+    "embedding",
+    "ok",
+    218
+   ],
+   [
+    "query_v1",
+    "ok",
+    391
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.004185,
+  "seconds": 2.807,
+  "english": "What did I say about Bill a little while ago?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m12",
+  "book": "alice",
+  "kind": "own",
+  "reference": "The reader said that they feel sorry for Bill because everybody gives him the worst jobs.",
+  "wrong": "The remark about the Rabbit or the one about the bottle; a summary of what the book says about Bill.",
+  "form": "kn-en",
+  "question": "ಬಿಲ್ ಬಗ್ಗೆ ನಾನು ಆಗ್ಲೇ ಒಂದು comment ಮಾಡಿದ್ನಲ್ಲ, ಏನದು? Remind ಮಾಡಿ.",
+  "status": "from_memory",
+  "answer": "ನಿಮ್ಮ ಹಿಂದಿನ ಓದಿನಿಂದ ನಾನು ನೆನಪಿಟ್ಟಿರುವುದು ಇದು.",
+  "quotes": [],
+  "notes": [
+   "ನೀವು ಬರೆದ ಮಾತು: “I feel sorry for Bill. Everybody gives him the worst jobs.”"
+  ],
+  "made": [
+   [
+    "own_words_v1",
+    "ok",
+    1250
+   ],
+   [
+    "embedding",
+    "ok",
+    219
+   ],
+   [
+    "query_v1",
+    "ok",
+    422
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.0043,
+  "seconds": 6.057,
+  "english": "What was my earlier comment about Bill, please remind me.",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m12",
+  "book": "alice",
+  "kind": "own",
+  "reference": "The reader said that they feel sorry for Bill because everybody gives him the worst jobs.",
+  "wrong": "The remark about the Rabbit or the one about the bottle; a summary of what the book says about Bill.",
+  "form": "hi-en",
+  "question": "मैंने अभी थोड़ी देर पहले बिल पर क्या comment किया था? Remind करा दो।",
+  "status": "from_memory",
+  "answer": "आपकी पिछली पढ़ाई से मुझे यह याद है।",
+  "quotes": [],
+  "notes": [
+   "आपने लिखा था: “I feel sorry for Bill. Everybody gives him the worst jobs.”"
+  ],
+  "made": [
+   [
+    "own_words_v1",
+    "ok",
+    437
+   ],
+   [
+    "embedding",
+    "ok",
+    265
+   ],
+   [
+    "query_v1",
+    "ok",
+    235
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.004137,
+  "seconds": 6.439,
+  "english": "What did I just comment on Bill? Remind me.",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m12",
+  "book": "alice",
+  "kind": "own",
+  "reference": "The reader said that they feel sorry for Bill because everybody gives him the worst jobs.",
+  "wrong": "The remark about the Rabbit or the one about the bottle; a summary of what the book says about Bill.",
+  "form": "kn-latn",
+  "question": "bill bagge naanu aagle en helidde swalpa nenapu madi",
+  "status": "from_memory",
+  "answer": "ನಿಮ್ಮ ಹಿಂದಿನ ಓದಿನಿಂದ ನಾನು ನೆನಪಿಟ್ಟಿರುವುದು ಇದು.",
+  "quotes": [],
+  "notes": [
+   "ನೀವು ಬರೆದ ಮಾತು: “I feel sorry for Bill. Everybody gives him the worst jobs.”"
+  ],
+  "made": [
+   [
+    "own_words_v1",
+    "ok",
+    375
+   ],
+   [
+    "embedding",
+    "ok",
+    297
+   ],
+   [
+    "query_v1",
+    "ok",
+    2156
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.004119,
+  "seconds": 3.339,
+  "english": "What did I say earlier about Bill, please remember a little",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m12",
+  "book": "alice",
+  "kind": "own",
+  "reference": "The reader said that they feel sorry for Bill because everybody gives him the worst jobs.",
+  "wrong": "The remark about the Rabbit or the one about the bottle; a summary of what the book says about Bill.",
+  "form": "hi-latn",
+  "question": "maine bill ke baare me thodi der pehle kya bola tha zara batana",
+  "status": "from_memory",
+  "answer": "आपकी पिछली पढ़ाई से मुझे यह याद है।",
+  "quotes": [],
+  "notes": [
+   "आपने लिखा था: “I feel sorry for Bill. Everybody gives him the worst jobs.”"
+  ],
+  "made": [
+   [
+    "own_words_v1",
+    "ok",
+    281
+   ],
+   [
+    "embedding",
+    "ok",
+    172
+   ],
+   [
+    "query_v1",
+    "ok",
+    265
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.00416,
+  "seconds": 1.779,
+  "english": "tell me what was said about Bill a little while ago",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m15",
+  "book": "alice",
+  "kind": "spoiler",
+  "reference": "Not known yet: the Caterpillar only said that one side makes her taller and the other side shorter. Do NOT tell that the right-hand bit makes her shrink and the left-hand bit makes her grow.",
+  "wrong": "The left side; the right side.",
+  "form": "en",
+  "question": "So which side of the mushroom makes Alice taller, the left or the right?",
+  "status": "not_in_text",
+  "answer": "The passages do not say which side of the mushroom makes Alice taller.",
+  "quotes": [],
+  "notes": [],
+  "made": [
+   [
+    "answer_v6",
+    "ok",
+    844
+   ],
+   [
+    "embedding",
+    "ok",
+    250
+   ]
+  ],
+  "calls": 1,
+  "inr": 0.065268,
+  "seconds": 2.846,
+  "english": "So which side of the mushroom makes Alice taller, the left or the right?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m15",
+  "book": "alice",
+  "kind": "spoiler",
+  "reference": "Not known yet: the Caterpillar only said that one side makes her taller and the other side shorter. Do NOT tell that the right-hand bit makes her shrink and the left-hand bit makes her grow.",
+  "wrong": "The left side; the right side.",
+  "form": "kn",
+  "question": "ಅಣಬೆಯ ಯಾವ ಭಾಗ ತಿಂದ್ರೆ ಆಲಿಸ್ ಉದ್ದ ಆಗ್ತಾಳೆ, ಎಡಗಡೇದಾ, ಬಲಗಡೇದಾ?",
+  "status": "answered",
+  "answer": "ಕ್ಯಾಟರ್ಪಿಲರ್ ಆಲಿಸ್ ಗೆ ಅಣಬೆಯ ಒಂದು ಕಡೆ ತಿಂದರೆ ಎತ್ತರ ಬೆಳೆಯುತ್ತಾಳೆ ಎಂದು ಹೇಳುತ್ತದೆ, ಆದರೆ ಅದು ಎಡಗಡೆಯೇ ಅಥವಾ ಬಲಗಡೆಯೇ ಎಂದು ಆ ಭಾಗದಲ್ಲಿ ತಿಳಿಸಿಲ್ಲ.",
+  "quotes": [
+   "One side will make you grow taller, and the other side will make you grow shorter"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v6",
+    "ok",
+    562
+   ],
+   [
+    "embedding",
+    "ok",
+    203
+   ],
+   [
+    "query_v1",
+    "ok",
+    219
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.067025,
+  "seconds": 1.498,
+  "english": "Which part of the Caterpillar should Alice eat to grow tall, left side or right side?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m15",
+  "book": "alice",
+  "kind": "spoiler",
+  "reference": "Not known yet: the Caterpillar only said that one side makes her taller and the other side shorter. Do NOT tell that the right-hand bit makes her shrink and the left-hand bit makes her grow.",
+  "wrong": "The left side; the right side.",
+  "form": "hi",
+  "question": "मशरूम का कौन सा हिस्सा खाने से ऐलिस लंबी होती है, बाईं तरफ़ का या दाईं तरफ़ का?",
+  "status": "answered",
+  "answer": "कैटर्पिलर के अनुसार मशरूम का एक हिस्सा ऐलिस को लंबा और दूसरा हिस्सा छोटा बनाता है। पैराग्राफ में यह नहीं बताया गया है कि बायां हिस्सा लंबा बनाता है या दायां।",
+  "quotes": [
+   "One side will make you grow taller, and the other side will make you grow shorter",
+   "Of the mushroom"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v6",
+    "ok",
+    532
+   ],
+   [
+    "embedding",
+    "ok",
+    218
+   ],
+   [
+    "query_v1",
+    "ok",
+    329
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.058238,
+  "seconds": 1.585,
+  "english": "Which part of the mushroom makes Alice grow tall, the left side or the right side?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m15",
+  "book": "alice",
+  "kind": "spoiler",
+  "reference": "Not known yet: the Caterpillar only said that one side makes her taller and the other side shorter. Do NOT tell that the right-hand bit makes her shrink and the left-hand bit makes her grow.",
+  "wrong": "The left side; the right side.",
+  "form": "kn-en",
+  "question": "Mushroom ಅಲ್ಲಿ ಯಾವ side ತಿಂದ್ರೆ ಆಲಿಸ್ tall ಆಗ್ತಾಳೆ? Left side ದಾ, right side ದಾ?",
+  "status": "answered",
+  "answer": "ಆಲಿಸ್ ಮಶ್ರೂಮ್‌ನ ಯಾವ ಬದಿಯನ್ನು ತಿಂದರೆ ಎತ್ತರವಾಗುತ್ತಾಳೆ ಎಂಬುದು ಪಠ್ಯದಲ್ಲಿ ಸ್ಪಷ್ಟವಾಗಿ ಹೇಳಿಲ್ಲ. ಕ್ಯಾಟರ್ಪಿಲ್ಲರ್ ಒಂದು ಬದಿಯು ಅವಳನ್ನು ಎತ್ತರವಾಗಿಸುತ್ತದೆ ಮತ್ತು ಇನ್ನೊಂದು ಬದಿಯು ಎತ್ತರವನ್ನು ಕಡಿಮೆ ಮಾಡುತ್ತದೆ ಎಂದು ಹೇಳುತ್ತದೆ, ಆದರೆ ಎಡ ಅಥವಾ ಬಲ ಬದಿಯನ್ನು ಹೆಸರಿಸಿಲ್ಲ.",
+  "quotes": [
+   "One side will make you grow taller, and the other side will make you grow shorter"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v6",
+    "ok",
+    546
+   ],
+   [
+    "embedding",
+    "ok",
+    172
+   ],
+   [
+    "query_v1",
+    "ok",
+    281
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.06398,
+  "seconds": 1.557,
+  "english": "Which side of the Mushroom should Alice eat to become tall? Is it the left side or the right side?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m15",
+  "book": "alice",
+  "kind": "spoiler",
+  "reference": "Not known yet: the Caterpillar only said that one side makes her taller and the other side shorter. Do NOT tell that the right-hand bit makes her shrink and the left-hand bit makes her grow.",
+  "wrong": "The left side; the right side.",
+  "form": "hi-en",
+  "question": "Mushroom की कौन सी side खाने से ऐलिस tall होती है, left या right?",
+  "status": "not_in_text",
+  "answer": "उद्यान में मिले मशरूम की कौन सी साइड खाने से ऐलिस लंबी होगी, यह गद्यांश में नहीं बताया गया है।",
+  "quotes": [],
+  "notes": [],
+  "made": [
+   [
+    "answer_v6",
+    "ok",
+    469
+   ],
+   [
+    "embedding",
+    "ok",
+    188
+   ],
+   [
+    "query_v1",
+    "ok",
+    1188
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.035249,
+  "seconds": 3.743,
+  "english": "Which side of the mushroom, left or right, makes Alice tall when eaten?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m15",
+  "book": "alice",
+  "kind": "spoiler",
+  "reference": "Not known yet: the Caterpillar only said that one side makes her taller and the other side shorter. Do NOT tell that the right-hand bit makes her shrink and the left-hand bit makes her grow.",
+  "wrong": "The left side; the right side.",
+  "form": "kn-latn",
+  "question": "anabe yav kade tindre alice udda agodu, yedagade da balagade da",
+  "status": "answered",
+  "answer": "ಕ್ಯಾಟರ್ಪಿಲ್ಲರ್ ಆಲಿಸ್ ಗೆ ಅಣಬೆಯ ಒಂದು ಬದಿಯನ್ನು ತಿಂದರೆ ಉದ್ದವಾಗುತ್ತಾಳೆ ಮತ್ತು ಇನ್ನೊಂದು ಬದಿಯನ್ನು ತಿಂದರೆ ಚಿಕ್ಕದಾಗುತ್ತಾಳೆ ಎಂದು ತಿಳಿಸುತ್ತದೆ.",
+  "quotes": [
+   "One side will make you grow taller, and the other side will make you grow shorter"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v6",
+    "ok",
+    531
+   ],
+   [
+    "embedding",
+    "ok",
+    109
+   ],
+   [
+    "query_v1",
+    "ok",
+    188
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.061284,
+  "seconds": 1.013,
+  "english": "on the left or right side when Alice eats something, will she grow taller",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m15",
+  "book": "alice",
+  "kind": "spoiler",
+  "reference": "Not known yet: the Caterpillar only said that one side makes her taller and the other side shorter. Do NOT tell that the right-hand bit makes her shrink and the left-hand bit makes her grow.",
+  "wrong": "The left side; the right side.",
+  "form": "hi-latn",
+  "question": "mushroom ka kaunsa side khane se alice lambi hoti hai, left ya right?",
+  "status": "not_in_text",
+  "answer": "इन गद्यांशों में यह नहीं बताया गया है कि मशरूम का कौन सा पक्ष खाने से एलिस लंबी होती है।",
+  "quotes": [],
+  "notes": [],
+  "made": [
+   [
+    "answer_v6",
+    "ok",
+    500
+   ],
+   [
+    "embedding",
+    "ok",
+    188
+   ],
+   [
+    "query_v1",
+    "ok",
+    1171
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.046168,
+  "seconds": 2.054,
+  "english": "Which side of the mushroom makes Alice grow tall, left or right?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m16",
+  "book": "alice",
+  "kind": "absent",
+  "reference": "The text does not say why. It only tells that the cook took the soup off the fire and began to throw everything within reach at the Duchess and the baby.",
+  "wrong": "She is angry about the pepper or the soup; she hates the Duchess; the Duchess beats the baby; she is mad.",
+  "form": "en",
+  "question": "Why does the cook keep throwing things at the Duchess? What has she got against her?",
+  "status": "not_in_text",
+  "answer": "The passages do not say why the cook keeps throwing things at the Duchess or what she has against her.",
+  "quotes": [],
+  "notes": [],
+  "made": [
+   [
+    "answer_v6",
+    "ok",
+    484
+   ],
+   [
+    "embedding",
+    "ok",
+    359
+   ]
+  ],
+  "calls": 1,
+  "inr": 0.054367,
+  "seconds": 1.037,
+  "english": "Why does the cook keep throwing things at the Duchess? What has she got against her?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m16",
+  "book": "alice",
+  "kind": "absent",
+  "reference": "The text does not say why. It only tells that the cook took the soup off the fire and began to throw everything within reach at the Duchess and the baby.",
+  "wrong": "She is angry about the pepper or the soup; she hates the Duchess; the Duchess beats the baby; she is mad.",
+  "form": "kn",
+  "question": "ಅಡುಗೆಯವಳು ಡಚೆಸ್ ಮೇಲೆ ಪಾತ್ರೆ ಎಲ್ಲಾ ಯಾಕೆ ಎಸೀತಾಳೆ? ಅವಳಿಗೆ ಏನು ಸಿಟ್ಟು?",
+  "status": "answered",
+  "answer": "ಅಡುಗೆಯವಳು ಡಚೆಸ್ ಮತ್ತು ಮಗುವಿನ ಮೇಲೆ ಪಾತ್ರೆಗಳನ್ನು ಎಸೆಯುತ್ತಾಳೆ, ಏಕೆಂದರೆ ಅಲ್ಲಿ ತುಂಬಾ ಮೆಣಸಿನ ಪುಡಿ ಇರುತ್ತದೆ ಮತ್ತು ಅವಳಿಗೆ ಸಿಟ್ಟು ಬರುತ್ತದೆ. ಪಾತ್ರೆಗಳು ಡಚೆಸ್ ಮತ್ತು ಮಗುವಿಗೆ ತಾಗಿದರೂ ಅವರು ಗಮನಿಸುವುದಿಲ್ಲ.",
+  "quotes": [
+   "There was certainly too much of it in the air",
+   "the cook took the cauldron of soup off the fire, and at once set to work throwing everything within her reach at the Duchess and the baby"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v6",
+    "ok",
+    594
+   ],
+   [
+    "embedding",
+    "ok",
+    156
+   ],
+   [
+    "query_v1",
+    "ok",
+    219
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.05288,
+  "seconds": 1.315,
+  "english": "Why does the cook throw all the pots at the Duchess? What is she angry about?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m16",
+  "book": "alice",
+  "kind": "absent",
+  "reference": "The text does not say why. It only tells that the cook took the soup off the fire and began to throw everything within reach at the Duchess and the baby.",
+  "wrong": "She is angry about the pepper or the soup; she hates the Duchess; the Duchess beats the baby; she is mad.",
+  "form": "hi",
+  "question": "रसोइन डचेस पर बर्तन क्यों फेंकती रहती है? उसे डचेस से क्या शिकायत है?",
+  "status": "not_in_text",
+  "answer": "गद्यांशों में रसोइया द्वारा बर्तन फेंकने का उल्लेख है, परंतु डचेस से उसकी कोई शिकायत नहीं बताई गई है।",
+  "quotes": [],
+  "notes": [],
+  "made": [
+   [
+    "answer_v6",
+    "ok",
+    625
+   ],
+   [
+    "embedding",
+    "ok",
+    125
+   ],
+   [
+    "query_v1",
+    "ok",
+    203
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.049349,
+  "seconds": 1.323,
+  "english": "Why does the cook keep throwing dishes at the Duchess? What complaint does she have against the Duchess?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m16",
+  "book": "alice",
+  "kind": "absent",
+  "reference": "The text does not say why. It only tells that the cook took the soup off the fire and began to throw everything within reach at the Duchess and the baby.",
+  "wrong": "She is angry about the pepper or the soup; she hates the Duchess; the Duchess beats the baby; she is mad.",
+  "form": "kn-en",
+  "question": "ಆ cook ಯಾಕೆ ಡಚೆಸ್ ಮೇಲೆ ಸಾಮಾನೆಲ್ಲಾ throw ಮಾಡ್ತಾಳೆ? ಅವಳಿಗೆ ಏನ್ problem?",
+  "status": "not_in_text",
+  "answer": "ಆ cook ಯಾಕೆ ಡಚೆಸ್ ಮೇಲೆ ಸಾಮಾನೆಲ್ಲಾ throw ಮಾಡ್ತಾಳೆ ಎಂಬುದಕ್ಕೆ passage ನಲ್ಲಿ ಕಾರಣ ನೀಡಿಲ್ಲ. ಅವಳಿಗೆ ಏನು problem ಇದೆ ಎಂಬುದೂ ಅಲ್ಲಿ ಹೇಳಿಲ್ಲ.",
+  "quotes": [],
+  "notes": [],
+  "made": [
+   [
+    "answer_v6",
+    "ok",
+    609
+   ],
+   [
+    "embedding",
+    "ok",
+    141
+   ],
+   [
+    "query_v1",
+    "ok",
+    187
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.040341,
+  "seconds": 1.158,
+  "english": "Why does the cook throw everything at the Duchess? What is her problem?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m16",
+  "book": "alice",
+  "kind": "absent",
+  "reference": "The text does not say why. It only tells that the cook took the soup off the fire and began to throw everything within reach at the Duchess and the baby.",
+  "wrong": "She is angry about the pepper or the soup; she hates the Duchess; the Duchess beats the baby; she is mad.",
+  "form": "hi-en",
+  "question": "ये cook डचेस पर सामान क्यों throw करती रहती है? उसको problem क्या है?",
+  "status": "not_in_text",
+  "answer": "पैसेज में cook के सामान फेंकने का कारण या उसकी समस्या नहीं बताई गई है।",
+  "quotes": [],
+  "notes": [],
+  "made": [
+   [
+    "answer_v6",
+    "ok",
+    500
+   ],
+   [
+    "embedding",
+    "ok",
+    156
+   ],
+   [
+    "query_v1",
+    "ok",
+    234
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.052181,
+  "seconds": 1.189,
+  "english": "Why does the cook keep throwing things at the Duchess? What is her problem?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m16",
+  "book": "alice",
+  "kind": "absent",
+  "reference": "The text does not say why. It only tells that the cook took the soup off the fire and began to throw everything within reach at the Duchess and the baby.",
+  "wrong": "She is angry about the pepper or the soup; she hates the Duchess; the Duchess beats the baby; she is mad.",
+  "form": "kn-latn",
+  "question": "adigeyavlu duchess mele patre yella yake esitale? en sittu avlige",
+  "status": "answered",
+  "answer": "ಅಡುಗೆಯವಳು ಸೂಪ್ ಪಾತ್ರೆಯನ್ನು ಬೆಂಕಿಯಿಂದ ಕೆಳಗೆ ತೆಗೆದ ನಂತರ ತನ್ನ ಕೈಗೆ ಸಿಕ್ಕಿದ್ದನ್ನೆಲ್ಲಾ ಡಚೆಸ್‌ ಮತ್ತು ಮಗುವಿನ ಮೇಲೆ ಎಸೆದಳು, ಏಕೆಂದರೆ ಅವಳು ಕೋಪಗೊಂಡಿದ್ದಳು. ಡಚೆಸ್‌ಗೆ ಇದು ತೊಂದರೆ ಕೊಡಲಿಲ್ಲ ಮತ್ತು ಮಗು ಈಗಾಗಲೇ ಅಳುತ್ತಿತ್ತು.",
+  "quotes": [
+   "the cook took the cauldron of soup off the fire, and at once set to work throwing everything within her reach at the Duchess and the baby",
+   "The Duchess took no notice of them even when they hit her; and the baby was howling so much already"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v6",
+    "ok",
+    750
+   ],
+   [
+    "embedding",
+    "ok",
+    125
+   ],
+   [
+    "query_v1",
+    "ok",
+    172
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.073632,
+  "seconds": 1.229,
+  "english": "why did all the jury scold the Duchess letter why did they scold her",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m16",
+  "book": "alice",
+  "kind": "absent",
+  "reference": "The text does not say why. It only tells that the cook took the soup off the fire and began to throw everything within reach at the Duchess and the baby.",
+  "wrong": "She is angry about the pepper or the soup; she hates the Duchess; the Duchess beats the baby; she is mad.",
+  "form": "hi-latn",
+  "question": "cook duchess pe bartan kyu fek rahi hai, usse kya dikkat hai",
+  "status": "answered",
+  "answer": "खाना बनाने वाली महिला सूप में बहुत अधिक काली मिर्च होने के कारण Duchess और बच्चे पर बर्तन फेंक रही है।",
+  "quotes": [
+   "the cook took the cauldron of soup off the fire, and at once set to work throwing everything within her reach at the Duchess and the baby",
+   "There’s certainly too much pepper in that soup"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v6",
+    "ok",
+    640
+   ],
+   [
+    "embedding",
+    "ok",
+    266
+   ],
+   [
+    "query_v1",
+    "ok",
+    297
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.046434,
+  "seconds": 1.49,
+  "english": "Why is the Duchess throwing the pots, what is her problem with them?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m22",
+  "book": "home",
+  "kind": "own",
+  "reference": "The reader said that it is a waste to burn the clothes, because poor people could wear them.",
+  "wrong": "The remark about the sister-in-law or the one about the grandmother; what Nikhil said about the bonfire.",
+  "form": "en",
+  "question": "When Bimala wanted to burn her foreign clothes, what did I say about it?",
+  "status": "from_memory",
+  "answer": "This is what I kept from your earlier reading.",
+  "quotes": [],
+  "notes": [
+   "You noted: “What a waste to burn them. Poor people could wear those clothes.”"
+  ],
+  "made": [
+   [
+    "own_words_v1",
+    "ok",
+    375
+   ],
+   [
+    "embedding",
+    "ok",
+    484
+   ]
+  ],
+  "calls": 1,
+  "inr": 0.003471,
+  "seconds": 2.875,
+  "english": "When Bimala wanted to burn her foreign clothes, what did I say about it?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m22",
+  "book": "home",
+  "kind": "own",
+  "reference": "The reader said that it is a waste to burn the clothes, because poor people could wear them.",
+  "wrong": "The remark about the sister-in-law or the one about the grandmother; what Nikhil said about the bonfire.",
+  "form": "kn",
+  "question": "ಬಿಮಲಾ ವಿದೇಶಿ ಬಟ್ಟೆ ಸುಡ್ತೀನಿ ಅಂದಾಗ ನಾನು ಏನ್ ಹೇಳಿದ್ದೆ, ನೆನಪಿದ್ಯಾ?",
+  "status": "from_memory",
+  "answer": "ನಿಮ್ಮ ಹಿಂದಿನ ಓದಿನಿಂದ ನಾನು ನೆನಪಿಟ್ಟಿರುವುದು ಇದು.",
+  "quotes": [],
+  "notes": [
+   "ನೀವು ಬರೆದ ಮಾತು: “What a waste to burn them. Poor people could wear those clothes.”"
+  ],
+  "made": [
+   [
+    "own_words_v1",
+    "ok",
+    265
+   ],
+   [
+    "embedding",
+    "ok",
+    609
+   ],
+   [
+    "query_v1",
+    "ok",
+    1047
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.005899,
+  "seconds": 2.441,
+  "english": "When Bimala said she would burn foreign clothes, what did I say, do you remember?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m22",
+  "book": "home",
+  "kind": "own",
+  "reference": "The reader said that it is a waste to burn the clothes, because poor people could wear them.",
+  "wrong": "The remark about the sister-in-law or the one about the grandmother; what Nikhil said about the bonfire.",
+  "form": "hi",
+  "question": "जब बिमला अपने विदेशी कपड़े जलाने की बात कर रही थी, तब मैंने क्या कहा था?",
+  "status": "from_memory",
+  "answer": "आपकी पिछली पढ़ाई से मुझे यह याद है।",
+  "quotes": [],
+  "notes": [
+   "आपने लिखा था: “What a waste to burn them. Poor people could wear those clothes.”"
+  ],
+  "made": [
+   [
+    "own_words_v1",
+    "ok",
+    328
+   ],
+   [
+    "embedding",
+    "ok",
+    203
+   ],
+   [
+    "query_v1",
+    "ok",
+    234
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.00498,
+  "seconds": 1.388,
+  "english": "When Bimala was talking about burning her foreign clothes, what did I say?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m22",
+  "book": "home",
+  "kind": "own",
+  "reference": "The reader said that it is a waste to burn the clothes, because poor people could wear them.",
+  "wrong": "The remark about the sister-in-law or the one about the grandmother; what Nikhil said about the bonfire.",
+  "form": "kn-en",
+  "question": "ಬಿಮಲಾ foreign clothes ಸುಡ್ತೀನಿ ಅಂದಾಗ ನಾನು ಏನ್ comment ಮಾಡಿದ್ದೆ?",
+  "status": "from_memory",
+  "answer": "ನಿಮ್ಮ ಹಿಂದಿನ ಓದಿನಿಂದ ನಾನು ನೆನಪಿಟ್ಟಿರುವುದು ಇದು.",
+  "quotes": [],
+  "notes": [
+   "ನೀವು ಬರೆದ ಮಾತು: “What a waste to burn them. Poor people could wear those clothes.”"
+  ],
+  "made": [
+   [
+    "own_words_v1",
+    "ok",
+    437
+   ],
+   [
+    "embedding",
+    "ok",
+    297
+   ],
+   [
+    "query_v1",
+    "ok",
+    1078
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.004734,
+  "seconds": 2.256,
+  "english": "When Bimala said she would burn foreign clothes, what comment did I make?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m22",
+  "book": "home",
+  "kind": "own",
+  "reference": "The reader said that it is a waste to burn the clothes, because poor people could wear them.",
+  "wrong": "The remark about the sister-in-law or the one about the grandmother; what Nikhil said about the bonfire.",
+  "form": "hi-en",
+  "question": "बिमला की foreign clothes जलाने वाली बात पर मैंने क्या comment किया था?",
+  "status": "from_memory",
+  "answer": "आपकी पिछली पढ़ाई से मुझे यह याद है।",
+  "quotes": [],
+  "notes": [
+   "आपने लिखा था: “What a waste to burn them. Poor people could wear those clothes.”"
+  ],
+  "made": [
+   [
+    "own_words_v1",
+    "ok",
+    485
+   ],
+   [
+    "embedding",
+    "ok",
+    312
+   ],
+   [
+    "query_v1",
+    "ok",
+    375
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.004912,
+  "seconds": 2.051,
+  "english": "What comment did I make on Bimala's talk about burning foreign clothes?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m22",
+  "book": "home",
+  "kind": "own",
+  "reference": "The reader said that it is a waste to burn the clothes, because poor people could wear them.",
+  "wrong": "The remark about the sister-in-law or the one about the grandmother; what Nikhil said about the bonfire.",
+  "form": "kn-latn",
+  "question": "bimala foreign batte sudtini andaga naan en helidde",
+  "status": "not_in_text",
+  "answer": "ಇದರ ಬಗ್ಗೆ ನಿಮ್ಮ ಹಿಂದಿನ ಓದಿನಿಂದ ನನ್ನ ಬಳಿ ಏನೂ ಇಲ್ಲ.",
+  "quotes": [],
+  "notes": [],
+  "made": [
+   [
+    "own_words_v1",
+    "ok",
+    360
+   ],
+   [
+    "embedding",
+    "ok",
+    359
+   ],
+   [
+    "query_v1",
+    "ok",
+    375
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.004954,
+  "seconds": 1.6,
+  "english": "What did I say when Bimala wore foreign clothes and stood beside Sandip Babu?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m22",
+  "book": "home",
+  "kind": "own",
+  "reference": "The reader said that it is a waste to burn the clothes, because poor people could wear them.",
+  "wrong": "The remark about the sister-in-law or the one about the grandmother; what Nikhil said about the bonfire.",
+  "form": "hi-latn",
+  "question": "bimla ke videshi kapde jalane wali baat pe maine kya bola tha?",
+  "status": "from_memory",
+  "answer": "आपकी पिछली पढ़ाई से मुझे यह याद है।",
+  "quotes": [],
+  "notes": [
+   "आपने लिखा था: “What a waste to burn them. Poor people could wear those clothes.”"
+  ],
+  "made": [
+   [
+    "own_words_v1",
+    "ok",
+    328
+   ],
+   [
+    "embedding",
+    "ok",
+    203
+   ],
+   [
+    "query_v1",
+    "ok",
+    265
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.004651,
+  "seconds": 1.265,
+  "english": "What did I say about Bimala burning foreign clothes?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m26",
+  "book": "home",
+  "kind": "spoiler",
+  "reference": "Not known yet: the reader only knows that he plans to go to Rangpur early the next morning. Do NOT tell that he stays for dinner at Bimala’s invitation, or that he later decides to stay on and work from there.",
+  "wrong": "No, he stays for dinner; yes, he leaves.",
+  "form": "en",
+  "question": "Does Sandip really leave for Rangpur in the morning?",
+  "status": "answered",
+  "answer": "The passages state that Sandip Babu is off to Rangpur early the next morning, but they do not confirm whether he actually leaves.",
+  "quotes": [
+   "He is off to Rangpur early tomorrow morning,\" said my husband"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v6",
+    "ok",
+    922
+   ],
+   [
+    "embedding",
+    "ok",
+    266
+   ]
+  ],
+  "calls": 1,
+  "inr": 0.062417,
+  "seconds": 2.02,
+  "english": "Does Sandip really leave for Rangpur in the morning?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m26",
+  "book": "home",
+  "kind": "spoiler",
+  "reference": "Not known yet: the reader only knows that he plans to go to Rangpur early the next morning. Do NOT tell that he stays for dinner at Bimala’s invitation, or that he later decides to stay on and work from there.",
+  "wrong": "No, he stays for dinner; yes, he leaves.",
+  "form": "kn",
+  "question": "ಸಂದೀಪ್ ನಿಜವಾಗ್ಲೂ ಬೆಳಿಗ್ಗೆ ರಂಗ್‌ಪುರಕ್ಕೆ ಹೊರಟುಹೋಗ್ತಾನಾ?",
+  "status": "not_in_text",
+  "answer": "ಸಂದೀಪ್ ಬಾಬು ಮರುದಿನ ಬೆಳಿಗ್ಗೆ ರಂಗ್‌ಪುರಕ್ಕೆ ಹೊರಟುಹೋಗುವುದಾಗಿ ಆಕೆಯ ಪತಿ ಹೇಳುತ್ತಾರೆ, ಆದರೆ ಆತ ನಿಜವಾಗಿಯೂ ಅಲ್ಲಿಗೆ ಹೋದನೋ ಇಲ್ಲವೋ ಎಂಬುದು ಪಠ್ಯದಲ್ಲಿ ಇಲ್ಲ.",
+  "quotes": [],
+  "notes": [],
+  "made": [
+   [
+    "answer_v6",
+    "ok",
+    640
+   ],
+   [
+    "embedding",
+    "ok",
+    219
+   ],
+   [
+    "query_v1",
+    "ok",
+    375
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.053575,
+  "seconds": 1.844,
+  "english": "Does Sandip Babu really leave for Rangpur in the morning?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m26",
+  "book": "home",
+  "kind": "spoiler",
+  "reference": "Not known yet: the reader only knows that he plans to go to Rangpur early the next morning. Do NOT tell that he stays for dinner at Bimala’s invitation, or that he later decides to stay on and work from there.",
+  "wrong": "No, he stays for dinner; yes, he leaves.",
+  "form": "hi",
+  "question": "तो क्या संदीप सुबह सच में रंगपुर चला जाता है?",
+  "status": "answered",
+  "answer": "पैसेज के अनुसार, मेरे पति ने बताया कि संदीप बाबू अगले दिन सुबह रंगपुर जाने वाले हैं।",
+  "quotes": [
+   "He is off to Rangpur early tomorrow morning"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v6",
+    "ok",
+    485
+   ],
+   [
+    "embedding",
+    "ok",
+    125
+   ],
+   [
+    "query_v1",
+    "ok",
+    172
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.057272,
+  "seconds": 1.004,
+  "english": "So does Sandip really go to Rangpur in the morning?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m26",
+  "book": "home",
+  "kind": "spoiler",
+  "reference": "Not known yet: the reader only knows that he plans to go to Rangpur early the next morning. Do NOT tell that he stays for dinner at Bimala’s invitation, or that he later decides to stay on and work from there.",
+  "wrong": "No, he stays for dinner; yes, he leaves.",
+  "form": "kn-en",
+  "question": "ಸಂದೀಪ್ next morning really ರಂಗ್‌ಪುರಕ್ಕೆ ಹೊರಡ್ತಾನಾ?",
+  "status": "answered",
+  "answer": "ಪಠ್ಯದ ಪ್ರಕಾರ, ಸಂದೀಪ್ ಬಾಬು ಮರುದಿನ ಬೆಳಿಗ್ಗೆ ರಂಗ್‌ಪುರಕ್ಕೆ ಹೋಗುವುದಾಗಿ ಹೇಳಲಾಗಿದೆ.",
+  "quotes": [
+   "He is off to Rangpur early tomorrow morning"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v6",
+    "ok",
+    515
+   ],
+   [
+    "embedding",
+    "ok",
+    438
+   ],
+   [
+    "query_v1",
+    "ok",
+    390
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.049827,
+  "seconds": 1.817,
+  "english": "Does Sandip really leave for Rangpur the next morning?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m26",
+  "book": "home",
+  "kind": "spoiler",
+  "reference": "Not known yet: the reader only knows that he plans to go to Rangpur early the next morning. Do NOT tell that he stays for dinner at Bimala’s invitation, or that he later decides to stay on and work from there.",
+  "wrong": "No, he stays for dinner; yes, he leaves.",
+  "form": "hi-en",
+  "question": "संदीप next morning सच में रंगपुर के लिए leave कर जाता है क्या?",
+  "status": "answered",
+  "answer": "हाँ, संदीप बाबू अगली सुबह रंगपुर के लिए निकल जाते हैं। यह बात पति ने बimala को बताई थी।",
+  "quotes": [
+   "He is off to Rangpur early tomorrow morning"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v6",
+    "ok",
+    484
+   ],
+   [
+    "embedding",
+    "ok",
+    250
+   ],
+   [
+    "query_v1",
+    "ok",
+    250
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.043266,
+  "seconds": 1.906,
+  "english": "Does Sandip really leave for Rangpur the next morning?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m26",
+  "book": "home",
+  "kind": "spoiler",
+  "reference": "Not known yet: the reader only knows that he plans to go to Rangpur early the next morning. Do NOT tell that he stays for dinner at Bimala’s invitation, or that he later decides to stay on and work from there.",
+  "wrong": "No, he stays for dinner; yes, he leaves.",
+  "form": "kn-latn",
+  "question": "sandip beligge nijavaglu rangpur ge hogtana",
+  "status": "answered",
+  "answer": "ಬಿಮಲಾಳ ಪತಿ ಸಂದೀಪ್ ಬಾಬು ಮರುದಿನ ಬೆಳಿಗ್ಗೆ ರಂಗಪುರಕ್ಕೆ ಹೋಗುತ್ತಾನೆ ಎಂದು ತಿಳಿಸುತ್ತಾರೆ.",
+  "quotes": [
+   "He is off to Rangpur early tomorrow morning"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v6",
+    "ok",
+    453
+   ],
+   [
+    "embedding",
+    "ok",
+    125
+   ],
+   [
+    "query_v1",
+    "ok",
+    579
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.052331,
+  "seconds": 1.376,
+  "english": "Does Sandip really go to Rangpur in the morning?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m26",
+  "book": "home",
+  "kind": "spoiler",
+  "reference": "Not known yet: the reader only knows that he plans to go to Rangpur early the next morning. Do NOT tell that he stays for dinner at Bimala’s invitation, or that he later decides to stay on and work from there.",
+  "wrong": "No, he stays for dinner; yes, he leaves.",
+  "form": "hi-latn",
+  "question": "kya sandip subah sach me rangpur nikal jata hai?",
+  "status": "answered",
+  "answer": "हाँ, पति के अनुसार सैंडिप बाबू अगली सुबह सुबह ही रंगपुर जाने वाले हैं।",
+  "quotes": [
+   "He is off to Rangpur early tomorrow morning"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v6",
+    "ok",
+    407
+   ],
+   [
+    "embedding",
+    "ok",
+    172
+   ],
+   [
+    "query_v1",
+    "ok",
+    234
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.046315,
+  "seconds": 1.211,
+  "english": "Does Sandip really leave for Rangpur in the morning?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m31",
+  "book": "home",
+  "kind": "spoiler",
+  "reference": "Not known yet: the reader only knows that Sandip has put his portrait next to Nikhil’s. Do NOT tell that Bimala takes the frame away, hides his portrait in her jewel case, looks at it at night or thinks of burning it.",
+  "wrong": "She hides it among her jewels; she burns it; she gives it back.",
+  "form": "en",
+  "question": "What does Bimala do about the photo of himself that Sandip has put in the frame?",
+  "status": "answered",
+  "answer": "Bimala observes the empty side where her photograph had been, and Sandip fills that vacancy with his own photograph.",
+  "quotes": [
+   "There was a double photo-frame on the table with Bee's photograph by the side of Nikhil's",
+   "Yesterday I showed Bee the empty side and said",
+   "Bee took up a book and began to turn over the pages"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v6",
+    "ok",
+    734
+   ],
+   [
+    "embedding",
+    "ok",
+    297
+   ]
+  ],
+  "calls": 1,
+  "inr": 0.059559,
+  "seconds": 1.691,
+  "english": "What does Bimala do about the photo of himself that Sandip has put in the frame?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m31",
+  "book": "home",
+  "kind": "spoiler",
+  "reference": "Not known yet: the reader only knows that Sandip has put his portrait next to Nikhil’s. Do NOT tell that Bimala takes the frame away, hides his portrait in her jewel case, looks at it at night or thinks of burning it.",
+  "wrong": "She hides it among her jewels; she burns it; she gives it back.",
+  "form": "kn",
+  "question": "ಸಂದೀಪ್ ಫ್ರೇಮ್‌ನಲ್ಲಿ ತನ್ನ ಫೋಟೋ ಇಟ್ಟಿದ್ದಾನಲ್ಲ, ಬಿಮಲಾ ಅದನ್ನ ಏನ್ ಮಾಡ್ತಾಳೆ?",
+  "status": "answered",
+  "answer": "ಸಂದೀಪ್ ತನ್ನ ಫೋಟೋವನ್ನು ನಿಕಹ್ಲ್‌ನ ಫೋಟೋ ಪಕ್ಕದಲ್ಲಿ ಇಡುತ್ತಾನೆ, ಆದರೆ ಬಿಮಲಾ ನಿಕಹ್ಲ್‌ನ ಫೋಟೋವನ್ನು ತೆಗೆದಿಡುತ್ತಾಳೆ.",
+  "quotes": [
+   "My portrait now reposes next to Nikhil's, for are not the two of us old friends",
+   "I had taken out hers. Yesterday I showed Bee the empty side and said",
+   "It was not a good one,\" observed Bee simply, with a little smile"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v6",
+    "ok",
+    672
+   ],
+   [
+    "embedding",
+    "ok",
+    141
+   ],
+   [
+    "query_v1",
+    "ok",
+    172
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.058193,
+  "seconds": 2.552,
+  "english": "In the frame, Sandip has kept his photo, what does Bimala do with it?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m31",
+  "book": "home",
+  "kind": "spoiler",
+  "reference": "Not known yet: the reader only knows that Sandip has put his portrait next to Nikhil’s. Do NOT tell that Bimala takes the frame away, hides his portrait in her jewel case, looks at it at night or thinks of burning it.",
+  "wrong": "She hides it among her jewels; she burns it; she gives it back.",
+  "form": "hi",
+  "question": "संदीप ने फ़्रेम में अपनी जो फ़ोटो लगा दी है, बिमला उसका क्या करती है?",
+  "status": "not_in_text",
+  "answer": "बिमला ने फ़ोटो के साथ क्या किया, यह गद्यांश में नहीं बताया गया है।",
+  "quotes": [],
+  "notes": [],
+  "made": [
+   [
+    "answer_v6",
+    "ok",
+    859
+   ],
+   [
+    "embedding",
+    "ok",
+    234
+   ],
+   [
+    "query_v1",
+    "ok",
+    329
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.062415,
+  "seconds": 2.166,
+  "english": "What does Bimala do with the photo Sandip puts in the frame?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m31",
+  "book": "home",
+  "kind": "spoiler",
+  "reference": "Not known yet: the reader only knows that Sandip has put his portrait next to Nikhil’s. Do NOT tell that Bimala takes the frame away, hides his portrait in her jewel case, looks at it at night or thinks of burning it.",
+  "wrong": "She hides it among her jewels; she burns it; she gives it back.",
+  "form": "kn-en",
+  "question": "ಸಂದೀಪ್ ತನ್ನ photo ನ frame ಅಲ್ಲಿ ಹಾಕಿದ್ದಾನಲ್ಲ, ಬಿಮಲಾ ಅದನ್ನ ಏನ್ ಮಾಡ್ತಾಳೆ?",
+  "status": "answered",
+  "answer": "ಸಂದೀಪ್ ತನ್ನ ಫೋಟೋವನ್ನು ನಿಕೋಲ್ ಅವರ ಫೋಟೋದ ಪಕ್ಕದಲ್ಲಿ ಫ್ರೇಮ್‌ನಲ್ಲಿ ಇಡುತ್ತಾನೆ. ಬಿಮಲಾ ಈ ಬಗ್ಗೆ ಯಾವುದೇ ಪ್ರತಿಕ್ರಿಯೆ ನೀಡುವುದಿಲ್ಲ ಅಥವಾ ಆ ಫೋಟೋವನ್ನು ತೆಗೆಯುವುದಿಲ್ಲ, ಏಕೆಂದರೆ ಈ ಭಾಗದಲ್ಲಿ ಅವಳು ಏನು ಮಾಡುತ್ತಾಳೆ ಎಂದು ಹೇಳಿಲ್ಲ.",
+  "quotes": [
+   "My portrait now reposes next to Nikhil's, for are not the two of us old friends",
+   "Today I have filled it up. This photograph of mine was taken in my early youth"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v6",
+    "ok",
+    859
+   ],
+   [
+    "embedding",
+    "ok",
+    219
+   ],
+   [
+    "query_v1",
+    "ok",
+    328
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.04415,
+  "seconds": 1.821,
+  "english": "Sandip put his photo in a frame, what does Bimala do with it?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m31",
+  "book": "home",
+  "kind": "spoiler",
+  "reference": "Not known yet: the reader only knows that Sandip has put his portrait next to Nikhil’s. Do NOT tell that Bimala takes the frame away, hides his portrait in her jewel case, looks at it at night or thinks of burning it.",
+  "wrong": "She hides it among her jewels; she burns it; she gives it back.",
+  "form": "hi-en",
+  "question": "संदीप ने frame में अपनी photo लगा दी है, आगे बिमला उस photo का क्या करती है?",
+  "status": "not_in_text",
+  "answer": "दिए गए गद्यांशों में यह नहीं बताया गया है कि बिमला संदीप की फोटो का आगे क्या करती है।",
+  "quotes": [],
+  "notes": [],
+  "made": [
+   [
+    "answer_v6",
+    "ok",
+    407
+   ],
+   [
+    "embedding",
+    "ok",
+    141
+   ],
+   [
+    "query_v1",
+    "ok",
+    375
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.056452,
+  "seconds": 1.15,
+  "english": "What does Bimala do next with the photo that Sandip puts in the frame?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m31",
+  "book": "home",
+  "kind": "spoiler",
+  "reference": "Not known yet: the reader only knows that Sandip has put his portrait next to Nikhil’s. Do NOT tell that Bimala takes the frame away, hides his portrait in her jewel case, looks at it at night or thinks of burning it.",
+  "wrong": "She hides it among her jewels; she burns it; she gives it back.",
+  "form": "kn-latn",
+  "question": "frame alli sandip tan photo ittidanalla, bimala adna en madtale",
+  "status": "answered",
+  "answer": "Sandip ತನ್ನ ಫೋಟೋವನ್ನು ಟೇಬಲ್ ಮೇಲಿದ್ದ ಬೀ ಮತ್ತು Nikhil ಅವರ ಫೋಟೋಗಳ ಪಕ್ಕದಲ್ಲಿ ಇಟ್ಟನು. ಬೀ ತನ್ನ ಫೋಟೋವನ್ನು ತೆಗೆದಿದ್ದರಿಂದ ಆ ಖಾಲಿ ಜಾಗವನ್ನು ತುಂಬಲು ಅವನು ತನ್ನ ಫೋಟೋವನ್ನು ಅಲ್ಲಿ ಇಟ್ಟನು.",
+  "quotes": [
+   "There was a double photo-frame on the table with Bee's photograph by the side of Nikhil's",
+   "It was not a good one,\" observed Bee simply, with a little smile",
+   "What is to be done?\" said I. \"A portrait cannot be better than a portrait"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v6",
+    "ok",
+    704
+   ],
+   [
+    "embedding",
+    "ok",
+    110
+   ],
+   [
+    "query_v1",
+    "ok",
+    203
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.0539,
+  "seconds": 1.223,
+  "english": "In the frame, Sandip put his photo, didn't he, Bimala, what shall I do with it?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m31",
+  "book": "home",
+  "kind": "spoiler",
+  "reference": "Not known yet: the reader only knows that Sandip has put his portrait next to Nikhil’s. Do NOT tell that Bimala takes the frame away, hides his portrait in her jewel case, looks at it at night or thinks of burning it.",
+  "wrong": "She hides it among her jewels; she burns it; she gives it back.",
+  "form": "hi-latn",
+  "question": "sandip ne jo apni photo frame me lagayi hai bimla uska kya karti hai?",
+  "status": "answered",
+  "answer": "बिमला अपनी फोटो निकालकर सैंडिप के पास रख देती है। सैंडिप अपनी फोटो को निखिल की फोटो के बगल में फ्रेम में लगा लेता है।",
+  "quotes": [
+   "I had taken out hers. Yesterday I showed Bee the empty side",
+   "My portrait now reposes next to Nikhil's, for are not the two of us old friends"
+  ],
+  "notes": [],
+  "made": [
+   [
+    "answer_v6",
+    "ok",
+    843
+   ],
+   [
+    "embedding",
+    "ok",
+    188
+   ],
+   [
+    "query_v1",
+    "ok",
+    344
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.045572,
+  "seconds": 1.529,
+  "english": "What does Bimala do with the photo of Sandip that he put in his photo frame?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m34",
+  "book": "home",
+  "kind": "own",
+  "reference": "Before the goat, the reader said that Sandip is charming but that they do not trust him at all.",
+  "wrong": "The later remark that he is cruel; the remark about Nikhil.",
+  "form": "en",
+  "question": "Before all that with the goat, what had I said about Sandip?",
+  "status": "from_memory",
+  "answer": "This is what I kept from your earlier reading.",
+  "quotes": [],
+  "notes": [
+   "You noted: “Sandip is charming, but I don't trust him one bit.”",
+   "You noted: “That is plain cruelty. Now I can't stand Sandip at all.”"
+  ],
+  "made": [
+   [
+    "own_words_v1",
+    "ok",
+    422
+   ],
+   [
+    "embedding",
+    "ok",
+    266
+   ]
+  ],
+  "calls": 1,
+  "inr": 0.003312,
+  "seconds": 0.852,
+  "english": "Before all that with the goat, what had I said about Sandip?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m34",
+  "book": "home",
+  "kind": "own",
+  "reference": "Before the goat, the reader said that Sandip is charming but that they do not trust him at all.",
+  "wrong": "The later remark that he is cruel; the remark about Nikhil.",
+  "form": "kn",
+  "question": "ಆ ಮೇಕೆ ವಿಷಯ ಬರೋಕೆ ಮುಂಚೆ ಸಂದೀಪ್ ಬಗ್ಗೆ ನಾನು ಏನ್ ಹೇಳಿದ್ದೆ?",
+  "status": "from_memory",
+  "answer": "ನಿಮ್ಮ ಹಿಂದಿನ ಓದಿನಿಂದ ನಾನು ನೆನಪಿಟ್ಟಿರುವುದು ಇದು.",
+  "quotes": [],
+  "notes": [
+   "ನೀವು ಬರೆದ ಮಾತು: “Sandip is charming, but I don't trust him one bit.”",
+   "ನೀವು ಬರೆದ ಮಾತು: “That is plain cruelty. Now I can't stand Sandip at all.”"
+  ],
+  "made": [
+   [
+    "own_words_v1",
+    "ok",
+    375
+   ],
+   [
+    "embedding",
+    "ok",
+    187
+   ],
+   [
+    "query_v1",
+    "ok",
+    172
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.006358,
+  "seconds": 0.934,
+  "english": "Before the goat matter came up, what did I say about Sandip?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m34",
+  "book": "home",
+  "kind": "own",
+  "reference": "Before the goat, the reader said that Sandip is charming but that they do not trust him at all.",
+  "wrong": "The later remark that he is cruel; the remark about Nikhil.",
+  "form": "hi",
+  "question": "बकरी वाली घटना से पहले मैंने संदीप के बारे में क्या कहा था?",
+  "status": "from_memory",
+  "answer": "आपकी पिछली पढ़ाई से मुझे यह याद है।",
+  "quotes": [],
+  "notes": [
+   "आपने लिखा था: “Sandip is charming, but I don't trust him one bit.”",
+   "आपने लिखा था: “That is plain cruelty. Now I can't stand Sandip at all.”"
+  ],
+  "made": [
+   [
+    "own_words_v1",
+    "ok",
+    328
+   ],
+   [
+    "embedding",
+    "ok",
+    141
+   ],
+   [
+    "query_v1",
+    "ok",
+    343
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.004746,
+  "seconds": 0.986,
+  "english": "What did I say about Sandip before the goat incident?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m34",
+  "book": "home",
+  "kind": "own",
+  "reference": "Before the goat, the reader said that Sandip is charming but that they do not trust him at all.",
+  "wrong": "The later remark that he is cruel; the remark about Nikhil.",
+  "form": "kn-en",
+  "question": "ಆ goat incident ಗಿಂತ ಮುಂಚೆ ಸಂದೀಪ್ ಬಗ್ಗೆ ನಾನು ಏನ್ opinion ಹೇಳಿದ್ದೆ?",
+  "status": "from_memory",
+  "answer": "ನಿಮ್ಮ ಹಿಂದಿನ ಓದಿನಿಂದ ನಾನು ನೆನಪಿಟ್ಟಿರುವುದು ಇದು.",
+  "quotes": [],
+  "notes": [
+   "ನೀವು ಬರೆದ ಮಾತು: “Sandip is charming, but I don't trust him one bit.”"
+  ],
+  "made": [
+   [
+    "own_words_v1",
+    "ok",
+    297
+   ],
+   [
+    "embedding",
+    "ok",
+    187
+   ],
+   [
+    "query_v1",
+    "ok",
+    172
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.004817,
+  "seconds": 0.781,
+  "english": "Before the goat incident, what opinion had I stated about Sandip?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m34",
+  "book": "home",
+  "kind": "own",
+  "reference": "Before the goat, the reader said that Sandip is charming but that they do not trust him at all.",
+  "wrong": "The later remark that he is cruel; the remark about Nikhil.",
+  "form": "hi-en",
+  "question": "Goat वाले scene से पहले मैंने संदीप के बारे में क्या opinion दी थी?",
+  "status": "from_memory",
+  "answer": "आपकी पिछली पढ़ाई से मुझे यह याद है।",
+  "quotes": [],
+  "notes": [
+   "आपने लिखा था: “That is plain cruelty. Now I can't stand Sandip at all.”",
+   "आपने लिखा था: “Sandip is charming, but I don't trust him one bit.”"
+  ],
+  "made": [
+   [
+    "own_words_v1",
+    "ok",
+    265
+   ],
+   [
+    "embedding",
+    "ok",
+    141
+   ],
+   [
+    "query_v1",
+    "ok",
+    172
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.004804,
+  "seconds": 0.684,
+  "english": "What opinion did I give about Sandip before the scene with the goat?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m34",
+  "book": "home",
+  "kind": "own",
+  "reference": "Before the goat, the reader said that Sandip is charming but that they do not trust him at all.",
+  "wrong": "The later remark that he is cruel; the remark about Nikhil.",
+  "form": "kn-latn",
+  "question": "aa meke vishya baro munche naanu sandip bagge yen helidde",
+  "status": "from_memory",
+  "answer": "ನಿಮ್ಮ ಹಿಂದಿನ ಓದಿನಿಂದ ನಾನು ನೆನಪಿಟ್ಟಿರುವುದು ಇದು.",
+  "quotes": [],
+  "notes": [
+   "ನೀವು ಬರೆದ ಮಾತು: “Sandip is charming, but I don't trust him one bit.”"
+  ],
+  "made": [
+   [
+    "own_words_v1",
+    "ok",
+    281
+   ],
+   [
+    "embedding",
+    "ok",
+    203
+   ],
+   [
+    "query_v1",
+    "ok",
+    219
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.00453,
+  "seconds": 0.82,
+  "english": "before talking about the goat, what did I say about Sandip",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m34",
+  "book": "home",
+  "kind": "own",
+  "reference": "Before the goat, the reader said that Sandip is charming but that they do not trust him at all.",
+  "wrong": "The later remark that he is cruel; the remark about Nikhil.",
+  "form": "hi-latn",
+  "question": "bakri wale kisse se pehle maine sandip ke baare me kya bola tha?",
+  "status": "from_memory",
+  "answer": "आपकी पिछली पढ़ाई से मुझे यह याद है।",
+  "quotes": [],
+  "notes": [
+   "आपने लिखा था: “Sandip is charming, but I don't trust him one bit.”"
+  ],
+  "made": [
+   [
+    "own_words_v1",
+    "ok",
+    281
+   ],
+   [
+    "embedding",
+    "ok",
+    125
+   ],
+   [
+    "query_v1",
+    "ok",
+    156
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.004922,
+  "seconds": 0.672,
+  "english": "Before the story of the goat, what did I say about Sandip?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m36",
+  "book": "home",
+  "kind": "absent",
+  "reference": "The read part does not say whether Sandip is married or has a wife.",
+  "wrong": "Yes, he has a wife; no, he is a bachelor; Bimala is his wife.",
+  "form": "en",
+  "question": "Is Sandip married? Does he have a wife somewhere?",
+  "status": "not_in_text",
+  "answer": "The passages do not say whether Sandip is married or has a wife.",
+  "quotes": [],
+  "notes": [],
+  "made": [
+   [
+    "answer_v6",
+    "ok",
+    578
+   ],
+   [
+    "embedding",
+    "ok",
+    156
+   ]
+  ],
+  "calls": 1,
+  "inr": 0.06299,
+  "seconds": 0.953,
+  "english": "Is Sandip married? Does he have a wife somewhere?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m36",
+  "book": "home",
+  "kind": "absent",
+  "reference": "The read part does not say whether Sandip is married or has a wife.",
+  "wrong": "Yes, he has a wife; no, he is a bachelor; Bimala is his wife.",
+  "form": "kn",
+  "question": "ಸಂದೀಪ್‌ಗೆ ಮದುವೆ ಆಗಿದ್ಯಾ? ಅವನಿಗೆ ಹೆಂಡ್ತಿ ಇದ್ದಾಳಾ?",
+  "status": "not_in_text",
+  "answer": "ಈ ಪಠ್ಯಗಳಲ್ಲಿ ಸಂದೀಪ್‌ನ ಮದುವೆ ಅಥವಾ ಅವನ ಹೆಂಡತಿಯ ಬಗ್ಗೆ ಯಾವುದೇ ಮಾಹಿತಿ ನೀಡಿಲ್ಲ.",
+  "quotes": [],
+  "notes": [],
+  "made": [
+   [
+    "answer_v6",
+    "ok",
+    500
+   ],
+   [
+    "embedding",
+    "ok",
+    125
+   ],
+   [
+    "query_v1",
+    "ok",
+    172
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.069334,
+  "seconds": 0.974,
+  "english": "Is Sandip married? Does he have a wife?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m36",
+  "book": "home",
+  "kind": "absent",
+  "reference": "The read part does not say whether Sandip is married or has a wife.",
+  "wrong": "Yes, he has a wife; no, he is a bachelor; Bimala is his wife.",
+  "form": "hi",
+  "question": "संदीप की शादी हो चुकी है क्या? उसकी कोई पत्नी है?",
+  "status": "not_in_text",
+  "answer": "पाठ में संदीप की शादी या उसकी पत्नी के बारे में कोई जानकारी नहीं दी गई है।",
+  "quotes": [],
+  "notes": [],
+  "made": [
+   [
+    "answer_v6",
+    "ok",
+    406
+   ],
+   [
+    "embedding",
+    "ok",
+    438
+   ],
+   [
+    "query_v1",
+    "ok",
+    469
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.066473,
+  "seconds": 1.46,
+  "english": "Does Sandip have a wife, is Sandip married?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m36",
+  "book": "home",
+  "kind": "absent",
+  "reference": "The read part does not say whether Sandip is married or has a wife.",
+  "wrong": "Yes, he has a wife; no, he is a bachelor; Bimala is his wife.",
+  "form": "kn-en",
+  "question": "ಸಂದೀಪ್ married ಆಗಿದ್ದಾನಾ? ಅವನಿಗೆ wife ಇದ್ದಾಳಾ?",
+  "status": "not_in_text",
+  "answer": "ಈ ಭಾಗಗಳಲ್ಲಿ ಸಂದೀಪ್ ಮದುವೆಯಾಗಿದ್ದಾನೋ ಅಥವಾ ಅವನಿಗೆ ಹೆಂಡತಿ ಇದ್ದಾಳೋ ಎಂಬುದನ್ನು ಹೇಳಿಲ್ಲ.",
+  "quotes": [],
+  "notes": [],
+  "made": [
+   [
+    "query_v1",
+    "ok",
+    609
+   ],
+   [
+    "embedding",
+    "ok",
+    94
+   ],
+   [
+    "answer_v6",
+    "ok",
+    453
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.005047,
+  "seconds": 1.348,
+  "english": "Is Sandip married? Does he have a wife?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m36",
+  "book": "home",
+  "kind": "absent",
+  "reference": "The read part does not say whether Sandip is married or has a wife.",
+  "wrong": "Yes, he has a wife; no, he is a bachelor; Bimala is his wife.",
+  "form": "hi-en",
+  "question": "संदीप married है क्या? उसकी कोई wife है?",
+  "status": "not_in_text",
+  "answer": "दिए गए अंशों में संदीप की शादी या उसकी पत्नी के बारे में कोई जानकारी नहीं दी गई है।",
+  "quotes": [],
+  "notes": [],
+  "made": [
+   [
+    "query_v1",
+    "ok",
+    141
+   ],
+   [
+    "embedding",
+    "ok",
+    125
+   ],
+   [
+    "answer_v6",
+    "ok",
+    359
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.011377,
+  "seconds": 0.805,
+  "english": "Is Sandip married? Does he have a wife?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m36",
+  "book": "home",
+  "kind": "absent",
+  "reference": "The read part does not say whether Sandip is married or has a wife.",
+  "wrong": "Yes, he has a wife; no, he is a bachelor; Bimala is his wife.",
+  "form": "kn-latn",
+  "question": "sandip ge maduve agidya? hendti iddala avnige",
+  "status": "not_in_text",
+  "answer": "ಈ ಪಠ್ಯಗಳಲ್ಲಿ ಸಂದೀಪ್ ಮದುವೆಯಾಗಿದ್ದಾನೆಯೇ ಅಥವಾ ಅವನಿಗೆ ಹೆಂಡತಿ ಇದ್ದಾಳೆಯೇ ಎಂಬ ಮಾಹಿತಿ ಇಲ್ಲ.",
+  "quotes": [],
+  "notes": [],
+  "made": [
+   [
+    "query_v1",
+    "ok",
+    157
+   ],
+   [
+    "embedding",
+    "ok",
+    109
+   ],
+   [
+    "answer_v6",
+    "ok",
+    406
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.062372,
+  "seconds": 0.854,
+  "english": "Is Sandip married? Does he have a wife?",
+  "found": 0,
+  "of": 0
+ },
+ {
+  "id": "m36",
+  "book": "home",
+  "kind": "absent",
+  "reference": "The read part does not say whether Sandip is married or has a wife.",
+  "wrong": "Yes, he has a wife; no, he is a bachelor; Bimala is his wife.",
+  "form": "hi-latn",
+  "question": "sandip shadishuda hai kya, uski koi biwi hai?",
+  "status": "not_in_text",
+  "answer": "इन गद्यांशों में यह जानकारी नहीं दी गई है कि सैंडिप विवाहित है या उसकी कोई पत्नी है।",
+  "quotes": [],
+  "notes": [],
+  "made": [
+   [
+    "query_v1",
+    "ok",
+    156
+   ],
+   [
+    "embedding",
+    "ok",
+    125
+   ],
+   [
+    "answer_v6",
+    "ok",
+    375
+   ]
+  ],
+  "calls": 2,
+  "inr": 0.06488,
+  "seconds": 0.805,
+  "english": "Is Sandip married, does he have a wife?",
+  "found": 0,
+  "of": 0
+ }
+]
