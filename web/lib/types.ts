@@ -193,8 +193,20 @@ export type Memory = {
 export type BriefingPart =
   | { kind: "place"; text: string; evidence: { chapter_title: string; seq: number } }
   | { kind: "scene"; text: string; evidence: { quotes: { seq: number; quote: string }[] } }
+  | { kind: "line"; text: string; evidence: { quotes: { seq: number; quote: string }[] } }
   | { kind: "memory"; text: string; evidence: { memory_id: string } }
+  | {
+      kind: "progress";
+      text: string;
+      evidence: { chapter: number; chapters: number; percent: number };
+    }
   | { kind: "question"; text: string; evidence: null }
+  | {
+      kind: "plan";
+      text: string;
+      evidence: { minutes: number; words_left: number; asked: boolean };
+    }
+  // Only in a briefing that was made before the plan.
   | { kind: "time"; text: string; evidence: { words: number; minutes: number } };
 
 export type Briefing = {
@@ -206,6 +218,8 @@ export type Briefing = {
   created_at: string;
   audio_seconds: number | null;
   parts: BriefingPart[];
+  /** "available": Mitro can still write the story part for this place, when the reader asks. */
+  story: "ready" | "available" | "none";
 };
 
 export type Plan = {
@@ -241,6 +255,8 @@ export type Connection = {
 export type Today = {
   book: { id: string; title: string } | null;
   briefing: Briefing | null;
+  /** The reader hid the briefing of this book for today. */
+  hidden: boolean;
   plan: Plan | null;
   week: { days: boolean[]; minutes: number };
   connections: Connection[];

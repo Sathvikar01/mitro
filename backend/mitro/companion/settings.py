@@ -45,11 +45,27 @@ async def update_settings(conn: Connection, reader_id: UUID, changes: dict[str, 
         return
     # The names come from the fields of a closed Pydantic model, never from the request.
     names = list(changes)
+    if "daily_minutes" in changes:
+        await lock_briefings(conn, reader_id)
     await conn.execute(
         f"insert into companion_settings (reader_id, {', '.join(names)})"
         f" values (%s, {', '.join(['%s'] * len(names))}) on conflict (reader_id) do update set"
         f" {', '.join(f'{n} = excluded.{n}' for n in names)}, updated_at = now()",
         [reader_id, *changes.values()],
+    )
+    if "daily_minutes" in changes:
+        # Today's plan inside the briefing counts with the old time. A new one costs nothing.
+        day = local_day((await get_settings(conn, reader_id))["timezone"])
+        await conn.execute(
+            "update briefings set stale = true where reader_id = %s and local_date = %s",
+            (reader_id, day),
+        )
+
+
+async def lock_briefings(conn: Connection, reader_id: UUID) -> None:
+    """A briefing is not put together while the plan or the time behind it changes."""
+    await conn.execute(
+        "select pg_advisory_xact_lock(hashtextextended('briefings:' || %s::text, 0))", (reader_id,)
     )
 
 
@@ -64,15 +80,19 @@ def local_day(timezone: str) -> date:
     return datetime.now(zone(timezone)).date()
 
 
-async def open_book(conn: Connection, reader_id: UUID) -> dict[str, Any] | None:
-    """The book that the reader read last and has not finished."""
+async def open_book(
+    conn: Connection, reader_id: UUID, book_id: UUID | None = None
+) -> dict[str, Any] | None:
+    """The book that the reader read last and has not finished, or the one that they chose."""
     return await (
         await conn.execute(
-            "select b.id, b.title, r.current_seq, r.furthest_seq, r.current_passage_id"
+            "select b.id, b.title, r.current_seq, r.furthest_seq, r.current_passage_id,"
+            " extract(day from now() - r.updated_at)::int as days_away"
             " from reading_progress r join books b on b.id = r.book_id"
             " where r.reader_id = %s and r.completed_at is null"
+            " and (%s::uuid is null or r.book_id = %s)"
             " order by r.updated_at desc limit 1",
-            (reader_id,),
+            (reader_id, book_id, book_id),
         )
     ).fetchone()
 

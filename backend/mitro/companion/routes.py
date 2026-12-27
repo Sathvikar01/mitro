@@ -38,30 +38,49 @@ class SettingsUpdate(BaseModel):
     answer_language: Language | None = None
 
 
+class BriefingWish(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    book_id: UUID | None = None
+    story: bool = False
+
+
+class BriefingHide(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    book_id: UUID
+    hidden: bool
+
+
 @router.get("/companion/today")
-async def today(request: Request, reader: Reader) -> dict[str, Any]:
+async def today(request: Request, reader: Reader, book_id: UUID | None = None) -> dict[str, Any]:
     async with request.app.state.db.reader_tx(reader) as conn:
         prefs = await settings.get_settings(conn, reader)
-        day = settings.local_day(prefs["timezone"])
-        book = await settings.open_book(conn, reader)
-        found = made = None
-        if book:
-            language = prefs["answer_language"]
-            found = await briefing.find_briefing(conn, reader, book, day, language)
-            made = await plan.get_plan(conn, reader, book["id"], day)
+        day = await briefing.get_day(conn, reader, book_id)
         return {
-            "book": {"id": book["id"], "title": book["title"]} if book else None,
-            "briefing": found,
-            "plan": made,
+            "book": {"id": day.book["id"], "title": day.book["title"]} if day else None,
+            "briefing": await briefing.find_briefing(conn, day) if day else None,
+            "hidden": await briefing.is_hidden(conn, day) if day else False,
+            "plan": await plan.get_plan(conn, reader, day.book["id"], day.date) if day else None,
             "week": await settings.week(conn, reader, prefs["timezone"]),
             "connections": await connections.list_connections(conn, reader, 1),
         }
 
 
 @router.post("/companion/briefing")
-async def make_briefing(request: Request, reader: Reader) -> dict[str, Any]:
-    state = request.app.state
-    return await briefing.make_briefing(state.db, state.sarvam, reader)
+async def make_briefing(
+    request: Request, reader: Reader, body: BriefingWish | None = None
+) -> dict[str, Any]:
+    state, wish = request.app.state, body or BriefingWish()
+    return await briefing.make_briefing(
+        state.db, state.sarvam, reader, wish.book_id, story=wish.story
+    )
+
+
+@router.put("/companion/briefing/hidden", status_code=204)
+async def hide_briefing(request: Request, reader: Reader, body: BriefingHide) -> None:
+    async with request.app.state.db.reader_tx(reader) as conn:
+        await briefing.hide_briefing(conn, reader, body.book_id, body.hidden)
 
 
 @router.post("/companion/briefings/{briefing_id}/audio")

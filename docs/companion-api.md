@@ -4,8 +4,9 @@ Routes of phases 3 and 4, under `/api/v1`. All need the reader's token, except t
 
 | Route | Result |
 | --- | --- |
-| `GET /companion/today` | `Today`, see below. No model call |
-| `POST /companion/briefing` | `Briefing`. Makes it when none fits the present place, day and language. 409 `nothing_to_brief` when no book is open |
+| `GET /companion/today?book_id=` | `Today`, see below. Without `book_id`: the open book that was read last. No model call |
+| `POST /companion/briefing` `{book_id?, story?}` | `Briefing`. Makes it when none fits the present place, day and language. A model writes the story part at most once a day for each book, and again only with `story: true`. A limit or a failure gives a briefing without the story part; only `story: true` shows the 429. 409 `nothing_to_brief` when no book is open |
+| `PUT /companion/briefing/hidden` `{book_id, hidden}` | 204. Hides the briefing of this book for today, or shows it again |
 | `POST /companion/briefings/{id}/audio` | `audio/mpeg`. Made once, then kept with the briefing |
 | `POST /companion/replies` `{text, book_id, input_mode, transcript_event_id?, idempotency_key}` | `Reply`. For voice, call `/books/{id}/transcriptions` first |
 | `GET /companion/settings` | `Settings` |
@@ -23,18 +24,23 @@ type Briefing = {
   id: string; book_id: string; book_title: string; language: "en" | "kn" | "hi";
   current_seq: number; created_at: string; audio_seconds: number | null;
   parts: BriefingPart[];               // in spoken order
+  story: "ready" | "available" | "none"; // available: the reader can ask for the story part
 };
 type BriefingPart =
   | { kind: "place"; text: string; evidence: { chapter_title: string; seq: number } }
   | { kind: "scene"; text: string; evidence: { quotes: { seq: number; quote: string }[] } }
   | { kind: "memory"; text: string; evidence: { memory_id: string } }
   | { kind: "question"; text: string; evidence: null }   // an open question, the reason to go on
-  | { kind: "time"; text: string; evidence: { words: number; minutes: number } };
+  | { kind: "line"; text: string; evidence: { quotes: { seq: number; quote: string }[] } }   // no story part: the words at the place
+  | { kind: "progress"; text: string; evidence: { chapter: number; chapters: number; percent: number } }
+  | { kind: "plan"; text: string; evidence: { minutes: number; words_left: number; asked: boolean } }
+  | { kind: "time"; text: string; evidence: { words: number; minutes: number } };   // only in old briefings
 type Plan = { book_id: string; minutes: number; from_seq: number; to_seq: number; words: number;
   ends_chapter: boolean; chapter_title: string };
 type Today = {
   book: { id: string; title: string } | null;   // the open book, read last
   briefing: Briefing | null;                     // only when it still fits
+  hidden: boolean;                               // the reader hid it for today
   plan: Plan | null;                             // made today
   week: { days: boolean[]; minutes: number };    // last 7 local days, oldest first, today last
   connections: Connection[];                     // at most 1

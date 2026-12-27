@@ -3,25 +3,40 @@ from __future__ import annotations
 import json
 import logging
 import re
+import time
 import uuid
 from collections.abc import Callable, Iterator
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
 from typing import Any
 
 import httpx
 import psycopg
 import pytest
-from conftest import SUPABASE, FakeSarvam, Reader
+from conftest import ROOT, STORY, SUPABASE, FakeSarvam, Reader
 from pydantic import SecretStr
 from test_isolation import COMPANION
 
 from mitro.ai.retrieval import Passage
 from mitro.ai.validation import InvalidAnswer
-from mitro.companion.briefing import _spoken, check_brief, mp3_seconds
+from mitro.companion.assembly import (
+    MAX_SECONDS,
+    Facts,
+    build,
+    line_at,
+    sentences,
+    spoken_seconds,
+    spoken_title,
+)
+from mitro.companion.briefing import check_brief, mp3_seconds
 from mitro.companion.plan import minutes_in
 from mitro.companion.replies import choose_way
 from mitro.companion.telegram import Telegram
 from mitro.config import Settings
 
+SAVED = json.loads((ROOT / "docs/reports/final-eval.json").read_text(encoding="utf-8"))["outputs"][
+    "briefings"
+]
 LETTER = "In the morning Meera found a torn letter under the lamp."
 
 
@@ -60,6 +75,9 @@ def make(reader: Reader) -> dict[str, Any]:
     return reader.ok("POST", "/companion/briefing")
 
 
+PLAIN = ["place", "line", "progress", "plan"]  # Without the model, it is still a briefing.
+
+
 def kinds(briefing: dict[str, Any]) -> list[str]:
     return [p["kind"] for p in briefing["parts"]]
 
@@ -73,7 +91,7 @@ def test_a_briefing_proves_each_sentence(reader: Reader, sarvam: FakeSarvam, boo
     )
     sarvam.chat = [brief()]
     made = make(reader)
-    assert kinds(made) == ["place", "scene", "memory", "question"]
+    assert kinds(made) == ["place", "scene", "memory", "question", "plan"]
     by_kind = {p["kind"]: p for p in made["parts"]}
     assert by_kind["scene"]["evidence"]["quotes"][0]["quote"].startswith("Meera found a torn")
     assert by_kind["memory"]["evidence"] == {"memory_id": memory}
@@ -153,14 +171,15 @@ def test_a_bad_scene_is_never_spoken(
     reader: Reader, sarvam: FakeSarvam, book: str, bad: str
 ) -> None:
     sarvam.chat = [bad, bad]
-    assert kinds(make(reader)) == ["place"]
+    made = make(reader)
+    assert kinds(made) == PLAIN and made["story"] == "available"
 
 
 def test_a_service_failure_still_gives_the_place(
     reader: Reader, sarvam: FakeSarvam, book: str
 ) -> None:
     sarvam.fail["/v2/chat/completions"] = httpx.Response(400, json={})
-    assert kinds(make(reader)) == ["place"]
+    assert kinds(make(reader)) == PLAIN
 
 
 def test_the_model_never_sees_the_words_of_the_reader(
@@ -255,13 +274,374 @@ def test_no_open_book_has_no_briefing(reader: Reader) -> None:
     ],
 )
 def test_a_chapter_number_is_not_read_aloud(title: str, spoken: str) -> None:
-    assert _spoken(title) == spoken
+    assert spoken_title(title) == spoken
 
 
 def test_the_length_of_an_mp3_is_counted() -> None:
     frame = bytes([0xFF, 0xF3, 0x44, 0xC0]) + bytes(188)  # MPEG-2, 32 kbit/s, 24 kHz: 24 ms.
     assert mp3_seconds(frame[:96] * 100) == pytest.approx(2.4)
     assert mp3_seconds(b"not audio") is None
+
+
+def wish(reader: Reader, book: str | None = None, story: bool = False) -> dict[str, Any]:
+    body = {"story": story, **({"book_id": book} if book else {})}
+    return reader.ok("POST", "/companion/briefing", json=body)
+
+
+def part(briefing: dict[str, Any], kind: str) -> dict[str, Any]:
+    return next(p for p in briefing["parts"] if p["kind"] == kind)
+
+
+def days_pass(sql: Any, reader: Reader, days: int = 1) -> None:
+    """Everything that the companion made for this reader is some days older."""
+    for change in (
+        "briefings set local_date = local_date - %s, created_at = created_at - interval '1 day'",
+        "briefing_hides set local_date = local_date - %s",
+        "reading_plans set local_date = local_date - %s",
+        "briefing_scenes set claimed_at = claimed_at - make_interval(days => %s)",
+        "reading_progress set updated_at = updated_at - make_interval(days => %s)",
+    ):
+        sql(f"update {change} where reader_id = %s", days, reader.id)
+
+
+def paid(sarvam: FakeSarvam) -> int:
+    return len(sarvam.calls("/v2/chat/completions"))
+
+
+def test_a_new_reader_gets_a_true_briefing_without_the_model(
+    reader: Reader, sarvam: FakeSarvam
+) -> None:
+    book = reader.import_story()
+    reader.open(book)
+    reader.move(book, reader.passages(book)[1]["id"])
+    made = make(reader)
+    assert kinds(made) == PLAIN and made["story"] == "none" and paid(sarvam) == 0
+    line = part(made, "line")
+    assert line["evidence"]["quotes"][0]["quote"] in reader.passages(book)[1]["content"]
+    assert "chapter 1 of 3" in part(made, "progress")["text"]
+
+
+def test_the_next_morning_has_no_old_hook_and_costs_nothing(
+    reader: Reader, sarvam: FakeSarvam, book: str, sql: Any
+) -> None:
+    remember(reader, sarvam, book, "The lamp feels like a promise.", "Sees the lamp as a promise.")
+    before = paid(sarvam)
+    sarvam.chat = [brief()]
+    make(reader)
+    days_pass(sql, reader)
+    assert reader.ok("GET", "/companion/today")["briefing"] is None
+    second = make(reader)
+    assert kinds(second) == ["place", "scene", "progress", "plan"]
+    assert paid(sarvam) == before + 1
+    # After a week away, both can come back, with a welcome and no count of the days.
+    days_pass(sql, reader, 8)
+    third = make(reader)
+    assert kinds(third) == ["place", "scene", "memory", "question", "plan"]
+    assert part(third, "place")["text"].startswith("Welcome back")
+    assert not re.search(r"\d", part(third, "place")["text"])
+
+
+def test_reading_on_waits_for_a_wish_before_it_costs_again(
+    reader: Reader, sarvam: FakeSarvam, book: str
+) -> None:
+    sarvam.chat = [brief()]
+    assert make(reader)["story"] == "ready"
+    reader.read_to(book, "three mangoes")
+    second = make(reader)
+    assert kinds(second) == PLAIN and second["story"] == "available" and paid(sarvam) == 1
+    sarvam.chat = [brief()]
+    third = wish(reader, book, story=True)
+    assert third["story"] == "ready" and "question" not in kinds(third) and paid(sarvam) == 2
+    assert reader.ok("GET", "/companion/today")["briefing"]["id"] == third["id"]
+    assert wish(reader, book, story=True)["id"] == third["id"] and paid(sarvam) == 2
+
+
+def test_a_failed_scene_stops_after_three_tries(
+    reader: Reader, sarvam: FakeSarvam, book: str
+) -> None:
+    sarvam.chat = ["no"] * 20
+    make(reader)
+    for _ in range(4):
+        made = wish(reader, book, story=True)
+    assert paid(sarvam) == 6 and made["story"] == "none" and kinds(made) == PLAIN
+
+
+def test_a_used_up_budget_still_gives_a_briefing(
+    reader: Reader, sarvam: FakeSarvam, book: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    used = Settings(_env_file=None, supabase_url=SUPABASE, daily_spend_limit_inr=0)
+    monkeypatch.setattr(reader.client.app.state.sarvam, "settings", used)
+    made = make(reader)
+    assert kinds(made) == PLAIN and made["story"] == "available" and paid(sarvam) == 0
+    body = {"book_id": book, "story": True}
+    assert reader.request("POST", "/companion/briefing", json=body).status_code == 429
+    assert reader.request("POST", f"/companion/briefings/{made['id']}/audio").status_code == 429
+
+
+def test_two_requests_at_once_pay_once(reader: Reader, sarvam: FakeSarvam, book: str) -> None:
+    def slowly(prompt: str) -> str:
+        time.sleep(0.7)
+        return brief()
+
+    sarvam.chat = [slowly, slowly]
+    with ThreadPoolExecutor(3) as pool:
+        made = list(pool.map(lambda _: make(reader), range(3)))
+    assert paid(sarvam) == 1 and all(m["story"] == "ready" for m in made)
+    assert len({m["id"] for m in made}) == 1  # Each tab can still ask for the sound.
+    path = f"/companion/briefings/{reader.ok('GET', '/companion/today')['briefing']['id']}/audio"
+    with ThreadPoolExecutor(3) as pool:
+        sounds = list(pool.map(lambda _: reader.request("POST", path).content, range(3)))
+    assert sounds == [b"ID3audio"] * 3 and len(sarvam.calls("/text-to-speech")) == 1
+
+
+def test_a_new_daily_time_does_not_bring_an_old_question_back(
+    reader: Reader, sarvam: FakeSarvam, book: str, sql: Any
+) -> None:
+    sarvam.chat = [brief()]
+    first = make(reader)
+    assert part(first, "question")
+    reader.ok("PATCH", "/companion/settings", json={"daily_minutes": 5})
+    reader.read_to(book, "three mangoes")
+    sarvam.chat = [brief()]
+    assert "question" not in kinds(wish(reader, book, story=True))
+
+
+def test_sound_of_a_briefing_that_is_gone_is_not_given(
+    reader: Reader, sarvam: FakeSarvam, book: str, sql: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    sarvam.chat = [brief()]
+    path = f"/companion/briefings/{make(reader)['id']}/audio"
+    client = reader.client.app.state.sarvam
+    speak = client.synthesize
+
+    async def corrected_meanwhile(*args: Any) -> bytes:
+        sql("delete from briefings where reader_id = %s", reader.id)
+        return await speak(*args)
+
+    monkeypatch.setattr(client, "synthesize", corrected_meanwhile)
+    assert reader.request("POST", path).status_code == 404
+
+
+def test_a_tab_that_waited_for_failed_audio_does_not_pay_again(
+    reader: Reader, sarvam: FakeSarvam, book: str, sql: Any
+) -> None:
+    sarvam.chat = [brief()]
+    path = f"/companion/briefings/{make(reader)['id']}/audio"
+    sql("update briefings set audio_claimed_at = clock_timestamp() where reader_id = %s", reader.id)
+    with ThreadPoolExecutor(1) as pool:
+        waits = pool.submit(lambda: reader.request("POST", path).status_code)
+        time.sleep(1)
+        sql("update briefings set audio_claimed_at = null where reader_id = %s", reader.id)
+        assert waits.result() == 503
+    assert sarvam.calls("/text-to-speech") == []
+
+
+def test_failed_audio_can_be_asked_for_again(reader: Reader, sarvam: FakeSarvam, book: str) -> None:
+    sarvam.chat = [brief()]
+    path = f"/companion/briefings/{make(reader)['id']}/audio"
+    assert sarvam.calls("/text-to-speech") == []  # Nobody asked for sound yet.
+    sarvam.fail["/text-to-speech"] = httpx.Response(400, json={})
+    assert reader.request("POST", path).status_code == 503
+    assert part(reader.ok("GET", "/companion/today")["briefing"], "scene")
+    del sarvam.fail["/text-to-speech"]
+    assert reader.request("POST", path).content == b"ID3audio"
+
+
+def test_the_plan_uses_the_time_of_the_reader(
+    reader: Reader, sarvam: FakeSarvam, book: str
+) -> None:
+    sarvam.chat = [brief()]
+    first = part(make(reader), "plan")
+    assert first["evidence"]["minutes"] == 15 and "start the next one" in first["text"]
+    reader.ok("PATCH", "/companion/settings", json={"daily_minutes": 5})
+    assert part(make(reader), "plan")["evidence"]["minutes"] == 5
+    send(reader, book, "I only have ten minutes today")
+    asked = part(make(reader), "plan")
+    assert asked["evidence"]["asked"] and asked["evidence"]["minutes"] == 10
+    assert paid(sarvam) == 1  # The scene stayed.
+    assert "Basava" not in asked["text"] and "THREE" not in asked["text"]
+
+
+def test_each_open_book_has_its_own_briefing(reader: Reader, sarvam: FakeSarvam, book: str) -> None:
+    other = reader.import_story(STORY.replace("Lamp of Hampi", "Lamp of Badami"))
+    reader.read_to(other, "torn letter")
+    sarvam.chat = [brief(), brief()]
+    assert make(reader)["book_id"] == other
+    first = wish(reader, book)
+    assert first["book_id"] == book and first["story"] == "ready"
+    assert "Hampi" in part(first, "place")["text"]
+    today = reader.ok("GET", f"/companion/today?book_id={book}")
+    assert today["briefing"]["id"] == first["id"] and today["book"]["id"] == book
+    assert reader.ok("GET", "/companion/today")["book"]["id"] == other
+
+
+def test_a_corrected_memory_changes_the_briefing_for_free(
+    reader: Reader, sarvam: FakeSarvam, book: str
+) -> None:
+    memory = remember(
+        reader, sarvam, book, "The lamp feels like a promise.", "Sees the lamp as a promise."
+    )
+    sarvam.chat = [brief()]
+    make(reader)
+    before = paid(sarvam)
+    body = {"text": "I think the lamp is a warning.", "idempotency_key": uuid.uuid4().hex}
+    reader.ok("POST", f"/memories/{memory}/correction", json=body)
+    said = part(make(reader), "memory")
+    assert "warning" in said["text"] and "promise" not in said["text"]
+    assert said["evidence"]["memory_id"] != memory and paid(sarvam) == before
+    reader.ok("DELETE", f"/memories/{said['evidence']['memory_id']}")
+    assert "memory" not in kinds(make(reader)) and paid(sarvam) == before
+
+
+def test_a_hidden_briefing_stays_hidden_for_the_day(
+    reader: Reader, sarvam: FakeSarvam, book: str, sql: Any
+) -> None:
+    def hide(hidden: bool) -> None:
+        body = {"book_id": book, "hidden": hidden}
+        reader.ok("PUT", "/companion/briefing/hidden", json=body)
+
+    hide(True)
+    hide(True)
+    reader.read_to(book, "three mangoes")
+    assert reader.ok("GET", "/companion/today")["hidden"] is True
+    hide(False)
+    assert reader.ok("GET", "/companion/today")["hidden"] is False
+    hide(True)
+    days_pass(sql, reader)
+    assert reader.ok("GET", "/companion/today")["hidden"] is False
+
+
+def test_another_reader_reaches_nothing_of_a_briefing(
+    reader: Reader, sarvam: FakeSarvam, book: str, new_reader: Callable[[], Reader], sql: Any
+) -> None:
+    sarvam.chat = [brief()]
+    made, stranger = make(reader), new_reader()
+    audio = stranger.request("POST", f"/companion/briefings/{made['id']}/audio")
+    assert audio.status_code == 404 and sarvam.calls("/text-to-speech") == []
+    body: dict[str, Any] = {"book_id": book}
+    assert stranger.request("POST", "/companion/briefing", json=body).status_code == 409
+    assert stranger.ok("GET", f"/companion/today?book_id={book}")["briefing"] is None
+    hide = {"book_id": book, "hidden": True}
+    assert stranger.request("PUT", "/companion/briefing/hidden", json=hide).status_code == 409
+    owners = sql("select distinct reader_id from briefing_scenes where book_id = %s", book)
+    assert [str(row["reader_id"]) for row in owners] == [str(reader.id)]
+
+
+def test_a_word_that_the_reader_read_after_a_jump_opens_the_scene(
+    reader: Reader, sarvam: FakeSarvam, book: str
+) -> None:
+    last = reader.passages(book)[-1]
+    reader.move(book, last["id"], "jump")
+    sarvam.chat = [brief()]
+    first = make(reader)
+    assert "grandfather" not in json.dumps(first)
+    title = reader.ok("GET", f"/books/{book}")["chapters"][-1]["title"]
+    assert title not in json.dumps(first)  # A title can tell the story too.
+    assert part(first, "place")["evidence"]["chapter_title"].startswith("Chapter ")
+    reader.move(book, last["id"], "marked_read")
+    assert reader.ok("GET", "/companion/today")["briefing"] is None
+
+
+# The words around the scene ----------------------------------------------------------------
+
+FACTS = Facts(
+    title="The Lamp", seq=40, furthest=40, days_away=0, chapter_title="CHAPTER II. The Pool",
+    chapter=2, chapters=12, passages=400, words_left=900, minutes=15,
+)  # fmt: skip
+
+
+@pytest.mark.parametrize(
+    ("words", "minutes", "chapter", "says"),
+    [
+        (2700, 15, 2, "In about 15 minutes you can finish this chapter."),
+        (900, 15, 2, "In about 5 minutes you can finish this chapter and start the next one."),
+        (900, 15, 12, "In about 5 minutes you can finish the book."),
+        (0, 15, 2, "With 15 minutes, you can start the next chapter."),
+        (5400, 15, 2, "about 30 minutes left. With 15 minutes, you can read about half of it."),
+        (60000, 5, 2, "With 5 minutes, you can read a part of it."),
+    ],
+)
+def test_the_plan_fits_the_time(words: int, minutes: int, chapter: int, says: str) -> None:
+    facts = replace(FACTS, words_left=words, minutes=minutes, chapter=chapter)
+    assert build(facts, "en")[0][-1]["text"].endswith(says)
+
+
+@pytest.mark.parametrize("language", ["en", "kn", "hi"])
+def test_a_long_briefing_is_cut_in_order_and_never_too_long(language: str) -> None:
+    long = "Meera carried the lamp up the steps of the temple before the evening rain came. "
+    quotes = [{"seq": 1, "quote": "a"}, {"seq": 2, "quote": "b"}]
+    scene = {"scene": (long + long).strip(), "quotes": quotes, "question": "Who lit the lamp?"}
+    note = {"id": uuid.uuid4(), "said": "You noted: “" + "The lamp is a promise. " * 8 + "”"}
+    parts, used = build(replace(FACTS, scene=scene, note=note), language)
+    assert spoken_seconds(parts, language) <= MAX_SECONDS
+    assert [p["kind"] for p in parts][:3] == ["place", "scene", "memory"] and used == note["id"]
+    assert len(parts[1]["evidence"]["quotes"]) == 1
+    assert parts[-1]["kind"] == "plan"
+
+
+def test_a_short_title_does_not_end_a_sentence() -> None:
+    assert sentences("Mr. Darcy left. She laughed.") == ["Mr. Darcy left.", "She laughed."]
+    assert len(sentences("Why does Mr. Darcy refuse to dance?")) == 1
+    said = "Mr. Darcy refuses to dance with Elizabeth. " + "She laughs with her friend. " * 12
+    scene = {"scene": said.strip(), "quotes": [{"seq": 1, "quote": "a"}], "question": "Why?"}
+    note = {"id": uuid.uuid4(), "said": "You noted: “I would laugh too.”"}
+    parts, _ = build(replace(FACTS, scene=scene, note=note), "en")
+    assert parts[1]["text"] == "Mr. Darcy refuses to dance with Elizabeth."
+
+
+@pytest.mark.parametrize("language", ["en", "kn", "hi"])
+def test_a_scene_that_cannot_be_cut_gives_its_place_to_the_line(language: str) -> None:
+    scene = {"scene": "word " * 83 + "end.", "quotes": [], "question": "Who " + "x" * 190 + "?"}
+    line = {"seq": 40, "quote": "The lamp was still warm when Meera came back to the temple steps."}
+    parts, _ = build(replace(FACTS, scene=scene, line=line), language)
+    assert spoken_seconds(parts, language) <= MAX_SECONDS
+    assert [p["kind"] for p in parts] == ["place", "line", "plan"]
+
+
+def test_a_begun_plan_tells_only_what_is_left() -> None:
+    plan = {"minutes": 15, "words": 2700, "ends_chapter": True}
+    parts, _ = build(replace(FACTS, plan=plan, plan_left={"minutes": 3, "words": 500}), "en")
+    assert "about 500 words" in parts[-1]["text"] and "3 minutes" in parts[-1]["text"]
+    assert parts[-1]["evidence"]["minutes"] == 15
+
+
+def test_a_line_with_its_own_marks_has_no_second_pair() -> None:
+    line = {"seq": 3, "quote": "“Who are you?” said the Caterpillar."}
+    assert build(replace(FACTS, line=line), "en")[0][1]["text"].endswith(f"says: {line['quote']}")
+
+
+@pytest.mark.parametrize(
+    ("content", "quote"),
+    [
+        ("“Who are you?” said the Caterpillar. " + "It was not a good start. " * 12, None),
+        ("Mr. " + "word " * 100, None),
+        ("Short line", "Short line"),
+    ],
+)
+def test_the_line_at_the_place_is_an_exact_quotation(content: str, quote: str | None) -> None:
+    found = line_at(3, content)["quote"]
+    assert found in content and 10 <= len(found) <= 200 and quote in (None, found)
+
+
+@pytest.mark.parametrize("case", SAVED, ids=[c["id"] for c in SAVED])
+def test_the_saved_real_scenes_fit_the_new_briefing(case: dict[str, Any]) -> None:
+    """The ten briefings of the last paid run, built again without a call."""
+    old = {p["kind"]: p for p in case["parts"]}
+    language = case["language"]
+    scene = {
+        "scene": old["scene"]["text"],
+        "quotes": old["scene"]["evidence"]["quotes"],
+        "question": old["question"]["text"],
+    }
+    note = {"id": uuid.uuid4(), "said": old["memory"]["text"]} if "memory" in old else None
+    title = {"alice": "Alice's Adventures in Wonderland", "home": "The Home and the World"}
+    chapter = old["place"]["evidence"]["chapter_title"]
+    facts = replace(FACTS, title=title[case["book"]], chapter_title=chapter, scene=scene)
+    parts, _ = build(replace(facts, note=note), language)
+    assert 20 <= spoken_seconds(parts, language) <= MAX_SECONDS
+    assert {"place", "scene", "question", "plan"} <= {p["kind"] for p in parts}
+    again, _ = build(replace(facts, ask=False), language)
+    assert 15 <= spoken_seconds(again, language) <= MAX_SECONDS
 
 
 # Replies and plans ----------------------------------------------------------------------
@@ -530,10 +910,14 @@ def test_the_bot_token_is_not_logged(
     assert "api.telegram.org" not in caplog.text
 
 
-def test_a_burst_of_requests_cannot_pass_the_limit(reader: Reader, sql: Any, book: str) -> None:
+def test_a_burst_of_requests_cannot_pass_the_limit(
+    reader: Reader, sarvam: FakeSarvam, sql: Any, book: str
+) -> None:
     sql("insert into paid_starts select %s, clock_timestamp() from generate_series(1, 30)",
         reader.id)  # fmt: skip
-    assert reader.request("POST", "/companion/briefing").status_code == 429
+    body = {"story": True}
+    assert reader.request("POST", "/companion/briefing", json=body).status_code == 429
+    assert kinds(make(reader)) == PLAIN and paid(sarvam) == 0
 
 
 def test_an_old_code_does_nothing(reader: Reader, telegram: FakeTelegram, sql: Any) -> None:
@@ -542,6 +926,16 @@ def test_an_old_code_does_nothing(reader: Reader, telegram: FakeTelegram, sql: A
         " where reader_id = %s", reader.id)  # fmt: skip
     update(reader, chat_id(), text=f"/start {code}")
     assert reader.ok("GET", "/companion/settings")["telegram"]["linked"] is False
+
+
+def test_a_hidden_briefing_is_not_sent(
+    reader: Reader, sarvam: FakeSarvam, telegram: FakeTelegram, book: str, sql: Any
+) -> None:
+    link(reader, chat_id())
+    due(sql, reader)
+    reader.ok("PUT", "/companion/briefing/hidden", json={"book_id": book, "hidden": True})
+    assert run_tick(reader)["sent"] == 0
+    assert paid(sarvam) == 0 and sarvam.calls("/text-to-speech") == []
 
 
 def test_a_due_briefing_is_sent_once(
@@ -761,9 +1155,11 @@ def test_a_stranger_cannot_touch_the_companion(
     refresh(reader)
     connection = reader.ok("GET", "/connections")[0]["id"]
     sarvam.chat = ["bad", "bad"]
-    briefing = make(reader)["id"]
     send(reader, two_books[0], "I have ten minutes")
     reader.ok("PATCH", "/companion/settings", json={"daily_minutes": 20})
+    briefing = make(reader)["id"]
+    hide = {"book_id": two_books[0], "hidden": True}
+    reader.ok("PUT", "/companion/briefing/hidden", json=hide)
     link(reader, chat_id())
     reader.ok("POST", "/companion/telegram/link")
     sql("insert into deliveries (reader_id, channel, local_date, status)"
