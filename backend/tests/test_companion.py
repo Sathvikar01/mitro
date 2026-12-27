@@ -827,7 +827,7 @@ def test_sent_messages_do_not_block_other_readers(
     broken.ok("PATCH", "/companion/settings", json={"push_enabled": True})
     sql("insert into telegram_links values (%s, %s)", broken.id, chat_id())
     sql("update companion_settings set timezone = 'Mars/Base' where reader_id = %s", broken.id)
-    claimed = [sql("select reader from app.claim_deliveries(2)") for _ in range(3)]
+    claimed = [sql("select reader from app.claim_messages(2)") for _ in range(3)]
     ours = {str(row["reader"]) for rows in claimed for row in rows}
     assert {str(one.id) for one in readers} <= ours
     assert str(broken.id) not in ours
@@ -948,8 +948,7 @@ def test_a_failed_send_never_becomes_two(
         "update reading_progress set completed_at = now() where reader_id = %s",
         "update companion_settings set brief_at = brief_at + interval '30 minutes'"
         " where reader_id = %s",
-        "insert into deliveries (reader_id, channel, local_date, status) select %s, 'telegram',"
-        " current_date - n, 'sent' from generate_series(3, 6) as n",
+        "update reading_progress set updated_at = now() - interval '2 days' where reader_id = %s",
     ],
 )
 def test_no_message_without_a_reason(

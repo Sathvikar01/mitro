@@ -167,6 +167,12 @@ def _shorter(part: dict[str, Any]) -> dict[str, Any]:
     return _part("scene", said[0], {"quotes": quotes})
 
 
+def place_and_time(facts: Facts, language: str) -> str:
+    """Two sentences for a short message: where the reader stopped, and how far their time goes."""
+    place = _place(replace(facts, days_away=0), language)
+    return f"{place['text']} {_time(facts, language)['text']}"
+
+
 def _place(facts: Facts, language: str) -> dict[str, Any]:
     chapter = spoken_title(facts.chapter_title)
     wording = _BACK if facts.days_away >= LONG_ABSENCE_DAYS else _PLACE

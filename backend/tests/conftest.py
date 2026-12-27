@@ -539,8 +539,8 @@ def run_tick(reader: Reader) -> dict[str, int]:
     ).json()
 
 
-def due(sql: Any, reader: Reader) -> None:
-    """The reader's hour is now, and the last reading was yesterday."""
+def morning(sql: Any, reader: Reader) -> None:
+    """The reader's hour is now, in a time zone where it is day."""
     sql(
         "update companion_settings set timezone = (select name from pg_timezone_names where"
         " (now() at time zone name)::time between '09:00' and '20:00' and name like 'Etc/%%'"
@@ -548,8 +548,33 @@ def due(sql: Any, reader: Reader) -> None:
     sql(
         "update companion_settings set brief_at = date_trunc('minute', (now() at time zone"
         " timezone) - interval '5 minutes')::time where reader_id = %s", reader.id)  # fmt: skip
+
+
+def due(sql: Any, reader: Reader) -> None:
+    """The reader's hour is now, and the last reading was yesterday."""
+    morning(sql, reader)
     sql("update reading_progress set updated_at = now() - interval '1 day' where reader_id = %s",
         reader.id)  # fmt: skip
+
+
+def next_day(sql: Any, reader: Reader, days: int = 1) -> None:
+    """Everything of this reader is some days older, and it is the hour of the message again."""
+    old = "make_interval(days => %s)"
+    for change in (
+        f"reading_progress set updated_at = updated_at - {old}",
+        f"reading_sessions set started_at = started_at - {old}, ended_at = ended_at - {old},"
+        f" last_activity_at = last_activity_at - {old}",
+        f"highlights set created_at = created_at - {old}",
+        f"briefing_scenes set claimed_at = claimed_at - {old}",
+        "briefings set local_date = local_date - %s",
+        "briefing_hides set local_date = local_date - %s",
+        "reading_plans set local_date = local_date - %s",
+        # In two steps, or a day meets the row of the day before.
+        f"deliveries set local_date = local_date - 5000, created_at = created_at - {old}",
+        "deliveries set local_date = local_date + 5000 - %s",
+    ):
+        sql(f"update {change} where reader_id = %s", *[days] * change.count("%s"), reader.id)
+    morning(sql, reader)
 
 
 __all__ = ["STORY", "CallLog", "FakeSarvam", "FakeTelegram", "Reader", "make_token", "reply"]

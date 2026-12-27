@@ -126,19 +126,15 @@ async def make_briefing(
         return await _save(conn, await _need_day(conn, reader_id, day.book["id"]))
 
 
-async def _save(conn: Connection, day: Day) -> dict[str, Any]:
+async def facts_of(conn: Connection, day: Day) -> Facts:
+    """The place, the progress and the time of the reader. No scene and no memory."""
     book = day.book
-    passages = await _scene(conn, book["id"], day.place)
-    state = await _scene_state(conn, day, passages)
     where = await _where(conn, book["id"], book["current_seq"])
-    notes = await _memories(conn, day, passages)
-    scene = state["content"]
     plan = await get_plan(conn, day.reader, book["id"], day.date)
-    # After a jump the reader stands at another place than the last line that they read.
-    here = passages and book["current_seq"] == day.place
-    if not here:  # The title of a chapter that is not read can tell the story.
+    if book["current_seq"] != day.place:
+        # After a jump. The title of a chapter that is not read can tell the story.
         where = {**where, "chapter_title": f"Chapter {where['chapter']}"}
-    facts = Facts(
+    return Facts(
         title=book["title"],
         seq=book["current_seq"],
         furthest=book["furthest_seq"],
@@ -147,6 +143,19 @@ async def _save(conn: Connection, day: Day) -> dict[str, Any]:
         minutes=day.minutes,
         plan=plan,
         plan_left=await plan_left(conn, plan, book["current_seq"]) if plan else None,
+    )
+
+
+async def _save(conn: Connection, day: Day) -> dict[str, Any]:
+    book = day.book
+    passages = await _scene(conn, book["id"], day.place)
+    state = await _scene_state(conn, day, passages)
+    notes = await _memories(conn, day, passages)
+    scene = state["content"]
+    # After a jump the reader stands at another place than the last line that they read.
+    here = passages and book["current_seq"] == day.place
+    facts = replace(
+        await facts_of(conn, day),
         scene=scene,
         ask=scene is not None and not await _was_asked(conn, day, scene["question"]),
         line=line_at(passages[-1].seq, passages[-1].content) if here else None,
