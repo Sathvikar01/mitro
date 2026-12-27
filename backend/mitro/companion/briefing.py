@@ -18,10 +18,10 @@ from uuid import UUID
 from psycopg.types.json import Jsonb
 
 from mitro.ai import retrieval
-from mitro.ai.answers import enforce_limits
+from mitro.ai.limits import enforce_limits
 from mitro.ai.prompts import BRIEF_PROMPT, brief_system_prompt
 from mitro.ai.retrieval import Passage
-from mitro.ai.sarvam import CallLog, SarvamClient, SarvamError
+from mitro.ai.sarvam import HOLD_SCENE, TTS_PER_CHARACTER, CallLog, SarvamClient, SarvamError
 from mitro.ai.validation import (
     CitedQuote,
     InvalidAnswer,
@@ -236,34 +236,35 @@ _KEY = "reader_id = %s and book_id = %s and place = %s and language = %s and pro
 
 async def _scene_state(conn: Connection, day: Day, passages: list[Passage]) -> dict[str, Any]:
     """The saved scene of this place, or whether one may be written now."""
+    # One statement: between two of them, another request could claim the place. Then this request
+    # would see the claim only in the sum, and would not wait for the scene.
     row = await (
         await conn.execute(
-            f"select state, content, attempts, (claimed_at at time zone %s)::date = %s as today,"
-            " claimed_at > now() - make_interval(secs => %s) as fresh"
-            f" from briefing_scenes where {_KEY}",
-            (day.timezone, day.date, CLAIM_SECONDS, *day.scene_key),
+            "select one.*, spent.* from (select coalesce(sum(attempts), 0)::int as tries,"
+            "  coalesce(bool_or(book_id = %s), false) as this_book from briefing_scenes"
+            "  where reader_id = %s and (claimed_at at time zone %s)::date = %s) as spent"
+            " left join (select state, content, attempts,"
+            "  (claimed_at at time zone %s)::date = %s as today,"
+            "  claimed_at > now() - make_interval(secs => %s) as fresh"
+            f"  from briefing_scenes where {_KEY}) as one on true",
+            (
+                day.book["id"], day.reader, day.timezone, day.date,
+                day.timezone, day.date, CLAIM_SECONDS, *day.scene_key,
+            ),
         )
-    ).fetchone()
-    spent = await (
-        await conn.execute(
-            "select coalesce(sum(attempts), 0)::int as tries,"
-            " coalesce(bool_or(book_id = %s), false) as this_book from briefing_scenes"
-            " where reader_id = %s and (claimed_at at time zone %s)::date = %s",
-            (day.book["id"], day.reader, day.timezone, day.date),
-        )
-    ).fetchone()
-    assert spent is not None
+    ).fetchone()  # fmt: skip
+    assert row is not None  # Without a scene for this place, `state` is null.
     worth = sum(len(p.content.split()) for p in passages) >= MIN_SCENE_WORDS
-    busy = row is not None and row["state"] == "writing" and row["fresh"]
-    tired = row is not None and row["today"] and row["attempts"] >= MAX_TRIES and not busy
-    may = worth and spent["tries"] < MAX_EACH_DAY and not tired
-    if row and row["state"] == "ready":
+    busy = row["state"] == "writing" and row["fresh"]
+    tired = row["today"] and row["attempts"] >= MAX_TRIES and not busy
+    may = worth and row["tries"] < MAX_EACH_DAY and not tired
+    if row["state"] == "ready":
         return {"content": row["content"], "story": "ready", "written_today": True}
     return {
         "content": None,
         "story": "available" if may else "none",
         # A second request at the same moment waits for the first. It does not go on without it.
-        "written_today": spent["this_book"] and not (row and row["state"] == "writing"),
+        "written_today": row["this_book"] and row["state"] != "writing",
     }
 
 
@@ -271,10 +272,10 @@ async def _write_scene(
     db: Database, sarvam: SarvamClient, day: Day, passages: list[Passage]
 ) -> None:
     """Claim the place, then write. One request pays; another one waits for its result."""
-    claim = await _claim(db, sarvam, day, passages)
+    log = CallLog()
+    claim = await _claim(db, sarvam, day, passages, log)
     if claim is None:
         return await _wait(db, day)
-    log = CallLog()
     content: dict[str, Any] | None = None
     try:
         checked = await _write(db, sarvam, log, day.reader, day.book, day.language, passages)
@@ -298,7 +299,7 @@ async def _write_scene(
 
 
 async def _claim(
-    db: Database, sarvam: SarvamClient, day: Day, passages: list[Passage]
+    db: Database, sarvam: SarvamClient, day: Day, passages: list[Passage], log: CallLog
 ) -> datetime | None:
     async with db.reader_tx(day.reader) as conn:
         fresh = await conn.execute(
@@ -309,8 +310,9 @@ async def _claim(
         if await fresh.fetchone():
             return None
         # This takes a lock for the reader, so two claims stand in a line until the commit.
-        await enforce_limits(conn, day.reader, sarvam)
+        await enforce_limits(conn, day.reader, sarvam, log, HOLD_SCENE)
         if (await _scene_state(conn, day, passages))["story"] != "available":
+            await log.settle(conn)
             return None  # A request before this one in the line used the last try of the day.
         row = await (
             await conn.execute(
@@ -325,7 +327,10 @@ async def _claim(
                 (*day.scene_key, day.timezone, day.date, CLAIM_SECONDS),
             )
         ).fetchone()
-        return row["claimed_at"] if row else None
+        if row is None:
+            await log.settle(conn)
+            return None
+        return row["claimed_at"]
 
 
 async def _wait(db: Database, day: Day) -> None:
@@ -552,10 +557,10 @@ async def speak_briefing(
 ) -> bytes:
     """The audio of one saved briefing. It is made once, only when somebody asks for it, and it is
     deleted with the briefing."""
-    row = await _claim_audio(db, sarvam, reader_id, briefing_id)
+    log = CallLog()
+    row = await _claim_audio(db, sarvam, reader_id, briefing_id, log)
     if row["audio"]:
         return bytes(row["audio"])
-    log = CallLog()
     audio: bytes | None = None
     try:
         audio = await sarvam.synthesize(spoken_text(row["parts"]), row["language"], log)
@@ -581,7 +586,7 @@ _NO_AUDIO = ApiError(503, "speech_unavailable", "Audio is not available now. Rea
 
 
 async def _claim_audio(
-    db: Database, sarvam: SarvamClient, reader_id: UUID, briefing_id: UUID
+    db: Database, sarvam: SarvamClient, reader_id: UUID, briefing_id: UUID, log: CallLog
 ) -> dict[str, Any]:
     """The saved audio, or the right to make it. A second tab waits for the first, and when that
     one fails, only a new press of the button pays again."""
@@ -603,7 +608,8 @@ async def _claim_audio(
             if waited and not row["busy"]:
                 break
             if not row["busy"]:
-                await enforce_limits(conn, reader_id, sarvam)
+                characters = sum(len(part["text"]) + 1 for part in row["parts"])
+                await enforce_limits(conn, reader_id, sarvam, log, characters * TTS_PER_CHARACTER)
                 claim = await (
                     await conn.execute(
                         "update briefings set audio_claimed_at = clock_timestamp() where id = %s"

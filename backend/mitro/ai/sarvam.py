@@ -5,8 +5,10 @@ from __future__ import annotations
 import asyncio
 import base64
 import binascii
+import re
 import time
 from dataclasses import dataclass, field
+from math import inf
 from typing import Any, Literal
 from uuid import UUID, uuid4
 
@@ -20,6 +22,9 @@ Service = Literal["chat", "stt", "tts", "translate", "embedding"]
 BCP47 = {"en": "en-IN", "kn": "kn-IN", "hi": "hi-IN"}
 VOICE = {"en": "chandrika_en_stories", "kn": "chaitra_kn_narration", "hi": "ishita_hi_edtech"}
 MAX_ATTEMPTS = 2
+MAX_SECONDS = 30.0  # For one try.
+MIN_SECONDS = 1.0  # With less time left, a call cannot end in time and is not started.
+VECTOR_SIZE = 768  # As in the database.
 _RETRY_STATUS = frozenset((408, 429, 500, 502, 503, 504))
 
 # INR, pay-as-you-go, without GST. Source: docs.sarvam.ai/api/pricing on 2026-12-25.
@@ -30,6 +35,16 @@ EMBEDDING_PER_TOKEN = 2 / 1_000_000
 STT_PER_SECOND = 0.49 / 60
 TTS_PER_CHARACTER = 2 / 1000
 TRANSLATE_PER_CHARACTER = 2 / 1000
+
+# What one request holds before it starts, in INR. Each is above the normal cost of all its calls.
+# The longest path of an answer has four long calls: the answer, its correction, the wider search
+# and the answer without notes. With about 5,000 tokens in and 1,100 out for each, that is 0.31.
+# The small calls for the notes and the vectors add less than 0.05.
+HOLD_ANSWER = 0.4
+HOLD_SCENE = 0.05
+HOLD_CONNECTION = 0.1
+HOLD_MEMORY = 0.1
+HOLD_ONE_VECTOR = 0.002
 
 
 class SarvamError(Exception):
@@ -47,6 +62,11 @@ class CallLog:
 
     request_id: UUID = field(default_factory=uuid4)
     rows: list[dict[str, Any]] = field(default_factory=list)
+    # When the request must end, on the clock of `time.monotonic`. None: it can take its time.
+    ends_at: float | None = None
+
+    def seconds_left(self) -> float:
+        return inf if self.ends_at is None else self.ends_at - time.monotonic()
 
     def add(self, **row: Any) -> dict[str, Any]:
         self.rows.append(row)
@@ -65,6 +85,11 @@ class CallLog:
                 f"insert into model_calls ({columns}) values ({marks})", list(values.values())
             )
         self.rows.clear()
+        await self.settle(conn)
+
+    async def settle(self, conn: Connection) -> None:
+        """The request pays nothing more. What it held is free again for others."""
+        await conn.execute("select app.settle_payment(%s)", (self.request_id,))
 
 
 @dataclass(frozen=True, slots=True)
@@ -79,7 +104,7 @@ class SarvamClient:
         self.settings = settings
         self.http = http or httpx.AsyncClient(
             base_url=settings.sarvam_base_url,
-            timeout=httpx.Timeout(30, connect=5),
+            timeout=httpx.Timeout(MAX_SECONDS, connect=5),
             headers={"api-subscription-key": settings.sarvam_api_key.get_secret_value()},
         )
 
@@ -199,11 +224,11 @@ class SarvamClient:
         )
         tokens = (data.get("usage") or {}).get("total_tokens") or 0
         row.update(input_tokens=tokens, cost_inr=tokens * EMBEDDING_PER_TOKEN)
-        items = sorted(data.get("data") or [], key=lambda item: item["index"])
-        if len(items) != len(texts):
-            row.update(status="invalid_output", error_code="wrong_vector_count")
-            raise SarvamError("embedding", "wrong_vector_count")
-        return [item["embedding"] for item in items]
+        vectors = _vectors(data.get("data"))
+        if len(vectors) != len(texts):
+            row.update(status="invalid_output", error_code="bad_vectors")
+            raise SarvamError("embedding", "bad_vectors")
+        return vectors
 
     async def _post(
         self,
@@ -217,40 +242,72 @@ class SarvamClient:
     ) -> tuple[dict[str, Any], dict[str, Any]]:
         code = "unknown"
         for attempt in range(1, MAX_ATTEMPTS + 1):
+            seconds = min(MAX_SECONDS, log.seconds_left())
+            if seconds < MIN_SECONDS:
+                raise SarvamError(service, "out_of_time")
             started = time.monotonic()
             response: httpx.Response | None = None
+            timeout = httpx.Timeout(seconds, connect=min(5, seconds))
             try:
-                response = await self.http.post(path, **request)
+                # The limit of httpx is for each read, so a slow reply could pass it many times.
+                async with asyncio.timeout(seconds):
+                    response = await self.http.post(path, timeout=timeout, **request)
                 body = response.json()
                 code = "ok" if response.is_success else _error_code(body, response.status_code)
-            except httpx.TimeoutException:
+                if code == "ok" and not isinstance(body, dict):
+                    code = "bad_response"
+            except (httpx.TimeoutException, TimeoutError):
                 code = "timeout"
             except httpx.HTTPError:
                 code = "network"
             except ValueError:
                 code = "bad_response"
-            row = log.add(
-                service=service,
-                model=model,
-                prompt_version=prompt_version,
-                attempt=attempt,
-                status="ok" if code == "ok" else "error",
-                error_code=None if code == "ok" else code,
-                latency_ms=round((time.monotonic() - started) * 1000),
-            )
-            if code == "ok" and isinstance(body, dict):
+            except asyncio.CancelledError:  # Our own time limit, for example of the note check.
+                code = "stopped"
+                raise
+            finally:
+                row = log.add(
+                    service=service,
+                    model=model,
+                    prompt_version=prompt_version,
+                    attempt=attempt,
+                    status="ok" if code == "ok" else "error",
+                    error_code=None if code == "ok" else code,
+                    latency_ms=round((time.monotonic() - started) * 1000),
+                )
+            if code == "ok":
                 return body, row
             retryable = response is None or response.status_code in _RETRY_STATUS
-            if attempt == MAX_ATTEMPTS or not retryable:
+            # A slow translation can still be billed. It is the dearest call, so it is not repeated.
+            if code == "timeout" and service == "translate":
                 break
-            await asyncio.sleep(_retry_delay(response))
+            delay = _retry_delay(response)
+            if attempt == MAX_ATTEMPTS or not retryable or log.seconds_left() < delay + MIN_SECONDS:
+                break
+            await asyncio.sleep(delay)
         raise SarvamError(service, code)
 
 
+def _vectors(items: Any) -> list[list[float]]:
+    """The vectors in the order of the texts. An item with another shape does not count."""
+    good = [
+        (item["index"], item["embedding"])
+        for item in (items if isinstance(items, list) else [])
+        if isinstance(item, dict)
+        and isinstance(item.get("index"), int)
+        and isinstance(item.get("embedding"), list)
+        and len(item["embedding"]) == VECTOR_SIZE
+        and all(isinstance(x, int | float) for x in item["embedding"])
+    ]
+    return [vector for _, vector in sorted(good, key=lambda item: item[0])]
+
+
 def _error_code(body: Any, status: int) -> str:
+    """The code goes to the log, so only a name such as `invalid_api_key_error` passes."""
     error = body.get("error") if isinstance(body, dict) else None
     code = error.get("code") if isinstance(error, dict) else None
-    return str(code)[:80] if code else f"http_{status}"
+    known = isinstance(code, str) and re.fullmatch(r"[a-z]+(_[a-z]+){1,5}", code)
+    return code if known and len(code) <= 60 else f"http_{status}"
 
 
 def _retry_delay(response: httpx.Response | None) -> float:

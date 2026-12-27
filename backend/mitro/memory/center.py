@@ -5,8 +5,8 @@ from __future__ import annotations
 import logging
 from uuid import UUID
 
-from mitro.ai.answers import enforce_limits
-from mitro.ai.sarvam import CallLog, SarvamClient
+from mitro.ai.limits import enforce_limits
+from mitro.ai.sarvam import HOLD_ONE_VECTOR, CallLog, SarvamClient
 from mitro.db import Database
 from mitro.errors import ApiError
 from mitro.memory import writer
@@ -35,7 +35,7 @@ async def correct(
     log = CallLog()
     try:
         async with db.reader_tx(reader_id) as conn:
-            await enforce_limits(conn, reader_id, sarvam)
+            await enforce_limits(conn, reader_id, sarvam, log, HOLD_ONE_VECTOR)
         vector = (await embed_texts(sarvam, log, [text]))[0]
     except ApiError:
         vector = None  # A correction always works. Without a vector it is found by its words.

@@ -73,7 +73,7 @@ These checks show that the rules hold. They do not show that the links are usefu
 
 | Check | Result |
 |---|---|
-| Backend tests | 497 of 497 pass |
+| Backend tests, with PR #25 and Phase 7 | 527 of 527 pass |
 | Web format, lint, types, 36 tests, build | pass |
 | Browser walk with a fake model, desktop and phone | 16 of 16 steps pass on each |
 | Migration and its rollback, two times on a small copy of the table | pass |
@@ -99,8 +99,7 @@ number of an answer, so a wrong reason beside a clear number still counts.
 - The patterns are English. A book in another language gives no link.
 - Most looks will end with nothing. The page says so.
 - A preface inside a book file counts as text of the book.
-- The daily limit is checked before the call as before. PR #25 holds the cost first, and both change that line in
-  `connections.py`: keep `enforce_limits(conn, reader_id, sarvam, log, HOLD_CONNECTION)`.
+- The cost of the look is held before the call (PR #25).
 
 ## What would settle it
 

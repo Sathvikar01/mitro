@@ -104,6 +104,16 @@ class Citation(_Payload):
     quote: str
 
 
+class AnswerTrace(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    request_id: UUID  # Finds the calls in `model_calls`, with their cost, time and errors.
+    route: str
+    asks: Literal["book", "mine", "both"] | None  # None: no sign, so the model was not asked.
+    steps: list[str]
+    seen: list[int]  # `seq` of the passages that the model could see.
+
+
 class ExplanationGenerated(_Payload):
     event_type: Literal["EXPLANATION_GENERATED"] = "EXPLANATION_GENERATED"
     question_event_id: UUID
@@ -117,6 +127,8 @@ class ExplanationGenerated(_Payload):
     attempts: int = Field(ge=0)
     # The reader's own earlier words next to the answer. Only ids, so a deletion reaches them.
     own_event_ids: list[UUID] = Field(default_factory=list)
+    # How the answer was made. Only ids, numbers and names of steps, never words of the reader.
+    trace: AnswerTrace | None = None
 
 
 class ReflectionRecorded(_Payload):

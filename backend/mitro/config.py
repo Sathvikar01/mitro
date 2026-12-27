@@ -2,8 +2,9 @@ from __future__ import annotations
 
 from functools import lru_cache
 from pathlib import Path
+from uuid import UUID
 
-from pydantic import SecretStr
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -31,6 +32,9 @@ class Settings(BaseSettings):
     minute_call_limit: int = 30
     # All readers together, in 24 hours.
     daily_spend_limit_inr: float = 200
+    # A part of that sum that only one demo account can use. Off while there is no account.
+    demo_reader_id: UUID | None = None
+    demo_reserve_inr: float = Field(default=0, ge=0)
     # Off: nothing new is remembered, and answers do not use memories. The Memory page still works.
     memory_enabled: bool = True
 

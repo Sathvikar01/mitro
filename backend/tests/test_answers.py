@@ -1,11 +1,22 @@
 from __future__ import annotations
 
+import asyncio
+import contextlib
+import json
+import logging
+import time
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
 import httpx
+import psycopg
 import pytest
 from conftest import STORY, FakeSarvam, Reader, reply
+
+from mitro.ai import answers, retrieval
+from mitro.ai.sarvam import CallLog, SarvamClient, SarvamError
+from mitro.config import Settings
 
 KANNADA = "ವಿದ್ಯುತ್ ಹೋದ ಕಾರಣ ಮೆಟ್ಟಿಲುಗಳು ಕತ್ತಲಾಗಿದ್ದವು, ಆದ್ದರಿಂದ ಮೀರಾ ದೀಪವನ್ನು ತಂದಳು."
 QUESTION = "ಮೀರಾ ದೀಪವನ್ನು ಏಕೆ ತಂದಳು?"
@@ -29,6 +40,20 @@ def select(passage: dict[str, Any], words: str) -> dict[str, Any]:
         "start_offset": start,
         "end_offset": start + len(words),
     }
+
+
+def remember(sql: Any, reader: Reader, book: str) -> None:
+    event = sql(
+        "insert into reader_events (reader_id, book_id, event_type, author, payload,"
+        " schema_version, idempotency_key) values (%s, %s, 'REFLECTION_RECORDED', 'reader',"
+        " %s::jsonb, 1, %s) returning event_id",
+        reader.id, book, json.dumps({"text": "The lamp is like ours."}), uuid.uuid4().hex,
+    )[0]["event_id"]  # fmt: skip
+    sql(
+        "insert into memories (reader_id, book_id, kind, text, event_ids)"
+        " values (%s, %s, 'episodic', 'The lamp is like the one at home.', %s)",
+        reader.id, book, [event],
+    )  # fmt: skip
 
 
 def events_of(sql: Any, reader: Reader, kind: str) -> list[dict[str, Any]]:
@@ -333,6 +358,121 @@ def test_project_spend_cap_counts_all_readers(
         sql("delete from model_calls where id = %s", spent)
 
 
+def hold(
+    url: str, reader: Reader, inr: float, pool: float, demo: Any = None, reserve: float = 0
+) -> bool:
+    """What `enforce_limits` does, in a transaction of its own. A refusal rolls back, as there."""
+    with psycopg.connect(url) as conn:
+        me = str(reader.id)
+        conn.execute(
+            "select set_config('request.jwt.claim.sub', %s, true),"
+            " set_config('request.jwt.claims', %s, true)",
+            (me, json.dumps({"sub": me})),
+        )
+        row = conn.execute(
+            "select allowed from app.hold_payment("
+            "gen_random_uuid(), %s::numeric, %s::numeric, %s, %s::numeric)",
+            (inr, pool, demo, reserve),
+        ).fetchone()
+        assert row is not None
+        if not row[0]:
+            conn.rollback()
+        return bool(row[0])
+
+
+def test_requests_at_the_same_moment_cannot_pass_the_spend_limit(
+    new_reader: Any, sql: Any, database_url: str
+) -> None:
+    """Twelve requests, and money for three. Before, all twelve saw the old sum and passed."""
+    readers = [new_reader() for _ in range(3)]
+    sql("delete from model_calls")
+    sql("delete from paid_starts")
+
+    with ThreadPoolExecutor(12) as pool:
+        tries = pool.map(lambda n: hold(database_url, readers[n % 3], 1, 3), range(12))
+        assert list(tries).count(True) == 3
+
+
+def test_a_long_question_holds_what_its_translation_costs(
+    new_reader: Any, sarvam: FakeSarvam, sql: Any
+) -> None:
+    """Translation is paid for each character. 500 of them cost more than the answer itself."""
+    spender, other = new_reader(), new_reader()
+    book = other.import_story()
+    other.read_to(book, "brass lamp")
+    sql("delete from model_calls")
+    sql("delete from paid_starts")
+    spent = sql(  # The limit of the day is 200, so 0.5 is left.
+        "insert into model_calls (reader_id, request_id, service, model, status, latency_ms,"
+        " cost_inr) values (%s, gen_random_uuid(), 'tts', 'x', 'ok', 1, 199.5) returning id",
+        spender.id,
+    )[0]["id"]
+    sarvam.requests.clear()
+    long = (QUESTION + " ") * 21
+    try:
+        assert other.ask(book, long.strip()).json()["error"]["code"] == "daily_limit"
+        assert sarvam.requests == []
+        sarvam.chat = [cites("carried a brass lamp")]
+        assert other.ask(book, QUESTION).status_code == 200
+    finally:
+        sql("delete from model_calls where id = %s", spent)
+
+
+def test_a_finished_request_gives_its_hold_back(
+    reader: Reader, sarvam: FakeSarvam, sql: Any
+) -> None:
+    book = reader.import_story()
+    reader.read_to(book, "brass lamp")
+    sarvam.chat = [cites("carried a brass lamp")]
+    reader.ask(book, QUESTION).raise_for_status()
+    held = sql("select hold_inr from paid_starts where reader_id = %s", reader.id)
+    assert len(held) == 2 and all(row["hold_inr"] == 0 for row in held)  # The import and the ask.
+
+
+def test_a_stopped_server_does_not_hold_money_for_long(
+    new_reader: Any, sql: Any, database_url: str
+) -> None:
+    one, two = new_reader(), new_reader()
+    sql("delete from model_calls")
+    sql("delete from paid_starts")
+    assert hold(database_url, one, 1, 1)
+    assert not hold(database_url, two, 1, 1)
+    sql("update paid_starts set started_at = now() - interval '4 minutes'")
+    assert hold(database_url, two, 1, 1)
+
+
+def test_the_demo_part_is_kept_and_costs_other_readers_only_that_part(
+    new_reader: Any, sql: Any, database_url: str
+) -> None:
+    demo, other = new_reader(), new_reader()
+    sql("delete from model_calls")
+    sql("delete from paid_starts")
+    assert hold(database_url, other, 7, 10, demo.id, 3)
+    assert not hold(database_url, other, 0.5, 10, demo.id, 3)
+    assert hold(database_url, demo, 3, 10, demo.id, 3)
+    assert not hold(database_url, demo, 0.5, 10, demo.id, 3)  # The sum of the day stays the limit.
+    sql("delete from paid_starts where reader_id = %s", other.id)
+    # The demo used its own part, and the others still have all of theirs.
+    assert hold(database_url, other, 7, 10, demo.id, 3)
+
+
+def test_an_import_over_the_limit_pays_nothing_and_the_book_still_opens(
+    new_reader: Any, sarvam: FakeSarvam, sql: Any
+) -> None:
+    spender, other = new_reader(), new_reader()
+    spent = sql(
+        "insert into model_calls (reader_id, request_id, service, model, status, latency_ms,"
+        " cost_inr) values (%s, gen_random_uuid(), 'tts', 'x', 'ok', 1, 500) returning id",
+        spender.id,
+    )[0]["id"]
+    try:
+        book = other.import_story()
+        assert sarvam.calls("/v2/embeddings") == []
+        other.read_to(book, "brass lamp")
+    finally:
+        sql("delete from model_calls where id = %s", spent)
+
+
 def test_deleting_a_question_deletes_its_answer(
     reader: Reader, sarvam: FakeSarvam, sql: Any
 ) -> None:
@@ -349,3 +489,315 @@ def test_unknown_selection_is_refused(reader: Reader) -> None:
     reader.read_to(book, "brass lamp")
     fake = {"passage_id": str(uuid.uuid4()), "start_offset": 0, "end_offset": 4}
     assert reader.ask(book, QUESTION, selections=[fake]).status_code == 404
+
+
+def test_one_question_is_translated_once_and_the_words_of_the_book_never(
+    reader: Reader, sarvam: FakeSarvam, sql: Any
+) -> None:
+    """The longest path: a memory is searched, and the selection is not enough."""
+    book = reader.import_story()
+    reader.read_to(book, "three mangoes")
+    remember(sql, reader, book)
+    first = reader.passages(book)[1]
+    sarvam.requests.clear()
+    sarvam.english = "Where should the mangoes go?"
+    sarvam.chat = [
+        reply("ಇಲ್ಲಿ ಇದು ಇಲ್ಲ.", status="not_in_text"),
+        cites("three mangoes to the river gate", "ಮಾವಿನ ಹಣ್ಣುಗಳನ್ನು ನದಿಯ ಬಾಗಿಲಿಗೆ ತರಬೇಕು."),
+    ]
+    question = "ಮಾವು ಎಲ್ಲಿಗೆ?"
+    answer = reader.ask(book, question, selections=[select(first, "brass lamp")])
+    assert (answer.json()["status"], answer.json()["attempts"]) == ("answered", 2)
+    assert [call["input"] for call in sarvam.calls("/translate")] == [question]
+    # The search for the memory still has the selected words, in both languages of the query.
+    texts = [text for call in sarvam.calls("/v2/embeddings") for text in call["input"]]
+    assert f"task: search result | query: {sarvam.english}\nbrass lamp" in texts
+
+
+def test_a_ready_answer_is_free_also_when_the_money_of_the_day_is_gone(
+    new_reader: Any, sarvam: FakeSarvam, sql: Any
+) -> None:
+    spender, other = new_reader(), new_reader()
+    book = other.import_story()
+    other.read_to(book, "brass lamp")
+    spent = sql(
+        "insert into model_calls (reader_id, request_id, service, model, status, latency_ms,"
+        " cost_inr) values (%s, gen_random_uuid(), 'tts', 'x', 'ok', 1, 500) returning id",
+        spender.id,
+    )[0]["id"]
+    try:
+        answer = other.ask(book, "How does the book end?", answer_language="en")
+        assert answer.json()["status"] == "declined_spoiler"
+        assert other.ask(book, QUESTION).json()["error"]["code"] == "daily_limit"
+    finally:
+        sql("delete from model_calls where id = %s", spent)
+
+
+@pytest.mark.parametrize("language", ["en", "kn", "hi"])
+def test_a_book_without_read_text_gets_a_ready_answer(
+    reader: Reader, sarvam: FakeSarvam, sql: Any, language: str
+) -> None:
+    book = reader.import_story()
+    sql("update passages set kind = 'heading' where book_id = %s and seq = 1", book)
+    reader.open(book)
+    answer = reader.ask(book, QUESTION, answer_language=language).json()
+    assert (answer["status"], answer["attempts"]) == ("not_in_text", 0)
+    assert answer["answer"] and sarvam.calls(CHAT) == []
+
+
+def test_an_answer_tells_how_it_was_made(
+    reader: Reader, sarvam: FakeSarvam, sql: Any, caplog: pytest.LogCaptureFixture
+) -> None:
+    book = reader.import_story()
+    reader.read_to(book, "three mangoes")
+    first = reader.passages(book)[1]
+    sarvam.english = "Where should the mangoes go?"
+    sarvam.chat = [
+        reply("ಇಲ್ಲಿ ಇದು ಇಲ್ಲ.", status="not_in_text"),
+        cites("three mangoes to the river gate", "ಮಾವಿನ ಹಣ್ಣುಗಳನ್ನು ನದಿಯ ಬಾಗಿಲಿಗೆ ತರಬೇಕು."),
+    ]
+    question = "ಮಾವು ಎಲ್ಲಿಗೆ?"
+    with caplog.at_level(logging.INFO, "mitro.ai.answers"):
+        answer = reader.ask(book, question, selections=[select(first, "brass lamp")]).json()
+    payload = events_of(sql, reader, "EXPLANATION_GENERATED")[0]["payload"]
+    trace = payload["trace"]
+    assert (trace["request_id"], trace["route"]) == (answer["request_id"], "explain_selection")
+    assert (trace["steps"], trace["asks"]) == (["answer", "wider"], None)
+    # Each citation is from a passage that the model saw, and no such passage is after the place.
+    assert {c["seq"] for c in payload["citations"]} <= set(trace["seen"])
+    limit = events_of(sql, reader, "QUESTION_ASKED")[0]["payload"]["furthest_seq"]
+    assert max(trace["seen"]) <= limit
+    line = next(r.getMessage() for r in caplog.records if r.name == "mitro.ai.answers")
+    assert "steps=answer,wider" in line
+    assert question not in line and "mangoes" not in line
+
+
+def test_a_checked_answer_stays_when_the_wider_search_fails(
+    reader: Reader, sarvam: FakeSarvam, sql: Any
+) -> None:
+    book = reader.import_story()
+    reader.read_to(book, "three mangoes")
+    first = reader.passages(book)[1]
+    down = httpx.Response(500, json={"error": {"code": "internal_server_error"}})
+    sarvam.chat = [reply("ಇಲ್ಲಿ ಇದು ಇಲ್ಲ.", status="not_in_text"), down, down]
+    answer = reader.ask(book, "ಮಾವು ಎಲ್ಲಿಗೆ?", selections=[select(first, "brass lamp")])
+    assert answer.status_code == 200, answer.text
+    assert (answer.json()["status"], answer.json()["answer"]) == ("not_in_text", "ಇಲ್ಲಿ ಇದು ಇಲ್ಲ.")
+
+
+def test_no_call_starts_after_the_time_of_the_request(
+    reader: Reader, sarvam: FakeSarvam, sql: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The web page has stopped to wait by then, so the reader would pay for nothing."""
+    book = reader.import_story()
+    reader.read_to(book, "brass lamp")
+    sarvam.requests.clear()
+    monkeypatch.setattr(answers, "MAX_REQUEST_SECONDS", 0.0)
+    late = reader.ask(book, QUESTION, idempotency_key="too-late-1")
+    assert (late.status_code, late.json()["error"]["code"]) == (503, "answer_unavailable")
+    assert sarvam.requests == []
+    held = sql("select sum(hold_inr) as inr from paid_starts where reader_id = %s", reader.id)
+    assert held[0]["inr"] == 0
+    # The question is saved, and the same request works later.
+    monkeypatch.undo()
+    sarvam.chat = [cites("carried a brass lamp")]
+    assert reader.ask(book, QUESTION, idempotency_key="too-late-1").status_code == 200
+
+
+def client_that(answer: Any) -> SarvamClient:
+    http = httpx.AsyncClient(transport=httpx.MockTransport(answer), base_url="https://x")
+    settings = Settings(
+        _env_file=None, database_url="postgresql://x", supabase_url="https://x", sarvam_api_key="x"
+    )
+    return SarvamClient(settings, http)
+
+
+def test_one_call_gets_only_the_time_that_is_left() -> None:
+    waits: list[float] = []
+
+    def slow(request: httpx.Request) -> httpx.Response:
+        waits.append(request.extensions["timeout"]["read"])
+        raise httpx.ReadTimeout("slow")
+
+    async def run(log: CallLog) -> None:
+        with pytest.raises(SarvamError):
+            await client_that(slow).embed(["x"], log)
+
+    asyncio.run(run(CallLog(ends_at=time.monotonic() + 5)))
+    asyncio.run(run(CallLog()))
+    assert all(4 < wait <= 5 for wait in waits[:2])
+    assert waits[2:] == [30, 30]
+
+
+def test_a_call_that_we_stop_is_recorded() -> None:
+    async def never(request: httpx.Request) -> httpx.Response:
+        await asyncio.sleep(60)
+        raise AssertionError
+
+    async def run() -> CallLog:
+        log = CallLog()
+        with pytest.raises(TimeoutError):
+            async with asyncio.timeout(0.05):
+                await client_that(never).embed(["x"], log)
+        return log
+
+    rows = asyncio.run(run()).rows
+    assert [(row["status"], row["error_code"]) for row in rows] == [("error", "stopped")]
+
+
+def test_a_search_without_a_result_uses_the_last_pages(reader: Reader, sarvam: FakeSarvam) -> None:
+    """Both services fail, and Kannada words match nothing in an English book."""
+    book = reader.import_story()
+    reader.read_to(book, "brass lamp")
+    down = httpx.Response(500, json={"error": {"code": "internal_server_error"}})
+    sarvam.fail = {"/translate": down, "/v2/embeddings": down}
+    sarvam.chat = [cites("carried a brass lamp")]
+    answer = reader.ask(book, QUESTION).json()
+    assert (answer["status"], answer["citations"][0]["quote"]) == (
+        "answered",
+        "carried a brass lamp",
+    )
+    assert "mangoes" not in sarvam.prompts[0]
+
+
+def test_a_book_that_was_never_opened_shows_no_text_to_the_model(
+    reader: Reader, sarvam: FakeSarvam, sql: Any
+) -> None:
+    book = reader.import_story()
+    sql("update passages set kind = 'text' where book_id = %s and seq = 1", book)
+    down = httpx.Response(500, json={"error": {"code": "internal_server_error"}})
+    sarvam.fail = {"/translate": down, "/v2/embeddings": down}
+    answer = reader.ask(book, QUESTION).json()
+    assert (answer["status"], answer["attempts"]) == ("not_in_text", 0)
+    assert sarvam.calls(CHAT) == []
+
+
+def test_headings_do_not_hide_the_last_read_text(
+    reader: Reader, sarvam: FakeSarvam, sql: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    book = reader.import_story()
+    last = reader.read_to(book, "Who lit this lamp")
+    sql("update passages set kind = 'heading' where id = %s", last["id"])
+    monkeypatch.setattr(retrieval, "RECENT", 1)
+    down = httpx.Response(500, json={"error": {"code": "internal_server_error"}})
+    sarvam.fail = {"/translate": down, "/v2/embeddings": down}
+    sarvam.chat = [cites("carried a brass lamp")]
+    assert reader.ask(book, QUESTION).json()["status"] == "answered"
+
+
+def test_a_new_try_keeps_the_place_of_the_first_one(
+    reader: Reader, sarvam: FakeSarvam, sql: Any
+) -> None:
+    book = reader.import_story()
+    reader.read_to(book, "brass lamp")
+    sarvam.fail = {CHAT: httpx.Response(403, json={"error": {"code": "invalid_api_key_error"}})}
+    assert reader.ask(book, QUESTION, idempotency_key="ask-key-2").status_code == 503
+    reader.read_to(book, "three mangoes")
+    sarvam.fail = {}
+    sarvam.chat = [cites("carried a brass lamp")]
+    again = reader.ask(book, QUESTION, idempotency_key="ask-key-2")
+    assert (again.status_code, again.json()["status"]) == (200, "answered")
+    assert "mangoes" not in sarvam.prompts[-1]
+    assert len(events_of(sql, reader, "QUESTION_ASKED")) == 1
+    other = reader.ask(book, "Who is Meera?", idempotency_key="ask-key-2")
+    assert other.json()["error"]["code"] == "idempotency_conflict"
+
+
+def test_a_ready_answer_shows_no_wish(reader: Reader, sarvam: FakeSarvam, sql: Any) -> None:
+    book = reader.import_story()
+    sql("update passages set kind = 'heading' where book_id = %s and seq = 1", book)
+    reader.open(book)
+    remember(sql, reader, book)
+    sql(
+        "insert into memories (reader_id, kind, text, event_ids) select reader_id, 'preference',"
+        " 'Please keep the answers short.', event_ids from memories where reader_id = %s",
+        reader.id,
+    )
+    answer = reader.ask(book, QUESTION).json()
+    assert (answer["status"], answer["memories"]) == ("not_in_text", [])
+
+
+def test_a_bad_vector_reply_does_not_cost_a_checked_answer(
+    reader: Reader, sarvam: FakeSarvam
+) -> None:
+    book = reader.import_story()
+    first = reader.read_to(book, "brass lamp")
+    sarvam.fail = {"/v2/embeddings": httpx.Response(200, json={"data": [{}]})}
+    sarvam.chat = [reply("ಇಲ್ಲಿ ಇದು ಇಲ್ಲ.", status="not_in_text")] * 2
+    answer = reader.ask(book, "ಮಾವು ಎಲ್ಲಿಗೆ?", selections=[select(first, "brass lamp")])
+    assert (answer.status_code, answer.json()["status"]) == (200, "not_in_text")
+
+
+def test_a_skipped_call_is_not_in_the_trace(
+    reader: Reader, sarvam: FakeSarvam, sql: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    book = reader.import_story()
+    first = reader.read_to(book, "brass lamp")
+
+    def last_one(prompt: str) -> str:
+        monkeypatch.setattr(CallLog, "seconds_left", lambda self: 0.0)
+        return reply("ಇಲ್ಲಿ ಇದು ಇಲ್ಲ.", status="not_in_text")
+
+    sarvam.chat = [last_one]
+    answer = reader.ask(book, "ಮಾವು ಎಲ್ಲಿಗೆ?", selections=[select(first, "brass lamp")]).json()
+    assert (answer["status"], answer["attempts"]) == ("not_in_text", 1)
+    trace = events_of(sql, reader, "EXPLANATION_GENERATED")[0]["payload"]["trace"]
+    assert trace["steps"] == ["answer"]
+
+
+def test_a_reply_in_small_parts_cannot_pass_the_time_limit() -> None:
+    """Each part comes fast enough for httpx, but the full reply does not."""
+
+    async def drip(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
+        await reader.readuntil(b"\r\n\r\n")
+        writer.write(b"HTTP/1.1 200 OK\r\ncontent-length: 40\r\n\r\n")
+        with contextlib.suppress(ConnectionError):
+            for _ in range(40):
+                writer.write(b" ")
+                await writer.drain()
+                await asyncio.sleep(0.1)
+        writer.close()
+
+    async def run() -> tuple[CallLog, float]:
+        server = await asyncio.start_server(drip, "127.0.0.1", 0)
+        port = server.sockets[0].getsockname()[1]
+        client = SarvamClient(
+            Settings(
+                _env_file=None,
+                database_url="postgresql://x",
+                supabase_url="https://x",
+                sarvam_api_key="x",
+                sarvam_base_url=f"http://127.0.0.1:{port}",
+            )
+        )
+        started = time.monotonic()
+        log = CallLog(ends_at=started + 1.2)
+        with pytest.raises(SarvamError):
+            await client.embed(["x"], log)
+        took = time.monotonic() - started
+        await client.close()
+        server.close()
+        return log, took
+
+    log, took = asyncio.run(run())
+    assert [row["error_code"] for row in log.rows] == ["timeout"]
+    assert took < 2
+
+
+def test_a_slow_translation_is_not_paid_twice() -> None:
+    def slow(request: httpx.Request) -> httpx.Response:
+        raise httpx.ReadTimeout("slow")
+
+    log = CallLog()
+    with pytest.raises(SarvamError):
+        asyncio.run(client_that(slow).to_english("ಮೀರಾ", log))
+    assert len(log.rows) == 1
+
+
+@pytest.mark.parametrize("code", ["Why did Meera go?", "meera", {"text": "Meera"}, 7])
+def test_only_the_name_of_an_error_is_kept(code: Any) -> None:
+    log = CallLog()
+    with pytest.raises(SarvamError) as error:
+        answer = httpx.Response(400, json={"error": {"code": code}})
+        asyncio.run(client_that(lambda request: answer).to_english("ಮೀರಾ", log))
+    assert error.value.code == log.rows[0]["error_code"] == "http_400"

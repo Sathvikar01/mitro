@@ -6,8 +6,8 @@ from typing import Any
 from uuid import UUID
 
 from mitro import events
-from mitro.ai.answers import enforce_limits
-from mitro.ai.sarvam import CallLog, SarvamClient, SarvamError
+from mitro.ai.limits import enforce_limits
+from mitro.ai.sarvam import STT_PER_SECOND, TTS_PER_CHARACTER, CallLog, SarvamClient, SarvamError
 from mitro.ai.validation import MAX_ANSWER_CHARS
 from mitro.db import Database
 from mitro.errors import ApiError, not_found
@@ -44,8 +44,8 @@ async def transcribe(
         earlier = await events.find(conn, reader_id, f"voice:{key}")
         if earlier:
             return _transcript(earlier)
-        await enforce_limits(conn, reader_id, sarvam)
-    log = CallLog()
+        log = CallLog()
+        await enforce_limits(conn, reader_id, sarvam, log, seconds * STT_PER_SECOND)
     failure: SarvamError | None = None
     try:
         result = await sarvam.transcribe(audio, mime, seconds, log, hint=hint)
@@ -98,12 +98,12 @@ async def speak_explanation(
         ).fetchone()
         if event is None:
             raise not_found("This explanation")
-        await enforce_limits(conn, reader_id, sarvam)
         text = event["payload"]["answer"]
         for memory in await notes_of(conn, reader_id, event_id, event["payload"]):
             if memory["note"] and len(text) + len(memory["note"]) < MAX_ANSWER_CHARS:
                 text = f"{text} {memory['note']}"
-    log = CallLog()
+        log = CallLog()
+        await enforce_limits(conn, reader_id, sarvam, log, len(text) * TTS_PER_CHARACTER)
     audio: bytes | None = None
     try:
         audio = await sarvam.synthesize(text, event["payload"]["answer_language"], log)

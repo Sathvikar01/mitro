@@ -18,9 +18,9 @@ from itertools import combinations
 from typing import Any, Literal, NamedTuple
 from uuid import UUID
 
-from mitro.ai.answers import enforce_limits
+from mitro.ai.limits import enforce_limits
 from mitro.ai.prompts import THEME_CHECK_PROMPT, load
-from mitro.ai.sarvam import CallLog, SarvamClient, SarvamError
+from mitro.ai.sarvam import HOLD_CONNECTION, CallLog, SarvamClient, SarvamError
 from mitro.companion.themes import (
     ANY_LETTERS,
     BY_NAME,
@@ -140,7 +140,7 @@ async def refresh(db: Database, sarvam: SarvamClient, reader_id: UUID) -> Outcom
         language = profile["answer_language"]
         log = CallLog()
         if asked:
-            await enforce_limits(conn, reader_id, sarvam)
+            await enforce_limits(conn, reader_id, sarvam, log, HOLD_CONNECTION)
 
     if asked:
         try:

@@ -95,6 +95,9 @@ sequenceDiagram
 | Fixed rules choose the route | One generation for an ordinary question. No model decides what runs next |
 | Consolidation in a request, no scheduled job | One start per session is enough, and there is no worker to run or watch |
 | One table `memories` with closed versions | A correction points to the version before it. A closed row stops old evidence from bringing the claim back |
+| Table `paid_starts` with a hold for each request | The cost is known only after the call. Without a hold, requests at the same moment all pass the daily limit |
+| 75 s for one question, in the one client that calls Sarvam | The web page stops to wait at 90 s. A call after that costs money for nobody |
+| A trace in the answer event, with ids and steps only | It answers "why did Mitro say this" without a copy of the reader's words |
 | Table `model_calls` beside `reader_events` | Cost and latency are not part of a reader's history. It holds no text of the reader |
 | The device keeps the reader's place until the server confirms it | A slow or lost connection does not lose the place. The server ignores a repeated save |
 | Audio is made on request and not stored | Speech is the most expensive part. A voice question plays at once, a typed question waits for a click |

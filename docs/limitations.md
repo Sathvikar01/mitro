@@ -27,6 +27,12 @@
   [closure report](phase-6-1-closure-report.md). They work only inside one book.
 - After the deletion of a memory, all words of the same reading session that have no active memory stay out of the answers, because the
   app does not keep which of them the memory came from. The app can then say that it has nothing. The words are still in History.
+- The daily limit in rupees counts the last 24 hours of the own log. Sarvam has no address that tells the balance, so the app cannot
+  see it. The dashboard of Sarvam is the only source.
+- One reader can use the whole daily amount of the project. `DEMO_READER_ID` and `DEMO_RESERVE_INR` keep a part of it for one demo
+  account. Both are off by default, because the part is taken from the other readers.
+- A book that is imported when the daily amount is used up gets no vectors. Its search then uses only words.
+- A hold is an estimate. A call that costs more than its hold can pass the limit by that difference.
 - The embedding service allows about 50 calls a minute for the whole project. Above it, the search uses only words.
 - A reminder is the reader's exact words. When the reader was wrong about the book, the reminder is wrong too. It
   is marked as the reader's words.
