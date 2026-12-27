@@ -110,3 +110,9 @@ are in the second table.
 
 1. Apply `supabase/migrations/20261227090000_briefing_return.sql`. It only adds tables and a column.
 2. Deploy the code. Without the migration, the briefing gives an error.
+
+### If the release must go back
+
+1. `vercel rollback <previous deployment>`. The old code works with the new tables: its 432 tests pass on the new schema.
+2. Only if the tables must go too, run `supabase/rollback/20261227090000_briefing_return.sql` after step 1.
+   On a scratch database, the schema after this file is the same as before the migration, and the migration can be applied again.

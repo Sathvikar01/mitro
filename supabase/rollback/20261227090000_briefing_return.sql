@@ -4,6 +4,8 @@
 begin;
 drop table public.briefing_scenes;
 drop table public.briefing_hides;
-alter table public.briefings drop column audio_claimed_at; -- Its column grant goes with it.
+-- Old code would show a stale briefing as new. The next place or day makes a new one, so these go.
+delete from public.briefings where stale;
+alter table public.briefings drop column stale, drop column audio_claimed_at;
 delete from supabase_migrations.schema_migrations where version = '20261227090000';
 commit;
