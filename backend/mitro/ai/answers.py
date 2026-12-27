@@ -19,7 +19,13 @@ from mitro.ai.prompts import (
 )
 from mitro.ai.retrieval import Passage, SearchQuery
 from mitro.ai.routing import choose_route
-from mitro.ai.sarvam import HOLD_ANSWER, CallLog, SarvamClient, SarvamError
+from mitro.ai.sarvam import (
+    HOLD_ANSWER,
+    TRANSLATE_PER_CHARACTER,
+    CallLog,
+    SarvamClient,
+    SarvamError,
+)
 from mitro.ai.validation import (
     FROM_MEMORY_ANSWER,
     NOTHING_KEPT_ANSWER,
@@ -126,7 +132,8 @@ async def answer_question(
                 conn, reader_id, earlier["event_id"], earlier["payload"]
             )
             return _response(event, earlier, notes, log)
-        await enforce_limits(conn, reader_id, sarvam, log, HOLD_ANSWER)
+        hold = _most(question, _topic(selected))
+        await enforce_limits(conn, reader_id, sarvam, log, hold)
 
     try:
         route = choose_route(
@@ -203,7 +210,7 @@ async def _produce(
     if route == "spoiler_request":
         return Produced(CheckedAnswer("declined_spoiler", SPOILER_ANSWER[language]))
 
-    words = "\n".join(text for _, text in selected)[:400]
+    words = _topic(selected)
     use_memory = sarvam.settings.memory_enabled and route != "translate_selection"
     # Only the words of the question count. In the selected words, "I said" belongs to a character.
     can_ask = use_memory and question.preset is None
@@ -397,6 +404,22 @@ async def _recall(
         elif memory.wish:
             result.append(memory)
     return result
+
+
+def _topic(selected: list[tuple[Passage, str]]) -> str:
+    return "\n".join(text for _, text in selected)[:400]
+
+
+def _most(question: Question, words: str) -> float:
+    """What the answer may cost. To translate a long question costs more than to answer it."""
+    if not words:
+        parts = [question.text]
+    elif question.preset:
+        parts = [words, question.text]
+    else:  # With the selected words, for the reader's own words, and for the wider search.
+        parts = [f"{question.text}\n{words}", question.text, question.text]
+    translated = sum(len(part) for part in parts if not retrieval.is_english(part))
+    return HOLD_ANSWER + translated * TRANSLATE_PER_CHARACTER
 
 
 async def _prepare(sarvam: SarvamClient, log: CallLog, text: str) -> SearchQuery:

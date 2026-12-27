@@ -371,6 +371,28 @@ def test_requests_at_the_same_moment_cannot_pass_the_spend_limit(
         assert list(tries).count(True) == 3
 
 
+def test_a_long_question_holds_what_its_translation_costs(
+    new_reader: Any, sarvam: FakeSarvam, sql: Any
+) -> None:
+    """Translation is paid for each character. 500 of them cost more than the answer itself."""
+    spender, other = new_reader(), new_reader()
+    book = other.import_story()
+    other.read_to(book, "brass lamp")
+    sql("delete from model_calls")
+    sql("delete from paid_starts")
+    sql(  # The limit of the day is 200, so 0.5 is left.
+        "insert into model_calls (reader_id, request_id, service, model, status, latency_ms,"
+        " cost_inr) values (%s, gen_random_uuid(), 'tts', 'x', 'ok', 1, 199.5)",
+        spender.id,
+    )
+    sarvam.requests.clear()
+    long = (QUESTION + " ") * 21
+    assert other.ask(book, long.strip()).json()["error"]["code"] == "daily_limit"
+    assert sarvam.requests == []
+    sarvam.chat = [cites("carried a brass lamp")]
+    assert other.ask(book, QUESTION).status_code == 200
+
+
 def test_a_finished_request_gives_its_hold_back(
     reader: Reader, sarvam: FakeSarvam, sql: Any
 ) -> None:
