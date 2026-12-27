@@ -1,8 +1,9 @@
 # Mitro
 
 Read a book in English. Ask about it in Kannada, Hindi or English, by voice or by typing. The
-answer stands in the margin, shows the words of the book that support it, and uses only the part
-that you have read. Mitro remembers what you say about the book, and shows you why.
+answer stands in the margin and shows the words of the book that it cites. Mitro searches only the
+part that you have read, and tries not to spoil the story. It keeps what you say about the book, and
+shows you why. It makes mistakes: see [Limits](docs/limitations.md).
 
 Each day it opens with a short audio briefing: where you stopped, what happened there, and something
 you said yourself. Answer it by voice, for example "I only have ten minutes today", and it marks a stop
@@ -72,7 +73,7 @@ the Supabase CLI and a Sarvam API key.
 
 ## Test
 
-| Command | What it proves |
+| Command | What it checks |
 | --- | --- |
 | `cd backend && uv run pytest -q -n auto` | Behaviour with **mocked** Sarvam services and a real PostgreSQL |
 | `cd web && pnpm test` | Text offsets, margin layout, saving of the place, history list, memory list |
