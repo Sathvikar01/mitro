@@ -25,12 +25,13 @@ two books that you read.
 | Phase 6.1 closure: questions about own words | A router and the reader's exact words. [Report](docs/phase-6-1-closure-report.md) |
 | Phase 6.2: languages and streamed speech | **Not in `main`.** The language gate failed: 171 of 252, limit 179. See "Open work" |
 | Phase 6.3: a briefing that brings the reader back | Done and live. [Report](docs/reports/phase-6-3/README.md) |
-| Phase 7: run control of answers | In `main`. [Report](docs/phase-7-report.md) |
-| Phase 9: new design | In `main`. [Design](docs/design/DESIGN.md), [audit and speed](docs/design/audit.md) |
+| Phase 7: run control of answers | In `main` and live. [Report](docs/phase-7-report.md) |
+| Phase 9: new design | In `main` and live. [Design](docs/design/DESIGN.md), [audit and speed](docs/design/audit.md) |
 | Largest open point | No real person has used the app in a complete, agreed session |
 
-**`main` is ahead of the live app.** A merge does not deploy. Before the next deployment, do the steps
-in [Deploy the new state](#deploy-the-new-state).
+**A merge to `main` deploys to production.** Since 2026-12-27, Vercel is connected to
+`anantamlab/mitro`. Commit `000c5d2` went live on that day. Before you merge, do the steps in
+[Deploy a new state](#deploy-a-new-state).
 
 ## Try it first
 
@@ -121,28 +122,29 @@ Test accounts have the mark `is_synthetic`, and the checks delete them.
 
 4. Open a pull request. GitHub runs the same checks.
 5. When the database changes, add a new migration and run `supabase db push` **before** the deployment.
-6. Deploy with `vercel deploy --prod`. A merge does not deploy by itself.
+6. Merge to `main`. Vercel then deploys to production. Do not also run `vercel deploy --prod`.
 7. Run the live checks from `backend/`, for example
    `uv run python -m scripts.memory_check https://mitro-reads.vercel.app`. All of them are in the
    [README](README.md#test).
 
-## Deploy the new state
+## Deploy a new state
 
-The reports say that phases 6.4 and 7 are not deployed. Phase 9 is not deployed. Do these steps in order:
+Phases 6.4, 7 and 9 are live since 2026-12-27; older reports say that they are not. For the next
+change, do these steps in order:
 
 1. Run `supabase migration list` and compare it with `supabase/migrations/`. Then run `supabase db push`.
 2. Make a preview with `vercel deploy`. First check which database and keys the preview uses.
 3. Test the preview on a real phone: sign-in, a question by voice, the briefing.
-4. Run `vercel deploy --prod`, only after the owner approves.
+4. Merge to `main`, only after the owner approves. This deploys to production.
 5. Run the live checks. They cost money, so ask first.
 
 ## Open work
 
 | Pull request | State |
 | --- | --- |
-| [#19](https://github.com/Sathvikar01/mitro/pull/19) streamed speech and evidence | Draft. It has conflicts with `main`. The owner decided: no merge and no deployment before 2026-12-30 |
-| [#17](https://github.com/Sathvikar01/mitro/pull/17) language version | Draft. It failed its gate |
-| [#21](https://github.com/Sathvikar01/mitro/pull/21) answer experiments | Draft. Rejected, kept as a record |
+| [#19](https://github.com/anantamlab/mitro/pull/19) streamed speech and evidence | Draft. It has conflicts with `main`. The owner decided: no merge and no deployment before 2026-12-30 |
+| [#17](https://github.com/anantamlab/mitro/pull/17) language version | Draft. It failed its gate |
+| [#21](https://github.com/anantamlab/mitro/pull/21) answer experiments | Draft. Rejected, kept as a record |
 
 The reports of phase 6.2 (#20) are merged into the branch of #19, not into `main`.
 
@@ -181,7 +183,7 @@ Do not break these. Tests guard most of them.
 
 ## What to do next
 
-First deploy the new state, see above. The other steps need a person. The code is ready for each of them.
+The new state is live. The next steps need a person. The code is ready for each of them.
 
 1. **Get real sessions.** Ask some people to read, and to agree on the History page. Then run
    `uv run python -m scripts.real_history` in `backend/`. [Steps](docs/plan.md#how-to-meet-the-last-criterion)

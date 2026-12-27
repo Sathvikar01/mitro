@@ -91,7 +91,7 @@ The live scripts make a synthetic account, mark it as synthetic, and delete it a
 
 ## Deploy
 
-`vercel deploy --prod` builds both parts as one Vercel project with Services (Beta), see
+A merge to `main` deploys to production. Vercel builds both parts as one project with Services (Beta), see
 `vercel.json`. Apply `supabase db push` first when there is a new migration.
 For Telegram, put `TELEGRAM_BOT_TOKEN` in `.env` and run `python -m scripts.setup_telegram` in `backend/`. The project needs `SARVAM_API_KEY`, `DATABASE_URL`, `SUPABASE_URL`,
 `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
