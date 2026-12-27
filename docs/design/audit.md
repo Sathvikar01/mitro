@@ -47,3 +47,22 @@ Two things moved out of the first view, because they are experiments and not che
   shows the reader's own words first.
 
 One path changed: the home page is now `/today`, and `/library` is the shelf.
+
+## Speed
+
+Lighthouse on a production build with the mock API, the middle of three runs, on a busy laptop.
+The numbers move by some points between runs.
+
+| Page | Before, phone | After, phone | After, desktop |
+|---|---|---|---|
+| Landing | 84 | 90 | 100 |
+| Sign-in | 89 | 93 | 100 |
+| Today | none | 82 | 100 |
+| Library | 66 | 87 | 100 |
+| Reader | 73 | 83 | 100 |
+
+Accessibility, best practices and SEO are 100 on each page. The layout does not shift (CLS 0).
+
+The phone goal of 95 is not reached. The main cause is the start of React and Next.js on a slow
+phone (total blocking time 320 to 680 ms). A smaller Supabase client can give about one point per
+page, but an error there signs readers out. That is a separate decision.

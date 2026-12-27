@@ -312,12 +312,22 @@ const groups = [
     });
   }),
   group("place", WIDE, async ({ page, step }) => {
-    const line = () =>
+    // The words at the reading line of the app, and how far they are from it later, in pixels.
+    const look = () =>
       page.evaluate(() => {
-        const at = innerHeight * 0.5; // The reading line of the app.
+        const at = innerHeight * 0.5;
         const all = [...document.querySelectorAll("[data-passage]")];
-        return all.filter((e) => e.getBoundingClientRect().top <= at).at(-1)?.dataset.seq;
+        const box = (e) => e.getBoundingClientRect();
+        const found = all.filter((e) => box(e).top <= at).at(-1);
+        window.kept = { found, share: (at - box(found).top) / box(found).height };
       });
+    const stays = async (what) => {
+      const by = await page.evaluate(() => {
+        const box = window.kept.found.getBoundingClientRect();
+        return box.top + box.height * window.kept.share - innerHeight * 0.5;
+      });
+      expect(Math.abs(by) < 4, `${what} moved the line by ${by} px`);
+    };
     await step("a jump ahead does not move the furthest place", async () => {
       await signIn(page, "new", ALICE);
       await opened(page);
@@ -355,11 +365,15 @@ const groups = [
         null,
         { polling: 400 },
       );
-      const before = await line();
       await page.getByRole("button", { name: "Text and page colour" }).click();
+      // Playwright can scroll the page to reach a button in a menu that still opens. A reader
+      // cannot do that, so look when the pointer is on the button.
+      await button(page, "Larger text").hover();
+      await page.waitForTimeout(300);
+      await look();
       for (let i = 0; i < 3; i++) await button(page, "Larger text").click();
       await page.waitForTimeout(300);
-      expect((await line()) === before, `larger text moved the line: ${before}, ${await line()}`);
+      await stays("larger text");
       await page.getByRole("radio", { name: "Sepia" }).click();
       await page.locator("html.sepia-paper").waitFor();
       // Nothing can be pressed while the new page colour spreads.
@@ -367,19 +381,19 @@ const groups = [
       await page.keyboard.press("Escape");
       await button(page, "Only the book").click();
       await page.waitForTimeout(700);
-      expect((await line()) === before, `the book alone moved the line to ${await line()}`);
+      await stays("the book alone");
       expect(await page.locator("header[inert]").count(), "the tools are not hidden");
       await page.keyboard.press("Escape");
       await page.locator("header[inert]").waitFor({ state: "detached" });
     });
     await step("another window size keeps the line", async () => {
-      const before = await line();
+      await look();
       await page.setViewportSize({ width: 820, height: 1000 });
       await page.waitForTimeout(400);
-      expect((await line()) === before, `the line moved from ${before} to ${await line()}`);
+      await stays("another window size");
       await page.setViewportSize(WIDE.viewport);
       await page.waitForTimeout(400);
-      expect((await line()) === before, `the line moved from ${before} to ${await line()}`);
+      await stays("another window size");
     });
     await step("a reflection is saved", async () => {
       await page.getByLabel(/What stays with you/).fill("I run after buses too.");
@@ -593,7 +607,8 @@ const groups = [
       const count = await all.count();
       await all.first().click();
       await page.getByText(/will not connect/).waitFor();
-      expect((await all.count()) === count - 1, "the connection is still there");
+      await all.nth(count - 1).waitFor({ state: "detached" });
+      expect((await all.count()) === count - 1, "more than one connection is gone");
     });
   }),
   group("phone", PHONE, async ({ page, step }) => {

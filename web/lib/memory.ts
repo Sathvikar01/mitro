@@ -38,10 +38,10 @@ export function languageOf(text: string): Language {
   return /[\u0900-\u097f]/.test(text) ? "hi" : "en";
 }
 
-const month = new Intl.DateTimeFormat("en-IN", { month: "long", year: "numeric" });
-
 /** The journal, newest first, one part for each month. */
 export function byMonth(memories: Memory[]): { month: string; memories: Memory[] }[] {
+  // Made here and not at import: the first formatter is slow, and most pages do not need it.
+  const month = new Intl.DateTimeFormat("en-IN", { month: "long", year: "numeric" });
   const months: { month: string; memories: Memory[] }[] = [];
   const sorted = [...memories].sort((a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at));
   for (const memory of sorted) {

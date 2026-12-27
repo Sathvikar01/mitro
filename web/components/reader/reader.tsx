@@ -87,8 +87,9 @@ export function Reader({
   const tablet = useMedia("(min-width: 48rem)");
   const hasMargin = wide && !focus;
   // The line of the book that the eye is on, and the scroll that the app itself made to keep it.
-  const eye = useRef<{ seq: string; share: number } | null>(null);
+  const eye = useRef<{ seq: string; share: number; top: number } | null>(null);
   const own = useRef<number | null>(null);
+  const width = useRef(0);
 
   const {
     data: chapter,
@@ -144,7 +145,8 @@ export function Reader({
     let moved = false;
     const measure = () => {
       frame = 0;
-      eye.current = lineAtEye(text.current);
+      // The text has a new width, and the line is not put back yet. Do not look before that.
+      if (text.current?.clientWidth === width.current) eye.current = lineAtEye(text.current);
       if (own.current !== null) {
         const byApp = Math.abs(window.scrollY - own.current) < 3;
         own.current = null;
@@ -186,17 +188,28 @@ export function Reader({
     const element = line && text.current?.querySelector<HTMLElement>(`[data-seq="${line.seq}"]`);
     if (!element) return;
     const box = element.getBoundingClientRect();
-    const by = box.top + box.height * line.share - window.innerHeight * READ_LINE;
-    if (Math.abs(by) < 1) return;
-    window.scrollBy({ top: by, behavior: "instant" });
-    own.current = window.scrollY;
+    // A busy page can have scrolled since the last look. A shorter text also moves the page, to its
+    // new end, but that is not the reader.
+    const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1;
+    const since = atEnd ? 0 : window.scrollY - line.top;
+    const by = box.top + box.height * line.share + since - window.innerHeight * READ_LINE;
+    if (Math.abs(by) >= 1) {
+      window.scrollBy({ top: by, behavior: "instant" });
+      own.current = window.scrollY;
+    }
+    line.top = window.scrollY - since;
   }, []);
   const visiting = kept !== null;
   useLayoutEffect(keepLine, [keepLine, page.key, focus, visiting, stopAfter]);
   useEffect(() => {
     if (!chapter || !text.current) return;
-    const size = new ResizeObserver(keepLine);
-    size.observe(text.current);
+    const words = text.current;
+    width.current = words.clientWidth;
+    const size = new ResizeObserver(() => {
+      keepLine();
+      width.current = words.clientWidth;
+    });
+    size.observe(words);
     return () => size.disconnect();
   }, [chapter, keepLine]);
 
@@ -692,7 +705,7 @@ function lineAtEye(root: HTMLElement | null) {
   }
   if (!found) return null;
   const box = found.getBoundingClientRect();
-  return { seq: found.dataset.seq!, share: (line - box.top) / box.height };
+  return { seq: found.dataset.seq!, share: (line - box.top) / box.height, top: window.scrollY };
 }
 
 function EndOfBook({ done, onDone }: { done: boolean; onDone: () => void }) {
