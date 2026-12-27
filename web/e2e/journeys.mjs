@@ -1,0 +1,607 @@
+// Every journey of the reader in a real browser, against the mocked provider of e2e/mock. It makes
+// no paid call. Each group signs in as its own reader, so four groups run side by side.
+//
+//   node e2e/journeys.mjs [site] [only: a part of a group name] [folder for pictures of failures]
+import { mkdir } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+
+import { chromium, devices } from "@playwright/test";
+
+const [site = "http://127.0.0.1:3010", only = "", folder] = process.argv.slice(2);
+const pictures = path.resolve(folder ?? path.join(tmpdir(), "mitro-journeys"));
+await mkdir(pictures, { recursive: true });
+
+const ALICE = "/read/a11ce000-0000-4000-8000-000000000000";
+const RABBIT = "when suddenly a White Rabbit with pink eyes ran close by her";
+const WIDE = { viewport: { width: 1360, height: 860 } };
+const PHONE = devices["Pixel 7"];
+const results = [];
+
+const browser = await chromium.launch({
+  args: [
+    "--use-fake-ui-for-media-stream",
+    "--use-fake-device-for-media-stream",
+    "--autoplay-policy=no-user-gesture-required",
+    "--mute-audio",
+  ],
+});
+const expect = (condition, message) => {
+  if (!condition) throw new Error(message);
+};
+
+const group = (name, options, run) => name.includes(only) && (() => walk(name, options, run));
+async function walk(name, options, run) {
+  const context = await browser.newContext({ baseURL: site, ...options });
+  const page = await context.newPage();
+  page.setDefaultTimeout(15_000);
+  const problems = [];
+  page.on("pageerror", (error) => problems.push(String(error)));
+  page.on("console", (message) => {
+    if (message.type() === "error") problems.push(`${message.text()} ${message.location().url}`);
+  });
+  let broken = false;
+  const step = async (what, act) => {
+    const label = `${name}: ${what}`;
+    if (broken) return void results.push([false, label, "not run"]);
+    try {
+      await act();
+      results.push([true, label]);
+    } catch (error) {
+      broken = true;
+      const picture = path.join(pictures, `${label.replace(/\W+/g, "-")}.png`);
+      await page.screenshot({ path: picture }).catch(() => undefined);
+      results.push([false, label, `${String(error).slice(0, 700)}\n  ${picture}`]);
+    }
+  };
+  await run({ page, context, step, problems });
+  await step("no errors in the browser console", () =>
+    expect(problems.length === 0, problems.slice(0, 4).join("\n")),
+  );
+  await context.close();
+}
+
+async function signIn(page, who, next = "") {
+  await page.goto(`/sign-in${next && `?next=${encodeURIComponent(next)}`}`);
+  await page.getByLabel("Email").fill(`${who}@example.test`);
+  await page.getByLabel("Password").fill("long-enough");
+  await page.getByRole("main").getByRole("button", { name: "Sign in" }).click();
+  await page.waitForURL(`**${next || "/today"}`);
+}
+/** Select words inside one passage, the way a mouse does. */
+async function select(page, words) {
+  await page.evaluate((text) => {
+    for (const element of document.querySelectorAll("[data-passage]")) {
+      const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        const start = node.data.indexOf(text);
+        if (start < 0) continue;
+        element.scrollIntoView({ block: "center" });
+        const range = document.createRange();
+        range.setStart(node, start);
+        range.setEnd(node, start + text.length);
+        getSelection().removeAllRanges();
+        getSelection().addRange(range);
+        return;
+      }
+    }
+    throw new Error(`Not on the page: ${text}`);
+  }, words);
+  await page.getByRole("toolbar", { name: "Selected text" }).waitFor();
+}
+const pick = (page, name) =>
+  page.getByRole("toolbar", { name: "Selected text" }).getByRole("button", { name }).click();
+const panelOf = (page) => page.getByRole("region", { name: "Ask Mitro" });
+const button = (page, name) => page.getByRole("button", { name, exact: true });
+const saved = (page) =>
+  page.waitForResponse((r) => r.url().includes("/progress") && r.request().method() === "PUT");
+const fits = async (page, what = "the page") =>
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    `${what} is wider than ${page.viewportSize().width} px`,
+  );
+const opened = async (page) => {
+  await page.locator("[data-passage]").first().waitFor();
+  await page.locator('.opening[data-open="true"]').waitFor({ state: "attached" });
+};
+const chapters = async (page, name) => {
+  await page.getByRole("button", { name: /^Chapters and search/ }).click();
+  await page.getByRole("searchbox").fill(""); // The panel keeps the last search.
+  await page.getByRole("navigation", { name: "Chapters" }).getByRole("button", { name }).click();
+};
+
+const groups = [
+  group("visitor", WIDE, async ({ page, context, step }) => {
+    await step("the landing page tells the story while it scrolls", async () => {
+      await page.goto("/");
+      await page.getByRole("heading", { name: /Read in English/ }).waitFor();
+      const player = page.getByRole("button", { name: "Listen in Kannada" });
+      await player.focus(); // The keyboard reaches the answer before the scroll does.
+      await page.waitForFunction(
+        () => Number(getComputedStyle(document.querySelector(".story-answer")).opacity) > 0.95,
+      );
+      await player.click();
+      await button(page, "Pause").waitFor();
+      await button(page, "Pause").click();
+    });
+    await step("a signed-out reader is sent to sign in, and back", async () => {
+      await page.goto("/library");
+      await page.waitForURL("**/sign-in?next=%2Flibrary");
+      await signIn(page, "reader", "/library");
+    });
+    await step("a click before the scripts keeps the password private", async () => {
+      const early = await context.newPage();
+      await early.route(/\.js(\?|$)/, (route) => route.abort());
+      await early.goto("/sign-in", { waitUntil: "domcontentloaded" });
+      await early.getByLabel("Email").fill("early@example.test");
+      await early.getByLabel("Password").fill("not-a-real-one");
+      const sent = early.waitForRequest((request) => request.isNavigationRequest());
+      await early.getByRole("main").getByRole("button", { name: "Sign in" }).click();
+      const request = await sent;
+      expect(request.method() === "POST", "the form was not sent with POST");
+      expect(!request.url().includes("password"), "the password is in the address");
+      await early.close();
+    });
+  }),
+  group("sign-in", WIDE, async ({ page, step, problems }) => {
+    await step("a wrong password is explained", async () => {
+      await page.goto("/sign-in");
+      await page.getByLabel("Email").fill("reader@example.test");
+      await page.getByLabel("Password").fill("wrong-password");
+      await page.getByRole("main").getByRole("button", { name: "Sign in" }).click();
+      await page.getByText("The email or the password is not correct.").waitFor();
+      problems.length = 0; // The browser itself reports the refused request.
+    });
+    await step("another site is never the next page", async () => {
+      await page.goto("/sign-in?next=//other.site");
+      await page.getByLabel("Email").fill("reader@example.test");
+      await page.getByLabel("Password").fill("long-enough");
+      await page.getByRole("main").getByRole("button", { name: "Sign in" }).click();
+      await page.waitForURL((url) => url.pathname === "/today" && url.origin === site);
+    });
+    await step("an unknown address has a page of its own", async () => {
+      await page.goto("/no-such-page");
+      await page.getByRole("heading", { name: "This page is not in the book" }).waitFor();
+      problems.length = 0; // The address answers 404, as it must.
+    });
+  }),
+  group("new reader", WIDE, async ({ page, step }) => {
+    await step("creates an account and picks a language", async () => {
+      await page.goto("/sign-in?new=1");
+      await page.getByLabel("Email").fill("new@example.test");
+      await page.getByLabel("Password").fill("long-enough");
+      await page.getByRole("button", { name: "Create account" }).click();
+      await page.getByRole("heading", { name: /Pick a book/ }).waitFor();
+      await page.getByRole("radio", { name: "ಕನ್ನಡ" }).check();
+      await page.getByRole("radio", { name: "ಕನ್ನಡ" }).and(page.locator(":checked")).waitFor();
+    });
+    await step("opens a book, and the place is saved", async () => {
+      await page.getByRole("link", { name: /Alice/ }).first().click();
+      await opened(page);
+      const save = saved(page);
+      await page.mouse.move(500, 500);
+      await page.mouse.wheel(0, 500);
+      expect((await save).ok(), "the place was refused");
+    });
+    await step("comes home to that book", async () => {
+      await page.getByRole("link", { name: "Library" }).first().click();
+      await page.goto("/today");
+      await page.getByRole("link", { name: "Continue reading" }).waitFor();
+    });
+  }),
+  group("marks", WIDE, async ({ page, step }) => {
+    await step("highlight with a note stands in the margin", async () => {
+      await signIn(page, "new", ALICE);
+      await opened(page);
+      await select(page, RABBIT);
+      await pick(page, "Note");
+      await page.getByRole("textbox", { name: "Your note" }).fill("One odd detail.");
+      await button(page, "Save note").click();
+      await page.getByRole("complementary").getByText("One odd detail").waitFor();
+    });
+    await step("a mark can be opened and deleted", async () => {
+      await page.locator(".mark[role=button]").first().click();
+      await page.getByRole("button", { name: /Delete/ }).click();
+      await page.locator(".mark[role=button]").waitFor({ state: "detached" });
+    });
+    await step("a translation keeps the original words", async () => {
+      await select(page, "it had no pictures or conversations in it");
+      await pick(page, "Translate");
+      const panel = panelOf(page);
+      const language = panel.getByRole("button", { name: "हिन्दी" });
+      await panel
+        .getByRole("heading", { name: "The original words" })
+        .or(language)
+        .first()
+        .waitFor();
+      if (await language.isVisible()) await language.click();
+      await panel.getByRole("heading", { name: "The original words" }).waitFor();
+      await panel.getByRole("button", { name: "Close", exact: true }).click();
+    });
+  }),
+  group("voice", { ...WIDE, permissions: ["microphone"] }, async ({ page, step }) => {
+    await step("a spoken question is heard, checked and answered aloud", async () => {
+      await signIn(page, "new", ALICE);
+      await opened(page);
+      await select(page, "Alice was beginning to get very tired of sitting by her sister");
+      await pick(page, "Ask");
+      const panel = panelOf(page);
+      await panel.getByRole("radio", { name: "ಕನ್ನಡ" }).check();
+      await panel.getByRole("button", { name: "Speak" }).click();
+      await page.waitForTimeout(1500);
+      await panel.getByRole("button", { name: /^(Stop|Done)/ }).click();
+      await panel.getByText("This is what Mitro heard").waitFor();
+      const heard = panel.getByRole("textbox", { name: "Your question" });
+      expect(/[\u0c80-\u0cff]/.test(await heard.inputValue()), "the words are not Kannada");
+      await heard.fill("ಆಲಿಸ್ ಯಾಕೆ ಬೇಸರಗೊಂಡಳು?"); // The reader corrects them.
+      await panel.getByRole("button", { name: "Ask", exact: true }).click();
+      await panel.getByRole("heading", { name: "From the book" }).waitFor();
+      await panel.getByRole("button", { name: "Pause" }).waitFor();
+    });
+    await step("the source opens its passage", async () => {
+      const panel = panelOf(page);
+      await panel.getByRole("listitem").getByRole("button").first().click();
+      await page.locator("[data-passage].found").waitFor();
+      await panel.getByRole("button", { name: "Close", exact: true }).click();
+    });
+  }),
+  group("no microphone", { ...WIDE, permissions: [] }, async ({ page, step }) => {
+    await step("a refused microphone leaves the keyboard", async () => {
+      await page.addInitScript(() => {
+        navigator.mediaDevices.getUserMedia = () =>
+          Promise.reject(new DOMException("refused", "NotAllowedError"));
+      });
+      await signIn(page, "new", ALICE);
+      await opened(page);
+      await page.getByRole("banner").getByRole("button", { name: "Ask" }).click();
+      const panel = panelOf(page);
+      await panel.getByRole("button", { name: "Speak" }).click();
+      await panel.getByRole("alert").waitFor();
+      await panel.getByRole("textbox", { name: "Your question" }).fill("Who is Alice?");
+      await panel.getByRole("button", { name: "Ask", exact: true }).click();
+      await panel.getByRole("heading", { name: "From the book" }).waitFor();
+    });
+  }),
+  group("place", WIDE, async ({ page, step }) => {
+    const line = () =>
+      page.evaluate(() => {
+        const at = innerHeight * 0.5; // The reading line of the app.
+        const all = [...document.querySelectorAll("[data-passage]")];
+        return all.filter((e) => e.getBoundingClientRect().top <= at).at(-1)?.dataset.seq;
+      });
+    await step("a jump ahead does not move the furthest place", async () => {
+      await signIn(page, "new", ALICE);
+      await opened(page);
+      const save = saved(page);
+      await chapters(page, /Pig and Pepper/);
+      const place = await (await save).json();
+      expect(place.current_seq > place.furthest_seq, "the jump moved the furthest place");
+      await page.getByRole("banner").getByRole("button", { name: "Ask" }).click();
+      await page.getByText("You jumped ahead").waitFor();
+      await page.getByRole("button", { name: "Close", exact: true }).click();
+    });
+    await step("search looks only at the part that was read", async () => {
+      await page.getByRole("button", { name: /^Chapters and search/ }).click();
+      await page.getByRole("searchbox").fill("Cheshire");
+      await page.getByText("Not found in the part you read").waitFor();
+      await page.getByRole("searchbox").fill("rabbit");
+      await page
+        .getByRole("dialog")
+        .getByRole("listitem")
+        .getByRole("button")
+        .filter({ hasText: /rabbit/i })
+        .first()
+        .click();
+      await page.locator("[data-passage].found").waitFor();
+    });
+    await step("text size, page colour and the book alone keep the line", async () => {
+      await page.mouse.move(500, 500);
+      await page.mouse.wheel(0, 900);
+      await page.waitForFunction(
+        () => {
+          const same = window.lastTop === scrollY;
+          window.lastTop = scrollY;
+          return same;
+        },
+        null,
+        { polling: 400 },
+      );
+      const before = await line();
+      await page.getByRole("button", { name: "Text and page colour" }).click();
+      for (let i = 0; i < 3; i++) await button(page, "Larger text").click();
+      await page.waitForTimeout(300);
+      expect((await line()) === before, `larger text moved the line: ${before}, ${await line()}`);
+      await page.getByRole("radio", { name: "Sepia" }).click();
+      await page.locator("html.sepia-paper").waitFor();
+      // Nothing can be pressed while the new page colour spreads.
+      await page.locator("html[data-light]").waitFor({ state: "detached" });
+      await page.keyboard.press("Escape");
+      await button(page, "Only the book").click();
+      await page.waitForTimeout(700);
+      expect((await line()) === before, `the book alone moved the line to ${await line()}`);
+      expect(await page.locator("header[inert]").count(), "the tools are not hidden");
+      await page.keyboard.press("Escape");
+      await page.locator("header[inert]").waitFor({ state: "detached" });
+    });
+    await step("a reflection is saved", async () => {
+      await page.getByLabel(/What stays with you/).fill("I run after buses too.");
+      await button(page, "Save reflection").click();
+      await page.getByText("Your reflection is saved").waitFor();
+    });
+    await step("a slow save does not lose the place", async () => {
+      await page.route("**/progress", async (route) => {
+        await new Promise((resolve) => setTimeout(resolve, 1200));
+        await route.continue().catch(() => undefined);
+      });
+      await chapters(page, /Advice from a Caterpillar/);
+      await page.locator("[data-passage]", { hasText: /Advice from a Caterpillar/i }).waitFor();
+      await page.getByRole("link", { name: "Library" }).first().click();
+      await page.waitForURL((url) => !url.pathname.startsWith("/read"));
+      await page.goto("/today");
+      await page
+        .getByText(/Advice from a Caterpillar/)
+        .first()
+        .waitFor();
+      await page.unroute("**/progress");
+      await page.getByRole("link", { name: "Continue reading" }).click();
+      await page.locator("[data-passage]", { hasText: /Advice from a Caterpillar/i }).waitFor();
+    });
+  }),
+  group("own book", WIDE, async ({ page, step }) => {
+    await step("a text file is imported, read and deleted", async () => {
+      await signIn(page, "reader", "/library");
+      await page.getByLabel("Book file").setInputFiles({
+        name: "synthetic.txt",
+        mimeType: "text/plain",
+        buffer: Buffer.from(
+          "Title: A Synthetic Walk\nAuthor: Test\n\nCHAPTER ONE\n\nThe lamp was lit.\n",
+        ),
+      });
+      await page.waitForURL("**/read/**");
+      await opened(page);
+      await page.goto("/library");
+      const remove = page.getByRole("button", { name: /^Delete / });
+      const count = await remove.count().then(async () => {
+        await remove.first().waitFor();
+        return remove.count();
+      });
+      await remove.first().click();
+      await button(page, "Delete book").click();
+      await page.waitForFunction(
+        (n) => document.querySelectorAll('button[aria-label^="Delete "]').length < n,
+        count,
+      );
+    });
+  }),
+  group("briefing", WIDE, async ({ page, step, problems }) => {
+    const briefing = page.getByRole("region", { name: /^Your briefing/ });
+    await step("is complete, and its sound plays and pauses", async () => {
+      await signIn(page, "reader");
+      await briefing.getByText("You stopped in").waitFor();
+      await briefing.getByRole("button", { name: "Listen" }).first().click();
+      await briefing.getByRole("button", { name: "Pause" }).click();
+      await briefing.getByRole("button", { name: "Listen" }).first().waitFor();
+    });
+    await step("a wrong memory is corrected there", async () => {
+      await briefing.getByRole("button", { name: "Correct this" }).click();
+      await page.getByLabel("Your version").fill("I argue only when I am tired.");
+      await button(page, "Save my version").click();
+      await briefing.getByText("only when I am tired").waitFor();
+    });
+    await step("another open book has its own briefing", async () => {
+      await page.getByRole("button", { name: /^Briefing for The Home/ }).click();
+      await briefing.getByText(/You stopped in The Home/).waitFor();
+      await page.getByRole("button", { name: /^Briefing for Alice/ }).click();
+      await briefing.getByText(/You stopped in Alice/).waitFor();
+    });
+    await step("hides with the focus kept, and comes back", async () => {
+      await button(page, "Hide for today").click();
+      await page.locator("#show-briefing:focus").waitFor();
+      await page.reload();
+      await page.locator("#show-briefing").click();
+      await briefing.waitFor();
+    });
+    await step("ten minutes become a plan", async () => {
+      await page
+        .getByRole("textbox", { name: "Tell Mitro about today" })
+        .fill("I only have ten minutes today");
+      await button(page, "Send").click();
+      await page
+        .getByText(/10 minutes/)
+        .first()
+        .waitFor();
+    });
+    await step("a lost sound leaves the text", async () => {
+      await page.route("**/briefings/*/audio", (route) => route.fulfill({ status: 503 }));
+      await page.reload();
+      await briefing.getByRole("button", { name: "Listen" }).first().click();
+      await briefing.getByText(/still read the text/).waitFor();
+      await page.unroute("**/briefings/*/audio");
+      problems.length = 0; // The browser itself reports the lost sound.
+    });
+  }),
+  group("journal", WIDE, async ({ page, step }) => {
+    const entry = (words) => page.getByRole("listitem").filter({ hasText: words }).first();
+    await step("shows the words and where they come from", async () => {
+      await signIn(page, "reader", "/memory");
+      const kept = entry(/argue with myself/);
+      await kept.getByRole("button", { name: "Where this comes from" }).click();
+      await kept.getByRole("listitem").first().waitFor();
+    });
+    await step("keeps a wish", async () => {
+      await page.getByLabel("Tell Mitro in your own words").fill("Please keep answers short.");
+      await button(page, "Remember this").click();
+      await entry("Please keep answers short.").waitFor();
+    });
+    await step("a page is corrected, set aside and deleted", async () => {
+      await entry(/argue with myself/)
+        .getByRole("button", { name: /^Correct/ })
+        .click();
+      await page.getByRole("textbox", { name: "Your version" }).fill("I argue with my cat.");
+      await button(page, "Save my version").click();
+      await entry("I argue with my cat.").waitFor();
+      await page.locator("details summary").click();
+      await page.getByText("You corrected this").first().waitFor();
+      await entry("I argue with my cat.")
+        .getByRole("button", { name: /^Stop using/ })
+        .click();
+      await page.getByText("You took this back").first().waitFor();
+      await page
+        .locator("details li")
+        .filter({ hasText: "my cat" })
+        .getByRole("button", { name: /^Delete/ })
+        .click();
+      await button(page, "Delete page").click();
+      await page.getByText("Deleted the page").waitFor();
+      expect(
+        (await page.getByText("I argue with my cat.").count()) === 0,
+        "the page is still there",
+      );
+    });
+  }),
+  group("history", WIDE, async ({ page, step }) => {
+    await step("filters and deletes one thing", async () => {
+      await signIn(page, "reader", "/history");
+      await page.getByText("asked by voice").first().waitFor();
+      await page.getByText("Reflections", { exact: true }).click();
+      const all = page.getByRole("button", { name: "Delete this reflection" });
+      await all.first().waitFor();
+      const count = await all.count();
+      await all.first().click();
+      await page.getByText("Deleted the reflection").waitFor();
+      expect((await all.count()) === count - 1, "the reflection is still there");
+    });
+  }),
+  group("visit", WIDE, async ({ page, step }) => {
+    const furthest = () =>
+      page.evaluate(async (id) => {
+        const token = JSON.parse(localStorage.getItem("sb-127-auth-token")).access_token;
+        const headers = { authorization: `Bearer ${token}` };
+        return (await (await fetch(`/api/v1/books/${id}`, { headers })).json()).current_seq;
+      }, ALICE.slice(6));
+    await step("an old quotation opens its page and the place stays", async () => {
+      await signIn(page, "reader", "/history");
+      const old = page.getByRole("link", { name: /Down the Rabbit-Hole/ }).first();
+      await old.waitFor();
+      const before = await furthest();
+      await old.click();
+      await page.getByText("Your place in the book is kept.").waitFor();
+      await page.mouse.move(400, 400);
+      await page.mouse.wheel(0, 400);
+      await page.waitForTimeout(1500);
+      expect((await furthest()) === before, "the place moved");
+      await button(page, "Go to your place").click();
+      await page.getByText("Your place in the book is kept.").waitFor({ state: "detached" });
+      await page.getByText("Alice took up the fan").waitFor();
+    });
+  }),
+  group("settings", WIDE, async ({ page, step }) => {
+    await step("language, light, time and research use are kept", async () => {
+      await signIn(page, "reader", "/settings");
+      await page.getByRole("radio", { name: "हिन्दी" }).check();
+      await page.getByRole("radio", { name: "Dark" }).click();
+      await page.locator("html.dark").waitFor();
+      await page.getByLabel("Time to read each day").selectOption("5");
+      await page.getByText("Saved").first().waitFor();
+      await page.getByRole("checkbox", { name: /reading history/ }).click();
+      await page.getByText(/Your history can be used|Research use stopped/).waitFor();
+      await page.reload();
+      expect(
+        (await page.getByLabel("Time to read each day").inputValue()) === "5",
+        "the time was not kept",
+      );
+      await page.locator("html.dark").waitFor();
+      expect(await page.getByRole("radio", { name: "हिन्दी" }).isChecked(), "Hindi was not kept");
+    });
+    await step("all history can be deleted", async () => {
+      await button(page, "Delete all history").click();
+      await page.getByRole("dialog").getByRole("button", { name: "Delete all history" }).click();
+      await page.getByText("Deleted all history").waitFor();
+      await page.goto("/history");
+      await page.getByText("Nothing here yet").waitFor();
+    });
+    await step("signs out", async () => {
+      await page.goto("/settings");
+      await button(page, "Sign out").click();
+      await page.waitForURL("**/sign-in**");
+    });
+  }),
+  group("connections", WIDE, async ({ page, step }) => {
+    await step("a guess can be removed", async () => {
+      await signIn(page, "reader", "/connections");
+      const all = page.getByRole("button", { name: /^This does not fit/ });
+      await all.first().waitFor();
+      const count = await all.count();
+      await all.first().click();
+      await page.getByText(/will not connect/).waitFor();
+      expect((await all.count()) === count - 1, "the connection is still there");
+    });
+  }),
+  group("phone", PHONE, async ({ page, step }) => {
+    await step("select, ask by typing, answer in the sheet", async () => {
+      await signIn(page, "kannada", ALICE);
+      await opened(page);
+      const words = await page.evaluate(() => {
+        const box = [...document.querySelectorAll("p[data-passage]")];
+        return box.find((p) => p.firstChild?.data?.length > 120).firstChild.data.slice(0, 80);
+      });
+      await select(page, words);
+      await pick(page, "Ask");
+      const panel = panelOf(page);
+      await panel.getByRole("textbox", { name: "Your question" }).fill("What does this mean?");
+      await panel.getByRole("button", { name: "Ask", exact: true }).click();
+      await panel
+        .getByRole("button", { name: /Listen|Pause/ })
+        .first()
+        .waitFor();
+      await fits(page);
+    });
+  }),
+  // Each width is its own reader, so that they run together.
+  ...[320, 390, 820, 1440, 2560].map((width) =>
+    group(
+      `width ${width}`,
+      { viewport: { width, height: 900 }, hasTouch: width < 1000, reducedMotion: "reduce" },
+      async ({ page, step, problems }) => {
+        await step("every page fits, and every control is large enough", async () => {
+          await page.goto("/");
+          await fits(page, "/");
+          await signIn(page, width === 390 ? "kannada" : width === 820 ? "hindi" : "reader");
+          const small = new Set();
+          const paths = ["/today", "/library", "/memory", "/history", "/settings", "/connections"];
+          for (const where of [...paths, ALICE]) {
+            await page.goto(where);
+            await page.waitForLoadState("networkidle");
+            await fits(page, where);
+            if (width > 1000) continue;
+            // WCAG 2.2 asks for 24 px. Links in running text are the exception that it names.
+            for (const found of await page.evaluate(() =>
+              [...document.querySelectorAll("button, select, input:not(.sr-only), nav a")]
+                .filter((e) => e.checkVisibility() && !e.closest("nextjs-portal"))
+                .map((e) => [e, (e.closest("label") ?? e).getBoundingClientRect()])
+                .filter(([e, box]) => {
+                  const more = e.classList.contains("tap") ? 22 : 0;
+                  return box.width > 1 && (box.height + more < 40 || box.width < 24);
+                })
+                .map(([e, box]) => `${e.ariaLabel ?? e.textContent} ${Math.round(box.height)} px`),
+            ))
+              small.add(`${where}: ${found.slice(0, 80)}`);
+          }
+          expect(small.size === 0, `too small: ${[...small].join("; ")}`);
+        });
+        await step("leaves no message", () => expect(!problems.length, problems.join("\n")));
+      },
+    ),
+  ),
+];
+
+const waiting = groups.filter(Boolean);
+const lane = async () => {
+  for (let next = waiting.shift(); next; next = waiting.shift()) await next();
+};
+await Promise.all([lane(), lane(), lane(), lane()]);
+await browser.close();
+const failed = results.filter(([ok]) => !ok);
+for (const [, label, why] of failed) console.log("FAIL", label, "\n ", why);
+console.log(`${results.length - failed.length} of ${results.length} steps passed`);
+process.exit(failed.length ? 1 : 0);
