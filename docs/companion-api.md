@@ -16,7 +16,7 @@ Routes of phases 3 and 4, under `/api/v1`. All need the reader's token, except t
 | `DELETE /companion/telegram` | 204. Ends the link and the messages |
 | `GET /connections` | `Connection[]`, newest first, only active ones |
 | `POST /connections/refresh` | `{outcome: "found" \| "none" \| "idle"}` |
-| `POST /connections/{id}/dismissal` | 204. The same pair is never shown again |
+| `POST /connections/{id}/dismissal` | 204. The same pair is never shown again, also when the attached memory is deleted later |
 | `POST /companion/tick` | for the schedule, `Authorization: Bearer <CRON_SECRET>` |
 | `POST /telegram/webhook` | for Telegram, with its secret header |
 

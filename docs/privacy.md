@@ -49,6 +49,7 @@ Telegram is off until the owner sets a bot token, and off for each reader until 
 | Stop using | The memory stays on the page under "Set aside". Old events cannot bring it back |
 | Delete | The memory, the version that Mitro put in its place a moment before, its earlier versions, the corrections with their words, and the notes in earlier answers that used it are deleted |
 | Delete the evidence in History | Each memory that depends on this event is deleted too |
+| Delete a memory with a removed connection | The note of the connection is deleted. The decision to remove it stays, without words of the reader |
 | Delete the history | Each memory that depends on it is deleted too. So are the story so far, the book of the chat, and what the sent messages were about |
 | Delete the account (by the team) | Every row is deleted |
 

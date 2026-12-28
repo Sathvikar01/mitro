@@ -1107,6 +1107,40 @@ def test_a_connection_shows_both_books_and_can_be_dismissed(
     assert len(sarvam.prompts) == calls
 
 
+@pytest.mark.parametrize("way", ["memory", "event"])
+def test_a_dismissal_outlives_the_memory_that_was_attached(
+    reader: Reader, sarvam: FakeSarvam, sql: Any, way: str
+) -> None:
+    ids = two(reader, (SURE,), (LOST,))
+    passage = next(p for p in reader.passages(ids[1]) if "Leela looked" in p["content"])
+    statement = {"event_type": "REFLECTION_RECORDED", "text": "Leela sounds like my aunt."}
+    said = reader.ok("POST", "/statements", json={
+        "statement": statement, "book_id": ids[1], "passage_id": passage["id"],
+        "idempotency_key": uuid.uuid4().hex,
+    })  # fmt: skip
+    sarvam.chat = [
+        "ACTION: ADD\nKIND: semantic\nQUOTE E1: Leela sounds like my aunt\n"
+        "MEMORY: Thinks that Leela sounds like an aunt.\nEND"
+    ]
+    assert reader.ok("POST", "/memories/consolidation")["accepted"] == 1
+    sarvam.chat = [says(Leela=1, Ravi=2)]
+    assert refresh(reader) == "found"
+    (link,) = reader.ok("GET", "/connections")
+    assert "aunt" in link["note"]
+    reader.ok("POST", f"/connections/{link['id']}/dismissal")
+    gone = f"/memories/{link['memory_id']}" if way == "memory" else f"/events/{said['event_id']}"
+    reader.ok("DELETE", gone)
+    (row,) = sql("select * from connections where reader_id = %s", reader.id)
+    assert (row["status"], row["note"], row["memory_id"]) == ("dismissed", None, None)
+    sql("update connection_checks set checked_at = now() - interval '2 days', state = 'x'"
+        " where reader_id = %s", reader.id)  # fmt: skip
+    assert refresh(reader) == "none"
+    assert reader.ok("GET", "/connections") == []
+    # A deletion of the history still takes everything.
+    reader.ok("DELETE", "/history")
+    assert sql("select 1 from connections where reader_id = %s", reader.id) == []
+
+
 def test_the_same_side_is_said_as_the_same(reader: Reader, sarvam: FakeSarvam) -> None:
     two(reader, (SURE.replace("I know who I am", "Who am I, then"),), (LOST,))
     sarvam.chat = [says(Leela=1, Ravi=1)]
