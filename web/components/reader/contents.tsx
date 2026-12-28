@@ -3,8 +3,10 @@
 import { useDeferredValue, useState } from "react";
 import useSWR from "swr";
 
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
+import { messageOf } from "@/lib/api";
 import type { BookWithChapters, ChapterRef } from "@/lib/types";
 
 type Found = {
@@ -31,10 +33,11 @@ export function Contents({
 }) {
   const [words, setWords] = useState("");
   const query = useDeferredValue(words.trim());
-  const { data: found } = useSWR<Found>(
+  const { data, error, mutate } = useSWR<Found>(
     open && query.length > 1 ? `/books/${book.id}/search?q=${encodeURIComponent(query)}` : null,
     { keepPreviousData: true },
   );
+  const found = error ? undefined : data; // Older results do not belong to these words.
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="left">
@@ -55,6 +58,14 @@ export function Contents({
         </div>
         {query.length > 1 ? (
           <ul className="px-3 pb-8" aria-live="polite">
+            {error && (
+              <li className="px-3 py-2">
+                <p>{messageOf(error)}</p>
+                <Button variant="outline" className="mt-3" onClick={() => mutate()}>
+                  Try again
+                </Button>
+              </li>
+            )}
             {found?.results.length === 0 && (
               <li className="text-soft px-3 py-2">
                 Not found in the part you read. The search does not look further ahead.

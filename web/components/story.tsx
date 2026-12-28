@@ -57,8 +57,10 @@ export function Story() {
         <Water />
         <SiteHeader water />
         <div
-          onFocus={() => {
-            // The promise has left the view when the visitor tabs back to its button.
+          onFocus={(event) => {
+            // The promise has left the view when the visitor tabs back to its button. A click also
+            // gives focus, and then the button must not move away from the pointer.
+            if (!event.target.matches(":focus-visible")) return;
             const { top } = story.current!.getBoundingClientRect();
             if (top < -40) window.scrollBy({ top });
           }}

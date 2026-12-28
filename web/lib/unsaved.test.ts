@@ -64,6 +64,22 @@ it("keeps the steps while the server cannot be reached, and drops refused ones",
   expect(Object.keys(localStorage)).toHaveLength(0);
 });
 
+it("keeps the steps while the sign-in is refreshed", async () => {
+  keepUnsaved("b1", "s1", [step("p1")]);
+  server.refuse = refusal(401);
+  await getWithPlace("/books");
+  expect(Object.keys(localStorage)).toHaveLength(1);
+});
+
+it("loads the books when the browser blocks the storage", async () => {
+  const blocked = () => {
+    throw new Error("SecurityError");
+  };
+  vi.stubGlobal("localStorage", new Proxy({}, { get: blocked, ownKeys: blocked }));
+  await getWithPlace("/books");
+  expect(calls).toEqual(["GET /books"]);
+});
+
 it("never sends the steps of another reader, or a place from another day", async () => {
   keepUnsaved("b1", "s1", [step("p1")]);
   server.reader = "r2";

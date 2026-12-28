@@ -1,29 +1,32 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { mutate } from "swr";
 
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { messageOf, send } from "@/lib/api";
+import { RetryKey } from "@/lib/retry-key";
 
 /** The reader's own words. They are stored as the reader's statement, never as Mitro's. */
 export function Reflection(props: { bookId: string; passageId: string; sessionId: string | null }) {
   const [text, setText] = useState("");
   const [state, setState] = useState<"writing" | "saving" | "saved">("writing");
   const [problem, setProblem] = useState<string | null>(null);
+  const keys = useRef(new RetryKey());
 
   async function save() {
     setState("saving");
     setProblem(null);
+    const statement = { event_type: "REFLECTION_RECORDED", text: text.trim() };
     try {
       await send("POST", "/statements", {
         body: {
-          statement: { event_type: "REFLECTION_RECORDED", text: text.trim() },
+          statement,
           book_id: props.bookId,
           passage_id: props.passageId,
           session_id: props.sessionId,
-          idempotency_key: crypto.randomUUID(),
+          idempotency_key: keys.current.for(statement),
         },
       });
       setState("saved");

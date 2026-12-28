@@ -8,6 +8,13 @@ type Unsaved = { session_id: string; steps: Step[]; at: number };
 const DAY = 24 * 60 * 60 * 1000;
 const prefix = (reader: string) => `mitro.unsaved.${reader}.`;
 
+/**
+ * The server refused the step, for example because the book is gone. A second try gives the same
+ * result. A 401 is different: the sign-in is refreshed, and then the same step is good.
+ */
+export const isRefused = (error: unknown) =>
+  error instanceof ApiError && error.status >= 400 && error.status < 500 && error.status !== 401;
+
 /** Keeps the steps that the server has not confirmed, for a page that closes or goes offline. */
 export function keepUnsaved(bookId: string, session_id: string, steps: Step[]) {
   const reader = readerId();
@@ -25,7 +32,12 @@ export function keepUnsaved(bookId: string, session_id: string, steps: Step[]) {
 async function sendUnsaved() {
   const reader = readerId();
   if (!reader) return;
-  const keys = Object.keys(localStorage).filter((key) => key.startsWith(prefix(reader)));
+  let keys: string[];
+  try {
+    keys = Object.keys(localStorage).filter((key) => key.startsWith(prefix(reader)));
+  } catch {
+    return; // Storage is blocked, so nothing was kept.
+  }
   for (const key of keys) {
     const text = localStorage.getItem(key)!;
     const { session_id, steps, at }: Unsaved = JSON.parse(text);
@@ -34,8 +46,7 @@ async function sendUnsaved() {
       for (const step of Date.now() - at < DAY ? steps : [])
         await send("PUT", path, { body: { ...step, session_id } });
     } catch (error) {
-      if (!(error instanceof ApiError) || error.status === 0 || error.status >= 500) return;
-      // The server refused the step, for example because the book is gone.
+      if (!isRefused(error)) return;
     }
     if (localStorage.getItem(key) === text) localStorage.removeItem(key);
   }

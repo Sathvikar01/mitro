@@ -10,8 +10,9 @@ import {
   useRef,
   useState,
 } from "react";
+import { createPortal } from "react-dom";
 import { toast } from "sonner";
-import useSWR from "swr";
+import useSWR, { useSWRConfig } from "swr";
 
 import { AskIcon, BackIcon, CloseIcon, DownIcon, FocusIcon } from "@/components/icons";
 import { Loading, Problem } from "@/components/loading";
@@ -77,6 +78,12 @@ export function Reader({
   );
   const [ordinal, setOrdinal] = useState(() => chapterOf(book, target.seq).ordinal);
   const [panel, setPanel] = useState<Panel | null>(null);
+  // The question panel lives in its own element, which moves between the margin and the sheet. So
+  // the answer, the typed words and a request on its way stay when the window or the chapter changes.
+  const [desk] = useState(() => document.createElement("div"));
+  // The answer that is open in the panel with this key.
+  const [open, setOpen] = useState<{ panel: string; answer: string | null } | null>(null);
+  const { cache, mutate: keep } = useSWRConfig();
   const [contentsOpen, setContentsOpen] = useState(false);
   const text = useRef<HTMLDivElement>(null);
   const here = useRef<{ id: string; seq: number } | null>(null);
@@ -256,7 +263,11 @@ export function Reader({
     setPanel(null);
     try {
       const path = `/books/${book.id}/chapters/${next.ordinal}`;
-      const loaded = await send<Chapter>("GET", path);
+      let loaded = cache.get(path)?.data as Chapter | undefined;
+      if (!loaded) {
+        loaded = await send<Chapter>("GET", path);
+        await keep(path, loaded, { revalidate: false }); // The page shows this copy.
+      }
       setOrdinal(next.ordinal);
       setTarget({ seq: next.first_seq, flash: false });
       if (kept !== null && movement === "read" && !visitEnds(target.seq, kept, next.first_seq))
@@ -408,28 +419,7 @@ export function Reader({
 
   const panelContent = () => {
     if (!panel) return null;
-    if (panel.type === "ask") {
-      return (
-        <Companion
-          key={panel.key}
-          bookId={book.id}
-          sessionId={sessionId}
-          picked={panel.picked}
-          preset={panel.preset}
-          boundary={
-            ahead && !panel.picked
-              ? {
-                  chapter: chapterOf(book, furthest).title,
-                  onRead: markRead,
-                }
-              : null
-          }
-          onAnswered={() => refreshHistory()}
-          onCitation={goToCitation}
-          onClose={() => setPanel(null)}
-        />
-      );
-    }
+    if (panel.type === "ask") return <Desk key={panel.key} element={desk} />;
     if (panel.type === "past") {
       return (
         <div className="space-y-8 p-6">
@@ -478,11 +468,11 @@ export function Reader({
         });
       }
     }
-    // The newest answer is still open in the panel, so the margin does not show it twice.
-    const openSince = panel?.type === "ask" ? panel.anchor : null;
+    // The answer that is open in the panel does not stand in the margin too.
+    const openAnswer = open && open.panel === panel?.key ? open.answer : null;
     for (const [passageId, items] of past) {
-      const shown = passageId === openSince ? items.slice(1) : items;
-      for (const item of shown) {
+      for (const item of items) {
+        if (openAnswer && item.explanation_event_id === openAnswer) continue;
         notes.push({
           key: item.event_id,
           passageId,
@@ -639,6 +629,32 @@ export function Reader({
         {hasMargin && <Margin notes={notes} active={panel?.key ?? null} text={text} />}
       </div>
 
+      {panel?.type === "ask" &&
+        createPortal(
+          <Companion
+            key={panel.key}
+            bookId={book.id}
+            sessionId={sessionId}
+            picked={panel.picked}
+            preset={panel.preset}
+            boundary={
+              ahead && !panel.picked
+                ? {
+                    chapter: chapterOf(book, furthest).title,
+                    onRead: markRead,
+                  }
+                : null
+            }
+            onAnswer={(answer) => {
+              setOpen({ panel: panel.key, answer });
+              if (answer) void refreshHistory();
+            }}
+            onCitation={goToCitation}
+            onClose={() => setPanel(null)}
+          />,
+          desk,
+        )}
+
       <SelectionBar root={text} passages={passages} onAction={onSelection} />
       <Contents
         book={book}
@@ -665,6 +681,16 @@ export function Reader({
 
 function passageOf(id: string) {
   return document.querySelector<HTMLElement>(`[data-passage="${id}"]`);
+}
+
+/** The place of the question panel on the page. */
+function Desk({ element }: { element: HTMLElement }) {
+  const place = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    place.current!.append(element);
+    element.querySelector("textarea")?.focus({ preventScroll: true });
+  }, [element]);
+  return <div ref={place} />;
 }
 
 /** On a phone, the way to a question. It goes down while the reader reads on, off the words. */
@@ -750,14 +776,20 @@ function PastAnswer({
   }
   return (
     <div>
-      <button
-        type="button"
-        lang={languageOf(question.question)}
-        onClick={() => setOpen(startOpen)}
-        className="mb-2 block text-left font-medium"
-      >
-        {question.question}
-      </button>
+      {startOpen ? (
+        <p lang={languageOf(question.question)} className="mb-2 font-medium">
+          {question.question}
+        </p>
+      ) : (
+        <button
+          type="button"
+          lang={languageOf(question.question)}
+          onClick={() => setOpen(false)}
+          className="mb-2 block text-left font-medium"
+        >
+          {question.question}
+        </button>
+      )}
       <AnswerView
         onCitation={onCitation}
         shown={{
