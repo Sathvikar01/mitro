@@ -249,7 +249,11 @@ function MemoryDetails({
         {memory && (
           <ul className="space-y-5">
             <li>
-              <p className="text-soft text-small">What Mitro understood. It can be wrong.</p>
+              <p className="text-soft text-small">
+                {memory.saved
+                  ? "You saved these words yourself."
+                  : "What Mitro understood. It can be wrong."}
+              </p>
               <p lang={languageOf(memory.text)} className="mt-1 break-words">
                 {memory.text}
               </p>

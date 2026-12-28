@@ -171,6 +171,7 @@ function Remembered({
       <p lang={languageOf(said)} className="font-book text-lg break-words">
         {said}
       </p>
+      {memory.saved && <p className="text-soft text-small mt-1">You saved these words yourself.</p>}
       {said !== memory.text && (
         <p lang="en" className="text-soft text-small mt-1">
           Mitro understood: {memory.text}

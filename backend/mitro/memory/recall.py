@@ -35,7 +35,7 @@ MIN_SIMILARITY = 0.63
 
 LANGUAGE_MEMORY = {code: f"Chose answers in {spec.name}." for code, spec in LANGUAGES.items()}
 
-_STATED = """(m.kind = 'preference' or exists (select 1 from reader_events e
+_STATED = """(m.kind = 'preference' or m.typed or exists (select 1 from reader_events e
   where e.event_id = any(m.event_ids) and e.event_type = 'MEMORY_CORRECTED')) as stated,
   (select max(e.created_at) from reader_events e
   where e.event_id = any(m.event_ids) and e.event_type = 'MEMORY_CORRECTED') as corrected_at"""
@@ -404,6 +404,8 @@ async def list_memories(
             f"""
             select m.id, m.kind, m.text, m.status, m.book_id, b.title as book_title,
               m.supersedes_id, m.created_at, m.updated_at,
+              -- The exact words of a note or a reflection, because the reader wanted that.
+              m.typed and m.kind <> 'preference' as saved,
               -- The reader corrected it. A newer version keeps the older evidence, so an earlier
               -- correction does not count.
               m.status = 'superseded' and exists (select 1 from memories n

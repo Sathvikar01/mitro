@@ -62,6 +62,7 @@ export const whatYouDid = (event: Evidence) => DID[event.type];
 
 /** The newest words of the reader behind a memory. The stored sentence is only a summary of them. */
 export function ownWords(memory: Memory): string {
+  if (memory.saved) return memory.text; // It can be a part of a long note.
   const words = memory.evidence.flatMap((event) => (event.words ? [event.words] : []));
   return words.at(-1) ?? memory.text;
 }

@@ -474,6 +474,7 @@ export function Reader({
         <NoteEditor
           key={panel.key}
           highlight={highlight}
+          keepFor={quiet ? null : { book: book.title, chapter: current.title }}
           sharing={sharing(marks.get(highlight.passage_id) ?? [], toMark(highlight)).flatMap(
             ({ id }) => highlights?.find((h) => h.id === id) ?? [],
           )}
@@ -666,6 +667,7 @@ export function Reader({
                   bookId={book.id}
                   passageId={passages.at(-1)!.id}
                   sessionId={sessionId}
+                  keepFor={quiet ? null : { book: book.title, chapter: current.title }}
                 />
                 <div className="mt-10">
                   {nextChapter ? (

@@ -190,6 +190,8 @@ export type Memory = {
   supersedes_id: string | null;
   /** The reader wrote the version that took its place. */
   corrected: boolean;
+  /** The exact words of a note or a reflection. The reader saved them. */
+  saved: boolean;
   created_at: string;
   updated_at: string;
   evidence: Evidence[];

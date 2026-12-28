@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any, Literal, Self
 from uuid import UUID
 
 from fastapi import APIRouter, File, Form, Query, Request, Response, UploadFile
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 from mitro import events
 from mitro.ai import answers, speech
@@ -82,6 +82,20 @@ class QuestionBody(_Body):
     transcript_event_id: UUID | None = None
     session_id: UUID | None = None
     idempotency_key: IdempotencyKey
+
+
+class WordsToKeep(_Body):
+    """A reflection by its event, or the note of a highlight."""
+
+    event_id: UUID | None = None
+    highlight_id: UUID | None = None
+    text: Annotated[str, StringConstraints(max_length=4000, pattern=NO_NUL)] | None = None
+
+    @model_validator(mode="after")
+    def one_source(self) -> Self:
+        if (self.event_id is None) == (self.highlight_id is None):
+            raise ValueError("name one note or one reflection")
+        return self
 
 
 class StatementBody(_Body):
@@ -434,6 +448,15 @@ async def catch_up(request: Request, reader: Reader) -> dict[str, Any]:
     state = request.app.state
     result = await center.catch_up(state.db, state.sarvam, reader)
     return {"outcome": result.outcome, "events": result.events, "accepted": result.accepted}
+
+
+@router.post("/memories")
+async def keep_words(request: Request, reader: Reader, body: WordsToKeep) -> dict[str, Any]:
+    """The reader saves their own words as a memory. The same words again give the same memory."""
+    state = request.app.state
+    kept = await center.keep(state.db, state.sarvam, reader, **body.model_dump())
+    async with state.db.reader_tx(reader) as conn:
+        return await center.one_memory(conn, reader, kept)
 
 
 @router.post("/memories/{memory_id}/correction")

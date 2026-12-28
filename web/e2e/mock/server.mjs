@@ -226,6 +226,8 @@ function state(reader, { statement, book_id, passage_id }) {
     book_id: made.book_id,
     book_title,
     supersedes_id: null,
+    corrected: false,
+    saved: false,
     created_at,
     updated_at: created_at,
     evidence: [
@@ -444,6 +446,30 @@ const API = {
         edition_label,
         created_at,
       }));
+  },
+  "POST /memories": (reader, { body }) => {
+    const mark = reader.highlights.find((h) => h.id === body.highlight_id);
+    const thought = reader.reflections.find((r) => r.event_id === body.event_id);
+    const { event_id = mark?.id, created_at, book_id, book_title } = must(mark ?? thought, "note");
+    const words = mark?.note ?? thought.payload.text;
+    const text = (body.text ?? words).split(/\s+/).filter(Boolean).join(" ");
+    const same = reader.memories.find((m) => m.saved && m.text === text);
+    if (same) return same;
+    const older = reader.memories.find((m) => m.evidence.some((e) => e.event_id === event_id));
+    if (older) older.status = "superseded";
+    const evidence = older?.evidence ?? [
+      {
+        ...{ event_id, type: "ANNOTATION_CREATED", created_at, words, about: mark.quote },
+        ...{ book_id, book_title, seq: mark.seq, chapter_title: mark.chapter_title },
+      },
+    ];
+    const made = {
+      ...{ id: randomUUID(), kind: "semantic", text, status: "active", saved: true },
+      ...{ book_id, book_title, supersedes_id: older?.id ?? null, corrected: false },
+      ...{ created_at: ago(0), updated_at: ago(0), evidence },
+    };
+    reader.memories.unshift(made);
+    return made;
   },
   "GET /memories/:id": (reader, { id }) =>
     must(

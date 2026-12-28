@@ -156,6 +156,11 @@ flowchart TD
 | semantic | A thought that the reader stated | Thinks that the Rabbit is afraid of the Duchess |
 | preference | A wish that the reader stated, in the reader's own words | Please keep the answers short |
 
+A reader can also keep a note or a reflection word for word ("Keep for answers", `POST /memories`).
+That memory is there at once, without a model, with `typed` and the event as its proof. It takes the
+place of a sentence that Mitro made only from the same words, and no later run reads those words. The
+same note again gives the same memory.
+
 Progress, language and place stay ordinary application state. The system does not keep a level of
 knowledge, a personality, a habit or a sensitive attribute.
 

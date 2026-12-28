@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { ConfirmDelete } from "@/components/confirm-delete";
 import { CloseIcon, TrashIcon } from "@/components/icons";
+import { KeepWords } from "@/components/keep-words";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { languageOf } from "@/lib/languages";
@@ -12,6 +13,7 @@ import type { Highlight } from "@/lib/types";
 export function NoteEditor({
   highlight,
   sharing,
+  keepFor,
   onPick,
   onSave,
   onDelete,
@@ -20,6 +22,8 @@ export function NoteEditor({
   highlight: Highlight;
   /** The highlights that share words with this one, and this one. On the page, one hides another. */
   sharing: Highlight[];
+  /** Where the note stands. Null while the reader reads without memory. */
+  keepFor: { book: string; chapter: string } | null;
   onPick: (id: string) => void;
   /** Tells if the note is saved. */
   onSave: (note: string) => Promise<boolean>;
@@ -118,6 +122,16 @@ export function NoteEditor({
           </Button>
         </div>
       </form>
+      {keepFor && highlight.note && note.trim() === highlight.note && (
+        <div className="bg-leaf px-6 pb-6 min-[70rem]:mt-2 min-[70rem]:rounded-xl min-[70rem]:pt-6 min-[70rem]:shadow-(--lift)">
+          <KeepWords
+            source={{ highlight_id: highlight.id }}
+            words={highlight.note}
+            quote={highlight.quote}
+            {...keepFor}
+          />
+        </div>
+      )}
       <ConfirmDelete
         open={asking}
         title="Delete the highlight and its note?"

@@ -1054,6 +1054,66 @@ const groups = [
       });
     }),
   ),
+  ...[
+    ["wide", WIDE],
+    ["phone", PHONE],
+  ].map(([screen, use]) =>
+    group(`kept words ${screen}`, use, async ({ page, step }) => {
+      const NOTE = "The story starts here, with one odd detail.";
+      const keep = button(page, "Keep for answers");
+      const dialog = page.getByRole("dialog", { name: "Keep these words?" });
+      const see = page.getByRole("link", { name: "See them in the Journal" });
+      const openNote = async () => {
+        await chapters(page, /Down the Rabbit/);
+        await page.getByRole("button", { name: /^Your note on: suddenly a White/ }).click();
+        await keep.click();
+      };
+      await step("a note is shown with its place before it is kept", async () => {
+        await signIn(page, "reader", ALICE);
+        await opened(page);
+        await openNote();
+        await dialog.getByText(NOTE).waitFor();
+        await dialog.getByText("Alice's Adventures in Wonderland, Down the Rabbit").waitFor();
+        await dialog.getByText("suddenly a White Rabbit").waitFor();
+        await fits(page, "the question");
+        await button(dialog, "Not now").click();
+        await keep.and(page.locator(":focus")).waitFor();
+        await keep.click();
+        await button(dialog, "Keep them").click();
+        await page.getByText("Mitro keeps your words").and(page.locator(":focus")).waitFor();
+      });
+      await step("it stands in the Journal at once, as the reader's own words", async () => {
+        await see.click();
+        await page.waitForURL("**/memory#*");
+        await page.getByText(NOTE, { exact: true }).first().waitFor();
+        await page.getByText("You saved these words yourself.").first().waitFor();
+      });
+      await step("the same note twice is one page", async () => {
+        const pages = page.getByRole("button", { name: `Correct: ${NOTE}` });
+        const before = await pages.count();
+        await page.goto(ALICE);
+        await opened(page);
+        await openNote();
+        await button(dialog, "Keep them").click();
+        await see.click();
+        await pages.first().waitFor();
+        const after = await pages.count();
+        expect(before === 1 && after === 1, `${before} pages became ${after}`);
+      });
+      await step("a reflection can be kept after it is saved", async () => {
+        await page.goto(ALICE);
+        await opened(page);
+        const words = "I think the fan is a promise.";
+        await page.getByLabel("What stays with you from this chapter?").fill(words);
+        await button(page, "Save reflection").click();
+        await keep.click();
+        await dialog.getByText(words).waitFor();
+        await button(dialog, "Keep them").click();
+        await see.click();
+        await page.getByText(words, { exact: true }).first().waitFor();
+      });
+    }),
+  ),
   group("history", WIDE, async ({ page, step }) => {
     await step("filters and deletes one thing", async () => {
       await signIn(page, "reader", "/history");

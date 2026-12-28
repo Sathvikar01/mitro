@@ -442,6 +442,9 @@ function JournalPage({
         </div>
         <div id={why} hidden={!open}>
           <ul className="bg-wash rise mt-2 space-y-5 rounded-xl p-5">
+            {memory.saved && (
+              <li className="text-soft text-small">You saved these words yourself.</li>
+            )}
             {said !== memory.text && (
               <li>
                 <p className="text-soft text-small">What Mitro understood. It can be wrong.</p>

@@ -36,6 +36,7 @@ async def add(
     book_id: UUID | None,
     vector: str | None,
     supersedes: UUID | None = None,
+    typed: bool = False,
 ) -> UUID:
     if supersedes:
         await _close(conn, reader_id, supersedes, "superseded")
@@ -44,11 +45,12 @@ async def add(
             "insert into memories (reader_id, kind, text, event_ids, book_id, supersedes_id,"
             " schema_version, embedding, typed) values (%(reader)s, %(kind)s, %(text)s, %(events)s,"
             " %(book)s, %(older)s, %(schema)s, %(vector)s::extensions.vector,"
-            # A wish that the reader typed is a wish in each later version too.
-            " exists (select 1 from reader_events e where e.reader_id = %(reader)s"
+            # A wish that the reader typed is a wish in each later version too. A saved thought is
+            # not: the next version has other words.
+            " %(typed)s or exists (select 1 from reader_events e where e.reader_id = %(reader)s"
             "   and e.event_id = any(%(events)s) and e.event_type = 'PREFERENCE_STATED')"
             " or exists (select 1 from memories o where o.id = %(older)s"
-            "   and o.reader_id = %(reader)s and o.typed)) returning id",
+            "   and o.reader_id = %(reader)s and o.typed and o.kind = 'preference')) returning id",
             {
                 "reader": reader_id,
                 "kind": kind,
@@ -58,6 +60,7 @@ async def add(
                 "older": supersedes,
                 "schema": SCHEMA_VERSION,
                 "vector": vector,
+                "typed": typed,
             },
         )
     ).fetchone()
@@ -144,14 +147,7 @@ async def correct(
         if row and done["payload"] == {"memory_id": str(memory_id), "text": text}:
             return row["id"]
         raise ApiError(409, "idempotency_conflict", "This action was already saved differently.")
-    try:
-        check_safe(text)
-    except Rejected as error:
-        raise ApiError(
-            422,
-            "not_a_memory",
-            "Mitro can only remember something about you and your reading, not an instruction.",
-        ) from error
+    refuse_orders(text)
     old = await _get(conn, reader_id, await _newest(conn, reader_id, memory_id))
     event, _ = await events.record(
         conn,
@@ -174,6 +170,97 @@ async def correct(
             supersedes=old["id"],
         )
     )
+
+
+def refuse_orders(text: str) -> None:
+    try:
+        check_safe(text)
+    except Rejected as error:
+        raise ApiError(
+            422,
+            "not_a_memory",
+            "Mitro can only remember something about you and your reading, not an instruction.",
+        ) from error
+
+
+async def find_words(
+    conn: Connection, reader_id: UUID, event_id: UUID | None, highlight_id: UUID | None
+) -> dict[str, Any]:
+    """The note or the reflection that the reader wants to keep. A highlight gives its last note."""
+    row = await (
+        await conn.execute(
+            "select e.event_id, e.book_id, e.without_memory, e.payload ->> 'highlight_id' as mark,"
+            " coalesce(e.payload ->> 'text', e.payload ->> 'note') as words from reader_events e"
+            " where e.reader_id = %(reader)s and e.author = 'reader' and e.book_id is not null"
+            " and (e.event_type = 'REFLECTION_RECORDED' and e.event_id = %(event)s"
+            "  or e.event_type = 'ANNOTATION_CREATED' and exists (select 1 from highlights h"
+            "   where h.id = %(mark)s and h.reader_id = e.reader_id"
+            "   and h.id::text = e.payload ->> 'highlight_id' and h.note = e.payload ->> 'note'))"
+            " order by e.created_at desc limit 1",
+            {"reader": reader_id, "event": event_id, "mark": highlight_id},
+        )
+    ).fetchone()
+    if row is None:
+        raise not_found("This note")
+    if row["without_memory"]:
+        raise ApiError(
+            409, "without_memory", "You wrote this without memory, so Mitro does not keep it."
+        )
+    return row
+
+
+async def keep(
+    conn: Connection, reader_id: UUID, source: dict[str, Any], text: str, vector: str | None
+) -> UUID:
+    """Save the reader's words about a book as they are. The same words again change nothing.
+
+    When a run already made its own sentence from these words, and only from them, the words of the
+    reader take the place of it.
+    """
+    await lock(conn, reader_id)
+    event_id: UUID = source["event_id"]
+    known = await (
+        await conn.execute(
+            "select m.id, m.text, m.status, m.typed from memories m"
+            " where m.reader_id = %(reader)s and m.kind <> 'preference'"
+            " and m.status <> 'superseded'"
+            " and m.event_ids && array(select e.event_id from reader_events e"
+            "   where e.reader_id = %(reader)s and (e.event_id = %(event)s"
+            "    or e.payload ->> 'highlight_id' = %(mark)s))"
+            " and not exists (select 1 from reader_events o where o.event_id = any(m.event_ids)"
+            "   and o.event_id <> %(event)s"
+            "   and (%(mark)s::text is null"
+            "    or o.payload ->> 'highlight_id' is distinct from %(mark)s))",
+            {"reader": reader_id, "event": event_id, "mark": source["mark"]},
+        )
+    ).fetchall()
+    for same in known:
+        if same["typed"] and same["text"] == text:
+            if same["status"] == "retracted":
+                await restore(conn, reader_id, same["id"])
+            return same["id"]
+    active = [m["id"] for m in known if m["status"] == "active"]
+    made = await _or_conflict(
+        add(
+            conn,
+            reader_id,
+            kind="semantic",
+            text=text,
+            event_ids=[event_id],
+            book_id=source["book_id"],
+            vector=vector,
+            supersedes=active[0] if len(active) == 1 else None,
+            typed=True,
+        )
+    )
+    # No run reads the words again. An older checkpoint without names keeps its meaning.
+    await conn.execute(
+        "insert into memory_checkpoints as c (event_id, reader_id, memory_ids)"
+        " values (%(event)s, %(reader)s, array[%(memory)s::uuid]) on conflict (event_id)"
+        " do update set memory_ids = c.memory_ids || excluded.memory_ids",
+        {"event": event_id, "reader": reader_id, "memory": made},
+    )
+    return made
 
 
 async def retract(conn: Connection, reader_id: UUID, memory_id: UUID) -> None:

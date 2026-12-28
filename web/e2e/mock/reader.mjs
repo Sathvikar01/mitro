@@ -153,6 +153,7 @@ function seed(reader) {
       book_title: book?.title ?? null,
       supersedes_id: null,
       corrected: false,
+      saved: false,
       created_at: evidence.created_at,
       updated_at: evidence.created_at,
       evidence: [evidence],
