@@ -120,7 +120,7 @@ def test_a_finished_session_becomes_a_memory_with_its_evidence(
 
     # The same events are never read twice.
     assert catch_up(reader) == {"outcome": "idle", "events": 0, "accepted": 0}
-    assert len(sarvam.calls(CHAT)) == 1
+    assert (len(sarvam.prompts), len(sarvam.meanings)) == (1, 1)
 
 
 def test_nothing_new_costs_nothing(reader: Reader, sarvam: FakeSarvam, book: str, sql: Any) -> None:
@@ -304,7 +304,7 @@ def test_parallel_triggers_make_one_memory(
         outcomes = [other.result()["outcome"] for other in others]
     assert texts(reader, None) == ["Sees the lamp as a promise."]
     assert set(outcomes) <= {"busy", "idle", "done"}
-    assert len(sarvam.calls(CHAT)) == 1
+    assert (len(sarvam.prompts), len(sarvam.meanings)) == (1, 1)
     assert sql(
         "select count(*) as n from memory_runs where reader_id = %s and status = 'done'", reader.id
     ) == [{"n": 1}]
@@ -693,10 +693,10 @@ def test_an_old_memory_about_the_topic_can_be_changed_behind_newer_ones(
     assert known["Sees the lamp as a promise."] == "M30"
     assert [m["id"] for m in memories(reader, "superseded")] == [remembered["id"]]
     assert changed in texts(reader)
-    # The cost of it: one more call for vectors, and no more calls of the model. A call that fails
+    # The cost of it: one more call for vectors, and the two calls of each run. A call that fails
     # is tried twice.
     after = len(sarvam.calls("/v2/embeddings")), len(sarvam.calls(CHAT))
-    assert after == (calls[0] + (2 if vectors else 4), calls[1] + 1)
+    assert after == (calls[0] + (2 if vectors else 4), calls[1] + 2)
 
 
 def test_a_repeated_claim_finds_its_old_memory_behind_newer_ones(
@@ -1153,7 +1153,7 @@ def test_a_retracted_memory_does_not_come_back(
     reader.ask(book, "Is the lamp a promise to her?", answer_language="en")
     sarvam.chat = [block(quote="Is the lamp a promise")]
     catch_up(reader)
-    assert reasons(sql, reader) == ["already_closed"]
+    assert reasons(sql, reader) == ["question_as_belief"]
     # New words of the reader can.
     sarvam.chat = [block()]
     read_session(reader, book, PROMISE)

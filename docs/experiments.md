@@ -52,3 +52,11 @@ Phase 6.4, without paid calls. Two AI reviewers answered in place of the model. 
 | L2 | A link must start from a human situation | 21 situations, the nearest pair of each | 30 proposals: 1 good link for each reviewer, 0 wrong | Changed in L3 |
 | L3 | Stricter sentences are better than near vectors | Whole sentences, stricter patterns, no vectors | Books of the design: 1 and 0 good of 8. Fresh books: 0 of 12 | Kept as an experiment, off the library page |
 | L4 | A model that is not asked for a link does not invent one | One question for each passage, fixed text | No invented text is possible. One of 7 shown links called wrong | Kept |
+
+After phase 9, with paid calls. The sets are in `backend/evals/checks`, each case runs three times. An AI wrote all cases and
+their right answers. "Sealed": an author who saw neither the prompt nor the code.
+
+| # | Hypothesis | Change | Result | Decision |
+| --- | --- | --- | --- | --- |
+| C1 | A second small call sees that a memory does not say what the reader said (#44) | `meaning_check_v1` writes both sides, then a verdict. The code puts "The reader" before the sentence. A rule refuses a belief that comes from a question | Wrong sentences saved: development 6 of 66, sealed 12 of 96, before all of them. Fair ones refused: 3 of 54 and 21 of 84. `dev.json`: 30 of 33 facts, 31 without the check. 0.3 s, less than ₹0.003 for a run | Kept |
+| C1b | More rules in the prompt help | Two more explanations and an example | False acceptance 2 of 22 to 8 of 44 | Rejected |

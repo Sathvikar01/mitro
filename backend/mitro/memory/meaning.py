@@ -1,0 +1,72 @@
+"""Check that a sentence about the reader says what the reader said.
+
+The gate proves that a quote is real. It cannot see that "The lamp feels like a promise" became
+"Sees the lamp as a warning". One small call compares the sentences of a run with the whole words of
+the reader. Only a clear yes lets a sentence in. The words of the reader stay in History each time.
+"""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Sequence
+from dataclasses import dataclass
+from typing import Literal
+
+from mitro.ai.prompts import MEANING_CHECK_PROMPT, load
+from mitro.ai.sarvam import CallLog, SarvamClient
+
+Verdict = Literal["fair", "changed", "unclear"]
+MAX_OUTPUT_TOKENS = 600  # For eight sentences.
+MAX_WORDS = 2000  # Of one event.
+_LINE = re.compile(r"^\W*D(\d{1,2})\b.*\b(FAIR|CHANGED|UNCLEAR)\W*$", re.MULTILINE)
+
+
+@dataclass(frozen=True, slots=True)
+class Claim:
+    text: str
+    sources: Sequence[tuple[str, str]]  # The words of the reader, and the words of the book there.
+    before: str | None = None  # The memory that the sentence replaces.
+
+
+async def check(sarvam: SarvamClient, log: CallLog, claims: Sequence[Claim]) -> list[Verdict]:
+    """One verdict for each sentence. No verdict in the reply counts as unclear."""
+    if not claims:
+        return []
+    reply = await sarvam.chat(
+        [
+            {"role": "system", "content": load(MEANING_CHECK_PROMPT)},
+            {"role": "user", "content": "\n\n".join(map(_item, range(1, 99), claims))},
+        ],
+        log,
+        prompt_version=MEANING_CHECK_PROMPT,
+        max_tokens=MAX_OUTPUT_TOKENS,
+    )
+    said: dict[int, set[str]] = {}
+    for number, verdict in _LINE.findall(reply):
+        said.setdefault(int(number), set()).add(verdict)
+    # Two different verdicts for one sentence are no verdict.
+    found = [said.get(i, set()) for i in range(1, len(claims) + 1)]
+    return [
+        "fair" if one == {"FAIR"} else "changed" if one == {"CHANGED"} else "unclear"
+        for one in found
+    ]
+
+
+def _item(number: int, claim: Claim) -> str:
+    lines = [f'<item ref="D{number}">']
+    for words, about in claim.sources:
+        lines.append(f"<words>{_inert(words[:MAX_WORDS])}</words>")
+        if about:
+            lines.append(f"<about>{_inert(about[:300])}</about>")
+    if claim.before:
+        lines.append(f"<before>{_inert(claim.before)}</before>")
+    # A memory has no subject. With "Hates the sea" the model does not see who hates it.
+    said = _inert(claim.text)
+    lines.append(f"<sentence>The reader {said[:1].lower()}{said[1:]}</sentence>")
+    return "\n".join([*lines, "</item>"])
+
+
+def _inert(text: str) -> str:
+    """Stop the words of the reader and the book from closing or opening our own tags."""
+    tags = r"<(?=/?(?:item|words|about|before|sentence)\b)"
+    return re.sub(tags, "(", " ".join(text.split()), flags=re.IGNORECASE)

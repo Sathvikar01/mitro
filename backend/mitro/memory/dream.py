@@ -24,7 +24,7 @@ from mitro.ai.sarvam import HOLD_MEMORY, CallLog, SarvamClient, SarvamError
 from mitro.ai.validation import latin_names
 from mitro.db import Connection, Database
 from mitro.errors import ApiError
-from mitro.memory import gate, writer
+from mitro.memory import gate, meaning, writer
 from mitro.memory.gate import Draft, Evidence, Memory, Proposal, Rejected
 from mitro.memory.recall import (
     LANGUAGE_MEMORY,
@@ -120,6 +120,7 @@ async def _round(db: Database, sarvam: SarvamClient, reader_id: UUID) -> Result:
         await _find_targets(db, sarvam, log, reader_id, batch)
         proposals = await _propose(sarvam, log, batch)
         drafts, rejected = _screen(proposals, batch)
+        drafts = await _only_fair(sarvam, log, batch, drafts, rejected)
         vectors = await embed_texts(sarvam, log, [draft.text for _, draft in drafts])
         async with db.writer_tx(reader_id) as conn:
             result = await _commit(conn, reader_id, batch, drafts, vectors, rejected)
@@ -359,6 +360,37 @@ def _screen(
             except Rejected as problem:
                 rejected.append((exact, problem.reason))
     return drafts, rejected
+
+
+async def _only_fair(
+    sarvam: SarvamClient,
+    log: CallLog,
+    batch: Batch,
+    drafts: list[tuple[Proposal, Draft]],
+    rejected: list[tuple[Proposal, str]],
+) -> list[tuple[Proposal, Draft]]:
+    """Leave out each sentence of the model that does not say what the reader said.
+
+    The exact words of the reader need no check. When the service fails here, the run fails and
+    comes again: a sentence is never saved without its check.
+    """
+    written = [
+        i for i, (_, d) in enumerate(drafts) if d.action != "retract" and d.kind != "preference"
+    ]
+    claims = [
+        meaning.Claim(
+            draft.text,
+            [(e.words, e.book_words) for e in draft.evidence],
+            draft.target.text if draft.target else None,
+        )
+        for _, draft in (drafts[i] for i in written)
+    ]
+    verdicts = dict(zip(written, await meaning.check(sarvam, log, claims), strict=True))
+    for i, verdict in verdicts.items():
+        if verdict != "fair":
+            reason = "changed_meaning" if verdict == "changed" else "unclear_meaning"
+            rejected.append((drafts[i][0], reason))
+    return [one for i, one in enumerate(drafts) if verdicts.get(i, "fair") == "fair"]
 
 
 async def _commit(

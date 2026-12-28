@@ -220,6 +220,8 @@ line. With "only up to here", a version with evidence from later in the book lea
 | A corrected memory changes only because of words that the reader wrote after the correction | `older_than_correction` |
 | No second copy in the same book, and nothing that the reader closed before | `duplicate`, `already_closed`, `no_change` |
 | No name from a later page | `unread_name` |
+| Who only asks has not said what they believe | `question_as_belief` |
+| The sentence says what the reader said: a small second call compares it with the whole words | `changed_meaning`, `unclear_meaning` |
 
 A second statement that says the same is one more source of the first memory (`memory_support`), and
 the journal shows both. A denial or the opposite word is a claim of its own. The memory goes with the

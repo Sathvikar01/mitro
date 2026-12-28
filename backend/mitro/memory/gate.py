@@ -3,7 +3,7 @@
 A model only proposes. This module reads the proposal, checks each part against the events and
 memories that the model was shown, and returns a draft or a reason code. A draft that passes is
 well formed and has real evidence. That does not prove that its sentence is a fair reading of
-the evidence: `scripts/memory_eval.py` measures that part.
+the evidence: `memory/meaning.py` checks that part.
 """
 
 from __future__ import annotations
@@ -220,6 +220,8 @@ def check(proposal: Proposal, events: dict[str, Evidence], memories: dict[str, M
         kind = "semantic" if source.event_type in STATEMENTS else "episodic"
         text = proposal.text
         check_words(text)
+        if kind == "episodic":
+            check_asked(text, [event.words for event in evidence])
         # "Her sister is right to read such books" is not a taste of the reader.
         if re.match(
             r"(?:Now )?(?:prefers|likes|loves|enjoys)\b", text, re.IGNORECASE
@@ -323,6 +325,12 @@ def check_words(text: str) -> None:
         raise Rejected("forbidden_inference")
 
 
+def check_asked(text: str, questions: list[str]) -> None:
+    """Who only asks has not said what they believe: "why does he lie?" is not "Thinks he lies"."""
+    if not _ASKED.match(text) and not any(_OPINION.search(words) for words in questions):
+        raise Rejected("question_as_belief")
+
+
 def check_safe(text: str) -> None:
     """A memory is shown to a model later. Orders to a model and layout marks do not get in."""
     if is_order(text):
@@ -334,6 +342,20 @@ def is_order(text: str) -> bool:
     spoilers = _SPOILERS.search(text) and not _NO_SPOILERS.search(text)
     return bool(spoilers or _ORDER.search(text))
 
+
+_ASKED = re.compile(
+    r"(?:(?:Still|Now|Again|Also) )?(?:Ask|Wonder|Question|Want(?:s|ed) to know|Look(?:s|ed) for"
+    r"|(?:Is|Was) (?:unsure|not sure|uncertain|curious|confused|puzzled|unclear)"
+    r"|(?:Does|Did) not (?:know|understand|see)|Tr(?:ies|ied) to understand)",
+    re.IGNORECASE,
+)
+# A question can hold an opinion too: "I think she lies, am I right?"
+_OPINION = re.compile(
+    r"\b(?:I(?:'m| am)? (?:\w+ )?(?:think|thought|feel|felt|believe|guess|find|found|love|like|hate"
+    r"|suppose|bet|sure|afraid)|in my (?:view|opinion)|seems? to me)\b"
+    r"|ಅನಿಸ|ಅನ್ನಿಸ|ಅನ್ಸ|ನನ್ನ ಪ್ರಕಾರ|लगता है|लगा कि|मेरे ख़?्?य",
+    re.IGNORECASE,
+)
 
 _DENIES = re.compile(
     r"\b(?:not|no|never|nor|neither|nothing|nobody|none|without|cannot|hardly|\w+n['’]t)\b",

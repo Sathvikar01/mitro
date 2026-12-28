@@ -99,7 +99,15 @@ def test_none_means_nothing_and_other_text_is_refused() -> None:
     ("changes", "expected"),
     [
         ({}, None),
-        ({"events": ("E1",), "quote": "why does the ferryman hide", "kind": "episodic"}, None),
+        (
+            {
+                "events": ("E1",),
+                "quote": "why does the ferryman hide",
+                "kind": "episodic",
+                "text": "Asked why the ferryman hides.",
+            },
+            None,
+        ),
         ({"events": ("E9",)}, "unknown_event"),
         ({"events": ("E2", "E9")}, "unknown_event"),
         ({"events": ()}, "unknown_event"),
@@ -156,7 +164,12 @@ def test_a_question_or_highlight_never_becomes_a_preference() -> None:
 
 
 def test_the_event_decides_the_kind_when_the_model_copies_its_type() -> None:
-    asked = add(events=("E1",), quote="why does the ferryman hide", kind="question")
+    asked = add(
+        events=("E1",),
+        quote="why does the ferryman hide",
+        kind="question",
+        text="Asked why the ferryman hides.",
+    )
     assert check(asked, EVENTS, MEMORIES).kind == "episodic"
     assert check(add(kind="reflection"), EVENTS, MEMORIES).kind == "semantic"
     assert check(add(kind="note"), EVENTS, MEMORIES).kind == "semantic"
