@@ -257,7 +257,9 @@ The reader can **link** two pages of the Journal and say how they belong togethe
 shows pages of other books that are close in meaning as a hint, with a limit that no set measured, and it
 never makes a link itself. The answers do not read the links, so the words of one book do not come into an
 answer about another one. A correction of the reader moves the link to the new version. A link is not shown
-while one of its pages is not in use, or while its evidence is after the furthest place in its book.
+while one of its pages is not in use, or while its evidence is after the furthest place in its book. When
+a run of Mitro changes a page, because the reader said something new, the link stays with the old version
+and is not shown. The reader can link the new version again.
 
 The reader can **compare** the open book with another one that they have opened (`ai/compare.py`). Only
 this request looks into a second book: an ordinary answer stays in its own. Each book is searched alone,
@@ -270,8 +272,9 @@ has none, and writes no text of its own.
 The reader can save **a copy of the Journal** as a zip file with Markdown files (`archive.py`): a short
 index, a folder for each book and a file for each page, with the links between linked pages. The words of
 the reader stand apart from the sentence of Mitro. The file names have a hash of the first version of a page
-and of the book, so equal titles, a new title and a correction do not break a link, and no id of the
-account is there. A quote from a book has at most 300 characters. Pages that are set aside, wishes about
+and of the book, so equal titles, a new title and a correction do not break a link. No id of the account,
+a memory or an event is there. Only the link to a place has the id of the book, because it opens the book
+in Mitro. A quote from a book has at most 300 characters. Pages that are set aside, wishes about
 the answers and statements that no run has read yet are not in it. Nothing is published, and the
 database stays the source.
 

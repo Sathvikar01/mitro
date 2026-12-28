@@ -9,7 +9,7 @@ from typing import Any
 import httpx
 import pytest
 from conftest import STORY, FakeSarvam, Reader
-from test_memory import correct, say
+from test_memory import block, correct, say
 from test_memory_answers import DARK, ask
 from test_pins import wish
 from test_saved_words import keep, note
@@ -142,6 +142,27 @@ def test_a_correction_of_the_reader_keeps_the_link_and_the_hidden_hint(
     [link] = links(reader)
     assert ends(link) == {newer, newest}
     assert connect(reader, one, two).status_code == 409
+
+
+def test_a_newer_version_from_a_run_does_not_take_the_link(
+    reader: Reader, sarvam: FakeSarvam, books: tuple[str, str]
+) -> None:
+    """The reader linked the older words. Only they can say if the new ones still fit."""
+    say(reader, HERE, None, books[0])
+    sarvam.chat = [block("Sees the lamp as a promise.", quote=HERE)]
+    assert reader.ok("POST", "/memories/consolidation")["accepted"] == 1
+    [one] = [m["id"] for m in reader.ok("GET", "/memories")]
+    two = page(reader, books[1], AWAY)
+    connect(reader, one, two)
+    changed = "Now the old lamp only feels heavy."
+    say(reader, changed, None, books[0])
+    sarvam.chat = [block("Finds the lamp heavy.", action="UPDATE M1", quote=changed)]
+    assert reader.ok("POST", "/memories/consolidation")["accepted"] == 1
+    assert links(reader) == []
+    [newer] = [m["id"] for m in reader.ok("GET", f"/memories?part=pages&book_id={books[0]}")]
+    assert newer != one and connect(reader, newer, two).status_code == 201
+    [link] = links(reader)
+    assert ends(link) == {newer, two}
 
 
 def test_a_link_goes_away_when_one_page_cannot_be_shown(
