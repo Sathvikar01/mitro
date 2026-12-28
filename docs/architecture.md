@@ -192,9 +192,9 @@ comes from. They do not prove that its sentence is right, see the
 
 ### Which notes belong to a question
 
-A **wish** is about the form of the answers ("use an example", "two sentences"). It applies to every
-answer. A **taste** ("the Mouse is my favourite") is not a wish: like every other memory, it must belong
-to the question. `is_wish` in `memory/recall.py` makes this choice with word lists. What the reader typed
+A **wish** is about the form of the answers ("use an example", "two sentences", "explain in Hindi"). It
+applies to every answer. A **taste** ("the Mouse is my favourite", "I like short Hindi stories") is not a
+wish: like every other memory, it must belong to the question. `is_wish` in `memory/recall.py` makes this choice with word lists. What the reader typed
 in the field for wishes is always a wish, also after a correction (`memories.typed`). For the other
 memories there are three steps (`memory/recall.py`, then `memory/pick.py`):
 

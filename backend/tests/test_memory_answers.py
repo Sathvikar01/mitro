@@ -416,6 +416,62 @@ def test_only_a_wish_about_answers_applies_everywhere(
     assert is_wish(kind, text, typed) is expected
 
 
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Please explain in Hindi.",
+        "Hindi, please.",
+        "I want simple English.",
+        "Always tell me who is speaking.",
+        "I prefer short explanations with examples from the book.",
+        "Explain books that are hard in simple words.",
+        "ದಯವಿಟ್ಟು ಕನ್ನಡದಲ್ಲಿ ಹೇಳಿ.",
+        "ಅಧ್ಯಾಯದ ಅರ್ಥ ಚಿಕ್ಕ ವಾಕ್ಯಗಳಲ್ಲಿ ಬೇಕು.",
+        "कृपया हिंदी में बताइए।",
+        "मुझे छोटे जवाब पसंद हैं।",
+    ],
+)
+def test_a_request_about_the_answers_is_a_wish(text: str) -> None:
+    assert is_wish("preference", text, typed=False)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "I like English novels.",
+        "I like historical novels.",
+        "I love short stories in English.",
+        "I like books written in Hindi.",
+        "I like books that explain history.",
+        "I love long, detailed descriptions.",
+        "Short stories give me joy.",
+        "My school was English.",
+        "ನನಗೆ ಕನ್ನಡ ಕಾದಂಬರಿಗಳು ಇಷ್ಟ.",
+        "ನನಗೆ ಕನ್ನಡದಲ್ಲಿ ಬರೆದ ಪುಸ್ತಕಗಳು ಇಷ್ಟ.",
+        "ನನಗೆ ಚಿಕ್ಕ ಕಥೆಗಳು ಇಷ್ಟ.",
+        "मुझे अंग्रेज़ी उपन्यास पसंद हैं।",
+        "मुझे हिंदी में लिखी किताबें पसंद हैं।",
+        "मुझे छोटी कहानियाँ पसंद हैं।",
+    ],
+)
+def test_a_taste_in_books_is_not_a_wish(text: str) -> None:
+    assert not is_wish("preference", text, typed=False)
+
+
+def test_a_taste_stays_out_of_the_wishes_in_another_book(
+    reader: Reader, sarvam: FakeSarvam, book: str, shared_book: str
+) -> None:
+    taste, wish = "I like English novels.", "Please explain in short sentences."
+    for words in (taste, wish):
+        remember(reader, sarvam, book, words, words, kind="preference")
+    reader.read_to(shared_book, "brass lamp")
+    sarvam.chat = [reply("Not here.", status="not_in_text")] * 2
+    ask(reader, shared_book, "Which bird spoke?")
+    prompt = sarvam.prompts[-1]
+    assert prompt.count("<wish>") == 1 and wish in prompt.split("<wish>")[1]
+    assert taste not in prompt.split("<wish>")[1].split("</wish>")[0]
+
+
 def test_a_wrong_claim_of_the_reader_stays_a_quotation(
     reader: Reader, sarvam: FakeSarvam, book: str
 ) -> None:

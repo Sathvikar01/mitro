@@ -48,20 +48,47 @@ class Recalled:
 
 # "Explain with an example" shapes every answer. "The Mouse is my favourite" is a taste: it belongs
 # only to a question about the Mouse, like every other memory.
+_HINDI, _ENGLISH = "(?:हिंदी|हिन्दी)", "(?:अंग्रेज़ी|अंग्रेजी|इंग्लिश)"
 _WISH = re.compile(
     r"\b(?:answer|expla\w+|example|sentence|spoil\w*|bullet|summar\w+|translat\w+|meaning|simple"
-    rf"|simply|short|shorter|brief|briefly|detail\w*|compar\w+|{NAMES}"
-    r"|(?:tell|show|give|teach|remind|ask) me)s?\b"
-    r"|ಉತ್ತರ|ವಿವರ|ಉದಾಹರಣೆ|ಅರ್ಥ|ಕನ್ನಡ|ಇಂಗ್ಲಿಷ್|ಸರಳ|ಚಿಕ್ಕ|ಸಂಕ್ಷಿಪ್ತ|ಹೇಳಿ|ಹೇಳು"
-    r"|जवाब|उत्तर|समझा|उदाहरण|मतलब|अर्थ|हिंदी|हिन्दी|अंग्रे|सरल|आसान|छोटे|छोटा"
+    r"|simply|short|shorter|brief|briefly|detail\w*|compar\w+)s?\b"
+    r"|(?:^\W*|[.!?,;:]\s*|\b(?:please|pls|kindly|to|and|or|then|also|always|never|not|don'?t|can"
+    r"|could|would|you|just|only|first) )(?:tell|show|give|teach|remind|ask) me\b"
+    # The name of a language alone is no wish: "my school was English".
+    r"|\b(?:in|into|to|use|using|prefers?|want|speak|write)"
+    rf" (?:(?:simple|plain|easy|only) )*(?:{NAMES})\b"
+    rf"|\b(?:{NAMES})(?: only)?,? (?:please|pls)\b|^\W*(?:{NAMES})\W*$"
+    r"|ಉತ್ತರ|ವಿವರ|ಉದಾಹರಣೆ|ಅರ್ಥ|(?:ಕನ್ನಡ|ಇಂಗ್ಲಿಷ್|ಇಂಗ್ಲಿಷ)(?:ದ|ನ)?ಲ್ಲಿ|ಸರಳ|ಚಿಕ್ಕ|ಸಂಕ್ಷಿಪ್ತ|ಹೇಳಿ|ಹೇಳು"
+    rf"|जवाब|उत्तर|समझा|उदाहरण|मतलब|अर्थ|(?:{_HINDI}|{_ENGLISH}) (?:में|मे)|सरल|आसान|छोटे|छोटा"
     r"|संक्षेप|बताइ|बताओ|बताएँ|बताया कर",
+    re.IGNORECASE,
+)
+# "I like short stories in English" is about books. These parts go before the test above.
+_FORM = (
+    rf"(?:{NAMES}|short\w*|simple|brief|detailed|long|translated|bilingual|(?:in|into) (?:{NAMES}))"
+)
+_WORK = (
+    r"(?:books?|novels?|novellas?|stor(?:y|ies)|tales?|poe(?:ms?|try)|plays?|fiction|literature|prose"
+    r"|writers?|authors?|poets?|writing|classics?|films?|movies|songs?|chapters?|characters?"
+    r"|descriptions?|dialogues?|scenes?|translations?|editions?)"
+)
+_WORK_KN = r"(?:ಕಾದಂಬರಿ|ಪುಸ್ತಕ|ಕಥೆ|ಕತೆ|ಕವಿತೆ|ಕವನ|ಕಾವ್ಯ|ಸಾಹಿತ್ಯ|ನಾಟಕ|ಲೇಖಕ|ಬರಹ|ಅಧ್ಯಾಯ)\S*"
+_WORK_HI = r"(?:उपन्यास|किताब|क़िताब|पुस्तक|कहानि|कहानी|कथा|कविता|काव्य|साहित्य|नाटक|लेखक|लेखन|अध्याय)\S*"
+_FORM_KN, _FORM_HI = "(?:ಕನ್ನಡ|ಇಂಗ್ಲಿಷ|ಸರಳ|ಚಿಕ್ಕ|ಸಣ್ಣ|ಸಂಕ್ಷಿಪ್ತ)", "(?:हिंदी|हिन्दी|अंग्रे|सरल|आसान|छोटे|छोटी)"
+_ABOUT_BOOKS = re.compile(
+    rf"\b{_FORM}(?: (?!answer|expla|summar|meaning|sentence|example)[\w'-]+){{0,2}} {_WORK}\b"
+    rf"(?: in (?:{NAMES})\b)?"
+    rf"|\b{_WORK}(?: (?!answer|expla|summar|please)[\w'-]+){{0,2}} in (?:{NAMES})\b"
+    rf"|\b{_WORK} (?:that|which|who|with|where|whose)\b[^.!?;]*"
+    rf"|{_FORM_KN}\S*(?:\s+\S+)??\s+{_WORK_KN}|{_FORM_HI}\S*(?:\s+\S+){{0,2}}?\s+{_WORK_HI}",
     re.IGNORECASE,
 )
 
 
 def is_wish(kind: str, text: str, typed: bool) -> bool:
     """`typed` means that the reader wrote it, or an older version, in the field for wishes."""
-    return kind == "preference" and (typed or bool(_WISH.search(text)))
+    asks = _WISH.search(_ABOUT_BOOKS.sub("books", nfc(text)))
+    return kind == "preference" and (typed or bool(asks))
 
 
 def asks_for_example(text: str) -> bool:
