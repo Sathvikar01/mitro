@@ -616,7 +616,11 @@ export function Reader({
                   ) : (
                     <EndOfBook
                       done={place.completed_at !== null}
-                      onDone={() => moveTo(passages.at(-1)!.id, "read")}
+                      onDone={() => {
+                        setKept(null);
+                        // The reader says it. A long "read" step counts as a jump to the server.
+                        moveTo(passages.at(-1)!.id, "marked_read");
+                      }}
                     />
                   )}
                 </div>

@@ -107,7 +107,7 @@ sequenceDiagram
 
 `reading_progress` has two values. `current_seq` is where the reader is. `furthest_seq` is how far
 the reader has read. A jump through the chapter list moves only the first one. The reader can say "I
-have read up to here".
+have read up to here", or "I have finished this book" at the end.
 
 1. Retrieval uses only passages up to `furthest_seq`. Selected words are always allowed. In a passage
    after that place, the rest of the passage is not: the prompt, the quotes and the name check get

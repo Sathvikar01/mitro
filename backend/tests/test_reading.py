@@ -59,6 +59,21 @@ def test_a_very_long_read_step_counts_as_a_jump(reader: Reader) -> None:
     assert reader.move(book, passages[100]["id"])["furthest_seq"] == 101
 
 
+def test_the_reader_can_finish_a_long_book_after_a_jump(reader: Reader) -> None:
+    """The button "I have finished this book" sends `marked_read`: the reader says it."""
+    text = "\n\n".join(f"Paragraph number {i} of a long book about rivers." for i in range(300))
+    book = reader.import_story(text)
+    reader.open(book)
+    last = reader.passages(book)[-1]
+    assert reader.move(book, last["id"], "jump")["furthest_seq"] == 1
+    assert reader.move(book, last["id"], "marked_read")["completed_at"] is not None
+    # The end, the date and the shelf stay when the book is opened again.
+    reader.open(book)
+    (kept,) = reader.ok("GET", "/books")
+    assert (kept["current_seq"], kept["furthest_seq"]) == (last["seq"], last["seq"])
+    assert kept["completed_at"] is not None
+
+
 def test_repeated_position_update_is_ignored(reader: Reader, sql: Any) -> None:
     book = reader.import_story()
     reader.open(book)

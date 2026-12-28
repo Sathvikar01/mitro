@@ -451,6 +451,30 @@ const groups = [
         count,
       );
     });
+    await step("a long book is finished after a jump to its last chapter", async () => {
+      const lines = Array.from({ length: 150 }, (_, i) => `Line ${i + 1} of the long walk.`);
+      await page.getByLabel("Book file").setInputFiles({
+        name: "long.txt",
+        mimeType: "text/plain",
+        buffer: Buffer.from(
+          `Title: A Long Walk\nAuthor: Test\n\nCHAPTER ONE\n\n${lines.join("\n\n")}\n\nCHAPTER TWO\n\nHome.\n`,
+        ),
+      });
+      await page.waitForURL("**/read/**");
+      await opened(page);
+      const jumped = saved(page);
+      await chapters(page, /CHAPTER TWO/);
+      expect((await (await jumped).json()).furthest_seq === 1, "the jump moved the furthest place");
+      const finished = page.waitForResponse(
+        async (r) => r.url().includes("/progress") && Boolean((await r.json()).completed_at),
+      );
+      await button(page, "I have finished this book").click();
+      await finished;
+      await page.getByText("You have read the whole book.").waitFor();
+      await page.reload();
+      await opened(page);
+      await page.getByText("You have read the whole book.").waitFor();
+    });
   }),
   group("briefing", WIDE, async ({ page, step, problems }) => {
     const briefing = page.getByRole("region", { name: /^Your briefing/ });

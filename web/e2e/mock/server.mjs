@@ -267,8 +267,10 @@ const API = {
     const book = bookOf(reader, id);
     const { seq } = passageOf(book, body.passage_id);
     const old = reader.places.get(id) ?? { furthest_seq: 1, completed_at: null };
-    const furthest_seq =
-      body.movement === "jump" ? old.furthest_seq : Math.max(old.furthest_seq, seq);
+    // The server takes a long "read" step as a jump too (MAX_READ_STEP).
+    const jump =
+      body.movement === "jump" || (body.movement === "read" && seq - old.furthest_seq > 120);
+    const furthest_seq = jump ? old.furthest_seq : Math.max(old.furthest_seq, seq);
     const done = furthest_seq >= book.passage_count ? ago(0) : null;
     const place = {
       current_seq: seq,
