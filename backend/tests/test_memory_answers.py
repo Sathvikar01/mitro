@@ -10,7 +10,16 @@ from typing import Any
 
 import httpx
 import pytest
-from conftest import BOOK_REPLY, BOTH_REPLY, MINE_REPLY, STORY, FakeSarvam, Reader, reply
+from conftest import (
+    BOOK_REPLY,
+    BOTH_REPLY,
+    MINE_REPLY,
+    STORY,
+    FakeSarvam,
+    Reader,
+    _vector,
+    reply,
+)
 from test_answers import KANNADA, cites, select
 from test_memory import block, correct, memories, prefer, say
 
@@ -699,6 +708,67 @@ def test_a_note_without_a_vector_is_found_by_its_words(
     ask(reader, book)
     assert '<note ref="M1">\nbrass lamp\n</note>' in sarvam.prompts[-1]
     assert sarvam.prompts[-1].count("<note ") == 6
+
+
+def many_notes(sql: Any, reader: Reader, event: str, book: str, vector: list[float]) -> None:
+    """500 notes as close to the question as they can be, all newer than the others."""
+    sql(
+        "insert into memories (reader_id, kind, text, event_ids, book_id, embedding, updated_at)"
+        " select %s, 'semantic', 'Unrelated thought ' || n, array[%s::uuid], %s,"
+        " %s::extensions.vector, now() + interval '1 hour' from generate_series(1, 500) n",
+        reader.id, event, book, str(vector),
+    )  # fmt: skip
+
+
+@pytest.mark.parametrize("asked_in", ["en", "kn", "without vectors"])
+def test_a_correction_without_a_vector_is_found_behind_500_notes(
+    reader: Reader, sarvam: FakeSarvam, book: str, asked: dict[str, Any], sql: Any, asked_in: str
+) -> None:
+    sarvam.fail["/v2/embeddings"] = httpx.Response(500)
+    text = "Thinks that Meera and the parrot are alike."
+    assert correct(reader, asked["id"], text).is_success
+    question = "Is the parrot like Meera?"
+    if asked_in != "without vectors":
+        del sarvam.fail["/v2/embeddings"]
+    if asked_in == "kn":  # The names are found in the translation of the question.
+        question, sarvam.english = "ಗಿಳಿ ಮೀರಾಳ ಹಾಗೆ ಇದೆಯೇ?", question
+    vector = _vector(question)
+    many_notes(sql, reader, asked["evidence"][0]["event_id"], book, vector)
+    sarvam.chat = [reply("Not here.", status="not_in_text")] * 2
+    ask(reader, book, question, answer_language="kn" if asked_in == "kn" else "en")
+    prompt = next(p for p in sarvam.prompts if "<note " in p)
+    assert f"\n{text}\n</note>" in prompt
+    assert prompt.count("<note ") == 6
+
+
+def test_one_common_word_does_not_bring_a_note_without_a_vector(
+    reader: Reader, sarvam: FakeSarvam, book: str, asked: dict[str, Any], sql: Any
+) -> None:
+    sarvam.fail["/v2/embeddings"] = httpx.Response(500)
+    text = "Thinks that Meera is brave."
+    assert correct(reader, asked["id"], text).is_success
+    del sarvam.fail["/v2/embeddings"]
+    question = "Where did Meera go with Meera's uncle?"
+    many_notes(sql, reader, asked["evidence"][0]["event_id"], book, _vector(question))
+    sarvam.chat = [reply("Not here.", status="not_in_text")] * 2
+    ask(reader, book, question)
+    prompt = next(p for p in sarvam.prompts if "<note " in p)
+    assert text not in prompt and prompt.count("<note ") == 6
+
+
+def test_a_typed_wish_without_a_vector_is_used_behind_500_notes(
+    reader: Reader, sarvam: FakeSarvam, book: str, asked: dict[str, Any], sql: Any
+) -> None:
+    wish = "Like a teacher, but funny."
+    sarvam.fail["/v2/embeddings"] = httpx.Response(500)
+    prefer(reader, wish)
+    sarvam.chat = ["NONE"]
+    reader.ok("POST", "/memories/consolidation")
+    del sarvam.fail["/v2/embeddings"]
+    many_notes(sql, reader, asked["evidence"][0]["event_id"], book, _vector(QUESTION))
+    sarvam.chat = [DARK]
+    ask(reader, book)
+    assert wish in sarvam.prompts[-1].split("<wish>")[1]
 
 
 @pytest.mark.parametrize("way", ["retract", "delete", "switch"])

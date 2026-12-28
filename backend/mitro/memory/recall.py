@@ -22,6 +22,7 @@ MAX_CHARS = 900
 # The closest notes, from which the answer call chooses. On the development set, 6 held the right
 # note in 43 of 43 cases. With 10, the model chose more wrong notes: 4 of 46 questions, not 1.
 MAX_CANDIDATES = 6
+MAX_FOUND = 50  # Rows of each search of the database, for preferences and for other memories.
 # Below this cosine a note is not a candidate. The limit cannot choose a note. It only removes the
 # far ones: on two development sets it kept 87 of 91 useful notes and removed 348 of 1057 notes,
 # with no large difference between the languages (docs/phase-6-1-1-report.md).
@@ -178,23 +179,35 @@ async def recall(
     rows = await (
         await conn.execute(
             """
-            select m.id, m.kind, m.text, m.typed, m.embedding is null as bare, w.shared,
-              1 - (m.embedding operator(extensions.<=>) %(vector)s::extensions.vector) as similarity
-            from memories m cross join lateral (
-              select cardinality(array(
-                select unnest(tsvector_to_array(to_tsvector('english', m.text)))
-                intersect
-                select unnest(tsvector_to_array(to_tsvector('english', %(english)s))))) as shared) w
-            where m.reader_id = %(reader)s and m.status = 'active'
-              and (m.book_id is null or m.book_id = %(book)s)
-              and m.text <> all(%(language)s)
-              and not exists (
-                select 1 from reader_events e join passages p on p.id = e.passage_id
-                where e.event_id = any(m.event_ids) and p.book_id = %(book)s
-                  and p.seq > %(limit)s)
-            order by m.embedding operator(extensions.<=>) %(vector)s::extensions.vector nulls last,
-              w.shared desc, m.updated_at desc  -- Without vectors, shared words decide.
-            limit 500
+            with eligible as (
+              select m.id, m.kind, m.text, m.typed, m.updated_at, m.embedding is null as bare,
+                w.shared,
+                1 - (m.embedding operator(extensions.<=>) %(vector)s::extensions.vector)
+                  as similarity
+              from memories m cross join lateral (
+                select cardinality(array(
+                  select unnest(tsvector_to_array(to_tsvector('english', m.text)))
+                  intersect
+                  select unnest(tsvector_to_array(to_tsvector('english', %(english)s)))
+                )) as shared) w
+              where m.reader_id = %(reader)s and m.status = 'active'
+                and (m.book_id is null or m.book_id = %(book)s)
+                and m.text <> all(%(language)s)
+                and not exists (
+                  select 1 from reader_events e join passages p on p.id = e.passage_id
+                  where e.event_id = any(m.event_ids) and p.book_id = %(book)s
+                    and p.seq > %(limit)s)
+            ), ranked as (
+              select e.*, row_number() over (partition by e.kind = 'preference'
+                  order by e.similarity desc nulls last, e.shared desc, e.updated_at desc) as place,
+                row_number() over (partition by e.bare, e.kind = 'preference'
+                  order by e.shared desc, e.updated_at desc) as place_by_words
+              from eligible e
+            )
+            select id, kind, text, typed, bare, shared, similarity from ranked
+            -- Two searches: the closest ones, and the ones without a vector that share most words.
+            where place <= %(most)s or (bare and place_by_words <= %(most)s)
+            order by similarity desc nulls last, shared desc, updated_at desc
             """,
             {
                 "reader": reader_id,
@@ -203,6 +216,7 @@ async def recall(
                 "english": query.english,
                 "vector": as_vector(query.vector) if query.vector else None,
                 "language": list(LANGUAGE_MEMORY.values()),
+                "most": MAX_FOUND,
             },
         )
     ).fetchall()
