@@ -779,6 +779,7 @@ const groups = [
     });
     await step("keeps a wish", async () => {
       await page.getByLabel("Tell Mitro in your own words").fill("Please keep answers short.");
+      await page.getByRole("radio", { name: /^Every book/ }).check();
       await button(page, "Remember this").click();
       await entry("Please keep answers short.").waitFor();
     });
@@ -881,6 +882,7 @@ const groups = [
       await status("reached its limit for now");
       await kept.waitFor(); // The saved pages stay.
       await page.getByLabel("Tell Mitro in your own words").fill("Use easy words.");
+      await page.getByRole("radio", { name: /^Every book/ }).check();
       await button(page, "Remember this").click();
       await page.getByText("Mitro has your words").waitFor();
       expect(asked === 1, "a limited journal asked again");
@@ -1055,6 +1057,69 @@ const groups = [
       await step("History says which session it was", async () => {
         await page.goto("/history");
         await page.getByText("Without memory. Mitro learns nothing from this").first().waitFor();
+      });
+    }),
+  ),
+  ...[
+    ["wide", WIDE],
+    ["phone", PHONE],
+  ].map(([screen, use]) =>
+    group(`where a wish counts ${screen}`, use, async ({ page, step }) => {
+      const words = page.getByLabel("Tell Mitro in your own words");
+      const remember = button(page, "Remember this");
+      const where = (name) => page.getByRole("radio", { name });
+      await step("the reader chooses the place before a wish is saved", async () => {
+        await signIn(page, "reader", "/memory");
+        await words.fill("Use long explanations.");
+        await page.getByText("Choose first where this counts.").waitFor();
+        expect(await remember.isDisabled(), "a wish without a place can be saved");
+        await where(/^One book/).check();
+        await page.getByText("Choose the book first.").waitFor();
+        await page.getByLabel("The book").selectOption(ALICE.split("/").at(-1));
+        await fits(page, "the choice");
+        await remember.click();
+        await page.getByText("Only in Alice's Adventures in Wonderland").first().waitFor();
+      });
+      await step("a wish for a session goes first in the open book, and it can end", async () => {
+        await page.goto(ALICE);
+        await opened(page);
+        const sheet = page.getByRole("dialog", { name: "Journal" });
+        const list = sheet.getByRole("listitem");
+        const openWishes = async () => {
+          if (use === PHONE) await page.evaluate(() => window.scrollBy(0, -60));
+          await page.getByRole("button", { name: "Journal of this book" }).click();
+          await sheet.getByText("How you like your answers").click();
+          await sheet.getByText("Only in this book").waitFor();
+        };
+        await openWishes();
+        await words.fill("Only one sentence for now.");
+        await where(/^Only now/).check();
+        await remember.click();
+        await sheet.getByText("Only now, until you close this book").waitFor();
+        const first = await list.first().innerText();
+        expect(first.startsWith("Only one sentence"), `the first wish was ${first}`);
+        await fits(page, "the wishes");
+        await button(sheet, "End this: Only one sentence for now.").click();
+        await sheet.getByText("Only one sentence for now.").waitFor({ state: "detached" });
+        await words.fill("Only two sentences for now.");
+        await where(/^Only now/).check();
+        await remember.click();
+        await sheet.getByText("Only two sentences for now.").waitFor();
+        await page.reload(); // The session ends, and the wish for the book is there again.
+        await opened(page);
+        await openWishes();
+        expect(!(await sheet.getByText("Only two").count()), "the wish came into a new session");
+      });
+      await step("only the reader lets a wish count in every book", async () => {
+        await page.goto("/memory");
+        await page.getByRole("button", { name: /^Use in every book/ }).click();
+        await button(page, /^Use in every book/).waitFor({ state: "detached" });
+        await page.getByText("In every book").nth(1).waitFor();
+        await page
+          .getByText("This counts in every book now, Only in")
+          .waitFor({ state: "attached" });
+        await page.goto("/history");
+        await page.getByText("You wanted this for one reading session").waitFor();
       });
     }),
   ),

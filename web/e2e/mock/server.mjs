@@ -200,7 +200,7 @@ function importText(reader, file) {
   return { book: shown(reader, book), created: true };
 }
 
-function state(reader, { statement, book_id, passage_id }) {
+function state(reader, { statement, book_id, passage_id, session_id }) {
   const { event_type, ...payload } = statement;
   const book = book_id ? bookOf(reader, book_id) : null;
   const made = {
@@ -214,13 +214,18 @@ function state(reader, { statement, book_id, passage_id }) {
     reader.language = payload.value; // The history does not show this choice.
     return made;
   }
-  (book ? reader.reflections : reader.preferences).unshift(made);
+  const isWish = event_type === "PREFERENCE_STATED";
+  (isWish ? reader.preferences : reader.reflections).unshift(made);
+  if (payload.scope === "session") {
+    reader.wishes.unshift({ event_id: made.event_id, text: payload.value, session: session_id });
+    return made;
+  }
   const words = payload.text ?? payload.value;
-  const passage = book && passageOf(book, passage_id);
+  const passage = book && passage_id && passageOf(book, passage_id);
   const { event_id, created_at, book_title } = made;
   reader.memories.unshift({
     id: randomUUID(),
-    kind: book ? "semantic" : "preference",
+    kind: isWish ? "preference" : "semantic",
     text: `The reader said: ${words}`,
     status: "active",
     book_id: made.book_id,
@@ -301,7 +306,10 @@ const API = {
       });
     return {};
   },
-  "POST /sessions/:id/end": () => undefined,
+  "POST /sessions/:id/end": (reader, { id }) => {
+    reader.wishes = reader.wishes.filter((wish) => wish.session !== id);
+  },
+  "GET /sessions/:id/wishes": (reader, { id }) => reader.wishes.filter((w) => w.session === id),
   "PUT /books/:id/progress": (reader, { id, body }) => {
     const book = bookOf(reader, id);
     const { seq } = passageOf(book, body.passage_id);
@@ -415,7 +423,7 @@ const API = {
     reader.places.clear();
   },
   "DELETE /events/:id": (reader, { id }) => {
-    for (const name of ["questions", "reflections", "preferences"])
+    for (const name of ["questions", "reflections", "preferences", "wishes"])
       reader[name] = reader[name].filter((event) => event.event_id !== id);
     reader.memories = reader.memories.filter((m) => !m.evidence.some((e) => e.event_id === id));
   },
@@ -530,6 +538,23 @@ const API = {
       evidence: [corrected],
     });
     return { id: made };
+  },
+  "POST /memories/:id/every-book": (reader, { id }) => {
+    const old = must(
+      reader.memories.find((m) => m.id === id),
+      "memory",
+    );
+    Object.assign(old, { status: "superseded", wider: true, updated_at: ago(0) });
+    const more = {
+      supersedes_id: id,
+      wider: false,
+      book_id: null,
+      book_title: null,
+      status: "active",
+    };
+    const made = { ...old, ...more, id: randomUUID(), created_at: ago(0), updated_at: ago(0) };
+    reader.memories.unshift(made);
+    return { id: made.id };
   },
   "POST /memories/:id/retraction": (reader, { id }) => {
     const memory = must(

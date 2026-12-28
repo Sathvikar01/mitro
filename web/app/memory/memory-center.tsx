@@ -3,7 +3,6 @@
 import Link from "next/link";
 import {
   type ComponentProps,
-  type FormEvent,
   useDeferredValue,
   useEffect,
   useId,
@@ -22,20 +21,26 @@ import { DownIcon } from "@/components/icons";
 import { Loading, Problem } from "@/components/loading";
 import { Older } from "@/components/older";
 import { Proof } from "@/components/proof";
+import { Tell } from "@/components/tell";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { ApiError, messageOf, send } from "@/lib/api";
+import { ApiError, messageOf } from "@/lib/api";
 import { bookNames } from "@/lib/books";
 import { besideOf, focusOn } from "@/lib/focus";
 import { languageOf } from "@/lib/languages";
-import { byMonth, foundIn, ownWords, readingOf, whyClosed } from "@/lib/memory";
-import { correctMemory, deleteMemory, restoreMemory, stopMemory } from "@/lib/memory-actions";
-import type { Edition, Memory } from "@/lib/types";
+import { byMonth, foundIn, ownWords, readingOf, whereOf, whyClosed } from "@/lib/memory";
+import {
+  correctMemory,
+  deleteMemory,
+  restoreMemory,
+  stopMemory,
+  tellMitro,
+  widenMemory,
+} from "@/lib/memory-actions";
+import type { Edition, Memory, Scope } from "@/lib/types";
 import { useLatestReading } from "@/lib/use-latest-reading";
 import { useMemories } from "@/lib/use-memories";
 
-import { Find, NO_SEARCH, type Search } from "./find";
+import { Choice, Find, NO_SEARCH, type Search } from "./find";
 
 const date = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "long", year: "numeric" });
 const short = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short" });
@@ -53,6 +58,8 @@ export function MemoryCenter({ about }: { about: string }) {
   const wishes = useMemories({ part: "wishes" });
   const closed = useMemories({ part: "closed" });
   const linked = useLinkedMemory([pages.memories, wishes.memories, closed.memories]);
+
+  const [wishBook, setWishBook] = useState("");
 
   const [search, setSearch] = useState<Search>(NO_SEARCH);
   const { words, ...filters } = search;
@@ -95,14 +102,9 @@ export function MemoryCenter({ about }: { about: string }) {
       return false;
     }
   }
-  const tell = (value: string) =>
+  const tell = (words: string, scope: Scope) =>
     change(async () => {
-      await send("POST", "/statements", {
-        body: {
-          statement: { event_type: "PREFERENCE_STATED", preference: "in_own_words", value },
-          idempotency_key: crypto.randomUUID(),
-        },
-      });
+      await tellMitro(words, scope, { bookId: wishBook });
       await latest.look();
     }, "Mitro has your words");
 
@@ -125,6 +127,8 @@ export function MemoryCenter({ about }: { about: string }) {
     onDelete: setDeleting,
     onStop: (memory: Memory) => void stop(memory),
     onRestore: (memory: Memory) => void restore(memory),
+    onWiden: ({ id }: Memory) =>
+      void change(() => widenMemory(id), "This counts in every book now"),
   };
   return (
     <>
@@ -201,7 +205,9 @@ export function MemoryCenter({ about }: { about: string }) {
               </ul>
             )}
             {!searching && <Older older={wishes.older} label="Show older requests" />}
-            <Tell onTell={tell} />
+            <Tell scopes={["all", "book"]} ready={wishBook !== ""} onTell={tell}>
+              <BookOfWish value={wishBook} onChange={setWishBook} />
+            </Tell>
           </section>
         </aside>
       </div>
@@ -353,6 +359,7 @@ function JournalPage({
   onCorrect,
   onStop,
   onRestore,
+  onWiden,
   onDelete,
 }: {
   memory: Memory;
@@ -367,6 +374,8 @@ function JournalPage({
   onCorrect: (memory: Memory) => void;
   onStop: (memory: Memory) => void;
   onRestore: (memory: Memory) => void;
+  /** A wish for one book counts in every book from now on. */
+  onWiden: (memory: Memory) => void;
   onDelete: (memory: Memory) => void;
 }) {
   const [asked, setAsked] = useState<boolean | null>(null);
@@ -377,7 +386,7 @@ function JournalPage({
   const found = query ? foundIn(memory, query) : null;
   const about = [
     status,
-    !small && book,
+    memory.kind === "preference" ? whereOf(memory, book) : book,
     found?.event?.chapter_title,
     found?.event && date.format(new Date(found.event.created_at)),
   ].filter(Boolean);
@@ -427,6 +436,11 @@ function JournalPage({
               <Act label={`Correct: ${memory.text}`} onClick={() => onCorrect(memory)}>
                 Correct
               </Act>
+              {memory.kind === "preference" && memory.book_id && (
+                <Act label={`Use in every book: ${memory.text}`} onClick={() => onWiden(memory)}>
+                  Use in every book
+                </Act>
+              )}
               <Act label={`Stop using: ${memory.text}`} onClick={() => onStop(memory)}>
                 Stop using
               </Act>
@@ -493,35 +507,18 @@ function Act({
   );
 }
 
-function Tell({ onTell }: { onTell: (words: string) => Promise<boolean> }) {
-  const [text, setText] = useState("");
-  const [saving, setSaving] = useState(false);
-  async function submit(event: FormEvent) {
-    event.preventDefault();
-    setSaving(true);
-    if (await onTell(text.trim())) setText("");
-    setSaving(false);
-  }
+/** Any book of the library, also one without a page in the Journal. */
+function BookOfWish({ value, onChange }: { value: string; onChange: (id: string) => void }) {
+  const { data: library } = useSWR<Edition[]>("/books");
+  const names = useMemo(() => bookNames(library ?? []), [library]);
   return (
-    <form onSubmit={submit} className="mt-6">
-      <Label htmlFor="tell">Tell Mitro in your own words</Label>
-      <Textarea
-        id="tell"
-        value={text}
-        rows={3}
-        maxLength={300}
-        placeholder="Short answers, with examples from daily life"
-        onChange={(event) => setText(event.target.value)}
-        className="mt-2"
+    <div className="mt-3">
+      <Choice
+        label="The book"
+        value={value}
+        options={[["", "Choose a book"], ...names]}
+        onChange={onChange}
       />
-      <Button
-        type="submit"
-        variant="outline"
-        className="mt-3"
-        disabled={saving || text.trim().length < 3}
-      >
-        Remember this
-      </Button>
-    </form>
+    </div>
   );
 }

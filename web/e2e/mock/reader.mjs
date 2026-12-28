@@ -63,6 +63,7 @@ export function newReader(email) {
     questions: [],
     reflections: [],
     preferences: [],
+    wishes: [], // Those for one session.
     sessions: [],
     memories: [],
     connections: [],

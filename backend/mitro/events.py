@@ -147,6 +147,8 @@ class PreferenceStated(_Payload):
     event_type: Literal["PREFERENCE_STATED"] = "PREFERENCE_STATED"
     preference: Literal["answer_language", "in_own_words"]
     value: Text
+    # Where a wish counts. Without it, in every book. A wish for one session never becomes a memory.
+    scope: Literal["session", "book"] | None = None
 
 
 class MemoryCorrected(_Payload):

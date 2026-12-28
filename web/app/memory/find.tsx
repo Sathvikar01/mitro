@@ -87,7 +87,7 @@ export function Find({
   );
 }
 
-function Choice({
+export function Choice({
   id,
   label,
   value,

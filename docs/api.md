@@ -37,6 +37,7 @@ highlight of another reader gives the same 404 as one that does not exist.
 | --- | --- |
 | `POST /books/{id}/sessions` | Start a session. The browser makes `session_id` |
 | `POST /sessions/{id}/end` | End it |
+| `GET /sessions/{id}/wishes` | The wishes for only this session, newest first. None after its end |
 | `PUT /books/{id}/progress` | Save the place: `passage_id`, `movement`, `session_id`, `idempotency_key` |
 | `GET /books/{id}/highlights?chapter=` | Every highlight and note of one chapter. Without `chapter`: the newest 500 of the book |
 | `POST /books/{id}/highlights` | `id`, `passage_id`, `start_offset`, `end_offset`, `note` |
@@ -93,10 +94,14 @@ means that the question was about the reader's own earlier words.
 | `POST /memories/consolidation` | Read finished sessions that are not read yet. A second call changes nothing |
 | `POST /memories/{id}/correction` | Replace a memory with the reader's version: `text`, `idempotency_key` |
 | `POST /memories/{id}/retraction` | Stop using a memory. It cannot come back from old events |
+| `GET /memories/{id}/versions?here=&up_to_seq=` | How a thought changed, oldest version first, with the words that made each version. With a book and a place in it, later versions stay out |
+| `POST /memories/{id}/every-book` | Let a wish for one book count in every book |
 | `POST /memories/{id}/restoration` | Use a withdrawn memory again. A replaced version gives `memory_changed` |
 | `DELETE /memories/{id}?in_use=` | Delete a memory, its earlier versions and their corrections. A newer version stays. With `in_use=true` the reader saw it in use, so a version that Mitro put in its place goes too |
 
 A new wish is a statement: `POST /statements` with `PREFERENCE_STATED`, `preference: "in_own_words"`.
+Its `scope` is `session` (with `session_id` and `book_id`), `book` (with `book_id`) or null for every
+book.
 A memory of another reader gives 404. A memory that changed in the meantime gives 409.
 
 ## History

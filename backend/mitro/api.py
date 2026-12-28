@@ -14,7 +14,7 @@ from mitro.auth import Reader
 from mitro.errors import ApiError
 from mitro.events import NO_NUL, IdempotencyKey, Text
 from mitro.languages import CODES, Language
-from mitro.memory import center, writer
+from mitro.memory import center, wishes, writer
 from mitro.memory.gate import Kind
 from mitro.paging import PAGE
 from mitro.reading import books, highlights, history, progress
@@ -233,6 +233,14 @@ async def end_session(request: Request, reader: Reader, session_id: UUID) -> dic
     return session
 
 
+@router.get("/sessions/{session_id}/wishes")
+async def read_session_wishes(
+    request: Request, reader: Reader, session_id: UUID
+) -> list[dict[str, Any]]:
+    async with request.app.state.db.reader_tx(reader) as conn:
+        return await wishes.of_session(conn, reader, session_id)
+
+
 @router.put("/books/{book_id}/progress")
 async def update_position(
     request: Request, reader: Reader, book_id: UUID, body: PositionUpdate
@@ -363,6 +371,8 @@ async def state_something(request: Request, reader: Reader, body: StatementBody)
         if body.passage_id:
             await books.check_passage(conn, body.passage_id, body.book_id)
         statement = body.statement
+        if isinstance(statement, events.PreferenceStated) and statement.scope:
+            await wishes.check_scope(conn, reader, statement, body.book_id, body.session_id)
         if isinstance(statement, events.PreferenceStated) and (
             statement.preference == "answer_language"
         ):
@@ -494,6 +504,12 @@ async def correct_memory(
 async def retract_memory(request: Request, reader: Reader, memory_id: UUID) -> None:
     async with request.app.state.db.writer_tx(reader) as conn:
         await writer.retract(conn, reader, memory_id)
+
+
+@router.post("/memories/{memory_id}/every-book", status_code=201)
+async def widen_memory(request: Request, reader: Reader, memory_id: UUID) -> dict[str, Any]:
+    async with request.app.state.db.writer_tx(reader) as conn:
+        return {"id": await writer.widen(conn, reader, memory_id)}
 
 
 @router.post("/memories/{memory_id}/restoration", status_code=204)

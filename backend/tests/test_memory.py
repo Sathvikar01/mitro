@@ -487,16 +487,24 @@ def test_the_same_thought_about_two_books_is_kept_for_each(
     assert set(texts(reader, None)) == {"The lamp is a warning.", "Sees the lamp as a promise."}
 
 
-def test_a_preference_is_kept_once_for_all_books(
-    reader: Reader, sarvam: FakeSarvam, book: str, shared_book: str, sql: Any
+def test_a_preference_is_kept_once_for_each_book_until_the_reader_wants_it_everywhere(
+    reader: Reader, sarvam: FakeSarvam, book: str, shared_book: str
 ) -> None:
     wish = "I prefer short answers."
-    for id_ in (book, shared_book):
+    for id_ in (book, book, shared_book):
         say(reader, wish, None, id_)
         sarvam.chat = [block(wish, kind="preference", quote=wish)]
         catch_up(reader)
-    (one,) = memories(reader, None)
-    assert (one["text"], len(one["evidence"])) == (wish, 2)
+    kept = {m["book_id"]: m["id"] for m in memories(reader)}
+    assert set(kept) == {book, shared_book} and len(memories(reader)) == 2
+
+    # When it counts in every book, the same words in a book are one more source for it.
+    everywhere = reader.ok("POST", f"/memories/{kept[book]}/every-book")["id"]
+    reader.ok("POST", f"/memories/{kept[shared_book]}/every-book")
+    say(reader, wish, None, shared_book)
+    sarvam.chat = [block(wish, kind="preference", quote=wish)]
+    catch_up(reader)
+    assert [(m["id"], m["book_id"]) for m in memories(reader)] == [(everywhere, None)]
 
 
 def test_every_memory_can_be_reached_behind_many_newer_ones(

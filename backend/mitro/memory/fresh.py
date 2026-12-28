@@ -48,10 +48,12 @@ async def resting(conn: Connection, reader_id: UUID, memory_ids: list[UUID]) -> 
         return set()
     waiting = await (
         await conn.execute(
-            f"select e.book_id, e.created_at, e.event_type, {_WORDS} as words from reader_events e"
+            f"select e.book_id, e.created_at, e.event_type, {_WORDS} as words,"
+            " e.payload ->> 'scope' as scope from reader_events e"
             " where e.reader_id = %s and e.author = 'reader' and not e.without_memory"
             " and e.event_type in"
             "  ('REFLECTION_RECORDED', 'ANNOTATION_CREATED', 'PREFERENCE_STATED')"
+            " and e.payload ->> 'scope' is distinct from 'session'"
             " and not exists (select 1 from memory_checkpoints c where c.event_id = e.event_id)"
             f" and {_WORDS} is not null order by e.created_at desc limit %s",
             (reader_id, MAX_WAITING),
@@ -91,6 +93,10 @@ async def resting(conn: Connection, reader_id: UUID, memory_ids: list[UUID]) -> 
 def _in_scope(memory: dict[str, Any], statement: dict[str, Any]) -> bool:
     """Words about another book change nothing here, and neither do words from before the memory."""
     books = memory["book_id"], statement["book_id"]
+    if memory["kind"] == "preference" and statement["event_type"] == "PREFERENCE_STATED":
+        # A wish for one book does not end the one for every book, and the other way round.
+        same = memory["book_id"] == (statement["book_id"] if statement["scope"] else None)
+        return same and statement["created_at"] > memory["newest"]
     return statement["created_at"] > memory["newest"] and (None in books or books[0] == books[1])
 
 

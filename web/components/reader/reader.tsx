@@ -742,6 +742,7 @@ export function Reader({
         onOpenChange={setJournalOpen}
         quiet={quiet}
         onQuiet={setQuiet}
+        sessionId={sessionId}
         limit={
           onlyHere === 1 && readingAt < furthest
             ? { here: book.id, up_to_seq: String(place.current_seq ?? 1) }

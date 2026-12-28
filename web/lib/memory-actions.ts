@@ -1,5 +1,5 @@
 import { send } from "./api";
-import type { Memory } from "./types";
+import type { Memory, Scope } from "./types";
 
 /** What the reader can do with a memory, from the Journal and from an answer that used it. */
 export const correctMemory = async (id: string, text: string, key: string) =>
@@ -8,6 +8,29 @@ export const correctMemory = async (id: string, text: string, key: string) =>
       body: { text, idempotency_key: key },
     })
   ).id; // The id of the version that takes its place.
+
+/** Save a wish about the answers. A wish for a session or a book needs that place. */
+export const tellMitro = (
+  words: string,
+  scope: Scope,
+  place: { bookId?: string; sessionId?: string | null } = {},
+) =>
+  send("POST", "/statements", {
+    body: {
+      statement: {
+        event_type: "PREFERENCE_STATED",
+        preference: "in_own_words",
+        value: words,
+        scope: scope === "all" ? null : scope,
+      },
+      book_id: scope === "all" ? null : place.bookId,
+      session_id: scope === "session" ? place.sessionId : null,
+      idempotency_key: crypto.randomUUID(),
+    },
+  });
+
+/** Let a wish for one book count in every book. */
+export const widenMemory = (id: string) => send("POST", `/memories/${id}/every-book`);
 
 export const stopMemory = (id: string) => send("POST", `/memories/${id}/retraction`);
 

@@ -186,6 +186,12 @@ function wordsOf(entry: Entry): string {
   return words.length > 80 ? `${words.slice(0, 79).trimEnd()}…` : words;
 }
 
+const TOLD = {
+  session: "You wanted this for one reading session",
+  book: "You told Mitro to remember this for one book",
+  all: "You told Mitro to remember this",
+};
+
 function EntryBody({ entry, onChanged }: { entry: Entry; onChanged: () => void }) {
   if (entry.type === "session") {
     const { book_title, start_chapter, end_chapter, questions, highlights } = entry.item;
@@ -238,7 +244,7 @@ function EntryBody({ entry, onChanged }: { entry: Entry; onChanged: () => void }
     return (
       <>
         <p lang={languageOf(entry.item.payload.value ?? "")}>{entry.item.payload.value}</p>
-        <p className="text-soft">You told Mitro to remember this</p>
+        <p className="text-soft">{TOLD[entry.item.payload.scope ?? "all"]}</p>
       </>
     );
   }

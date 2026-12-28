@@ -13,6 +13,7 @@ export function changeOf({ change, status }: Version): string {
     changed: "Then you said something newer",
     corrected: "You corrected Mitro",
     kept: "You kept your own words",
+    wider: "You let it count in every book",
   }[change];
   return status === "retracted" ? `${made}, and later took it back` : made;
 }
@@ -26,7 +27,7 @@ export function daysOf({ change, words, processed_at, closed_at }: Version) {
   const date = (at: string) => day.format(new Date(at));
   const said = date(last?.created_at ?? processed_at);
   const read = date(processed_at);
-  const own = change === "corrected" || change === "kept"; // No run was needed.
+  const own = change !== "first" && change !== "changed"; // No run was needed.
   return {
     // The place of a correction is only the one of the older words.
     said: [said, change !== "corrected" && last?.chapter_title].filter(Boolean).join(", "),

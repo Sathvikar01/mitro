@@ -51,6 +51,8 @@ class Evidence:
     words: str  # The reader's own words. Empty for a highlight.
     book_words: str  # The words of the book that the event is about.
     created_at: datetime
+    # The book where a wish in these words counts. None is every book, and only the reader says so.
+    counts_in: UUID | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -66,6 +68,11 @@ class Memory:
     stated: bool = False
     corrected_at: datetime | None = None  # The last correction by the reader.
     similarity: float | None = None
+    book_id: UUID | None = None
+
+    def is_other_scope(self, source: Evidence) -> bool:
+        """A wish that counts somewhere else than a wish in these words."""
+        return self.kind == "preference" and self.book_id != source.counts_in
 
 
 class Restated(Rejected):
@@ -188,6 +195,8 @@ def check(proposal: Proposal, events: dict[str, Evidence], memories: dict[str, M
         assert target is not None
         if source.event_type not in STATEMENTS:
             raise Rejected("not_a_statement")
+        if source.event_type == "PREFERENCE_STATED" and target.is_other_scope(source):
+            raise Rejected("other_scope")
         return Draft("retract", target.kind, "", evidence, target)
     if kind not in KINDS:
         raise Rejected("bad_kind")
@@ -214,6 +223,9 @@ def check(proposal: Proposal, events: dict[str, Evidence], memories: dict[str, M
         ) and not _PREFERS.search(sentence_with(quote, source.words)):
             raise Rejected("forbidden_inference")
     check_safe(text)
+    if kind == "preference" and target and target.is_other_scope(source):
+        # "Short answers in this book" does not end the wish for every book.
+        return Draft("add", kind, text, evidence)
     if target and _plain(text) == _plain(target.text):
         raise Rejected("no_change")
     return Draft(proposal.action, kind, text, evidence, target)
@@ -223,6 +235,10 @@ def check_against(draft: Draft, near: list[Memory]) -> None:
     """Compare a draft with the memories that are closest to it now, inside the transaction."""
     for memory in near:
         if draft.target and memory.id == draft.target.id:
+            continue
+        # The reader chose where a typed wish counts. The same words for another place are not it.
+        typed = draft.evidence[0].event_type == "PREFERENCE_STATED"
+        if typed and draft.kind == "preference" and memory.is_other_scope(draft.evidence[0]):
             continue
         same = _plain(memory.text) == _plain(draft.text)
         if not same and (

@@ -85,7 +85,7 @@ async def apply(
         kind=draft.kind,
         text=draft.text,
         event_ids=event_ids[:MAX_EVIDENCE],
-        book_id=None if draft.kind == "preference" else book_id,
+        book_id=draft.evidence[0].counts_in if draft.kind == "preference" else book_id,
         vector=vector,
         supersedes=draft.target.id if draft.target else None,
     )
@@ -261,6 +261,43 @@ async def keep(
         {"event": event_id, "reader": reader_id, "memory": made},
     )
     return made
+
+
+async def widen(conn: Connection, reader_id: UUID, memory_id: UUID) -> UUID:
+    """Let a wish for one book count in every book. Only the reader can do this."""
+    await lock(conn, reader_id)
+    memory_id = await _newest(conn, reader_id, memory_id)
+    row = await (
+        await conn.execute(
+            "select m.kind, m.text, m.book_id, m.event_ids, m.embedding::text as vector,"
+            " (select o.id from memories o where o.reader_id = m.reader_id and o.status = 'active'"
+            "   and o.kind = 'preference' and o.book_id is null"
+            "   and lower(o.text) = lower(m.text) limit 1) as same"
+            " from memories m where m.id = %s and m.reader_id = %s and m.status = 'active'",
+            (memory_id, reader_id),
+        )
+    ).fetchone()
+    if row is None:
+        await _get(conn, reader_id, memory_id)
+        raise _changed()
+    if row["kind"] != "preference":
+        raise ApiError(422, "not_a_wish", "Only a wish about the answers can count in every book.")
+    if row["same"]:  # It counts there already. Then the one for this book is not needed.
+        if row["same"] != memory_id:
+            await _or_conflict(_close(conn, reader_id, memory_id, "retracted"))
+        return row["same"]
+    return await _or_conflict(
+        add(
+            conn,
+            reader_id,
+            kind="preference",
+            text=row["text"],
+            event_ids=row["event_ids"],
+            book_id=None,
+            vector=row["vector"],
+            supersedes=memory_id,
+        )
+    )
 
 
 async def retract(conn: Connection, reader_id: UUID, memory_id: UUID) -> None:

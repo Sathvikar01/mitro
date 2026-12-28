@@ -473,7 +473,8 @@ def test_a_taste_stays_out_of_the_wishes_in_another_book(
 ) -> None:
     taste, wish = "I like English novels.", "Please explain in short sentences."
     for words in (taste, wish):
-        remember(reader, sarvam, book, words, words, kind="preference")
+        kept = remember(reader, sarvam, book, words, words, kind="preference")
+        reader.ok("POST", f"/memories/{kept['id']}/every-book")
     reader.read_to(shared_book, "brass lamp")
     sarvam.chat = [reply("Not here.", status="not_in_text")] * 2
     ask(reader, shared_book, "Which bird spoke?")

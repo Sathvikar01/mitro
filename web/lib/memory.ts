@@ -27,8 +27,13 @@ export function memoriesPath(filter: Filter, last?: Memory): string {
 export function whyClosed(memory: Memory): string | undefined {
   if (memory.status === "active") return undefined;
   if (memory.status === "retracted") return "You took this back";
+  if (memory.wider) return "This counts in every book now";
   return memory.corrected ? "You corrected this" : "You said something newer";
 }
+
+/** Where a wish about the answers counts. */
+export const whereOf = (memory: Memory, book = memory.book_title) =>
+  memory.book_id ? `Only in ${book ?? "one book"}` : "In every book";
 
 /** What the journal says about the latest words, and what happens next. The words are always saved. */
 type Reading = { words: string; next: "nothing" | "look again" | "ask the reader" };

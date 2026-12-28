@@ -19,6 +19,7 @@ from mitro.errors import not_found
 from mitro.languages import LANGUAGES, NAMES, nfc, rule
 from mitro.memory.fresh import resting
 from mitro.memory.gate import Kind, Memory
+from mitro.memory.wishes import ORDER, Scope, of_session
 from mitro.paging import PAGE, after
 
 MAX_PREFERENCES = 3
@@ -50,6 +51,7 @@ class Recalled:
     said: str | None = None  # The reader's own words, ready to be shown.
     words: str = ""  # The same words without a frame, and the words of the book they are about.
     about: str | None = None
+    scope: Scope = "all"  # Where a wish counts.
 
 
 # "Explain with an example" shapes every answer. "The Mouse is my favourite" is a taste: it belongs
@@ -97,9 +99,21 @@ def is_wish(kind: str, text: str, typed: bool) -> bool:
     return kind == "preference" and (typed or bool(asks))
 
 
-def asks_for_example(text: str) -> bool:
+_NO_EXAMPLE = re.compile(
+    r"\b(?:no|not|never|without|stop|skip)\b[^.!?;]{0,30}\b(?:example|compar)"
+    r"|n['’]t\b[^.!?;]{0,30}\b(?:example|compar)"
+    r"|ಉದಾಹರಣೆ\S*\s+(?:ಬೇಡ|ಬೇಕಿಲ್ಲ|ಇಲ್ಲದೆ|ಕೊಡಬೇಡ)|ಉದಾಹರಣೆಯಿಲ್ಲದೆ"
+    r"|बिना उदाहरण|उदाहरण\S*\s+(?:के बिना|मत|नहीं|न)(?!\S)",
+    re.IGNORECASE,
+)
+
+
+def asks_for_example(text: str) -> bool | None:
+    """None: the words say nothing about examples."""
     signs = rf"example|compar|ಉದಾಹರಣೆ|ಹೋಲಿ|उदाहरण|तुलना|{rule('example')}"
-    return bool(re.search(signs, nfc(text), re.IGNORECASE))
+    if not re.search(signs, nfc(text), re.IGNORECASE):
+        return None
+    return not _NO_EXAMPLE.search(nfc(text))
 
 
 async def embed_texts(sarvam: SarvamClient, log: CallLog, texts: list[str]) -> list[str | None]:
@@ -171,7 +185,7 @@ async def open_memories(
               select o.id from open o left join topic t on t.id = o.id
               order by t.id is null, o.updated_at desc limit %(limit)s
             )
-            select m.id, m.kind, m.text, m.status, m.event_ids, m.updated_at, {_STATED}
+            select m.id, m.kind, m.text, m.status, m.event_ids, m.updated_at, m.book_id, {_STATED}
             from memories m join chosen c on c.id = m.id order by m.updated_at desc
             """,
             {
@@ -214,7 +228,8 @@ async def nearest(
     """
     rows = await (
         await conn.execute(
-            f"select m.id, m.kind, m.text, m.status, m.event_ids, m.updated_at, {_STATED},"
+            "select m.id, m.kind, m.text, m.status, m.event_ids, m.updated_at, m.book_id,"
+            f" {_STATED},"
             " 1 - (m.embedding operator(extensions.<=>) %(vector)s::extensions.vector)"
             "   as similarity"
             " from memories m where m.reader_id = %(reader)s"
@@ -227,7 +242,9 @@ async def nearest(
     return [Memory(**row) for row in rows]
 
 
-async def has_any(conn: Connection, reader_id: UUID, book_id: UUID) -> bool:
+async def has_any(
+    conn: Connection, reader_id: UUID, book_id: UUID, session_id: UUID | None = None
+) -> bool:
     row = await (
         await conn.execute(
             "select exists (select 1 from memories where reader_id = %s and status = 'active'"
@@ -235,7 +252,7 @@ async def has_any(conn: Connection, reader_id: UUID, book_id: UUID) -> bool:
             (reader_id, book_id, list(LANGUAGE_MEMORY.values())),
         )
     ).fetchone()
-    return bool(row and row["found"])
+    return bool(row and row["found"]) or bool(await of_session(conn, reader_id, session_id))
 
 
 # How far into the book the words of the event `e` can look, with its passage `p`. A note on page 1
@@ -258,13 +275,15 @@ async def recall(
     limit_seq: int,
     query: SearchQuery,
     only_here: bool = False,
+    session_id: UUID | None = None,
 ) -> list[Recalled]:
     """The wishes of the reader, then the candidates that are closest to this question.
 
-    Wishes about the answers apply to every answer. A candidate must be about this book and must not
-    come from a page after the reader's place. Closeness does not mean that a candidate belongs to
-    the question: the answer call and `memory/pick.py` decide that. A question about the
-    reader's own earlier words does not come here (`memory/own_words.py`).
+    Wishes about the answers apply to every answer: first those for this session, then those for
+    this book, then those for every book. A candidate must be about this book and must not come from
+    a page after the reader's place. Closeness does not mean that a candidate belongs to the
+    question: the answer call and `memory/pick.py` decide that. A question about the reader's own
+    earlier words does not come here (`memory/own_words.py`).
 
     `only_here` means that the reader chose a limit before their furthest place. Then a memory of
     words that they said after they had read on stays out too. A wish is not about the story.
@@ -273,7 +292,8 @@ async def recall(
         await conn.execute(
             f"""
             with eligible as (
-              select m.id, m.kind, m.text, m.typed, m.updated_at, m.embedding is null as bare,
+              select m.id, m.kind, m.text, m.typed, m.updated_at, m.book_id,
+                m.embedding is null as bare,
                 w.shared, later.it as later,
                 1 - (m.embedding operator(extensions.<=>) %(vector)s::extensions.vector)
                   as similarity
@@ -301,7 +321,7 @@ async def recall(
                   order by e.shared desc, e.updated_at desc) as place_by_words
               from eligible e
             )
-            select id, kind, text, typed, bare, shared, similarity, later from ranked
+            select id, kind, text, typed, book_id, bare, shared, similarity, later from ranked
             -- Two searches: the closest ones, and the ones without a vector that share most words.
             where place <= %(most)s or (bare and place_by_words <= %(most)s)
             order by similarity desc nulls last, shared desc, updated_at desc
@@ -325,11 +345,24 @@ async def recall(
         if r["id"] not in rest and (not r["later"] or is_wish(r["kind"], r["text"], r["typed"]))
     ]
     found = [
-        Recalled(r["id"], r["kind"], r["text"], is_wish(r["kind"], r["text"], r["typed"]))
+        Recalled(
+            r["id"],
+            r["kind"],
+            r["text"],
+            is_wish(r["kind"], r["text"], r["typed"]),
+            scope="book" if r["book_id"] else "all",
+        )
         for r in rows
     ]
+    now = [
+        Recalled(w["event_id"], "preference", w["text"], True, scope="session")
+        for w in await of_session(conn, reader_id, session_id)
+    ]
     wishes: list[Recalled] = []
-    for wish in [m for m in found if m.wish][:MAX_PREFERENCES]:
+    in_order = sorted(
+        [*now, *(m for m in found if m.wish)], key=lambda wish: ORDER.index(wish.scope)
+    )
+    for wish in in_order[:MAX_PREFERENCES]:
         if sum(len(m.text) for m in [*wishes, wish]) <= MAX_CHARS:
             wishes.append(wish)
     # Without a vector, on either side, the similarity is not known and the note stays.
@@ -410,6 +443,8 @@ async def list_memories(
               m.supersedes_id, m.created_at, m.updated_at,
               -- The exact words of a note or a reflection, because the reader wanted that.
               m.typed and m.kind <> 'preference' as saved,
+              m.kind = 'preference' and m.book_id is not null and exists (select 1 from memories n
+                where n.supersedes_id = m.id and n.book_id is null) as wider,
               -- The reader corrected it. A newer version keeps the older evidence, so an earlier
               -- correction does not count.
               m.status = 'superseded' and exists (select 1 from memories n
@@ -503,6 +538,7 @@ async def versions_of(
             )
             select m.id, m.status, m.text, m.typed and m.kind <> 'preference' as saved,
               m.created_at as processed_at, m.updated_at,
+              m.kind = 'preference' and m.book_id is null and b.book_id is not null as wider,
               (select coalesce(jsonb_agg(jsonb_build_object(
                   'event_id', e.event_id, 'type', e.event_type, 'created_at', e.created_at,
                   'words', {_WRITTEN}, 'about', {_ABOUT},
@@ -540,6 +576,8 @@ async def versions_of(
         if row["later"]:
             continue
         change = "kept" if row["saved"] else "corrected" if _is_correction(row) else "changed"
+        if row["wider"]:
+            change = "wider"
         mistaken = corrected and not own
         result.append(
             {

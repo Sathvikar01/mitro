@@ -146,8 +146,19 @@ export type Statement = {
   created_at: string;
   book_id: string | null;
   book_title: string | null;
-  payload: { text?: string; preference?: string; value?: string };
+  payload: {
+    text?: string;
+    preference?: string;
+    value?: string;
+    scope?: Exclude<Scope, "all"> | null;
+  };
 };
+
+/** Where a wish about the answers counts. */
+export type Scope = "session" | "book" | "all";
+
+/** A wish that ends with the open session. It is never a memory. */
+export type SessionWish = { event_id: string; text: string; created_at: string };
 
 export type History = {
   sessions: ReadingSession[];
@@ -190,6 +201,8 @@ export type Memory = {
   supersedes_id: string | null;
   /** The reader wrote the version that took its place. */
   corrected: boolean;
+  /** A wish for one book that the reader lets count in every book now. */
+  wider?: boolean;
   /** The exact words of a note or a reflection. The reader saved them. */
   saved: boolean;
   created_at: string;
@@ -201,7 +214,7 @@ export type Memory = {
 export type Version = {
   id: string;
   status: Memory["status"];
-  change: "first" | "changed" | "corrected" | "kept";
+  change: "first" | "changed" | "corrected" | "kept" | "wider";
   words: Evidence[];
   /** The sentence of Mitro. Null when the words say it, or when the reader corrected it. */
   understood: string | null;

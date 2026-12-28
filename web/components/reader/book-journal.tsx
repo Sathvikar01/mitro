@@ -15,6 +15,8 @@ import { type Limit, ownWords } from "@/lib/memory";
 import type { Book, Highlight, Memory } from "@/lib/types";
 import { useMemories } from "@/lib/use-memories";
 
+import { WishesHere } from "./wishes-here";
+
 type Props = {
   book: Book;
   side: "right" | "bottom";
@@ -23,6 +25,7 @@ type Props = {
   /** The reader reads without memory now. */
   quiet: boolean;
   onQuiet: (quiet: boolean) => void;
+  sessionId: string | null;
   /** Set when the reader went back and wants to know nothing from later in the reading. */
   limit: Limit | null;
   /** Opens a passage of this book. */
@@ -34,7 +37,7 @@ type Props = {
  * and an open question stay as they are.
  */
 export function BookJournal(props: Props) {
-  const { book, side, open, onOpenChange, quiet, onQuiet, limit, onPassage } = props;
+  const { book, side, open, onOpenChange, quiet, onQuiet, sessionId, limit, onPassage } = props;
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side={side}>
@@ -43,6 +46,7 @@ export function BookJournal(props: Props) {
           <SheetDescription className="mt-1">Your place in the book stays.</SheetDescription>
         </div>
         <Session quiet={quiet} onQuiet={onQuiet} />
+        {open && !quiet && <WishesHere book={book} sessionId={sessionId} />}
         {open && <Entries book={book} limit={limit} onPassage={onPassage} />}
       </SheetContent>
     </Sheet>

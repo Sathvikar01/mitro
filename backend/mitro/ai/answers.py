@@ -64,6 +64,7 @@ UNAVAILABLE = "The answer service did not respond. Your question is saved. Try a
 BOOK_PART = (
     "Answer only the part about the book. The app shows the reader's earlier words next to it."
 )
+IN_ORDER = "When two wishes do not fit together, follow the one that stands first."
 SPOILER_ANSWER = texts("spoiler")
 
 
@@ -130,7 +131,8 @@ class Produced:
         """The memories behind the answer. A wish shapes it and is not repeated."""
         if self.checked.status == "declined_spoiler":
             return {}
-        return {m.id: None if m.wish else m.said for m in [*self.wishes, *self.picked]}
+        kept = [m for m in self.wishes if m.scope != "session"]  # A session has no memories.
+        return {m.id: None if m.wish else m.said for m in [*kept, *self.picked]}
 
 
 async def answer_question(
@@ -328,7 +330,9 @@ async def _produce(
             passages = await retrieval.load(
                 conn, book_id, around, limit_seq=limit, selected=picked_words
             )
-            use_memory = use_memory and await recall.has_any(conn, reader_id, book_id)
+            use_memory = use_memory and await recall.has_any(
+                conn, reader_id, book_id, question.session_id
+            )
         if use_memory:
             # A ready-made button has no words of the reader, so the selected words are the topic.
             query = await (ready.only_selected() if question.preset else ready.with_selected())
@@ -342,12 +346,16 @@ async def _produce(
         query = await ready.alone()
         async with db.reader_tx(reader_id) as conn:
             passages = await retrieval.search(conn, book_id, limit, query)
-            use_memory = use_memory and await recall.has_any(conn, reader_id, book_id)
+            use_memory = use_memory and await recall.has_any(
+                conn, reader_id, book_id, question.session_id
+            )
     found: list[Recalled] = []
     if use_memory and query:
         near = retrieval.for_notes(query)
         async with db.reader_tx(reader_id) as conn:
-            found = await _recall(conn, reader_id, book_id, limit, near, language, only_here)
+            found = await _recall(
+                conn, reader_id, book_id, limit, near, language, only_here, question.session_id
+            )
     wishes = [m for m in found if m.wish]
     candidates = [m for m in found if m.said and not m.wish]
     asked = question.text
@@ -481,9 +489,10 @@ async def _recall(
     query: SearchQuery,
     language: str,
     only_here: bool,
+    session_id: UUID | None,
 ) -> list[Recalled]:
     """The memories that fit, each with what the reader said. Without that, nothing can be shown."""
-    found = await recall.recall(conn, reader_id, book_id, limit, query, only_here)
+    found = await recall.recall(conn, reader_id, book_id, limit, query, only_here, session_id)
     own = await own_words.load(conn, reader_id, [m.id for m in found])
     result = []
     for memory in found:
@@ -526,7 +535,8 @@ async def _generate(
 ) -> tuple[CheckedAnswer | None, int]:
     sources = {f"P{i}": p.content for i, p in enumerate(passages, start=1)}
     own = [text for m in notes for text in (m.text, m.words, m.about) if text]
-    example = any(asks_for_example(m.text) for m in wishes)
+    # The narrowest wish about examples decides, and it can also be "no examples".
+    example = next((a for m in wishes if (a := asks_for_example(m.text)) is not None), False)
     memories = bool(wishes or notes)
     language = question.answer_language
     prompt = MEMORY_ANSWER_PROMPT if memories else ANSWER_PROMPT
@@ -597,6 +607,8 @@ def _user_message(
     ]
     if selected:
         parts.append(f"<selected>\n{inert(chr(10).join(t for _, t in selected))}\n</selected>")
+    if len({m.scope for m in wishes}) > 1:
+        parts.append(IN_ORDER)
     parts += [f"<wish>\n{inert(m.text)}\n</wish>" for m in wishes]
     if notes:
         parts.append(note_blocks(notes))
