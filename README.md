@@ -12,11 +12,11 @@ that fits.
 
 **Live:** https://mitro-reads.vercel.app
 
-![The home page: the book you read, and the briefing of the day](docs/design/after/today-1440.png)
+![The home page: the book you read, and the briefing of the day](docs/screenshots/today.png)
 
-![The reader](docs/design/after/reader-1440.png)
+![The reader](docs/screenshots/reader.png)
 
-![The journal of what Mitro remembers](docs/design/after/memory-1440.png)
+![The journal of what Mitro remembers](docs/screenshots/journal.png)
 
 [The design and its reasons](docs/design/DESIGN.md)
 

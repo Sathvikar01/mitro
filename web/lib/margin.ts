@@ -20,3 +20,7 @@ export function placeNotes(items: MarginItem[], active: string | null): Map<stri
   }
   return new Map(sorted.map((item, i) => [item.key, tops[i]]));
 }
+
+/** How far a note must go up, so that its end is in view. Its start never leaves the view. */
+export const liftFor = (top: number, height: number, view: { top: number; bottom: number }) =>
+  Math.max(0, Math.min(top + height - view.bottom, top - view.top));

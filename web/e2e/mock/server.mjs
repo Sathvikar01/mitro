@@ -20,7 +20,14 @@ import { answerFor, briefingFor, recapFor } from "./words.mjs";
 
 const PORT = Number(process.argv[2] ?? 4010);
 const MODEL = Number(process.env.MOCK_DELAY ?? 700); // Long enough to see the waiting states.
-const SOUND = readFileSync(path.resolve(import.meta.dirname, "../../public/kannada-answer.mp3"));
+// The voices of the landing page. There is no English one, so an English reader hears Kannada.
+const sound = ({ language }) =>
+  readFileSync(
+    path.resolve(
+      import.meta.dirname,
+      `../../public/voices/${language === "en" ? "kn" : language}.mp3`,
+    ),
+  );
 
 const readers = new Map(); // One reader for each access token.
 const slow = (ms) => new Promise((done) => setTimeout(done, ms));
@@ -423,9 +430,9 @@ const API = {
       ],
     };
   },
-  "POST /explanations/:id/audio": async () => {
+  "POST /explanations/:id/audio": async (reader) => {
     await slow(MODEL / 2);
-    return SOUND;
+    return sound(reader);
   },
   "GET /history": (reader, { query }) => {
     const only = query.get("type");
@@ -714,9 +721,9 @@ const API = {
   "PUT /companion/briefing/hidden": (reader, { body }) => {
     reader.hidden[body.hidden ? "add" : "delete"](body.book_id);
   },
-  "POST /companion/briefings/:id/audio": async () => {
+  "POST /companion/briefings/:id/audio": async (reader) => {
     await slow(MODEL / 2);
-    return SOUND;
+    return sound(reader);
   },
   "POST /companion/recap": async (reader, { body }) => {
     await slow(MODEL);

@@ -6,11 +6,12 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { messageOf, send } from "@/lib/api";
+import { SPREAD } from "@/lib/column";
 import { languageOf } from "@/lib/languages";
 import { placeIn } from "@/lib/today";
 import type { Connection, ConnectionSide } from "@/lib/types";
 
-/** Two books side by side. The books, the reader and Mitro each speak in their own ink. */
+/** Two books, one after the other. The margin has what Mitro thinks, and the way to say no. */
 export function ConnectionView({
   connection,
   onDismissed,
@@ -34,35 +35,32 @@ export function ConnectionView({
   }
 
   return (
-    <article aria-label={`${a.book_title} and ${b.book_title}`} className="reveal">
-      <div className="grid gap-x-10 gap-y-6 md:grid-cols-2">
+    <article
+      aria-label={`${a.book_title} and ${b.book_title}`}
+      className={`${SPREAD} gap-y-8 lg:items-start`}
+    >
+      <div className="space-y-10">
         <Side side={a} />
         <Side side={b} />
       </div>
-      {note && (
-        <div className="mt-6">
-          <h3 className="text-soft text-small">From your own words</h3>
-          <p lang={language} className="mt-1">
+      <div>
+        <h4 className="font-medium">
+          {explanation ? "Why Mitro put these together" : "Mitro put these together"}
+        </h4>
+        {explanation && <p className="mt-1 text-pretty">{explanation}</p>}
+        {note && (
+          <p lang={language} className="mt-4">
             {memory_id ? (
-              <Link href={`/memory#${memory_id}`} className="mark px-1">
+              <Link href={`/memory#${memory_id}`} className="mark tap px-1">
                 {note}
               </Link>
             ) : (
               <span className="mark px-1">{note}</span>
             )}
           </p>
-        </div>
-      )}
-      <div className="mt-8">
-        <h3 className="text-soft text-small">
-          {explanation ? "Why Mitro put these side by side" : "Mitro put these side by side"}
-        </h3>
-        {explanation && <p className="mt-1 max-w-[38rem] text-pretty">{explanation}</p>}
-        <p className="text-soft text-small mt-1 max-w-[38rem] text-pretty">
-          This is Mitro’s guess and can be wrong. Neither book says it.
-        </p>
+        )}
         <Button
-          variant="quiet"
+          variant="outline"
           className="mt-4"
           disabled={busy}
           aria-label={`This does not fit: ${a.book_title} and ${b.book_title}`}
@@ -77,22 +75,23 @@ export function ConnectionView({
 
 function Side({ side }: { side: ConnectionSide }) {
   return (
-    <figure className="flex min-w-0 flex-col">
-      <figcaption className="mb-3">
-        <h3 lang={languageOf(side.book_title)} className="font-medium break-words">
+    <figure className="min-w-0">
+      <blockquote lang="en" className="font-book text-lead break-words">
+        {/^["“]/.test(side.quote) ? side.quote : `“${side.quote}”`}
+      </blockquote>
+      <figcaption className="text-small mt-3">
+        <h4 lang={languageOf(side.book_title)} className="inline break-words">
           {side.book_title}
-        </h3>
+        </h4>
+        ,{" "}
         <Link
           href={placeIn(side.book_id, side.seq)}
           aria-label={`Open this passage in ${side.book_title}, ${side.chapter_title}`}
-          className="link text-small"
+          className="link tap"
         >
-          Open in {side.chapter_title}
+          {side.chapter_title}
         </Link>
       </figcaption>
-      <blockquote lang="en" className="font-book text-[1.375rem] leading-relaxed break-words">
-        {/^["“]/.test(side.quote) ? side.quote : `“${side.quote}”`}
-      </blockquote>
     </figure>
   );
 }

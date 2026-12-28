@@ -121,7 +121,7 @@ export function VoicePlayer({
             if (state === "playing") player.current?.pause();
             else if (state === "idle") void play();
           }}
-          className="bg-aqua hover:bg-teal hover:text-on-teal grid size-14 shrink-0 place-items-center rounded-full text-[#14302f] transition-[background-color,color,transform] duration-300 ease-out active:scale-90"
+          className="bg-aqua text-on-aqua hover:bg-teal hover:text-on-teal wet:bg-leaf wet:text-ink wet:hover:bg-teal wet:hover:text-on-teal grid size-13 shrink-0 place-items-center rounded-full transition-[background-color,color,transform] duration-200 ease-out active:scale-90"
         >
           {state === "loading" ? (
             <LoadingIcon className="size-6" />
@@ -161,7 +161,10 @@ export function VoicePlayer({
           <p role="status" className="sr-only">
             {state === "loading" && label}
           </p>
-          <p aria-hidden className="text-soft text-small mt-1 flex justify-between tabular-nums">
+          <p
+            aria-hidden
+            className="text-soft wet:text-current flex flex-wrap justify-between gap-x-3 text-sm tabular-nums"
+          >
             <span>{state === "playing" ? words.speaks : label}</span>
             {total > 0 && (
               <span>
@@ -172,7 +175,7 @@ export function VoicePlayer({
         </div>
       </div>
       {problem && (
-        <p role="alert" className="text-brick mt-3">
+        <p role="alert" className="text-brick wet:text-current mt-3">
           {problem} {words.readInstead}
         </p>
       )}

@@ -18,8 +18,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { FIELD, Input } from "@/components/ui/input";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select } from "@/components/ui/select";
 import { useAccount } from "@/lib/account";
 import { messageOf, send } from "@/lib/api";
 import { useStored } from "@/lib/stored";
@@ -27,6 +28,7 @@ import { isRecovering, readerId, supabase } from "@/lib/supabase";
 import { dayText, isTelegramLink, sameZone, timezones, zoneName } from "@/lib/today";
 import type { CompanionSettings, Profile } from "@/lib/types";
 
+const sectionId = (title: string) => title.toLowerCase().replaceAll(" ", "-");
 const MINUTES = [5, 10, 15, 20, 30, 45, 60];
 const PACES = new Map([
   [90, "Slow"],
@@ -40,39 +42,62 @@ type Change = Partial<Omit<CompanionSettings, "telegram" | "paused_until">> & {
 };
 /** The zone of a reader who never chose one. The server does not tell the two apart. */
 const SERVER_ZONE = "Asia/Kolkata";
-const NARROW = `${FIELD} h-12 max-w-xs px-3.5`;
+const NARROW = "max-w-xs";
 
 export function Settings() {
   return (
-    <div className="max-w-[60rem] space-y-16">
+    <div className="divide-rule divide-y *:py-8">
+      <nav
+        aria-label="Settings sections"
+        className="text-small text-voice flex flex-wrap gap-x-5 pt-0! pb-4! font-medium"
+      >
+        {["Language", "Appearance", "Your day", "Privacy", "Account"].map((section) => (
+          <a
+            key={section}
+            href={`#${sectionId(section)}`}
+            className="inline-flex min-h-11 items-center hover:underline"
+          >
+            {section}
+          </a>
+        ))}
+      </nav>
       <Part title="Language">
         <LanguageChoice legend="Mitro answers and briefs you in" />
       </Part>
-      <Part title="Light">
+      <Part title="Appearance">
         <ThemeChoice />
         <MovingWater />
       </Part>
       <Companion />
-      <Part title="Privacy" id="privacy">
+      <Part
+        title="Privacy"
+        about="Mitro saves your place, highlights, notes and questions. Sarvam AI processes your questions and audio. Mitro keeps transcripts and discards recordings."
+      >
         <Privacy />
       </Part>
       <Part title="Account">
-        <ChangePassword />
-        <Button variant="quiet" className="mt-10" onClick={() => supabase.auth.signOut()}>
-          Sign out
-        </Button>
+        <div className="flex flex-wrap gap-2 *:[form]:mb-6 *:[form]:w-full">
+          <ChangePassword />
+          <Button variant="outline" onClick={() => supabase.auth.signOut()}>
+            Sign out
+          </Button>
+        </div>
       </Part>
     </div>
   );
 }
 
-function Part({ title, id, children }: { title: string; id?: string; children: ReactNode }) {
+/** What it is for stands at the left, and what the reader can set stands at the right. */
+function Part({ title, about, children }: { title: string; about?: string; children: ReactNode }) {
   return (
     <section
-      id={id}
-      className="grid scroll-mt-24 gap-x-12 gap-y-5 md:grid-cols-[14rem_minmax(0,1fr)]"
+      id={sectionId(title)}
+      className="grid scroll-mt-5 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,24rem)] lg:gap-x-12"
     >
-      <h2 className="display text-title">{title}</h2>
+      <div>
+        <h2 className="display text-title">{title}</h2>
+        {about && <p className="text-soft mt-3 max-w-[56ch] text-pretty">{about}</p>}
+      </div>
       <div className="min-w-0">{children}</div>
     </section>
   );
@@ -106,12 +131,7 @@ function Privacy() {
   }
   return (
     <>
-      <p className="max-w-[56ch] text-pretty">
-        Mitro saves your place, highlights, notes and questions, so that you can return to them.
-        Your questions and voice recordings go to Sarvam AI to make the answer. We keep the text of
-        a voice question, not the recording.
-      </p>
-      <label className="mt-6 flex cursor-pointer items-start gap-3">
+      <label className="flex min-h-11 cursor-pointer items-start gap-3">
         <input
           type="checkbox"
           className="accent-voice mt-0.5 size-5 shrink-0"
@@ -120,11 +140,10 @@ function Privacy() {
           onChange={(event) => setConsent(event.target.checked)}
         />
         <span className="max-w-[54ch] text-pretty">
-          The Mitro team can use my reading history to design and test the next version. I can stop
-          this at any time.
+          Allow Mitro to use my reading history for research. I can withdraw consent at any time.
         </span>
       </label>
-      <Button variant="outline" className="text-brick mt-8" onClick={() => setClearing(true)}>
+      <Button variant="outline" className="text-brick mt-6" onClick={() => setClearing(true)}>
         Delete all history
       </Button>
       <Dialog open={clearing} onOpenChange={setClearing}>
@@ -132,8 +151,8 @@ function Privacy() {
           <DialogHeader>
             <DialogTitle>Delete all history?</DialogTitle>
             <DialogDescription>
-              This deletes every session, question, answer, reflection, highlight, everything that
-              Mitro remembers, and your place in every book. The books stay. You cannot undo it.
+              Delete all reading sessions, questions, answers, highlights, notes, memories and saved
+              places? Your books stay in your library. You can’t undo this.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -209,9 +228,8 @@ function Companion() {
         <div className="space-y-5">
           <div className="space-y-2">
             <Label htmlFor="minutes">Time to read each day</Label>
-            <select
+            <Select
               id="minutes"
-              className={NARROW}
               value={data.daily_minutes}
               onChange={(event) => save({ daily_minutes: Number(event.target.value) })}
             >
@@ -222,7 +240,7 @@ function Companion() {
                     {minutes} minutes
                   </option>
                 ))}
-            </select>
+            </Select>
           </div>
           <div className="space-y-2">
             <Label htmlFor="pace">Your reading pace</Label>
@@ -263,14 +281,13 @@ function Companion() {
               }}
             />
             <p id="brief-at-help" className="text-soft text-small">
-              When Mitro sends the briefing as a message. You can also open it on Today.
+              Applies to Telegram delivery.
             </p>
           </div>
           <div className="space-y-2">
             <Label htmlFor="timezone">Time zone</Label>
-            <select
+            <Select
               id="timezone"
-              className={NARROW}
               value={data.timezone}
               onChange={(event) => save({ timezone: event.target.value })}
             >
@@ -279,22 +296,27 @@ function Companion() {
                   {zoneName(name)}
                 </option>
               ))}
-            </select>
+            </Select>
             {!sameZone(data.timezone, device) && (
-              <p>
-                <button
-                  type="button"
-                  className="link tap text-left"
-                  onClick={() => save({ timezone: device })}
-                >
-                  Use the zone of this device, {device.replaceAll("_", " ")}
-                </button>
-              </p>
+              <Button
+                variant="ghost"
+                className="-ml-5 h-auto min-h-11 text-left whitespace-normal"
+                onClick={() => save({ timezone: device })}
+              >
+                Use the zone of this device, {device.replaceAll("_", " ")}
+              </Button>
             )}
           </div>
         </div>
       </Part>
-      <Part title="Messages">
+      <Part
+        title="Messages"
+        about={
+          data.telegram.available || data.telegram.linked
+            ? "Connect Telegram for daily briefings. Disconnect at any time."
+            : undefined
+        }
+      >
         <Messages settings={data} save={save} onChange={() => mutate()} />
       </Part>
     </>
@@ -335,70 +357,62 @@ function Messages({
       await send("DELETE", "/companion/telegram");
       setLink(null);
       await onChange();
-      toast("Telegram is disconnected. Mitro sends no more messages.");
+      toast("Telegram disconnected");
     });
 
   if (!telegram.available && !telegram.linked) {
-    return (
-      <p className="max-w-[56ch] text-pretty">
-        Messages are not set up on this server. Your briefing is on Today each day.
-      </p>
-    );
+    return <p className="text-pretty">Telegram is unavailable. See Today for your briefing.</p>;
   }
   if (telegram.linked) {
     return (
       <div className="space-y-4">
-        <label className="flex cursor-pointer items-center gap-3 py-1">
+        <label className="flex min-h-11 cursor-pointer items-start gap-3">
           <input
             type="checkbox"
-            className="accent-voice size-5"
+            className="accent-voice mt-0.5 size-5 shrink-0"
             checked={settings.push_enabled}
             onChange={(event) => save({ push_enabled: event.target.checked })}
           />
           Send me messages on Telegram, one a day at most
         </label>
-        {settings.push_enabled && (
-          <p>
-            {settings.paused_until && `No messages until ${dayText(settings.paused_until)}. `}
-            <button
-              type="button"
-              className="link tap text-left"
+        {settings.push_enabled && settings.paused_until && (
+          <p>No messages until {dayText(settings.paused_until)}.</p>
+        )}
+        <div className="flex flex-wrap gap-2">
+          {settings.push_enabled && (
+            <Button
+              variant="outline"
               onClick={() => save({ pause_days: settings.paused_until ? 0 : 7 })}
             >
               {settings.paused_until ? "Start them again now" : "Pause them for a week"}
-            </button>
-          </p>
-        )}
-        <Button variant="outline" disabled={busy} onClick={unlink}>
-          Disconnect Telegram
-        </Button>
+            </Button>
+          )}
+          <Button variant="outline" disabled={busy} onClick={unlink}>
+            Disconnect Telegram
+          </Button>
+        </div>
       </div>
     );
   }
+  if (!link) {
+    return (
+      <Button variant="outline" disabled={busy} onClick={connect}>
+        Connect Telegram
+      </Button>
+    );
+  }
   return (
-    <div className="max-w-[56ch] space-y-4">
-      <p className="text-pretty">
-        Mitro can send your briefing on Telegram once a day. It writes only after you connect, and
-        you can stop it at any time.
+    <div className="space-y-4">
+      <a href={link} target="_blank" rel="noreferrer" className={buttonVariants()}>
+        Open Telegram
+      </a>
+      <p role="status" className="text-soft text-small text-pretty">
+        Press Start in Telegram and send /yes to confirm your account. Then come back here. The link
+        is only for you and works for a short time.
       </p>
-      {link ? (
-        <>
-          <a href={link} target="_blank" rel="noreferrer" className={buttonVariants()}>
-            Open Telegram
-          </a>
-          <p role="status" className="text-soft text-small">
-            Press Start in Telegram and send /yes to confirm your account. Then come back here. The
-            link is only for you and works for a short time.{" "}
-            <button type="button" className="link" onClick={connect}>
-              Get a new link
-            </button>
-          </p>
-        </>
-      ) : (
-        <Button disabled={busy} onClick={connect}>
-          Connect Telegram
-        </Button>
-      )}
+      <Button variant="ghost" className="-ml-5" disabled={busy} onClick={connect}>
+        Get a new link
+      </Button>
     </div>
   );
 }
@@ -414,6 +428,7 @@ function ChangePassword() {
   const account = useAccount();
   const email = account.status === "in" ? account.email : "";
   const [recovering, setRecovering] = useState(isRecovering);
+  const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 
@@ -446,11 +461,20 @@ function ChangePassword() {
     } else {
       form.reset();
       setRecovering(false);
-      toast("Your password is changed");
+      setOpen(false);
+      toast("Password changed");
     }
     setBusy(false);
   }
 
+  // A link from an email comes here to set a new password, so then the form is open.
+  if (!open && !recovering) {
+    return (
+      <Button variant="outline" onClick={() => setOpen(true)}>
+        Change password
+      </Button>
+    );
+  }
   return (
     <form
       className="space-y-5"
@@ -471,6 +495,7 @@ function ChangePassword() {
             name="current"
             type="password"
             autoComplete="current-password"
+            autoFocus
             required
             className={NARROW}
           />
@@ -497,9 +522,16 @@ function ChangePassword() {
           {problem}
         </p>
       )}
-      <Button type="submit" variant="outline" disabled={busy}>
-        {busy ? "One moment…" : "Change password"}
-      </Button>
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" disabled={busy}>
+          {busy ? "One moment…" : "Save new password"}
+        </Button>
+        {!recovering && (
+          <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
+            Cancel
+          </Button>
+        )}
+      </div>
     </form>
   );
 }

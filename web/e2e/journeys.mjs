@@ -156,24 +156,43 @@ const wish = (value) => ({
 
 const groups = [
   group("visitor", WIDE, async ({ page, context, step }) => {
-    await step("the landing page tells the story while it scrolls", async () => {
+    await step("the first view shows a real answer, and it can be heard", async () => {
       await page.goto("/");
       await page.getByRole("heading", { name: /Read in English/ }).waitFor();
-      const player = page.getByRole("button", { name: "Listen in Kannada" });
-      await player.focus(); // The keyboard reaches the answer before the scroll does.
-      await page.waitForFunction(
-        () => Number(getComputedStyle(document.querySelector(".story-answer")).opacity) > 0.95,
-      );
-      await player.click();
+      const asked = page.getByText("ಮೊಲ ತನ್ನ ಜೇಬಿನಿಂದ ಏನು ತೆಗೆಯಿತು?").first();
+      const { y } = await asked.boundingBox();
+      expect(y < WIDE.viewport.height, `the question stands at ${y} px`);
+      await page.getByRole("button", { name: "Listen in Kannada" }).click();
       await button(page, "Pause").waitFor();
       await button(page, "Pause").click();
     });
-    await step("the visitor chooses the light, and stops the water", async () => {
-      await page.getByRole("radio", { name: "Dark" }).click();
-      await page.locator("html.dark").waitFor();
+    await step("each of the ten languages has its own question, answer and voice", async () => {
+      await page.reload(); // The step before has loaded one voice, and a loaded voice stays.
+      const tabs = page.getByRole("tab");
+      expect((await tabs.count()) === 10, `there are ${await tabs.count()} languages`);
+      const seen = new Set();
+      for (const tab of await tabs.all()) {
+        await tab.click();
+        const lang = await tab.getAttribute("lang");
+        const words = page.getByRole("tabpanel").locator(`p[lang=${lang}]`);
+        await words.nth(1).waitFor();
+        seen.add((await words.allInnerTexts()).join());
+        const sound = page.waitForResponse((got) => got.url().endsWith(`/voices/${lang}.mp3`));
+        await page.getByRole("button", { name: /^Listen in / }).click();
+        expect((await sound).ok(), `${lang} has no voice`);
+        await button(page, "Pause").waitFor(); // The next tab stops this voice.
+      }
+      expect(seen.size === 10, `only ${seen.size} answers are different`);
+      await tabs.last().focus();
+      await page.keyboard.press("ArrowRight"); // From the last tab to the first.
+      await page.keyboard.press("Enter");
+      await page.getByRole("button", { name: "Listen in Kannada" }).waitFor();
+    });
+    await step("the visitor stops the water, and the page colour is not here", async () => {
+      expect((await page.getByRole("radio").count()) === 0, "the page has a colour choice");
       await page.getByRole("checkbox", { name: "Moving water" }).uncheck();
       await page.reload();
-      await page.locator("html.dark[data-still]").waitFor();
+      await page.locator("html[data-still]").waitFor();
     });
     await step("less motion, or a low window, shows the whole promise", async () => {
       const whole = async () => {
@@ -189,6 +208,10 @@ const groups = [
       await page.setViewportSize({ width: 844, height: 390 });
       await whole();
       await page.setViewportSize(WIDE.viewport);
+    });
+    await step("a new visitor starts with an account", async () => {
+      await page.getByRole("link", { name: "Start reading" }).first().click();
+      await page.getByRole("heading", { name: "Create account" }).waitFor();
     });
     await step("a signed-out reader is sent to sign in, and back", async () => {
       await page.goto("/library");
@@ -207,6 +230,20 @@ const groups = [
       expect(request.method() === "POST", "the form was not sent with POST");
       expect(!request.url().includes("password"), "the password is in the address");
       await early.close();
+    });
+  }),
+  group("demo access", PHONE, async ({ page, step }) => {
+    await step("judges can enter the sample library without typing credentials", async () => {
+      await page.goto("/sign-in");
+      const demo = page.getByRole("region", { name: "Demo account" });
+      await demo.getByText("reader@example.test").waitFor();
+      await demo.getByText("long-enough").waitFor();
+      await demo.getByRole("button", { name: "Try demo" }).click();
+      await page.waitForURL("**/today");
+      await page.getByRole("link", { name: "Continue reading" }).waitFor();
+      await page.goto("/library");
+      await button(page, "Not started").click();
+      await page.getByRole("link", { name: /Start: The Last Ferry/ }).waitFor();
     });
   }),
   group("sign-in", WIDE, async ({ page, step, problems }) => {
@@ -465,8 +502,13 @@ const groups = [
       await page.locator("header[inert]").waitFor({ state: "detached" });
     });
     await step("another window size keeps the line", async () => {
+      // A tablet has no margin beside the text, but the text itself keeps its width.
       await look();
-      await page.setViewportSize({ width: 820, height: 1000 });
+      await page.setViewportSize({ width: 820, height: WIDE.viewport.height });
+      await page.waitForTimeout(400);
+      await stays("a tablet window");
+      // This one is so narrow that the text gets other lines.
+      await page.setViewportSize({ width: 480, height: 1000 });
       await page.waitForTimeout(400);
       await stays("another window size");
       await page.setViewportSize(WIDE.viewport);
@@ -495,6 +537,54 @@ const groups = [
       await page.unroute("**/progress");
       await page.getByRole("link", { name: "Continue reading" }).click();
       await page.locator("[data-passage]", { hasText: /Advice from a Caterpillar/i }).waitFor();
+    });
+  }),
+  group("finding books and notes", WIDE, async ({ page, step }) => {
+    await step("the library combines title or author search with reading status", async () => {
+      await signIn(page, "reader", "/library");
+      const search = page.getByRole("searchbox");
+      const alice = page.getByRole("link", { name: /^Continue: Alice/ });
+      await search.fill("alice's");
+      await alice.waitFor();
+      await button(page, "Finished").click();
+      await page.getByText("No matching books").waitFor();
+      await button(page, "Show all books").click();
+      await search.fill("Tagore");
+      await page.getByRole("link", { name: /^Continue: The Home/ }).waitFor();
+      await alice.waitFor({ state: "detached" });
+    });
+    await step("journal search can be cleared after an empty result", async () => {
+      await page.goto("/memory");
+      const search = page.getByRole("searchbox");
+      await search.fill("unmatched words");
+      await button(page, "Clear the search").click();
+      await search.fill("ARGUE");
+      await page
+        .getByText(/argue with myself/)
+        .first()
+        .waitFor();
+      expect((await search.inputValue()) === "ARGUE", "search text changed");
+    });
+    await step("history finds a word in an answer and respects filters", async () => {
+      await page.goto("/history");
+      const search = page.getByRole("searchbox");
+      await search.fill("waistcoat");
+      await page
+        .getByText(/The Rabbit took a watch/)
+        .first()
+        .waitFor();
+      await page.getByText("Sessions", { exact: true }).click();
+      await button(page, "Show all history").click();
+      expect((await search.inputValue()) === "", "the history query was not cleared");
+    });
+  }),
+  group("mobile book switch", PHONE, async ({ page, step }) => {
+    await step("switching updates the open book and briefing", async () => {
+      await signIn(page, "reader");
+      await page.getByRole("combobox", { name: "Switch book" }).selectOption({ index: 1 });
+      await page.getByRole("heading", { name: "Chapter One", exact: true }).waitFor();
+      await page.getByText(/You stopped in The Home/).waitFor();
+      await fits(page);
     });
   }),
   group("own book", WIDE, async ({ page, step }) => {
@@ -572,12 +662,13 @@ const groups = [
   }),
   group("briefing", WIDE, async ({ page, step, problems }) => {
     const briefing = page.getByRole("region", { name: /^Your briefing/ });
+    const listen = button(page, "Listen to your briefing");
     await step("is complete, and its sound plays and pauses", async () => {
       await signIn(page, "reader");
       await briefing.getByText("You stopped in").waitFor();
-      await briefing.getByRole("button", { name: "Listen" }).first().click();
-      await briefing.getByRole("button", { name: "Pause" }).click();
-      await briefing.getByRole("button", { name: "Listen" }).first().waitFor();
+      await listen.click();
+      await button(page, "Pause").click();
+      await listen.waitFor();
     });
     await step("a wrong memory is corrected there", async () => {
       await briefing.getByRole("button", { name: "Correct this" }).click();
@@ -613,8 +704,8 @@ const groups = [
     await step("a lost sound leaves the text", async () => {
       await page.route("**/briefings/*/audio", (route) => route.fulfill({ status: 503 }));
       await page.reload();
-      await briefing.getByRole("button", { name: "Listen" }).first().click();
-      await briefing.getByText(/still read the text/).waitFor();
+      await listen.click();
+      await page.getByText(/still read the text/).waitFor();
       await page.unroute("**/briefings/*/audio");
       forget(problems, 503, "/audio");
     });
@@ -716,10 +807,15 @@ const groups = [
     await step("tells the newest chapter first, then the missing ones", async () => {
       await signIn(page, "reader");
       await story.getByRole("button", { name: "Tell me the story" }).click();
-      await story.getByText("This mocked text tells").waitFor();
-      const first = await story.getByRole("listitem").filter({ hasText: "mocked text" }).count();
+      await story
+        .getByText(/Alice grows/)
+        .first()
+        .waitFor();
       await story.getByRole("button", { name: "Write the missing chapters" }).click();
-      await story.getByText("This mocked text tells").nth(first).waitFor();
+      await story
+        .getByText(/Alice follows/)
+        .first()
+        .waitFor();
       await story.getByRole("button").waitFor({ state: "detached" }); // No chapter is missing.
     });
     await step("a quotation opens its page", async () => {
@@ -730,10 +826,16 @@ const groups = [
   }),
   group("journal", WIDE, async ({ page, step, problems }) => {
     const entry = (words) => page.getByRole("listitem").filter({ hasText: words }).first();
+    // The source and the changes stand behind one button.
+    const openPage = async (kept) => {
+      const more = kept.getByRole("button", { name: "Source and changes" });
+      await more.waitFor();
+      if ((await more.getAttribute("aria-expanded")) === "false") await more.click();
+      return kept;
+    };
     await step("shows the words and where they come from", async () => {
       await signIn(page, "reader", "/memory");
-      const kept = entry(/argue with myself/);
-      await kept.getByRole("button", { name: "Where this comes from" }).click();
+      const kept = await openPage(entry(/argue with myself/));
       await kept.getByRole("listitem").first().waitFor();
     });
     await step("two books with one title have a choice each", async () => {
@@ -885,7 +987,7 @@ const groups = [
         return route.fulfill({ json: { outcome, events: 0, accepted: 0 } });
       });
       const status = (words) => page.getByRole("status").filter({ hasText: words }).waitFor();
-      const kept = page.getByRole("listitem").filter({ hasText: "Where this comes from" }).first();
+      const kept = page.getByRole("listitem").filter({ hasText: "Source and changes" }).first();
       await page.reload();
       await status("reached its limit for now");
       await kept.waitFor(); // The saved pages stay.
@@ -1547,7 +1649,7 @@ const groups = [
       await page.getByRole("dialog").getByRole("button", { name: "Delete all history" }).click();
       await page.getByText("Deleted all history").waitFor();
       await page.goto("/history");
-      await page.getByText("Nothing here yet").waitFor();
+      await page.getByText("No reading history yet").waitFor();
     });
     await step("signs out", async () => {
       await page.goto("/settings");
@@ -1565,6 +1667,61 @@ const groups = [
       await page.getByText(/will not connect/).waitFor();
       await all.nth(count - 1).waitFor({ state: "detached" });
       expect((await all.count()) === count - 1, "more than one connection is gone");
+    });
+  }),
+  group("reading page", { viewport: { width: 1440, height: 900 } }, async ({ page, step }) => {
+    await step("a line has 60 to 72 letters, and everything has one left edge", async () => {
+      await signIn(page, "reader", ALICE);
+      await opened(page);
+      const { median, lefts } = await page.evaluate(() => {
+        const counts = [];
+        for (const p of document.querySelectorAll("p[data-passage]")) {
+          if (p.textContent.length < 300 || counts.length > 60) continue;
+          const walker = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);
+          const range = document.createRange();
+          let line = null;
+          let letters = 0;
+          for (let node = walker.nextNode(); node; node = walker.nextNode())
+            for (let i = 0; i < node.length; i++) {
+              range.setStart(node, i);
+              range.setEnd(node, i + 1);
+              const { top } = range.getBoundingClientRect();
+              if (line !== null && top - line > 8) {
+                counts.push(letters);
+                letters = 0;
+              }
+              line = top;
+              letters++;
+            }
+        }
+        counts.sort((a, b) => a - b);
+        const left = (find) =>
+          Math.round(document.querySelector(find).getBoundingClientRect().left);
+        return {
+          median: counts[counts.length >> 1],
+          lefts: [left(".book-text"), left("main footer"), left("#reflection")],
+        };
+      });
+      expect(median >= 60 && median <= 72, `a line has ${median} letters`);
+      expect(new Set(lefts).size === 1, `the left edges are ${lefts}`);
+    });
+    await step("an answer low on the page shows its quotation", async () => {
+      const low = await page.evaluate(() => {
+        const all = [...document.querySelectorAll("p[data-passage]")];
+        const found = all.findLast((p) => p.getBoundingClientRect().top < innerHeight - 60);
+        return found.firstChild.data.slice(0, 60);
+      });
+      await select(page, low);
+      await page.evaluate(() => {
+        const box = getSelection().getRangeAt(0).getBoundingClientRect();
+        window.scrollBy({ top: box.top - innerHeight + 60, behavior: "instant" });
+      });
+      await pick(page, "Explain");
+      const quote = panelOf(page).getByRole("listitem").first();
+      await quote.waitFor();
+      await page.waitForTimeout(900); // The panel moves up when the answer makes it longer.
+      const box = await quote.boundingBox();
+      expect(box.y > 60 && box.y + box.height <= 900, `the quotation stands at ${box.y} px`);
     });
   }),
   group("phone", PHONE, async ({ page, step }) => {

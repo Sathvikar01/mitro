@@ -31,14 +31,9 @@ const scroll = async (page, to, steps = 60) => {
 };
 await film("landing", async (page, shot) => {
   await page.goto("/");
-  await page.waitForTimeout(2200);
-  const end = await page.evaluate(
-    () => document.querySelector(".story").offsetHeight - innerHeight,
-  );
-  for (const part of [0.3, 0.6, 0.95]) {
-    await page.evaluate((y) => window.scrollTo({ top: y, behavior: "smooth" }), end * part);
-    await page.waitForTimeout(1400);
-    await shot(part);
+  for (const at of [1, 2, 3, 4]) {
+    await page.waitForTimeout(600);
+    await shot(`first${at}`); // The line is drawn, and then the question and its answer come.
   }
   const all = await page.evaluate(() => document.body.scrollHeight - innerHeight);
   await scroll(page, all, 40);

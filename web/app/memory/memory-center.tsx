@@ -28,6 +28,7 @@ import { Button } from "@/components/ui/button";
 import { Choice } from "@/components/ui/choice";
 import { ApiError, messageOf } from "@/lib/api";
 import { bookNames } from "@/lib/books";
+import { SPREAD } from "@/lib/column";
 import { besideOf, focusOn } from "@/lib/focus";
 import { languageOf } from "@/lib/languages";
 import { type Linked, linksOf, nameOf } from "@/lib/links";
@@ -278,7 +279,7 @@ export function MemoryCenter({ about }: { about: string }) {
           className="group mt-8"
           open={closed.memories.some(({ id }) => id === linked.id) || undefined}
         >
-          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 [&::-webkit-details-marker]:hidden">
+          <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 [&::-webkit-details-marker]:hidden">
             <span className="display text-title">Set aside</span>
             <span className="text-soft tabular-nums">
               {closed.memories.length}
@@ -305,12 +306,6 @@ export function MemoryCenter({ about }: { about: string }) {
         </p>
         <SaveCopy />
       </section>
-      <p className="text-soft mt-16">
-        An experiment:{" "}
-        <Link href="/connections" className="link">
-          the same situation in two of your books
-        </Link>
-      </p>
 
       <CorrectMemory
         key={correcting?.id}
@@ -431,6 +426,10 @@ function useLinkedMemory(lists: (Memory[] | undefined)[]) {
   return { id: id || null, apart, refresh: mutate };
 }
 
+/**
+ * The words of the reader. The margin says when and in which book, and it opens the source and
+ * everything that the reader can do with the page.
+ */
 function JournalPage({
   memory,
   status,
@@ -458,6 +457,7 @@ function JournalPage({
   books: Map<string, string>;
   links: Map<string, Linked[]>;
   wanted: string | null;
+  /** The margin already holds something else, so what belongs here comes under the words. */
   small?: boolean;
   onCorrect: (memory: Memory) => void;
   /** Link this page with another one. */
@@ -488,7 +488,7 @@ function JournalPage({
   return (
     <li
       id={memory.id}
-      className={`rounded-lg ${small ? "" : "grid gap-x-8 gap-y-1 sm:grid-cols-[4.5rem_minmax(0,1fr)]"} ${memory.id === wanted ? "found" : ""}`}
+      className={`py-5 ${small ? "" : `${SPREAD} gap-y-2`} ${memory.id === wanted ? "found" : ""}`}
     >
       {!small && (
         <time dateTime={memory.updated_at} className="text-sand-text text-small sm:pt-2">
@@ -521,7 +521,7 @@ function JournalPage({
             onClick={() => setAsked(!open)}
             className="flex min-h-11 items-center gap-1 font-medium max-sm:w-full"
           >
-            Where this comes from
+            Source and changes
             <DownIcon
               className={`size-4 transition-transform duration-300 ${open ? "rotate-180" : ""}`}
             />

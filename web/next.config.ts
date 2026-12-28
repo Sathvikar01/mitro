@@ -7,6 +7,7 @@ const apiOrigin = process.env.API_ORIGIN;
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  devIndicators: false, // Keep the bottom navigation reachable in the local phone preview.
   turbopack: {
     root: path.resolve(__dirname),
     rules: { "*.css": { loaders: ["@tailwindcss/turbopack"] } },

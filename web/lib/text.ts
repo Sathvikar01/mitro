@@ -84,5 +84,9 @@ function offsetIn(element: HTMLElement, node: Node, offset: number): number {
   return before.toString().length;
 }
 
+/** A file can have the mark of a typewriter: "Alice's". A page prints it as "Alice’s". Never use it
+ * on the text of a book: highlights count the exact letters. */
+export const apostrophes = (text: string) => text.replace(/(?<=\p{L})'(?=\p{L})/gu, "’");
+
 export const percentRead = (furthest: number | null, total: number) =>
   furthest ? Math.min(100, Math.max(1, Math.round((furthest / total) * 100))) : 0;

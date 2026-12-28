@@ -1,4 +1,5 @@
 import { freshToken, lastToken } from "./supabase";
+import { apostrophes } from "./text";
 
 const BASE = "/api/v1";
 const LONGEST_WAIT = 90_000; // Without a limit, a lost upload shows "Writing it down…" for ever.
@@ -45,13 +46,19 @@ async function call(method: string, path: string, options: Options = {}): Promis
   throw new ApiError(
     response.status,
     problem?.error?.code ?? "unknown",
-    problem?.error?.message ?? "Something did not work. Try again.",
+    problem?.error?.message ??
+      (response.status >= 500
+        ? "The server did not answer. Wait a minute, then try again."
+        : "Mitro could not do this. Load the page again, then try one more time."),
   );
 }
 
+const printed = (key: string, value: unknown) =>
+  typeof value === "string" && /^(?:book_|chapter_)?title$/.test(key) ? apostrophes(value) : value;
+
 export async function send<T>(method: string, path: string, options?: Options): Promise<T> {
   const response = await call(method, path, options);
-  return (response.status === 204 ? undefined : await response.json()) as T;
+  return (response.status === 204 ? undefined : JSON.parse(await response.text(), printed)) as T;
 }
 
 export const get = <T>(path: string) => send<T>("GET", path);
@@ -66,4 +73,6 @@ export async function getFile(path: string, body: unknown): Promise<Blob> {
 }
 
 export const messageOf = (error: unknown) =>
-  error instanceof Error ? error.message : "Something did not work. Try again.";
+  error instanceof Error
+    ? error.message
+    : "Mitro could not do this. Load the page again, then try one more time.";

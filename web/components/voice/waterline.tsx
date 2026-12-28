@@ -14,6 +14,12 @@ export type Line =
 
 const FLAT = 0.07;
 
+// A quiet, static waveform before the first play. Real audio peaks replace it on load.
+const idleWave = Array.from(
+  { length: BARS },
+  (_, i) => 0.1 + (0.35 + 0.32 * Math.sin(i * 0.43)) * (0.6 + 0.4 * Math.cos(i * 2.41)),
+);
+
 /** One line for the whole conversation. It flows from one state into the next. */
 export function Waterline({ line, className = "" }: { line: Line; className?: string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -41,7 +47,7 @@ export function Waterline({ line, className = "" }: { line: Line; className?: st
         const wave = calm ? 0.5 : 0.5 + 0.5 * Math.sin(index * 0.32 - time / 330);
         return 0.1 + 0.32 * wave ** 3;
       }
-      return state.peaks?.[index] ?? 0.13 + 0.05 * Math.sin(index * 0.9);
+      return state.peaks?.[index] ?? idleWave[index];
     };
 
     const draw = (time: number) => {
@@ -103,10 +109,6 @@ export function Waterline({ line, className = "" }: { line: Line; className?: st
   }, []);
 
   return (
-    <canvas
-      ref={canvas}
-      aria-hidden
-      className={`text-voice block h-11 w-full [--quiet-bar:var(--field)] ${className}`}
-    />
+    <canvas ref={canvas} aria-hidden className={`text-voice block h-11 w-full ${className}`} />
   );
 }

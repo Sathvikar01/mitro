@@ -149,17 +149,25 @@ export function Companion(props: Props) {
   return (
     <section
       aria-label="Ask Mitro"
-      className="bg-leaf min-[70rem]:rise p-6 min-[70rem]:rounded-xl min-[70rem]:shadow-(--lift)"
+      className="bg-leaf border-rule min-[70rem]:rise p-5 sm:p-6 min-[70rem]:rounded-xl min-[70rem]:border min-[70rem]:shadow-(--lift)"
     >
       <div className="flex items-start gap-3">
         {picked ? (
-          <blockquote lang="en" className="font-book line-clamp-3 flex-1 text-lg">
+          <blockquote
+            lang="en"
+            className={`font-book flex-1 ${stage === "answered" ? "line-clamp-2" : "line-clamp-3"}`}
+          >
             <span className="mark" data-pending="true">
               {picked.quote}
             </span>
           </blockquote>
         ) : (
-          <h2 className="display text-title flex-1">Ask about what you have read</h2>
+          <div className="flex-1">
+            <h2 className="display text-title">Ask Mitro</h2>
+            {reach.seq <= reach.furthest && stage === "compose" && (
+              <p className="text-soft mt-1 text-sm">Mitro searches only the pages you’ve read.</p>
+            )}
+          </div>
         )}
         <Button
           variant="ghost"
@@ -177,9 +185,9 @@ export function Companion(props: Props) {
           <p className="text-pretty">
             You jumped ahead. Mitro searches only up to {reach.read}, the last part you read.
           </p>
-          <button type="button" onClick={reach.onRead} className="link tap mt-2">
+          <Button variant="outline" className="mt-3" onClick={reach.onRead}>
             I have read up to here
-          </button>
+          </Button>
         </div>
       )}
 
@@ -222,11 +230,11 @@ export function Companion(props: Props) {
               <Textarea
                 ref={field}
                 value={text}
-                autoFocus={!preset}
+                autoFocus={!preset || !!asked}
                 maxLength={600}
                 rows={3}
                 aria-label="Your question"
-                placeholder="Ask in your own language"
+                placeholder={picked ? "What does this passage mean?" : "What’s happened so far?"}
                 onChange={(event) => setText(event.target.value)}
                 onKeyDown={(event) => {
                   if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
@@ -311,7 +319,7 @@ export function Companion(props: Props) {
             )}
             <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
               <Button
-                variant="quiet"
+                variant="outline"
                 onClick={() => {
                   setText("");
                   voice.forget();

@@ -1,13 +1,15 @@
 "use client";
 
 import { useTheme } from "next-themes";
-import type { CSSProperties, MouseEvent } from "react";
+import type { MouseEvent } from "react";
 import { flushSync } from "react-dom";
 
+import { SegmentedChoice } from "@/components/ui/segmented-choice";
+
 const LIGHTS = [
-  { id: "light", name: "Light", paper: "#ffffff", ink: "#192b2a" },
-  { id: "sepia", name: "Sepia", paper: "#f3e9d6", ink: "#33291c" },
-  { id: "dark", name: "Dark", paper: "#162625", ink: "#e3eae6" },
+  { id: "light", name: "Light", paper: "#ffffff" },
+  { id: "sepia", name: "Sepia", paper: "#efe0c2" },
+  { id: "dark", name: "Dark", paper: "#162626" },
 ];
 
 /** The new light spreads over the page from the place that was pressed. */
@@ -28,34 +30,36 @@ function useLight() {
   return { theme, change };
 }
 
-export function ThemeChoice({ name = "theme" }: { name?: string }) {
+export function ThemeChoice({ row = false }: { row?: boolean }) {
   const { theme, change } = useLight();
   return (
-    <fieldset>
-      <legend className="mb-2 font-medium">Page colour</legend>
-      <div className="grid grid-cols-3 gap-2">
-        {LIGHTS.map((light) => (
-          <label
-            key={light.id}
-            style={{ "--p": light.paper, "--k": light.ink } as CSSProperties}
-            className="has-checked:ring-voice has-focus-visible:outline-voice relative flex h-14 cursor-pointer items-center justify-center rounded-lg bg-(--p) font-medium text-(--k) ring-1 ring-[#7d8f8c] transition-transform duration-300 ease-out active:scale-95 has-checked:ring-3 has-focus-visible:outline-2 has-focus-visible:outline-offset-5"
-          >
-            <input
-              type="radio"
-              name={name}
-              className="absolute inset-0 cursor-pointer opacity-0"
-              checked={theme === light.id}
-              onChange={() => undefined}
-              onClick={(event) => change(light.id, event)}
-            />
-            {light.name}
-          </label>
-        ))}
-      </div>
-      <label className="mt-2 flex min-h-11 cursor-pointer items-center gap-2.5">
+    <div>
+      <SegmentedChoice
+        name="theme"
+        row={row}
+        legend="Page colour"
+        value={theme}
+        onChoose={change}
+        options={LIGHTS.map((light) => ({
+          id: light.id,
+          label: (
+            <>
+              <span
+                aria-hidden
+                className="border-field size-4 shrink-0 rounded-full border max-[24rem]:hidden"
+                style={{ background: light.paper }}
+              />
+              {light.name}
+            </>
+          ),
+        }))}
+      />
+      <label
+        className={`${row ? "ml-27" : ""} mt-1 flex min-h-11 w-fit cursor-pointer items-center gap-2.5`}
+      >
         <input
           type="radio"
-          name={name}
+          name="theme"
           className="accent-voice size-4.5"
           checked={theme === "system"}
           onChange={() => undefined}
@@ -63,6 +67,6 @@ export function ThemeChoice({ name = "theme" }: { name?: string }) {
         />
         Same as this device
       </label>
-    </fieldset>
+    </div>
   );
 }

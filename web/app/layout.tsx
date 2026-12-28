@@ -5,11 +5,11 @@ import {
   Anek_Gujarati,
   Anek_Gurmukhi,
   Anek_Kannada,
+  Anek_Latin,
   Anek_Malayalam,
   Anek_Odia,
   Anek_Tamil,
   Anek_Telugu,
-  Geist,
   Newsreader,
   Noto_Serif_Gujarati,
   Noto_Serif_Malayalam,
@@ -26,7 +26,9 @@ import { Providers } from "@/components/providers";
 
 import "./globals.css";
 
-const ui = Geist({ variable: "--font-ui", subsets: ["latin"] });
+// Anek is one family for ten Indian scripts and Latin, so a line with two scripts has one voice.
+// Mitro speaks in Anek, and a book speaks in Newsreader.
+const ui = Anek_Latin({ variable: "--font-ui", subsets: ["latin"], axes: ["wdth"] });
 const serif = Newsreader({
   variable: "--font-serif",
   subsets: ["latin"],
@@ -133,16 +135,22 @@ const serifOdia = Noto_Serif_Oriya({
   preload: false,
 });
 
+const ABOUT =
+  "Read a book in English and ask about it in English or ten Indian languages. Answers are grounded in your reading progress, with safeguards designed to reduce spoilers.";
+
 export const metadata: Metadata = {
+  metadataBase: new URL("https://mitro-reads.vercel.app"),
   title: { default: "Mitro", template: "%s | Mitro" },
-  description:
-    "Read a book in English and ask about it in English or ten Indian languages. Answers are grounded in your reading progress, with safeguards designed to reduce spoilers.",
+  description: ABOUT,
+  // The picture is app/opengraph-image.png.
+  openGraph: { siteName: "Mitro", type: "website", locale: "en_IN", description: ABOUT },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f7f8f5" },
+    { media: "(prefers-color-scheme: light)", color: "#f5f8f8" },
     { media: "(prefers-color-scheme: dark)", color: "#0f1b1b" },
   ],
 };

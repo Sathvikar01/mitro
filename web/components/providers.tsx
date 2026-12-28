@@ -4,6 +4,7 @@ import { ThemeProvider } from "next-themes";
 import { SWRConfig } from "swr";
 
 import { StillWater } from "@/components/moving-water";
+import { TabBar } from "@/components/tab-bar";
 import { Toaster } from "@/components/ui/sonner";
 import { ApiError, get } from "@/lib/api";
 
@@ -25,6 +26,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
           errorRetryCount: 2,
         }}
       >
+        <TabBar />
         {children}
         <Toaster />
         <StillWater />

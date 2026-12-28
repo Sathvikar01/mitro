@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { Band } from "@/components/band";
+import { PageHead } from "@/components/page-head";
 import { RequireReader } from "@/components/require-reader";
 import { Page } from "@/components/site-header";
 import { COLUMN } from "@/lib/column";
@@ -11,13 +11,10 @@ export const metadata: Metadata = { title: "History" };
 
 export default function HistoryPage() {
   return (
-    <Page water>
-      <Band title="History">
-        Only what really happened while you read. If you delete something, what Mitro remembers from
-        it goes too.
-      </Band>
-      <div className={`${COLUMN} pt-10 md:pt-14`}>
-        <RequireReader>
+    <Page>
+      <PageHead title="History" />
+      <div className={`${COLUMN} pt-6 md:pt-8`}>
+        <RequireReader form="list">
           <ReadingHistory />
         </RequireReader>
       </div>

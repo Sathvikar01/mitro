@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Choice } from "@/components/ui/choice";
-import { Input } from "@/components/ui/input";
+import { SearchField } from "@/components/search-field";
 import { Label } from "@/components/ui/label";
 
 /** What the reader looks for. An empty value is no filter. */
@@ -37,13 +37,10 @@ export function Find({
 }) {
   return (
     <search className="mb-10 block max-w-[40rem] space-y-4">
-      <Input
-        type="search"
+      <SearchField
+        label="Find words in your journal"
         value={search.words}
-        maxLength={100}
-        aria-label="Find words in your journal"
-        placeholder="Find words in your journal"
-        onChange={(event) => onSearch({ ...search, words: event.target.value })}
+        onChange={(words) => onSearch({ ...search, words: words.slice(0, 100) })}
       />
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
         {books.size > 1 && (

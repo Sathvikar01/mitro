@@ -8,6 +8,8 @@ MOCK=${2:-4010}
 export API_ORIGIN="http://127.0.0.1:$MOCK"
 export NEXT_PUBLIC_SUPABASE_URL="http://127.0.0.1:$MOCK"
 export NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=mock
+export NEXT_PUBLIC_DEMO_EMAIL=reader@example.test
+export NEXT_PUBLIC_DEMO_PASSWORD=long-enough
 node node_modules/next/dist/bin/next build
 node e2e/mock/server.mjs "$MOCK" &
 trap 'kill %1' EXIT

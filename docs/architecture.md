@@ -498,7 +498,21 @@ Mitro uses the code `or` for Odia, and sends `od-IN` to Sarvam.
 
 ## Interface
 
-Three voices have three inks. The book is dark ink, Mitro is peacock blue, and the marks of the
-reader are turmeric yellow. Answers and notes stand in the margin beside their passage, or in a
-sheet on a phone. The typefaces are Newsreader and Geist for English. For the Indian scripts they are
-Tiro and Anek, and Noto Serif where Tiro has no face. See [Design](design/DESIGN.md).
+The margin leads. A page has two columns (`web/lib/column.ts`): the words at the left, and their source
+and tools at the right. On a phone, the right part stands below the words. In the reader, answers and
+notes stand beside their passage, or in a sheet on a phone.
+
+Each colour has one job. The book is dark ink, Mitro is peacock blue, and aqua belongs to the reader:
+their place, their marks and the thing that they chose. Water is only on the landing page, on the
+sign-in page and behind the open book on Today. A reader can stop its movement. The colours, the text
+sizes and the one look of a chosen thing are in `web/app/globals.css`.
+
+The aqua is Aqua Splash, PANTONE 14-4812, the Pantone colour of the year 2027. Its value for a screen
+is `#85ced1`. Pantone's own pages did not open, so the value comes from public colour lists. All other
+blue-green colours have the same hue.
+
+The page on the landing page has an index at its edge, with one tab for each Indian language
+(`web/components/example.tsx`). The tabs use a font with only the letters of the ten names, 13 KB.
+
+Mitro speaks in Anek, one family for Latin and the ten Indian scripts. The text of a book is in
+Newsreader for English and in Tiro for the Indian scripts, or in Noto Serif where Tiro has no face.

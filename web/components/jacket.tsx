@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { type CSSProperties, ViewTransition } from "react";
 
 import { languageOf } from "@/lib/languages";
@@ -84,7 +85,14 @@ export function Jacket({
   moves?: boolean;
   className?: string;
 }) {
-  const number = numberOf(plain(book.title));
+  const title = plain(book.title);
+  const number = numberOf(title);
+  const cover =
+    title === "alicesadventuresinwonderland"
+      ? "/art/alice.webp"
+      : title === "thehomeandtheworld"
+        ? "/art/home.webp"
+        : null;
   const read = percentRead(book.furthest_seq, book.passage_count);
   const long = Math.max(...book.title.split(/\s+/).map((word) => word.length));
   const size = Math.min(book.title.length > 34 ? 11 : 14.5, 118 / Math.max(long, 6));
@@ -96,19 +104,25 @@ export function Jacket({
     >
       <span className="jacket-pages" />
       <span className="jacket-cover">
-        <svg viewBox="0 0 100 150" className="jacket-rings">
-          <Drawing number={number} />
-        </svg>
-        <span
-          lang={languageOf(book.title)}
-          className="font-book relative line-clamp-5 pr-[8cqw] font-medium text-balance break-words"
-          style={{ fontSize: `${size}cqw`, lineHeight: 1.08, letterSpacing: "-0.02em" }}
-        >
-          {book.title}
-        </span>
-        <span className="relative mt-auto line-clamp-2 text-[6.2cqw] leading-tight">
-          {book.author}
-        </span>
+        {cover ? (
+          <Image src={cover} alt="" fill loading="eager" unoptimized />
+        ) : (
+          <>
+            <svg viewBox="0 0 100 150" className="jacket-rings">
+              <Drawing number={number} />
+            </svg>
+            <span
+              lang={languageOf(book.title)}
+              className="font-book relative line-clamp-5 pr-[8cqw] font-medium text-balance break-words"
+              style={{ fontSize: `${size}cqw`, lineHeight: 1.08, letterSpacing: "-0.02em" }}
+            >
+              {book.title}
+            </span>
+            <span className="relative mt-auto line-clamp-2 text-[6.2cqw] leading-tight">
+              {book.author}
+            </span>
+          </>
+        )}
       </span>
       {read > 0 && (
         <span className="jacket-ribbon" style={{ "--read": `${read}%` } as CSSProperties} />

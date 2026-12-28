@@ -3,6 +3,7 @@
 import { type RefObject, useEffect, useRef, useState } from "react";
 
 import { AskIcon, ExplainIcon, HighlightIcon, NoteIcon, TranslateIcon } from "@/components/icons";
+import { focusOn } from "@/lib/focus";
 import { useMedia } from "@/lib/stored";
 import { pickedText } from "@/lib/text";
 import type { Passage, PickedText } from "@/lib/types";
@@ -16,6 +17,10 @@ const ACTIONS: { id: SelectionAction; name: string; icon: typeof AskIcon }[] = [
   { id: "translate", name: "Translate", icon: TranslateIcon },
   { id: "ask", name: "Ask", icon: AskIcon },
 ];
+
+/** The tools beside the text, in pixels. */
+const WIDTH = 140;
+const HEIGHT = 228;
 
 type Props = {
   root: RefObject<HTMLElement | null>;
@@ -67,13 +72,16 @@ export function SelectionBar({ root, passages, onAction }: Props) {
         event.preventDefault();
         bar.current?.querySelector("button")?.focus({ preventScroll: true });
       } else if (event.key === "Escape") {
+        event.preventDefault();
         document.getSelection()?.removeAllRanges();
+        const id = found.picked.selections[0].passage_id;
+        focusOn(root.current?.querySelector<HTMLElement>(`[data-passage="${id}"]`));
         setFound(null);
       }
     };
     document.addEventListener("keydown", enter);
     return () => document.removeEventListener("keydown", enter);
-  }, [found]);
+  }, [found, root]);
 
   const news = (
     <p role="status" className="sr-only">
@@ -82,13 +90,21 @@ export function SelectionBar({ root, passages, onAction }: Props) {
   );
   if (!found) return news;
   const { picked, rect, scrolled } = found;
-  const above = rect.top > 120;
-  const style = floats
+  // Beside the text the tools hide no words. A window without that room has them above the line.
+  const edge = root.current?.getBoundingClientRect().right ?? 0;
+  const beside = floats && window.innerWidth - edge >= WIDTH + 16;
+  const style = beside
     ? {
-        top: scrolled + (above ? rect.top - 62 : rect.bottom + 10),
-        left: Math.min(window.innerWidth - 290, Math.max(290, rect.left + rect.width / 2)),
+        top: scrolled + Math.max(72, Math.min(rect.top - 8, window.innerHeight - HEIGHT - 16)),
+        left: Math.min(edge + 24, window.innerWidth - WIDTH - 8),
+        width: WIDTH,
       }
-    : undefined;
+    : floats
+      ? {
+          top: scrolled + (rect.top > 120 ? rect.top - 62 : rect.bottom + 10),
+          left: Math.min(window.innerWidth - 290, Math.max(290, rect.left + rect.width / 2)),
+        }
+      : undefined;
   return (
     <>
       {news}
@@ -97,13 +113,28 @@ export function SelectionBar({ root, passages, onAction }: Props) {
         role="toolbar"
         aria-label="Selected text"
         style={style}
-        className={
-          floats
-            ? "bar absolute z-40 flex -translate-x-1/2 rounded-lg bg-[#163d3c] p-1 text-[#eef6f4] shadow-(--lift)"
-            : "bar fixed inset-x-0 bottom-0 z-40 flex justify-around bg-[#163d3c] px-1 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] text-[#eef6f4]"
-        }
+        aria-orientation={beside ? "vertical" : "horizontal"}
+        className={`bar text-on-teal bg-teal z-40 flex ${
+          beside
+            ? "absolute flex-col rounded-lg p-1 shadow-(--lift)"
+            : floats
+              ? "absolute -translate-x-1/2 rounded-lg p-1 shadow-(--lift)"
+              : "fixed inset-x-0 bottom-0 justify-around px-1 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
+        }`}
         // Pressing a button must not clear the selection before the click arrives.
         onPointerDown={(event) => event.preventDefault()}
+        onKeyDown={(event) => {
+          const controls = Array.from(event.currentTarget.querySelectorAll("button"));
+          const index = controls.findIndex((button) => button === event.target);
+          const previous = beside ? "ArrowUp" : "ArrowLeft";
+          const next = beside ? "ArrowDown" : "ArrowRight";
+          const step = event.key === previous ? -1 : event.key === next ? 1 : 0;
+          if (!step) return;
+          event.preventDefault();
+          controls[(index + step + controls.length) % controls.length]?.focus({
+            preventScroll: true,
+          });
+        }}
       >
         {ACTIONS.map(({ id, name, icon: Icon }) => (
           <button
@@ -114,9 +145,9 @@ export function SelectionBar({ root, passages, onAction }: Props) {
               document.getSelection()?.removeAllRanges();
               setFound(null);
             }}
-            className="flex min-h-11 items-center gap-1.5 rounded-md px-3 text-[0.9375rem] transition-colors duration-200 hover:bg-[#80d1cf] hover:text-[#14302f] focus-visible:outline-[#80d1cf] max-sm:flex-col max-sm:gap-0.5 max-sm:px-2 max-sm:py-1 max-sm:text-[0.875rem]"
+            className="text-small hover:bg-voice focus-visible:outline-on-teal flex min-h-11 items-center gap-2 rounded-md px-3 transition-colors duration-200 focus-visible:-outline-offset-3 max-sm:flex-col max-sm:gap-0.5 max-sm:px-1 max-sm:py-1 max-sm:text-xs"
           >
-            <Icon className="size-4.5" aria-hidden />
+            <Icon className="size-4.5" />
             {name}
           </button>
         ))}

@@ -3,14 +3,13 @@ import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
 
-// The primary button fills with aqua from below, like water that rises.
-const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-lg text-base font-medium whitespace-nowrap transition-[background-size,background-color,border-color,color,transform] duration-300 ease-out select-none active:scale-[0.97] disabled:pointer-events-none disabled:opacity-55",
+const look = cva(
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-lg text-base font-medium whitespace-nowrap transition-[background-color,border-color,color,transform] duration-200 ease-out select-none active:scale-[0.97] disabled:pointer-events-none disabled:opacity-55",
   {
     variants: {
       variant: {
-        default:
-          "bg-teal text-on-teal bg-[linear-gradient(var(--fill),var(--fill))] bg-[length:100%_0%] bg-bottom bg-no-repeat [--fill:#80d1cf] hover:bg-[length:100%_100%] hover:text-[#14302f] dark:[--fill:#b6e6e3]",
+        default: "bg-teal text-on-teal hover:bg-voice",
+        // The two quiet ones: a second way on, and a small act beside the words.
         outline: "border-field hover:border-voice hover:bg-wash text-ink border bg-transparent",
         quiet: "bg-wash text-ink hover:bg-mark",
         ghost: "text-soft hover:bg-wash hover:text-ink",
@@ -18,7 +17,7 @@ const buttonVariants = cva(
       },
       size: {
         default: "h-11 px-5",
-        lg: "h-13 px-7 text-[1.0625rem]",
+        lg: "h-13 px-7",
         icon: "size-11",
       },
     },
@@ -26,14 +25,17 @@ const buttonVariants = cva(
   },
 );
 
+/** The look of a button for a link. The classes of the caller win. */
+const buttonVariants = (props?: Parameters<typeof look>[0]) => cn(look(props));
+
 function Button({
   className,
   variant,
   size,
   ...props
-}: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) {
+}: ButtonPrimitive.Props & VariantProps<typeof look>) {
   return (
-    <ButtonPrimitive className={cn(buttonVariants({ variant, size, className }))} {...props} />
+    <ButtonPrimitive className={buttonVariants({ variant, size, className })} {...props} />
   );
 }
 

@@ -5,12 +5,14 @@ import type { CSSProperties } from "react";
 import { MinusIcon, PlusIcon, TypeIcon } from "@/components/icons";
 import { ThemeChoice } from "@/components/theme-choice";
 import { Button } from "@/components/ui/button";
+import { SegmentedChoice } from "@/components/ui/segmented-choice";
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
-import { useStored } from "@/lib/stored";
+import { useMedia, useStored } from "@/lib/stored";
 
 const SIZES = [1.0625, 1.1875, 1.3125, 1.5, 1.75, 2.125];
 const SPACES = [1.45, 1.65, 1.9];
-const WIDTHS = ["28em", "34em", "42em"];
+/** In letters of the book: about 56, 66 and 81 on a line. */
+const WIDTHS = [22, 26, 32];
 const FACES = ["var(--font-book)", "var(--font-sans)"];
 
 const step = (stored: number, all: unknown[]) =>
@@ -39,7 +41,8 @@ export function useReadingPage() {
     style: {
       "--reading-size": `${SIZES[now.size]}rem`,
       "--reading-space": SPACES[now.space],
-      "--reading-width": WIDTHS[now.width],
+      // Not in "em": the words after the chapter have their own size, and the same edges.
+      "--reading-width": `${WIDTHS[now.width] * SIZES[now.size]}rem`,
       "--reading-face": FACES[now.face],
     } as CSSProperties,
   };
@@ -47,6 +50,7 @@ export function useReadingPage() {
 
 export function TextSettings() {
   const page = useReadingPage();
+  const row = useMedia("(min-width: 26rem)");
   return (
     <Popover>
       <PopoverTrigger
@@ -56,17 +60,16 @@ export function TextSettings() {
             size="icon"
             className="text-current"
             aria-label="Text and page colour"
+            title="Text and page colour"
           />
         }
       >
         <TypeIcon className="size-6" />
       </PopoverTrigger>
-      <PopoverContent className="w-[min(21rem,calc(100vw-1.5rem))] space-y-5">
-        <PopoverTitle className="sr-only">Text and page colour</PopoverTitle>
+      <PopoverContent className="space-y-3 max-sm:w-full sm:w-[26rem]">
+        <PopoverTitle className="font-book text-2xl">Reading settings</PopoverTitle>
         <div className="flex items-center justify-between">
-          <span id="size-label" className="font-medium">
-            Text size
-          </span>
+          <span id="size-label">Text size</span>
           <span role="group" aria-labelledby="size-label" className="flex items-center gap-2">
             <Button
               variant="outline"
@@ -77,6 +80,9 @@ export function TextSettings() {
             >
               <MinusIcon />
             </Button>
+            <output className="text-soft min-w-12 text-center text-sm tabular-nums">
+              {page.size + 1} of {SIZES.length}
+            </output>
             <Button
               variant="outline"
               size="icon"
@@ -88,66 +94,35 @@ export function TextSettings() {
             </Button>
           </span>
         </div>
-        <Choice
-          name="Typeface"
+        <SegmentedChoice
+          row={row}
+          name="face"
+          legend="Typeface"
           value={page.face}
           onChoose={page.setFace}
           options={[
-            <span key="serif" className="font-book text-lg">
-              Serif
-            </span>,
-            "Sans",
+            { id: 0, label: <span className="font-book">Serif</span> },
+            { id: 1, label: "Sans" },
           ]}
         />
-        <Choice
-          name="Line spacing"
+        <SegmentedChoice
+          row={row}
+          name="space"
+          legend="Line spacing"
           value={page.space}
           onChoose={page.setSpace}
-          options={["Close", "Normal", "Open"]}
+          options={["Close", "Normal", "Open"].map((label, id) => ({ id, label }))}
         />
-        <Choice
-          name="Line length"
+        <SegmentedChoice
+          row={row}
+          name="width"
+          legend="Line length"
           value={page.width}
           onChoose={page.setWidth}
-          options={["Short", "Normal", "Long"]}
+          options={["Short", "Normal", "Long"].map((label, id) => ({ id, label }))}
         />
-        <ThemeChoice />
+        <ThemeChoice row={row} />
       </PopoverContent>
     </Popover>
-  );
-}
-
-function Choice({
-  name,
-  value,
-  options,
-  onChoose,
-}: {
-  name: string;
-  value: number;
-  options: React.ReactNode[];
-  onChoose: (value: number) => void;
-}) {
-  return (
-    <fieldset>
-      <legend className="mb-2 font-medium">{name}</legend>
-      <div className="border-field grid auto-cols-fr grid-flow-col rounded-lg border p-1">
-        {options.map((option, index) => (
-          <label
-            key={index}
-            className="has-checked:bg-aqua has-checked:ring-voice hover:not-has-checked:bg-wash has-focus-visible:outline-ring relative flex h-10 cursor-pointer items-center justify-center rounded-md transition-colors duration-300 has-checked:text-[#14302f] has-checked:ring-2 has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
-          >
-            <input
-              type="radio"
-              name={name}
-              className="absolute inset-0 cursor-pointer opacity-0"
-              checked={value === index}
-              onChange={() => onChoose(index)}
-            />
-            {option}
-          </label>
-        ))}
-      </div>
-    </fieldset>
   );
 }
