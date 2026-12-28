@@ -422,6 +422,8 @@ _WRITTEN = """case when e.payload ->> 'preference' = 'answer_language' then null
     e.payload ->> 'note', e.payload ->> 'value') end"""
 _ABOUT = "coalesce(e.payload ->> 'selection', h.quote, e.payload ->> 'quote')"
 _REACH_HERE = REACH.replace("%(book)s", "%(here)s::uuid")
+# Words that support a memory can be newer than it, and the limit of the reader counts for them too.
+_NOT_LATER = f"(%(up_to)s::int is null or coalesce({_REACH_HERE}, 0) <= %(up_to)s)"
 
 
 async def list_memories(
@@ -474,8 +476,9 @@ async def list_memories(
                 left join passages p on p.id = e.passage_id
                 left join chapters c on c.id = p.chapter_id
                 left join highlights h on h.id::text = e.payload ->> 'highlight_id'
-                where e.event_id = any(m.event_ids) or e.event_id in (
-                  select s.event_id from memory_support s where s.memory_id = m.id)) as evidence
+                where (e.event_id = any(m.event_ids) or e.event_id in (
+                  select s.event_id from memory_support s where s.memory_id = m.id))
+                  and {_NOT_LATER}) as evidence
             from memories m left join books b on b.id = m.book_id
             where m.reader_id = %(reader)s
               and (%(ids)s::uuid[] is null or m.id = any(%(ids)s))
@@ -496,8 +499,9 @@ async def list_memories(
                     union all select s.event_id from memory_support s where s.memory_id = k.id
                   ) as source (event_id)
                   join reader_events e on e.event_id = source.event_id
+                  left join passages p on p.id = e.passage_id
                   left join highlights h on h.id::text = e.payload ->> 'highlight_id'
-                  where k.reader_id = %(reader)s and e.reader_id = %(reader)s
+                  where k.reader_id = %(reader)s and e.reader_id = %(reader)s and {_NOT_LATER}
                   group by k.id) as kept
                 where not exists (select 1 from unnest(%(words)s::text[]) as word
                   where strpos(kept.words, word) = 0)))

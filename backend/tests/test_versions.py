@@ -6,7 +6,7 @@ from typing import Any
 
 import pytest
 from conftest import FakeSarvam, Reader
-from test_memory import block, correct, memories, say
+from test_memory import SUPPORT, block, correct, memories, say
 from test_saved_words import keep, note
 
 FIRST = "I think the ferryman is lying."
@@ -114,6 +114,24 @@ def test_a_limit_hides_the_later_versions_and_their_number(
     assert reader.ok("GET", "/memories", params=limit) == [
         m for m in reader.ok("GET", "/memories") if m["id"] == first
     ]
+
+
+def test_the_list_of_the_open_book_hides_later_words_that_support_a_thought(
+    reader: Reader, sarvam: FakeSarvam, book: str, sql: Any
+) -> None:
+    here = reader.read_to(book, "brass lamp")["seq"]
+    say(reader, FIRST, None, book)
+    first = learn(reader, sarvam, "Thinks that the ferryman lies.", FIRST)
+    reader.read_to(book, "twenty years at sea")
+    more = say(reader, "He really lies: he is her grandfather.", None, book)
+    sql(SUPPORT, first, more, reader.id)
+    [whole] = reader.ok("GET", "/memories")
+    assert whole["evidence"][0]["words"] == FIRST and len(whole["evidence"]) == 2
+    limit = {"here": book, "up_to_seq": here}
+    [page] = reader.ok("GET", "/memories", params=limit)
+    assert [e["words"] for e in page["evidence"]] == [FIRST]
+    assert reader.ok("GET", "/memories", params={**limit, "q": "grandfather"}) == []
+    assert len(reader.ok("GET", "/memories", params={"q": "grandfather"})) == 1
 
 
 def test_a_hidden_correction_does_not_show_the_mistake(
