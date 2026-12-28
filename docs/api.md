@@ -87,7 +87,8 @@ means that the question was about the reader's own earlier words.
 
 | Request | Purpose |
 | --- | --- |
-| `GET /memories` | Every memory with status, book, versions and the events that prove it |
+| `GET /memories?part=&book_id=&before=&limit=` | One page of the memories, newest first, with status, book, versions and the events that prove them: at most 100. `part` is `pages` (the journal), `wishes` or `closed`. For the next page, `before` is `<updated_at>_<id>` of the last memory. `corrected` says that the reader wrote the version after it |
+| `GET /memories/{id}` | One memory, for a link. 404 when it was deleted |
 | `GET /memories/books` | The books with an active memory: `id`, `title`, `author`, `edition_label`, `created_at` |
 | `POST /memories/consolidation` | Read finished sessions that are not read yet. A second call changes nothing |
 | `POST /memories/{id}/correction` | Replace a memory with the reader's version: `text`, `idempotency_key` |

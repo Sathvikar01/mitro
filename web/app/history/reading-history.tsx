@@ -8,6 +8,7 @@ import useSWRInfinite from "swr/infinite";
 import { ConfirmDelete } from "@/components/confirm-delete";
 import { TrashIcon } from "@/components/icons";
 import { Loading, Problem } from "@/components/loading";
+import { Older } from "@/components/older";
 import { FromMemory } from "@/components/reader/answer-view";
 import { Button } from "@/components/ui/button";
 import { messageOf, send } from "@/lib/api";
@@ -141,18 +142,10 @@ export function ReadingHistory() {
           </ul>
         </section>
       ))}
-      {older && (
-        <div className="mt-14">
-          <Button variant="outline" disabled={waiting} onClick={() => void setSize(size + 1)}>
-            {waiting ? "Opening older entries…" : "Show older entries"}
-          </Button>
-          {error && !waiting && (
-            <p role="alert" className="mt-3">
-              {messageOf(error)}
-            </p>
-          )}
-        </div>
-      )}
+      <Older
+        older={{ any: older, waiting, error, show: () => void setSize(size + 1) }}
+        label="Show older entries"
+      />
 
       <p className="text-soft mt-20">
         You can delete all history, or stop its use for research, in{" "}

@@ -1,23 +1,22 @@
-import type { Evidence, Memory, MemoryKind } from "./types";
+import type { Evidence, Memory } from "./types";
 
-export const inUse = (memories: Memory[], kind: MemoryKind) =>
-  memories.filter((memory) => memory.status === "active" && memory.kind === kind);
+/** The journal, what the reader wants from the answers, and what answers do not use any more. */
+export type Part = "pages" | "wishes" | "closed";
+export const PAGE = 100; // The server gives at most this many.
 
-/** Memories that answers no longer use. The reader can see why, and can delete them. */
-export function notInUse(memories: Memory[]): { memory: Memory; reason: string }[] {
-  const newer = new Map(memories.flatMap((m) => (m.supersedes_id ? [[m.supersedes_id, m]] : [])));
-  return memories
-    .filter((memory) => memory.status !== "active")
-    .map((memory) => {
-      if (memory.status === "retracted") return { memory, reason: "You took this back" };
-      const next = newer.get(memory.id);
-      // A newer version keeps the older evidence, so an earlier correction is there too.
-      const before = new Set(memory.evidence.map((event) => event.event_id));
-      const corrected = next?.evidence.some(
-        (event) => event.type === "MEMORY_CORRECTED" && !before.has(event.event_id),
-      );
-      return { memory, reason: corrected ? "You corrected this" : "You said something newer" };
-    });
+/** The address of one page of the memories. `last` is the end of the page before it. */
+export function memoriesPath(part: Part, book: string, last?: Memory): string {
+  const query = new URLSearchParams({ part });
+  if (book) query.set("book_id", book);
+  if (last) query.set("before", `${last.updated_at}_${last.id}`);
+  return `/memories?${query}`;
+}
+
+/** Why answers no longer use a memory. The reader sees it, and can delete the memory. */
+export function whyClosed(memory: Memory): string | undefined {
+  if (memory.status === "active") return undefined;
+  if (memory.status === "retracted") return "You took this back";
+  return memory.corrected ? "You corrected this" : "You said something newer";
 }
 
 /** The latest words are saved, but Mitro could not read them now: no answer, or a daily limit. */

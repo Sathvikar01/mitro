@@ -384,15 +384,30 @@ async def delete_event(request: Request, reader: Reader, event_id: UUID) -> None
 
 
 @router.get("/memories")
-async def list_memories(request: Request, reader: Reader) -> list[dict[str, Any]]:
+async def list_memories(
+    request: Request,
+    reader: Reader,
+    part: center.Part | None = None,
+    book_id: UUID | None = None,
+    before: Mark | None = None,
+    limit: Annotated[int, Query(ge=1, le=PAGE)] = PAGE,
+) -> list[dict[str, Any]]:
     async with request.app.state.db.reader_tx(reader) as conn:
-        return await center.list_memories(conn, reader)
+        return await center.list_memories(
+            conn, reader, part=part, book_id=book_id, before=before, limit=limit
+        )
 
 
 @router.get("/memories/books")
 async def list_memory_books(request: Request, reader: Reader) -> list[dict[str, Any]]:
     async with request.app.state.db.reader_tx(reader) as conn:
         return await center.books_with_pages(conn, reader)
+
+
+@router.get("/memories/{memory_id}")
+async def read_memory(request: Request, reader: Reader, memory_id: UUID) -> dict[str, Any]:
+    async with request.app.state.db.reader_tx(reader) as conn:
+        return await center.one_memory(conn, reader, memory_id)
 
 
 @router.post("/memories/consolidation")

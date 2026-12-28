@@ -8,14 +8,16 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Literal
 from uuid import UUID
 
 from mitro.ai.retrieval import SearchQuery
 from mitro.ai.sarvam import CallLog, SarvamClient, SarvamError
 from mitro.db import Connection
+from mitro.errors import not_found
 from mitro.languages import LANGUAGES, NAMES, nfc, rule
 from mitro.memory.gate import Kind, Memory
+from mitro.paging import PAGE, after
 
 MAX_PREFERENCES = 3
 MAX_CHARS = 900
@@ -265,13 +267,36 @@ async def books_with_pages(conn: Connection, reader_id: UUID) -> list[dict[str, 
     ).fetchall()
 
 
-async def list_memories(conn: Connection, reader_id: UUID) -> list[dict[str, Any]]:
-    """Every memory with the events that prove it, newest first."""
+# "pages" is the journal, "wishes" the preferences, and "closed" what answers do not use any more.
+Part = Literal["pages", "wishes", "closed"]
+
+
+async def list_memories(
+    conn: Connection,
+    reader_id: UUID,
+    *,
+    part: Part | None = None,
+    book_id: UUID | None = None,
+    memory_id: UUID | None = None,
+    before: str | None = None,
+    limit: int = PAGE,
+) -> list[dict[str, Any]]:
+    """One page of the memories with the events that prove them, newest first.
+
+    `before` is the `updated_at` and the `id` of the last memory of the page before this one.
+    """
+    at, last = after(before)
     return await (
         await conn.execute(
             """
             select m.id, m.kind, m.text, m.status, m.book_id, b.title as book_title,
               m.supersedes_id, m.created_at, m.updated_at,
+              -- The reader corrected it. A newer version keeps the older evidence, so an earlier
+              -- correction does not count.
+              m.status = 'superseded' and exists (select 1 from memories n
+                join reader_events e on e.event_id = any(n.event_ids)
+                where n.supersedes_id = m.id and e.event_type = 'MEMORY_CORRECTED'
+                  and e.event_id <> all(m.event_ids)) as corrected,
               (select coalesce(jsonb_agg(jsonb_build_object(
                   'event_id', e.event_id, 'type', e.event_type, 'created_at', e.created_at,
                   'words', case when e.payload ->> 'preference' = 'answer_language' then null
@@ -287,9 +312,30 @@ async def list_memories(conn: Connection, reader_id: UUID) -> list[dict[str, Any
                 left join highlights h on h.id::text = e.payload ->> 'highlight_id'
                 where e.event_id = any(m.event_ids)) as evidence
             from memories m left join books b on b.id = m.book_id
-            where m.reader_id = %s
-            order by m.updated_at desc, m.id limit 500
+            where m.reader_id = %(reader)s
+              and (%(id)s::uuid is null or m.id = %(id)s)
+              and (%(book)s::uuid is null or m.book_id = %(book)s)
+              and (%(part)s::text is null or %(part)s = case when m.status <> 'active' then 'closed'
+                when m.kind = 'preference' then 'wishes' else 'pages' end)
+              and (%(at)s::timestamptz is null or (m.updated_at, m.id) < (%(at)s, %(last)s::uuid))
+            order by m.updated_at desc, m.id desc limit %(limit)s
             """,
-            (reader_id,),
+            {
+                "reader": reader_id,
+                "id": memory_id,
+                "book": book_id,
+                "part": part,
+                "at": at,
+                "last": last,
+                "limit": limit,
+            },
         )
     ).fetchall()
+
+
+async def one_memory(conn: Connection, reader_id: UUID, memory_id: UUID) -> dict[str, Any]:
+    """A memory from a link. It can be older than the first page of the list, or closed."""
+    found = await list_memories(conn, reader_id, memory_id=memory_id)
+    if not found:
+        raise not_found("This memory")
+    return found[0]

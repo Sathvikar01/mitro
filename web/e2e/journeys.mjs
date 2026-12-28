@@ -8,11 +8,14 @@ import path from "node:path";
 
 import { chromium, devices } from "@playwright/test";
 
+import { ALICE as alice } from "./mock/books.mjs";
+
 const [site = "http://127.0.0.1:3010", only = "", folder] = process.argv.slice(2);
 const pictures = path.resolve(folder ?? path.join(tmpdir(), "mitro-journeys"));
 await mkdir(pictures, { recursive: true });
 
 const ALICE = "/read/a11ce000-0000-4000-8000-000000000000";
+const FIRST_PAGE = { book_id: alice.id, passage_id: alice.chapters[0].passages[0].id };
 const RABBIT = "when suddenly a White Rabbit with pink eyes ran close by her";
 const WIDE = { viewport: { width: 1360, height: 860 } };
 const PHONE = devices["Pixel 7"];
@@ -116,6 +119,29 @@ const chapters = async (page, name) => {
   await page.getByRole("searchbox").fill(""); // The panel keeps the last search.
   await page.getByRole("navigation", { name: "Chapters" }).getByRole("button", { name }).click();
 };
+
+/** Saves statements of the reader one after the other, as other pages of the app do. */
+const state = (page, statements, place = {}) =>
+  page.evaluate(
+    async ([list, more]) => {
+      const token = JSON.parse(localStorage.getItem("sb-127-auth-token")).access_token;
+      for (const statement of list) {
+        await fetch("/api/v1/statements", {
+          method: "POST",
+          headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+          body: JSON.stringify({ statement, ...more, idempotency_key: crypto.randomUUID() }),
+        });
+        await new Promise((done) => setTimeout(done, 2)); // The mock counts in milliseconds.
+      }
+    },
+    [statements, place],
+  );
+const thought = (text) => ({ event_type: "REFLECTION_RECORDED", text });
+const wish = (value) => ({
+  event_type: "PREFERENCE_STATED",
+  preference: "in_own_words",
+  value,
+});
 
 const groups = [
   group("visitor", WIDE, async ({ page, context, step }) => {
@@ -540,7 +566,7 @@ const groups = [
       await page.getByText("Your place in the book is kept.").waitFor();
     });
   }),
-  group("journal", WIDE, async ({ page, step }) => {
+  group("journal", WIDE, async ({ page, step, problems }) => {
     const entry = (words) => page.getByRole("listitem").filter({ hasText: words }).first();
     await step("shows the words and where they come from", async () => {
       await signIn(page, "reader", "/memory");
@@ -549,28 +575,19 @@ const groups = [
       await kept.getByRole("listitem").first().waitFor();
     });
     await step("two books with one title have a choice each", async () => {
-      await page.evaluate(async () => {
+      const place = await page.evaluate(async () => {
         const token = JSON.parse(localStorage.getItem("sb-127-auth-token")).access_token;
         const headers = { authorization: `Bearer ${token}` };
         const form = new FormData();
         const file =
           "Title: Alice's Adventures in Wonderland\nAuthor: Retold\n\nCHAPTER ONE\n\nShort.\n";
         form.append("file", new Blob([file], { type: "text/plain" }), "retold.txt");
-        const post = (path, more) =>
-          fetch(`/api/v1${path}`, { method: "POST", ...more }).then((r) => r.json());
-        const { book } = await post("/books", { headers, body: form });
+        const saved = await fetch("/api/v1/books", { method: "POST", headers, body: form });
+        const { book } = await saved.json();
         const chapter = await fetch(`/api/v1/books/${book.id}/chapters/1`, { headers });
-        const [passage] = (await chapter.json()).passages;
-        await post("/statements", {
-          headers: { ...headers, "content-type": "application/json" },
-          body: JSON.stringify({
-            statement: { event_type: "REFLECTION_RECORDED", text: "This one is too short." },
-            book_id: book.id,
-            passage_id: passage.id,
-            idempotency_key: crypto.randomUUID(),
-          }),
-        });
+        return { book_id: book.id, passage_id: (await chapter.json()).passages[0].id };
       });
+      await state(page, [thought("This one is too short.")], place);
       await page.reload();
       await entry("This one is too short.").waitFor();
       const choice = page.getByLabel("Pages about");
@@ -612,6 +629,30 @@ const groups = [
         "the page is still there",
       );
     });
+    await step("an old page behind 100 newer ones opens from its link", async () => {
+      const words = "The first thought of this test.";
+      await state(page, [thought(words)], FIRST_PAGE);
+      await page.reload();
+      await entry(words).waitFor();
+      const id = await entry(words).getAttribute("id");
+      const many = Array.from({ length: 100 }, (_, n) => thought(`New thought ${n}.`));
+      await state(page, many, FIRST_PAGE);
+      const open = async (address) => {
+        await page.goto("/today");
+        await page.goto(`/memory#${address}`);
+      };
+      await open(id);
+      await page.getByRole("heading", { name: "The page you opened" }).waitFor();
+      await entry(words).waitFor();
+      await button(page, "Show older pages").click();
+      await page.getByRole("heading", { name: "The page you opened" }).waitFor({
+        state: "detached",
+      });
+      expect((await page.locator(`[id="${id}"]`).count()) === 1, "the page is there twice");
+      await open(crypto.randomUUID());
+      await page.getByText("This page was deleted").waitFor();
+      forget(problems, 404, "/memories/");
+    });
   }),
   group("history", WIDE, async ({ page, step }) => {
     await step("filters and deletes one thing", async () => {
@@ -628,23 +669,11 @@ const groups = [
     });
     await step("reaches a reflection behind 100 newer requests", async () => {
       const words = "The oldest thought of this test.";
-      await page.evaluate(async (first) => {
-        const token = JSON.parse(localStorage.getItem("sb-127-auth-token")).access_token;
-        const save = (statement) =>
-          fetch("/api/v1/statements", {
-            method: "POST",
-            headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
-            body: JSON.stringify({ statement, idempotency_key: crypto.randomUUID() }),
-          });
-        await save({ event_type: "REFLECTION_RECORDED", text: first });
-        await new Promise((done) => setTimeout(done, 5)); // The mock counts in milliseconds.
-        for (let n = 0; n < 100; n++)
-          await save({
-            event_type: "PREFERENCE_STATED",
-            preference: "in_own_words",
-            value: `Request ${n}`,
-          });
-      }, words);
+      await state(page, [thought(words)], FIRST_PAGE);
+      await state(
+        page,
+        Array.from({ length: 100 }, (_, n) => wish(`Request ${n}`)),
+      );
       await page.reload();
       await page.getByText("Request 99").waitFor();
       expect((await page.getByText(words).count()) === 0, "the first page has more than 100");
@@ -654,7 +683,7 @@ const groups = [
       await page.getByText("Request 99").waitFor({ state: "detached" });
       await page.getByRole("button", { name: `Delete the reflection: ${words}` }).click();
       await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
-      await page.getByText(words).waitFor({ state: "detached" });
+      await page.getByText(words, { exact: true }).waitFor({ state: "detached" });
     });
   }),
   group("visit", WIDE, async ({ page, step }) => {

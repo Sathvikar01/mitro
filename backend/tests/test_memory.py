@@ -11,6 +11,7 @@ from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlencode
 
 import conftest
 import httpx
@@ -377,6 +378,59 @@ def test_a_preference_is_kept_once_for_all_books(
         catch_up(reader)
     assert texts(reader, None) == [wish]
     assert reasons(sql, reader) == ["duplicate"]
+
+
+def test_every_memory_can_be_reached_behind_many_newer_ones(
+    reader: Reader, sarvam: FakeSarvam, book: str, remembered: dict[str, Any], sql: Any
+) -> None:
+    other = reader.import_story(STORY.replace("parrot", "mynah"))
+    event = remembered["evidence"][0]["event_id"]
+    for kind, status, about, count in (
+        ("semantic", "retracted", book, 250),
+        ("semantic", "active", other, 150),
+        ("preference", "active", None, 101),
+    ):
+        sql(
+            "insert into memories (reader_id, kind, text, event_ids, book_id, updated_at)"
+            " select %s, %s, %s || n, array[%s::uuid], %s, '2030-01-01'"
+            " from generate_series(1, %s) n",
+            reader.id, kind, f"{kind} {status} ", event, about, count,
+        )  # fmt: skip
+        sql("update memories set status = %s where reader_id = %s and text like %s", status,
+            reader.id, f"{kind} {status} %")  # fmt: skip
+
+    def every(**query: str) -> list[str]:
+        ids: list[str] = []
+        while True:
+            page = reader.ok("GET", f"/memories?{urlencode(query)}")
+            ids += [m["id"] for m in page]
+            if len(page) < 100:
+                return ids
+            query["before"] = f"{page[-1]['updated_at']}_{page[-1]['id']}"
+
+    found = {part: every(part=part) for part in ("pages", "wishes", "closed")}
+    assert {part: len(ids) for part, ids in found.items()} == {
+        "pages": 151, "wishes": 101, "closed": 250,
+    }  # fmt: skip
+    assert len({id_ for ids in found.values() for id_ in ids}) == len(every()) == 502
+    assert found["pages"][-1] == remembered["id"]
+    # The filter works before the page is cut.
+    assert every(part="pages", book_id=book) == [remembered["id"]]
+    linked = reader.ok("GET", f"/memories/{remembered['id']}")
+    assert (linked["text"], linked["evidence"]) == (remembered["text"], remembered["evidence"])
+    reader.ok("DELETE", f"/memories/{remembered['id']}")
+    assert reader.request("GET", f"/memories/{remembered['id']}").status_code == 404
+
+
+def test_a_closed_memory_says_if_the_reader_corrected_it(
+    reader: Reader, sarvam: FakeSarvam, book: str, remembered: dict[str, Any]
+) -> None:
+    second = correct(reader, remembered["id"], "The lamp is a warning.").json()["id"]
+    sarvam.chat = [block("Now sees a joke.", action="UPDATE M1", quote="The lamp is a joke")]
+    read_session(reader, book, "The lamp is a joke for me now.")
+    kept = {m["id"]: m for m in memories(reader, None)}
+    assert [kept[id_]["corrected"] for id_ in (remembered["id"], second)] == [True, False]
+    assert [m["corrected"] for m in memories(reader)] == [False]
 
 
 def test_two_books_with_one_title_keep_their_own_pages(

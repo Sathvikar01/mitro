@@ -1,57 +1,25 @@
 import { expect, it } from "vitest";
 
 import { languageOf } from "./languages";
-import { inUse, notInUse, stillWaits } from "./memory";
-import type { Evidence, Memory } from "./types";
+import { memoriesPath, stillWaits, whyClosed } from "./memory";
+import type { Memory } from "./types";
 
-const memory = (id: string, more: Partial<Memory>) =>
-  ({
-    id,
-    kind: "semantic",
-    status: "active",
-    supersedes_id: null,
-    evidence: [],
-    ...more,
-  }) as Memory;
-const did = (type: Evidence["type"], event_id = type as string) =>
-  [{ type, event_id }] as Evidence[];
-
-const all = [
-  memory("now", { supersedes_id: "wrong", evidence: did("MEMORY_CORRECTED") }),
-  memory("wrong", { status: "superseded" }),
-  memory("later", { supersedes_id: "before", evidence: did("REFLECTION_RECORDED") }),
-  memory("before", { status: "superseded" }),
-  memory("gone", { status: "retracted" }),
-  memory("wish", { kind: "preference" }),
-];
-
-it("shows only active memories of one kind as in use", () => {
-  expect(inUse(all, "semantic").map((m) => m.id)).toEqual(["now", "later"]);
-  expect(inUse(all, "preference").map((m) => m.id)).toEqual(["wish"]);
-});
+const memory = (more: Partial<Memory>) =>
+  ({ status: "active", corrected: false, ...more }) as Memory;
 
 it("says why a memory is not in use", () => {
-  expect(notInUse(all).map(({ memory, reason }) => [memory.id, reason])).toEqual([
-    ["wrong", "You corrected this"],
-    ["before", "You said something newer"],
-    ["gone", "You took this back"],
-  ]);
+  expect(whyClosed(memory({}))).toBeUndefined();
+  expect(whyClosed(memory({ status: "retracted" }))).toBe("You took this back");
+  expect(whyClosed(memory({ status: "superseded", corrected: true }))).toBe("You corrected this");
+  expect(whyClosed(memory({ status: "superseded" }))).toBe("You said something newer");
 });
 
-it("does not call a newer statement a correction, when it replaced one", () => {
-  const correction = did("MEMORY_CORRECTED", "k");
-  const versions = [
-    memory("c", {
-      supersedes_id: "b",
-      evidence: [...correction, ...did("REFLECTION_RECORDED")],
-    }),
-    memory("b", { status: "superseded", supersedes_id: "a", evidence: correction }),
-    memory("a", { status: "superseded", evidence: did("QUESTION_ASKED") }),
-  ];
-  expect(notInUse(versions).map(({ memory, reason }) => [memory.id, reason])).toEqual([
-    ["b", "You said something newer"],
-    ["a", "You corrected this"],
-  ]);
+it("asks for the page after the last memory, with the same filter", () => {
+  expect(memoriesPath("closed", "")).toBe("/memories?part=closed");
+  const last = memory({ id: "m9", updated_at: "2026-12-24T05:00:00.123456Z" });
+  expect(memoriesPath("pages", "b1", last)).toBe(
+    "/memories?part=pages&book_id=b1&before=2026-12-24T05%3A00%3A00.123456Z_m9",
+  );
 });
 
 it("knows when the latest words still wait to be read", () => {

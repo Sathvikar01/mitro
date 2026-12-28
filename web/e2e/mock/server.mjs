@@ -376,7 +376,17 @@ const API = {
     reader.memories = reader.memories.filter((m) => !m.evidence.some((e) => e.event_id === id));
   },
   "POST /statements": (reader, { body }) => state(reader, body),
-  "GET /memories": (reader) => reader.memories,
+  "GET /memories": (reader, { query }) => {
+    const partOf = (m) =>
+      m.status !== "active" ? "closed" : m.kind === "preference" ? "wishes" : "pages";
+    const mark = (m) => `${m.updated_at}_${m.id}`;
+    const fits = (name, value) => !query.get(name) || query.get(name) === value;
+    return reader.memories
+      .filter((m) => fits("part", partOf(m)) && fits("book_id", m.book_id))
+      .filter((m) => mark(m) < (query.get("before") ?? "~"))
+      .sort((a, b) => (mark(a) < mark(b) ? 1 : -1))
+      .slice(0, 100);
+  },
   "GET /memories/books": (reader) => {
     const pages = reader.memories.filter((m) => m.status === "active" && m.kind !== "preference");
     return [...reader.books.values()]
@@ -389,6 +399,11 @@ const API = {
         created_at,
       }));
   },
+  "GET /memories/:id": (reader, { id }) =>
+    must(
+      reader.memories.find((m) => m.id === id),
+      "memory",
+    ),
   "POST /memories/consolidation": async () => {
     await slow(MODEL);
     return { outcome: "idle" };
@@ -398,7 +413,7 @@ const API = {
       reader.memories.find((m) => m.id === id),
       "memory",
     );
-    old.status = "superseded";
+    Object.assign(old, { status: "superseded", corrected: true, updated_at: ago(0) });
     const corrected = {
       ...old.evidence[0],
       event_id: randomUUID(),
@@ -412,15 +427,17 @@ const API = {
       text: body.text,
       status: "active",
       supersedes_id: id,
+      corrected: false,
       updated_at: ago(0),
       evidence: [corrected],
     });
   },
   "POST /memories/:id/retraction": (reader, { id }) => {
-    must(
+    const memory = must(
       reader.memories.find((m) => m.id === id),
       "memory",
-    ).status = "retracted";
+    );
+    Object.assign(memory, { status: "retracted", updated_at: ago(0) });
   },
   "DELETE /memories/:id": (reader, { id }) => {
     for (let next = id; next;) {

@@ -1,7 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { type FormEvent, useEffect, useId, useMemo, useRef, useState } from "react";
+import {
+  type FormEvent,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
 
@@ -9,33 +17,49 @@ import { ConfirmDelete } from "@/components/confirm-delete";
 import { CorrectMemory, correctMemory } from "@/components/correct-memory";
 import { DownIcon } from "@/components/icons";
 import { Loading, Problem } from "@/components/loading";
+import { Older } from "@/components/older";
 import { Button } from "@/components/ui/button";
 import { FIELD } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { messageOf, send } from "@/lib/api";
+import { ApiError, messageOf, send } from "@/lib/api";
 import { bookNames } from "@/lib/books";
 import { besideOf, focusOn } from "@/lib/focus";
 import { languageOf } from "@/lib/languages";
-import { byMonth, inUse, notInUse, ownWords, stillWaits, whatYouDid } from "@/lib/memory";
+import { byMonth, ownWords, stillWaits, whatYouDid, whyClosed } from "@/lib/memory";
 import type { Edition, Evidence, Memory } from "@/lib/types";
+import { useMemories } from "@/lib/use-memories";
 
 const date = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "long", year: "numeric" });
 const short = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short" });
 
 export function MemoryCenter() {
-  const { data: memories, error, mutate } = useSWR<Memory[]>("/memories");
   const { data: editions, mutate: refreshBooks } = useSWR<Edition[]>("/memories/books");
   const [checking, setChecking] = useState<"yes" | "no" | "failed">("yes");
   const [correcting, setCorrecting] = useState<Memory | null>(null);
   const [deleting, setDeleting] = useState<Memory | null>(null);
   const [book, setBook] = useState("");
-  const wanted = useWantedMemory(memories);
+  const books = useMemo(() => bookNames(editions ?? []), [editions]);
+  // A book can lose its last page here. Then the choice falls back to every book.
+  const chosen = books.has(book) ? book : "";
+  const pages = useMemories("pages", chosen);
+  const wishes = useMemories("wishes");
+  const closed = useMemories("closed");
+  const linked = useLinkedMemory([pages.memories, wishes.memories, closed.memories]);
+
+  // The lists of this moment: another book can be chosen while a request is on its way.
+  const refresh = useRef(async () => {});
+  useEffect(() => {
+    refresh.current = async () => {
+      const lists = [pages, wishes, closed, linked];
+      await Promise.all([refreshBooks(), ...lists.map((list) => list.refresh())]);
+    };
+  });
 
   const check = useRef(async () => {
     try {
       const found = await send<{ outcome: string }>("POST", "/memories/consolidation");
-      if (found.outcome !== "idle") await Promise.all([mutate(), refreshBooks()]);
+      if (found.outcome !== "idle") await refresh.current();
       setChecking(stillWaits(found.outcome) ? "failed" : "no");
     } catch {
       setChecking("failed");
@@ -47,19 +71,16 @@ export function MemoryCenter() {
     return () => clearTimeout(timer);
   }, []);
 
-  const pages = useMemo(
-    () => (memories ?? []).filter((m) => m.status === "active" && m.kind !== "preference"),
-    [memories],
-  );
-  const books = useMemo(() => bookNames(editions ?? []), [editions]);
-
-  if (error && !memories) return <Problem message={messageOf(error)} onRetry={() => mutate()} />;
-  if (!memories) return <Loading label="Opening your journal" />;
+  const error = wishes.error ?? closed.error ?? pages.error;
+  if (!wishes.memories || !closed.memories) {
+    if (!error) return <Loading label="Opening your journal" />;
+    return <Problem message={messageOf(error)} onRetry={() => void refresh.current()} />;
+  }
 
   async function change(run: () => Promise<unknown>, done: string): Promise<boolean> {
     try {
       await run();
-      await Promise.all([mutate(), refreshBooks()]);
+      await refresh.current();
       toast(done);
       return true;
     } catch (problem) {
@@ -80,7 +101,7 @@ export function MemoryCenter() {
     }, "Mitro has your words");
 
   const row = {
-    wanted,
+    wanted: linked.id,
     books,
     onCorrect: setCorrecting,
     onDelete: setDeleting,
@@ -90,11 +111,6 @@ export function MemoryCenter() {
         "Mitro does not use this now",
       ),
   };
-  const wishes = inUse(memories, "preference");
-  const old = notInUse(memories);
-  // A book can lose its last page here. Then the choice falls back to every book.
-  const chosen = books.has(book) ? book : "";
-  const shown = chosen ? pages.filter((m) => m.book_id === chosen) : pages;
   return (
     <>
       <p role="status" className="text-soft text-small min-h-6">
@@ -122,7 +138,21 @@ export function MemoryCenter() {
               </select>
             </div>
           )}
-          {pages.length === 0 && checking === "no" && (
+          {linked.apart && !chosen && (
+            <section className="mb-16">
+              <h2 className="display text-title">The page you opened</h2>
+              <ul className="mt-6">
+                <JournalPage memory={linked.apart} status={whyClosed(linked.apart)} {...row} />
+              </ul>
+            </section>
+          )}
+          {!pages.memories &&
+            (pages.error ? (
+              <Problem message={messageOf(pages.error)} onRetry={() => void pages.refresh()} />
+            ) : (
+              <Loading label="Opening these pages" />
+            ))}
+          {pages.memories?.length === 0 && !chosen && checking === "no" && (
             <div className="max-w-[34rem]">
               <h2 className="display text-title">Your first page is still blank</h2>
               <p className="mt-3 text-pretty">
@@ -134,7 +164,7 @@ export function MemoryCenter() {
               </p>
             </div>
           )}
-          {byMonth(shown).map(({ month, memories: kept }) => (
+          {byMonth(pages.memories ?? []).map(({ month, memories: kept }) => (
             <section key={month} className="mb-16">
               <h2 className="display text-title">{month}</h2>
               <ul className="mt-6 space-y-12">
@@ -144,39 +174,45 @@ export function MemoryCenter() {
               </ul>
             </section>
           ))}
+          <Older older={pages.older} label="Show older pages" />
         </div>
         <aside className="min-w-0 space-y-12">
           <section>
             <h2 className="display text-title">How you like your answers</h2>
-            {wishes.length > 0 && (
+            {wishes.memories.length > 0 && (
               <ul className="mt-6 space-y-8">
-                {wishes.map((memory) => (
+                {wishes.memories.map((memory) => (
                   <JournalPage key={memory.id} memory={memory} {...row} small />
                 ))}
               </ul>
             )}
+            <Older older={wishes.older} label="Show older requests" />
             <Tell onTell={tell} />
           </section>
         </aside>
       </div>
-      {old.length > 0 && (
+      {closed.memories.length > 0 && (
         <details
           className="group mt-8"
-          open={old.some(({ memory }) => memory.id === wanted) || undefined}
+          open={closed.memories.some(({ id }) => id === linked.id) || undefined}
         >
           <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 [&::-webkit-details-marker]:hidden">
             <span className="display text-title">Set aside</span>
-            <span className="text-soft tabular-nums">{old.length}</span>
+            <span className="text-soft tabular-nums">
+              {closed.memories.length}
+              {closed.older.any && "+"}
+            </span>
             <DownIcon className="size-5 transition-transform duration-300 group-open:rotate-180" />
           </summary>
           <p className="text-soft mt-2 max-w-[56ch] text-pretty">
             Answers do not use these. Mitro keeps them so that the old version does not come back.
           </p>
           <ul className="mt-8 max-w-[48rem] space-y-10">
-            {old.map(({ memory, reason }) => (
-              <JournalPage key={memory.id} memory={memory} status={reason} {...row} />
+            {closed.memories.map((memory) => (
+              <JournalPage key={memory.id} memory={memory} status={whyClosed(memory)} {...row} />
             ))}
           </ul>
+          <Older older={closed.older} label="Show older pages" />
         </details>
       )}
       <p className="text-soft mt-16">
@@ -216,24 +252,37 @@ export function MemoryCenter() {
   );
 }
 
-/** The memory in the address, from a link in an answer. It opens and comes into view once. */
-function useWantedMemory(memories: Memory[] | undefined): string | null {
-  const [wanted, setWanted] = useState<string | null>(null);
-  const looked = useRef(false);
+const onNewAddress = (tell: () => void) => {
+  window.addEventListener("hashchange", tell);
+  return () => window.removeEventListener("hashchange", tell);
+};
+
+/**
+ * The memory in the address, from a link in an answer. It opens and comes into view once. One that is
+ * not in the lists on the page, because it is older, stands `apart`.
+ */
+function useLinkedMemory(lists: (Memory[] | undefined)[]) {
+  const id = useSyncExternalStore(
+    onNewAddress,
+    () => window.location.hash.slice(1),
+    () => "",
+  );
+  const { data, error, mutate } = useSWR<Memory>(id && `/memories/${id}`);
+  const listed = lists.some((list) => list?.some((memory) => memory.id === id));
+  const apart = data?.id === id && !error && lists.every(Boolean) && !listed ? data : null;
+  const arrived = useRef("");
   useEffect(() => {
-    if (!memories || looked.current) return;
-    looked.current = true;
-    const id = window.location.hash.slice(1);
-    if (!id) return;
-    if (!memories.some((memory) => memory.id === id)) {
-      toast("Mitro no longer has this page");
-      return;
+    if (!id || arrived.current === id) return;
+    if (error instanceof ApiError && [404, 422].includes(error.status)) {
+      arrived.current = id;
+      toast("This page was deleted, so Mitro no longer has it");
     }
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- the address is outside React
-    setWanted(id);
-    requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: "center" }));
-  }, [memories]);
-  return wanted;
+    const page = document.getElementById(id);
+    if (!page) return;
+    arrived.current = id;
+    page.scrollIntoView({ block: "center" });
+  });
+  return { id: id || null, apart, refresh: mutate };
 }
 
 function JournalPage({

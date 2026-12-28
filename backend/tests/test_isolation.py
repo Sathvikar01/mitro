@@ -95,6 +95,7 @@ def test_stranger_gets_404_for_everything(pair: dict[str, Any], sql: Any) -> Non
         ),
         ("POST", f"/memories/{pair['memory']}/retraction", {}),
         ("DELETE", f"/memories/{pair['memory']}", {}),
+        ("GET", f"/memories/{pair['memory']}", {}),
     ]
     stranger: Reader = pair["stranger"]
     for method, path, extra in attempts:
@@ -102,8 +103,10 @@ def test_stranger_gets_404_for_everything(pair: dict[str, Any], sql: Any) -> Non
         assert response.status_code == 404, f"{method} {path}: {response.status_code}"
     moved = stranger.request("PUT", f"/books/{b}/progress", json=move)
     assert moved.status_code == 409
-    assert stranger.ok("GET", f"/books/{b}/highlights") == []
-    assert stranger.ok("GET", "/memories") == []
+    for path in ("highlights", "highlights?chapter=1", "questions?chapter=1"):
+        assert stranger.ok("GET", f"/books/{b}/{path}") == []
+    for path in ("/memories", f"/memories?book_id={b}", "/memories/books"):
+        assert stranger.ok("GET", path) == []
     assert all(not rows for rows in stranger.ok("GET", "/history").values())
     assert b not in [book["id"] for book in stranger.ok("GET", "/books")]
     # The owner still has everything.

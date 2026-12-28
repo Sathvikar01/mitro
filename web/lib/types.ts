@@ -191,6 +191,8 @@ export type Memory = {
   book_id: string | null;
   book_title: string | null;
   supersedes_id: string | null;
+  /** The reader wrote the version that took its place. */
+  corrected: boolean;
   created_at: string;
   updated_at: string;
   evidence: Evidence[];
