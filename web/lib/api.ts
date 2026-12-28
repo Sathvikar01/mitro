@@ -1,5 +1,4 @@
 import { freshToken, lastToken } from "./supabase";
-import { apostrophes } from "./text";
 
 const BASE = "/api/v1";
 const LONGEST_WAIT = 90_000; // Without a limit, a lost upload shows "Writing it down…" for ever.
@@ -53,12 +52,9 @@ async function call(method: string, path: string, options: Options = {}): Promis
   );
 }
 
-const printed = (key: string, value: unknown) =>
-  typeof value === "string" && /^(?:book_|chapter_)?title$/.test(key) ? apostrophes(value) : value;
-
 export async function send<T>(method: string, path: string, options?: Options): Promise<T> {
   const response = await call(method, path, options);
-  return (response.status === 204 ? undefined : JSON.parse(await response.text(), printed)) as T;
+  return (response.status === 204 ? undefined : await response.json()) as T;
 }
 
 export const get = <T>(path: string) => send<T>("GET", path);

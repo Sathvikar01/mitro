@@ -28,7 +28,6 @@ import { Button } from "@/components/ui/button";
 import { Choice } from "@/components/ui/choice";
 import { ApiError, messageOf } from "@/lib/api";
 import { bookNames } from "@/lib/books";
-import { SPREAD } from "@/lib/column";
 import { besideOf, focusOn } from "@/lib/focus";
 import { languageOf } from "@/lib/languages";
 import { type Linked, linksOf, nameOf } from "@/lib/links";
@@ -488,31 +487,31 @@ function JournalPage({
   return (
     <li
       id={memory.id}
-      className={`py-5 ${small ? "" : `${SPREAD} gap-y-2`} ${memory.id === wanted ? "found" : ""}`}
+      className={`py-5 ${small ? "" : "grid gap-3 md:grid-cols-[minmax(0,1fr)_minmax(13rem,0.75fr)] lg:gap-6"} ${memory.id === wanted ? "found" : ""}`}
     >
-      {!small && (
-        <time dateTime={memory.updated_at} className="text-sand-text text-small sm:pt-2">
-          {short.format(new Date(memory.updated_at))}
-        </time>
-      )}
+      <p
+        lang={languageOf(found ? found.pieces.join("") : said)}
+        className={`font-book text-pretty break-words ${small ? "text-lg" : "text-[1.375rem] leading-relaxed"} ${status ? "text-soft" : ""}`}
+      >
+        {found
+          ? found.pieces.map((piece, index) =>
+              index % 2 ? (
+                <mark key={index} className="mark">
+                  {piece}
+                </mark>
+              ) : (
+                piece
+              ),
+            )
+          : said}
+      </p>
       <div className="min-w-0">
-        <p
-          lang={languageOf(found ? found.pieces.join("") : said)}
-          className={`font-book text-pretty break-words ${small ? "text-lg" : "text-[1.375rem] leading-relaxed"} ${status ? "text-soft" : ""}`}
-        >
-          {found
-            ? found.pieces.map((piece, index) =>
-                index % 2 ? (
-                  <mark key={index} className="mark">
-                    {piece}
-                  </mark>
-                ) : (
-                  piece
-                ),
-              )
-            : said}
-        </p>
-        {about.length > 0 && <p className="text-soft text-small mt-2">{about.join(", ")}</p>}
+        {!small && (
+          <time dateTime={memory.updated_at} className="text-sand-text text-small">
+            {short.format(new Date(memory.updated_at))}
+          </time>
+        )}
+        {about.length > 0 && <p className="text-soft text-small mt-1">{about.join(", ")}</p>}
         <div className="text-small mt-1 flex flex-wrap gap-x-5">
           <button
             type="button"

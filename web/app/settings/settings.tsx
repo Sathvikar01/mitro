@@ -244,7 +244,7 @@ function Companion() {
           </div>
           <div className="space-y-2">
             <Label htmlFor="pace">Your reading pace</Label>
-            <select
+            <Select
               id="pace"
               aria-describedby="pace-help"
               className={NARROW}
@@ -258,7 +258,7 @@ function Companion() {
                     {PACES.get(words) ?? "Your own"}, {words} words a minute
                   </option>
                 ))}
-            </select>
+            </Select>
             <p id="pace-help" className="text-soft text-small">
               Mitro uses it to say how far you get in your time. This is always approximate. Choose
               a slower pace if you do not reach the end of your plans.

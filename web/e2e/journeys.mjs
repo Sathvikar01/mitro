@@ -662,7 +662,7 @@ const groups = [
   }),
   group("briefing", WIDE, async ({ page, step, problems }) => {
     const briefing = page.getByRole("region", { name: /^Your briefing/ });
-    const listen = button(page, "Listen to your briefing");
+    const listen = button(page, "Listen");
     await step("is complete, and its sound plays and pauses", async () => {
       await signIn(page, "reader");
       await briefing.getByText("You stopped in").waitFor();
@@ -756,8 +756,14 @@ const groups = [
           await page.getByText("Saved", { exact: true }).waitFor();
         }
         await page.goto("/today");
-        await briefing.getByRole("button", { name: words.listen, exact: true }).waitFor();
-        await briefing.getByRole("slider", { name: words.position }).waitFor();
+        await page
+          .getByRole("button", { name: words.listen, exact: true })
+          .locator(`xpath=ancestor::div[@lang="${language}"]`)
+          .waitFor();
+        await page
+          .locator(`div[lang="${language}"]`)
+          .getByRole("slider", { name: words.position })
+          .waitFor();
         await fits(page, "the briefing");
         const english = await briefing.evaluate((section) => {
           const copy = section.cloneNode(true);
@@ -1044,7 +1050,7 @@ const groups = [
       async () => {
         await signIn(page, "reader", ALICE);
         await opened(page);
-        await button(page, "Ask").click();
+        await button(page, "Ask Mitro").click();
         const question = panelOf(page).getByRole("textbox", { name: "Your question" });
         await question.fill("Is this the same rabbit?");
         const words = await page.evaluate(() => {
@@ -1117,7 +1123,7 @@ const groups = [
       const ask = async (words) => {
         if (use === PHONE) {
           await page.evaluate(() => window.scrollBy(0, -60)); // The button comes with the way back.
-          await button(page, "Ask").click();
+          await button(page, "Ask Mitro").click();
         } else await page.getByRole("banner").getByRole("button", { name: "Ask" }).click();
         await panel.getByRole("textbox", { name: "Your question" }).fill(words);
         const sent = page.waitForRequest(
@@ -1449,7 +1455,7 @@ const groups = [
         await past;
         if (use === PHONE) {
           await page.evaluate(() => window.scrollBy(0, -60));
-          await button(page, "Ask").click();
+          await button(page, "Ask Mitro").click();
         } else await page.getByRole("banner").getByRole("button", { name: "Ask" }).click();
         const panel = panelOf(page);
         await panel.getByRole("radio", { name: /^Only up to/ }).check();
@@ -1753,7 +1759,7 @@ const groups = [
       const ask = async (words) => {
         if (use === PHONE) {
           await page.evaluate(() => window.scrollBy(0, -60)); // The button comes with the way back.
-          await button(page, "Ask").click();
+          await button(page, "Ask Mitro").click();
         } else await page.getByRole("banner").getByRole("button", { name: "Ask" }).click();
         await panel.getByRole("textbox", { name: "Your question" }).fill(words);
         await panel.getByRole("button", { name: "Ask", exact: true }).click();
@@ -1832,7 +1838,7 @@ const groups = [
         await opened(page);
         if (use === PHONE) {
           await page.evaluate(() => window.scrollBy(0, -60)); // The button comes with the way back.
-          await button(page, "Ask").click();
+          await button(page, "Ask Mitro").click();
         } else await page.getByRole("banner").getByRole("button", { name: "Ask" }).click();
         await panelOf(page).getByRole("textbox", { name: "Your question" }).fill("a mirror");
         await button(panelOf(page), "Compare with another book").click();
@@ -1880,7 +1886,7 @@ const groups = [
       const open = async () => {
         if (use === PHONE) {
           await page.evaluate(() => window.scrollBy(0, -60)); // The button comes with the way back.
-          await button(page, "Ask").click();
+          await button(page, "Ask Mitro").click();
         } else await page.getByRole("banner").getByRole("button", { name: "Ask" }).click();
       };
       const send = async (words) => {
