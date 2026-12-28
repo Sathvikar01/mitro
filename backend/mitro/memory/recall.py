@@ -7,6 +7,7 @@ place are fixed rules. Relevance only decides the order and what is left out.
 from __future__ import annotations
 
 import re
+from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any, Literal
 from uuid import UUID
@@ -24,6 +25,7 @@ MAX_CHARS = 900
 # The closest notes, from which the answer call chooses. On the development set, 6 held the right
 # note in 43 of 43 cases. With 10, the model chose more wrong notes: 4 of 46 questions, not 1.
 MAX_CANDIDATES = 6
+MAX_TARGETS = 30  # The memories that one run of `dream.py` shows to the model.
 MAX_FOUND = 50  # Rows of each search of the database, for preferences and for other memories.
 # Below this cosine a note is not a candidate. The limit cannot choose a note. It only removes the
 # far ones: on two development sets it kept 87 of 91 useful notes and removed 348 of 1057 notes,
@@ -114,20 +116,91 @@ def as_vector(values: list[float]) -> str:
     return "[" + ",".join(f"{x:.6f}" for x in values) + "]"
 
 
+# The active memories that new events of this book can change, without those that have evidence from
+# a page after the furthest place.
+_OPEN = """
+  from memories m where m.reader_id = %(reader)s and m.status = 'active'
+    and (m.book_id is null or m.book_id = %(book)s) and m.text <> all(%(language)s)
+    and not exists (
+      select 1 from reader_events e join passages p on p.id = e.passage_id
+      join reading_progress r on r.reader_id = m.reader_id and r.book_id = p.book_id
+      where e.event_id = any(m.event_ids) and p.book_id = %(book)s
+        and p.seq > r.furthest_seq and r.completed_at is null)"""
+
+
 async def open_memories(
-    conn: Connection, reader_id: UUID, book_id: UUID | None, limit: int = 30
+    conn: Connection,
+    reader_id: UUID,
+    book_id: UUID | None,
+    about: Sequence[tuple[str, str | None]] = (),
+    limit: int = MAX_TARGETS,
 ) -> list[Memory]:
-    """The active memories that new events of this book can change."""
+    """The memories that new events of this book can change: at most `limit`, newest first.
+
+    `about` has the words of each event with their vector. Half of the places are for the memories
+    that are closest to one of them, by the vector or by rare words that both have. The others are
+    the newest ones.
+    """
     rows = await (
         await conn.execute(
-            f"select m.id, m.kind, m.text, m.status, m.event_ids, m.updated_at, {_STATED}"
-            " from memories m where m.reader_id = %s and m.status = 'active'"
-            " and (m.book_id is null or m.book_id = %s) and m.text <> all(%s)"
-            " order by m.updated_at desc limit %s",
-            (reader_id, book_id, list(LANGUAGE_MEMORY.values()), limit),
+            f"""
+            with open as materialized (
+              select m.id, m.embedding, m.updated_at,
+                tsvector_to_array(to_tsvector('english', m.text)) as words {_OPEN}
+            ), event as materialized (
+              select a.n, a.vector::extensions.vector as vector,
+                tsvector_to_array(to_tsvector('english', a.text)) as words
+              from unnest(%(texts)s::text[], %(vectors)s::text[]) with ordinality a(text, vector, n)
+            ), word as (
+              select o.id, w.word, count(*) over (partition by w.word) as uses
+              from open o cross join lateral unnest(o.words) w(word)
+            ), by_words as (
+              select w.id, row_number() over (partition by e.n
+                order by sum(1.0 / w.uses) desc, max(o.updated_at) desc) as place
+              from event e join word w on w.word = any(e.words) join open o on o.id = w.id
+              group by e.n, w.id
+            ), by_vector as (
+              select o.id, row_number() over (partition by e.n
+                order by o.embedding operator(extensions.<=>) e.vector, o.updated_at desc) as place
+              from event e join open o on o.embedding is not null and e.vector is not null
+            ), topic as (
+              select id from (select * from by_words union all select * from by_vector) f
+              group by id order by min(place), count(*) desc, id limit %(topic)s
+            ), chosen as (
+              select o.id from open o left join topic t on t.id = o.id
+              order by t.id is null, o.updated_at desc limit %(limit)s
+            )
+            select m.id, m.kind, m.text, m.status, m.event_ids, m.updated_at, {_STATED}
+            from memories m join chosen c on c.id = m.id order by m.updated_at desc
+            """,
+            {
+                "reader": reader_id,
+                "book": book_id,
+                "language": list(LANGUAGE_MEMORY.values()),
+                "texts": [text for text, _ in about],
+                "vectors": [vector for _, vector in about],
+                "topic": limit // 2,
+                "limit": limit,
+            },
         )
     ).fetchall()
     return [Memory(**row) for row in rows]
+
+
+async def has_more_open(conn: Connection, reader_id: UUID, book_id: UUID | None) -> bool:
+    """There are more open memories than one prompt can hold, so the topic must choose."""
+    row = await (
+        await conn.execute(
+            f"select count(*) > %(limit)s as more {_OPEN}",
+            {
+                "reader": reader_id,
+                "book": book_id,
+                "language": list(LANGUAGE_MEMORY.values()),
+                "limit": MAX_TARGETS,
+            },
+        )
+    ).fetchone()
+    return bool(row and row["more"])
 
 
 async def nearest(

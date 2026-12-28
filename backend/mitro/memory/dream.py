@@ -26,7 +26,13 @@ from mitro.db import Connection, Database
 from mitro.errors import ApiError
 from mitro.memory import gate, writer
 from mitro.memory.gate import Draft, Evidence, Memory, Proposal, Rejected
-from mitro.memory.recall import LANGUAGE_MEMORY, embed_texts, nearest, open_memories
+from mitro.memory.recall import (
+    LANGUAGE_MEMORY,
+    embed_texts,
+    has_more_open,
+    nearest,
+    open_memories,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -110,6 +116,7 @@ async def _round(db: Database, sarvam: SarvamClient, reader_id: UUID) -> Result:
 
     error_code = "internal"
     try:
+        await _find_targets(db, sarvam, log, reader_id, batch)
         proposals = await _propose(sarvam, log, batch)
         drafts, rejected = _screen(proposals, batch)
         vectors = await embed_texts(sarvam, log, [draft.text for _, draft in drafts])
@@ -191,15 +198,36 @@ async def _claim(
         return "busy"
     if any(e.words for e in events.values()):
         await enforce_limits(conn, reader_id, sarvam, log, HOLD_MEMORY)
-    known = await open_memories(conn, reader_id, rows[0]["book_id"])
     return Batch(
         run_id=run["id"],
         book_id=rows[0]["book_id"],
         book_title=rows[0]["book_title"],
         events=events,
         languages=languages,
-        memories={f"M{i}": m for i, m in enumerate(known, start=1)},
+        memories={},
     )
+
+
+async def _find_targets(
+    db: Database, sarvam: SarvamClient, log: CallLog, reader_id: UUID, batch: Batch
+) -> None:
+    """The memories that these events can change. An old one about the same topic is one of them.
+
+    The vectors are paid for only when there are more memories than the prompt can hold.
+    """
+    if not any(e.words for e in batch.events.values()):
+        return
+    async with db.reader_tx(reader_id) as conn:
+        crowded = await has_more_open(conn, reader_id, batch.book_id)
+        known = [] if crowded else await open_memories(conn, reader_id, batch.book_id)
+    if crowded:
+        texts = [f"{e.words} {e.book_words[:300]}".strip() for e in batch.events.values()]
+        vectors = await embed_texts(sarvam, log, texts)
+        async with db.reader_tx(reader_id) as conn:
+            known = await open_memories(
+                conn, reader_id, batch.book_id, list(zip(texts, vectors, strict=True))
+            )
+    batch.memories = {f"M{i}": m for i, m in enumerate(known, start=1)}
 
 
 def _fitting(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:

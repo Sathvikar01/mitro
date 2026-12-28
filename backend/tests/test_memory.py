@@ -520,6 +520,137 @@ def test_an_update_keeps_the_older_version_and_both_pieces_of_evidence(
     ]
 
 
+def add_memories(
+    sql: Any, reader: Reader, book: str | None, event: str, *texts: str, hours: int = 1
+) -> None:
+    """Memories with a vector, that are newer than all others of this test."""
+    for text in texts:
+        sql(
+            "insert into memories (reader_id, kind, text, event_ids, book_id, embedding,"
+            " updated_at) values (%s, 'semantic', %s, array[%s::uuid], %s,"
+            " %s::extensions.vector, now() + make_interval(hours => %s))",
+            reader.id, text, event, book, str(conftest._vector(text)), hours,
+        )  # fmt: skip
+
+
+def shown(prompt: str) -> dict[str, str]:
+    """The memories of one prompt: text to reference."""
+    return {text: ref for ref, text in re.findall(r'<memory id="(M\d+)"[^>]*>(.*?)</', prompt)}
+
+
+UNRELATED = [f"Thinks that market day number {n} was too loud." for n in range(40)]
+
+
+@pytest.mark.parametrize("vectors", [True, False])
+def test_an_old_memory_about_the_topic_can_be_changed_behind_newer_ones(
+    reader: Reader,
+    sarvam: FakeSarvam,
+    book: str,
+    remembered: dict[str, Any],
+    sql: Any,
+    vectors: bool,
+) -> None:
+    event = remembered["evidence"][0]["event_id"]
+    add_memories(sql, reader, book, event, *UNRELATED)
+    if not vectors:
+        sarvam.fail["/v2/embeddings"] = httpx.Response(500)
+    calls = len(sarvam.calls("/v2/embeddings")), len(sarvam.calls(CHAT))
+    # The newest 30 do not hold it. It comes last in the list, because it is the oldest.
+    changed = "Now sees the lamp as a threat."
+    sarvam.chat = [block(changed, action="UPDATE M30", quote="The lamp is a threat")]
+    say(reader, "I was wrong. The lamp is a threat.", None, book)
+    assert catch_up(reader)["accepted"] == 1
+
+    known = shown(sarvam.prompts[-1])
+    assert len(known) == 30  # The prompt did not grow.
+    assert known["Sees the lamp as a promise."] == "M30"
+    assert [m["id"] for m in memories(reader, "superseded")] == [remembered["id"]]
+    assert changed in texts(reader)
+    # The cost of it: one more call for vectors, and no more calls of the model. A call that fails
+    # is tried twice.
+    after = len(sarvam.calls("/v2/embeddings")), len(sarvam.calls(CHAT))
+    assert after == (calls[0] + (2 if vectors else 4), calls[1] + 1)
+
+
+def test_a_repeated_claim_finds_its_old_memory_behind_newer_ones(
+    reader: Reader, sarvam: FakeSarvam, book: str, remembered: dict[str, Any], sql: Any
+) -> None:
+    add_memories(sql, reader, book, remembered["evidence"][0]["event_id"], *UNRELATED)
+    sarvam.chat = [block("Still sees the lamp as a promise.", action="UPDATE M30")]
+    say(reader, PROMISE, None, book)
+    catch_up(reader)
+    (new,) = [m for m in memories(reader) if "lamp" in m["text"]]
+    assert (new["supersedes_id"], len(new["evidence"])) == (remembered["id"], 2)
+
+
+def test_each_event_of_a_batch_finds_its_own_topic(
+    reader: Reader, sarvam: FakeSarvam, book: str, remembered: dict[str, Any], sql: Any
+) -> None:
+    """Many memories about one topic do not take the places of another topic."""
+    event = remembered["evidence"][0]["event_id"]
+    parrot = "Believes that the parrot understands Meera."
+    add_memories(sql, reader, book, event, parrot)
+    lamps = [f"Lamp thought number {n}: the lamp is a promise." for n in range(20)]
+    add_memories(sql, reader, book, event, *lamps, hours=2)
+    add_memories(sql, reader, book, event, *UNRELATED, hours=3)
+    sarvam.chat = ["NONE"]
+    say(reader, PROMISE, None, book)
+    say(reader, "The parrot only repeats its words.", None, book)
+    catch_up(reader)
+    known = shown(sarvam.prompts[-1])
+    assert parrot in known and len(known) == 30
+    # Half of the places stay for the newest memories.
+    assert sum(text in known for text in UNRELATED) >= 15
+
+
+def test_only_open_memories_of_this_book_up_to_the_place_can_be_changed(
+    reader: Reader, sarvam: FakeSarvam, book: str, remembered: dict[str, Any], sql: Any
+) -> None:
+    other = reader.import_story(STORY.replace("parrot", "mynah"))
+    event = remembered["evidence"][0]["event_id"]
+    elsewhere, closed, later, wish = (
+        "Sees the lamp of the other book as a promise.",
+        "The lamp was once a promise.",
+        "The lamp goes out in the end, like a promise.",
+        "Wants to hear about each lamp and promise.",
+    )
+    add_memories(sql, reader, other, event, elsewhere)
+    add_memories(sql, reader, book, event, closed)
+    add_memories(sql, reader, None, event, wish)
+    sql("update memories set status = 'retracted' where text = %s", closed)
+    last = reader.passages(book)[-1]
+    (far,) = sql(
+        "insert into reader_events (reader_id, event_type, author, book_id, passage_id, payload,"
+        " idempotency_key) values (%s, 'REFLECTION_RECORDED', 'reader', %s, %s, %s::jsonb, %s)"
+        " returning event_id",
+        reader.id, book, last["id"], json.dumps({"text": later}), uuid.uuid4().hex,
+    )  # fmt: skip
+    sql(
+        "insert into memory_runs (reader_id, prompt_version, events, status)"
+        " values (%s, 'test', 1, 'done')",
+        reader.id,
+    )
+    sql(
+        "insert into memory_checkpoints (event_id, reader_id, run_id)"
+        " select %s, reader_id, id from memory_runs where reader_id = %s limit 1",
+        far["event_id"], reader.id,
+    )  # fmt: skip
+    add_memories(sql, reader, book, str(far["event_id"]), later)
+    for crowd in ([], UNRELATED):  # With and without the search by topic.
+        add_memories(sql, reader, book, event, *crowd)
+        sql(
+            "update reading_progress set furthest_seq = 1, completed_at = null"
+            " where reader_id = %s and book_id = %s",
+            reader.id, book,
+        )  # fmt: skip
+        sarvam.chat = ["NONE"]
+        say(reader, PROMISE, None, book)
+        catch_up(reader)
+        known = shown(sarvam.prompts[-1])
+        assert {"Sees the lamp as a promise.", wish} <= set(known)
+        assert not {elsewhere, closed, later} & set(known)
+
+
 def test_the_reader_can_take_a_memory_back_in_a_reflection(
     reader: Reader, sarvam: FakeSarvam, book: str, remembered: dict[str, Any]
 ) -> None:

@@ -162,9 +162,12 @@ does not need new memories.
    second request finds the open run and stops. It does not pay for a model call.
    An event is never cut, because its end can take its start back. Long texts fill a batch earlier, and
    the others wait for the next one.
-2. **Propose.** One call, outside a transaction. Text of the reader is shown as quoted data. Answers
+2. **Find what can change.** The prompt has at most 30 memories. When the reader has more, half of the
+   places go to those that are closest to one of the events, by one cheap call for vectors or by rare
+   words. The other half goes to the newest ones.
+3. **Propose.** One call, outside a transaction. Text of the reader is shown as quoted data. Answers
    of the model are not in the input at all.
-3. **Check and commit.** One transaction writes the memories, the outcome of each proposal and the
+4. **Check and commit.** One transaction writes the memories, the outcome of each proposal and the
    checkpoint. When it fails, nothing is written and the events stay unread.
 
 After three failures in a row the system waits six hours before it pays again. A run that is older
