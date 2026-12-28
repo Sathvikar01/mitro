@@ -10,6 +10,8 @@ type Props = {
   passages: Passage[];
   marks: Map<string, Mark[]>;
   asked: Map<string, number>;
+  /** The paragraph where this reading session began. */
+  openedAt: number | null;
   /** The last passage of today's plan. */
   stopAfter: number | null;
   onMark: (id: string) => void;
@@ -21,15 +23,33 @@ export const ChapterText = memo(function ChapterText({
   passages,
   marks,
   asked,
+  openedAt,
   stopAfter,
   onMark,
   onAsked,
 }: Props) {
-  return passages.map((passage) => {
+  const text = passages.findIndex((passage) => passage.kind !== "heading");
+  return passages.map((passage, index) => {
     const count = asked.get(passage.id);
     return (
       <div key={passage.id} className="relative">
-        <PassageText passage={passage} marks={marks.get(passage.id) ?? []} onMark={onMark} />
+        {passage.seq === openedAt && index > 0 && (
+          <svg
+            viewBox="0 0 14 20"
+            className="text-sand-text absolute top-[0.34em] -left-4 w-2.5 fill-current sm:-left-6 sm:w-3"
+            role="img"
+            aria-label="You left off here"
+          >
+            <title>You left off here</title>
+            <path d="M1 2a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4z" />
+          </svg>
+        )}
+        <PassageText
+          passage={passage}
+          marks={marks.get(passage.id) ?? []}
+          starts={index === text && index > 0}
+          onMark={onMark}
+        />
         {count && (
           <button
             type="button"
@@ -59,52 +79,66 @@ function labelOf(mark: Mark, words: string, count: number): string {
   const label = `${mark.note ? "Your note on" : "Your highlight"}: ${words}`;
   return count > 1 ? `${label}. ${count} highlights share these words` : label;
 }
+/** "CHAPTER II." in front of the name of the chapter. It gets a line of its own. */
+const NUMBER = /^(?:chapter|book|part|canto|section)\s+[\divxlcdm]+[.:]?\s+(?=\S)/i;
 
 function PassageText({
   passage,
   marks,
+  starts,
   onMark,
 }: {
   passage: Passage;
   marks: Mark[];
+  /** The first text of the chapter. */
+  starts: boolean;
   onMark: (id: string) => void;
 }) {
-  const text = segments(passage.content, marks).map((segment, index) =>
-    segment.mark ? (
-      <mark
-        key={index}
-        className="mark"
-        data-note={segment.mark.note}
-        data-pending={segment.mark.pending}
-        {...(!segment.mark.pending && {
-          role: "button",
-          tabIndex: 0,
-          "aria-label": labelOf(segment.mark, segment.text, sharing(marks, segment.mark).length),
-          onClick: () => window.getSelection()?.isCollapsed && onMark(segment.mark!.id),
-          onKeyDown: (event: React.KeyboardEvent) => {
-            if (event.key !== "Enter" && event.key !== " ") return;
-            event.preventDefault(); // The space key also scrolls the page.
-            onMark(segment.mark!.id);
-          },
-        })}
-      >
-        {segment.text}
-      </mark>
-    ) : (
-      segment.text
-    ),
-  );
+  const words = (content: string, inside: Mark[]) =>
+    segments(content, inside).map((segment, index) =>
+      segment.mark ? (
+        <mark
+          key={index}
+          className="mark"
+          data-note={segment.mark.note}
+          data-pending={segment.mark.pending}
+          {...(!segment.mark.pending && {
+            role: "button",
+            tabIndex: 0,
+            "aria-label": labelOf(segment.mark, segment.text, sharing(inside, segment.mark).length),
+            onClick: () => window.getSelection()?.isCollapsed && onMark(segment.mark!.id),
+            onKeyDown: (event: React.KeyboardEvent) => {
+              if (event.key !== "Enter" && event.key !== " ") return;
+              event.preventDefault(); // The space key also scrolls the page.
+              onMark(segment.mark!.id);
+            },
+          })}
+        >
+          {segment.text}
+        </mark>
+      ) : (
+        segment.text
+      ),
+    );
   const data = { "data-passage": passage.id, "data-seq": passage.seq };
   if (passage.kind === "heading") {
+    const cut = NUMBER.exec(passage.content)?.[0].length ?? 0;
+    const after = marks.map((m) => ({ ...m, start: m.start - cut, end: m.end - cut }));
     return (
       <h2
         {...data}
-        className="mt-[1.6em] mb-[1.1em] text-[1.75em] leading-[1.15] font-[380] tracking-[-0.02em] first:mt-0"
+        className="mt-[0.4em] mb-[0.85em] text-[1.85em] leading-[1.1] font-[420] tracking-[-0.025em] sm:text-[2.25em]"
       >
-        {text}
+        {cut > 0 && (
+          <span className="text-voice mb-[1.1em] block font-sans text-[max(0.8125rem,0.31em)] leading-normal font-semibold tracking-[0.16em] uppercase">
+            {words(passage.content.slice(0, cut), marks)}
+          </span>
+        )}
+        {words(passage.content.slice(cut), after)}
       </h2>
     );
   }
+  const text = words(passage.content, marks);
   if (passage.kind === "break") {
     return (
       <p {...data} role="separator" className="text-soft text-center">
@@ -115,7 +149,9 @@ function PassageText({
   return (
     <p
       {...data}
-      className={passage.kind === "verse" ? "pl-[1.5em] whitespace-pre-line" : undefined}
+      className={
+        passage.kind === "verse" ? "pl-[1.5em] whitespace-pre-line" : starts ? "starts" : undefined
+      }
       // A very long paragraph is stored in parts. The later parts follow without a gap.
       style={(passage.source_location.part ?? 1) > 1 ? { marginTop: 0 } : undefined}
     >

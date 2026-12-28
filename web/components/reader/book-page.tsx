@@ -33,7 +33,12 @@ export function BookPage({
   const shown = data ?? books?.find((book) => book.id === bookId);
   const [open, setOpen] = useState(false);
   const ready = useCallback(() => setOpen(true), []);
-  if (error && !data) return <Problem message={messageOf(error)} onRetry={() => mutate()} />;
+  if (error && !data)
+    return (
+      <div className="mx-auto max-w-[40rem] px-6 pt-28">
+        <Problem message={messageOf(error)} onRetry={() => mutate()} />
+      </div>
+    );
   return (
     <>
       {shown ? (
@@ -48,7 +53,9 @@ export function BookPage({
           </div>
         </div>
       ) : (
-        <Loading label="Opening the book" />
+        <div className="mx-auto max-w-[40rem] px-6 pt-28">
+          <Loading label="Opening the book" form="page" />
+        </div>
       )}
       {data && <Reader book={data} at={at} again={again} onReady={ready} />}
     </>

@@ -19,7 +19,7 @@ export function StillWater() {
 export function MovingWater() {
   const [moves, setMoves] = useStored(KEY, 1);
   return (
-    <label className="mt-2 flex min-h-11 w-fit cursor-pointer items-center gap-2.5">
+    <label className="flex min-h-11 w-fit cursor-pointer items-center gap-2.5">
       <input
         type="checkbox"
         className="accent-voice size-4.5"

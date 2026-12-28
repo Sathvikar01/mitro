@@ -92,13 +92,16 @@ Telugu, Tamil, Malayalam, Marathi, Bengali, Gujarati, Punjabi and Odia are new s
   approximate. A plan that is made before a change of the pace keeps its stop.
 - The time zone is the one of Kolkata until the reader changes it. Settings offers the zone of the device
   one time in each browser. A reader who moves must change it there.
-- **Telegram is built and tested with a mocked bot. It has never sent a real message**, because there
-  is no bot token. No schedule runs. The same briefing and replies work in the app. The short messages
-  (away, week, end of a chapter, old highlight, finished book) exist only in Telegram.
-- **The story so far (`recap_v1.md`) has not run against a live model.** Its checks are tested with
-  written replies. How good, how long and how expensive the texts are is not measured. A book with many
-  chapters needs several requests, and each part that is written costs two to four calls.
-  A part that the end of the request stops does not count as a failed try, so only the daily limits stop it.
+- **Telegram ran on one computer only, not in the live app.** On 2026-12-28 the real bot linked a chat
+  and answered text, Kannada and one voice file, and sent one briefing with sound. The account was a test
+  account. Nobody recorded a voice note in Telegram. The live app has no bot token, and no schedule runs.
+  The same briefing and replies work in the app. The short messages (away, week, end of a chapter, old
+  highlight, finished book) exist only in Telegram, and no real one was sent.
+- **The story so far (`recap_v1.md`) ran against a live model for one book only**, on 2026-12-28. The
+  check refused each reply for one long chapter ("Alice", chapter 1): too long, or a wrong layout. The
+  recap then left the chapter out, and at last also without a notice. How good, how long and how
+  expensive the texts are is not measured. A book with many chapters needs several requests, and each
+  part that is written costs one or two calls.
 - The sentences of the messages, buttons and commands had no check by a native speaker in any Indian language.
 - "Not today", "pause for a week" and similar wishes are fixed patterns. A wording that they do not know
   is kept as a thought about the book. The reader can delete it on the History page.

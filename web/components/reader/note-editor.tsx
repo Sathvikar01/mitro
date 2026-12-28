@@ -83,7 +83,7 @@ export function NoteEditor({
           </nav>
         )}
         <div className="flex items-start gap-3">
-          <blockquote lang="en" className="font-book line-clamp-3 flex-1 text-lg">
+          <blockquote lang="en" className="font-book line-clamp-3 flex-1">
             <span className="mark">{highlight.quote}</span>
           </blockquote>
           <Button

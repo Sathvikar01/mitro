@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import useSWR from "swr";
 
 import { Button } from "@/components/ui/button";
-import { FIELD } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
 import { messageOf, send } from "@/lib/api";
 import { choices } from "@/lib/choices";
 import { LANGUAGES } from "@/lib/languages";
@@ -67,10 +67,9 @@ export function LanguageChoice({
       <label htmlFor={field} className={`block ${legendClassName || "mb-2 font-medium"}`}>
         {legend}
       </label>
-      <select
+      <Select
         ref={select}
         id={field}
-        className={`${FIELD} h-12 max-w-xs px-3.5`}
         value={me?.answer_language ?? "en"}
         disabled={!me}
         onChange={(event) => choose(event.target.value as Language)}
@@ -80,7 +79,7 @@ export function LanguageChoice({
             {l.id === "en" ? l.name : `${l.own} (${l.name})`}
           </option>
         ))}
-      </select>
+      </Select>
       <p role="status" className={`text-soft text-small ${state ? "mt-2" : ""}`}>
         {state === "saving" && "Saving…"}
         {state === "saved" && "Saved"}

@@ -1,7 +1,7 @@
 /** Two leaves of an open book. Together they are an M. */
 export function Logo({
   className = "h-6",
-  second = "var(--aqua)",
+  second = "var(--aqua-line)",
 }: {
   className?: string;
   second?: string;
@@ -14,16 +14,15 @@ export function Logo({
   );
 }
 
-export function Wordmark({ second }: { second?: string }) {
+/** On the water the second leaf is a lighter ink: aqua would go away there. */
+export function Wordmark({ water = false }: { water?: boolean }) {
   return (
-    <span className="group/brand flex items-center gap-2.5">
+    <span className="group/brand flex min-h-11 items-center gap-2.5">
       <Logo
-        second={second}
-        className="h-[1.2rem] transition-transform duration-500 ease-out group-hover/brand:scale-x-[0.72]"
+        second={water ? "color-mix(in srgb, currentColor 62%, transparent)" : undefined}
+        className="h-[1.48rem] transition-transform duration-500 ease-out group-hover/brand:scale-x-[0.72]"
       />
-      <span className="font-book text-[1.5rem] leading-none font-medium tracking-[-0.03em]">
-        Mitro
-      </span>
+      <span className="display text-[1.7rem] leading-none">Mitro</span>
     </span>
   );
 }

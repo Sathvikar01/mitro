@@ -91,7 +91,7 @@ export function SpeakButton({ voice, disabled }: { voice: Voice; disabled?: bool
   return (
     <Button
       type="button"
-      variant="quiet"
+      variant="outline"
       className="flex-1 sm:flex-none"
       disabled={disabled || voice.state === "starting"}
       onClick={voice.start}

@@ -6,6 +6,8 @@
     4. python -m scripts.setup_telegram start      # the webhook, the menu, a call every 15 minutes
        python -m scripts.setup_telegram stop       # takes both away again
 
+To try the bot on your own computer, without Vercel: scripts/run_telegram.py.
+
 No secret is printed. A reader still gets a message only after they linked their own chat.
 """
 
@@ -21,6 +23,7 @@ import httpx
 import psycopg
 
 from mitro.companion.replies import COMMANDS
+from mitro.companion.telegram import UPDATE_KINDS
 from mitro.languages import CODES
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -67,15 +70,19 @@ def main(action: str, url: str) -> None:
         "setWebhook",
         url=f"{url}/api/v1/telegram/webhook",
         secret_token=env["TELEGRAM_WEBHOOK_SECRET"],
-        allowed_updates=["message", "callback_query"],  # The second one is a press of a button.
+        allowed_updates=UPDATE_KINDS,
         drop_pending_updates=True,
     )
+    send_menu(bot)
+    print("Started. Link your own chat in Settings to try it.")
+
+
+def send_menu(bot: httpx.Client) -> None:
     for language in CODES:
         menu = [{"command": name, "description": w[language]} for name, w in COMMANDS.items()]
         # Without a language, the menu is for every reader who has another one.
         only = {} if language == "en" else {"language_code": language}
         _call(bot, "setMyCommands", commands=menu, **only)
-    print("Started. Link your own chat in Settings to try it.")
 
 
 def _call(bot: httpx.Client, method: str, **body: object) -> dict[str, str]:

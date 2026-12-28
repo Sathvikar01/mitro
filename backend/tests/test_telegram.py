@@ -30,6 +30,7 @@ from mitro.companion.replies import CHAT_ONLY, COMMANDS, choose_way
 from mitro.companion.telegram import Telegram, TelegramError, split_text
 from mitro.config import Settings
 from mitro.languages import CODES
+from scripts import run_telegram
 
 
 def refusal(status: int, words: str = "no", **more: Any) -> httpx.Response:
@@ -287,3 +288,49 @@ def test_books_is_a_command_of_the_chat_only(
     assert "/books" in telegram.text
     answer = send(reader, book, "/books")
     assert answer["kind"] == "help" and "/books" not in answer["text"]
+
+
+def bot(fake: FakeTelegram) -> Telegram:
+    settings = Settings(_env_file=None, telegram_bot_token=SecretStr("1:token"))
+    http = httpx.AsyncClient(transport=httpx.MockTransport(fake), base_url="https://t.test")
+    return Telegram(settings, http)
+
+
+def test_the_local_bot_takes_each_update_once_and_one_bad_update_does_not_stop_it(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    fake, seen = FakeTelegram(), []
+    found = [{"update_id": 8}, {"update_id": 9}]
+    fake.replies["getUpdates"] = [httpx.Response(200, json={"ok": True, "result": found})]
+
+    async def receive(db: Any, sarvam: Any, telegram: Any, update: dict[str, Any]) -> None:
+        seen.append(update["update_id"])
+        if update["update_id"] == 8:
+            raise ValueError("bad update")
+
+    monkeypatch.setattr(run_telegram, "receive", receive)
+    after = asyncio.run(run_telegram.poll(None, None, bot(fake), 7))  # type: ignore[arg-type]
+    assert (seen, after) == ([8, 9], 9)
+    asked = fake.calls[0][1]
+    assert asked["offset"] == 8  # This confirms number 7, so Telegram does not send it again.
+    assert asked["allowed_updates"] == ["message", "callback_query"]
+
+
+@pytest.mark.parametrize(("status", "words"), [(409, "webhook"), (401, "token")])
+def test_the_local_bot_stops_when_it_can_never_get_an_update(status: int, words: str) -> None:
+    fake = FakeTelegram()
+    fake.replies["getUpdates"] = [refusal(status)]
+    with pytest.raises(SystemExit, match=words):
+        asyncio.run(run_telegram.poll(None, None, bot(fake)))  # type: ignore[arg-type]
+
+
+def test_the_local_bot_rests_when_telegram_does_not_answer(monkeypatch: pytest.MonkeyPatch) -> None:
+    fake, slept = FakeTelegram(), []
+
+    async def nap(seconds: float) -> None:
+        slept.append(seconds)
+
+    monkeypatch.setattr(run_telegram.asyncio, "sleep", nap)
+    fake.replies["getUpdates"] = [refusal(502)]
+    assert asyncio.run(run_telegram.poll(None, None, bot(fake), 5)) == 5  # type: ignore[arg-type]
+    assert slept == [run_telegram.REST_SECONDS]

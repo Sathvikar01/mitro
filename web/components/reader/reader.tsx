@@ -14,7 +14,16 @@ import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import useSWR, { useSWRConfig } from "swr";
 
-import { AskIcon, BackIcon, CloseIcon, DownIcon, FocusIcon, JournalIcon } from "@/components/icons";
+import {
+  AskIcon,
+  BackIcon,
+  CloseIcon,
+  DownIcon,
+  FocusIcon,
+  HighlightIcon,
+  JournalIcon,
+  NoteIcon,
+} from "@/components/icons";
 import { Loading, Problem } from "@/components/loading";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
@@ -41,7 +50,7 @@ import { AnswerView } from "./answer-view";
 import { ChapterText } from "./chapter-text";
 import { Companion, type Preset } from "./companion";
 import { BookJournal } from "./book-journal";
-import { Contents } from "./contents";
+import { Contents, SearchIcon } from "./contents";
 import { Margin, type Note } from "./margin";
 import { NoteEditor } from "./note-editor";
 import { Reflection } from "./reflection";
@@ -81,6 +90,7 @@ export function Reader({
 }) {
   const [quiet, setQuiet] = useTab(`mitro:without-memory:${readerId()}:${book.id}`);
   const { sessionId, saving, place, moveTo } = useReading(book, quiet);
+  const [openedAt] = useState(book.current_seq);
   const [target, setTarget] = useState<Target>({
     seq: at ?? (again ? 1 : book.current_seq) ?? 1,
     flash: at !== null,
@@ -99,7 +109,7 @@ export function Reader({
   // "Only up to here", for a reader who went back in this book. The device keeps the choice.
   const [onlyHere, setOnlyHere] = useStored(`mitro:only-here:${readerId()}:${book.id}`, 0);
   const { cache, mutate: keep } = useSWRConfig();
-  const [contentsOpen, setContentsOpen] = useState(false);
+  const [contents, setContents] = useState<"chapters" | "search" | null>(null);
   const [journalOpen, setJournalOpen] = useState(false);
   const text = useRef<HTMLDivElement>(null);
   const here = useRef<{ id: string; seq: number } | null>(null);
@@ -275,7 +285,7 @@ export function Reader({
 
   const goTo = useCallback(
     (seq: number, passageId?: string, flash = true) => {
-      setContentsOpen(false);
+      setContents(null);
       setOrdinal(chapterOf(book, seq).ordinal);
       setTarget({ seq, flash });
       if (passageId) {
@@ -287,7 +297,7 @@ export function Reader({
   );
 
   async function openChapter(next: ChapterRef, movement: "read" | "jump") {
-    setContentsOpen(false);
+    setContents(null);
     setPanel(null);
     try {
       const path = `/books/${book.id}/chapters/${next.ordinal}`;
@@ -356,10 +366,22 @@ export function Reader({
   }
 
   const askHere = () => {
+    // A second press should return to a draft or recording, never replace it.
+    if (panel?.type === "ask" && desk.isConnected && !(open?.panel === panel.key && open.answer)) {
+      desk.scrollIntoView({ block: "nearest" });
+      (desk.querySelector("textarea") ?? desk.querySelector("button"))?.focus();
+      return;
+    }
     const at = here.current ?? passages[0];
     if (!at) return;
-    const key = crypto.randomUUID();
-    setPanel({ type: "ask", key, anchor: at.id, seq: at.seq, picked: null, preset: null });
+    setPanel({
+      type: "ask",
+      key: crypto.randomUUID(),
+      anchor: at.id,
+      seq: at.seq,
+      picked: null,
+      preset: null,
+    });
   };
 
   const readOnHere = () => {
@@ -437,7 +459,12 @@ export function Reader({
     [],
   );
 
-  if (error && !chapter) return <Problem message={messageOf(error)} onRetry={() => retry()} />;
+  if (error && !chapter)
+    return (
+      <div className="mx-auto max-w-[40rem] px-6 pt-28">
+        <Problem message={messageOf(error)} onRetry={() => retry()} />
+      </div>
+    );
 
   const furthest = place.furthest_seq ?? 1;
   const nextChapter = book.chapters.find((c) => c.ordinal === ordinal + 1);
@@ -449,6 +476,15 @@ export function Reader({
   const readingAt = Math.min(place.current_seq ?? 1, current.last_seq);
   const isLater = ({ question }: PastQuestion) =>
     onlyHere === 1 && question.furthest_seq > readingAt;
+  const inBook = percentRead(place.furthest_seq, book.passage_count);
+  const inChapter = Math.round(
+    100 *
+      Math.min(
+        1,
+        Math.max(0, (place.current_seq ?? 1) - current.first_seq) /
+          Math.max(1, current.last_seq - current.first_seq),
+      ),
+  );
 
   const panelContent = () => {
     if (!panel) return null;
@@ -501,9 +537,11 @@ export function Reader({
             <button
               type="button"
               onClick={() => openMark(h.id)}
-              className="hover:text-voice w-full text-left transition-colors"
+              className="border-sand hover:bg-leaf w-full rounded-r-lg border-l-2 px-4 py-2 text-left transition-colors"
             >
-              <span className="text-soft text-small block">Your note</span>
+              <span className="text-sand-text mb-1 flex items-center gap-2 text-sm font-medium">
+                <NoteIcon className="size-4" /> Your note
+              </span>
               <span lang={languageOf(h.note)} className="line-clamp-6 whitespace-pre-line">
                 {h.note}
               </span>
@@ -531,36 +569,71 @@ export function Reader({
       <h1 className="sr-only">{book.title}</h1>
       <header
         inert={focus}
-        className={`bg-paper sticky top-0 z-30 flex h-16 items-center gap-1 px-2 transition-[translate,opacity] duration-500 ease-out sm:px-4 ${focus ? "-translate-y-full opacity-0" : ""}`}
+        className={`bg-leaf sticky top-0 z-30 flex h-16 items-center gap-0.5 px-1.5 transition-[translate,opacity] duration-500 ease-out sm:gap-1 sm:px-4 lg:px-8 ${focus ? "-translate-y-full opacity-0" : ""}`}
       >
         <Link
           href="/library"
           aria-label="Library"
-          className={buttonVariants({ variant: "ghost", size: "icon", className: "text-current" })}
+          title="Back to library"
+          className={buttonVariants({ variant: "ghost", className: "px-3 text-sm text-current" })}
         >
           <BackIcon />
+          <span className="hidden md:inline">Library</span>
         </Link>
+        <span aria-hidden className="bg-rule mx-2 hidden h-7 w-px md:block" />
         <button
           type="button"
-          onClick={() => setContentsOpen(true)}
-          aria-label={`Chapters and search. Now: ${current.title}`}
-          className="hover:bg-wash flex h-11 min-w-0 items-center gap-1.5 rounded-lg px-2.5 transition-colors sm:px-3"
+          onClick={() => setContents("chapters")}
+          aria-label={`Chapters and search. ${book.title}, chapter ${ordinal} of ${book.chapter_count}, ${current.title}`}
+          aria-haspopup="dialog"
+          aria-expanded={contents === "chapters"}
+          title={`View chapters in ${book.title}`}
+          className="hover:bg-wash mr-auto flex h-13 min-w-0 flex-col justify-center rounded-lg px-1.5 text-left transition-colors sm:px-3"
         >
-          <span className="font-book truncate text-lg">{current.title}</span>
-          <DownIcon className="size-4.5" />
-        </button>
-        <span className="text-soft text-small ml-auto shrink-0 px-2 tabular-nums">
-          <span role="status" className="text-brick">
-            {saving === "failed" && "Place not saved"}
+          <span className="flex max-w-full items-center gap-1.5">
+            <span className="truncate text-sm leading-snug font-semibold sm:text-base">
+              {current.title}
+            </span>
+            <DownIcon className="size-4" />
           </span>
-          {saving !== "failed" && `${percentRead(furthest, book.passage_count)}% read`}
+          <span className="text-soft max-w-full truncate text-xs leading-relaxed sm:text-sm">
+            <span className="max-[23rem]:hidden">Chapter </span>
+            <span className="min-[23rem]:hidden">Ch. </span>
+            {ordinal} of {book.chapter_count}
+            <span className="hidden sm:inline">, {book.title}</span>
+            <span className="sm:hidden">, {inBook}% read</span>
+          </span>
+        </button>
+        <p
+          role="status"
+          className="text-brick bg-leaf absolute top-full left-2 rounded-b-lg px-3 text-sm not-empty:py-2"
+        >
+          {saving === "failed" && "Place not saved"}
+        </p>
+        <span className="text-soft shrink-0 px-3 text-sm tabular-nums max-sm:hidden">
+          <span className="hidden lg:inline">{inChapter}% of chapter, </span>
+          {inBook}% of book
         </span>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="text-current"
+          aria-label="Search this book"
+          aria-haspopup="dialog"
+          aria-expanded={contents === "search"}
+          title="Search this book"
+          onClick={() => setContents("search")}
+        >
+          <SearchIcon />
+        </Button>
+        <TextSettings />
         <Button
           ref={focusButton}
           variant="ghost"
           size="icon"
-          className="text-current max-[22rem]:hidden"
+          className="text-current"
           aria-label="Only the book"
+          title="Focus mode"
           onClick={() => {
             setPanel(null);
             setFocus(true);
@@ -577,15 +650,19 @@ export function Reader({
         >
           <JournalIcon />
         </Button>
-        <TextSettings />
-        <Button className="ml-1 hidden sm:inline-flex" onClick={askHere}>
+        <Button className="ml-2 hidden px-4 text-sm sm:inline-flex" onClick={askHere}>
           <AskIcon />
-          Ask
+          Ask Mitro
         </Button>
-        <span aria-hidden className="bg-rule absolute inset-x-0 bottom-0 h-px">
+        <span
+          role="progressbar"
+          aria-label="Chapter progress"
+          aria-valuenow={inChapter}
+          className="bg-rule absolute inset-x-0 bottom-0 h-0.5"
+        >
           <span
-            className="bg-aqua absolute inset-0 h-0.5 origin-left transition-transform duration-700 ease-out"
-            style={{ scale: `${percentRead(furthest, book.passage_count) / 100} 1` }}
+            className="bg-voice absolute inset-x-0 bottom-0 h-[3px] origin-left transition-[scale] duration-700 ease-out"
+            style={{ scale: `${inChapter / 100} 1` }}
           />
         </span>
         {quiet && (
@@ -602,66 +679,65 @@ export function Reader({
       {focus && (
         <Button
           autoFocus
-          variant="quiet"
+          variant="outline"
           size="icon"
           aria-label="Show the tools again"
-          className="fixed top-[max(0.75rem,env(safe-area-inset-top))] right-3 z-30 opacity-60 hover:opacity-100 focus-visible:opacity-100"
+          title="Exit focus mode (Esc)"
+          className="bg-paper fixed top-[max(0.75rem,env(safe-area-inset-top))] right-3 z-30"
           onClick={() => setFocus(false)}
         >
           <CloseIcon />
         </Button>
       )}
 
+      {/* The page and its margin stand together in the middle of the window. */}
       <div
+        style={page.style as CSSProperties}
         className={
           hasMargin
-            ? "mx-auto grid max-w-[88rem] grid-cols-[minmax(0,1fr)_23rem] gap-12 px-8"
-            : undefined
+            ? "grid grid-cols-[minmax(0,var(--reading-width))_23rem] justify-center gap-16 px-8"
+            : "mx-auto max-w-[calc(var(--reading-width)+3rem)] px-6"
         }
       >
-        <main
-          className={`min-h-[calc(100dvh-4rem)] px-6 pt-12 pb-36 sm:px-14 md:pt-20 ${hasMargin ? "pr-0! *:mr-0!" : ""}`}
-          style={page.style as CSSProperties}
-        >
+        <main className="min-h-[calc(100dvh-4rem)] min-w-0 pt-10 pb-36 md:pt-16">
           {kept !== null && (
             <div
               role="status"
               data-lower={quiet || undefined}
-              className="bg-wash rise sticky top-18 z-20 mx-auto mb-8 flex max-w-[36rem] flex-wrap items-center gap-x-5 rounded-lg px-5 py-2 data-lower:top-28"
+              className="bg-leaf rise sticky top-18 z-20 mb-8 rounded-lg px-4 pt-3 pb-1 shadow-(--lift) data-lower:top-28"
             >
-              <span>Your place in the book is kept.</span>
-              <button
-                type="button"
-                className="min-h-11 font-medium underline decoration-1 underline-offset-4"
-                onClick={() => {
-                  setKept(null);
-                  goTo(kept, undefined, false);
-                }}
-              >
-                Go to your place
-              </button>
-              <button
-                type="button"
-                className="min-h-11 font-medium underline decoration-1 underline-offset-4"
-                onClick={readOnHere}
-              >
-                Read on from here
-              </button>
+              <p>Your place in the book is kept.</p>
+              <div className="-ml-3 flex flex-wrap">
+                <Button
+                  variant="ghost"
+                  className="text-ink px-3"
+                  onClick={() => {
+                    setKept(null);
+                    goTo(kept, undefined, false);
+                  }}
+                >
+                  Go to your place
+                </Button>
+                <Button variant="ghost" className="text-ink px-3" onClick={readOnHere}>
+                  Read on from here
+                </Button>
+              </div>
             </div>
           )}
           {chapter ? (
             <>
-              <div ref={text} lang="en" className="book-text mx-auto max-w-(--reading-width)">
+              <div ref={text} lang="en" className="book-text">
                 <ChapterText
                   passages={passages}
                   marks={marks}
                   asked={asked}
+                  openedAt={focus ? null : openedAt}
                   stopAfter={stopAfter}
                   onMark={openMark}
                   onAsked={openPast}
                 />
               </div>
-              <footer className="mx-auto mt-24 max-w-[36rem]">
+              <footer className="border-rule mt-20 border-t pt-10">
                 <Reflection
                   key={chapter.id}
                   bookId={book.id}
@@ -692,10 +768,24 @@ export function Reader({
               </footer>
             </>
           ) : (
-            <Loading label="Opening the chapter" />
+            <Loading label="Opening the chapter" form="page" />
           )}
         </main>
-        {hasMargin && <Margin notes={notes} active={panel?.key ?? null} text={text} />}
+        {hasMargin &&
+          (notes.length ? (
+            <Margin notes={notes} active={panel?.key ?? null} text={text} />
+          ) : (
+            chapter && (
+              <aside className="border-rule sticky top-32 mt-16 max-w-72 self-start border-l pl-6">
+                <p className="text-voice flex items-center gap-2 text-sm font-medium">
+                  <HighlightIcon className="size-4" /> Reading tools
+                </p>
+                <p className="text-soft mt-2 text-sm leading-relaxed text-pretty">
+                  Select text to highlight, take notes, translate or ask for an explanation.
+                </p>
+              </aside>
+            )
+          ))}
       </div>
 
       {panel?.type === "ask" &&
@@ -730,8 +820,8 @@ export function Reader({
         book={book}
         current={ordinal}
         furthest={furthest}
-        open={contentsOpen}
-        onOpenChange={setContentsOpen}
+        mode={contents}
+        onClose={() => setContents(null)}
         onChapter={(next) => openChapter(next, "jump")}
         onPassage={(seq) => goTo(seq)}
       />
@@ -757,7 +847,7 @@ export function Reader({
         }}
       />
 
-      <AskPill hidden={focus} onClick={askHere} />
+      <AskBar hidden={focus} onClick={askHere} />
       <Sheet open={!hasMargin && panel !== null} onOpenChange={(open) => !open && setPanel(null)}>
         <SheetContent side={tablet ? "right" : "bottom"} showCloseButton={panel?.type === "past"}>
           <SheetTitle className="sr-only">
@@ -784,8 +874,11 @@ function Desk({ element }: { element: HTMLElement }) {
   return <div ref={place} />;
 }
 
-/** On a phone, the way to a question. It goes down while the reader reads on, off the words. */
-function AskPill({ hidden, onClick }: { hidden: boolean; onClick: () => void }) {
+/**
+ * On a phone, the way to a question. It is a bar with a ground of its own, so no words stand behind
+ * it, and it goes down while the reader reads on.
+ */
+function AskBar({ hidden, onClick }: { hidden: boolean; onClick: () => void }) {
   const [away, setAway] = useState(false);
   useEffect(() => {
     let from = window.scrollY;
@@ -793,6 +886,7 @@ function AskPill({ hidden, onClick }: { hidden: boolean; onClick: () => void }) 
       const by = window.scrollY - from;
       if (Math.abs(by) < 12) return;
       from = window.scrollY;
+      if (Math.abs(by) > window.innerHeight / 2) return setAway(false); // A jump is not reading.
       const end = from + window.innerHeight > document.documentElement.scrollHeight - 80;
       setAway(by > 0 && !end);
     };
@@ -800,15 +894,18 @@ function AskPill({ hidden, onClick }: { hidden: boolean; onClick: () => void }) 
     return () => window.removeEventListener("scroll", look);
   }, []);
   return (
-    <Button
-      onClick={onClick}
-      size="lg"
+    <div
       inert={hidden}
-      className={`fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-20 rounded-full px-6 shadow-(--lift) transition-[translate,background-color] duration-500 ease-out focus-visible:translate-y-0 sm:hidden ${hidden || away ? "translate-y-28" : ""}`}
+      className={`bg-leaf border-rule fixed inset-x-0 bottom-0 z-20 flex items-center justify-between gap-3 border-t px-4 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] transition-[translate] duration-500 ease-out has-focus-visible:translate-y-0 sm:hidden ${hidden || away ? "translate-y-full" : ""}`}
     >
-      <AskIcon />
-      Ask
-    </Button>
+      <p className="text-soft text-xs leading-snug text-pretty">
+        Select text to highlight, explain or translate.
+      </p>
+      <Button className="px-4 text-sm" onClick={onClick}>
+        <AskIcon />
+        Ask Mitro
+      </Button>
+    </div>
   );
 }
 
@@ -866,17 +963,21 @@ function PastAnswer({
   }
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className="group w-full text-left">
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="group border-aqua-line hover:bg-leaf w-full rounded-r-lg border-l-2 px-4 py-2 text-left transition-colors"
+      >
+        <span className="text-voice mb-1 flex items-center gap-2 text-sm font-medium">
+          <AskIcon className="size-4" /> Mitro <DownIcon className="ml-auto size-4" />
+        </span>
         <span
           lang={languageOf(question.question)}
           className="block group-hover:underline group-hover:underline-offset-4"
         >
           {question.question}
         </span>
-        <span
-          lang={explanation.answer_language}
-          className="font-book text-voice mt-1 line-clamp-3 text-lg"
-        >
+        <span lang={explanation.answer_language} className="font-book text-voice mt-1 line-clamp-3">
           {explanation.answer}
         </span>
       </button>

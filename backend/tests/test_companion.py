@@ -973,6 +973,7 @@ def test_a_due_briefing_is_sent_once(
     ("failure", "status", "again"),
     [
         (httpx.ConnectError("no"), "failed", 1),
+        (httpx.ConnectTimeout("slow"), "failed", 1),  # Nothing was sent here either.
         (httpx.Response(429, json={"ok": False}), "failed", 1),
         # Telegram may have it. A second message is worse than none.
         (httpx.ReadTimeout("late"), "unknown", 0),

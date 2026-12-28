@@ -1,14 +1,20 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { type ComponentProps, type ReactNode, useEffect } from "react";
 
 import { useAccount } from "@/lib/account";
 
 import { Loading } from "./loading";
 
 /** The API checks every request. This only sends signed-out readers to the right page. */
-export function RequireReader({ children }: { children: React.ReactNode }) {
+export function RequireReader({
+  children,
+  form,
+}: {
+  children: ReactNode;
+  form?: ComponentProps<typeof Loading>["form"];
+}) {
   const account = useAccount();
   const router = useRouter();
   const path = usePathname();
@@ -20,5 +26,5 @@ export function RequireReader({ children }: { children: React.ReactNode }) {
     const next = path + search + (/^#[\w-]+$/.test(hash) ? hash : "");
     router.replace(`/sign-in?next=${encodeURIComponent(next)}`);
   }, [account.status, path, router]);
-  return account.status === "in" ? children : <Loading label="Opening your books" />;
+  return account.status === "in" ? children : <Loading label="Opening Mitro" form={form} />;
 }

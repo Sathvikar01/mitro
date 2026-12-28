@@ -2,9 +2,11 @@
 
 import { type ReactNode, type RefObject, useLayoutEffect, useRef, useState } from "react";
 
-import { type MarginItem, placeNotes } from "@/lib/margin";
+import { liftFor, type MarginItem, placeNotes } from "@/lib/margin";
 
 export type Note = { key: string; passageId: string; content: ReactNode };
+
+const HEADER = 80; // The header of the reader, and some air.
 
 /** Notes stand beside the passage they belong to, like notes in the margin of a paper book. */
 export function Margin({
@@ -18,6 +20,8 @@ export function Margin({
 }) {
   const margin = useRef<HTMLElement>(null);
   const [tops, setTops] = useState<Map<string, number>>(new Map());
+  // An answer is longer than its question. Then the open note goes up, and it stays up.
+  const lift = useRef<{ key: string | null; by: number }>({ key: null, by: 0 });
 
   useLayoutEffect(() => {
     const box = margin.current;
@@ -29,11 +33,18 @@ export function Margin({
       for (const element of box.querySelectorAll<HTMLElement>("[data-note]")) {
         const passage = book.querySelector(`[data-passage="${element.dataset.anchor}"]`);
         if (!passage) continue;
-        items.push({
-          key: element.dataset.note!,
-          want: passage.getBoundingClientRect().top - zero,
-          height: element.offsetHeight,
-        });
+        const { top, bottom } = passage.getBoundingClientRect();
+        const key = element.dataset.note!;
+        const height = element.offsetHeight;
+        let want = top - zero;
+        if (key === active) {
+          if (lift.current.key !== key) lift.current = { key, by: 0 };
+          const view = { top: HEADER, bottom: window.innerHeight - 16 };
+          if (top < view.bottom && bottom > view.top)
+            lift.current.by += liftFor(top - lift.current.by, height, view);
+          want -= lift.current.by;
+        }
+        items.push({ key, want, height });
       }
       const next = placeNotes(items, active);
       setTops((old) =>

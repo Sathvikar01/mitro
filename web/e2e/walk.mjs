@@ -505,7 +505,7 @@ async function companion() {
   await step("companion: the library fits four screens", () => fits("today"));
   await step("companion: the connections page fits four screens", async () => {
     await page.goto("/connections");
-    await page.getByRole("heading", { name: "Connections", level: 1 }).waitFor();
+    await page.getByRole("heading", { name: "Connections", level: 2 }).waitFor();
     await page.waitForTimeout(800);
     await fits("connections");
   });

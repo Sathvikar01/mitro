@@ -12,11 +12,11 @@ that fits.
 
 **Live:** https://mitro-reads.vercel.app
 
-![The home page: the book you read, and the briefing of the day](docs/design/after/today-1440.png)
+![The home page: the book you read, and the briefing of the day](docs/screenshots/today.png)
 
-![The reader](docs/design/after/reader-1440.png)
+![The reader](docs/screenshots/reader.png)
 
-![The journal of what Mitro remembers](docs/design/after/memory-1440.png)
+![The journal of what Mitro remembers](docs/screenshots/journal.png)
 
 [The design and its reasons](docs/design/DESIGN.md)
 
@@ -72,6 +72,13 @@ the Supabase CLI and a Sarvam API key.
    ```bash
    cd backend && uv run python -m mitro      # http://127.0.0.1:8000/api/v1/docs
    cd web && pnpm install && pnpm dev               # http://localhost:3000
+   ```
+
+4. Optional: the Telegram bot. The four values and the steps are at the top of
+   `backend/scripts/run_telegram.py`. It needs no public address:
+
+   ```bash
+   cd backend && uv run python -m scripts.run_telegram
    ```
 
 ## Test

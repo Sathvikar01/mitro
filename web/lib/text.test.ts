@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
 
-import { type Mark, pickedText, segments, sharing, trimmed, wordsAt } from "./text";
+import { type Mark, apostrophes, pickedText, segments, sharing, trimmed, wordsAt } from "./text";
 import type { Passage } from "./types";
 
 const mark = (id: string, start: number, end: number) => ({ id, start, end, note: false });
@@ -146,5 +146,12 @@ describe("pickedText", () => {
         ids.map((id) => passage(id, "text")),
       ),
     ).toBeNull();
+  });
+});
+
+describe("apostrophes", () => {
+  it("prints the mark of a typewriter as a book does, only inside a word", () => {
+    expect(apostrophes("Alice's Adventures")).toBe("Alice’s Adventures");
+    expect(apostrophes("'Tis the L'Étranger of ’26")).toBe("'Tis the L’Étranger of ’26");
   });
 });

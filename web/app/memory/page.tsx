@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
-import { Band } from "@/components/band";
+import { JournalTabs } from "@/components/journal-tabs";
+import { PageHead } from "@/components/page-head";
 import { RequireReader } from "@/components/require-reader";
 import { Page } from "@/components/site-header";
 import { COLUMN } from "@/lib/column";
@@ -12,13 +13,11 @@ export const metadata: Metadata = { title: "Journal" };
 export default async function JournalPage({ searchParams }: PageProps<"/memory">) {
   const { book } = await searchParams;
   return (
-    <Page water>
-      <Band title="Journal">
-        What Mitro keeps from your own words, to answer you better. Every page is yours to correct
-        or delete.
-      </Band>
-      <div className={`${COLUMN} pt-10 md:pt-14`}>
-        <RequireReader>
+    <Page>
+      <PageHead title="Journal" />
+      <JournalTabs />
+      <div className={`${COLUMN} pt-6 md:pt-8`}>
+        <RequireReader form="list">
           <MemoryCenter about={typeof book === "string" ? book : ""} />
         </RequireReader>
       </div>

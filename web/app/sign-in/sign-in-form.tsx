@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import { LoadingIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -10,6 +12,12 @@ import { useAccount } from "@/lib/account";
 import { supabase } from "@/lib/supabase";
 
 const MAIL_ENABLED = process.env.NEXT_PUBLIC_MAIL_ENABLED === "true";
+
+/** An account with sample data that anyone can open. Set both only where this account exists. */
+const DEMO = {
+  email: process.env.NEXT_PUBLIC_DEMO_EMAIL ?? "",
+  password: process.env.NEXT_PUBLIC_DEMO_PASSWORD ?? "",
+};
 
 const PROBLEMS: Record<string, string> = {
   invalid_credentials: "The email or the password is not correct.",
@@ -19,10 +27,11 @@ const PROBLEMS: Record<string, string> = {
   email_address_invalid: "Check the email address.",
 };
 
-export function SignInForm({ next, isNew }: { next: string; isNew: boolean }) {
+export function SignInForm({ next, isNew: creating }: { next: string; isNew: boolean }) {
   const account = useAccount();
   const router = useRouter();
-  const [creating, setCreating] = useState(isNew);
+  const [visible, setVisible] = useState(false);
+  const [confirmation, setConfirmation] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 
@@ -30,14 +39,10 @@ export function SignInForm({ next, isNew }: { next: string; isNew: boolean }) {
     if (account.status === "in") router.replace(next);
   }, [account.status, next, router]);
 
-  async function submit(form: FormData) {
+  async function submit(credentials: { email: string; password: string }) {
     setBusy(true);
     setProblem(null);
-    const credentials = {
-      email: String(form.get("email")).trim(),
-      password: String(form.get("password")),
-    };
-    const { error } = creating
+    const { data, error } = creating
       ? await supabase.auth.signUp(credentials)
       : await supabase.auth.signInWithPassword(credentials);
     if (error) {
@@ -45,41 +50,74 @@ export function SignInForm({ next, isNew }: { next: string; isNew: boolean }) {
         PROBLEMS[error.code ?? ""] ?? "Sign-in did not work. Check your connection and try again.",
       );
       setBusy(false);
+    } else if (creating && !data.session) {
+      setConfirmation(true);
+      setBusy(false);
     }
   }
 
   const action = creating ? "Create account" : "Sign in";
+  const demo = !creating && DEMO.email && DEMO.password;
   return (
     <>
-      <h1 key={action} className="display text-page">
-        <span className="line">
-          <span>{action}</span>
-        </span>
-      </h1>
+      <h1 className="display text-[2.5rem] leading-tight">{action}</h1>
+      {demo && <Demo busy={busy} onOpen={() => void submit(DEMO)} />}
+
       {/* "post": a click before the script is ready must not put the password in the address. */}
       <form
         method="post"
-        className="mt-8 space-y-5"
+        className="mt-7 space-y-5"
+        onChange={() => {
+          setProblem(null);
+          setConfirmation(false);
+        }}
         onSubmit={(event) => {
           event.preventDefault();
-          void submit(new FormData(event.currentTarget));
+          const form = new FormData(event.currentTarget);
+          void submit({
+            email: String(form.get("email")).trim(),
+            password: String(form.get("password")),
+          });
         }}
       >
         <div className="space-y-2">
           <Label htmlFor="email">Email</Label>
-          <Input id="email" name="email" type="email" autoComplete="email" required />
+          <Input
+            id="email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            placeholder="you@example.com"
+            autoCapitalize="none"
+            spellCheck={false}
+            required
+          />
         </div>
         <div className="space-y-2">
           <Label htmlFor="password">Password</Label>
-          <Input
-            id="password"
-            name="password"
-            type="password"
-            minLength={8}
-            autoComplete={creating ? "new-password" : "current-password"}
-            aria-describedby={creating ? "password-help" : undefined}
-            required
-          />
+          <div className="relative">
+            <Input
+              id="password"
+              name="password"
+              type={visible ? "text" : "password"}
+              minLength={8}
+              autoComplete={creating ? "new-password" : "current-password"}
+              aria-describedby={creating ? "password-help" : undefined}
+              className="pr-18"
+              spellCheck={false}
+              autoCapitalize="none"
+              required
+            />
+            <button
+              type="button"
+              aria-controls="password"
+              onClick={() => setVisible(!visible)}
+              className="text-voice absolute inset-y-0.5 right-1 min-w-15 rounded-md px-2 text-sm font-medium hover:underline"
+            >
+              {visible ? "Hide" : "Show"}
+              <span className="sr-only"> password</span>
+            </button>
+          </div>
           {creating && (
             <p id="password-help" className="text-soft text-small">
               8 characters or more.
@@ -87,36 +125,65 @@ export function SignInForm({ next, isNew }: { next: string; isNew: boolean }) {
           )}
         </div>
         {problem && (
-          <p role="alert" className="text-brick">
+          <p role="alert" className="text-brick bg-brick/5 text-small rounded-lg px-3 py-2">
             {problem}
           </p>
         )}
-        <Button type="submit" size="lg" disabled={busy} className="w-full">
-          {busy ? "One moment…" : action}
+        {confirmation && (
+          <p role="status" className="text-voice bg-wash rounded-lg p-3">
+            Check your email for a confirmation link before signing in.
+          </p>
+        )}
+        <Button
+          type="submit"
+          size="lg"
+          variant={demo ? "outline" : "default"}
+          disabled={busy || confirmation}
+          className="w-full"
+        >
+          {busy && <LoadingIcon />}
+          {busy ? (creating ? "Creating account…" : "Signing in…") : action}
         </Button>
       </form>
       {!creating && <Forgot />}
-      <p className="mt-5">
-        {creating ? "You have an account?" : "New to Mitro?"}{" "}
-        <button
-          type="button"
-          className="link tap"
-          onClick={() => {
-            setCreating(!creating);
-            setProblem(null);
-          }}
+      <div className="border-rule text-small mt-5 flex flex-wrap items-center justify-center gap-x-2 border-t pt-3">
+        <p className="text-soft">{creating ? "Already have an account?" : "New to Mitro?"}</p>
+        <Link
+          href={{ pathname: "/sign-in", query: creating ? { next } : { new: "1", next } }}
+          replace
+          className="link inline-flex min-h-11 items-center font-medium"
         >
           {creating ? "Sign in" : "Create account"}
-        </button>
-      </p>
+        </Link>
+      </div>
       {creating && (
-        <p className="text-soft text-small mt-6 text-pretty">
-          Mitro saves your place, highlights, notes and questions, so that you can return to them.
-          Your questions and voice recordings go to Sarvam AI to make the answer. We keep the text
-          of a voice question, not the recording.
+        <p className="text-soft mt-3 text-sm leading-relaxed text-pretty">
+          Mitro saves your progress, notes, highlights and questions. Sarvam AI processes questions
+          and audio. Mitro keeps transcripts only for voice questions.
         </p>
       )}
     </>
+  );
+}
+
+/** The credentials stand in plain sight, for a visitor who wants to type them on another device. */
+function Demo({ busy, onOpen }: { busy: boolean; onOpen: () => void }) {
+  return (
+    <section aria-labelledby="demo-account" className="bg-wash mt-6 rounded-xl p-4 sm:p-5">
+      <h2 id="demo-account" className="text-lead font-medium">
+        Demo account
+      </h2>
+      <p className="text-soft text-small">Opens with sample books, notes and history.</p>
+      <dl className="mt-3 grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1">
+        <dt className="text-soft">Email</dt>
+        <dd className="font-medium break-all select-all">{DEMO.email}</dd>
+        <dt className="text-soft">Password</dt>
+        <dd className="font-medium break-all select-all">{DEMO.password}</dd>
+      </dl>
+      <Button type="button" size="lg" disabled={busy} className="mt-4 w-full" onClick={onOpen}>
+        Try demo
+      </Button>
+    </section>
   );
 }
 
@@ -128,7 +195,7 @@ function Forgot() {
   async function reset() {
     if (!MAIL_ENABLED) {
       setMessage(
-        "Reset by email is not available yet. If you are signed in on another device, you can still read there. To change a password, you need the current one.",
+        "Email reset is unavailable. If you’re signed in on another device, change your password in Settings using your current password.",
       );
       return;
     }
@@ -147,11 +214,17 @@ function Forgot() {
   }
 
   return (
-    <div className="mt-6">
-      <button type="button" disabled={busy} className="link tap" onClick={reset}>
-        Forgot password?
-      </button>
-      <p role="status" className="text-soft text-small mt-1 text-pretty">
+    <div className="mt-1">
+      <Button
+        type="button"
+        variant="ghost"
+        disabled={busy}
+        className="mx-auto flex text-sm"
+        onClick={reset}
+      >
+        {busy ? "Sending link…" : "Forgot password?"}
+      </Button>
+      <p role="status" className="text-soft text-small text-pretty">
         {message}
       </p>
     </div>

@@ -145,6 +145,20 @@ export function briefingFor({ reader, book, place, plan, chapterAt }) {
   };
 }
 
+// What a model would write for each chapter, up to the place where the sample reader stopped.
+const RECAPS = {
+  "Down the Rabbit-Hole":
+    "Alice follows a White Rabbit with a watch down a deep hole and lands in a hall of locked doors. A golden key opens the smallest one, onto a garden she is too big to reach. She drinks from a bottle and shrinks, but the key is still up on the glass table. Then she finds a small cake and eats it.",
+  "The Pool of Tears":
+    "Alice grows more than nine feet tall. She can only look at the garden with one eye, and she cries until there is a pool around her. The Rabbit comes back, takes fright, and drops his gloves and fan. Alice picks them up and asks herself whether she is still the same girl.",
+  "Chapter One":
+    "Bimala remembers her mother, whose dark face had a beauty of its own. As a child she was angry that she looked like her. She is married into a Rajah’s house, to a man who is not the prince she had imagined, and she thinks about how devotion can be beautiful in itself.",
+  "The Oil Seller":
+    "Every evening an oil seller lights one lamp more than he has sold, and tells nobody why. On the seventh evening a child counts the lamps and asks for the one left over. He gives it to her with a saucer, which she must bring back in the morning.",
+  "The Steps":
+    "The child takes the lamp to the river steps and leaves it beside a loose stone that her father had complained about. People see the stone and step round it. In the morning the saucer comes back with two ripe guavas on it.",
+};
+
 /** The first request writes only the newest chapter, so that the page shows how to get the rest. */
 export function recapFor(reader, book, place) {
   const read = book.chapters.filter((c) => c.first_seq <= place.furthest_seq);
@@ -153,13 +167,14 @@ export function recapFor(reader, book, place) {
   return {
     book_id: book.id,
     book_title: book.title,
-    language: reader.language,
+    language: "en", // The recaps exist only in English.
     chapters: chapters.map((chapter) => {
       const passage = chapter.passages.find((p) => p.kind !== "heading") ?? chapter.passages[0];
       return {
         chapter: chapter.ordinal,
         title: chapter.title,
-        text: `This mocked text tells what happens in ${chapter.title}, up to your page.`,
+        text:
+          RECAPS[chapter.title] ?? `You are reading ${chapter.title}. There is no sample recap.`,
         quotes: [{ seq: passage.seq, quote: passage.content.split(" ").slice(0, 12).join(" ") }],
       };
     }),

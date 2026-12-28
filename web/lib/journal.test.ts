@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
 
-import { byDay, historyPath, journal, lasted } from "./journal";
+import { byDay, historyPath, journal, lasted, matchesEntry } from "./journal";
+import { searchable } from "./search";
 import type { History, ReadingSession } from "./types";
 
 const session = (id: string, started_at: string, ended_at: string | null) =>
@@ -50,4 +51,16 @@ it("asks the server for one type and for the page after a mark", () => {
 it("uses the last activity for a session without an end", () => {
   expect(lasted(history.sessions[0])).toBe("20 minutes");
   expect(lasted(session("s2", "2026-12-24T05:00:00Z", null))).toBe("less than a minute");
+});
+
+it("finds the title or chapter, ignoring case and curly apostrophes", () => {
+  const entry = journal([history]).find((entry) => entry.type === "session");
+  if (!entry || entry.type !== "session") throw new Error("Missing session");
+  const test = {
+    ...entry,
+    item: { ...entry.item, book_title: "Alice’s Adventures", start_chapter: "The Pool of Tears" },
+  };
+  expect(matchesEntry(test, searchable("ALICE'S"))).toBe(true);
+  expect(matchesEntry(test, "pool")).toBe(true);
+  expect(matchesEntry(test, "s1")).toBe(false);
 });

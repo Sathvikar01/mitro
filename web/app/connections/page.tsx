@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
-import { Band } from "@/components/band";
+import { JournalTabs } from "@/components/journal-tabs";
+import { PageHead } from "@/components/page-head";
 import { RequireReader } from "@/components/require-reader";
 import { Page } from "@/components/site-header";
 import { COLUMN } from "@/lib/column";
@@ -11,13 +12,15 @@ export const metadata: Metadata = { title: "Connections" };
 
 export default function ConnectionsPage() {
   return (
-    <Page water>
-      <Band title="Connections">
-        An experiment. Mitro looks for the same human situation in two of your books, only in pages
-        that you have read. The rest is a guess, and you can remove it.
-      </Band>
-      <div className={`${COLUMN} pt-10 md:pt-14`}>
-        <RequireReader>
+    <Page>
+      <PageHead title="Journal" />
+      <JournalTabs />
+      <div className={`${COLUMN} pt-6 md:pt-8`}>
+        <RequireReader form="list">
+          <h2 className="sr-only">Connections</h2>
+          <p className="text-soft max-w-[65ch] text-pretty">
+            Passages from two of your books that Mitro thinks belong together. It can be wrong.
+          </p>
           <Connections />
         </RequireReader>
       </div>

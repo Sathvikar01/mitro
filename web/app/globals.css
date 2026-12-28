@@ -3,37 +3,40 @@
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
+/* On the water itself, and not on a sheet of paper that lies on it. */
+@custom-variant wet (&:is(.on-water *):not(.dry *));
 
-/*
- * Aqua Splash (PANTONE 14-4812) leads. The book is ink. Mitro speaks in deep teal. Aqua belongs to
- * the reader: their place, their marks, and the water that every book floats on. Sand is time.
- * docs/design/DESIGN.md has the contrast of each pair.
- */
+/* Aqua Splash (#85ced1) is the water, the reader’s marks and their choices. Sand is time. */
 :root {
-  --paper: #f7f8f5;
+  --paper: #f5f8f8;
   --leaf: #ffffff;
-  --ink: #192b2a;
-  --soft: #536664;
-  --rule: #d5dcd8;
-  --field: #7d8f8c;
-  --teal: #163d3c;
+  --ink: #192b2c;
+  --soft: #536666;
+  --rule: #d3dcdc;
+  --field: #7c8f8f;
+  --teal: #163d3e;
   --on-teal: #ffffff;
-  --voice: #1d5653;
-  --wash: #dcefeb;
-  --aqua: #80d1cf;
-  --mark: #c4e9e6;
+  --voice: #1c5558;
+  --wash: #dbefef;
+  --aqua: #85ced1;
+  --on-aqua: #143031;
+  --aqua-line: #3e9498;
+  --mark: #c3e9ea;
   --sand: #b7a58a;
   --sand-text: #705f45;
   --brick: #9a3b2e;
   --on-brick: #ffffff;
-  --water: #80d1cf;
-  --water-lo: #6cc5c3;
-  --water-hi: #c8efec;
-  --on-water: #192b2a;
+  --water: #85ced1;
+  --water-lo: #80cbce;
+  --water-hi: #c7eff0;
+  --chosen: var(--aqua);
+  --on-water: #192b2c;
+  --quiet-on-water: #446e6f;
   --lift: 0 18px 40px -18px rgb(22 61 60 / 0.35);
 
   --out: cubic-bezier(0.16, 1, 0.3, 1);
   --swing: cubic-bezier(0.65, 0, 0.2, 1);
+  --quiet-bar: var(--field);
 }
 
 /* Not "sepia": Tailwind has a filter with that name. */
@@ -44,42 +47,46 @@
   --soft: #675946;
   --rule: #dbcfb8;
   --field: #8f7f66;
-  --teal: #1f4644;
-  --voice: #1f514e;
+  --teal: #1e4647;
+  --voice: #1e5153;
   --wash: #dce3d3;
-  --aqua: #6fbdb8;
-  --mark: #bbddd2;
+  --aqua: #85ced1;
+  --aqua-line: #39868a;
+  --mark: #b7dcde;
   --sand: #a8916c;
   --sand-text: #6a5638;
   --brick: #8f3427;
-  --water: #8ccbc3;
-  --water-lo: #7bbfb7;
-  --water-hi: #cfe8dc;
-  --on-water: #22302c;
+  --water: #85ced1;
+  --water-lo: #80cbce;
+  --water-hi: #c7eff0;
+  --on-water: #213030;
+  --quiet-on-water: #486a6c;
   color-scheme: light;
 }
 
 .dark {
   --paper: #0f1b1b;
-  --leaf: #162625;
-  --ink: #e3eae6;
-  --soft: #9db0ac;
-  --rule: #2a3d3b;
-  --field: #647a77;
-  --teal: #80d1cf;
+  --leaf: #162626;
+  --ink: #e1eaea;
+  --soft: #9cb0b0;
+  --rule: #2a3d3e;
+  --field: #637a7b;
+  --teal: #85ced1;
   --on-teal: #0f1b1b;
-  --voice: #9adad6;
-  --wash: #1c3836;
-  --aqua: #80d1cf;
-  --mark: #24524f;
+  --voice: #99d9dc;
+  --wash: #1b3839;
+  --aqua: #85ced1;
+  --aqua-line: #85ced1;
+  --mark: #235254;
   --sand: #b7a58a;
   --sand-text: #cbbb9f;
   --brick: #f0a091;
   --on-brick: #0f1b1b;
-  --water: #173f3e;
-  --water-lo: #123332;
-  --water-hi: #2a6361;
-  --on-water: #e9f2ef;
+  --water: #173f40;
+  --water-lo: #123334;
+  --water-hi: #296365;
+  --on-water: #e8f2f2;
+  --quiet-on-water: #81a5a6;
   --lift: 0 18px 40px -18px rgb(0 0 0 / 0.8);
   color-scheme: dark;
 }
@@ -114,6 +121,8 @@
   --color-voice: var(--voice);
   --color-wash: var(--wash);
   --color-aqua: var(--aqua);
+  --color-on-aqua: var(--on-aqua);
+  --color-aqua-line: var(--aqua-line);
   --color-mark: var(--mark);
   --color-sand: var(--sand);
   --color-sand-text: var(--sand-text);
@@ -153,19 +162,18 @@
     var(--font-serif-telugu), var(--font-serif-tamil), var(--font-serif-malayalam),
     var(--font-serif-bengali), var(--font-serif-gujarati), var(--font-serif-gurmukhi),
     var(--font-serif-odia), Georgia, serif;
-  --font-heading: var(--font-book);
 
-  /* One scale. Interface text is never under 0.875rem. */
+  /* Shared interface scale. The reader controls the type size inside the book. */
   --text-small: 0.9375rem;
   --text-small--line-height: 1.5;
   --text-lead: clamp(1.125rem, 0.4vw + 1.02rem, 1.3125rem);
   --text-lead--line-height: 1.55;
   --text-title: clamp(1.5rem, 0.8vw + 1.3rem, 2rem);
   --text-title--line-height: 1.2;
-  --text-page: clamp(2.5rem, 3.4vw + 1.5rem, 4.5rem);
-  --text-page--line-height: 1.04;
-  --text-hero: clamp(2.875rem, 6.2vw + 0.9rem, 7.25rem);
-  --text-hero--line-height: 0.98;
+  --text-page: clamp(2.25rem, 2vw + 1.25rem, 3rem);
+  --text-page--line-height: 1.08;
+  --text-hero: clamp(2rem, min(10.4vw, 3.1vw + 1.78rem), 4.35rem);
+  --text-hero--line-height: 1;
 }
 
 @layer base {
@@ -197,7 +205,7 @@
     outline: 2px solid var(--ring);
     outline-offset: 3px;
   }
-  .on-water :focus-visible {
+  .on-water :focus-visible:not(.dry *) {
     outline-color: var(--on-water);
   }
   ::selection {
@@ -211,29 +219,33 @@
   animation: rise 0.9s var(--out) calc(var(--i, 0) * 70ms) both;
 }
 
+/* What the reader chose: a page, a filter, a chapter, a light. It is the same everywhere. The line
+   is there because aqua on paper is too light to be the only sign. */
+@utility chosen {
+  background-color: var(--chosen);
+  color: var(--on-aqua);
+  box-shadow: inset 0 0 0 1.5px var(--voice);
+}
+
 @layer components {
   .display {
-    font-family: var(--font-book);
-    font-weight: 380;
-    letter-spacing: -0.028em;
-    font-optical-sizing: auto;
+    @apply font-sans;
+    font-weight: 600;
+    font-stretch: 112%;
+    letter-spacing: -0.022em;
   }
   .display:not(:lang(en)) {
     letter-spacing: 0;
     line-height: 1.35;
   }
-  /* A link in running text. Its line is drawn again on hover. */
+  /* A link goes to a place. What does something is a button. */
   .link {
     color: var(--voice);
-    background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
-    padding-bottom: 0.1em;
-  }
-  .link {
-    box-decoration-break: clone;
-    -webkit-box-decoration-break: clone;
+    text-decoration: underline 1px;
+    text-underline-offset: 0.22em;
   }
   .link:hover {
-    animation: redraw 0.6s var(--out);
+    text-decoration-thickness: 2px;
   }
   /* A finger needs more room than the line of text has. */
   .tap {
@@ -242,17 +254,11 @@
   .tap::after {
     content: "";
     position: absolute;
-    inset: -0.7rem -0.3rem;
+    inset: -0.75rem -0.3rem;
   }
   .on-water .link {
     color: inherit;
   }
-  @keyframes redraw {
-    0% {
-      background-size: 0 1px;
-    }
-  }
-
   .book-text {
     font-family: var(--reading-face, var(--font-book));
     font-size: var(--reading-size, 1.25rem);
@@ -263,6 +269,14 @@
   .book-text p {
     margin-top: 0.85em;
     text-wrap: pretty;
+  }
+  /* A chapter starts with a large first letter, as in a printed book. A browser that does not know
+     it shows the plain text. The text itself has no change: the marks count its letters. */
+  .book-text .starts::first-letter {
+    -webkit-initial-letter: 2;
+    initial-letter: 2;
+    margin-right: 0.05em;
+    font-weight: 380;
   }
 
   /* A highlight is ink on the page: it is drawn from left to right, one time. */
@@ -283,6 +297,10 @@
   .mark[data-pending="true"] {
     animation: sweep 0.45s var(--swing);
     box-shadow: 0 2px 0 var(--aqua);
+  }
+  /* On the first view the line is drawn when the words are read, and then the answer comes. */
+  .mark.drawn {
+    animation: sweep 0.8s var(--swing) 0.7s both;
   }
   @keyframes sweep {
     0% {
@@ -306,6 +324,14 @@
     overflow: clip;
     background: var(--water);
     color: var(--on-water);
+    --quiet-bar: var(--quiet-on-water);
+    --chosen: var(--water-hi);
+  }
+  .dark .on-water {
+    --chosen: var(--aqua);
+  }
+  .dry {
+    --quiet-bar: var(--field);
   }
   .water {
     position: absolute;
@@ -336,6 +362,29 @@
     }
   }
 
+  /* The index at the edge of the page. The chosen tab is a part of the page. */
+  .index-tab {
+    --tab: var(--leaf);
+    background: color-mix(in srgb, var(--tab) var(--much, 38%), transparent);
+    color: var(--on-water);
+    transition: background-color 0.2s ease;
+  }
+  .index-tab:hover {
+    --much: 64%;
+  }
+  /* On dark water a light tab stands back, and the dark page comes forward. */
+  .dark .index-tab {
+    --tab: var(--on-water);
+    --much: 13%;
+  }
+  .dark .index-tab:hover {
+    --much: 22%;
+  }
+  .index-tab[data-active] {
+    background: var(--leaf);
+    color: var(--ink);
+  }
+
   /* ---- Arrival ---- */
   @keyframes rise {
     from {
@@ -359,15 +408,6 @@
       transform: translateY(112%) rotate(2deg);
     }
   }
-  /* Not for rows with buttons: the row would still move below the pointer. */
-  @supports (animation-timeline: view()) {
-    .reveal {
-      animation: rise linear both;
-      animation-timeline: view();
-      animation-range: entry 5% entry 55%;
-    }
-  }
-
   /* The tools come out of the selected line. */
   .bar {
     animation: bar 0.32s var(--out) both;
@@ -379,19 +419,13 @@
     }
   }
 
-  .ripple {
-    transform-origin: center;
-    transform-box: fill-box;
-    animation: ripple 2.4s linear infinite both;
+  /* The form of what comes. It breathes only when the wait is long. */
+  .coming {
+    animation: coming 1.8s ease-in-out 0.8s infinite alternate;
   }
-  @keyframes ripple {
-    from {
-      opacity: 0.9;
-      transform: scale(0.04);
-    }
+  @keyframes coming {
     to {
-      opacity: 0;
-      transform: scale(1);
+      opacity: 0.45;
     }
   }
 
@@ -462,28 +496,28 @@
     mask-image: linear-gradient(#000 72%, transparent 86%);
   }
   .jacket[data-tone="aqua"] {
-    --cloth: #80d1cf;
-    --print: #16302f;
-    --ribbon: #163d3c;
+    --cloth: #85ced1;
+    --print: #163031;
+    --ribbon: #163d3e;
   }
   .jacket[data-tone="teal"] {
-    --cloth: #163d3c;
-    --print: #dcefeb;
-    --ribbon: #80d1cf;
+    --cloth: #163d3e;
+    --print: #dbefef;
+    --ribbon: #85ced1;
   }
   .jacket[data-tone="sand"] {
     --cloth: #cbbca4;
     --print: #2c2a22;
-    --ribbon: #1d5653;
+    --ribbon: #1c5558;
   }
   .jacket[data-tone="mist"] {
-    --cloth: #dcefeb;
-    --print: #163d3c;
-    --ribbon: #1d5653;
+    --cloth: #dbefef;
+    --print: #163d3e;
+    --ribbon: #1c5558;
   }
   .jacket[data-tone="ink"] {
-    --cloth: #20504e;
-    --print: #c4e9e6;
+    --cloth: #1f5052;
+    --print: #c3e9ea;
     --ribbon: #cbbca4;
   }
   .jacket-ribbon {
@@ -541,176 +575,18 @@
     }
   }
 
-  /* ---- The book that opens while you scroll. --p goes from 0 to 1. ---- */
-  .story {
-    --p: 0;
-    height: 430svh;
-  }
-  .stage {
-    /* Each part of the scene has its own share of the scroll. */
-    --open: clamp(0, (var(--p) - 0.08) / 0.3, 1);
-    --leave: clamp(0, (var(--p) - 0.04) / 0.16, 1);
-    --draw: clamp(0, (var(--p) - 0.44) / 0.12, 1);
-    --ask: clamp(0, (var(--p) - 0.58) / 0.08, 1);
-    --answer: clamp(0, (var(--p) - 0.72) / 0.1, 1);
-    --w: min(31vw, 56svh);
-    position: sticky;
-    top: 0;
-    height: 100svh;
-    min-height: 34rem;
-    perspective: 1800px;
-  }
-  .tome {
-    position: absolute;
-    top: 50%;
-    left: 60%;
-    width: var(--w);
-    aspect-ratio: 1 / 1.36;
-    margin-top: calc(var(--w) * -0.66);
-    transform-style: preserve-3d;
-    transform: translateX(calc(var(--open) * -21vw)) rotateX(calc((1 - var(--open)) * 16deg))
-      rotateY(calc((1 - var(--open)) * -24deg)) rotateZ(calc((1 - var(--open)) * 5deg));
-  }
-  .tome-leaf {
-    position: absolute;
-    inset: 0;
-    container-type: inline-size;
-    background: #fdfcf8;
-    color: #192b2a;
-    border-radius: 2px 6px 6px 2px;
-    box-shadow: inset 26px 0 34px -26px rgb(20 50 50 / 0.45);
-  }
-  .tome-block {
-    position: absolute;
-    inset: -1.5%;
-    border-radius: 3px 9px 9px 3px;
-    background: #163d3c;
-    transform: translateZ(-26px);
-    box-shadow: 0 50px 70px -20px rgb(10 50 50 / 0.5);
-  }
-  .tome-sheet {
-    position: absolute;
-    inset: 0;
-    border-radius: 2px 6px 6px 2px;
-    background: #efece2;
-  }
-  .tome-cover {
-    position: absolute;
-    inset: -1.5%;
-    transform-origin: 1.5% 50%;
-    transform-style: preserve-3d;
-    transform: translateZ(calc(5px - var(--open) * 5px)) rotateY(calc(var(--open) * -180deg));
-  }
-  .tome-cover > * {
-    position: absolute;
-    inset: 0;
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
-    container-type: inline-size;
-    border-radius: 3px 9px 9px 3px;
-    overflow: hidden;
-  }
-  .tome-front {
-    background: #163d3c;
-    color: #dcefeb;
-  }
-  .tome-inside {
-    transform: rotateY(180deg);
-    background: #80d1cf;
-  }
-  /* Two loose pages follow the cover. Each one lands on top of the one before it. */
-  .tome-page {
-    --from: 0.18;
-    --turn: clamp(0, (var(--p) - var(--from)) / 0.24, 1);
-    position: absolute;
-    inset: 0;
-    transform-origin: 0 50%;
-    transform-style: preserve-3d;
-    transform: translateZ(calc(1px + var(--turn) * 6px)) rotateY(calc(var(--turn) * -180deg));
-  }
-  .tome-page[data-first="true"] {
-    --from: 0.14;
-    transform: translateZ(3px) rotateY(calc(var(--turn) * -180deg));
-  }
-  .tome-page > * {
-    position: absolute;
-    inset: 0;
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
-    container-type: inline-size;
-    border-radius: 2px 6px 6px 2px;
-    background: #fbf9f2;
-    box-shadow: inset 20px 0 30px -24px rgb(20 50 50 / 0.4);
-  }
-  .tome-page > .tome-back {
-    transform: rotateY(180deg);
-    border-radius: 6px 2px 2px 6px;
-    background: #fdfcf8;
-    color: #192b2a;
-    box-shadow: inset -26px 0 34px -26px rgb(20 50 50 / 0.45);
-  }
-  .story-mark {
-    background: linear-gradient(#a9dedb, #a9dedb) 0 0 / calc(var(--draw) * 100%) 100% no-repeat;
-    color: inherit;
-  }
-  .story-head {
-    opacity: calc(1 - var(--leave));
-    transform: translateY(calc(var(--leave) * -14vh));
-  }
-  .story-ask,
-  .story-answer {
-    opacity: var(--at);
-    transform: translateY(calc((1 - var(--at)) * 26px));
-  }
-  .story-ask {
-    --at: var(--ask);
-  }
-  .story-answer {
-    --at: var(--answer);
-  }
-  .story-note {
-    position: absolute;
-    top: 50%;
-    left: calc(60% - 21vw + var(--w) + 2.6vw);
-    right: 3.5vw;
-    transform: translateY(-50%);
-  }
-  @media (max-width: 63.99rem) {
-    .stage {
-      --w: min(74vw, 46svh);
-    }
-    .tome {
-      left: 50%;
-      top: auto;
-      bottom: calc(var(--w) * -0.42);
-      margin: 0 0 0 calc(var(--w) * -0.5);
-      transform: translateY(calc(var(--open) * -40svh)) scale(calc(1 + var(--open) * 0.12))
-        rotateX(calc((1 - var(--open)) * 22deg)) rotateY(calc((1 - var(--open)) * -16deg))
-        rotateZ(calc((1 - var(--open)) * 4deg));
-    }
-    .story-note {
-      top: auto;
-      bottom: max(1rem, env(safe-area-inset-bottom));
-      left: 1rem;
-      right: 1rem;
-      transform: none;
-      max-width: 34rem;
-      margin-inline: auto;
-    }
-  }
-
   /* ---- Movement between pages ---- */
   ::view-transition-group(.jacket-move) {
     animation-duration: 0.55s;
     animation-timing-function: var(--swing);
   }
   ::view-transition-old(.page-out) {
-    animation: page-out 0.16s ease both;
+    animation: page-out 0.12s ease both;
   }
   ::view-transition-new(.page-in) {
-    animation: page-in 0.5s var(--out) 0.08s both;
+    animation: page-in 0.25s var(--out) both;
   }
-  ::view-transition-group(.nav-line) {
+  ::view-transition-group(.nav-place) {
     animation-duration: 0.45s;
     animation-timing-function: var(--out);
   }
@@ -758,77 +634,7 @@
     scroll-behavior: auto !important;
   }
   .floats,
-  .reveal,
-  .ripple {
+  .coming {
     animation: none !important;
-  }
-  /* The rings of the drop, held still. */
-  .ripple:nth-child(2) {
-    transform: scale(0.62);
-  }
-  .ripple:nth-child(3) {
-    transform: scale(0.26);
-  }
-}
-
-/* The same condition is in story.tsx. A phone on its side has no height for the moving scene. */
-@media (prefers-reduced-motion: reduce), (max-height: 33.99rem) {
-  /* The whole scene at once: the promise, the open book, and the answer. */
-  .story {
-    --p: 1;
-    height: auto;
-  }
-  .stage {
-    --w: min(74vw, 22rem);
-    position: relative;
-    height: auto;
-    padding-bottom: 3rem;
-  }
-  .story-head {
-    position: relative !important;
-    inset: auto !important;
-    opacity: 1;
-    transform: none;
-    translate: 0 0 !important;
-    padding-top: 3rem !important;
-  }
-  .tome {
-    position: relative;
-    inset: auto;
-    margin: 4rem auto 2rem;
-    transform: none;
-  }
-  .story-note {
-    position: relative;
-    inset: auto;
-    margin: 0 1rem;
-    transform: none;
-  }
-  /* From here the open book is there with both pages. */
-  @media (min-width: 40rem) {
-    .stage {
-      --w: min(42vw, 26rem);
-    }
-    .tome {
-      margin-left: 50%;
-    }
-    .story-note {
-      margin-inline: auto;
-    }
-  }
-  @media (min-width: 64rem) {
-    .stage {
-      --w: min(31vw, 28rem);
-    }
-    .tome {
-      margin-left: 36%;
-    }
-    .story-note {
-      position: absolute;
-      left: calc(36% + var(--w) + 2.6vw);
-      right: 3.5vw;
-      bottom: 8rem;
-      margin: 0;
-    }
   }
 }

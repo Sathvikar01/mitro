@@ -1,26 +1,29 @@
 "use client";
 
 import Link from "next/link";
-import { type CSSProperties, type ReactNode, useMemo, useState } from "react";
+import { type ReactNode, useMemo, useState } from "react";
 import { toast } from "sonner";
 import useSWR, { useSWRConfig } from "swr";
 
+import { DownIcon, ExplainIcon } from "@/components/icons";
 import { Jacket } from "@/components/jacket";
 import { Loading, Problem } from "@/components/loading";
+import { PageHead } from "@/components/page-head";
 import { SiteHeader } from "@/components/site-header";
 import { BriefingView } from "@/components/today/briefing";
 import { ReplyToBriefing } from "@/components/today/reply";
 import { StorySoFar } from "@/components/today/story";
 import { Week } from "@/components/today/week";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { VoicePlayer } from "@/components/voice/player";
 import { Waterline } from "@/components/voice/waterline";
 import { Water } from "@/components/water";
+import { ApiError, getAudio, messageOf, send } from "@/lib/api";
 import { COLUMN } from "@/lib/column";
-import { ApiError, messageOf, send } from "@/lib/api";
 import { briefingWords, problemIn } from "@/lib/briefing-words";
 import { historyPath, journal } from "@/lib/journal";
 import { languageOf } from "@/lib/languages";
-import { percentRead, wordsAt } from "@/lib/text";
+import { percentRead } from "@/lib/text";
 import { placeIn, planText, todayPath } from "@/lib/today";
 import type { Book, Briefing, Chapter, History, Profile, Today as Day } from "@/lib/types";
 import { getWithPlace } from "@/lib/unsaved";
@@ -31,7 +34,7 @@ import { Welcome } from "./welcome";
 const focusOn = (id: string) =>
   requestAnimationFrame(() => document.getElementById(id)?.focus({ preventScroll: true }));
 
-/** Back to the book first. The briefing, the reply and the last notes stand under it. */
+/** Back to the book, with your eyes or your ears. The words of the briefing stand under it. */
 export function Today() {
   const {
     data: books,
@@ -51,7 +54,7 @@ export function Today() {
   if (!books)
     return (
       <Frame>
-        <Loading label="Opening your books" />
+        <Loading label="Opening your books" form="list" />
       </Frame>
     );
 
@@ -62,7 +65,12 @@ export function Today() {
 
   function choose(book: Book) {
     setChosen(book.id);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({
+      top: 0,
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "instant"
+        : "smooth",
+    });
     focusOn("open-book");
   }
   return <Day open={open} others={reading.filter((b) => b !== open)} onChoose={choose} />;
@@ -72,7 +80,7 @@ function Frame({ children }: { children: ReactNode }) {
   return (
     <>
       <SiteHeader />
-      {children}
+      <div className={`${COLUMN} pt-10 md:pt-16`}>{children}</div>
     </>
   );
 }
@@ -146,13 +154,44 @@ function Day({
 
   const nothingToSay = writing.error instanceof ApiError && writing.error.status === 409;
   const problem = error ?? (wanted && !nothingToSay ? writing.error : null);
+  const says = (kind: Briefing["parts"][number]["kind"]) =>
+    briefing?.parts.some((part) => part.kind === kind);
   return (
     <>
-      <h1 className="sr-only">Today</h1>
-      <OpenBook book={open} plan={mine?.plan ? planText(mine.plan) : null} />
+      {open ? (
+        <OpenBook
+          book={open}
+          others={others}
+          onChoose={onChoose}
+          plan={mine?.plan && !says("plan") ? planText(mine.plan) : null}
+        >
+          {briefing && (
+            <VoicePlayer
+              key={briefing.id}
+              load={() => getAudio(`/companion/briefings/${briefing.id}/audio`)}
+              name={words.listen}
+              place={words.position}
+              language={language}
+              length={briefing.audio_seconds}
+              onGone={changed}
+            />
+          )}
+        </OpenBook>
+      ) : (
+        <>
+          <SiteHeader />
+          <PageHead title="All books finished">
+            <Link href="/library" className="link tap">
+              Pick your next book
+            </Link>
+          </PageHead>
+        </>
+      )}
 
-      {open && (
-        <div className={COLUMN}>
+      <div
+        className={`${COLUMN} mt-8 grid items-start gap-9 md:mt-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-12`}
+      >
+        <div className="min-w-0 space-y-8">
           {briefing && (
             <BriefingView
               key={briefing.id}
@@ -196,8 +235,8 @@ function Day({
               </button>
             </p>
           )}
-          {today && <StorySoFar key={`story ${open.id}`} bookId={open.id} />}
-          {today && (
+          {open && today && <StorySoFar key={`story ${open.id}`} bookId={open.id} />}
+          {open && today && (
             <ReplyToBriefing
               key={open.id}
               bookId={open.id}
@@ -206,145 +245,153 @@ function Day({
             />
           )}
         </div>
-      )}
-
-      {/* These wait for the briefing, or it would push them down. */}
-      {(today || error) && (
-        <>
+        <aside
+          aria-label="Your reading"
+          className="divide-rule min-w-0 divide-y *:py-7 *:first:pt-0"
+        >
+          {today && <Week week={today.week} />}
           {others.length > 0 && <AlsoOpen books={others} onChoose={onChoose} />}
-          <LastNotes />
-        </>
-      )}
-      {today && (
-        <div className={`${COLUMN} pt-20`}>
-          <Week week={today.week} />
-        </div>
-      )}
+          {today && !says("memory") && <LastNote />}
+        </aside>
+      </div>
     </>
   );
 }
 
-/** The book that the reader is in, on the water. One press, and they read again. */
-function OpenBook({ book, plan }: { book: Book | undefined; plan: string | null }) {
-  const { data: chapter } = useSWR<Chapter>(
-    book && `/books/${book.id}/chapters/${book.current_chapter}`,
-  );
-  if (!book) {
-    return (
-      <section className="on-water">
-        <Water />
-        <SiteHeader water />
-        <div className={`${COLUMN} py-20 lg:py-32`}>
-          <p className="display text-page max-w-[15ch]">You have finished your open books.</p>
-          <Link href="/library" className={buttonVariants({ size: "lg", className: "mt-10" })}>
-            Pick your next book
-          </Link>
-        </div>
-      </section>
-    );
-  }
-  const line = chapter && wordsAt(chapter.passages, book.current_passage_id);
+function OpenBook({
+  book,
+  others,
+  onChoose,
+  children,
+  plan,
+}: {
+  book: Book;
+  others: Book[];
+  onChoose: (book: Book) => void;
+  plan: string | null;
+  children: ReactNode;
+}) {
+  useSWR<Chapter>(`/books/${book.id}/chapters/${book.current_chapter}`);
+  const percent = percentRead(book.furthest_seq, book.passage_count);
   return (
-    <section className="on-water">
+    <div className="on-water">
       <Water />
       <SiteHeader water />
-      <div
+      <h1 className="sr-only">Today</h1>
+      <section
         key={book.id}
-        className={`${COLUMN} grid gap-x-16 gap-y-8 pt-6 pb-14 md:grid-cols-[minmax(0,1fr)_15rem] md:items-center md:pt-12 md:pb-24 lg:grid-cols-[minmax(0,1fr)_19rem] lg:gap-x-24`}
+        aria-labelledby="open-book"
+        className={`${COLUMN} grid grid-cols-[minmax(0,1fr)_5.5rem] items-center gap-x-5 gap-y-6 pt-5 pb-9 sm:grid-cols-[minmax(0,1fr)_8rem] md:gap-x-12 md:pt-9 md:pb-14 lg:grid-cols-[minmax(0,1fr)_11rem] lg:gap-x-16`}
       >
-        <div className="min-w-0 max-md:order-2">
+        <div className="min-w-0 md:self-end">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <p className="font-medium break-words max-sm:text-sm" lang={languageOf(book.title)}>
+              {book.title}
+            </p>
+            {others.length > 0 && (
+              <label className="relative -ml-1 inline-flex min-h-10 items-center gap-1 rounded-md px-1 text-sm underline underline-offset-4 hover:bg-current/5 has-focus-visible:outline-2">
+                Switch book <DownIcon className="size-4" />
+                <select
+                  className="text-ink absolute inset-0 w-full cursor-pointer text-base opacity-0"
+                  aria-label="Switch book"
+                  value={book.id}
+                  onChange={(event) => {
+                    const next = others.find((other) => other.id === event.target.value);
+                    if (next) onChoose(next);
+                  }}
+                >
+                  {[book, ...others].map((option) => (
+                    <option key={option.id} value={option.id}>
+                      {option.title}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+          </div>
           <h2
             id="open-book"
             tabIndex={-1}
-            lang={languageOf(book.title)}
-            className="display text-page outline-none"
+            className="display mt-2 text-[clamp(2.05rem,5vw,4.25rem)] leading-[1.05] break-words outline-none"
           >
-            <span className="line">
-              <span>{book.title}</span>
-            </span>
+            {book.current_chapter_title ?? book.title}
           </h2>
-          <p className="rise text-lead mt-4" style={{ "--i": 2 } as CSSProperties}>
-            {book.current_chapter_title}, chapter {book.current_chapter} of {book.chapter_count}
-          </p>
-          <p
-            lang="en"
-            className="rise font-book mt-6 line-clamp-3 min-h-[4.65em] max-w-[34rem] text-[clamp(1.125rem,0.5vw+1rem,1.375rem)] leading-[1.55] italic"
-            style={{ "--i": 3 } as CSSProperties}
-          >
-            {line}
-          </p>
-          <div
-            className="rise mt-7 flex flex-wrap items-center gap-x-6 gap-y-3"
-            style={{ "--i": 4 } as CSSProperties}
-          >
-            <Link
-              href={`/read/${book.id}`}
-              className={buttonVariants({
-                size: "lg",
-                className: "[--fill:var(--leaf)] max-sm:w-full",
-              })}
+          <div className="text-small mt-5 flex max-w-[27rem] flex-wrap items-center gap-x-4 gap-y-2">
+            <span>
+              Chapter {book.current_chapter} of {book.chapter_count}
+            </span>
+            <span
+              aria-hidden
+              className="bg-on-water/20 h-1.5 min-w-14 flex-1 overflow-hidden rounded-full max-sm:order-last max-sm:basis-full"
             >
-              Continue reading
-            </Link>
-            <p>{percentRead(book.furthest_seq, book.passage_count)}% read</p>
+              <span
+                className="bg-on-water block h-full rounded-full"
+                style={{ width: `${percent}%` }}
+              />
+            </span>
+            <span className="font-medium">{percent}% read</span>
           </div>
-          {plan && <p className="mt-5">Today’s plan: {plan}</p>}
+          {plan && <p className="mt-2 break-words">Today’s plan: {plan}</p>}
         </div>
         <Link
-          href={`/read/${book.id}`}
+          href={placeIn(book.id)}
           tabIndex={-1}
           aria-hidden
-          className="opens block w-36 max-md:order-1 sm:w-44 md:w-full"
+          className="opens block sm:row-span-2"
         >
           <span className="floats block">
             <Jacket book={book} />
           </span>
         </Link>
-      </div>
-    </section>
+        <div className="grid min-w-0 items-center gap-x-8 gap-y-4 max-sm:col-span-2 md:self-start lg:grid-cols-[max-content_minmax(0,22rem)]">
+          <Link
+            href={placeIn(book.id)}
+            className={buttonVariants({ size: "lg", className: "gap-3" })}
+          >
+            <ExplainIcon /> Continue reading
+          </Link>
+          {children}
+        </div>
+      </section>
+    </div>
   );
 }
 
 function AlsoOpen({ books, onChoose }: { books: Book[]; onChoose: (book: Book) => void }) {
   return (
-    <section className={`${COLUMN} pt-24`}>
-      <h2 className="display text-title">Also open</h2>
-      <ul className="mt-8 grid gap-x-12 gap-y-10 sm:grid-cols-2">
+    <section>
+      <h2 className="display text-[1.55rem] leading-tight">Also reading</h2>
+      <ul className="mt-5 space-y-6">
         {books.map((book) => (
-          <li key={book.id} className="flex items-center gap-6">
-            <Link
-              href={`/read/${book.id}`}
-              tabIndex={-1}
-              aria-hidden
-              className="opens w-24 shrink-0"
-            >
+          <li key={book.id} className="flex items-start gap-5">
+            <Link href={placeIn(book.id)} tabIndex={-1} aria-hidden className="opens w-17 shrink-0">
               <Jacket book={book} />
             </Link>
             <div className="min-w-0">
-              <h3 lang={languageOf(book.title)} className="font-book text-xl leading-snug">
-                {book.title}
-              </h3>
-              <p className="text-soft text-small mt-1">
-                {book.current_chapter_title}, {percentRead(book.furthest_seq, book.passage_count)}%
-                read
-              </p>
-              <div className="mt-3 flex flex-wrap gap-2">
+              <h3
+                lang={languageOf(book.title)}
+                className="font-book text-xl leading-snug break-words"
+              >
                 <Link
-                  href={`/read/${book.id}`}
+                  href={placeIn(book.id)}
                   aria-label={`Continue: ${book.title}`}
-                  className={buttonVariants({ variant: "outline", className: "px-4" })}
+                  className="hover:underline"
                 >
-                  Continue
+                  {book.title}
                 </Link>
-                <Button
-                  variant="ghost"
-                  className="px-4"
-                  aria-label={`Briefing for ${book.title}`}
-                  onClick={() => onChoose(book)}
-                >
-                  Briefing
-                </Button>
-              </div>
+              </h3>
+              <p className="text-soft mt-1 text-sm">
+                Chapter {book.current_chapter}, {percentRead(book.furthest_seq, book.passage_count)}
+                % read
+              </p>
+              <Button
+                variant="ghost"
+                className="text-voice -ml-3 px-3 text-sm"
+                aria-label={`Briefing for ${book.title}`}
+                onClick={() => onChoose(book)}
+              >
+                View briefing
+              </Button>
             </div>
           </li>
         ))}
@@ -353,65 +400,49 @@ function AlsoOpen({ books, onChoose }: { books: Book[]; onChoose: (book: Book) =
   );
 }
 
-type LastNote = {
-  id: string;
-  words: string;
-  quote: string | null;
-  book?: string | null;
-  to: string;
-};
+type Words = { words: string; quote: string | null; book?: string | null; to: string };
 
 /** The newest words of the reader: a note or a reflection, with the place it belongs to. */
-function LastNotes() {
-  const { data: history } = useSWR<History>(historyPath("note", { limit: 3 }));
-  const notes = useMemo(
+function LastNote() {
+  const { data: history } = useSWR<History>(historyPath("note", { limit: 1 }));
+  const last = useMemo(
     () =>
-      (history ? journal([history]) : []).flatMap((entry): LastNote[] => {
+      (history ? journal([history]) : []).flatMap((entry): Words[] => {
         if (entry.type === "highlight" && entry.item.note) {
-          const { id, note, quote, book_id, seq, book_title } = entry.item;
-          return [{ id, words: note, quote, book: book_title, to: placeIn(book_id, seq) }];
+          const { note, quote, book_id, seq, book_title } = entry.item;
+          return [{ words: note, quote, book: book_title, to: placeIn(book_id, seq) }];
         }
         if (entry.type === "reflection" && entry.item.payload.text) {
-          const { event_id, payload, book_title } = entry.item;
-          return [
-            { id: event_id, words: payload.text!, quote: null, book: book_title, to: "/history" },
-          ];
+          const { payload, book_title } = entry.item;
+          return [{ words: payload.text!, quote: null, book: book_title, to: "/history" }];
         }
         return [];
-      }),
+      })[0],
     [history],
   );
-  if (notes.length === 0) return null;
+  if (!last) return null;
   return (
-    <section className={`${COLUMN} pt-24`}>
-      <div className="flex items-baseline justify-between gap-6">
-        <h2 className="display text-title">In your words</h2>
-        <Link href="/memory" className="link">
+    <section>
+      <h2 className="display text-[1.55rem] leading-tight">In your words</h2>
+      <p
+        lang={languageOf(last.words)}
+        className="font-book text-lead mt-3 line-clamp-6 text-pretty break-words"
+      >
+        {last.words}
+      </p>
+      {last.quote && (
+        <p lang="en" className="font-book mt-3 line-clamp-2">
+          <mark className="mark">{last.quote}</mark>
+        </p>
+      )}
+      <p className="text-small mt-3 flex flex-wrap gap-x-6 gap-y-3">
+        <Link href={last.to} className="link tap">
+          {last.book ?? "See it in History"}
+        </Link>
+        <Link href="/memory" className="link tap">
           Open your journal
         </Link>
-      </div>
-      <ul className="mt-8 grid gap-x-12 gap-y-10 md:grid-cols-[1.35fr_1fr] md:[&>li:first-child]:row-span-2">
-        {notes.map((note, index) => (
-          <li key={note.id} className="reveal">
-            <p
-              lang={languageOf(note.words)}
-              className={`font-book line-clamp-6 text-pretty ${index === 0 ? "text-[clamp(1.5rem,1.6vw+1rem,2.25rem)] leading-[1.3]" : "text-xl leading-normal"}`}
-            >
-              {note.words}
-            </p>
-            {note.quote && (
-              <p lang="en" className="font-book mt-4 line-clamp-2">
-                <mark className="mark">{note.quote}</mark>
-              </p>
-            )}
-            <p className="text-small mt-3">
-              <Link href={note.to} className="link">
-                {note.book ?? "See it in History"}
-              </Link>
-            </p>
-          </li>
-        ))}
-      </ul>
+      </p>
     </section>
   );
 }

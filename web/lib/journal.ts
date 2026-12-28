@@ -1,3 +1,4 @@
+import { searchable } from "./search";
 import type { Highlight, History, PastQuestion, ReadingSession, Statement } from "./types";
 
 export type Entry =
@@ -37,6 +38,34 @@ function entriesOf(history: History): Entry[] {
 
 function entry(type: Entry["type"], id: string, at: string, item: unknown): Entry {
   return { type, id, at, item } as Entry;
+}
+
+/** Search only the reader-facing text, including the answer and notes on highlights. */
+export function matchesEntry(entry: Entry, needle: string) {
+  if (!needle) return true;
+  const words: (string | null | undefined)[] = [entry.item.book_title];
+  switch (entry.type) {
+    case "session":
+      words.push(entry.item.start_chapter, entry.item.end_chapter);
+      break;
+    case "question":
+      words.push(
+        entry.item.question.question,
+        entry.item.explanation?.answer,
+        entry.item.explanation?.citations[0]?.chapter_title,
+      );
+      break;
+    case "highlight":
+      words.push(entry.item.quote, entry.item.note, entry.item.chapter_title);
+      break;
+    case "reflection":
+      words.push(entry.item.payload.text);
+      break;
+    case "wish":
+      words.push(entry.item.payload.value);
+      break;
+  }
+  return words.some((word) => word && searchable(word).includes(needle));
 }
 
 export function byDay(entries: Entry[]): { day: string; entries: Entry[] }[] {

@@ -24,6 +24,45 @@ const LAMP = makeText("1a3b0000", "The Lamp of Hampi", "Mocked Author", [
   },
 ]);
 
+const FERRY = makeText("fe770000", "The Last Ferry", "Mira Dev", [
+  {
+    title: "The Bell",
+    text: [
+      "The Bell",
+      "At six every evening, Leela rang the brass bell at the end of the jetty. The tea seller put down his strainer. A nurse in white shoes came running from the dispensary. On the far bank a boy in a red shirt wheeled his bicycle to the water.",
+      "The river was narrow here. A good shout would carry across it, but her grandfather had always insisted on the bell.",
+      "“A shout belongs to somebody,” he used to say. “The bell is for everyone.”",
+      "On Friday the new bridge would open. On Thursday, just before six, Leela went out to ring the bell and found a loop of frayed rope hanging from the beam.",
+      "She looked down. Two small wet footprints led away along the boards.",
+    ],
+  },
+  {
+    title: "A Passenger Short",
+    text: [
+      "A Passenger Short",
+      "The tea seller saw her waving and whistled through his fingers. The nurse arrived with her shoes in her hand. By the time they pushed off, every seat was taken.",
+      "Halfway across, Leela noticed that the boy in the red shirt was missing. His bicycle stood against a tree, one wheel still turning.",
+      "“He swam over this afternoon,” said the nurse. “He wanted to know what happens to a ferry when a bridge opens.”",
+      "“And what did you tell him?”",
+      "“That you were taking it up to the islands. Was I wrong?”",
+      "Leela shook her head. There were three little islands above the bend. At low water the children could walk to school. In the rains they stayed home.",
+      "As the boat bumped against the landing, a familiar sound came down the river. One clear note, a pause, and two more.",
+    ],
+  },
+  {
+    title: "The New Route",
+    text: [
+      "The New Route",
+      "They found the boy at the bend. He had hung the bell from a low branch of the tamarind tree. Beneath it, a row of children sat with their schoolbags on their knees.",
+      "“You’re early,” Leela told them. “I start on Monday.”",
+      "The boy stood up. “We have to find out how long it takes. Otherwise how will we know when to leave home?”",
+      "The nurse looked at her watch. The tea seller untied the rope.",
+      "“All right,” said Leela. “From here to the school gate. You’ll have to count the walk as well.”",
+      "It took them twenty-three minutes, including the time it took to go back for the bicycle.",
+    ],
+  },
+]);
+
 export const ago = (days, hours = 0, minutes = 0) =>
   new Date(Date.now() - ((days * 24 + hours) * 60 + minutes) * 60_000).toISOString();
 
@@ -86,6 +125,7 @@ export function newReader(email) {
     },
   };
   if (kind !== "new") seed(reader);
+  if (email === "reader@example.test") reader.books.set(FERRY.id, FERRY);
   return reader;
 }
 

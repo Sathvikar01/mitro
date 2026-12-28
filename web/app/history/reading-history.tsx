@@ -6,23 +6,36 @@ import { toast } from "sonner";
 import useSWRInfinite from "swr/infinite";
 
 import { ConfirmDelete } from "@/components/confirm-delete";
-import { TrashIcon } from "@/components/icons";
+import {
+  AskIcon,
+  ExplainIcon,
+  HighlightIcon,
+  JournalIcon,
+  NoteIcon,
+  TrashIcon,
+} from "@/components/icons";
 import { Loading, Problem } from "@/components/loading";
 import { Older } from "@/components/older";
 import { FromMemory } from "@/components/reader/from-memory";
+import { SearchField } from "@/components/search-field";
+import { searchable } from "@/lib/search";
 import { Button } from "@/components/ui/button";
+import { SegmentedChoice } from "@/components/ui/segmented-choice";
 import { messageOf, send } from "@/lib/api";
+import { SPREAD } from "@/lib/column";
 import { besideOf, focusOn } from "@/lib/focus";
-import { byDay, type Entry, historyPath, journal, lasted } from "@/lib/journal";
+import { byDay, type Entry, historyPath, journal, lasted, matchesEntry } from "@/lib/journal";
 import { languageOf } from "@/lib/languages";
+import { placeIn } from "@/lib/today";
 import type { History } from "@/lib/types";
 
-const FILTERS: { id: Entry["type"] | "all"; name: string }[] = [
-  { id: "all", name: "Everything" },
-  { id: "session", name: "Sessions" },
-  { id: "question", name: "Questions" },
-  { id: "reflection", name: "Reflections" },
-  { id: "highlight", name: "Highlights" },
+const FILTERS: { id: Entry["type"] | "all"; label: string }[] = [
+  { id: "all", label: "Everything" },
+  { id: "session", label: "Sessions" },
+  { id: "question", label: "Questions" },
+  { id: "reflection", label: "Reflections" },
+  { id: "highlight", label: "Highlights" },
+  { id: "wish", label: "Requests" },
 ];
 
 const NAMES: Record<Entry["type"], string> = {
@@ -31,6 +44,14 @@ const NAMES: Record<Entry["type"], string> = {
   reflection: "reflection",
   highlight: "highlight",
   wish: "request to Mitro",
+};
+
+const ICONS = {
+  session: ExplainIcon,
+  question: AskIcon,
+  reflection: JournalIcon,
+  highlight: HighlightIcon,
+  wish: NoteIcon,
 };
 
 const time = new Intl.DateTimeFormat("en-IN", { hour: "numeric", minute: "2-digit" });
@@ -51,7 +72,12 @@ export function ReadingHistory() {
     { revalidateAll: true },
   );
   const [deleting, setDeleting] = useState<Entry | null>(null);
-  const days = useMemo(() => byDay(journal(pages ?? [])), [pages]);
+  const [query, setQuery] = useState("");
+  const needle = searchable(query.trim());
+  const days = useMemo(
+    () => byDay(journal(pages ?? []).filter((entry) => matchesEntry(entry, needle))),
+    [pages, needle],
+  );
   const older = Boolean(pages?.at(-1)?.next);
   const waiting = isValidating && size > (pages?.length ?? 0);
 
@@ -73,72 +99,93 @@ export function ReadingHistory() {
 
   return (
     <>
-      <fieldset className="-mx-5 flex min-w-0 [scrollbar-width:none] gap-1 overflow-x-auto px-5 py-1 sm:-mx-1 sm:flex-wrap sm:px-1">
-        <legend className="sr-only">Show</legend>
-        {FILTERS.map((filter) => (
-          <label
-            key={filter.id}
-            className="has-checked:bg-aqua has-checked:ring-voice hover:bg-wash has-focus-visible:outline-ring relative flex min-h-11 shrink-0 cursor-pointer items-center rounded-lg px-4 transition-colors duration-300 has-checked:text-[#14302f] has-checked:ring-2 has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
-          >
-            <input
-              type="radio"
-              name="filter"
-              className="sr-only"
-              checked={only === filter.id}
-              onChange={() => setOnly(filter.id)}
-            />
-            {filter.name}
-          </label>
-        ))}
-      </fieldset>
+      <div className="flex flex-col gap-3 lg:flex-row-reverse lg:items-center lg:justify-between">
+        <SearchField label="Search history" value={query} onChange={setQuery} />
+        <SegmentedChoice
+          name="filter"
+          legend="Show"
+          legendClassName="sr-only"
+          value={only}
+          options={FILTERS}
+          onChoose={setOnly}
+          className="flex flex-wrap border-0 p-0 text-sm *:px-3 sm:text-base"
+        />
+      </div>
 
       {!pages &&
         (error ? (
           <Problem message={messageOf(error)} onRetry={() => mutate()} />
         ) : (
-          <Loading label="Opening your history" />
+          <Loading label="Opening your history" form="list" />
         ))}
-      {pages && days.length === 0 && !older && (
-        <p className="mt-12">
-          {only === "all" ? "Nothing here yet." : `No ${NAMES[only]}s yet.`}{" "}
-          <Link href="/library" className="link">
-            Open a book
-          </Link>{" "}
-          and this page fills up as you read.
-        </p>
-      )}
+      {pages &&
+        days.length === 0 &&
+        !older &&
+        (only !== "all" || needle ? (
+          <div className="py-10 text-center">
+            <p role="status" className="display text-title">
+              No matching entries
+            </p>
+            <Button
+              variant="outline"
+              className="mt-4"
+              onClick={() => {
+                setOnly("all");
+                setQuery("");
+              }}
+            >
+              Show all history
+            </Button>
+          </div>
+        ) : (
+          <p className="mt-12">
+            No reading history yet.{" "}
+            <Link href="/library" className="link">
+              Open a book
+            </Link>
+          </p>
+        ))}
       {days.map(({ day, entries }) => (
-        <section key={day} className="mt-14">
+        <section key={day} className="mt-9">
           <h2 className="display text-title">{day}</h2>
-          <ul className="mt-4 space-y-4">
-            {entries.map((entry) => (
-              <li
-                key={entry.id}
-                id={entry.id}
-                className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 py-4 sm:grid-cols-[6rem_minmax(0,1fr)_auto] sm:gap-x-8"
-              >
-                <time
-                  dateTime={entry.at}
-                  className="text-sand-text text-small col-span-2 pt-1 tabular-nums sm:col-span-1"
-                >
-                  {time.format(new Date(entry.at))}
-                </time>
-                <div className="min-w-0">
-                  <EntryBody entry={entry} onChanged={() => void mutate()} />
-                </div>
-                {entry.type !== "session" && (
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label={`Delete the ${NAMES[entry.type]}: ${wordsOf(entry)}`}
-                    className="text-soft"
-                    onClick={() => setDeleting(entry)}
-                  >
-                    <TrashIcon />
-                  </Button>
-                )}
-              </li>
-            ))}
+          <ul className="divide-rule border-rule mt-4 divide-y border-y">
+            {entries.map((entry) => {
+              const Icon = ICONS[entry.type];
+              return (
+                <li key={entry.id} id={entry.id} className={`${SPREAD} gap-y-2 py-5 break-words`}>
+                  <div className="flex min-w-0 items-start gap-3 sm:gap-4">
+                    <span
+                      title={NAMES[entry.type]}
+                      className="bg-wash text-voice grid size-9 shrink-0 place-items-center rounded-full"
+                    >
+                      <Icon />
+                    </span>
+                    <div className="min-w-0">
+                      <EntryBody entry={entry} onChanged={() => void mutate()} />
+                    </div>
+                  </div>
+                  <div className="text-small min-w-0 pl-12 sm:pl-13 lg:pl-0">
+                    <p className="text-sand-text flex items-center gap-1">
+                      <time dateTime={entry.at} className="tabular-nums">
+                        {time.format(new Date(entry.at))}
+                      </time>
+                      {entry.type !== "session" && (
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          aria-label={`Delete the ${NAMES[entry.type]}: ${wordsOf(entry)}`}
+                          className="-my-2.5"
+                          onClick={() => setDeleting(entry)}
+                        >
+                          <TrashIcon />
+                        </Button>
+                      )}
+                    </p>
+                    <From entry={entry} />
+                  </div>
+                </li>
+              );
+            })}
           </ul>
         </section>
       ))}
@@ -148,11 +195,9 @@ export function ReadingHistory() {
       />
 
       <p className="text-soft mt-20">
-        You can delete all history, or stop its use for research, in{" "}
-        <Link href="/settings#privacy" className="link">
-          Settings
+        <Link href="/settings#privacy" className="link tap">
+          Manage history and privacy
         </Link>
-        .
       </p>
 
       <ConfirmDelete
@@ -163,8 +208,8 @@ export function ReadingHistory() {
         onClose={() => setDeleting(null)}
         onDelete={() => deleting && void remove(deleting)}
       >
-        {deleting && <span lang={languageOf(wordsOf(deleting))}>“{wordsOf(deleting)}”</span>} You
-        cannot undo it.
+        {deleting && <span lang={languageOf(wordsOf(deleting))}>“{wordsOf(deleting)}”</span>} This
+        also deletes related memories. You can’t undo this.
       </ConfirmDelete>
     </>
   );
@@ -186,105 +231,135 @@ function wordsOf(entry: Entry): string {
   return words.length > 80 ? `${words.slice(0, 79).trimEnd()}…` : words;
 }
 
-const TOLD = {
-  session: "You wanted this for one reading session",
-  book: "You told Mitro to remember this for one book",
-  all: "You told Mitro to remember this",
-};
-
+/** What was said, asked or marked. */
 function EntryBody({ entry, onChanged }: { entry: Entry; onChanged: () => void }) {
-  if (entry.type === "session") {
-    const { book_title, start_chapter, end_chapter, questions, highlights } = entry.item;
-    const counts = [
-      questions && `${questions} ${questions === 1 ? "question" : "questions"}`,
-      highlights && `${highlights} ${highlights === 1 ? "highlight" : "highlights"}`,
-    ].filter(Boolean);
-    return (
-      <>
-        <p>
-          Read <cite className="font-book not-italic">{book_title}</cite> for {lasted(entry.item)}
-          {counts.length > 0 && `, with ${counts.join(" and ")}`}
+  switch (entry.type) {
+    case "session": {
+      const { book_title, questions, highlights } = entry.item;
+      const counts = [
+        questions && `${questions} ${questions === 1 ? "question" : "questions"}`,
+        highlights && `${highlights} ${highlights === 1 ? "highlight" : "highlights"}`,
+      ].filter(Boolean);
+      return (
+        <>
+          <p>
+            Read <cite className="font-book not-italic">{book_title}</cite> for {lasted(entry.item)}
+            {counts.length > 0 && `, with ${counts.join(" and ")}`}
+          </p>
+          {entry.item.without_memory && (
+            <p className="text-soft">Without memory. Mitro learns nothing from this session.</p>
+          )}
+        </>
+      );
+    }
+    case "highlight": {
+      const { quote, note } = entry.item;
+      return (
+        <>
+          <p lang="en" className="font-book text-lead">
+            <mark className="mark">{quote}</mark>
+          </p>
+          {note && (
+            <p lang={languageOf(note)} className="mt-2">
+              {note}
+            </p>
+          )}
+        </>
+      );
+    }
+    case "reflection":
+      return (
+        <p lang={languageOf(entry.item.payload.text ?? "")} className="font-book text-lead">
+          {entry.item.payload.text}
         </p>
-        {entry.item.without_memory && (
-          <p className="text-soft">Without memory. Mitro learns nothing from this session.</p>
-        )}
+      );
+    case "wish":
+      return (
+        <p lang={languageOf(entry.item.payload.value ?? "")} className="font-book text-lead">
+          {entry.item.payload.value}
+        </p>
+      );
+    case "question": {
+      const { question, explanation, memories } = entry.item;
+      return (
+        <>
+          <p>
+            <span lang={languageOf(question.question)}>{question.question}</span>
+            {question.input_mode === "voice" && (
+              <span className="text-soft"> (asked by voice)</span>
+            )}
+          </p>
+          {explanation ? (
+            <>
+              <p
+                lang={explanation.answer_language}
+                className="font-book text-voice text-lead mt-2 whitespace-pre-line"
+              >
+                {explanation.answer}
+              </p>
+              <FromMemory
+                memories={memories}
+                language={explanation.answer_language}
+                onChanged={onChanged}
+              />
+            </>
+          ) : (
+            <p className="text-soft mt-2">Mitro did not give an answer.</p>
+          )}
+        </>
+      );
+    }
+  }
+}
+
+/** The place in the book that the entry belongs to. */
+function From({ entry }: { entry: Entry }) {
+  switch (entry.type) {
+    case "session": {
+      const { start_chapter, end_chapter } = entry.item;
+      return (
         <p className="text-soft">
           {start_chapter === end_chapter ? start_chapter : `${start_chapter} to ${end_chapter}`}
         </p>
-      </>
-    );
-  }
-  if (entry.type === "highlight") {
-    const { quote, note, book_title, chapter_title, book_id, seq } = entry.item;
-    return (
-      <>
-        <p lang="en" className="font-book max-w-[40rem] text-[1.375rem] leading-relaxed">
-          <mark className="mark">{quote}</mark>
+      );
+    }
+    case "reflection":
+      return <p className="text-soft">Your reflection on {entry.item.book_title}</p>;
+    case "wish":
+      return (
+        <p className="text-soft">
+          {entry.item.payload.scope === "session"
+            ? "You wanted this for one reading session"
+            : entry.item.payload.scope === "book"
+              ? "You told Mitro to remember this for one book"
+              : "You told Mitro to remember this"}
         </p>
-        {note && (
-          <p lang={languageOf(note)} className="mt-2">
-            {note}
-          </p>
-        )}
-        <Place href={`/read/${book_id}${seq ? `?at=${seq}` : ""}`}>
-          {[book_title, chapter_title].filter(Boolean).join(", ")}
-        </Place>
-      </>
-    );
+      );
+    case "highlight": {
+      const { book_id, seq, book_title, chapter_title } = entry.item;
+      return <Place book={book_id} seq={seq} names={[book_title, chapter_title]} />;
+    }
+    case "question": {
+      const cited = entry.item.explanation?.citations[0];
+      const { book_id, book_title } = entry.item;
+      return <Place book={book_id} seq={cited?.seq} names={[book_title, cited?.chapter_title]} />;
+    }
   }
-  if (entry.type === "reflection") {
-    return (
-      <>
-        <p lang={languageOf(entry.item.payload.text ?? "")}>{entry.item.payload.text}</p>
-        <p className="text-soft">Your reflection on {entry.item.book_title}</p>
-      </>
-    );
-  }
-  if (entry.type === "wish") {
-    return (
-      <>
-        <p lang={languageOf(entry.item.payload.value ?? "")}>{entry.item.payload.value}</p>
-        <p className="text-soft">{TOLD[entry.item.payload.scope ?? "all"]}</p>
-      </>
-    );
-  }
-  const { question, explanation, memories, book_id, book_title } = entry.item;
-  const cited = explanation?.citations[0];
-  return (
-    <>
-      <p>
-        <span lang={languageOf(question.question)}>{question.question}</span>
-        {question.input_mode === "voice" && <span className="text-soft"> (asked by voice)</span>}
-      </p>
-      {explanation ? (
-        <>
-          <p
-            lang={explanation.answer_language}
-            className="font-book text-voice mt-3 max-w-[40rem] text-lg leading-relaxed whitespace-pre-line"
-          >
-            {explanation.answer}
-          </p>
-          <FromMemory
-            memories={memories}
-            language={explanation.answer_language}
-            onChanged={onChanged}
-          />
-        </>
-      ) : (
-        <p className="text-soft mt-2">Mitro did not give an answer.</p>
-      )}
-      <Place href={`/read/${book_id}${cited ? `?at=${cited.seq}` : ""}`}>
-        {[book_title, cited?.chapter_title].filter(Boolean).join(", ")}
-      </Place>
-    </>
-  );
 }
 
-function Place({ href, children }: { href: string; children: React.ReactNode }) {
+function Place({
+  book,
+  seq,
+  names,
+}: {
+  book: string;
+  seq: number | null | undefined;
+  names: (string | null | undefined)[];
+}) {
   return (
-    <p className="text-small mt-3">
-      <Link href={href} className="link">
-        {children}
+    <p>
+      <Link href={placeIn(book, seq ?? undefined)} className="link tap">
+        {names.filter(Boolean).join(", ")}
       </Link>
     </p>
   );

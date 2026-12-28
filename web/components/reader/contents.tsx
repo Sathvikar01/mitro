@@ -3,6 +3,7 @@
 import { useDeferredValue, useRef, useState } from "react";
 import useSWR from "swr";
 
+import { CheckIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
@@ -15,28 +16,45 @@ type Found = {
 };
 
 const MOST_FOUND = 50; // The server gives at most this many.
+export function SearchIcon() {
+  return (
+    <svg
+      aria-hidden
+      className="size-5 shrink-0"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.6}
+      strokeLinecap="round"
+    >
+      <circle cx="10.5" cy="10.5" r="6.75" />
+      <path d="M15.5 15.5 21 21" />
+    </svg>
+  );
+}
 
 export function Contents({
   book,
   current,
   furthest,
-  open,
-  onOpenChange,
+  mode,
+  onClose,
   onChapter,
   onPassage,
 }: {
   book: BookWithChapters;
   current: number;
   furthest: number;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
+  mode: "chapters" | "search" | null;
+  onClose: () => void;
   onChapter: (chapter: ChapterRef) => void;
   onPassage: (seq: number) => void;
 }) {
   const [words, setWords] = useState("");
+  const search = useRef<HTMLInputElement>(null);
+  const here = useRef<HTMLButtonElement>(null);
   const query = useDeferredValue(words.trim());
-  const field = useRef<HTMLInputElement>(null);
-  const searching = open && query.length > 1;
+  const searching = mode !== null && query.length > 1;
   // The results of other words are never here: each search has its own data and its own error.
   const { data, error, isValidating, mutate } = useSWR<Found>(
     searching ? `/books/${book.id}/search?q=${encodeURIComponent(query)}` : null,
@@ -53,21 +71,29 @@ export function Contents({
         ? `The search did not work. ${messageOf(error)}`
         : "Searching…";
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="left">
-        <div className="p-6 pr-14 pb-4">
+    <Sheet
+      open={!!mode}
+      onOpenChange={(open) => !open && onClose()}
+      onOpenChangeComplete={(open) => !open && setWords("")}
+    >
+      <SheetContent side="left" initialFocus={mode === "search" ? search : here}>
+        <div className="px-6 pt-6 pr-14 pb-4">
           <SheetTitle>{book.title}</SheetTitle>
           <SheetDescription className="mt-1">
             {[book.author, book.edition_label].filter(Boolean).join(", ")}
           </SheetDescription>
         </div>
-        <div className="px-6 pb-4">
+        <div className="border-rule relative mx-5 border-b pb-5">
+          <span className="text-soft pointer-events-none absolute top-3.5 left-3">
+            <SearchIcon />
+          </span>
           <Input
-            ref={field}
+            ref={search}
             type="search"
             value={words}
             aria-label="Find words in the part you read"
-            placeholder="Find in the part you read"
+            placeholder="Find in pages read"
+            className="pl-10"
             onChange={(event) => setWords(event.target.value)}
           />
         </div>
@@ -81,7 +107,7 @@ export function Contents({
             className="mx-6 mb-4"
             disabled={isValidating}
             onClick={() => {
-              field.current?.focus(); // This button goes away. The words stay in the field.
+              search.current?.focus(); // This button goes away. The words stay in the field.
               void mutate();
             }}
           >
@@ -89,38 +115,53 @@ export function Contents({
           </Button>
         )}
         {query.length > 1 ? (
-          <ul className="px-3 pb-8">
+          <ul className="divide-rule divide-y overflow-y-auto overscroll-contain px-3 pt-2 pb-8">
             {found?.results.map((hit) => (
               <li key={hit.passage_id}>
                 <button
                   type="button"
-                  className="hover:bg-wash w-full rounded-md px-3 py-2.5 text-left transition-colors"
+                  className="hover:bg-wash w-full rounded-md px-3 py-3 text-left transition-colors"
                   onClick={() => onPassage(hit.seq)}
                 >
-                  <span lang="en" className="font-book block text-lg">
+                  <span className="text-soft mb-1 block text-sm">{hit.chapter_title}</span>
+                  <span lang="en" className="font-book block text-lg leading-snug">
                     {hit.excerpt}
                   </span>
-                  <span className="text-soft text-small">{hit.chapter_title}</span>
                 </button>
               </li>
             ))}
           </ul>
         ) : (
-          <nav aria-label="Chapters" className="px-3 pb-8">
-            <ul>
+          <nav aria-label="Chapters" className="overflow-y-auto overscroll-contain px-3 pt-4 pb-8">
+            <h3 className="text-soft mb-2 px-3 text-sm font-medium">
+              {words.trim() ? "Enter at least two characters to search" : "Chapters"}
+            </h3>
+            <ul className="space-y-1">
               {book.chapters.map((chapter) => (
                 <li key={chapter.id}>
                   <button
+                    ref={chapter.ordinal === current ? here : undefined}
                     type="button"
                     aria-current={chapter.ordinal === current ? "true" : undefined}
-                    className="hover:bg-wash aria-[current=true]:bg-aqua group flex w-full items-baseline justify-between gap-3 rounded-md px-3 py-2.5 text-left transition-colors aria-[current=true]:text-[#14302f]"
+                    className="hover:bg-paper aria-[current=true]:bg-wash aria-[current=true]:text-voice group flex min-h-12 w-full items-baseline gap-3 rounded-lg px-3 py-3 text-left transition-colors aria-[current=true]:font-semibold"
                     onClick={() => onChapter(chapter)}
                   >
-                    <span>{chapter.title}</span>
-                    {chapter.last_seq <= furthest && (
-                      <span className="text-soft text-small group-aria-[current=true]:text-current">
-                        Read
-                      </span>
+                    <span className="text-soft w-5 shrink-0 text-right text-sm tabular-nums group-aria-[current=true]:text-current">
+                      {chapter.ordinal}
+                    </span>
+                    <span className="min-w-0 flex-1 break-words">{chapter.title}</span>
+                    {chapter.ordinal === current ? (
+                      <span
+                        aria-hidden
+                        className="bg-voice size-2 shrink-0 self-center rounded-full"
+                      />
+                    ) : (
+                      chapter.last_seq <= furthest && (
+                        <span className="text-soft self-center">
+                          <CheckIcon className="size-4" />
+                          <span className="sr-only">Read</span>
+                        </span>
+                      )
                     )}
                   </button>
                 </li>

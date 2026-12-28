@@ -27,24 +27,31 @@ export function StorySoFar({ bookId }: { bookId: string }) {
   }
 
   return (
-    <section aria-labelledby="story" className="pt-20 lg:pt-28">
-      <h3 id="story" className="display text-title">
-        The story so far
-      </h3>
-      <p className="text-soft mt-3 max-w-[56ch] text-pretty">
-        A short text for each chapter that you have read. It stops at your page.
-      </p>
+    <section aria-labelledby="story" className="border-rule border-t pt-7">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h3 id="story" className="display text-title">
+            The story so far
+          </h3>
+          <p className="text-soft mt-1 text-pretty">Recap each chapter up to your saved place.</p>
+        </div>
+        {(!recap || recap.more) && (
+          <Button
+            variant="outline"
+            className="justify-self-start"
+            disabled={writing}
+            onClick={() => void tell()}
+          >
+            {writing && <LoadingIcon />}
+            {writing
+              ? "Writing the story…"
+              : recap
+                ? "Write the missing chapters"
+                : "Tell me the story"}
+          </Button>
+        )}
+      </div>
       <div aria-live="polite">{recap && <Chapters recap={recap} />}</div>
-      {(!recap || recap.more) && (
-        <Button variant="outline" className="mt-6" disabled={writing} onClick={() => void tell()}>
-          {writing && <LoadingIcon />}
-          {writing
-            ? "Writing the story…"
-            : recap
-              ? "Write the missing chapters"
-              : "Tell me the story"}
-        </Button>
-      )}
       {problem && (
         <p role="alert" className="text-brick mt-3">
           {problem}
@@ -54,30 +61,23 @@ export function StorySoFar({ bookId }: { bookId: string }) {
   );
 }
 
-/** Each chapter stands beside the lines of the book that prove it. */
+/** Under each chapter stand the lines of the book that prove it. */
 export function Chapters({ recap }: { recap: Recap }) {
   return (
     <>
-      <ol className="mt-8 space-y-8">
+      <ol className="mt-6 space-y-8">
         {recap.chapters.map(({ chapter, title, text, quotes }) => (
-          <li
-            key={chapter}
-            className="grid gap-x-16 gap-y-1.5 lg:grid-cols-[minmax(0,40rem)_minmax(0,1fr)]"
-          >
+          <li key={chapter} className="space-y-2">
             <div>
               <p lang="en" className="text-soft text-small">
                 {title}
               </p>
-              <p
-                lang={recap.language}
-                className="font-book text-voice mt-1 text-xl leading-relaxed text-pretty"
-              >
+              <p lang={recap.language} className="font-book text-voice text-lead mt-1 text-pretty">
                 {text}
               </p>
             </div>
-            <div className="text-soft text-small lg:pt-7">
-              From the book:
-              <ul>
+            <div className="text-soft text-small">
+              <ul aria-label="From the book" className="space-y-1">
                 {quotes.map(({ seq, quote }) => (
                   <li key={`${seq}${quote}`}>
                     <Link href={placeIn(recap.book_id, seq)} lang="en" className="font-book link">

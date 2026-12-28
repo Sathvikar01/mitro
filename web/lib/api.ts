@@ -45,7 +45,10 @@ async function call(method: string, path: string, options: Options = {}): Promis
   throw new ApiError(
     response.status,
     problem?.error?.code ?? "unknown",
-    problem?.error?.message ?? "Something did not work. Try again.",
+    problem?.error?.message ??
+      (response.status >= 500
+        ? "The server did not answer. Wait a minute, then try again."
+        : "Mitro could not do this. Load the page again, then try one more time."),
   );
 }
 
@@ -66,4 +69,6 @@ export async function getFile(path: string, body: unknown): Promise<Blob> {
 }
 
 export const messageOf = (error: unknown) =>
-  error instanceof Error ? error.message : "Something did not work. Try again.";
+  error instanceof Error
+    ? error.message
+    : "Mitro could not do this. Load the page again, then try one more time.";

@@ -9,7 +9,7 @@ const Dialog = Primitive.Root;
 const DialogClose = Primitive.Close;
 
 const SCRIM =
-  "fixed inset-0 z-50 bg-[#0c2423]/45 transition-opacity duration-300 data-ending-style:opacity-0 data-starting-style:opacity-0";
+  "fixed inset-0 z-50 bg-[#0c2425]/45 transition-opacity duration-300 data-ending-style:opacity-0 data-starting-style:opacity-0";
 
 function DialogContent({ className, children, ...props }: Primitive.Popup.Props) {
   return (

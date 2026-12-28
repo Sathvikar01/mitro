@@ -75,16 +75,13 @@ export function ReplyToBriefing({
 
   const speaking = voice.recording || voice.writing;
   return (
-    <section className="grid gap-x-16 gap-y-6 pt-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,36rem)] lg:pt-28">
-      <div>
-        <h3 className="display text-title">
-          <label htmlFor="reply">Tell Mitro about today</label>
-        </h3>
-        <p id="reply-help" className="text-soft mt-3 max-w-[40ch] text-pretty">
-          Say how much time you have, ask about the book, or leave a thought. For example: “I only
-          have ten minutes today”.
-        </p>
-      </div>
+    <section className="border-rule space-y-3 border-t pt-7">
+      <h3 className="display text-title">
+        <label htmlFor="reply">Tell Mitro about today</label>
+      </h3>
+      <p id="reply-help" className="text-soft text-small">
+        Set a reading time, ask a question or share a thought in your language.
+      </p>
       <div className="min-w-0">
         <form onSubmit={submit}>
           {speaking ? (
@@ -98,7 +95,7 @@ export function ReplyToBriefing({
                 rows={3}
                 maxLength={600}
                 aria-describedby="reply-help"
-                placeholder="In your own language"
+                placeholder="I only have ten minutes today…"
                 disabled={sending}
                 onChange={(event) => setText(event.target.value)}
                 onKeyDown={(event) => {
@@ -167,10 +164,7 @@ function Result({
   if (reply.kind === "recap") return <Chapters recap={reply.recap} />;
   return (
     <div className="mt-5">
-      <p
-        lang={language}
-        className="font-book text-voice text-xl leading-relaxed whitespace-pre-line"
-      >
+      <p lang={language} className="font-book text-voice text-lead whitespace-pre-line">
         {reply.text}
       </p>
       {reply.kind === "plan" && (
@@ -187,7 +181,7 @@ function Result({
         </>
       )}
       {["paused", "quiet", "resumed"].includes(reply.kind) && (
-        <Link href="/settings" className="link mt-2 inline-block">
+        <Link href="/settings" className="link tap mt-2 inline-block">
           Change this in Settings
         </Link>
       )}
