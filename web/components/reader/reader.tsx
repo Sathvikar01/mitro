@@ -21,7 +21,8 @@ import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { messageOf, send } from "@/lib/api";
 import { focusOn } from "@/lib/focus";
 import { languageOf } from "@/lib/languages";
-import { useMedia } from "@/lib/stored";
+import { useMedia, useStored } from "@/lib/stored";
+import { readerId } from "@/lib/supabase";
 import { type Mark, percentRead, sharing, toMark } from "@/lib/text";
 import type {
   BookWithChapters,
@@ -48,7 +49,15 @@ import { type SelectionAction, SelectionBar } from "./selection-bar";
 import { TextSettings, useReadingPage } from "./text-settings";
 
 type Panel =
-  | { type: "ask"; key: string; anchor: string; picked: PickedText | null; preset: Preset | null }
+  | {
+      type: "ask";
+      key: string;
+      anchor: string;
+      /** The last marked passage, or the one that the reader was at. */
+      seq: number;
+      picked: PickedText | null;
+      preset: Preset | null;
+    }
   | { type: "note"; key: string; anchor: string; highlightId: string }
   | { type: "past"; key: string; anchor: string };
 
@@ -86,6 +95,8 @@ export function Reader({
   const [desk] = useState(() => document.createElement("div"));
   // The answer that is open in the panel with this key.
   const [open, setOpen] = useState<{ panel: string; answer: string | null } | null>(null);
+  // "Only up to here", for a reader who went back in this book. The device keeps the choice.
+  const [onlyHere, setOnlyHere] = useStored(`mitro:only-here:${readerId()}:${book.id}`, 0);
   const { cache, mutate: keep } = useSWRConfig();
   const [contentsOpen, setContentsOpen] = useState(false);
   const [journalOpen, setJournalOpen] = useState(false);
@@ -337,14 +348,17 @@ export function Reader({
       if (first) setPanel({ type: "note", key: first.id, anchor, highlightId: first.id });
     } else {
       const preset = action === "ask" ? null : action;
-      setPanel({ type: "ask", key: crypto.randomUUID(), anchor, picked, preset });
+      const last = passages.find((p) => p.id === picked.selections.at(-1)!.passage_id);
+      const seq = last?.seq ?? 1;
+      setPanel({ type: "ask", key: crypto.randomUUID(), anchor, seq, picked, preset });
     }
   }
 
   const askHere = () => {
-    const anchor = here.current?.id ?? passages[0]?.id;
-    if (anchor)
-      setPanel({ type: "ask", key: crypto.randomUUID(), anchor, picked: null, preset: null });
+    const at = here.current ?? passages[0];
+    if (!at) return;
+    const key = crypto.randomUUID();
+    setPanel({ type: "ask", key, anchor: at.id, seq: at.seq, picked: null, preset: null });
   };
 
   const readOnHere = () => {
@@ -425,9 +439,15 @@ export function Reader({
   if (error && !chapter) return <Problem message={messageOf(error)} onRetry={() => retry()} />;
 
   const furthest = place.furthest_seq ?? 1;
-  const ahead = (place.current_seq ?? 1) > furthest;
   const nextChapter = book.chapters.find((c) => c.ordinal === ordinal + 1);
   const current = book.chapters.find((c) => c.ordinal === ordinal)!;
+  // The place of an open question goes on with the reader, but marked words keep theirs.
+  const askedAt = (asking: Extract<Panel, { type: "ask" }>) =>
+    asking.picked || kept !== null ? asking.seq : (place.current_seq ?? asking.seq);
+  // The saved place comes a moment after a jump back. The chapter on the page is a limit too.
+  const readingAt = Math.min(place.current_seq ?? 1, current.last_seq);
+  const isLater = ({ question }: PastQuestion) =>
+    onlyHere === 1 && question.furthest_seq > readingAt;
 
   const panelContent = () => {
     if (!panel) return null;
@@ -436,7 +456,13 @@ export function Reader({
       return (
         <div className="space-y-8 p-6">
           {past.get(panel.anchor)?.map((item) => (
-            <PastAnswer key={item.event_id} item={item} onCitation={goToCitation} open />
+            <PastAnswer
+              key={item.event_id}
+              item={item}
+              later={isLater(item)}
+              onCitation={goToCitation}
+              open
+            />
           ))}
         </div>
       );
@@ -492,7 +518,7 @@ export function Reader({
         notes.push({
           key: item.event_id,
           passageId,
-          content: <PastAnswer item={item} onCitation={goToCitation} />,
+          content: <PastAnswer item={item} later={isLater(item)} onCitation={goToCitation} />,
         });
       }
     }
@@ -666,14 +692,15 @@ export function Reader({
             sessionId={sessionId}
             picked={panel.picked}
             preset={panel.preset}
-            boundary={
-              ahead && !panel.picked
-                ? {
-                    chapter: chapterOf(book, furthest).title,
-                    onRead: markRead,
-                  }
-                : null
-            }
+            reach={{
+              seq: askedAt(panel),
+              furthest,
+              here: chapterOf(book, askedAt(panel)).title,
+              read: furthest < book.passage_count ? chapterOf(book, furthest).title : null,
+              only: onlyHere === 1,
+              onOnly: (only) => setOnlyHere(only ? 1 : 0),
+              onRead: markRead,
+            }}
             onAnswer={(answer) => {
               setOpen({ panel: panel.key, answer });
               if (answer) void refreshQuestions();
@@ -788,16 +815,33 @@ function EndOfBook({ done, onDone }: { done: boolean; onDone: () => void }) {
 
 function PastAnswer({
   item,
+  later,
   onCitation,
   open: startOpen = false,
 }: {
   item: PastQuestion;
+  /** The answer uses pages after this place, and the reader wants to stay "only up to here". */
+  later: boolean;
   onCitation: (citation: Citation) => void;
   open?: boolean;
 }) {
   const [open, setOpen] = useState(startOpen);
+  const [revealed, setRevealed] = useState(false);
   const { question, explanation, explanation_event_id } = item;
   if (!explanation || !explanation_event_id) return null;
+  if (later && !revealed) {
+    return (
+      <div>
+        <p className="text-soft text-small">
+          You asked something here later in your reading. The question and the answer can tell what
+          comes next.
+        </p>
+        <button type="button" onClick={() => setRevealed(true)} className="link tap mt-1">
+          Show it
+        </button>
+      </div>
+    );
+  }
   if (!open) {
     return (
       <button type="button" onClick={() => setOpen(true)} className="group w-full text-left">

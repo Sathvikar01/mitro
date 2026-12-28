@@ -126,6 +126,8 @@ export type PastQuestion = {
     input_mode: "text" | "voice";
     preset: "explain" | "translate" | null;
     answer_language: Language;
+    /** The last passage that the answer could use. */
+    furthest_seq: number;
   };
   explanation_event_id: string | null;
   explanation: {

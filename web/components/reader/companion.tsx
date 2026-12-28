@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import useSWR from "swr";
 
 import { CloseIcon } from "@/components/icons";
@@ -24,13 +24,27 @@ import { AnswerView } from "./answer-view";
 
 export type Preset = "explain" | "translate";
 
+/** How much of the book the answer can use. */
+type Reach = {
+  /** The passage of the question. */
+  seq: number;
+  furthest: number;
+  /** The chapter of `seq`. */
+  here: string;
+  /** The chapter that the reader has read up to, or null after the whole book. */
+  read: string | null;
+  /** The reader wants answers "only up to here" when they go back in this book. */
+  only: boolean;
+  onOnly: (only: boolean) => void;
+  onRead: () => void;
+};
+
 type Props = {
   bookId: string;
   sessionId: string | null;
   picked: PickedText | null;
   preset: Preset | null;
-  /** Set when the reader jumped past the part they read. */
-  boundary: { chapter: string; onRead: () => void } | null;
+  reach: Reach;
   /** The answer in the panel, or null when the reader starts another question. */
   onAnswer: (explanationId: string | null) => void;
   onCitation: (citation: Citation) => void;
@@ -44,10 +58,12 @@ const PRESET_TEXT: Record<Preset, string> = {
 
 type Asked = { text: string; voice: boolean };
 type Failed = { question: Asked; use: Preset; into: Language };
+/** What was asked last. `here` means that the answer used the book only up to that place. */
+type Last = { use: Preset | null; into: Language; here: string | null };
 
 /** One question about the book, by voice or typing, and its answer. It is not a chat. */
 export function Companion(props: Props) {
-  const { bookId, sessionId, picked, preset, boundary, onAnswer, onCitation, onClose } = props;
+  const { bookId, sessionId, picked, preset, reach, onAnswer, onCitation, onClose } = props;
   const { data: me } = useSWR<Profile>("/me");
   const language = me?.answer_language ?? "en";
   const [text, setText] = useState("");
@@ -57,6 +73,7 @@ export function Companion(props: Props) {
   const [problem, setProblem] = useState<string | null>(null);
   // Explain and Translate have no words in the field, so a second try needs its own button.
   const [failed, setFailed] = useState<Failed | null>(null);
+  const [last, setLast] = useState<Last | null>(null);
   const keys = useRef(new RetryKey());
   const field = useRef<HTMLTextAreaElement>(null);
   const voice = useVoice({
@@ -74,10 +91,12 @@ export function Companion(props: Props) {
     setFailed(again);
   }
 
-  async function ask(question: Asked, use: Preset | null, into: Language) {
+  async function ask(question: Asked, use: Preset | null, into: Language, only = reach.only) {
+    const upTo = only && reach.seq < reach.furthest ? reach.seq : null;
     report(null);
     voice.settle();
     setAsked(question);
+    setLast({ use, into, here: upTo === null ? null : reach.here });
     setStage("asking");
     const content = {
       question: question.text,
@@ -85,6 +104,7 @@ export function Companion(props: Props) {
       input_mode: question.voice ? "voice" : "text",
       selections: picked?.selections ?? [],
       preset: use,
+      up_to_seq: upTo,
       transcript_event_id: question.voice ? heard?.transcript_event_id : null,
     };
     try {
@@ -151,12 +171,12 @@ export function Companion(props: Props) {
         </Button>
       </div>
 
-      {boundary && stage === "compose" && (
+      {reach.seq > reach.furthest && !picked && stage === "compose" && (
         <div className="bg-wash mt-4 rounded-lg p-4">
           <p className="text-pretty">
-            You jumped ahead. Mitro searches only up to {boundary.chapter}, the last part you read.
+            You jumped ahead. Mitro searches only up to {reach.read}, the last part you read.
           </p>
-          <button type="button" onClick={boundary.onRead} className="link tap mt-2">
+          <button type="button" onClick={reach.onRead} className="link tap mt-2">
             I have read up to here
           </button>
         </div>
@@ -221,6 +241,7 @@ export function Companion(props: Props) {
                 className="mt-4"
                 sessionId={sessionId}
               />
+              <ReachChoice reach={reach} marked={picked !== null} />
               <div className="mt-5 flex gap-3">
                 <SpeakButton voice={voice} />
                 <Button type="submit" className="flex-1" disabled={!me}>
@@ -235,7 +256,9 @@ export function Companion(props: Props) {
       <div aria-live="polite">
         {stage === "asking" && (
           <div className="mt-5">
-            <p className="text-voice">Reading your pages…</p>
+            <p className="text-voice">
+              {last?.here ? "Reading your pages, only up to here…" : "Reading your pages…"}
+            </p>
             <Waterline className="mt-3" line={{ mode: "thinking" }} />
           </div>
         )}
@@ -264,6 +287,18 @@ export function Companion(props: Props) {
                 memories: answer.memories,
               }}
             />
+            {last?.here && asked && (
+              <p className="text-soft text-small mt-4 text-pretty">
+                Mitro used the book only up to your place in {last.here}.{" "}
+                <button
+                  type="button"
+                  className="link tap"
+                  onClick={() => ask(asked, last.use, last.into, false)}
+                >
+                  Ask with all you have read
+                </button>
+              </p>
+            )}
             <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
               <Button
                 variant="quiet"
@@ -284,5 +319,54 @@ export function Companion(props: Props) {
         )}
       </div>
     </section>
+  );
+}
+
+/** The limit of the next answer. A reader who went back can keep the later pages out of it. */
+function ReachChoice({ reach, marked }: { reach: Reach; marked: boolean }) {
+  const name = useId();
+  const { seq, furthest, here, read, only, onOnly } = reach;
+  if (seq > furthest && !marked) return null; // The notice about the jump says it.
+  if (seq >= furthest) {
+    return (
+      <p className="text-soft text-small mt-4 text-pretty">
+        {read
+          ? `Mitro uses the book up to your place in ${read}.`
+          : "Mitro uses the whole book. You have read it."}
+      </p>
+    );
+  }
+  const options = [
+    { only: false, title: "All I have read", what: read ? `Up to ${read}` : "The whole book" },
+    {
+      only: true,
+      title: marked ? "Only up to these words" : "Only up to here",
+      what: `Your place in ${here}`,
+    },
+  ];
+  return (
+    <fieldset className="mt-4">
+      <legend className="text-soft text-small mb-1.5">Answer from</legend>
+      <div className="grid gap-2">
+        {options.map((option) => (
+          <label
+            key={option.title}
+            className="border-rule has-checked:border-voice has-checked:bg-wash has-focus-visible:outline-ring flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border px-4 py-2 transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
+          >
+            <input
+              type="radio"
+              name={name}
+              className="accent-voice size-4 shrink-0"
+              checked={only === option.only}
+              onChange={() => onOnly(option.only)}
+            />
+            <span className="min-w-0">
+              <span className="block">{option.title}</span>
+              <span className="text-soft text-small block truncate">{option.what}</span>
+            </span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
   );
 }

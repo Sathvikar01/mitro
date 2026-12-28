@@ -79,11 +79,13 @@ async def saved(
     query: SearchQuery,
     before: UUID,
     asked: str = "",
+    limit_seq: int | None = None,
 ) -> list[dict[str, Any]]:
     """What the reader said, asked or marked in this book, also when no memory was made of it.
 
     `before` is the question of now. The place of the reader does not matter: their own words
-    cannot spoil the book.
+    cannot spoil the book. But when the reader chose an earlier limit, the words that they said
+    after they had read on stay out.
     """
     near = (
         "[" + ",".join(f"{x:.6f}" for x in query.english_vector) + "]"
@@ -98,6 +100,7 @@ async def saved(
         await conn.execute(
             f"with found as ({_SAVED.format(more=more)} where {_ALLOWED}"
             "  and (e.book_id = %(book)s or e.book_id is null) and e.event_id <> %(before)s"
+            f"  and (%(limit)s::int is null or coalesce({recall.REACH}, 0) <= %(limit)s)"
             # A note on marked words has two events. The one with the note has both texts.
             "  and not (e.event_type = 'PASSAGE_HIGHLIGHTED' and exists (select 1"
             "    from reader_events a where a.reader_id = e.reader_id"
@@ -119,6 +122,7 @@ async def saved(
                 "reader": reader_id,
                 "book": book_id,
                 "before": before,
+                "limit": limit_seq,
                 "vector": near,
                 "half": MAX_READ // 2,
                 "look_back": OWN_WORDS_PROMPT,

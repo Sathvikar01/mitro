@@ -119,6 +119,13 @@ have read up to here", or "I have finished this book" at the end.
 6. When the permitted passages do not contain the answer, a fixed sentence says so. No word of the
    model is shown, because no quote proves it. An older saved answer is shown in the same way.
 
+A reader who went back can choose "Only up to here" (`up_to_seq` in the question). Then the same steps
+use that passage as the limit, also in a finished book. A note on an early page can tell the end when
+the reader wrote it later, so the notes and the own words also need an early date: `REACH` in
+`memory/recall.py` takes the reader's furthest place at the moment of the words. Wishes still apply.
+Saved answers with a later limit stay closed beside the text until the reader opens them. The place,
+the furthest place and the end of the book do not change.
+
 These steps make spoilers rare. They do not make them impossible: the model has read famous books,
 and a spoiler without a new name passes step 5.
 
@@ -234,7 +241,7 @@ question about the reader's own words gives an error then, because "nothing is k
 | Wishes | At most 3 and 900 characters, always used |
 | Candidates | 6. For a question about the reader's own words, the wishes too: at most 9 |
 | Notes shown | At most 1. Zero is normal |
-| "What did I ...?", "Have I ...?" | At most 3, and no limit on the place: the reader's own words are no spoiler |
+| "What did I ...?", "Have I ...?" | At most 3, and no limit on the place: the reader's own words are no spoiler. With "Only up to here" they are |
 
 A limit on the similarity alone cannot do this. Two sentences about Alice are always alike: on the
 development sets, a limit without wrong notes found 4 of 58 useful notes

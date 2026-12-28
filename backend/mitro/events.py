@@ -82,6 +82,8 @@ class QuestionAsked(_Payload):
     preset: Literal["explain", "translate"] | None = None
     selection: str | None = None
     transcript_event_id: UUID | None = None
+    # The last passage that the answer can use: the reader's furthest place, or an earlier one that
+    # the reader chose for this question.
     furthest_seq: int = Field(ge=1)
 
 

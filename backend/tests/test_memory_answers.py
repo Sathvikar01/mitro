@@ -1067,6 +1067,46 @@ def test_the_own_words_are_found_without_a_memory_and_cost_one_call(
     assert len(ask(reader, book, "What did I ask before?")["memories"]) == 1
 
 
+def test_words_from_later_in_the_reading_stay_out_of_an_earlier_limit(
+    reader: Reader, sarvam: FakeSarvam, book: str
+) -> None:
+    """A note on the first page can tell the end, when the reader wrote it after the end."""
+    here = reader.read_to(book, "brass lamp")
+    say(reader, "The lamp is a small brave thing.", None, book)
+    reader.read_to(book, "twenty years at sea")
+    say(reader, "The lamp led her to her grandfather.", None, book)
+    mark = {"passage_id": here["id"], "start_offset": 0, "end_offset": 5}
+    note = {"id": str(uuid.uuid4()), "note": "The lamp is from Basava.", **mark}
+    reader.ok("POST", f"/books/{book}/highlights", json=note)
+    sarvam.own, sarvam.chat = BOOK_REPLY, [DARK]
+    ask(reader, book, "I like the lamp, does her grandfather see it?")
+    reader.move(book, here["id"], "jump")
+    sarvam.own = None
+    early = ask(reader, book, MINE, up_to_seq=here["seq"])
+    assert status_of(early) == ("from_memory", ["You noted: “The lamp is a small brave thing.”"])
+    assert "grandfather" not in sarvam.routed[-1] and "Basava" not in sarvam.routed[-1]
+    assert len(ask(reader, book, MINE)["memories"]) == 3
+
+
+def test_a_memory_from_later_in_the_reading_stays_out_of_an_earlier_limit(
+    reader: Reader, sarvam: FakeSarvam, book: str
+) -> None:
+    here = reader.read_to(book, "brass lamp")
+    reader.read_to(book, "twenty years at sea")
+    remember(reader, sarvam, book, "Why did Meera bring that brass lamp?", ASKED)
+    prefer(reader, "Please keep the answers short.")
+    sarvam.chat = ["NONE"]
+    reader.ok("POST", "/memories/consolidation")
+    reader.move(book, here["id"], "jump")
+    sarvam.chat, sarvam.pick = [DARK], "M1"
+    early = ask(reader, book, up_to_seq=here["seq"])
+    assert ASKED not in sarvam.prompts[-1]
+    assert "Please keep the answers short." in sarvam.prompts[-1]  # A wish tells no story.
+    assert [m["note"] for m in early["memories"]] == [None]
+    sarvam.chat, sarvam.pick = [DARK], "M1"
+    assert NOTE in [m["note"] for m in ask(reader, book)["memories"]]
+
+
 def test_a_question_about_the_book_with_i_in_it_goes_to_the_book(
     reader: Reader, sarvam: FakeSarvam, book: str, asked: dict[str, Any]
 ) -> None:

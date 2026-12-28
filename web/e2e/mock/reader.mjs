@@ -221,7 +221,7 @@ function seed(reader) {
     { supersedes_id: old.id },
   );
 
-  const ask = (question, input_mode, language, created_at) =>
+  const ask = (question, input_mode, language, created_at, place) =>
     reader.questions.push({
       event_id: randomUUID(),
       created_at,
@@ -233,6 +233,7 @@ function seed(reader) {
         input_mode,
         preset: null,
         answer_language: language,
+        furthest_seq: place,
       },
       explanation_event_id: randomUUID(),
       explanation: {
@@ -246,8 +247,10 @@ function seed(reader) {
       },
       memories: [],
     });
-  ask("ಮೊಲ ತನ್ನ ಜೇಬಿನಿಂದ ಏನು ತೆಗೆಯಿತು?", "voice", "kn", ago(4, 1));
-  ask("Why is Alice so surprised by the watch?", "text", "en", ago(1, 3));
+  const watch = find(ALICE, "waistcoat-pocket").seq;
+  ask("ಮೊಲ ತನ್ನ ಜೇಬಿನಿಂದ ಏನು ತೆಗೆಯಿತು?", "voice", "kn", ago(4, 1), watch);
+  const { furthest_seq } = reader.places.get(ALICE.id); // The reader came back to the first page.
+  ask("Why is Alice so surprised by the watch?", "text", "en", ago(1, 3), furthest_seq);
 
   const session = (book, days, from, to, minutes, questions, highlights) =>
     reader.sessions.push({

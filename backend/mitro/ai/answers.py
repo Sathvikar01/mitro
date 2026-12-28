@@ -84,6 +84,7 @@ class Question:
     transcript_event_id: UUID | None
     session_id: UUID | None
     key: str
+    up_to_seq: int | None = None  # The reader chose "only up to here".
 
 
 @dataclass(slots=True)
@@ -139,13 +140,16 @@ async def answer_question(
     log = CallLog(ends_at=started + MAX_REQUEST_SECONDS)
     async with db.reader_tx(reader_id) as conn:
         book = await get_book(conn, reader_id, book_id)
-        limit = book["furthest_seq"] or 0  # 0: the reader has not opened the book.
+        furthest = book["furthest_seq"] or 0  # 0: the reader has not opened the book.
+        limit = min(furthest, question.up_to_seq or furthest)
         # A new try keeps the place of the first one, also when the reader has read on since then.
         before = await events.find(conn, reader_id, f"question:{question.key}")
         place = before["payload"].get("furthest_seq") if before else None
         if place:
             limit = min(limit, place)
-        finished = book["completed_at"] is not None
+        # With an earlier limit, the rest of a finished book is a spoiler again.
+        finished = book["completed_at"] is not None and limit >= furthest
+        only_here = question.up_to_seq is not None and limit < furthest
         selected = await _load_selection(conn, book_id, question.selections)
         quote = "\n".join(text for _, text in selected) or None
         await _record_correction(conn, reader_id, book_id, question)
@@ -187,7 +191,7 @@ async def answer_question(
     try:
         produced = await _produce(
             db, sarvam, log, trace, reader_id, book_id, event["event_id"], question, selected,
-            limit, finished,
+            limit, finished, only_here,
         )  # fmt: skip
         outcome = produced.checked.status
     except ApiError as error:
@@ -257,6 +261,7 @@ async def _produce(
     selected: list[tuple[Passage, str]],
     limit: int,
     finished: bool,
+    only_here: bool,
 ) -> Produced:
     language, route = question.answer_language, trace.route
     if route == "spoiler_request":
@@ -279,8 +284,9 @@ async def _produce(
         query = await ready.alone()
         async with db.reader_tx(reader_id) as conn:
             saved = await own_words.saved(
-                conn, reader_id, book_id, query, question_id, question.text
-            )
+                conn, reader_id, book_id, query, question_id, question.text,
+                limit if only_here else None,
+            )  # fmt: skip
         places = {p.id for p, _ in selected}
         saved = await own_words.closest(sarvam, log, saved, query, places)
         asked = _with_english(question.text, query.english)
@@ -340,7 +346,7 @@ async def _produce(
     if use_memory and query:
         near = retrieval.for_notes(query)
         async with db.reader_tx(reader_id) as conn:
-            found = await _recall(conn, reader_id, book_id, limit, near, language)
+            found = await _recall(conn, reader_id, book_id, limit, near, language, only_here)
     wishes = [m for m in found if m.wish]
     candidates = [m for m in found if m.said and not m.wish]
     asked = question.text
@@ -473,9 +479,10 @@ async def _recall(
     limit: int,
     query: SearchQuery,
     language: str,
+    only_here: bool,
 ) -> list[Recalled]:
     """The memories that fit, each with what the reader said. Without that, nothing can be shown."""
-    found = await recall.recall(conn, reader_id, book_id, limit, query)
+    found = await recall.recall(conn, reader_id, book_id, limit, query, only_here)
     own = await own_words.load(conn, reader_id, [m.id for m in found])
     result = []
     for memory in found:

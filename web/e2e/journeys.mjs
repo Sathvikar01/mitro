@@ -1229,6 +1229,99 @@ const groups = [
       });
     }),
   ),
+  ...[
+    ["wide", WIDE],
+    ["phone", PHONE],
+  ].map(([screen, use]) =>
+    group(`only up to here ${screen}`, use, async ({ page, step }) => {
+      const panel = panelOf(page);
+      const here = panel.getByRole("radio", { name: /^Only up to/ });
+      const all = panel.getByRole("radio", { name: /^All I have read/ });
+      const open = async () => {
+        if (use === PHONE) {
+          await page.evaluate(() => window.scrollBy(0, -60)); // The button comes with the way back.
+          await button(page, "Ask").click();
+        } else await page.getByRole("banner").getByRole("button", { name: "Ask" }).click();
+      };
+      const send = async (words) => {
+        const sent = page.waitForRequest(
+          (r) => r.method() === "POST" && /questions$/.test(r.url()),
+        );
+        await panel.getByRole("textbox", { name: "Your question" }).fill(words);
+        await panel.getByRole("button", { name: "Ask", exact: true }).click();
+        return (await sent).postDataJSON();
+      };
+      const surprise = page.getByText("Why is Alice so surprised by the watch?");
+      const marked = page.locator("[data-passage]", { hasText: "waistcoat-pocket" });
+      const readTo = (words) =>
+        page.evaluate((text) => {
+          const all = [...document.querySelectorAll("[data-passage]")];
+          const top = all.find((e) => e.textContent.includes(text)).getBoundingClientRect().top;
+          window.scrollBy(0, top - window.innerHeight * 0.4);
+        }, words);
+      let place;
+      await step("a reader who went back sees the limit and can change it", async () => {
+        await signIn(page, "reader", ALICE);
+        await opened(page);
+        const back = saved(page);
+        await chapters(page, /Down the Rabbit/);
+        place = await (await back).json();
+        expect(place.current_seq < place.furthest_seq, "the reader did not go back");
+        await open();
+        await panel.getByText("Up to The Pool of Tears").waitFor();
+        expect(await all.isChecked(), "the usual limit changed");
+        await here.check();
+        await fits(page, "the choice");
+        const { up_to_seq } = await send("Why does the rabbit run?");
+        expect(up_to_seq === place.current_seq, `the limit was ${up_to_seq}`);
+        await panel.getByText("Mitro used the book only up to your place in").waitFor();
+      });
+      await step("the same question can use all pages, and the choice stays", async () => {
+        const sent = page.waitForRequest(
+          (r) => r.method() === "POST" && /questions$/.test(r.url()),
+        );
+        await button(panel, "Ask with all you have read").click();
+        expect((await sent).postDataJSON().up_to_seq === null, "the limit was still there");
+        await panel.getByText("Written by AI.").waitFor();
+        expect(!(await panel.getByText("only up to your place").count()), "the limit was named");
+        await button(panel, "Ask another question").click();
+        expect(await here.isChecked(), "the choice was lost");
+        await button(panel, "Close").click();
+      });
+      await step("a later answer stays closed until the reader wants it", async () => {
+        await readTo("waistcoat-pocket");
+        if (use === PHONE)
+          await marked
+            .locator("..")
+            .getByRole("button", { name: /from Mitro here/ })
+            .click();
+        await page.getByText("ಮೊಲ ತನ್ನ ಜೇಬಿನಿಂದ").first().waitFor();
+        await page.getByText("You asked something here later in your reading.").waitFor();
+        expect(!(await surprise.count()), "the later question was on the page");
+        await fits(page, "the closed answer");
+        await button(page, "Show it").click();
+        await surprise.first().waitFor();
+      });
+      await step("the furthest place and the choice are there after a reload", async () => {
+        await page.reload();
+        await opened(page);
+        await open();
+        expect(await here.isChecked(), "the device forgot the choice");
+        await all.check();
+        await button(panel, "Close").click();
+        const now = await page.evaluate(
+          async (path) => {
+            const token = JSON.parse(localStorage.getItem("sb-127-auth-token")).access_token;
+            const reply = await fetch(path, { headers: { authorization: `Bearer ${token}` } });
+            return reply.json();
+          },
+          ALICE.replace("/read", "/api/v1/books"),
+        );
+        expect(now.furthest_seq === place.furthest_seq, "the furthest place moved");
+        if (use === WIDE) await surprise.first().waitFor(); // The margin shows it again.
+      });
+    }),
+  ),
   group("phone journal", PHONE, async ({ page, step }) => {
     await step("a new reader sees why the journal of the book is empty", async () => {
       await signIn(page, "new", ALICE);

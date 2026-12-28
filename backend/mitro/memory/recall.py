@@ -238,12 +238,26 @@ async def has_any(conn: Connection, reader_id: UUID, book_id: UUID) -> bool:
     return bool(row and row["found"])
 
 
+# How far into the book the words of the event `e` can look, with its passage `p`. A note on page 1
+# can tell the end, when the reader wrote it later. So the place of the reader at that time counts
+# too. A question keeps its own limit, and its marked words can cover more passages.
+REACH = """greatest(
+  case when p.book_id = %(book)s then p.seq + length(coalesce(e.payload ->> 'selection', ''))
+    - length(replace(coalesce(e.payload ->> 'selection', ''), e'\\n', '')) end,
+  coalesce(case when e.book_id = %(book)s then (e.payload ->> 'furthest_seq')::int end,
+    (select (r.payload ->> 'furthest_seq')::int from reader_events r
+      where r.reader_id = e.reader_id and r.book_id = %(book)s
+        and r.event_type = 'READING_POSITION_UPDATED' and r.created_at <= e.created_at
+      order by r.created_at desc limit 1)))"""
+
+
 async def recall(
     conn: Connection,
     reader_id: UUID,
     book_id: UUID,
     limit_seq: int,
     query: SearchQuery,
+    only_here: bool = False,
 ) -> list[Recalled]:
     """The wishes of the reader, then the candidates that are closest to this question.
 
@@ -251,13 +265,16 @@ async def recall(
     come from a page after the reader's place. Closeness does not mean that a candidate belongs to
     the question: the answer call and `memory/pick.py` decide that. A question about the
     reader's own earlier words does not come here (`memory/own_words.py`).
+
+    `only_here` means that the reader chose a limit before their furthest place. Then a memory of
+    words that they said after they had read on stays out too. A wish is not about the story.
     """
     rows = await (
         await conn.execute(
-            """
+            f"""
             with eligible as (
               select m.id, m.kind, m.text, m.typed, m.updated_at, m.embedding is null as bare,
-                w.shared,
+                w.shared, later.it as later,
                 1 - (m.embedding operator(extensions.<=>) %(vector)s::extensions.vector)
                   as similarity
               from memories m cross join lateral (
@@ -266,6 +283,9 @@ async def recall(
                   intersect
                   select unnest(tsvector_to_array(to_tsvector('english', %(english)s)))
                 )) as shared) w
+              cross join lateral (select %(only_here)s and exists (
+                select 1 from reader_events e left join passages p on p.id = e.passage_id
+                where e.event_id = any(m.event_ids) and {REACH} > %(limit)s) as it) later
               where m.reader_id = %(reader)s and m.status = 'active'
                 and (m.book_id is null or m.book_id = %(book)s)
                 and m.text <> all(%(language)s)
@@ -273,6 +293,7 @@ async def recall(
                   select 1 from reader_events e join passages p on p.id = e.passage_id
                   where e.event_id = any(m.event_ids) and p.book_id = %(book)s
                     and p.seq > %(limit)s)
+                and (m.kind = 'preference' or not later.it)
             ), ranked as (
               select e.*, row_number() over (partition by e.kind = 'preference'
                   order by e.similarity desc nulls last, e.shared desc, e.updated_at desc) as place,
@@ -280,7 +301,7 @@ async def recall(
                   order by e.shared desc, e.updated_at desc) as place_by_words
               from eligible e
             )
-            select id, kind, text, typed, bare, shared, similarity from ranked
+            select id, kind, text, typed, bare, shared, similarity, later from ranked
             -- Two searches: the closest ones, and the ones without a vector that share most words.
             where place <= %(most)s or (bare and place_by_words <= %(most)s)
             order by similarity desc nulls last, shared desc, updated_at desc
@@ -289,6 +310,7 @@ async def recall(
                 "reader": reader_id,
                 "book": book_id,
                 "limit": limit_seq,
+                "only_here": only_here,
                 "english": query.english,
                 "vector": as_vector(query.vector) if query.vector else None,
                 "language": list(LANGUAGE_MEMORY.values()),
@@ -297,7 +319,11 @@ async def recall(
         )
     ).fetchall()
     rest = await resting(conn, reader_id, [r["id"] for r in rows])
-    rows = [r for r in rows if r["id"] not in rest]
+    rows = [
+        r
+        for r in rows
+        if r["id"] not in rest and (not r["later"] or is_wish(r["kind"], r["text"], r["typed"]))
+    ]
     found = [
         Recalled(r["id"], r["kind"], r["text"], is_wish(r["kind"], r["text"], r["typed"]))
         for r in rows

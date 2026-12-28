@@ -108,7 +108,9 @@ const briefing = (reader, book) =>
 function answer(reader, book, asked) {
   const { question, answer_language, input_mode, selections = [], preset = null } = asked;
   const [first] = selections;
-  const chapter = chapterAt(book, reader.places.get(book.id)?.furthest_seq ?? 1);
+  const furthest = reader.places.get(book.id)?.furthest_seq ?? 1;
+  const limit = Math.min(furthest, asked.up_to_seq ?? furthest);
+  const chapter = chapterAt(book, limit);
   const source = first
     ? passageOf(book, first.passage_id)
     : { ...chapter.passages.find((p) => p.kind === "text"), chapter };
@@ -168,7 +170,14 @@ function answer(reader, book, asked) {
     created_at: ago(0),
     book_id: book.id,
     book_title: book.title,
-    question: { question, selection: first ? quote : null, input_mode, preset, answer_language },
+    question: {
+      question,
+      selection: first ? quote : null,
+      input_mode,
+      preset,
+      answer_language,
+      furthest_seq: limit,
+    },
     explanation_event_id,
     explanation,
     memories,

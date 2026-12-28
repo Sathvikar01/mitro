@@ -76,6 +76,8 @@ class QuestionBody(_Body):
     input_mode: Literal["text", "voice"] = "text"
     selections: list[SelectionBody] = Field(default_factory=list, max_length=6)
     preset: Literal["explain", "translate"] | None = None
+    # "Only up to here": the reader went back and wants an answer from this part of the book.
+    up_to_seq: Annotated[int, Field(ge=1)] | None = None
     transcript_event_id: UUID | None = None
     session_id: UUID | None = None
     idempotency_key: IdempotencyKey
@@ -288,6 +290,7 @@ async def ask(
         input_mode=body.input_mode,
         selections=[answers.Selection(**s.model_dump()) for s in body.selections],
         preset=body.preset,
+        up_to_seq=body.up_to_seq,
         transcript_event_id=body.transcript_event_id,
         session_id=body.session_id,
         key=body.idempotency_key,
