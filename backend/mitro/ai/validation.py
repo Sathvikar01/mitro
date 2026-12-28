@@ -57,6 +57,7 @@ _ABILITY = re.compile(
     r"|master\w*|learn\w*|struggl\w*|always|usually|tend)\b",
     re.IGNORECASE,
 )
+APOSTROPHES = "['’‘ʼ]"  # A book prints one of these, and a keyboard writes another one.
 _FOLD = str.maketrans({"“": '"', "”": '"', "„": '"', "‘": "'", "’": "'", "—": "-", "–": "-"})
 
 
@@ -94,9 +95,11 @@ def check_answer(
     language: str,
     memories: bool = False,
     notes: bool = False,
+    translation: bool = False,
 ) -> CheckedAnswer:
     """`memories` means that the model was shown wishes or notes of the reader, `notes` that it was
-    shown notes. Then the reply also says for each note whether it belongs to the question."""
+    shown notes. Then the reply also says for each note whether it belongs to the question.
+    `translation` means that the answer is the selected text of the book in another language."""
     sections = _sections(raw)
     status = sections["STATUS"].strip().lower()
     names = [n.strip(" .") for n in re.split(r"[,\n]", sections["NAMES"])]
@@ -121,7 +124,9 @@ def check_answer(
         raise InvalidAnswer(
             "The answer is not in the requested language and script.", "wrong_language"
         )
-    if _INVENTED_PAST.search(answer) or (memories and _ABOUT_READER.search(answer)):
+    # In a line of the book, "you said" is a character who speaks to another one.
+    own = "" if translation else _without_quotations(answer, sources)
+    if _INVENTED_PAST.search(own) or (memories and _ABOUT_READER.search(own)):
         raise InvalidAnswer(
             "ANSWER contains a claim about the reader. Write there only what the passages say.",
             "claim_about_reader",
@@ -133,6 +138,16 @@ def check_answer(
             "no_valid_citation",
         )
     return CheckedAnswer(status, answer, citations, names, fits)
+
+
+def _without_quotations(answer: str, sources: dict[str, str]) -> str:
+    """The words of the model itself. A quotation that the book does not have stays."""
+
+    def keep(match: re.Match[str]) -> str:
+        real = any(locate_quote(match[1], source) for source in sources.values())
+        return '""' if real else match[0]
+
+    return re.sub(r"[“\"]([^“”\"]+)[”\"]", keep, answer)
 
 
 def fitting(text: str) -> list[str] | None:
@@ -303,13 +318,25 @@ def names_only_in(names: list[str], notes: list[str], known: str) -> list[str]:
     book."""
 
     def has(text: str, name: str) -> bool:
+        name = one_apostrophe(name)
         return bool(re.search(rf"(?<!\w){re.escape(name)}(?!\w)", text, re.IGNORECASE))
 
-    said = "\n".join(notes)
+    known = one_apostrophe(known)
+    said = one_apostrophe("\n".join(notes))
     return [n for n in names if has(said, n) and not has(known, n)]
+
+
+def one_apostrophe(text: str) -> str:
+    return re.sub(APOSTROPHES, "'", text)
+
+
+_LATIN = [chr(code) for code in range(0x41, 0x250)]
+_UPPER = "".join(filter(str.isupper, _LATIN))
+_LOWER = "".join(filter(str.islower, _LATIN))
+_NAME = rf"[{_UPPER}](?:{APOSTROPHES}[{_UPPER}])?[{_LOWER}]+"  # Alice, Éponine, O'Brien
 
 
 def latin_names(text: str) -> list[str]:
     """Capitalised words that do not start a sentence: the names an English answer uses."""
-    names = re.findall(r"(?<=[a-z,;:] )((?:[A-Z][a-z]+)(?: [A-Z][a-z]+)*)", text)
+    names = re.findall(rf"(?<=[{_LOWER},;:] )({_NAME}(?: {_NAME})*)", text)
     return sorted(set(names))

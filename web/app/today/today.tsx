@@ -19,7 +19,7 @@ import { COLUMN } from "@/lib/column";
 import { ApiError, messageOf, send } from "@/lib/api";
 import { journal } from "@/lib/journal";
 import { languageOf } from "@/lib/languages";
-import { percentRead } from "@/lib/text";
+import { percentRead, wordsAt } from "@/lib/text";
 import { placeIn, planText, todayPath } from "@/lib/today";
 import type { Book, Briefing, Chapter, History, Profile, Today as Day } from "@/lib/types";
 import { getWithPlace } from "@/lib/unsaved";
@@ -180,7 +180,7 @@ function Day({
               </div>
             )}
           </div>
-          {problem && !writing.isValidating && (
+          {problem && !briefing && !mine?.hidden && !writing.isValidating && (
             <p className="text-soft pt-14">
               There is no briefing now. {messageOf(problem)}{" "}
               <button
@@ -239,8 +239,7 @@ function OpenBook({ book, plan }: { book: Book | undefined; plan: string | null 
       </section>
     );
   }
-  const stopped = chapter?.passages.find((p) => p.id === book.current_passage_id);
-  const line = stopped?.kind === "heading" ? chapter?.passages[1] : stopped;
+  const line = chapter && wordsAt(chapter.passages, book.current_passage_id);
   return (
     <section className="on-water">
       <Water />
@@ -268,7 +267,7 @@ function OpenBook({ book, plan }: { book: Book | undefined; plan: string | null 
             className="rise font-book mt-6 line-clamp-3 min-h-[4.65em] max-w-[34rem] text-[clamp(1.125rem,0.5vw+1rem,1.375rem)] leading-[1.55] italic"
             style={{ "--i": 3 } as CSSProperties}
           >
-            {line?.content}
+            {line}
           </p>
           <div
             className="rise mt-7 flex flex-wrap items-center gap-x-6 gap-y-3"

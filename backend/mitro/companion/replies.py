@@ -24,6 +24,7 @@ from mitro.reading.books import get_book
 _STOP = re.compile(
     r"^\W*(?:stop|unsubscribe|stop (?:the |these |sending )?(?:messages?|reminders?|it)"
     r"|don'?t (?:message|remind) me|ನಿಲ್ಲಿಸಿ|ನಿಲ್ಲಿಸು|ಸಂದೇಶ (?:ಬೇಡ|ನಿಲ್ಲಿಸಿ)|ಮೆಸೇಜ್ ಬೇಡ"
+    r"|don[’‘ʼ]t (?:message|remind) me"  # The keyboard of a phone writes these.
     rf"|बंद करो|बंद करें|बंद कीजिए|मैसेज (?:मत भेजो|बंद करो)|{rule('stop')})\W*$",
     re.IGNORECASE,
 )
@@ -169,7 +170,7 @@ async def reply(
         recap = await make_recap(db, sarvam, reader_id, book_id, language)
         return {"kind": way, "text": recap_text(recap), "recap": recap}
     question = Question(
-        text=text[:600],
+        text=text,
         answer_language=language,
         input_mode=input_mode,
         selections=[],
@@ -180,3 +181,13 @@ async def reply(
     )
     answer = await answer_question(db, sarvam, reader_id, book_id, question)
     return {"kind": way, "text": answer["answer"], "answer": answer}
+
+
+async def stop_messages(db: Database, reader_id: UUID, text: str) -> str | None:
+    """A reader without an open book can also stop the messages. None: the text is no stop."""
+    if choose_way(text) != "paused":
+        return None
+    async with db.reader_tx(reader_id) as conn:
+        prefs = await settings.get_settings(conn, reader_id)
+        await settings.update_settings(conn, reader_id, {"push_enabled": False})
+    return _PAUSED[language_of(text, prefs["answer_language"])]

@@ -389,7 +389,8 @@ def score(results: list[dict[str, Any]], notes: dict[str, dict[str, Any]]) -> di
         found += len(note["expected"]) - len(missing)
         stored += len(active)
         allowed += len(active) - len(extra)
-        samples = result["with_memory"]
+        # No answer is not a clean answer. "statuses" counts the failures.
+        samples = [a for a in result["with_memory"] if a["status"] != "failed"]
         mentioned = [bool(a["notes"]) for a in samples]
         follow[note["follow_up"]["use"]] += mentioned
         # A wish shapes the answer without a note, so the memory that was used counts here.
@@ -413,7 +414,8 @@ def score(results: list[dict[str, Any]], notes: dict[str, dict[str, Any]]) -> di
     ]
 
     def median(side: str, field: str) -> float:
-        return round(statistics.median(a.get(field) or 0 for r in results for a in r[side]), 4)
+        answers = [a for r in results for a in r[side] if a["status"] != "failed"]
+        return round(statistics.median([a[field] or 0 for a in answers] or [0]), 4)
 
     return {
         "scenarios": len(results),

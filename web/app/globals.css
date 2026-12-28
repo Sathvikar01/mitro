@@ -206,6 +206,11 @@
   }
 }
 
+/* A utility and not a component, so that it can have a condition: min-[70rem]:rise. */
+@utility rise {
+  animation: rise 0.9s var(--out) calc(var(--i, 0) * 70ms) both;
+}
+
 @layer components {
   .display {
     font-family: var(--font-book);
@@ -332,9 +337,6 @@
   }
 
   /* ---- Arrival ---- */
-  .rise {
-    animation: rise 0.9s var(--out) calc(var(--i, 0) * 70ms) both;
-  }
   @keyframes rise {
     from {
       opacity: 0;
@@ -756,8 +758,16 @@
     scroll-behavior: auto !important;
   }
   .floats,
-  .reveal {
+  .reveal,
+  .ripple {
     animation: none !important;
+  }
+  /* The rings of the drop, held still. */
+  .ripple:nth-child(2) {
+    transform: scale(0.62);
+  }
+  .ripple:nth-child(3) {
+    transform: scale(0.26);
   }
 }
 

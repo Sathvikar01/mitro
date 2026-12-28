@@ -86,7 +86,7 @@ the Supabase CLI and a Sarvam API key.
 | `cd backend && uv run python -m scripts.memory_eval dev <file>` | **Live** memory quality on the `dev` or the `frozen` scenarios. About ₹0.50, see [the set](backend/evals/memory/README.md) |
 | `cd backend && uv run python -m scripts.companion_eval dev <file> [quiet]` | **Live** briefings, Kannada questions, spoilers and links on the `dev` cases. The final set costs about ₹12 |
 | `bash web/e2e/mock/start.sh`, then `node web/e2e/journeys.mjs <url>` | Every journey in a real browser at five widths, with a **mocked** backend. Free |
-| `node web/e2e/walk.mjs <url> <wav>` | The app in a real browser against live services. About ₹1. `briefing.mjs` does the same for the briefing. Both are not yet updated for the new pages |
+| `E2E_ACCOUNT=<json> node web/e2e/walk.mjs <url> <wav>` | The app in a real browser against live services. About ₹1. `briefing.mjs` does the same for the briefing. Both are not yet updated for the new pages |
 
 The live scripts make a synthetic account, mark it as synthetic, and delete it at the end.
 
@@ -94,5 +94,5 @@ The live scripts make a synthetic account, mark it as synthetic, and delete it a
 
 `vercel deploy --prod` builds both parts as one Vercel project with Services (Beta), see
 `vercel.json`. Apply `supabase db push` first when there is a new migration.
-For Telegram, put `TELEGRAM_BOT_TOKEN` in `.env` and run `python -m scripts.setup_telegram` in `backend/`. The project needs `SARVAM_API_KEY`, `DATABASE_URL`, `SUPABASE_URL`,
+For Telegram, follow the four steps at the top of `backend/scripts/setup_telegram.py`: the token, `secrets`, a deployment, `start`. The project needs `SARVAM_API_KEY`, `DATABASE_URL`, `SUPABASE_URL`,
 `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.

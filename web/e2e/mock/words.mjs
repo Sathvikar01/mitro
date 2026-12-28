@@ -100,7 +100,8 @@ export function briefingFor({ reader, book, place, plan, chapterAt }) {
   const memory = reader.memories.find(
     (m) => m.status === "active" && m.kind === "semantic" && m.book_id === book.id,
   );
-  const corrected = memory?.evidence[0].type === "MEMORY_CORRECTED";
+  const [proof] = memory?.evidence ?? [];
+  const seeded = proof?.words.startsWith("I argue with myself"); // This one has a translation.
   const known = passage.content.startsWith("Alice took up the fan");
   const words_left = chapter.passages
     .filter((p) => p.seq > place.current_seq)
@@ -119,7 +120,7 @@ export function briefingFor({ reader, book, place, plan, chapterAt }) {
   if (memory)
     parts.push({
       kind: "memory",
-      text: corrected ? `You noted: “${memory.text}”` : say.memory,
+      text: seeded ? say.memory : `You noted: “${proof.words}”`,
       evidence: { memory_id: memory.id },
     });
   if (known) parts.push({ kind: "question", text: say.question, evidence: null });

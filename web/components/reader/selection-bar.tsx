@@ -24,7 +24,11 @@ type Props = {
 };
 
 export function SelectionBar({ root, passages, onAction }: Props) {
-  const [found, setFound] = useState<{ picked: PickedText; rect: DOMRect } | null>(null);
+  const [found, setFound] = useState<{
+    picked: PickedText;
+    rect: DOMRect;
+    scrolled: number;
+  } | null>(null);
   // Phones show their own menu above the selection, so the bar goes to the bottom there.
   const floats = useMedia("(hover: hover) and (min-width: 40rem)");
 
@@ -40,7 +44,11 @@ export function SelectionBar({ root, passages, onAction }: Props) {
         const range = selection?.rangeCount ? selection.getRangeAt(0) : null;
         const inBook = range && !range.collapsed && root.current?.contains(range.startContainer);
         const picked = inBook ? pickedText(range, root.current!, passages) : null;
-        setFound(picked && range ? { picked, rect: range.getBoundingClientRect() } : null);
+        // The place is measured once, so it needs the scroll of that same moment.
+        const scrolled = window.scrollY;
+        setFound(
+          picked && range ? { picked, rect: range.getBoundingClientRect(), scrolled } : null,
+        );
       }, 180);
     };
     document.addEventListener("selectionchange", look);
@@ -73,11 +81,11 @@ export function SelectionBar({ root, passages, onAction }: Props) {
     </p>
   );
   if (!found) return news;
-  const { picked, rect } = found;
+  const { picked, rect, scrolled } = found;
   const above = rect.top > 120;
   const style = floats
     ? {
-        top: window.scrollY + (above ? rect.top - 62 : rect.bottom + 10),
+        top: scrolled + (above ? rect.top - 62 : rect.bottom + 10),
         left: Math.min(window.innerWidth - 290, Math.max(290, rect.left + rect.width / 2)),
       }
     : undefined;

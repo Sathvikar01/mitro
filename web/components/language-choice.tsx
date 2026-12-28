@@ -1,10 +1,11 @@
 "use client";
 
 import { useId } from "react";
+import { toast } from "sonner";
 import useSWR from "swr";
 
 import { FIELD } from "@/components/ui/input";
-import { send } from "@/lib/api";
+import { messageOf, send } from "@/lib/api";
 import { LANGUAGES } from "@/lib/languages";
 import type { Language, Profile } from "@/lib/types";
 
@@ -26,13 +27,27 @@ export function LanguageChoice({
   async function choose(next: Language) {
     if (!me || next === me.answer_language) return;
     await mutate({ ...me, answer_language: next }, { revalidate: false });
-    await send("POST", "/statements", {
-      body: {
-        statement: { event_type: "PREFERENCE_STATED", preference: "answer_language", value: next },
-        session_id: sessionId,
-        idempotency_key: crypto.randomUUID(),
-      },
-    }).catch(() => undefined); // The choice still applies here. The next one is saved again.
+    try {
+      await send("POST", "/statements", {
+        body: {
+          statement: {
+            event_type: "PREFERENCE_STATED",
+            preference: "answer_language",
+            value: next,
+          },
+          session_id: sessionId,
+          idempotency_key: crypto.randomUUID(),
+        },
+      });
+    } catch (error) {
+      toast.error(`The language is not saved. ${messageOf(error)}`);
+      // Show what the server has, unless the reader chose again in the meantime.
+      await mutate(
+        (now) =>
+          now?.answer_language === next ? { ...now, answer_language: me.answer_language } : now,
+        { revalidate: false },
+      );
+    }
   }
 
   return (

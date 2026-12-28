@@ -16,7 +16,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { messageOf, send } from "@/lib/api";
 import { besideOf, focusOn } from "@/lib/focus";
 import { languageOf } from "@/lib/languages";
-import { byMonth, inUse, notInUse, ownWords, whatYouDid } from "@/lib/memory";
+import { byMonth, inUse, notInUse, ownWords, stillWaits, whatYouDid } from "@/lib/memory";
 import type { Evidence, Memory } from "@/lib/types";
 
 const date = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "long", year: "numeric" });
@@ -35,7 +35,7 @@ export function MemoryCenter() {
     try {
       const found = await send<{ outcome: string }>("POST", "/memories/consolidation");
       if (found.outcome !== "idle") await mutate();
-      setChecking(found.outcome === "failed" || found.outcome === "waiting" ? "failed" : "no");
+      setChecking(stillWaits(found.outcome) ? "failed" : "no");
     } catch {
       setChecking("failed");
     }
@@ -122,7 +122,7 @@ export function MemoryCenter() {
               </select>
             </div>
           )}
-          {pages.length === 0 && checking !== "yes" && (
+          {pages.length === 0 && checking === "no" && (
             <div className="max-w-[34rem]">
               <h2 className="display text-title">Your first page is still blank</h2>
               <p className="mt-3 text-pretty">
@@ -201,11 +201,12 @@ export function MemoryCenter() {
         action="Delete page"
         onClose={() => setDeleting(null)}
         onDelete={async () => {
-          const { id } = deleting!;
+          const { id, status } = deleting!;
           setDeleting(null);
           const beside = besideOf(id);
-          if (await change(() => send("DELETE", `/memories/${id}`), "Deleted the page"))
-            focusOn(beside);
+          // In use: a version that Mitro put in its place a moment ago has to go too.
+          const path = `/memories/${id}${status === "active" ? "?in_use=true" : ""}`;
+          if (await change(() => send("DELETE", path), "Deleted the page")) focusOn(beside);
         }}
       >
         This deletes what Mitro remembers here, and its earlier versions. The question or note

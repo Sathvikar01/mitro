@@ -141,14 +141,23 @@ async def retract(conn: Connection, reader_id: UUID, memory_id: UUID) -> None:
     await _or_conflict(_close(conn, reader_id, memory_id, "retracted"))
 
 
-async def forget(conn: Connection, reader_id: UUID, memory_id: UUID) -> None:
+async def forget(
+    conn: Connection, reader_id: UUID, memory_id: UUID, *, in_use: bool = False
+) -> None:
     """Delete a memory, the versions before it, and the corrections that repeat its words.
+
+    `in_use`: the reader saw this memory in use. Then the version that the model put in its place
+    a moment ago goes too. Without it, a newer version stays.
 
     The database deletes the notes that used it. The reader's reflections, notes and questions
     stay in History. They were read once and are not read again, so nothing comes back from them.
     """
     await lock(conn, reader_id)
-    await _get(conn, reader_id, memory_id)
+    if in_use:
+        memory_id = await _newest(conn, reader_id, memory_id)
+    memory = await _get(conn, reader_id, memory_id)
+    if in_use and memory["status"] == "superseded":
+        raise _changed()
     rows = await (
         await conn.execute(
             "with recursive versions as ("
@@ -164,10 +173,13 @@ async def forget(conn: Connection, reader_id: UUID, memory_id: UUID) -> None:
         "delete from memories where reader_id = %s and id = any(%s)",
         (reader_id, [row["id"] for row in rows]),
     )
+    evidence = [event_id for row in rows for event_id in row["event_ids"]]
+    # A newer version can name the same correction. It stays when it has other evidence.
+    await conn.execute("select app.release_corrections(%s)", (evidence,))
     await conn.execute(
         "delete from reader_events where reader_id = %s and event_type = 'MEMORY_CORRECTED'"
         " and event_id = any(%s)",
-        (reader_id, [event_id for row in rows for event_id in row["event_ids"]]),
+        (reader_id, evidence),
     )
 
 
@@ -235,6 +247,8 @@ async def _or_conflict[T](change: Awaitable[T]) -> T:
     try:
         return await change
     except Rejected as error:
-        raise ApiError(
-            409, "memory_changed", "This memory changed a moment ago. Look at it again."
-        ) from error
+        raise _changed() from error
+
+
+def _changed() -> ApiError:
+    return ApiError(409, "memory_changed", "This memory changed a moment ago. Look at it again.")

@@ -38,9 +38,9 @@ in [Deploy the new state](#deploy-the-new-state).
 1. Open the live app and make an account.
 2. Open *Alice's Adventures in Wonderland*. Read a little, then select words and choose **Ask**.
 3. At the end of the chapter, write a thought in "What stays with you".
-4. Leave the book, then open **Memory**. Your thought is there. Click "Why do you remember this?".
+4. Leave the book, then open **Journal**. Your thought is there. Click **Where this comes from**.
 5. Go back to the book and ask "What did I say about ...?". The answer shows your exact words.
-6. On the Memory page, correct it. Ask again. The old version is not used.
+6. In the Journal, correct it. Ask again. The old version is not used.
 7. Open **Today**. **Listen** plays the briefing. Write "I only have ten minutes today".
 
 These steps are for the new design. To see it without keys and without cost, run it with mocked data:
@@ -196,7 +196,7 @@ Do not break these. Tests guard most of them.
 
 First deploy the new state, see above. The other steps need a person. The code is ready for each of them.
 
-1. **Get real sessions.** Ask some people to read, and to agree on the History page. Then run
+1. **Get real sessions.** Ask some people to read, and to agree in Settings. Then run
    `uv run python -m scripts.real_history` in `backend/`. [Steps](docs/plan.md#how-to-meet-the-last-criterion)
 2. **Let speakers of each language review** the fixed sentences in `backend/mitro/languages/`, the
    answers and the briefings. For Kannada and Hindi there are also test questions with a doubt, see

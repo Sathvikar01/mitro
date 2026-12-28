@@ -31,6 +31,13 @@ export function trimmed(content: string, start: number, end: number): [number, n
   return start < end ? [start, end] : null;
 }
 
+/** The words at a place. A heading or a break has none, so the text after it speaks for it. */
+export function wordsAt(passages: Passage[], id: string | null): string | undefined {
+  const at = passages.findIndex((p) => p.id === id);
+  if (at < 0) return undefined;
+  return passages.slice(at).find((p) => p.kind === "text" || p.kind === "verse")?.content;
+}
+
 const MAX_SELECTIONS = 6;
 
 /**

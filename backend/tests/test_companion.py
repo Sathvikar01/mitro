@@ -118,7 +118,7 @@ def test_a_briefing_proves_each_sentence(reader: Reader, sarvam: FakeSarvam, boo
 def test_mitro_does_not_speak_as_a_person_in_the_book(
     language: str, scene: str, question: str
 ) -> None:
-    page = Passage(uuid.uuid4(), 1, LETTER, "paragraph", "One")
+    page = Passage(uuid.uuid4(), 1, LETTER, "text", "One")
     quote = "Meera found a torn letter"
     with pytest.raises(InvalidAnswer, match="not a person in the book"):
         check_brief(brief(scene, quote, question), [page], language)
@@ -127,7 +127,7 @@ def test_mitro_does_not_speak_as_a_person_in_the_book(
 
 
 def test_a_word_in_two_scripts_is_refused() -> None:
-    page = Passage(uuid.uuid4(), 1, LETTER, "paragraph", "One")
+    page = Passage(uuid.uuid4(), 1, LETTER, "text", "One")
     raw = brief("Meera को राजाहouse में चिट्ठी मिली।", "Meera found a torn letter", "चिट्ठी किसने लिखी?")
     with pytest.raises(InvalidAnswer, match="two scripts"):
         check_brief(raw, [page], "hi")

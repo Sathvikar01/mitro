@@ -12,6 +12,12 @@ import path from "node:path";
 
 import { chromium, devices } from "@playwright/test";
 
+if (!process.env.E2E_ACCOUNT && !process.env.E2E_DEMO) {
+  console.log(
+    "Set E2E_ACCOUNT or E2E_DEMO, or there is nothing to test. See the top of this file.",
+  );
+  process.exit(1);
+}
 const url = process.argv[2] ?? "http://localhost:3000";
 const voice = process.argv[3];
 const account = JSON.parse(process.env.E2E_ACCOUNT ?? "null");
@@ -23,6 +29,7 @@ const THOUGHT = "When Alice runs after the Rabbit, I think of running after the 
 
 const results = [];
 const stopped = new Set();
+const pages = new Map(); // The open page of each group: groups run side by side.
 async function step(name, run) {
   const group = name.split(":")[0];
   if (stopped.has(group)) {
@@ -38,7 +45,7 @@ async function step(name, run) {
   } catch (error) {
     results.push(false);
     console.log("FAIL", name, String(error).slice(0, 500), "…", String(error).slice(-500));
-    const page = browser.contexts().at(-1)?.pages().at(-1);
+    const page = pages.get(group);
     const picture = path.join(tmpdir(), `walk-failed-${results.length}.png`);
     await page?.screenshot({ path: picture }).then(
       () => console.log("  picture:", picture),
@@ -60,9 +67,10 @@ const browser = await chromium.launch({
   ],
 });
 
-async function open(options) {
+async function open(group, options) {
   const context = await browser.newContext({ baseURL: url, ...options });
   const page = await context.newPage();
+  pages.set(group, page);
   page.setDefaultTimeout(12_000);
   const problems = [];
   page.on("pageerror", (error) => problems.push(String(error)));
@@ -112,7 +120,9 @@ const overflow = (page) =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
 async function desktop() {
-  const { context, page, problems } = await open({ viewport: { width: 1360, height: 860 } });
+  const { context, page, problems } = await open("desktop", {
+    viewport: { width: 1360, height: 860 },
+  });
   await step("desktop: landing page", async () => {
     await page.goto("/");
     await page.getByRole("heading", { name: /Read in English/ }).waitFor();
@@ -381,7 +391,7 @@ async function desktop() {
 }
 
 async function phone() {
-  const { context, page, problems } = await open({ ...devices["Pixel 7"] });
+  const { context, page, problems } = await open("phone", { ...devices["Pixel 7"] });
   await step("phone: landing page fits", async () => {
     await page.goto("/");
     await page.evaluate(() => document.fonts.ready);
@@ -422,7 +432,7 @@ async function phone() {
 }
 
 async function phoneMemory() {
-  const { context, page, problems } = await open({ ...devices["Pixel 7"] });
+  const { context, page, problems } = await open("small phone", { ...devices["Pixel 7"] });
   await step("small phone: sign in, the Memory page fits", async () => {
     await signIn(page);
     await page.goto("/memory");
@@ -445,7 +455,9 @@ const SIZES = { desktop: [1280, 860], tablet: [820, 1180], phone: [390, 844], sm
 
 /** The companion for a reader with a scripted history: the briefing, a plan, links, settings. */
 async function companion() {
-  const { context, page, problems } = await open({ viewport: { width: 1280, height: 860 } });
+  const { context, page, problems } = await open("companion", {
+    viewport: { width: 1280, height: 860 },
+  });
   const full = (name) =>
     page.screenshot({
       path: path.join(shots, `${name}.png`),

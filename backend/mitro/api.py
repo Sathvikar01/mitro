@@ -12,7 +12,7 @@ from mitro import events
 from mitro.ai import answers, speech
 from mitro.auth import Reader
 from mitro.errors import ApiError
-from mitro.events import IdempotencyKey, Text
+from mitro.events import NO_NUL, IdempotencyKey, Text
 from mitro.languages import CODES, Language
 from mitro.memory import center, writer
 from mitro.reading import books, highlights, history, progress
@@ -20,7 +20,7 @@ from mitro.reading import books, highlights, history, progress
 router = APIRouter(prefix="/api/v1")
 
 QuestionText = Annotated[
-    str, StringConstraints(strip_whitespace=True, min_length=2, max_length=600)
+    str, StringConstraints(strip_whitespace=True, min_length=2, max_length=600, pattern=NO_NUL)
 ]
 
 
@@ -29,9 +29,10 @@ class _Body(BaseModel):
 
 
 class ProfileUpdate(_Body):
-    display_name: Annotated[str, StringConstraints(strip_whitespace=True, max_length=80)] | None = (
-        None
-    )
+    display_name: (
+        Annotated[str, StringConstraints(strip_whitespace=True, max_length=80, pattern=NO_NUL)]
+        | None
+    ) = None
     history_consent: bool | None = None
 
 
@@ -87,7 +88,9 @@ class StatementBody(_Body):
 
 
 class MemoryCorrection(_Body):
-    text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=400)]
+    text: Annotated[
+        str, StringConstraints(strip_whitespace=True, min_length=3, max_length=400, pattern=NO_NUL)
+    ]
     idempotency_key: IdempotencyKey
 
 
@@ -174,7 +177,7 @@ async def search_book(
     request: Request,
     reader: Reader,
     book_id: UUID,
-    q: Annotated[str, Query(min_length=2, max_length=200)],
+    q: Annotated[str, Query(min_length=2, max_length=200, pattern=NO_NUL)],
 ) -> dict[str, Any]:
     async with request.app.state.db.reader_tx(reader) as conn:
         book = await books.get_book(conn, reader, book_id)
@@ -314,6 +317,8 @@ async def state_something(request: Request, reader: Reader, body: StatementBody)
     async with request.app.state.db.reader_tx(reader) as conn:
         if body.book_id:
             await books.get_book(conn, reader, body.book_id)
+        if body.passage_id:
+            await books.check_passage(conn, body.passage_id, body.book_id)
         statement = body.statement
         if isinstance(statement, events.PreferenceStated) and (
             statement.preference == "answer_language"
@@ -386,9 +391,12 @@ async def retract_memory(request: Request, reader: Reader, memory_id: UUID) -> N
 
 
 @router.delete("/memories/{memory_id}", status_code=204)
-async def delete_memory(request: Request, reader: Reader, memory_id: UUID) -> None:
+async def delete_memory(
+    request: Request, reader: Reader, memory_id: UUID, in_use: bool = False
+) -> None:
+    """`in_use`: the reader saw this memory in use, so a version that replaced it goes too."""
     async with request.app.state.db.writer_tx(reader) as conn:
-        await writer.forget(conn, reader, memory_id)
+        await writer.forget(conn, reader, memory_id, in_use=in_use)
 
 
 @router.get("/usage")

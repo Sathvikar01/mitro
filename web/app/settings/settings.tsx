@@ -164,14 +164,23 @@ function Companion() {
     }
   }
 
-  // The first time only: a reader who never chose a zone gets the zone of this browser.
+  // Asks one time in each browser. The zone can be the choice of the reader on another device, so
+  // this never changes it without a press.
   useEffect(() => {
     if (!zone || asked) return;
     setAsked(1);
     if (zone !== SERVER_ZONE || sameZone(zone, device)) return;
-    send<CompanionSettings>("PATCH", "/companion/settings", { body: { timezone: device } })
-      .then((saved) => mutate(saved, { revalidate: false }))
-      .catch(() => undefined); // The button below offers the same change.
+    toast(`Your day follows the time in ${zoneName(zone)}`, {
+      id: "zone",
+      duration: 12_000,
+      action: {
+        label: "Use this device",
+        onClick: () =>
+          send<CompanionSettings>("PATCH", "/companion/settings", { body: { timezone: device } })
+            .then((saved) => mutate(saved, { revalidate: false }))
+            .catch((problem) => toast.error(messageOf(problem))),
+      },
+    });
   }, [zone, asked, setAsked, device, mutate]);
 
   if (error && !data) {

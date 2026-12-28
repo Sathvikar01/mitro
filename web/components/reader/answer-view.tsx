@@ -5,6 +5,7 @@ import Link from "next/link";
 import { VoicePlayer } from "@/components/voice/player";
 import { getAudio } from "@/lib/api";
 import { languageOf } from "@/lib/languages";
+import { inMarks } from "@/lib/today";
 import type { AnswerKind, AnswerStatus, Citation, Language, UsedMemory } from "@/lib/types";
 
 export type ShownAnswer = {
@@ -56,7 +57,7 @@ export function AnswerView({
                   onClick={() => onCitation(citation)}
                   className="font-book hover:bg-mark -mx-2 rounded-md px-2 py-1 text-left text-lg transition-colors"
                 >
-                  “{citation.quote}”
+                  {inMarks(citation.quote)}
                 </button>
               </li>
             ))}

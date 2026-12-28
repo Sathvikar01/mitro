@@ -49,7 +49,7 @@ answers. A `read` step of more than 120 passages counts as a jump.
 
 | Request | Purpose |
 | --- | --- |
-| `POST /books/{id}/transcriptions` | Form fields `audio`, `seconds`, `language`, `session_id`, `idempotency_key`. 30 seconds at most. Returns the transcript and its `event_id` |
+| `POST /books/{id}/transcriptions` | Form fields `audio`, `seconds`, `language`, `session_id`, `idempotency_key`. 30 seconds at most. Returns the transcript and its `transcript_event_id` |
 | `POST /books/{id}/questions` | Ask. See below |
 | `POST /explanations/{event_id}/audio` | The answer as MP3 |
 
@@ -91,7 +91,7 @@ means that the question was about the reader's own earlier words.
 | `POST /memories/consolidation` | Read finished sessions that are not read yet. A second call changes nothing |
 | `POST /memories/{id}/correction` | Replace a memory with the reader's version: `text`, `idempotency_key` |
 | `POST /memories/{id}/retraction` | Stop using a memory. It cannot come back from old events |
-| `DELETE /memories/{id}` | Delete a memory, its earlier versions and their corrections |
+| `DELETE /memories/{id}?in_use=` | Delete a memory, its earlier versions and their corrections. A newer version stays. With `in_use=true` the reader saw it in use, so a version that Mitro put in its place goes too |
 
 A new wish is a statement: `POST /statements` with `PREFERENCE_STATED`, `preference: "in_own_words"`.
 A memory of another reader gives 404. A memory that changed in the meantime gives 409.
@@ -100,7 +100,7 @@ A memory of another reader gives 404. A memory that changed in the meantime give
 
 | Request | Purpose |
 | --- | --- |
-| `GET /history?book_id=` | Events, newest first |
+| `GET /history` | Events of all books, newest first |
 | `POST /statements` | Record a reflection or a preference in the reader's own words |
 | `DELETE /events/{id}` | Delete one event and every memory that depends on it |
 | `DELETE /history?book_id=` | Delete the history and the memories that depend on it |

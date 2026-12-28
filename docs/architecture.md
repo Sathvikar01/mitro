@@ -262,7 +262,7 @@ flowchart LR
   Check -->|two failures| Fixed[Fixed sentences only]
   Words --> Brief
   Fixed --> Brief
-  Brief --> App[Library page]
+  Brief --> App[Today page]
   Brief --> TTS[Bulbul voice]
   Brief -->|only after linking| TG[Telegram]
   Reply[Text or voice reply] --> Way{Fixed rules}
@@ -346,7 +346,7 @@ The database checks the author for each type. An event cannot be changed, only d
 reader. An explanation is a statement of the model. It never means that the reader understood.
 
 `profiles.is_synthetic` separates test accounts. A reader cannot change it. `history_consent_at` is
-set only when the reader agrees on the History page.
+set only when the reader agrees in Settings.
 
 ## Languages
 

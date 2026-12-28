@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
 
-import { pickedText, segments, trimmed } from "./text";
+import { pickedText, segments, trimmed, wordsAt } from "./text";
 import type { Passage } from "./types";
 
 const mark = (id: string, start: number, end: number) => ({ id, start, end, note: false });
@@ -32,8 +32,33 @@ it("trims blanks from both ends", () => {
   expect(trimmed("   ", 0, 3)).toBeNull();
 });
 
+describe("wordsAt", () => {
+  const passages = (["heading", "heading", "text", "heading", "break", "verse"] as const).map(
+    (kind, index): Passage => ({
+      id: `p${index}`,
+      seq: index + 1,
+      stable_key: `p${index}`,
+      kind,
+      content: `${kind} ${index}`,
+      source_location: {},
+    }),
+  );
+
+  it("gives the passage at the place", () => {
+    expect(wordsAt(passages, "p2")).toBe("text 2");
+  });
+  it("gives the text after a heading, also in the middle of a chapter", () => {
+    expect(wordsAt(passages, "p0")).toBe("text 2");
+    expect(wordsAt(passages, "p3")).toBe("verse 5");
+  });
+  it("gives nothing for a place in another chapter", () => {
+    expect(wordsAt(passages, "elsewhere")).toBeUndefined();
+    expect(wordsAt(passages, null)).toBeUndefined();
+  });
+});
+
 describe("pickedText", () => {
-  const passage = (id: string, content: string, kind: Passage["kind"] = "paragraph"): Passage => ({
+  const passage = (id: string, content: string, kind: Passage["kind"] = "text"): Passage => ({
     id,
     seq: 1,
     stable_key: id,

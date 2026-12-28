@@ -13,6 +13,7 @@ from mitro.ai.validation import (
     check_answer,
     latin_names,
     locate_quote,
+    names_only_in,
     repeats_memory,
 )
 from mitro.languages import CODES, LANGUAGES
@@ -100,6 +101,41 @@ def test_language_and_name_detection() -> None:
         "Dinah",
         "White Rabbit",
     ]
+
+
+def test_a_name_can_have_an_accent_or_an_apostrophe() -> None:
+    said = "Later Zoë met Renée Dupré, and then Éponine and O’Brien came to café Bleu."
+    assert latin_names(said) == ["Bleu", "O’Brien", "Renée Dupré", "Zoë", "Éponine"]
+    assert names_only_in(["O'Brien"], ["O'Brien is my uncle"], "said O’Brien at last") == []
+    assert names_only_in(["O'Brien"], ["O’Brien is my uncle"], "said Meera") == ["O'Brien"]
+
+
+TALK = {"P1": "“You told me that before,” said Meera. “Yes, you said so.”"}
+
+
+def test_a_line_of_the_book_is_not_a_claim_about_the_reader() -> None:
+    quoted = reply(
+        "Meera answers “You told me that before,” because she knows it.", "P1 | said Meera"
+    )
+    assert check_answer(quoted, TALK, "en").status == "answered"
+    translated = reply("“आपने मुझसे यह पहले कहा था,” मीरा ने कहा।", "P1 | You told me that before")
+    assert check_answer(translated, TALK, "hi", translation=True).status == "answered"
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        "You told me that before, and Meera says it too.",
+        "Meera is tired. “You asked me this before,” so I answer again.",  # Not in the book.
+        "“You told me that before,” she says, and yes, you said it to me too.",
+        "Yes, “You told me that before,” you wrote about this earlier.",
+    ],
+)
+@pytest.mark.parametrize("memories", [False, True])
+def test_a_real_claim_next_to_a_quotation_is_still_refused(answer: str, memories: bool) -> None:
+    with pytest.raises(InvalidAnswer) as problem:
+        check_answer(reply(answer, "P1 | said Meera"), TALK, "en", memories)
+    assert problem.value.code == "claim_about_reader"
 
 
 # Shapes that sarvam-105b-conversations really sent on 2026-12-25.

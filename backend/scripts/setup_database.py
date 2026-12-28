@@ -20,7 +20,8 @@ def main() -> None:
     lines = ENV.read_text().splitlines()
     env = dict(line.split("=", 1) for line in lines if "=" in line)
     ref, host = env["SUPABASE_PROJECT_REF"], env["SUPABASE_POOLER_HOST"]
-    admin = f"postgresql://postgres.{ref}:{quote(env['SUPABASE_DB_PASSWORD'])}@{host}:5432/postgres"
+    owner = quote(env["SUPABASE_DB_PASSWORD"], safe="")
+    admin = f"postgresql://postgres.{ref}:{owner}@{host}:5432/postgres"
     password = secrets.token_urlsafe(32)
     with psycopg.connect(admin, autocommit=True) as conn:
         conn.execute(

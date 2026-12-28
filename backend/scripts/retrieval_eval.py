@@ -34,10 +34,8 @@ async def main() -> None:
         await world.open(reach)
         queries = {}
         for row in rows:
-            english = retrieval.is_english(row["question"])
-            queries[row["id"]] = await retrieval.prepare_query(
-                row["question"], english, world.sarvam, CallLog()
-            )
+            asked = retrieval.Asked(world.sarvam, CallLog(), row["question"], "")
+            queries[row["id"]] = await asked.alone()
         for top, window in VARIANTS:
             retrieval.TOP_PASSAGES, retrieval.WINDOW = top, window
             missed, size = [], 0

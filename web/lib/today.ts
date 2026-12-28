@@ -13,8 +13,21 @@ export const todayPath = (book?: string) => `/companion/today${book ? `?book_id=
 export const visitEnds = (from: number, savedPlace: number, now: number) =>
   from === savedPlace || (from < savedPlace ? now >= savedPlace : now <= savedPlace);
 
-/** A quotation that starts with the marks of the book gets no second pair. */
-export const inMarks = (quote: string) => (quote.startsWith("“") ? quote : `“${quote}”`);
+/**
+ * A quotation that starts with the marks of the book gets no second pair. The server cuts a
+ * quotation at its first and last word, so a mark at an edge can be lost: it comes back here.
+ */
+export function inMarks(quote: string): string {
+  let open = 0;
+  let lost = 0;
+  for (const letter of quote) {
+    if (letter === "“") open++;
+    else if (letter === "”" && open) open--;
+    else if (letter === "”") lost++;
+  }
+  const whole = "“".repeat(lost) + quote + "”".repeat(open);
+  return whole.startsWith("“") ? whole : `“${whole}”`;
+}
 
 /** 75.4 gives "1:15". Before the sound is loaded, its length can be unknown. */
 export function clock(seconds: number | null | undefined): string {

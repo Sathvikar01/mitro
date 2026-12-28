@@ -75,14 +75,14 @@ async def read_to(check: Check, book: str, words: str) -> list[dict[str, Any]]:
 async def main(url: str) -> None:
     async with httpx.AsyncClient(timeout=30) as plain:
         user_id, email, password = await new_account(plain, os.environ["SUPABASE_SECRET_KEY"])
+        # Printed first, so the account can be deleted also when a later step fails.
+        print(json.dumps({"id": user_id, "email": email, "password": password}), flush=True)
         token = await sign_in(plain, email, password, os.environ["SUPABASE_PUBLISHABLE_KEY"])
     owner_sql(
-        "update profiles set is_synthetic = true, display_name = %s where id = %s",
+        "update profiles set display_name = %s where id = %s",
         "Demonstration reader (scripted)",
         user_id,
     )
-    # Printed first, so the account can be deleted also when a later step fails.
-    print(json.dumps({"id": user_id, "email": email, "password": password}), flush=True)
     async with httpx.AsyncClient(base_url=url, timeout=60) as http:
         check = Check(http, {"authorization": f"Bearer {token}"})
         shelf = await check.json("GET", "/books")

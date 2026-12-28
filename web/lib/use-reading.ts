@@ -5,9 +5,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError, send } from "./api";
 import { ProgressQueue, type SaveState, type Step } from "./progress-queue";
 import type { Book, Movement } from "./types";
-import { keepUnsaved } from "./unsaved";
+import { isRefused, keepUnsaved } from "./unsaved";
 
 export type Place = Pick<Book, "current_seq" | "furthest_seq" | "completed_at">;
+
+const isNotStarted = (error: unknown) => error instanceof ApiError && error.code === "not_started";
 
 /** One reading session for as long as the book is open, and the place inside it. */
 export function useReading(book: Book) {
@@ -18,30 +20,42 @@ export function useReading(book: Book) {
   const bookId = book.id;
 
   useEffect(() => {
-    let id = "";
+    let id = ""; // Of the open session. Empty after the page closed.
+    let session = "";
     let started: Promise<unknown> = Promise.resolve();
 
-    const open = () => {
-      const session = (id = crypto.randomUUID());
-      started = send("POST", `/books/${bookId}/sessions`, { body: { session_id: session } }).then(
+    const begin = () => {
+      const mine = (id = session = crypto.randomUUID());
+      started = send("POST", `/books/${bookId}/sessions`, { body: { session_id: mine } }).then(
         () => {
-          setSessionId(session);
+          setSessionId(mine);
           // The last session can have ended without a memory check. This does it, or does nothing.
           void send("POST", "/memories/consolidation").catch(() => undefined);
         },
-        () => undefined, // Reading works without a session. The place is still saved.
+        () => undefined, // Reading works without a session. The next saved place tries again.
       );
+    };
+    const open = () => {
+      begin();
       const save = async (step: Step, closing: boolean) => {
         if (!closing) await started;
-        try {
-          const next = await send<Place>("PUT", `/books/${bookId}/progress`, {
+        const put = () =>
+          send<Place>("PUT", `/books/${bookId}/progress`, {
             body: { ...step, session_id: session },
             keepalive: closing,
           });
+        try {
+          const next = await put().catch(async (error) => {
+            // The server does not know this book as open: the session did not start, or the reader
+            // deleted the history in another window. Open it again, and then save the place.
+            if (closing || !id || !isNotStarted(error)) throw error;
+            begin();
+            await started;
+            return put();
+          });
           if (!closing) setPlace(next);
         } catch (error) {
-          // The server refused this step. A retry gives the same result, so drop it.
-          if (error instanceof ApiError && error.status >= 400 && error.status < 500) return;
+          if (isRefused(error) && !isNotStarted(error)) return;
           throw error;
         }
       };

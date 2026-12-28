@@ -16,6 +16,7 @@ MAX_PAGES = 1500
 PAGES_PER_FALLBACK_CHAPTER = 15
 
 _PAGE_NUMBER = re.compile(r"^(?:page\s+)?(?:\d{1,4}|[ivxlc]{1,7})$", re.I)
+_NUMBERED_CHAPTER = re.compile(r"^(Chapter|Book|Part|Letter|Stave)\s+(\d+)\b", re.I)
 _ENDS_SENTENCE = re.compile(r"[.!?:;।][\"'”’)\]]*$")
 
 
@@ -63,7 +64,10 @@ def _outline(reader: PdfReader) -> dict[int, str]:
 
 
 def _drop_running_lines(pages: list[list[str]]) -> list[list[str]]:
-    """Remove page numbers and the header or footer line that most pages repeat."""
+    """Remove page numbers and the header or footer line that most pages repeat.
+
+    "Chapter 3" is such a line, but the first page that shows a new number keeps it as a heading.
+    """
     edges = Counter(
         re.sub(r"\d+", "#", line)
         for lines in pages
@@ -72,8 +76,9 @@ def _drop_running_lines(pages: list[list[str]]) -> list[list[str]]:
     )
     limit = max(3, len(pages) // 3)
     repeated = {line for line, count in edges.items() if count >= limit}
+    openings = _numbered_openings(pages)
     result = []
-    for lines in pages:
+    for index, lines in enumerate(pages):
         kept = list(lines)
         for position in (0, -1):
             while kept and (
@@ -81,9 +86,25 @@ def _drop_running_lines(pages: list[list[str]]) -> list[list[str]]:
                 or _PAGE_NUMBER.match(kept[position])
                 or re.sub(r"\d+", "#", kept[position]) in repeated
             ):
+                if index in openings and kept[position] and (position == 0 or len(kept) == 1):
+                    break
                 kept.pop(position)
         result.append(kept)
     return result
+
+
+def _numbered_openings(pages: list[list[str]]) -> set[int]:
+    """The pages with a first line like "Chapter 3" that has another number than the one before."""
+    found: dict[str, list[tuple[int, str]]] = {}
+    for index, lines in enumerate(pages):
+        top = next(filter(None, lines), "")
+        match = _NUMBERED_CHAPTER.match(top) if CHAPTER_HEADING.match(top) else None
+        if match:
+            seen = found.setdefault(match[1].lower(), [])
+            if not seen or seen[-1][1] != match[2]:
+                seen.append((index, match[2]))
+    # With only one number, for example "Book 1 of the Lamp", it is the name of the book.
+    return {index for seen in found.values() if len(seen) > 1 for index, _ in seen}
 
 
 def _chapters(pages: list[list[str]], outline: dict[int, str]) -> list[ParsedChapter]:

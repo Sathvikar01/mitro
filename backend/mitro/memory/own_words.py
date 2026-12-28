@@ -230,8 +230,9 @@ async def load(conn: Connection, reader_id: UUID, ids: list[UUID]) -> dict[UUID,
         await conn.execute(
             "select distinct on (m.id) m.id, e.event_type, coalesce(e.payload ->> 'question',"
             "  e.payload ->> 'text', e.payload ->> 'note', e.payload ->> 'value') as words,"
-            " coalesce(e.payload ->> 'selection', e.payload ->> 'quote') as about"
+            " coalesce(e.payload ->> 'selection', h.quote) as about"
             " from memories m join reader_events e on e.event_id = any(m.event_ids)"
+            " left join highlights h on h.id::text = e.payload ->> 'highlight_id'"
             " where m.reader_id = %s and e.reader_id = m.reader_id and m.id = any(%s)"
             " and coalesce(e.payload ->> 'question', e.payload ->> 'text',"
             "  e.payload ->> 'note', e.payload ->> 'value') is not null"

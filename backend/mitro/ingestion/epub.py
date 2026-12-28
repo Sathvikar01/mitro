@@ -6,6 +6,7 @@ import io
 import posixpath
 import re
 import zipfile
+import zlib
 from urllib.parse import unquote
 from xml.etree.ElementTree import Element, ParseError
 
@@ -128,7 +129,14 @@ def _read(archive: zipfile.ZipFile, name: str) -> bytes:
     try:
         with archive.open(name) as handle:
             data = handle.read(MAX_ENTRY + 1)
-    except (KeyError, RuntimeError, zipfile.BadZipFile, NotImplementedError) as error:
+    except (
+        KeyError,
+        RuntimeError,
+        NotImplementedError,
+        EOFError,
+        zipfile.BadZipFile,
+        zlib.error,
+    ) as error:
         raise IngestionError("bad_epub", "Part of this EPUB cannot be read.") from error
     if len(data) > MAX_ENTRY:
         raise IngestionError("too_large", "One part of this EPUB is too large.")
@@ -136,9 +144,11 @@ def _read(archive: zipfile.ZipFile, name: str) -> bytes:
 
 
 def _xml(archive: zipfile.ZipFile, name: str) -> Element:
+    data = _read(archive, name)
     try:
-        return SafeXML.fromstring(_read(archive, name))
-    except (ParseError, DefusedXmlException) as error:
+        return SafeXML.fromstring(data)
+    # The parser gives a ValueError or a LookupError for an encoding that it does not know.
+    except (ParseError, DefusedXmlException, ValueError, LookupError) as error:
         raise IngestionError("bad_epub", "This EPUB has damaged structure files.") from error
 
 
@@ -219,7 +229,8 @@ def _chapters(
         if body is None:
             continue
         marks = dict(toc.get(path, {}))
-        title = marks.pop("", None)
+        # The walker sees only what is inside the body, so an entry for the body itself opens here.
+        title = marks.pop("", None) or marks.pop(body.attributes.get("id") or "", None)
         if title or not chapters:
             chapters.append(ParsedChapter(title or "Beginning", location={"href": path}))
         walker = _Walker(path, chapters, marks, split_on_headings=not toc)

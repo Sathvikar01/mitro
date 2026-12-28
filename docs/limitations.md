@@ -78,7 +78,8 @@ Telugu, Tamil, Malayalam, Marathi, Bengali, Gujarati, Punjabi and Odia are new s
   question change or rest.
 - The fixed Kannada and Hindi sentences of the briefing had no check by a native speaker.
 - A plan uses one reading speed for all readers, 180 words a minute. A slower reader gets too much.
-- The time zone comes from the device once. A reader who moves must change it in Settings.
+- The time zone is the one of Kolkata until the reader changes it. Settings offers the zone of the device
+  one time in each browser. A reader who moves must change it there.
 - **Telegram is built and tested with a mocked bot. It has never sent a real message**, because there
   is no bot token. No schedule runs. The same briefing and replies work in the app. The short messages
   (away, week, end of a chapter, old highlight, finished book) exist only in Telegram.

@@ -17,6 +17,7 @@ import {
 import { Waterline } from "@/components/voice/waterline";
 import { messageOf, send } from "@/lib/api";
 import { LANGUAGES, languageOf } from "@/lib/languages";
+import { RetryKey } from "@/lib/retry-key";
 import type { Answer, Citation, Language, PickedText, Profile } from "@/lib/types";
 
 import { AnswerView } from "./answer-view";
@@ -30,7 +31,8 @@ type Props = {
   preset: Preset | null;
   /** Set when the reader jumped past the part they read. */
   boundary: { chapter: string; onRead: () => void } | null;
-  onAnswered: () => void;
+  /** The answer in the panel, or null when the reader starts another question. */
+  onAnswer: (explanationId: string | null) => void;
   onCitation: (citation: Citation) => void;
   onClose: () => void;
 };
@@ -41,10 +43,11 @@ const PRESET_TEXT: Record<Preset, string> = {
 };
 
 type Asked = { text: string; voice: boolean };
+type Failed = { question: Asked; use: Preset; into: Language };
 
 /** One question about the book, by voice or typing, and its answer. It is not a chat. */
 export function Companion(props: Props) {
-  const { bookId, sessionId, picked, preset, boundary, onAnswered, onCitation, onClose } = props;
+  const { bookId, sessionId, picked, preset, boundary, onAnswer, onCitation, onClose } = props;
   const { data: me } = useSWR<Profile>("/me");
   const language = me?.answer_language ?? "en";
   const [text, setText] = useState("");
@@ -52,40 +55,48 @@ export function Companion(props: Props) {
   const [asked, setAsked] = useState<Asked | null>(null);
   const [answer, setAnswer] = useState<Answer | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  // Explain and Translate have no words in the field, so a second try needs its own button.
+  const [failed, setFailed] = useState<Failed | null>(null);
+  const keys = useRef(new RetryKey());
   const field = useRef<HTMLTextAreaElement>(null);
   const voice = useVoice({
     bookId,
     sessionId,
     field,
     onWords: setText,
-    onStart: () => setProblem(null),
+    onStart: () => report(null),
   });
   const { heard } = voice;
   const pickLanguage = preset === "translate" && language === "en";
 
+  function report(message: string | null, again: Failed | null = null) {
+    setProblem(message);
+    setFailed(again);
+  }
+
   async function ask(question: Asked, use: Preset | null, into: Language) {
-    setProblem(null);
+    report(null);
     voice.settle();
     setAsked(question);
     setStage("asking");
+    const content = {
+      question: question.text,
+      answer_language: into,
+      input_mode: question.voice ? "voice" : "text",
+      selections: picked?.selections ?? [],
+      preset: use,
+      transcript_event_id: question.voice ? heard?.transcript_event_id : null,
+    };
     try {
       const reply = await send<Answer>("POST", `/books/${bookId}/questions`, {
-        body: {
-          question: question.text,
-          answer_language: into,
-          input_mode: question.voice ? "voice" : "text",
-          selections: picked?.selections ?? [],
-          preset: use,
-          transcript_event_id: question.voice ? heard?.transcript_event_id : null,
-          session_id: sessionId,
-          idempotency_key: crypto.randomUUID(),
-        },
+        body: { ...content, session_id: sessionId, idempotency_key: keys.current.for(content) },
       });
+      keys.current.done();
       setAnswer(reply);
       setStage("answered");
-      onAnswered();
+      onAnswer(reply.explanation_event_id);
     } catch (error) {
-      setProblem(messageOf(error));
+      report(messageOf(error), use && { question, use, into });
       setStage("compose");
     }
   }
@@ -108,7 +119,7 @@ export function Companion(props: Props) {
   const submit = () => {
     const question = text.trim();
     if (question.length < 2) {
-      setProblem("Type a question first.");
+      report("Type a question first.");
       return;
     }
     void ask({ text: question, voice: heard !== null }, null, language);
@@ -229,6 +240,15 @@ export function Companion(props: Props) {
           </div>
         )}
         <VoiceProblem message={problem} voice={voice} />
+        {failed && (
+          <Button
+            variant="outline"
+            className="mt-2"
+            onClick={() => ask(failed.question, failed.use, failed.into)}
+          >
+            Try again
+          </Button>
+        )}
         {stage === "answered" && answer && (
           <div className="mt-3">
             <AnswerView
@@ -251,6 +271,7 @@ export function Companion(props: Props) {
                   setText("");
                   voice.forget();
                   setAnswer(null);
+                  onAnswer(null);
                   setAsked({ text: "", voice: false });
                   setStage("compose");
                 }}

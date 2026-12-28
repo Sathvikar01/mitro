@@ -21,7 +21,6 @@ from scripts.live_check import delete_account, new_account, owner_sql
 async def create() -> None:
     async with httpx.AsyncClient(timeout=30) as http:
         user_id, email, password = await new_account(http, os.environ["SUPABASE_SECRET_KEY"])
-    owner_sql("update profiles set is_synthetic = true where id = %s", user_id)
     print(json.dumps({"id": user_id, "email": email, "password": password}))
 
 

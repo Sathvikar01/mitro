@@ -55,8 +55,7 @@ above are for the version **before** these two changes. Both only remove or refu
 | Change | Check |
 | --- | --- |
 | The model's explanation of a link is not shown any more. The reader sees two real passages, the own words if there are some, and a note that this is a guess | Test: the API does not send the text |
-| A briefing with "I", "me" or "my" in English, Kannada or Hindi is refused, and the model writes it again | Test in three languages. On development places in the book with an "I", 17 of 18 briefings
-  had a scene with "the narrator" and none had "my" |
+| A briefing with "I", "me" or "my" in English, Kannada or Hindi is refused, and the model writes it again | Test in three languages. On development places in the book with an "I", 17 of 18 briefings had a scene with "the narrator" and none had "my" |
 
 The pairs themselves are still often weak. So they left the front page: a text link there, marked as an
 experiment, opens them.

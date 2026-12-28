@@ -106,7 +106,8 @@ if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
     alice(sys.argv[1])
     home_and_the_world(sys.argv[2])
-    for file in sorted(OUT.iterdir()):
+    # README.md stands beside the books, and it names their source.
+    for file in sorted(f for f in OUT.iterdir() if f.suffix != ".md"):
         data = file.read_bytes()
         if file.suffix == ".epub":
             with zipfile.ZipFile(file) as archive:
