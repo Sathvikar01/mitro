@@ -180,6 +180,56 @@ def test_long_paragraph_is_split_without_losing_text() -> None:
     assert '"part": 2' in built.passages[1]["source_location"]
 
 
+CROCODILE = """\
+<p>“I’m sure those are not the right words,” said poor Alice, and her eyes
+filled with tears again as she went on, “I must be Mabel after all, and
+I shall have to go and live in that poky little house, and have next to
+no toys to play with, and oh! ever so many lessons to learn!”</p>
+<p>“How doth the little crocodile
+Improve his shining tail,
+And pour the waters of the Nile
+On every golden scale!</p>
+<p>“How cheerfully he seems to grin,
+How neatly spread his claws,
+And welcome little fishes in
+With gently smiling jaws!”</p>
+<p>Alice looked all round the table, but there was nothing on it but tea.
+“I don’t see any wine,” she remarked.</p>"""
+
+
+def test_the_lines_of_a_stanza_stay_and_wrapped_prose_flows() -> None:
+    def book(body: str):
+        return build(epub(**{"OEBPS/b.xhtml": f"<html><body>{body}</body></html>"}), "a.epub")
+
+    built = book(CROCODILE)
+    kinds = [(p["kind"], p["content"].count("\n")) for p in built.passages]
+    assert kinds[-4:] == [("text", 0), ("verse", 3), ("verse", 3), ("text", 0)]
+    verse = next(p for p in built.passages if "crocodile" in p["content"])
+    assert verse["content"].splitlines()[1] == "Improve his shining tail,"
+
+    # A copy from before has spaces in these places. It is the same book, with the same passages.
+    flat = book(CROCODILE.replace("\n", " "))
+    assert built.book["id"] == flat.book["id"]
+    assert [p["id"] for p in built.passages] == [p["id"] for p in flat.passages]
+    assert [len(p["content"]) for p in built.passages] == [len(p["content"]) for p in flat.passages]
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        # One sentence on each line: the file does not wrap its prose at a column.
+        "<p>Meera went up.\nThe lamp was heavy and the steps were dark.\nShe sang.</p>",
+        # Names at the start of the lines, but each line is full.
+        "<p>“No, I didn’t,” said Alice: “I don’t think it’s at all a pity. I said\nWhat for?”</p>"
+        "<p>She went on for a long time about the lamp and the steps, and then\nhe spoke.</p>",
+    ],
+)
+def test_other_lines_in_a_paragraph_are_layout(body: str) -> None:
+    page = PAGE_B.replace("<body>", f"<body>{body}", 1)
+    built = build(epub(**{"OEBPS/b.xhtml": page}), "a.epub")
+    assert not any("\n" in p["content"] for p in built.passages if p["seq"] > 4)
+
+
 def test_long_verse_keeps_its_line_breaks() -> None:
     poem = "\n".join(f"    The lamp of night {i} burns above the river." for i in range(100))
     built = build(poem.encode(), "poem.txt")

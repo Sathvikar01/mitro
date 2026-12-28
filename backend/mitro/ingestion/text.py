@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from dataclasses import replace
 
 from mitro.ingestion.model import Block, IngestionError, Kind, ParsedBook, ParsedChapter
 from mitro.languages import LANGUAGES
@@ -51,7 +52,7 @@ def split_long(block: Block) -> list[Block]:
             current = f"{current}{space}{sentence}" if current else sentence
     pieces.append(current)
     return [
-        Block(piece, block.kind, {**block.location, "part": index})
+        replace(block, text=piece, location={**block.location, "part": index})
         for index, piece in enumerate(pieces, start=1)
     ]
 

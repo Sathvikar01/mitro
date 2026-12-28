@@ -20,6 +20,9 @@ class Block:
     text: str
     kind: Kind
     location: dict[str, Any]
+    # The layout of the file shows the lines of this verse. An older import has spaces there, so the
+    # identity of the book and of the passage must not depend on them.
+    from_layout: bool = False
 
 
 @dataclass(slots=True)

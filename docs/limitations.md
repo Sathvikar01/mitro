@@ -96,6 +96,9 @@ Telugu, Tamil, Malayalam, Marathi, Bengali, Gujarati, Punjabi and Odia are new s
 
 - One file can have 4 MB, because of the request limit of the host.
 - A scanned PDF has no text and is refused. PDF chapters depend on the outline of the file.
+- An EPUB can hold a verse as plain lines in a paragraph. The importer keeps these lines only when the file breaks its prose at a
+  fixed column and the lines of the verse start with a capital letter. A verse in an Indian script then becomes one paragraph. A book
+  that a reader imported before keeps its old lines. The next `seed_shared_books` mends the demo book.
 - Pictures, tables and the typography of the original are not shown.
 
 ## Accounts and privacy
