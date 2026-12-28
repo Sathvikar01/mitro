@@ -25,6 +25,7 @@ from conftest import (
 )
 from test_companion import brief, send
 
+from mitro.ai.sarvam import CallLog
 from mitro.companion import recap
 from mitro.companion.replies import choose_way
 from mitro.config import Settings
@@ -146,6 +147,22 @@ def test_a_chapter_that_fails_three_times_rests_for_the_day(
     paid = chats(sarvam)
     assert reader.request("POST", "/companion/recap").status_code == 503
     assert chats(sarvam) == paid
+
+
+def test_a_try_that_the_time_stopped_does_not_count(
+    reader: Reader, sarvam: FakeSarvam, book: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    for _ in range(4):
+        with monkeypatch.context() as patch:
+            # The call begins, and then the time of the request ends.
+            def late(_: str, patch: pytest.MonkeyPatch = patch) -> str:
+                patch.setattr(CallLog, "seconds_left", lambda _: 0.0)
+                return "bad"
+
+            sarvam.chat = [late]
+            assert reader.request("POST", "/companion/recap").status_code == 503
+    sarvam.chat = [tell]
+    assert len(ask(reader)["chapters"]) == 1
 
 
 def test_a_used_up_budget_leaves_what_is_there(
