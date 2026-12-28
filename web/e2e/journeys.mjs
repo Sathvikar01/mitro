@@ -778,14 +778,43 @@ const groups = [
       await page.getByText("Alice took up the fan").waitFor();
     });
   }),
-  group("settings", WIDE, async ({ page, step }) => {
-    await step("language, light, time and research use are kept", async () => {
+  group("settings", WIDE, async ({ page, step, problems }) => {
+    await step("a language that is not saved goes back, and can be tried again", async () => {
       await signIn(page, "reader", "/settings");
+      const answers = page.getByLabel("Mitro answers and briefs you in");
+      await answers.and(page.locator(":enabled")).waitFor();
+      const before = await answers.inputValue();
+      const says = (words) => page.getByRole("status").filter({ hasText: words }).waitFor();
+      let broken = true;
+      await page.route("**/api/v1/statements", (route) =>
+        broken ? route.abort() : route.continue(),
+      );
+      await answers.selectOption("ta");
+      await answers.selectOption("te"); // Two quick changes, and both fail.
+      await says("Telugu is not saved.");
+      expect(
+        (await answers.inputValue()) === before,
+        "the page shows a language that is not saved",
+      );
+      broken = false;
+      await button(page, "Try Telugu again").focus();
+      await page.keyboard.press("Enter");
+      await says("Saved");
+      await page.unroute("**/api/v1/statements");
+      await page.reload();
+      await answers.and(page.locator(":enabled")).waitFor();
+      expect((await answers.inputValue()) === "te", "the second try was not kept");
+      forgetOffline(problems);
+    });
+    await step("language, light, time and research use are kept", async () => {
       await page.getByLabel("Mitro answers and briefs you in").selectOption("hi");
       await page.getByRole("radio", { name: "Dark" }).click();
       await page.locator("html.dark").waitFor();
+      const timed = page.waitForResponse(
+        (r) => r.url().endsWith("/companion/settings") && r.request().method() === "PATCH",
+      );
       await page.getByLabel("Time to read each day").selectOption("5");
-      await page.getByText("Saved").first().waitFor();
+      await timed;
       const research = page.getByRole("checkbox", { name: /reading history/ });
       const agreed = await research.isChecked();
       await research.click();
