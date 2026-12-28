@@ -11,7 +11,7 @@ from dataclasses import dataclass, replace
 from typing import Any
 from uuid import UUID
 
-from mitro.companion.plan import WORDS_PER_MINUTE, plan_text
+from mitro.companion.plan import ONES, TENS, WORDS_PER_MINUTE, plan_text
 
 # Bulbul speaks about this many characters in a second. scripts/companion_eval.py measures it.
 CHARS_PER_SECOND = {"en": 12.9, "kn": 12.9, "hi": 14.0}
@@ -227,9 +227,14 @@ def line_at(seq: int, content: str) -> dict[str, Any]:
     return {"seq": seq, "quote": text[: text.rfind(" ", 0, _LINE_CHARS)].rstrip(" ,;:—-")}
 
 
+_ORDINALS = "first second third fourth fifth sixth seventh eighth ninth".split()
+
+
 def spoken_title(title: str) -> str:
     """ "CHAPTER II. The Pool of Tears" is read aloud as "The Pool of Tears"."""
-    short = re.sub(r"^\s*chapter\s+(?:[ivxlc]+|\d+|\w+)[.:\s—-]+(?=\S)", "", title, flags=re.I)
+    # "Twenty-One" is one number. A part of it is never left over as a title.
+    number = rf"(?>(?:{'|'.join(TENS)})[\s-]+(?:{'|'.join([*ONES, *_ORDINALS])})\b|the\s+\w+|\w+)"
+    short = re.sub(rf"^\s*chapter\s+{number}[.:\s—-]+(?=\S)", "", title, flags=re.I)
     return short.strip(" .") or title
 
 

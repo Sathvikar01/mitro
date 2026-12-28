@@ -273,7 +273,9 @@ async def _produce(
     use_memory = sarvam.settings.memory_enabled and route != "translate_selection"
     # Only the words of the question count. In the selected words, "I said" belongs to a character.
     can_ask = use_memory and question.preset is None
-    signs = can_ask and intent.can_be_about_reader(question.text)
+    signs_of_past = question.preset is None and route != "translate_selection"
+    signs_of_past = signs_of_past and intent.can_be_about_reader(question.text)
+    signs = can_ask and signs_of_past
     ready = Asked(sarvam, log, question.text, words)
     if not selected:
         signs = signs or (can_ask and intent.can_be_about_reader((await ready.alone()).english))
@@ -411,7 +413,9 @@ async def _produce(
         attempts, wishes, shown = attempts + more, [], []
     both = looked is not None and looked.asks == "both"
     own = [row["event_id"] for row in looked.chosen] if looked and both else []
-    if checked is None and (own or _only_claims(log)):
+    # Only a question about the past can be answered with "nothing is kept". A button is not one.
+    past = both or (looked is None and signs_of_past)
+    if checked is None and (own or (past and _only_claims(log))):
         checked = CheckedAnswer("not_in_text", NOTHING_KEPT_ANSWER[language])
     if checked is None:
         raise ApiError(
@@ -461,7 +465,8 @@ async def _within[T](checking: Coroutine[Any, Any, T | None], seconds: float) ->
 
 def _only_claims(log: CallLog) -> bool:
     """Whether each reply told the reader what they did before. The question asked for that."""
-    codes = [row.get("error_code") for row in log.rows if row["service"] == "chat"]
+    prompts = (ANSWER_PROMPT, MEMORY_ANSWER_PROMPT)  # The router and the checks say nothing here.
+    codes = [row.get("error_code") for row in log.rows if row.get("prompt_version") in prompts]
     return bool(codes) and set(codes) == {"claim_about_reader"}
 
 
@@ -529,7 +534,9 @@ async def _generate(
         raw = await sarvam.chat(messages, log, prompt_version=prompt, max_tokens=MAX_OUTPUT_TOKENS)
         row = log.rows[-1]
         try:
-            checked = check_answer(raw, sources, language, memories, bool(notes))
+            checked = check_answer(
+                raw, sources, language, memories, bool(notes), route == "translate_selection"
+            )
             if checked.status == "declined_spoiler":
                 return CheckedAnswer("declined_spoiler", SPOILER_ANSWER[language]), attempt
             if checked.status == "from_memory":  # Its text is fixed, so there is nothing to check.

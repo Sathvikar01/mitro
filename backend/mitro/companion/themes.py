@@ -30,7 +30,7 @@ THEMES = (
         "identity",
         "being sure or unsure of who you are",
         ("someone is unsure who they are", "someone is sure who they are"),
-        "am i|i am|are you|self",
+        "am i|i am|are you|self|really am|truly am",
         (
             r"\bwho (in the world |on earth )?(am I|I am|are you)\b(?!,? (that|to)\b)",
             r"\bwhat I (really|truly) am\b",
@@ -215,7 +215,7 @@ THEMES = (
         "learning",
         "what lessons are worth",
         ("someone finds the learning useful", "someone finds the learning useless"),
-        "taught|teach|learn|education",
+        "taught|teach|learn|education|of lessons|of books",
         (
             r"\b(taught|teach|teaches) (me|him|her|us|them|you) (nothing|that|how|to|the)\b",
             r"\b(learn|learned|learnt) (nothing|my lesson|that)\b",

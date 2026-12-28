@@ -249,6 +249,44 @@ def test_nothing_is_invented_when_nothing_is_remembered(
     assert answer["answer"] == "I have nothing about this from your earlier reading."
 
 
+INVENTED = cites(LAMP, "You said earlier that the lamp is like the moon.")
+
+
+def test_a_question_with_two_parts_gets_an_honest_answer_when_nothing_is_kept(
+    reader: Reader, sarvam: FakeSarvam, book: str
+) -> None:
+    sarvam.own, sarvam.chat = BOTH_REPLY, [INVENTED, INVENTED]
+    answer = ask(reader, book, "Why were the steps dark, and what did I say about the lamp?")
+    assert (answer["status"], answer["memories"]) == ("not_in_text", [])
+    assert answer["answer"] == "I have nothing about this from your earlier reading."
+
+
+def test_a_button_never_answers_that_nothing_is_kept(
+    reader: Reader, sarvam: FakeSarvam, book: str
+) -> None:
+    passage = next(p for p in reader.passages(book) if LAMP in p["content"])
+    sarvam.chat = [INVENTED, INVENTED]
+    refused = reader.ask(
+        book, "Explain this passage.", answer_language="en", preset="explain",
+        selections=[select(passage, LAMP)],
+    )  # fmt: skip
+    assert (refused.status_code, refused.json()["error"]["code"]) == (502, "answer_unverified")
+
+
+def test_the_name_of_a_friend_is_not_hidden_by_a_longer_word(
+    reader: Reader, sarvam: FakeSarvam
+) -> None:
+    book = reader.import_story(STORY.replace("the parrot", "the same old parrot"))
+    reader.read_to(book, "torn letter")
+    note = "This lamp is like the lamp of my friend Sam."
+    remember(reader, sarvam, book, note, "Says the lamp is like the lamp of a friend.")
+    friend = cites(LAMP, "The steps were dark, and Sam was there.", names="Sam")
+    sarvam.chat = [friend, friend, DARK]
+    answer = ask(reader, book)
+    assert "Sam" not in answer["answer"]
+    assert (answer["status"], answer["attempts"]) == ("answered", 3)
+
+
 @pytest.mark.parametrize(
     ("answer", "claim"),
     [

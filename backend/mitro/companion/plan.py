@@ -18,40 +18,146 @@ from mitro.errors import ApiError
 WORDS_PER_MINUTE = 180  # An unhurried pace for English prose, also for a second language.
 MAX_MINUTES = 180
 
+ONES = "one two three four five six seven eight nine".split()
+TENS = "twenty thirty forty fifty sixty seventy eighty ninety".split()
+_TEENS = "ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split()
 _NUMBERS = {
-    "five": 5, "ten": 10, "fifteen": 15, "twenty": 20, "twenty five": 25, "twenty-five": 25,
-    "thirty": 30, "forty": 40, "forty five": 45, "forty-five": 45, "sixty": 60,
+    **{word: number for number, word in enumerate([*ONES, *_TEENS], start=1)},
+    **{word: number for number, word in zip(range(20, 100, 10), TENS, strict=True)},
+    "hundred": 100,
     "ಐದು": 5, "ಹತ್ತು": 10, "ಹತ್ತೇ": 10, "ಹದಿನೈದು": 15, "ಇಪ್ಪತ್ತು": 20, "ಮೂವತ್ತು": 30, "ನಲವತ್ತು": 40,
     "पाँच": 5, "पांच": 5, "दस": 10, "पंद्रह": 15, "पन्द्रह": 15, "बीस": 20, "तीस": 30, "चालीस": 40,
 }  # fmt: skip
-_WORDS = "|".join(sorted(map(re.escape, _NUMBERS), key=len, reverse=True))
-_MINUTES = re.compile(
-    rf"(?<!\w)(\d{{1,3}}|{_WORDS})\s*[- ]?\s*(?:mins?\b|minutes?\b|nimisha|ನಿಮಿಷ|ನಿಮ್ಷ|मिनट|मिनिट)",
+_OTHERS = "|".join(word for word in _NUMBERS if not word.isascii())
+_WORD = (
+    rf"(?:(?:(?:a|one) hundred(?: and)?[ -])?(?:(?:{'|'.join(TENS)})(?:[ -](?:{'|'.join(ONES)}))?"
+    rf"|{'|'.join(_TEENS)}|{'|'.join(ONES)})|(?:a|one) hundred)\b"
+)
+# "छब्बीस" is 26. The "बीस" at its end is not a number, so a number starts after a space or a mark.
+_START = r"(?:^|(?<=[\s,(/~–—-]))"
+_NUMBER = rf"(?:\d{{1,3}}|{_WORD}|{_OTHERS})"
+_MINUTES = (
+    rf"(?:{_NUMBER}(?:\s*(?:or|to|-|–|—)\s*|\s+))??(?P<minutes>{_NUMBER})\s*-?\s*"
+    r"(?:mins?\b|minutes?\b|nimisha|(?:ನಿಮಿಷ|ನಿಮ್ಷ|मिनट|मिनिट)[^\s.,!?;:।]*)"
+)
+_HOURS = (
+    rf"(?:(?P<hours>\d{{1,2}}(?:\.5)?|{_WORD}|an?)(?P<and_half> and a half)?\s*-?\s*"
+    r"(?:hours?|hrs?)\b(?P<half_more> and a half)?|(?P<one>ಒಂದು ಗಂಟೆ|एक घंट[ाे]))"
+)
+_HALF_HOUR = r"(?P<half>half an hour|half hour|ಅರ್ಧ ಗಂಟೆ|ಅರ್ಧ ತಾಸು|आधा घंटा|आधे घंटे)"
+_TIME = re.compile(
+    rf"{_START}(?:{_HALF_HOUR}|{_HOURS}(?:\s*(?:,|&|and\b|ಮತ್ತು|और)?\s*{_MINUTES})?"
+    rf"|{_MINUTES.replace('?P<minutes>', '?P<only>')})",
     re.IGNORECASE,
 )
-_HALF_HOUR = re.compile(r"half an hour|half hour|ಅರ್ಧ ಗಂಟೆ|ಅರ್ಧ ತಾಸು|आधा घंटा|आधे घंटे", re.IGNORECASE)
-_HOUR = re.compile(r"\b(?:an|one|1) hour\b|ಒಂದು ಗಂಟೆ|एक घंटा|एक घंटे", re.IGNORECASE)
-# "Alice waits ten minutes" is a thought about the book. A plan speaks about the reader's time.
-_MY_TIME = re.compile(
-    r"\b(?:i|i've|i'm|my|me|we|only|just|today|tonight|now|free|got|spare)\b"
-    r"|ನನ್ನ|ನನಗೆ|ಇವತ್ತು|ಇಂದು|ಈಗ|ಮಾತ್ರ|ಅಷ್ಟೇ|ಇದೆ|मेरे|मुझे|आज|अभी|सिर्फ|केवल|बस|ही",
+
+# "Alice waits ten minutes" is a thought about the book, also with an "I" in it. To lose a thought
+# is worse than to miss a plan. So the text says only the time, or it says it like "I have".
+_SMALL = frozenset(
+    "a an about again all almost also am and another approximately are around at available barely"
+    " be bed bedtime before break bus busy but can change currently day dinner do enough evening"
+    " exactly extra feel fine for free full get give good got guess hardly have hello hey hi i i'll"
+    " i'm i've im in instead is it it's ive just least left less let's like long lunch make"
+    " manage max maximum maybe me minimum mitro moment more morning most my nearly need next night"
+    " no not now of off office ok okay on only or perhaps plan please probably quick quiet read"
+    " reading ready right roughly school session set short so some sorry spare spend sure thank"
+    " thanks that that's the then there there's these think this time tired to today tonight too"
+    " tops train under until up very want was we we've week well whole with work would yes you"
+    " ide nanage nanna hatra ivattu mujhe matra aste ashte mere paas aaj sirf bas abhi hai hain"
+    " ಇವತ್ತು ಇಂದು ಈಗ ಇಂದಿಗೆ ರಾತ್ರಿ ಸಂಜೆ ಬೆಳಿಗ್ಗೆ ನನ್ನ ನನಗೆ ನಾನು ಹತ್ರ ಹತ್ತಿರ ಬಳಿ ಕೇವಲ ಬರೀ ಬರಿ ಸುಮಾರು ಮಾತ್ರ"
+    " ಅಷ್ಟೇ ಅಷ್ಟೆ ಇದೆ ಇರೋದು ಇರುವುದು ಸಿಗುತ್ತೆ ಸಮಯ ಟೈಮ್ ಬಿಡುವು ಓದಲು ಓದೋಕೆ ಓದಬಹುದು ಓದುತ್ತೇನೆ ಓದ್ತೀನಿ ಎಷ್ಟು"
+    " ಸಾಕು ಕೊಡಿ ಹೌದು ಸರಿ"
+    " आज अभी रात शाम सुबह मेरे मुझे मैं पास सिर्फ सिर्फ़ केवल बस ही करीब क़रीब लगभग है हैं समय टाइम वक्त वक़्त"
+    " के की का लिए में से तक पढ़ने पढ़ पढ़ना पढ़ूँगा पढ़ूँगी पढ़ूंगा पढ़ूंगी सकता सकती हूँ हूं"
+    " कितना खाली फ्री हाँ हां ठीक".split()
+)
+_AMOUNT = (
+    r"(?:\s+(?:about|around|roughly|approximately|maybe|perhaps|like|only|just|another|nearly"
+    r"|almost|barely|hardly|exactly|at|most|least|max|up|to|under|less|more|no|than|a|an|the|for"
+    r"|free|spare|some|these|extra|ಕೇವಲ|ಬರೀ|ಸುಮಾರು|ಈಗ|ಇವತ್ತು|बस|सिर्फ|सिर्फ़|केवल|अभी|आज|करीब|लगभग))*"
+)
+_I_HAVE = re.compile(
+    rf"(?:\b(?:i|we)(?:(?:'ve|\s+have|\s+got|\s+get){_AMOUNT}(?:\s+got)?"
+    rf"|{_AMOUNT}\s+(?:have|got|get)(?:\s+got)?"
+    rf"|(?:'m|'re|\s+am|\s+are){_AMOUNT}\s+free"
+    rf"|(?:'ll|'d|\s+(?:will|can|could|want|would|am|plan)){_AMOUNT}(?:\s+(?:like|going|love))?"
+    rf"{_AMOUNT}\s+(?:read|spare|manage|give|do|spend)(?:\s+(?:it|this|you|the book))?)"
+    rf"|(?:^|\s)(?:मेरे पास|हमारे पास|ನನ್ನ (?:ಹತ್ರ|ಹತ್ತಿರ|ಬಳಿ))){_AMOUNT}\s*$",
     re.IGNORECASE,
 )
+_WHY_SHORT = re.compile(
+    r"\W*(?:sorry\W+)?(?:i'?m|i am|it's|it is|today (?:is|was)|busy|tired|late|not much|no time)\b"
+    r"|\W*(?:(?:ಇವತ್ತು|ಇಂದು|आज)\s+)?(?:ಕೆಲಸ|ಬ್ಯುಸಿ|ಸುಸ್ತು|काम|व्यस्त|थक)",
+    re.IGNORECASE,
+)
+# A question about the book can hold a time. A question for a plan asks what fits in it.
+_QUESTION = re.compile(
+    r"\W*(?:who|what|why|when|where|which|how|is|are|was|were|did|does|do|can|could|should|will"
+    r"|would|explain|tell me|translate)\b",
+    re.IGNORECASE,
+)
+_WHAT_FITS = re.compile(
+    r"\b(?:can|could|should|do) (?:i|we) (?:read|get|go|finish|do|manage|cover|reach)\b"
+    rf"[\w\s]{{0,40}}\b(?:in|for|with|within){_AMOUNT}\s*$"
+    rf"|^\W*(?:can|could|will|would) you (?:please )?(?:give|make|suggest|plan)\b[\w\s]{{0,30}}$",
+    re.IGNORECASE,
+)
+_NOT_FREE = re.compile(
+    r"\s*(?:of (?!reading|time|free)|ago|late\b|early|away|behind)", re.IGNORECASE
+)
+_LONGEST = 25  # Words. A longer text is a thought.
 
 
 def minutes_in(text: str) -> int | None:
     """The time that the reader says they have, or None when the text is about something else."""
-    if len(text.split()) > 4 and not _MY_TIME.search(text):
+    text = text.replace("’", "'")
+    match = _TIME.search(text)
+    if match is None or not _is_mine(text[: match.start()], text[match.end() :]):
         return None
-    if match := _MINUTES.search(text):
-        found = _NUMBERS.get(match[1].lower()) or (int(match[1]) if match[1].isdigit() else 0)
-    elif _HALF_HOUR.search(text):
+    if match["half"]:
         found = 30
-    elif _HOUR.search(text):
-        found = 60
     else:
-        return None
+        hours = 1 if match["one"] else _number(match["hours"])
+        hours += 0.5 if match["and_half"] or match["half_more"] else 0
+        found = round(hours * 60 + _number(match["minutes"] or match["only"]))
     return min(found, MAX_MINUTES) if found else None
+
+
+def _number(said: str | None) -> float:
+    if not said:
+        return 0
+    if said[0].isdigit():
+        return float(said)
+    if said.lower() in ("a", "an"):
+        return 1
+    if not said.isascii():
+        return _NUMBERS[said]
+    words = [word for word in re.split(r"[ -]", said.lower()) if word not in ("a", "and")]
+    if "hundred" in words:  # "one hundred and five": the "one" is not a part of the sum.
+        words = words[words.index("hundred") :]
+    return sum(_NUMBERS[word] for word in words)
+
+
+def _is_mine(before: str, after: str) -> bool:
+    if len(before.split()) + len(after.split()) > _LONGEST:
+        return False
+    if _QUESTION.match(before):
+        return bool(_WHAT_FITS.search(before))
+    if re.match(r"\W*(?:(?:today|yesterday) )?(?:i|we)(?:'ve| have)?(?: just| already)? read\b",
+                before, re.IGNORECASE):  # fmt: skip
+        return False  # "I read for ten minutes" tells what was.
+    if _only_small(f"{before} {after}"):
+        return True
+    mine = _I_HAVE.search(before)
+    if mine is None or re.search(r"[“”\"]", before) or _NOT_FREE.match(after):
+        return False
+    first = before[: mine.start()]
+    return _only_small(first) or (_WHY_SHORT.match(first) is not None and len(first.split()) <= 8)
+
+
+def _only_small(text: str) -> bool:
+    words = (word.strip(" .,!?;:।()-–—&…") for word in text.lower().split())
+    return all(not word or word in _SMALL for word in words)
 
 
 async def make_plan(

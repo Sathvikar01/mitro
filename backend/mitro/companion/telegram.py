@@ -22,6 +22,7 @@ import httpx
 
 from mitro.ai import speech
 from mitro.ai.sarvam import SarvamClient
+from mitro.companion import replies
 from mitro.companion import settings as prefs
 from mitro.companion.briefing import (
     find_briefing,
@@ -150,6 +151,8 @@ async def make_code(conn: Connection, telegram: Telegram, reader_id: UUID) -> di
         raise ApiError(409, "telegram_unavailable", "Messages are not set up on this server.")
     code = secrets.token_urlsafe(24)
     expires = datetime.now(UTC) + timedelta(minutes=CODE_MINUTES)
+    # The old code goes, together with the chat that opened it and did not say /yes.
+    await conn.execute("delete from telegram_codes where reader_id = %s", (reader_id,))
     await conn.execute(
         "insert into telegram_codes (reader_id, code_hash, expires_at) values (%s, %s, %s)"
         " on conflict (reader_id) do update set code_hash = excluded.code_hash,"
@@ -201,7 +204,8 @@ async def _handle(
     message: dict[str, Any],
 ) -> None:
     text = str(message.get("text") or "").strip()
-    if text == "/stop":
+    text = re.sub(r"^(/\w+)@\w+", r"\1", text)  # A command can name the bot: /stop@mitro_bot.
+    if text.lower() == "/stop":
         async with db.service_tx() as conn:
             await conn.execute("select app.telegram_stop(%s)", (chat_id,))
         return await telegram.send_text(chat_id, ENDED)
@@ -233,6 +237,8 @@ async def _handle(
         language = (await prefs.get_settings(conn, reader))["answer_language"]
         book = await prefs.open_book(conn, reader)
     if book is None:
+        if stopped := await replies.stop_messages(db, reader, text):
+            return await telegram.send_text(chat_id, stopped)
         return await telegram.send_text(chat_id, _TEXT["no_book"][language])
     link = (_TEXT["resume"][language], f"{telegram.settings.app_url}/read/{book['id']}")
 

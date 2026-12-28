@@ -8,6 +8,7 @@ or Hindi ones; the English translation 7 of 14; translation plus embeddings 10 o
 from __future__ import annotations
 
 import re
+import unicodedata
 from collections import defaultdict
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
@@ -15,6 +16,7 @@ from typing import Any
 from uuid import UUID
 
 from mitro.ai.sarvam import CallLog, SarvamClient, SarvamError
+from mitro.ai.validation import APOSTROPHES, one_apostrophe
 from mitro.db import Connection
 
 MAX_CONTEXT_CHARS = 9000
@@ -202,12 +204,18 @@ async def not_in_book(
     conn: Connection, book_id: UUID, limit_seq: int, names: list[str]
 ) -> list[str]:
     """The names that the read part of the book does not have."""
+
+    def pattern(name: str) -> str:
+        words = re.escape(one_apostrophe(name)).replace("'", APOSTROPHES)
+        # "Sam" is not in "same". A name in an Indian script has its case ending in the same word.
+        return rf"(?<!\w){words}(?!\w)" if is_english(name) else words
+
     rows = await (
         await conn.execute(
-            "select n.name from unnest(%s::text[]) as n(name)"
+            "select n.name from unnest(%s::text[], %s::text[]) as n(name, pattern)"
             " where not exists (select 1 from passages p where p.book_id = %s and p.seq <= %s"
-            "   and position(lower(n.name) in lower(p.content)) > 0)",
-            (names, book_id, limit_seq),
+            "   and p.content ~* n.pattern)",
+            (names, [pattern(name) for name in names], book_id, limit_seq),
         )
     ).fetchall()
     return [row["name"] for row in rows]
@@ -226,27 +234,35 @@ async def leaked_names(
     `openers` start a sentence, so they can be ordinary words: "You". Such a word is not a name
     when the book also writes it in lower case.
     """
-    ordinary = [word for word in openers if word not in names]
-    names = [*names, *ordinary]
+    ordinary = [_plain_name(word) for word in openers if word not in names]
+    clean = {_plain_name(name) for name in names} | set(ordinary)
+    known = one_apostrophe(known)
     # Whole words only: "Ada" must not match "adapt". A name starts with a capital letter.
-    clean = {re.sub(r"[^\w' -]", " ", name).strip() for name in names}
     unknown = [
         n
         for n in clean
-        if re.search(r"\b[A-Z]", n) and not re.search(rf"\b{re.escape(n)}\b", known, re.IGNORECASE)
+        if any(word[:1].isupper() for word in re.split(r"[' -]", n))
+        and not re.search(rf"\b{re.escape(n)}\b", known, re.IGNORECASE)
     ]
     if not unknown:
         return []
     rows = await (
         await conn.execute(
-            "select n.name from unnest(%s::text[]) as n(name)"
+            "select n.name from (select name, replace(name, chr(39), %s) as printed"
+            "   from unnest(%s::text[]) as u(name)) as n"
             " where not exists (select 1 from passages p where p.book_id = %s and p.seq <= %s"
-            "   and p.content ~* ('\\m' || n.name || '\\M'))"
+            "   and p.content ~* ('\\m' || n.printed || '\\M'))"
             " and exists (select 1 from passages p where p.book_id = %s and p.seq > %s"
-            "   and p.content ~ ('\\m' || n.name || '\\M'))"
+            "   and p.content ~ ('\\m' || n.printed || '\\M'))"
             " and not (n.name = any(%s) and exists (select 1 from passages p"
-            "   where p.book_id = %s and p.content ~ ('\\m' || lower(n.name) || '\\M')))",
-            (unknown, book_id, limit_seq, book_id, limit_seq, ordinary, book_id),
+            "   where p.book_id = %s and p.content ~ ('\\m' || lower(n.printed) || '\\M')))",
+            (APOSTROPHES, unknown, book_id, limit_seq, book_id, limit_seq, ordinary, book_id),
         )
     ).fetchall()
     return [row["name"] for row in rows]
+
+
+def _plain_name(name: str) -> str:
+    """Only the letters of the name: ‘Meera’ and "Meera’s" are "Meera", and O’Brien is "O'Brien"."""
+    letters = re.sub(r"[^\w' -]", " ", one_apostrophe(unicodedata.normalize("NFC", name)))
+    return re.sub(r"'s?$", "", letters.strip(" '"))

@@ -232,6 +232,41 @@ def test_instructions_inside_the_book_stay_inside_the_passage(
     assert reader.ask(book, QUESTION).status_code == 502
 
 
+@pytest.mark.parametrize(
+    ("printed", "written"),
+    [
+        ("Éponine", "Éponine"),
+        ("O’Brien", "O'Brien"),
+        ("O’Brien", "O’Brien"),
+        ("O'Brien", "O’Brien"),
+    ],
+)
+def test_an_unread_name_with_an_accent_or_an_apostrophe_is_found(
+    reader: Reader, sarvam: FakeSarvam, printed: str, written: str
+) -> None:
+    book = reader.import_story(STORY.replace("Basava", printed))
+    reader.read_to(book, "brass lamp")
+    leak = cites("carried a brass lamp", names=f"Meera, {written}")
+    sarvam.chat = [leak, leak]
+    assert reader.ask(book, QUESTION).status_code == 502
+    reader.read_to(book, "ferryman")
+    sarvam.chat = [leak]
+    assert reader.ask(book, QUESTION).json()["status"] == "answered"
+
+
+def test_a_line_of_dialogue_can_be_translated(reader: Reader, sarvam: FakeSarvam) -> None:
+    book = reader.import_story(
+        STORY.replace("Who lit this lamp", "You told me that before! Who lit")
+    )
+    passage = reader.read_to(book, "You told me that before")
+    sarvam.chat = [cites("You told me that before", "“आपने मुझसे यह पहले कहा था!”")]
+    answer = reader.ask(
+        book, "Translate this passage.", answer_language="hi", preset="translate",
+        selections=[select(passage, "You told me that before!")],
+    ).json()  # fmt: skip
+    assert (answer["status"], answer["kind"]) == ("answered", "translation")
+
+
 def test_translation_of_a_selection_is_marked_as_translation(
     reader: Reader, sarvam: FakeSarvam, sql: Any
 ) -> None:
