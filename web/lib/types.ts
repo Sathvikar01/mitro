@@ -1,4 +1,4 @@
-export type Language = "en" | "kn" | "hi";
+export type Language = "en" | "kn" | "hi" | "te" | "ta" | "ml" | "mr" | "bn" | "gu" | "pa" | "or";
 export type Movement = "read" | "jump" | "marked_read";
 
 export type Profile = {

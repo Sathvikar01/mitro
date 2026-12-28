@@ -145,9 +145,14 @@
   --ease-out: var(--out);
 
   --font-sans:
-    var(--font-ui), var(--font-ui-kannada), var(--font-ui-devanagari), system-ui, sans-serif;
+    var(--font-ui), var(--font-ui-kannada), var(--font-ui-devanagari), var(--font-ui-telugu),
+    var(--font-ui-tamil), var(--font-ui-malayalam), var(--font-ui-bengali), var(--font-ui-gujarati),
+    var(--font-ui-gurmukhi), var(--font-ui-odia), system-ui, sans-serif;
   --font-book:
-    var(--font-serif), var(--font-serif-kannada), var(--font-serif-devanagari), Georgia, serif;
+    var(--font-serif), var(--font-serif-kannada), var(--font-serif-devanagari),
+    var(--font-serif-telugu), var(--font-serif-tamil), var(--font-serif-malayalam),
+    var(--font-serif-bengali), var(--font-serif-gujarati), var(--font-serif-gurmukhi),
+    var(--font-serif-odia), Georgia, serif;
   --font-heading: var(--font-book);
 
   /* One scale. Interface text is never under 0.875rem. */
@@ -208,8 +213,7 @@
     letter-spacing: -0.028em;
     font-optical-sizing: auto;
   }
-  .display:lang(kn),
-  .display:lang(hi) {
+  .display:not(:lang(en)) {
     letter-spacing: 0;
     line-height: 1.35;
   }

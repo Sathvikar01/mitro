@@ -1,6 +1,6 @@
 import { type CSSProperties, ViewTransition } from "react";
 
-import { languageOf } from "@/lib/memory";
+import { languageOf } from "@/lib/languages";
 import { percentRead } from "@/lib/text";
 import type { Book } from "@/lib/types";
 

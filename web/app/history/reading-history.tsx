@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { messageOf, send } from "@/lib/api";
 import { besideOf, focusOn } from "@/lib/focus";
 import { byDay, type Entry, journal, lasted } from "@/lib/journal";
-import { languageOf } from "@/lib/memory";
+import { languageOf } from "@/lib/languages";
 import type { History } from "@/lib/types";
 
 const FILTERS: { id: Entry["type"] | "all"; name: string }[] = [

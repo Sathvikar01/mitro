@@ -10,7 +10,7 @@ import { LanguageChoice } from "@/components/language-choice";
 import { SiteHeader } from "@/components/site-header";
 import { Water } from "@/components/water";
 import { COLUMN } from "@/lib/column";
-import { languageOf } from "@/lib/memory";
+import { languageOf } from "@/lib/languages";
 import type { Book } from "@/lib/types";
 
 /** The first visit: a language, a book, and what Mitro keeps. */

@@ -195,8 +195,8 @@ const groups = [
       await page.getByLabel("Password").fill("long-enough");
       await page.getByRole("button", { name: "Create account" }).click();
       await page.getByRole("heading", { name: /Pick a book/ }).waitFor();
-      await page.getByRole("radio", { name: "ಕನ್ನಡ" }).check();
-      await page.getByRole("radio", { name: "ಕನ್ನಡ" }).and(page.locator(":checked")).waitFor();
+      await page.getByLabel("Mitro answers in").selectOption("kn");
+      expect((await page.getByLabel("Mitro answers in").inputValue()) === "kn", "not chosen");
     });
     await step("opens a book, and the place is saved", async () => {
       await page.getByRole("link", { name: /Alice/ }).first().click();
@@ -275,7 +275,7 @@ const groups = [
       await select(page, "Alice was beginning to get very tired of sitting by her sister");
       await pick(page, "Ask");
       const panel = panelOf(page);
-      await panel.getByRole("radio", { name: "ಕನ್ನಡ" }).check();
+      await panel.getByLabel("Answer in").selectOption("kn");
       await panel.getByRole("button", { name: "Speak" }).click();
       await page.waitForTimeout(1500);
       await panel.getByRole("button", { name: /^(Stop|Done)/ }).click();
@@ -588,7 +588,7 @@ const groups = [
   group("settings", WIDE, async ({ page, step }) => {
     await step("language, light, time and research use are kept", async () => {
       await signIn(page, "reader", "/settings");
-      await page.getByRole("radio", { name: "हिन्दी" }).check();
+      await page.getByLabel("Mitro answers and briefs you in").selectOption("hi");
       await page.getByRole("radio", { name: "Dark" }).click();
       await page.locator("html.dark").waitFor();
       await page.getByLabel("Time to read each day").selectOption("5");
@@ -601,7 +601,8 @@ const groups = [
         "the time was not kept",
       );
       await page.locator("html.dark").waitFor();
-      expect(await page.getByRole("radio", { name: "हिन्दी" }).isChecked(), "Hindi was not kept");
+      const answers = page.getByLabel("Mitro answers and briefs you in");
+      expect((await answers.inputValue()) === "hi", "Hindi was not kept");
     });
     await step("messages pause for a week and start again", async () => {
       // The mock links the chat at once, as if the reader had pressed Start in Telegram.
@@ -667,7 +668,9 @@ const groups = [
         await step("every page fits, and every control is large enough", async () => {
           await page.goto("/");
           await fits(page, "/");
-          await signIn(page, width === 390 ? "kannada" : width === 820 ? "hindi" : "reader");
+          // Long words of Tamil and Malayalam are the hardest to fit.
+          const who = { 320: "tamil", 390: "kannada", 820: "hindi", 1440: "telugu" }[width];
+          await signIn(page, who ?? "malayalam");
           const small = new Set();
           const paths = ["/today", "/library", "/memory", "/history", "/settings", "/connections"];
           for (const where of [...paths, ALICE]) {
