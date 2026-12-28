@@ -29,13 +29,13 @@ Read on 2026-12-25 from https://www.sarvam.ai/year-end-hackathon and its registr
 
 **Name:** Mitro
 
-**One line:** A reading companion that helps you return to your book, in Kannada, Hindi or English.
+**One line:** A reading companion that helps you return to your book, in English and ten Indian languages.
 
 **Short text (about 100 words):**
 
 > Many people in India read English books but think in another language. They stop at a hard page, and
 > after a week they do not come back. Mitro helps at both moments. Ask about any passage by
-> voice in Kannada, Hindi or English. The answer quotes the book, and Mitro searches only the pages you
+> voice in English or one of ten Indian languages. The answer quotes the book, and Mitro searches only the pages you
 > have read. Each day, Mitro opens with a 30-second audio briefing: where you stopped, what happened there, and
 > something you said yourself. Say "I only have ten minutes" and it marks a stop that fits. It
 > can show your earlier thoughts in your own words, and lets you correct or delete what it remembers.
@@ -47,7 +47,7 @@ Read on 2026-12-25 from https://www.sarvam.ai/year-end-hackathon and its registr
 | `sarvam-105b-conversations` | Answers with citations, briefings, memory proposals, links between books |
 | `saaras:v4` | Voice questions and voice replies |
 | `bulbul:v4-flash` | Spoken answers and the daily briefing |
-| `mayura:v1` | Turns a Kannada or Hindi question into an English search |
+| `mayura:v1` | Turns a question in an Indian language into an English search |
 | `embeddinggemma-2` | Finds passages and memories |
 
 **What is different:**
@@ -72,7 +72,7 @@ people read more". The tests do not show any of these.
 **1**
 
 > I read English books but I think in Kannada. So we built Mitro: ask about any page by voice in
-> Kannada, Hindi or English. It quotes the book, and it tries not to spoil the story.
+> English or one of ten Indian languages. It quotes the book, and it tries not to spoil the story.
 > Built with @SarvamAI @SarvamForDevs #SarvamYearEndHackathon
 
 **2**
