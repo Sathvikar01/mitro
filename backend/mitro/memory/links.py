@@ -22,12 +22,13 @@ MAX_NEAR = 3
 # No development set measured this limit. It only decides which pages the reader sees as a hint.
 NEAR = 0.72
 
-# Page `m` is in use, and all of its evidence is on pages that the reader has reached in that book.
-_OPEN = """{m}.status = 'active' and {m}.kind <> 'preference' and not exists (
+# All the evidence of page `m` is on pages that the reader has reached in that book.
+EVIDENCE_IS_OPEN = """not exists (
     select 1 from reader_events e join passages p on p.id = e.passage_id
     left join reading_progress r on r.reader_id = {m}.reader_id and r.book_id = p.book_id
     where e.event_id = any({m}.event_ids) and r.completed_at is null
       and p.seq > coalesce(r.furthest_seq, 0))"""
+_OPEN = "{m}.status = 'active' and {m}.kind <> 'preference' and " + EVIDENCE_IS_OPEN
 
 
 async def all_links(conn: Connection, reader_id: UUID) -> list[dict[str, Any]]:

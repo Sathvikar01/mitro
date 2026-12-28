@@ -49,6 +49,7 @@ import { useLatestReading } from "@/lib/use-latest-reading";
 import { useMemories } from "@/lib/use-memories";
 
 import { Choice, Find, NO_SEARCH, type Search } from "./find";
+import { SaveCopy } from "./save-copy";
 
 const date = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "long", year: "numeric" });
 const short = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short" });
@@ -287,6 +288,13 @@ export function MemoryCenter({ about }: { about: string }) {
           <Older older={closed.older} label="Show older pages" />
         </details>
       )}
+      <section className="mt-16">
+        <h2 className="display text-title">Keep it with you</h2>
+        <p className="text-soft mt-2 mb-4 max-w-[56ch] text-pretty">
+          Your pages can also be files on your own device, with the links between them.
+        </p>
+        <SaveCopy />
+      </section>
       <p className="text-soft mt-16">
         An experiment:{" "}
         <Link href="/connections" className="link">

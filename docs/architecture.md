@@ -259,6 +259,14 @@ never makes a link itself. The answers do not read the links, so the words of on
 answer about another one. A correction of the reader moves the link to the new version. A link is not shown
 while one of its pages is not in use, or while its evidence is after the furthest place in its book.
 
+The reader can save **a copy of the Journal** as a zip file with Markdown files (`archive.py`): a short
+index, a folder for each book and a file for each page, with the links between linked pages. The words of
+the reader stand apart from the sentence of Mitro. The file names have a hash of the first version of a page
+and of the book, so equal titles, a new title and a correction do not break a link, and no id of the
+account is there. A quote from a book has at most 300 characters. Pages that are set aside, wishes about
+the answers and statements that no run has read yet are not in it. Nothing is published, and the
+database stays the source.
+
 1. **Candidates.** The database gives the wishes and the six notes that are closest to the question. Fixed
    rules decide what can be a candidate: active, of this reader, of this book, and not from a page after
    the reader's place. A note with a cosine below 0.63 is too far. This limit only removes notes. It is the

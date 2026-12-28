@@ -6,6 +6,7 @@ import useSWR from "swr";
 import { Problem } from "@/components/loading";
 import { Older } from "@/components/older";
 import { Button } from "@/components/ui/button";
+import { ChoiceCard } from "@/components/ui/choice-card";
 import {
   Dialog,
   DialogContent,
@@ -96,22 +97,13 @@ function Connect({ memory, books, links, onClose, onSave, onHide }: Props & { me
             <legend className="text-soft text-small">How do they belong together?</legend>
             <div className="mt-1.5 grid gap-2">
               {(Object.keys(RELATIONS) as Relation[]).map((one) => (
-                <label
+                <ChoiceCard
                   key={one}
-                  className="border-rule has-checked:border-voice has-checked:bg-wash has-focus-visible:outline-ring flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border px-4 py-2 transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
-                >
-                  <input
-                    type="radio"
-                    name={`${id}-relation`}
-                    className="accent-voice size-4 shrink-0"
-                    checked={relation === one}
-                    onChange={() => setRelation(one)}
-                  />
-                  <span className="min-w-0">
-                    <span className="block">{RELATIONS[one].title}</span>
-                    <span className="text-soft text-small block">{RELATIONS[one].what}</span>
-                  </span>
-                </label>
+                  name={`${id}-relation`}
+                  checked={relation === one}
+                  onChange={() => setRelation(one)}
+                  {...RELATIONS[one]}
+                />
               ))}
             </div>
             {relation === "own" && (

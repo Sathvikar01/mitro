@@ -60,5 +60,10 @@ export async function getAudio(path: string): Promise<Blob> {
   return (await call("POST", path)).blob();
 }
 
+/** A file that the server makes from the choices of the reader. */
+export async function getFile(path: string, body: unknown): Promise<Blob> {
+  return (await call("POST", path, { body })).blob();
+}
+
 export const messageOf = (error: unknown) =>
   error instanceof Error ? error.message : "Something did not work. Try again.";

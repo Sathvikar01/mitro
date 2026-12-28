@@ -3,6 +3,7 @@
 import { type FormEvent, type ReactNode, useId, useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { ChoiceCard } from "@/components/ui/choice-card";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { Scope } from "@/lib/types";
@@ -62,24 +63,14 @@ export function Tell({
         <legend className="text-soft text-small">Where does this count?</legend>
         <div className="mt-1.5 grid gap-2">
           {scopes.map((one) => (
-            <label
+            <ChoiceCard
               key={one}
-              className="border-rule has-checked:border-voice has-checked:bg-wash has-focus-visible:outline-ring flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border px-4 py-2 transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
-            >
-              <input
-                type="radio"
-                name={`${id}-where`}
-                className="accent-voice size-4 shrink-0"
-                checked={scope === one}
-                onChange={() => setScope(one)}
-              />
-              <span className="min-w-0">
-                <span className="block">
-                  {one === "book" && thisBook ? "This book" : WHERE[one].title}
-                </span>
-                <span className="text-soft text-small block">{WHERE[one].what}</span>
-              </span>
-            </label>
+              name={`${id}-where`}
+              checked={scope === one}
+              onChange={() => setScope(one)}
+              title={one === "book" && thisBook ? "This book" : WHERE[one].title}
+              what={WHERE[one].what}
+            />
           ))}
         </div>
       </fieldset>

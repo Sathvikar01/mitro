@@ -96,8 +96,10 @@ means that the question was about the reader's own earlier words.
 | `POST /memories/{id}/retraction` | Stop using a memory. It cannot come back from old events |
 | `PUT /memories/pins` | Set the pinned wishes and their order: `memory_ids`, first one first, and `before`, the order that the reader saw. 409 `pins_changed` when another device changed it. 422 `pin_budget` above 3 wishes or 600 characters |
 | `GET /memories/{id}/versions?here=&up_to_seq=` | How a thought changed, oldest version first, with the words that made each version. With a book and a place in it, later versions stay out |
+| `GET /memories/archive?up_to=` | The books that a copy of the Journal can have, with the number of pages of each. The pages without a book stand last, with no id. `up_to` is `read` (as far as the reader has read, also the default) or `here` (only up to where they are now) |
+| `POST /memories/archive` | The copy as a zip file with Markdown files, for `book_ids`, `without_book` and `up_to`. It has only what is there at that moment |
 | `GET /memories/{id}/near` | At most 3 pages of other books that are close in meaning, as a hint. Without linked and hidden pairs, and without a page that has evidence after the furthest place in its book |
-| `GET /memory-links` | The links between two pages, newest first, each with both whole pages. A link is left out while one of its pages is not in use or is after the furthest place in its book |
+| `GET /memory-links` | The links between two pages, newest first, each with both whole pages. A link is left out while one of its pages is not in use or is after the furthest place in its book. At most the 200 newest |
 | `POST /memory-links` | Link `one` and `two`: `relation` is `same`, `different` or `own`, and `own` needs a `name` of at most 60 characters. The same pair again changes the relation. 409 when a page changed in the meantime |
 | `PUT /memory-links/hidden` | Do not show the pair `one` and `two` as a hint again |
 | `DELETE /memory-links/{id}` | Remove a link. Both pages stay, and the pair does not come back as a hint |

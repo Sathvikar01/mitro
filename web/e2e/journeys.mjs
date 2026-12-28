@@ -2,7 +2,7 @@
 // no paid call. Each group signs in as its own reader, so four groups run side by side.
 //
 //   node e2e/journeys.mjs [site] [only: a part of a group name] [folder for pictures of failures]
-import { mkdir } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
@@ -1060,6 +1060,48 @@ const groups = [
       });
     }),
   ),
+  ...[
+    ["wide", WIDE],
+    ["phone", PHONE],
+  ].map(([screen, use]) =>
+    group(`copy of the journal ${screen}`, use, async ({ page, step }) => {
+      const dialog = page.getByRole("dialog", { name: "Save a copy of your journal" });
+      await step("the reader sees what is in the copy, and chooses", async () => {
+        await signIn(page, "reader", "/memory");
+        await button(page, "Save a copy").click();
+        await dialog.getByText("3 pages in your copy").waitFor();
+        const home = dialog.getByRole("checkbox", { name: /^The Home and the World/ });
+        const first = dialog.getByRole("checkbox", { name: /^Alice/ });
+        await first.uncheck();
+        await dialog.getByText("1 page in your copy").waitFor();
+        await first.check();
+        // The reader went back in the other book, before the place of the page.
+        await dialog.getByRole("radio", { name: /^Only up to where you are now/ }).check();
+        await home.waitFor({ state: "detached" });
+        await dialog.getByText("2 pages in your copy").waitFor();
+        await fits(page, "the choice of the copy");
+      });
+      await step("the browser saves the chosen pages as a file", async () => {
+        const [file] = await Promise.all([
+          page.waitForEvent("download"),
+          button(dialog, "Save the files").click(),
+        ]);
+        expect(/^mitro-journal-\d{4}-\d\d-\d\d\.zip$/.test(file.suggestedFilename()), "the name");
+        const asked = JSON.parse(await readFile(await file.path(), "utf8"));
+        expect(String(asked.book_ids) === alice.id && asked.up_to === "here", "another choice");
+        await dialog.waitFor({ state: "hidden" });
+      });
+    }),
+  ),
+  group("copy of an empty journal", PHONE, async ({ page, step }) => {
+    const dialog = page.getByRole("dialog", { name: "Save a copy of your journal" });
+    await step("an empty journal has nothing to save", async () => {
+      await signIn(page, "new", "/memory");
+      await button(page, "Save a copy").click();
+      await dialog.getByText("Your journal has no pages to save yet.").waitFor();
+      expect((await button(dialog, "Save the files").count()) === 0, "an empty copy");
+    });
+  }),
   ...[
     ["wide", WIDE],
     ["phone", PHONE],

@@ -11,10 +11,11 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_vali
 from mitro import events
 from mitro.ai import answers, speech
 from mitro.auth import Reader
+from mitro.companion import settings as companion
 from mitro.errors import ApiError
 from mitro.events import NO_NUL, IdempotencyKey, Text
 from mitro.languages import CODES, Language
-from mitro.memory import center, links, wishes, writer
+from mitro.memory import archive, center, links, wishes, writer
 from mitro.memory.gate import Kind
 from mitro.paging import PAGE
 from mitro.reading import books, highlights, history, progress
@@ -124,6 +125,12 @@ class LinkBody(TwoPages):
     name: Annotated[
         str | None, StringConstraints(strip_whitespace=True, max_length=60, pattern=NO_NUL)
     ] = None
+
+
+class ArchiveBody(_Body):
+    book_ids: Annotated[list[UUID], Field(max_length=1000)]
+    without_book: bool = False
+    up_to: archive.UpTo = "read"
 
 
 class PinnedWishes(_Body):
@@ -471,6 +478,31 @@ async def list_memories(
 async def list_memory_books(request: Request, reader: Reader) -> list[dict[str, Any]]:
     async with request.app.state.db.reader_tx(reader) as conn:
         return await center.books_with_pages(conn, reader)
+
+
+@router.get("/memories/archive")
+async def preview_archive(
+    request: Request, reader: Reader, up_to: archive.UpTo = "read"
+) -> list[dict[str, Any]]:
+    async with request.app.state.db.reader_tx(reader) as conn:
+        return await archive.preview(conn, reader, up_to)
+
+
+@router.post("/memories/archive")
+async def download_archive(request: Request, reader: Reader, body: ArchiveBody) -> Response:
+    state = request.app.state
+    async with state.db.reader_tx(reader) as conn:
+        prefs = await companion.get_settings(conn, reader)
+        made = await archive.build(
+            conn,
+            reader,
+            **body.model_dump(),
+            zone=companion.zone(prefs["timezone"]),
+            app_url=state.settings.app_url,
+        )
+    return Response(
+        made, media_type="application/zip", headers={"cache-control": "private, no-store"}
+    )
 
 
 @router.get("/memories/{memory_id}")

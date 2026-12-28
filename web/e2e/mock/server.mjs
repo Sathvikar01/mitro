@@ -465,6 +465,20 @@ const API = {
       );
     for (const m of reader.memories) m.pin = body.memory_ids.indexOf(m.id) + 1 || null;
   },
+  "GET /memories/archive": (reader, { query }) => {
+    const here = (e) => e.seq <= (reader.places.get(e.book_id)?.current_seq ?? Infinity);
+    const pages = reader.memories
+      .filter(isPage)
+      .filter((m) => query.get("up_to") !== "here" || m.evidence.every(here));
+    return [...reader.books.values()]
+      .map(({ id, title, author, edition_label = null, created_at = ago(9) }) => ({
+        ...{ id, title, author, edition_label, created_at },
+        pages: pages.filter((m) => m.book_id === id).length,
+      }))
+      .filter((book) => book.pages);
+  },
+  // Not a real archive. A journey looks at what the page asks for.
+  "POST /memories/archive": (_, { body }) => Buffer.from(JSON.stringify(body)),
   "GET /memories/books": (reader) => {
     const pages = reader.memories.filter((m) => m.status === "active" && m.kind !== "preference");
     return [...reader.books.values()]
