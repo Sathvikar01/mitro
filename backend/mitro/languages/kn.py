@@ -5,8 +5,11 @@ TEXT = {
     "spoiler": "ಅದು ನೀವು ಇನ್ನೂ ಓದದ ಭಾಗದಲ್ಲಿದೆ, ಆದ್ದರಿಂದ ನಾನು ಹೇಳುವುದಿಲ್ಲ. ಮುಂದೆ ಓದಿ ತಿಳಿದುಕೊಳ್ಳಿ.",
     "nothing_read": "ನೀವು ಈ ಪುಸ್ತಕದಲ್ಲಿ ಇನ್ನೂ ಏನನ್ನೂ ಓದಿಲ್ಲ. ಸ್ವಲ್ಪ ಓದಿ, ಆಮೇಲೆ ಮತ್ತೆ ಕೇಳಿ.",
     # ai/validation.py
+    "not_in_text": "ನೀವು ಓದಿದ ಪುಟಗಳಲ್ಲಿ ಇದು ಇಲ್ಲ.",
     "nothing_kept": "ಇದರ ಬಗ್ಗೆ ನಿಮ್ಮ ಹಿಂದಿನ ಓದಿನಿಂದ ನನ್ನ ಬಳಿ ಏನೂ ಇಲ್ಲ.",
     "from_memory": "ನಿಮ್ಮ ಹಿಂದಿನ ಓದಿನಿಂದ ನಾನು ನೆನಪಿಟ್ಟಿರುವುದು ಇದು.",
+    # memory/when.py: the question names a time that can be many days
+    "which_day": "ನೀವು ಯಾವ ದಿನದ ಬಗ್ಗೆ ಕೇಳುತ್ತಿದ್ದೀರಿ? ಹೀಗೆ ಬರೆಯಿರಿ: “ನಿನ್ನೆ”, “ಕಳೆದ ಭಾನುವಾರ” ಅಥವಾ “ಮಾರ್ಚ್ 12”.",
     # ai/prompts.py: the model sees these as examples
     "narrator": "ನಿರೂಪಕರು",
     "brief_example": (

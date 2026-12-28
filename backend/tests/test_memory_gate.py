@@ -15,6 +15,7 @@ from mitro.memory.gate import (
     Memory,
     Proposal,
     Rejected,
+    Restated,
     check,
     check_against,
     parse,
@@ -273,6 +274,29 @@ def test_duplicates_and_closed_claims() -> None:
         with pytest.raises(Rejected, match="already_closed"):
             check_against(draft(NOW + timedelta(hours=1), "QUESTION_ASKED"), [closed])
         check_against(draft(NOW + timedelta(hours=1)), [closed])
+
+
+def test_only_the_same_claim_is_one_more_source() -> None:
+    near = memory("Views the lamp as a promise.", similarity=0.95)
+    with pytest.raises(Restated) as again:
+        check_against(draft(), [near])
+    assert again.value.memory is near
+    # A denial or the opposite word is a claim of its own, however close the vectors are.
+    for text, other in (
+        ("Sees the lamp as a promise.", "Does not see the lamp as a promise."),
+        ("Trusts the guide.", "Distrusts the guide."),
+        ("Thinks that Meera is happy.", "Thinks that Meera is unhappy."),
+        ("Thinks that Meera can leave.", "Thinks that Meera can't leave."),
+    ):
+        said = Draft("add", "semantic", text, draft().evidence)
+        check_against(said, [memory(other, similarity=0.99)])
+        check_against(said, [memory(other, similarity=0.99, status="retracted")])
+    # A wish keeps the words of the reader, so a wish in other words does not support it.
+    wish = Draft("add", "preference", "Short answers please.", draft().evidence)
+    for text, found in (("short answers, please", Restated), ("Brief answers please.", Rejected)):
+        with pytest.raises(Rejected, match="duplicate") as refused:
+            check_against(wish, [memory(text, kind="preference", similarity=0.95)])
+        assert type(refused.value) is found
 
 
 def test_an_update_is_not_a_duplicate_of_its_own_target() -> None:

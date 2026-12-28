@@ -3,16 +3,17 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import useSWR from "swr";
+import useSWRInfinite from "swr/infinite";
 
 import { ConfirmDelete } from "@/components/confirm-delete";
 import { TrashIcon } from "@/components/icons";
 import { Loading, Problem } from "@/components/loading";
-import { FromMemory } from "@/components/reader/answer-view";
+import { Older } from "@/components/older";
+import { FromMemory } from "@/components/reader/from-memory";
 import { Button } from "@/components/ui/button";
 import { messageOf, send } from "@/lib/api";
 import { besideOf, focusOn } from "@/lib/focus";
-import { byDay, type Entry, journal, lasted } from "@/lib/journal";
+import { byDay, type Entry, historyPath, journal, lasted } from "@/lib/journal";
 import { languageOf } from "@/lib/languages";
 import type { History } from "@/lib/types";
 
@@ -35,12 +36,24 @@ const NAMES: Record<Entry["type"], string> = {
 const time = new Intl.DateTimeFormat("en-IN", { hour: "numeric", minute: "2-digit" });
 
 export function ReadingHistory() {
-  const { data: history, error, mutate } = useSWR<History>("/history");
   const [only, setOnly] = useState<Entry["type"] | "all">("all");
+  const {
+    data: pages,
+    error,
+    size,
+    setSize,
+    isValidating,
+    mutate,
+  } = useSWRInfinite<History>(
+    (_, previous: History | null) =>
+      previous && !previous.next ? null : historyPath(only, { before: previous?.next ?? "" }),
+    // An entry can be deleted on another page of the app. Then no part of the list is old.
+    { revalidateAll: true },
+  );
   const [deleting, setDeleting] = useState<Entry | null>(null);
-  const days = useMemo(() => byDay(history ? journal(history, only) : []), [history, only]);
-  if (error && !history) return <Problem message={messageOf(error)} onRetry={() => mutate()} />;
-  if (!history) return <Loading label="Opening your history" />;
+  const days = useMemo(() => byDay(journal(pages ?? [])), [pages]);
+  const older = Boolean(pages?.at(-1)?.next);
+  const waiting = isValidating && size > (pages?.length ?? 0);
 
   async function remove(entry: Entry) {
     setDeleting(null);
@@ -79,9 +92,15 @@ export function ReadingHistory() {
         ))}
       </fieldset>
 
-      {days.length === 0 && (
+      {!pages &&
+        (error ? (
+          <Problem message={messageOf(error)} onRetry={() => mutate()} />
+        ) : (
+          <Loading label="Opening your history" />
+        ))}
+      {pages && days.length === 0 && !older && (
         <p className="mt-12">
-          Nothing here yet.{" "}
+          {only === "all" ? "Nothing here yet." : `No ${NAMES[only]}s yet.`}{" "}
           <Link href="/library" className="link">
             Open a book
           </Link>{" "}
@@ -105,7 +124,7 @@ export function ReadingHistory() {
                   {time.format(new Date(entry.at))}
                 </time>
                 <div className="min-w-0">
-                  <EntryBody entry={entry} />
+                  <EntryBody entry={entry} onChanged={() => void mutate()} />
                 </div>
                 {entry.type !== "session" && (
                   <Button
@@ -123,6 +142,10 @@ export function ReadingHistory() {
           </ul>
         </section>
       ))}
+      <Older
+        older={{ any: older, waiting, error, show: () => void setSize(size + 1) }}
+        label="Show older entries"
+      />
 
       <p className="text-soft mt-20">
         You can delete all history, or stop its use for research, in{" "}
@@ -163,7 +186,13 @@ function wordsOf(entry: Entry): string {
   return words.length > 80 ? `${words.slice(0, 79).trimEnd()}…` : words;
 }
 
-function EntryBody({ entry }: { entry: Entry }) {
+const TOLD = {
+  session: "You wanted this for one reading session",
+  book: "You told Mitro to remember this for one book",
+  all: "You told Mitro to remember this",
+};
+
+function EntryBody({ entry, onChanged }: { entry: Entry; onChanged: () => void }) {
   if (entry.type === "session") {
     const { book_title, start_chapter, end_chapter, questions, highlights } = entry.item;
     const counts = [
@@ -176,6 +205,9 @@ function EntryBody({ entry }: { entry: Entry }) {
           Read <cite className="font-book not-italic">{book_title}</cite> for {lasted(entry.item)}
           {counts.length > 0 && `, with ${counts.join(" and ")}`}
         </p>
+        {entry.item.without_memory && (
+          <p className="text-soft">Without memory. Mitro learns nothing from this session.</p>
+        )}
         <p className="text-soft">
           {start_chapter === end_chapter ? start_chapter : `${start_chapter} to ${end_chapter}`}
         </p>
@@ -212,7 +244,7 @@ function EntryBody({ entry }: { entry: Entry }) {
     return (
       <>
         <p lang={languageOf(entry.item.payload.value ?? "")}>{entry.item.payload.value}</p>
-        <p className="text-soft">You told Mitro to remember this</p>
+        <p className="text-soft">{TOLD[entry.item.payload.scope ?? "all"]}</p>
       </>
     );
   }
@@ -232,7 +264,11 @@ function EntryBody({ entry }: { entry: Entry }) {
           >
             {explanation.answer}
           </p>
-          <FromMemory memories={memories} language={explanation.answer_language} />
+          <FromMemory
+            memories={memories}
+            language={explanation.answer_language}
+            onChanged={onChanged}
+          />
         </>
       ) : (
         <p className="text-soft mt-2">Mitro did not give an answer.</p>

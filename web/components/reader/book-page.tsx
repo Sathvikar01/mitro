@@ -11,7 +11,15 @@ import { getWithPlace } from "@/lib/unsaved";
 
 import { Reader } from "./reader";
 
-export function BookPage({ bookId, at }: { bookId: string; at: number | null }) {
+export function BookPage({
+  bookId,
+  at,
+  again,
+}: {
+  bookId: string;
+  at: number | null;
+  again: boolean;
+}) {
   const [visit] = useState(() => crypto.randomUUID());
   // A new key for each visit: the saved place must come from the server, not from a cache.
   const { data, error, mutate } = useSWR<BookWithChapters>(
@@ -42,7 +50,7 @@ export function BookPage({ bookId, at }: { bookId: string; at: number | null }) 
       ) : (
         <Loading label="Opening the book" />
       )}
-      {data && <Reader book={data} at={at} onReady={ready} />}
+      {data && <Reader book={data} at={at} again={again} onReady={ready} />}
     </>
   );
 }

@@ -32,6 +32,7 @@ from mitro.companion.themes import (
 )
 from mitro.db import Connection, Database
 from mitro.errors import not_found
+from mitro.memory.fresh import resting
 from mitro.memory.own_words import with_own_words
 from mitro.memory.pick import inert
 from mitro.memory.recall import LANGUAGE_MEMORY, is_wish
@@ -349,5 +350,10 @@ async def _memory(
             },
         )
     ).fetchall()
-    notes = [row for row in found if not is_wish(row["kind"], row["text"], False)]
+    rest = await resting(conn, reader_id, [row["id"] for row in found])
+    notes = [
+        row
+        for row in found
+        if row["id"] not in rest and not is_wish(row["kind"], row["text"], False)
+    ]
     return next(iter(await with_own_words(conn, reader_id, notes, language)), None)

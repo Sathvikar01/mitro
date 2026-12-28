@@ -29,6 +29,11 @@ export type Book = {
   current_chapter_title: string | null;
 };
 
+/** What tells two books with the same title apart. */
+export type Edition = Pick<Book, "id" | "title" | "author" | "edition_label"> & {
+  created_at: string;
+};
+
 export type ChapterRef = {
   id: string;
   ordinal: number;
@@ -75,14 +80,21 @@ export type AnswerKind = "explanation" | "translation";
  */
 export type UsedMemory = { text: string; note: string | null } & (
   | { memory_id: string; kind: MemoryKind }
-  | {
-      memory_id: null;
-      kind: "own_words";
-      event_id: string;
-      created_at: string;
-      chapter_title: string | null;
-    }
+  | ({ memory_id: null; kind: "own_words" } & Omit<Evidence, "words">)
+  // In a comparison, words of the reader can have a memory that they can change.
+  | ({ memory_id: string; kind: "own_words" } & Omit<Evidence, "words">)
 );
+
+/** One of the two books in a comparison. */
+export type ComparedBook = {
+  book_id: string;
+  book_title: string;
+  /** Nothing after this passage was looked at. */
+  up_to_seq: number;
+  places: { passage_id: string; seq: number; chapter_title: string; text: string }[];
+  /** Null when Mitro may not look at the words of the reader. */
+  words: UsedMemory[] | null;
+};
 
 export type Answer = {
   question_event_id: string;
@@ -112,6 +124,7 @@ export type ReadingSession = {
   end_chapter: string | null;
   start_seq: number;
   end_seq: number;
+  without_memory: boolean;
   questions: number;
   highlights: number;
 };
@@ -127,6 +140,8 @@ export type PastQuestion = {
     input_mode: "text" | "voice";
     preset: "explain" | "translate" | null;
     answer_language: Language;
+    /** The last passage that the answer could use. */
+    furthest_seq: number;
   };
   explanation_event_id: string | null;
   explanation: {
@@ -144,8 +159,19 @@ export type Statement = {
   created_at: string;
   book_id: string | null;
   book_title: string | null;
-  payload: { text?: string; preference?: string; value?: string };
+  payload: {
+    text?: string;
+    preference?: string;
+    value?: string;
+    scope?: Exclude<Scope, "all"> | null;
+  };
 };
+
+/** Where a wish about the answers counts. */
+export type Scope = "session" | "book" | "all";
+
+/** A wish that ends with the open session. It is never a memory. */
+export type SessionWish = { event_id: string; text: string; created_at: string };
 
 export type History = {
   sessions: ReadingSession[];
@@ -153,6 +179,8 @@ export type History = {
   reflections: Statement[];
   preferences: Statement[];
   highlights: Highlight[];
+  /** The start of the next page. Null when nothing is older. */
+  next: string | null;
 };
 
 export type MemoryKind = "episodic" | "semantic" | "preference";
@@ -184,9 +212,45 @@ export type Memory = {
   book_id: string | null;
   book_title: string | null;
   supersedes_id: string | null;
+  /** The reader wrote the version that took its place. */
+  corrected: boolean;
+  /** Its place among the pinned wishes, 1 to 3. Null when it is not pinned. */
+  pin: number | null;
+  /** A wish for one book that the reader lets count in every book now. */
+  wider?: boolean;
+  /** The exact words of a note or a reflection. The reader saved them. */
+  saved: boolean;
   created_at: string;
   updated_at: string;
   evidence: Evidence[];
+};
+
+/** How the reader says that two pages belong together. */
+export type Relation = "same" | "different" | "own";
+
+/** A link that the reader made between two pages of the journal. */
+export type MemoryLink = {
+  id: string;
+  relation: Relation;
+  /** The words of the reader for it, only for "own". */
+  name: string | null;
+  created_at: string;
+  one: Memory;
+  two: Memory;
+};
+
+/** One version of a memory, with only the words that are new in it. */
+export type Version = {
+  id: string;
+  status: Memory["status"];
+  change: "first" | "changed" | "corrected" | "kept" | "wider";
+  words: Evidence[];
+  /** The sentence of Mitro. Null when the words say it, or when the reader corrected it. */
+  understood: string | null;
+  mistaken: boolean;
+  /** When Mitro read the words. Their own date is in `words`. */
+  processed_at: string;
+  closed_at: string | null;
 };
 
 /** One spoken part of a briefing, with the proof behind it. A question has none: it is Mitro's. */
@@ -288,6 +352,7 @@ export type CompanionSettings = {
   brief_at: string;
   timezone: string;
   daily_minutes: number;
+  words_per_minute: number;
   answer_language: Language;
   /** The first day on which a message may come again, or null when there is no pause. */
   paused_until: string | null;

@@ -17,7 +17,8 @@ import { Waterline } from "@/components/voice/waterline";
 import { Water } from "@/components/water";
 import { COLUMN } from "@/lib/column";
 import { ApiError, messageOf, send } from "@/lib/api";
-import { journal } from "@/lib/journal";
+import { briefingWords, problemIn } from "@/lib/briefing-words";
+import { historyPath, journal } from "@/lib/journal";
 import { languageOf } from "@/lib/languages";
 import { percentRead, wordsAt } from "@/lib/text";
 import { placeIn, planText, todayPath } from "@/lib/today";
@@ -113,6 +114,9 @@ function Day({
   );
 
   const briefing = mine && !mine.hidden ? mine.briefing : null;
+  // The briefing is in the language of the answers.
+  const language = briefing?.language ?? me?.answer_language ?? "en";
+  const words = briefingWords(language);
   const changed = () => {
     setChanges((count) => count + 1);
     void mutate();
@@ -127,7 +131,7 @@ function Day({
       await change({ hidden });
       focusOn(hidden ? "show-briefing" : "open-book");
     } catch (problem) {
-      toast.error(messageOf(problem));
+      toast.error(<span lang={language}>{problemIn(language, problem)}</span>);
     }
   }
 
@@ -159,36 +163,36 @@ function Day({
             />
           )}
           {mine?.hidden && (
-            <p className="text-soft pt-14">
-              Your briefing is hidden for today.{" "}
+            <p lang={language} className="text-soft pt-14">
+              {words.hidden}{" "}
               <button
                 id="show-briefing"
                 type="button"
                 className="link tap"
                 onClick={() => void hide(false)}
               >
-                Show it again
+                {words.show}
               </button>
             </p>
           )}
           <div role="status">
             {writing.isValidating && !briefing && (
-              <div className="max-w-[38rem] pt-16">
-                <p className="display text-title">Mitro prepares your briefing.</p>
+              <div lang={language} className="max-w-[38rem] pt-16">
+                <p className="display text-title">{words.preparing}</p>
                 <Waterline className="mt-6" line={{ mode: "thinking" }} />
-                <p className="text-soft mt-4">You can start reading now.</p>
+                <p className="text-soft mt-4">{words.startNow}</p>
               </div>
             )}
           </div>
           {problem && !briefing && !mine?.hidden && !writing.isValidating && (
-            <p className="text-soft pt-14">
-              There is no briefing now. {messageOf(problem)}{" "}
+            <p lang={language} className="text-soft pt-14">
+              {words.none} {problemIn(language, problem)}{" "}
               <button
                 type="button"
                 className="link tap"
                 onClick={() => void (error ? mutate() : writing.mutate())}
               >
-                Try again
+                {words.again}
               </button>
             </p>
           )}
@@ -359,24 +363,22 @@ type LastNote = {
 
 /** The newest words of the reader: a note or a reflection, with the place it belongs to. */
 function LastNotes() {
-  const { data: history } = useSWR<History>("/history");
+  const { data: history } = useSWR<History>(historyPath("note", { limit: 3 }));
   const notes = useMemo(
     () =>
-      (history ? journal(history, "all") : [])
-        .flatMap((entry): LastNote[] => {
-          if (entry.type === "highlight" && entry.item.note) {
-            const { id, note, quote, book_id, seq, book_title } = entry.item;
-            return [{ id, words: note, quote, book: book_title, to: placeIn(book_id, seq) }];
-          }
-          if (entry.type === "reflection" && entry.item.payload.text) {
-            const { event_id, payload, book_title } = entry.item;
-            return [
-              { id: event_id, words: payload.text!, quote: null, book: book_title, to: "/history" },
-            ];
-          }
-          return [];
-        })
-        .slice(0, 3),
+      (history ? journal([history]) : []).flatMap((entry): LastNote[] => {
+        if (entry.type === "highlight" && entry.item.note) {
+          const { id, note, quote, book_id, seq, book_title } = entry.item;
+          return [{ id, words: note, quote, book: book_title, to: placeIn(book_id, seq) }];
+        }
+        if (entry.type === "reflection" && entry.item.payload.text) {
+          const { event_id, payload, book_title } = entry.item;
+          return [
+            { id: event_id, words: payload.text!, quote: null, book: book_title, to: "/history" },
+          ];
+        }
+        return [];
+      }),
     [history],
   );
   if (notes.length === 0) return null;

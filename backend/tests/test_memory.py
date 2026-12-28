@@ -11,15 +11,18 @@ from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlencode
 
+import conftest
 import httpx
 import psycopg
 import pytest
-from conftest import ROOT, FakeSarvam, Reader, reply
+from conftest import ROOT, STORY, FakeSarvam, Reader, reply
 from fastapi.testclient import TestClient
 
 CHAT = "/v2/chat/completions"
 PROMISE = "The lamp feels like a promise to me."
+AGAIN = "The lamp feels like a promise, still."
 
 
 def block(
@@ -163,6 +166,57 @@ def test_the_model_sees_the_reader_and_the_book_but_never_an_answer(
     assert "SECRET" not in prompt and "Explain this" not in prompt
 
 
+def long_text(first: str, last: str, size: int) -> str:
+    """A text of this size that starts with one sentence and ends with the other."""
+    middle = "The steps were dark and wet that evening. " * 120
+    return f"{first} {middle[: size - len(first) - len(last) - 2]} {last}"
+
+
+@pytest.mark.parametrize("size", [699, 700, 701, 4000])
+@pytest.mark.parametrize(
+    ("first", "last"),
+    [
+        ("I trust the guide.", "I changed my mind. I distrust the guide."),
+        ("ನಾನು ಮಾರ್ಗದರ್ಶಿಯನ್ನು ನಂಬುತ್ತೇನೆ.", "ಈಗ ನಾನು ಅವನನ್ನು ನಂಬುವುದಿಲ್ಲ."),
+        ("मुझे गाइड पर भरोसा है।", "अब मुझे उस पर भरोसा नहीं है।"),
+    ],
+)
+def test_the_end_of_a_long_reflection_is_read(
+    reader: Reader, sarvam: FakeSarvam, book: str, size: int, first: str, last: str
+) -> None:
+    text = long_text(first, last, size)
+    assert len(text) == size
+    event = say(reader, text, None, book)
+    changed = "Does not trust the guide any more."
+    sarvam.chat = [block(changed, quote=last)]
+    assert catch_up(reader)["accepted"] == 1
+    # The model sees the whole text in one event, in order, and the end can be the evidence.
+    assert f">{' '.join(text.split())}</event>" in sarvam.prompts[-1]
+    (memory,) = memories(reader)
+    assert memory["text"] == changed
+    assert [e["event_id"] for e in memory["evidence"]] == [event]
+    assert catch_up(reader)["outcome"] == "idle"
+
+
+def test_long_reflections_are_read_in_more_than_one_batch(
+    reader: Reader, sarvam: FakeSarvam, book: str, sql: Any
+) -> None:
+    texts_ = [long_text(f"Thought {n} starts.", f"Thought {n} ends.", 4000) for n in range(6)]
+    for text in texts_:
+        say(reader, text, None, book)
+    # The second call fails: the events of the first one are read, and the others wait.
+    sarvam.chat = ["NONE", httpx.Response(400)]
+    assert catch_up(reader)["events"] == 4
+    read = "select event_id from memory_checkpoints where reader_id = %s"
+    assert len(sql(read, reader.id)) == 4
+    seen = sarvam.prompts[-2:]
+    assert ["Thought 3 ends." in seen[0], "Thought 4 starts." in seen[0]] == [True, False]
+    sarvam.chat = ["NONE"]
+    assert catch_up(reader)["events"] == 2
+    assert "Thought 3" not in sarvam.prompts[-1] and "Thought 5 ends." in sarvam.prompts[-1]
+    assert len(sql(read, reader.id)) == 6
+
+
 def test_a_bad_reply_is_corrected_once_and_then_tried_again_later(
     reader: Reader, sarvam: FakeSarvam, book: str, sql: Any
 ) -> None:
@@ -269,17 +323,308 @@ def test_two_books_are_read_one_after_the_other(
     assert {m["book_id"] for m in memories(reader)} == {book, shared_book}
 
 
-def test_a_duplicate_is_not_stored_twice(
+def test_the_same_thought_in_two_sessions_is_one_memory_with_both_sources(
     reader: Reader, sarvam: FakeSarvam, book: str, remembered: dict[str, Any], sql: Any
 ) -> None:
     sarvam.chat = [block("sees the lamp as a promise")]
-    read_session(reader, book, PROMISE)
-    assert [m["id"] for m in memories(reader, None)] == [remembered["id"]]
-    assert reasons(sql, reader) == ["duplicate"]
+    read_session(reader, book, AGAIN)
+    (one,) = memories(reader, None)
+    assert (one["id"], one["text"]) == (remembered["id"], remembered["text"])
+    assert [e["words"] for e in one["evidence"]] == [PROMISE, AGAIN]
+    assert reasons(sql, reader) == []
+    # The journal is also searched in the later words.
+    assert [m["id"] for m in reader.ok("GET", "/memories?q=still")] == [one["id"]]
+    # Nothing is counted twice when the same work is asked for again.
+    catch_up(reader)
+    assert len(memories(reader)[0]["evidence"]) == 2
     assert (
         '<memory id="M1" kind="semantic">Sees the lamp as a promise.</memory>'
         in (sarvam.prompts[-1])
     )
+
+
+@pytest.fixture
+def repeated(
+    reader: Reader, sarvam: FakeSarvam, book: str, remembered: dict[str, Any]
+) -> dict[str, Any]:
+    """The same thought in a second statement."""
+    say(reader, AGAIN, None, book)
+    sarvam.chat = [block()]
+    catch_up(reader)
+    (one,) = memories(reader)
+    assert len(one["evidence"]) == 2
+    return one
+
+
+def erase(sql: Any, reader: Reader, words: str) -> None:
+    sql(
+        "delete from reader_events where reader_id = %s and payload ->> 'text' = %s",
+        reader.id, words,
+    )  # fmt: skip
+
+
+def test_a_source_that_goes_takes_only_its_own_part(
+    reader: Reader, sarvam: FakeSarvam, repeated: dict[str, Any], sql: Any
+) -> None:
+    erase(sql, reader, AGAIN)
+    (one,) = memories(reader)
+    assert (one["id"], [e["words"] for e in one["evidence"]]) == (repeated["id"], [PROMISE])
+
+
+def test_what_is_left_proves_the_memory_again_when_its_first_source_goes(
+    reader: Reader, sarvam: FakeSarvam, repeated: dict[str, Any], sql: Any
+) -> None:
+    erase(sql, reader, PROMISE)
+    assert memories(reader, None) == []  # At once, before the other source is read again.
+    sarvam.chat = [block()]
+    assert catch_up(reader)["accepted"] == 1
+    (new,) = memories(reader)
+    assert new["id"] != repeated["id"]
+    assert [e["words"] for e in new["evidence"]] == [AGAIN]
+
+
+@pytest.mark.parametrize("closed_by", ["delete", "stop", "stop, then the first source goes"])
+def test_a_repeated_thought_does_not_come_back_after_the_reader_closed_it(
+    reader: Reader,
+    sarvam: FakeSarvam,
+    book: str,
+    repeated: dict[str, Any],
+    sql: Any,
+    closed_by: str,
+) -> None:
+    if closed_by == "delete":
+        reader.ok("DELETE", f"/memories/{repeated['id']}")
+    else:
+        reader.ok("POST", f"/memories/{repeated['id']}/retraction")
+    if "goes" in closed_by:
+        erase(sql, reader, PROMISE)
+    asked = len(sarvam.calls(CHAT))
+    catch_up(reader)
+    assert len(sarvam.calls(CHAT)) == asked  # Nothing is read again.
+    assert memories(reader) == []
+    # The second statement is hidden like the first, also from "what did I say?".
+    sarvam.chat = [reply("Nothing.", status="not_in_text")] * 2
+    reader.ask(book, "What did I say about the lamp?", answer_language="en")
+    assert not any(AGAIN in prompt for prompt in sarvam.prompts[asked:])
+
+
+def test_a_change_keeps_every_source_and_a_reversal_supports_nothing(
+    reader: Reader, sarvam: FakeSarvam, book: str, repeated: dict[str, Any], sql: Any
+) -> None:
+    against = "The lamp is not a promise."
+    say(reader, against, None, book)
+    sarvam.chat = [block("Does not see the lamp as a promise.", quote="The lamp is not a promise")]
+    catch_up(reader)
+    kept = {m["text"]: [e["words"] for e in m["evidence"]] for m in memories(reader)}
+    assert kept == {
+        "Sees the lamp as a promise.": [PROMISE, AGAIN],
+        "Does not see the lamp as a promise.": [against],
+    }
+    sarvam.chat = [
+        block("Now sees it as a threat.", action="UPDATE M2", quote="It is a threat after all")
+    ]
+    say(reader, "It is a threat after all.", None, book)
+    catch_up(reader)
+    (new,) = [m for m in memories(reader) if m["supersedes_id"]]
+    assert [e["words"] for e in new["evidence"]] == [PROMISE, AGAIN, "It is a threat after all."]
+
+
+def test_a_memory_has_at_most_40_sources(
+    reader: Reader, sarvam: FakeSarvam, book: str, remembered: dict[str, Any], sql: Any
+) -> None:
+    for start in range(0, 48, 24):  # More than one batch, with one proposal each.
+        for n in range(start, start + 24):
+            say(reader, f"{PROMISE} Evening {n}.", None, book)
+        quotes = "\n".join(f"QUOTE E{i}: The lamp feels like a promise" for i in range(1, 25))
+        again = "Sees the lamp as a promise."
+        sarvam.chat = [f"ACTION: ADD\nKIND: semantic\n{quotes}\nMEMORY: {again}\nEND"]
+        catch_up(reader)
+    (one,) = memories(reader)
+    assert (one["id"], len(one["evidence"])) == (remembered["id"], 40)
+    # One more is not linked, and is a plain copy.
+    say(reader, AGAIN, None, book)
+    sarvam.chat = [block()]
+    catch_up(reader)
+    assert reasons(sql, reader) == ["duplicate"]
+    assert len(memories(reader)[0]["evidence"]) == 40
+    # An answer still gets one sentence, not its sources.
+    sarvam.chat = [reply("Not here.", status="not_in_text")] * 2
+    asked = len(sarvam.prompts)
+    reader.ask(book, "Is the lamp a promise?", answer_language="en")
+    assert all(prompt.count("Evening") == 0 for prompt in sarvam.prompts[asked:])
+
+
+@pytest.mark.parametrize("second", ["Sees the lamp as a promise.", "Sees that lamp as a promise."])
+def test_the_same_thought_about_two_books_is_kept_for_each(
+    reader: Reader,
+    sarvam: FakeSarvam,
+    book: str,
+    shared_book: str,
+    sql: Any,
+    second: str,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Both sentences have the same vector here, like the same thought in other words."""
+    monkeypatch.setattr(conftest, "_vector", lambda text: [0.1] * 768)
+    events: dict[str, str] = {}
+    for id_, text in ((book, "Sees the lamp as a promise."), (shared_book, second)):
+        events[id_] = say(reader, PROMISE, None, id_)
+        sarvam.chat = [block(text)]
+        assert catch_up(reader)["accepted"] == 1
+    kept = {m["book_id"]: m for m in memories(reader)}
+    assert {id_: [e["event_id"] for e in m["evidence"]] for id_, m in kept.items()} == {
+        id_: [event] for id_, event in events.items()
+    }
+    # A repetition in one of the books is one more source for the memory of that book.
+    say(reader, PROMISE, None, shared_book)
+    sarvam.chat = [block(second)]
+    catch_up(reader)
+    assert {m["book_id"]: len(m["evidence"]) for m in memories(reader)} == {book: 1, shared_book: 2}
+    # A change of one does not reach the other.
+    assert correct(reader, kept[book]["id"], "The lamp is a warning.").is_success
+    assert second in texts(reader)
+    reader.ok("DELETE", f"/memories/{kept[shared_book]['id']}")
+    assert set(texts(reader, None)) == {"The lamp is a warning.", "Sees the lamp as a promise."}
+
+
+def test_a_preference_is_kept_once_for_each_book_until_the_reader_wants_it_everywhere(
+    reader: Reader, sarvam: FakeSarvam, book: str, shared_book: str
+) -> None:
+    wish = "I prefer short answers."
+    for id_ in (book, book, shared_book):
+        say(reader, wish, None, id_)
+        sarvam.chat = [block(wish, kind="preference", quote=wish)]
+        catch_up(reader)
+    kept = {m["book_id"]: m["id"] for m in memories(reader)}
+    assert set(kept) == {book, shared_book} and len(memories(reader)) == 2
+
+    # When it counts in every book, the same words in a book are one more source for it.
+    everywhere = reader.ok("POST", f"/memories/{kept[book]}/every-book")["id"]
+    reader.ok("POST", f"/memories/{kept[shared_book]}/every-book")
+    say(reader, wish, None, shared_book)
+    sarvam.chat = [block(wish, kind="preference", quote=wish)]
+    catch_up(reader)
+    assert [(m["id"], m["book_id"]) for m in memories(reader)] == [(everywhere, None)]
+
+
+def test_every_memory_can_be_reached_behind_many_newer_ones(
+    reader: Reader, sarvam: FakeSarvam, book: str, remembered: dict[str, Any], sql: Any
+) -> None:
+    other = reader.import_story(STORY.replace("parrot", "mynah"))
+    event = remembered["evidence"][0]["event_id"]
+    for kind, status, about, count in (
+        ("semantic", "retracted", book, 250),
+        ("semantic", "active", other, 150),
+        ("preference", "active", None, 101),
+    ):
+        sql(
+            "insert into memories (reader_id, kind, text, event_ids, book_id, updated_at)"
+            " select %s, %s, %s || n, array[%s::uuid], %s, '2030-01-01'"
+            " from generate_series(1, %s) n",
+            reader.id, kind, f"{kind} {status} ", event, about, count,
+        )  # fmt: skip
+        sql("update memories set status = %s where reader_id = %s and text like %s", status,
+            reader.id, f"{kind} {status} %")  # fmt: skip
+
+    def every(**query: str) -> list[str]:
+        ids: list[str] = []
+        while True:
+            page = reader.ok("GET", f"/memories?{urlencode(query)}")
+            ids += [m["id"] for m in page]
+            if len(page) < 100:
+                return ids
+            query["before"] = f"{page[-1]['updated_at']}_{page[-1]['id']}"
+
+    found = {part: every(part=part) for part in ("pages", "wishes", "closed")}
+    assert {part: len(ids) for part, ids in found.items()} == {
+        "pages": 151, "wishes": 101, "closed": 250,
+    }  # fmt: skip
+    assert len({id_ for ids in found.values() for id_ in ids}) == len(every()) == 502
+    assert found["pages"][-1] == remembered["id"]
+    # The filter works before the page is cut.
+    assert every(part="pages", book_id=book) == [remembered["id"]]
+    linked = reader.ok("GET", f"/memories/{remembered['id']}")
+    assert (linked["text"], linked["evidence"]) == (remembered["text"], remembered["evidence"])
+    reader.ok("DELETE", f"/memories/{remembered['id']}")
+    assert reader.request("GET", f"/memories/{remembered['id']}").status_code == 404
+
+
+def test_a_closed_memory_says_if_the_reader_corrected_it(
+    reader: Reader, sarvam: FakeSarvam, book: str, remembered: dict[str, Any]
+) -> None:
+    second = correct(reader, remembered["id"], "The lamp is a warning.").json()["id"]
+    sarvam.chat = [block("Now sees a joke.", action="UPDATE M1", quote="The lamp is a joke")]
+    read_session(reader, book, "The lamp is a joke for me now.")
+    kept = {m["id"]: m for m in memories(reader, None)}
+    assert [kept[id_]["corrected"] for id_ in (remembered["id"], second)] == [True, False]
+    assert [m["corrected"] for m in memories(reader)] == [False]
+
+
+def test_the_journal_is_searched_in_the_memory_and_in_the_words_behind_it(
+    reader: Reader, new_reader: Callable[[], Reader], sarvam: FakeSarvam, book: str
+) -> None:
+    said = {
+        "Sees a warning.": PROMISE,  # "lamp" is only in the words of the reader.
+        "Has a grandmother who reads.": "ನನ್ನ ಅಜ್ಜಿ ದೀಪದ ಬಳಿ ಓದುತ್ತಿದ್ದರು.",
+        "Finds the road long.": "वह सड़क बहुत लंबी थी।",
+    }
+    ids = {}
+    for text, words in said.items():
+        sarvam.chat = [block(text, quote=words)]
+        read_session(reader, book, words)
+        ids[text] = memories(reader)[0]["id"]
+    prefer(reader, "Short answers, with a lamp in each example.")
+    sarvam.chat = ["NONE"]
+    catch_up(reader)
+
+    def found(q: str, **more: str) -> list[str]:
+        query = urlencode({"q": q, "limit": 1, **more})
+        texts_, last = [], ""
+        while page := reader.ok("GET", f"/memories?{query}{last}"):
+            texts_ += [m["text"] for m in page]
+            last = "&" + urlencode({"before": f"{page[-1]['updated_at']}_{page[-1]['id']}"})
+        return texts_
+
+    wish = "Short answers, with a lamp in each example."
+    assert found("LAMP") == [wish, "Sees a warning."]
+    assert found("promise warning") == ["Sees a warning."]  # One in each text.
+    assert found("lamp grandmother") == []
+    assert found("ದೀಪದ") == ["Has a grandmother who reads."]
+    # One letter that can be written in two ways.
+    assert found("स\u0921\u093cक") == found("स\u095cक") == ["Finds the road long."]
+    assert found("%") == found("_") == []
+    assert found("lamp", kind="preference") == found("lamp", part="wishes") == [wish]
+    assert found("lamp", book_id=book) == ["Sees a warning."]
+
+    correct(reader, ids["Sees a warning."], "The lamp is only a lamp.")
+    assert found("lamp", in_use="false") == ["Sees a warning."]
+    assert found("lamp", in_use="true") == ["The lamp is only a lamp.", wish]
+    reader.ok("DELETE", f"/memories/{ids['Sees a warning.']}")
+    assert found("warning") == []
+    assert new_reader().ok("GET", "/memories?q=lamp") == []
+
+
+def test_two_books_with_one_title_keep_their_own_pages(
+    reader: Reader, sarvam: FakeSarvam, book: str
+) -> None:
+    other = reader.import_story(STORY.replace("parrot", "mynah"))
+    empty = reader.import_story(STORY.replace("parrot", "crow"))
+    for id_, text in ((book, "Sees the lamp as a promise."), (other, "Finds the lamp sad.")):
+        say(reader, PROMISE, None, id_)
+        sarvam.chat = [block(text)]
+        assert catch_up(reader)["accepted"] == 1
+    books = reader.ok("GET", "/memories/books")
+    assert [b["id"] for b in books] == [book, other] and empty not in str(books)
+    assert books[0]["title"] == books[1]["title"]
+    assert books[0]["created_at"] != books[1]["created_at"]
+    mine = {m["book_id"]: m["id"] for m in memories(reader)}
+    assert correct(reader, mine[book], "The lamp is a warning.").is_success
+    assert {m["book_id"]: m["text"] for m in memories(reader)} == {
+        book: "The lamp is a warning.",
+        other: "Finds the lamp sad.",
+    }
+    reader.ok("DELETE", f"/memories/{mine[other]}")
+    assert [b["id"] for b in reader.ok("GET", "/memories/books")] == [book]
 
 
 def test_an_update_keeps_the_older_version_and_both_pieces_of_evidence(
@@ -300,6 +645,137 @@ def test_an_update_keeps_the_older_version_and_both_pieces_of_evidence(
         PROMISE,
         "I was wrong about the lamp. It is a threat.",
     ]
+
+
+def add_memories(
+    sql: Any, reader: Reader, book: str | None, event: str, *texts: str, hours: int = 1
+) -> None:
+    """Memories with a vector, that are newer than all others of this test."""
+    for text in texts:
+        sql(
+            "insert into memories (reader_id, kind, text, event_ids, book_id, embedding,"
+            " updated_at) values (%s, 'semantic', %s, array[%s::uuid], %s,"
+            " %s::extensions.vector, now() + make_interval(hours => %s))",
+            reader.id, text, event, book, str(conftest._vector(text)), hours,
+        )  # fmt: skip
+
+
+def shown(prompt: str) -> dict[str, str]:
+    """The memories of one prompt: text to reference."""
+    return {text: ref for ref, text in re.findall(r'<memory id="(M\d+)"[^>]*>(.*?)</', prompt)}
+
+
+UNRELATED = [f"Thinks that market day number {n} was too loud." for n in range(40)]
+
+
+@pytest.mark.parametrize("vectors", [True, False])
+def test_an_old_memory_about_the_topic_can_be_changed_behind_newer_ones(
+    reader: Reader,
+    sarvam: FakeSarvam,
+    book: str,
+    remembered: dict[str, Any],
+    sql: Any,
+    vectors: bool,
+) -> None:
+    event = remembered["evidence"][0]["event_id"]
+    add_memories(sql, reader, book, event, *UNRELATED)
+    if not vectors:
+        sarvam.fail["/v2/embeddings"] = httpx.Response(500)
+    calls = len(sarvam.calls("/v2/embeddings")), len(sarvam.calls(CHAT))
+    # The newest 30 do not hold it. It comes last in the list, because it is the oldest.
+    changed = "Now sees the lamp as a threat."
+    sarvam.chat = [block(changed, action="UPDATE M30", quote="The lamp is a threat")]
+    say(reader, "I was wrong. The lamp is a threat.", None, book)
+    assert catch_up(reader)["accepted"] == 1
+
+    known = shown(sarvam.prompts[-1])
+    assert len(known) == 30  # The prompt did not grow.
+    assert known["Sees the lamp as a promise."] == "M30"
+    assert [m["id"] for m in memories(reader, "superseded")] == [remembered["id"]]
+    assert changed in texts(reader)
+    # The cost of it: one more call for vectors, and no more calls of the model. A call that fails
+    # is tried twice.
+    after = len(sarvam.calls("/v2/embeddings")), len(sarvam.calls(CHAT))
+    assert after == (calls[0] + (2 if vectors else 4), calls[1] + 1)
+
+
+def test_a_repeated_claim_finds_its_old_memory_behind_newer_ones(
+    reader: Reader, sarvam: FakeSarvam, book: str, remembered: dict[str, Any], sql: Any
+) -> None:
+    add_memories(sql, reader, book, remembered["evidence"][0]["event_id"], *UNRELATED)
+    sarvam.chat = [block("Still sees the lamp as a promise.", action="UPDATE M30")]
+    say(reader, PROMISE, None, book)
+    catch_up(reader)
+    (new,) = [m for m in memories(reader) if "lamp" in m["text"]]
+    assert (new["supersedes_id"], len(new["evidence"])) == (remembered["id"], 2)
+
+
+def test_each_event_of_a_batch_finds_its_own_topic(
+    reader: Reader, sarvam: FakeSarvam, book: str, remembered: dict[str, Any], sql: Any
+) -> None:
+    """Many memories about one topic do not take the places of another topic."""
+    event = remembered["evidence"][0]["event_id"]
+    parrot = "Believes that the parrot understands Meera."
+    add_memories(sql, reader, book, event, parrot)
+    lamps = [f"Lamp thought number {n}: the lamp is a promise." for n in range(20)]
+    add_memories(sql, reader, book, event, *lamps, hours=2)
+    add_memories(sql, reader, book, event, *UNRELATED, hours=3)
+    sarvam.chat = ["NONE"]
+    say(reader, PROMISE, None, book)
+    say(reader, "The parrot only repeats its words.", None, book)
+    catch_up(reader)
+    known = shown(sarvam.prompts[-1])
+    assert parrot in known and len(known) == 30
+    # Half of the places stay for the newest memories.
+    assert sum(text in known for text in UNRELATED) >= 15
+
+
+def test_only_open_memories_of_this_book_up_to_the_place_can_be_changed(
+    reader: Reader, sarvam: FakeSarvam, book: str, remembered: dict[str, Any], sql: Any
+) -> None:
+    other = reader.import_story(STORY.replace("parrot", "mynah"))
+    event = remembered["evidence"][0]["event_id"]
+    elsewhere, closed, later, wish = (
+        "Sees the lamp of the other book as a promise.",
+        "The lamp was once a promise.",
+        "The lamp goes out in the end, like a promise.",
+        "Wants to hear about each lamp and promise.",
+    )
+    add_memories(sql, reader, other, event, elsewhere)
+    add_memories(sql, reader, book, event, closed)
+    add_memories(sql, reader, None, event, wish)
+    sql("update memories set status = 'retracted' where text = %s", closed)
+    last = reader.passages(book)[-1]
+    (far,) = sql(
+        "insert into reader_events (reader_id, event_type, author, book_id, passage_id, payload,"
+        " idempotency_key) values (%s, 'REFLECTION_RECORDED', 'reader', %s, %s, %s::jsonb, %s)"
+        " returning event_id",
+        reader.id, book, last["id"], json.dumps({"text": later}), uuid.uuid4().hex,
+    )  # fmt: skip
+    sql(
+        "insert into memory_runs (reader_id, prompt_version, events, status)"
+        " values (%s, 'test', 1, 'done')",
+        reader.id,
+    )
+    sql(
+        "insert into memory_checkpoints (event_id, reader_id, run_id)"
+        " select %s, reader_id, id from memory_runs where reader_id = %s limit 1",
+        far["event_id"], reader.id,
+    )  # fmt: skip
+    add_memories(sql, reader, book, str(far["event_id"]), later)
+    for crowd in ([], UNRELATED):  # With and without the search by topic.
+        add_memories(sql, reader, book, event, *crowd)
+        sql(
+            "update reading_progress set furthest_seq = 1, completed_at = null"
+            " where reader_id = %s and book_id = %s",
+            reader.id, book,
+        )  # fmt: skip
+        sarvam.chat = ["NONE"]
+        say(reader, PROMISE, None, book)
+        catch_up(reader)
+        known = shown(sarvam.prompts[-1])
+        assert {"Sees the lamp as a promise.", wish} <= set(known)
+        assert not {elsewhere, closed, later} & set(known)
 
 
 def test_the_reader_can_take_a_memory_back_in_a_reflection(
@@ -488,6 +964,46 @@ def test_the_reader_wins_when_the_model_changed_the_memory_a_moment_ago(
         assert texts(reader) == []
 
 
+def test_a_withdrawn_memory_can_be_used_again(
+    reader: Reader, sarvam: FakeSarvam, book: str, remembered: dict[str, Any]
+) -> None:
+    path = f"/memories/{remembered['id']}"
+    reader.ok("POST", f"{path}/restoration")  # It is in use, so nothing changes.
+    for _ in range(2):  # An accidental tap, and the same one again.
+        reader.ok("POST", f"{path}/retraction")
+    assert texts(reader) == []
+    for _ in range(2):
+        reader.ok("POST", f"{path}/restoration")
+    (memory,) = memories(reader)
+    assert (memory["id"], memory["text"]) == (remembered["id"], remembered["text"])
+    assert memory["evidence"] == remembered["evidence"]
+
+    # The page can still show the version that the model replaced a moment ago.
+    say(reader, "The lamp feels like a warning now.", None, book)
+    sarvam.chat = [WARNING]
+    catch_up(reader)
+    reader.ok("POST", f"{path}/retraction")
+    reader.ok("POST", f"{path}/restoration")
+    assert texts(reader) == ["Sees the lamp as a warning."]
+
+
+def test_a_restore_keeps_a_newer_correction_and_brings_nothing_deleted_back(
+    reader: Reader, new_reader: Callable[[], Reader], remembered: dict[str, Any]
+) -> None:
+    made = correct(reader, remembered["id"], "The lamp is only a lamp.").json()["id"]
+    old = reader.request("POST", f"/memories/{remembered['id']}/restoration")
+    assert (old.status_code, old.json()["error"]["code"]) == (409, "memory_changed")
+    reader.ok("POST", f"/memories/{made}/retraction")
+    # The correction is withdrawn, and the version before it still stays closed.
+    old = reader.request("POST", f"/memories/{remembered['id']}/restoration")
+    assert (old.status_code, texts(reader)) == (409, [])
+    stranger = new_reader().request("POST", f"/memories/{made}/restoration")
+    assert stranger.status_code == 404
+    reader.ok("DELETE", f"/memories/{made}")
+    assert reader.request("POST", f"/memories/{made}/restoration").status_code == 404
+    assert memories(reader, None) == []
+
+
 def test_a_delete_reaches_the_version_that_the_model_put_in_its_place(
     reader: Reader, sarvam: FakeSarvam, book: str, remembered: dict[str, Any]
 ) -> None:
@@ -562,6 +1078,16 @@ def test_a_correction_replaces_the_memory_and_the_old_one_stays_away(
     catch_up(reader)
     assert reasons(sql, reader) == ["already_closed"]
     assert texts(reader) == ["The lamp is a warning for me."]
+
+
+@pytest.mark.parametrize("words", ["दीया मेरे लिए एक वादा है।", "ದೀಪ ನನಗೆ ಒಂದು ಮಾತು."])
+def test_a_correction_keeps_the_script_of_the_reader(
+    reader: Reader, remembered: dict[str, Any], words: str
+) -> None:
+    made = correct(reader, remembered["id"], words).json()["id"]
+    (memory,) = memories(reader)
+    assert (memory["id"], memory["text"]) == (made, words)
+    assert (memory["supersedes_id"], memory["evidence"][0]["words"]) == (remembered["id"], words)
 
 
 def test_an_instruction_cannot_be_stored_as_a_correction(
@@ -696,6 +1222,7 @@ INSERT = (
     "insert into memories (reader_id, kind, text, event_ids, book_id, supersedes_id, status)"
     " values (%s, 'semantic', 'A forged memory.', %s, %s, %s, %s)"
 )
+SUPPORT = "insert into memory_support (memory_id, event_id, reader_id) values (%s, %s, %s)"
 
 
 def test_the_database_refuses_every_unauthorized_write(
@@ -732,6 +1259,10 @@ def test_the_database_refuses_every_unauthorized_write(
         ("memory_writer", INSERT, (who, [mine], None, None, "retracted"), invalid),
         ("memory_writer", "update memories set text = 'Changed words'", (), denied),
         ("memory_writer", "update memories set event_ids = '{}'", (), denied),
+        # One more source needs a memory and a statement of the same reader.
+        ("authenticated", SUPPORT, (memory, mine, who), denied),
+        ("memory_writer", SUPPORT, (memory, mine, who), denied),
+        ("memory_writer", SUPPORT, (memory, foreign, victim), denied),
     ]
     with psycopg.connect(database_url) as conn:
         for role, statement, params, error in attempts:
@@ -751,20 +1282,22 @@ def test_the_database_refuses_every_unauthorized_write(
                 conn.execute("reset role")
                 kept = conn.execute("select event_ids from memories where id = %s", (memory,))
                 assert kept.fetchone() == ([foreign],)
-        # Events of the system are not evidence, and a closed memory stays closed.
+        # Events of the system are not evidence, and a replaced memory stays closed.
         with pytest.raises(invalid), conn.transaction(force_rollback=True):
             as_role(conn, "memory_writer", victim)
             conn.execute(INSERT, (victim, [system], None, None, "active"))
         with pytest.raises(invalid), conn.transaction(force_rollback=True):
             as_role(conn, "memory_writer", victim)
-            conn.execute("update memories set status = 'retracted'")
+            conn.execute("update memories set status = 'superseded'")
             conn.execute("update memories set status = 'active'")
     assert texts(reader) == ["Sees the lamp as a promise."]
     assert memories(stranger, None) == []
 
 
 def test_only_the_writer_module_changes_memories() -> None:
-    change = re.compile(r"(?:insert into|update|delete from) (?:public\.)?memor(?:ies|y_notes)\b")
+    change = re.compile(
+        r"(?:insert into|update|delete from) (?:public\.)?memor(?:ies|y_notes|y_support)\b"
+    )
     package = ROOT / "backend/mitro"
     found = {
         str(path.relative_to(package)).replace("\\", "/")

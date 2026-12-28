@@ -35,6 +35,13 @@ function must(thing, name) {
   if (!thing) throw new Refused(404, "not_found", `This ${name} does not exist.`);
   return thing;
 }
+const isPage = (m) => m.status === "active" && m.kind !== "preference";
+const pageOf = (reader, id) =>
+  must(
+    reader.memories.find((m) => m.id === id && isPage(m)),
+    "page",
+  );
+const pairOf = (one, two) => [one, two].sort().join(" ");
 const bookOf = (reader, id) => must(reader.books.get(id), "book");
 function passageOf(book, id) {
   const chapter = book.chapters.find((c) => c.passages.some((p) => p.id === id));
@@ -105,17 +112,23 @@ const briefing = (reader, book) =>
     chapterAt,
   });
 
-function answer(reader, book, asked) {
+function answer(reader, book, asked, quiet) {
   const { question, answer_language, input_mode, selections = [], preset = null } = asked;
   const [first] = selections;
-  const chapter = chapterAt(book, reader.places.get(book.id)?.furthest_seq ?? 1);
+  const furthest = reader.places.get(book.id)?.furthest_seq ?? 1;
+  const limit = Math.min(furthest, asked.up_to_seq ?? furthest);
+  const chapter = chapterAt(book, limit);
   const source = first
     ? passageOf(book, first.passage_id)
     : { ...chapter.passages.find((p) => p.kind === "text"), chapter };
   const quote = first
     ? source.content.slice(first.start_offset, first.end_offset)
     : source.content.split(/(?<=[.!?;])\s/)[0].slice(0, 160);
-  const own = /did I|compare/.test(question) ? reader.reflections[0] : null;
+  const own = !quiet && /did I|compare/.test(question) ? reader.reflections[0] : null;
+  const known =
+    !quiet && /meeting/.test(question)
+      ? reader.memories.find((m) => m.status === "active" && m.kind === "semantic")
+      : null;
   const status = own
     ? "from_memory"
     : /how does it end/i.test(question)
@@ -137,13 +150,27 @@ function answer(reader, book, asked) {
             memory_id: null,
             kind: "own_words",
             event_id: own.event_id,
+            type: "REFLECTION_RECORDED",
             created_at: own.created_at,
+            about: null,
+            book_id: book.id,
+            book_title: book.title,
+            seq: null,
             chapter_title: chapter.title,
             text: own.payload.text,
             note: `You wrote: “${own.payload.text}”`,
           },
         ]
-      : [],
+      : known
+        ? [
+            {
+              memory_id: known.id,
+              kind: known.kind,
+              text: known.text,
+              note: `You noted: “${known.evidence.at(-1).words}”`,
+            },
+          ]
+        : [],
   };
   const { question_event_id, explanation_event_id, memories, ...explanation } = made;
   reader.questions.unshift({
@@ -151,7 +178,14 @@ function answer(reader, book, asked) {
     created_at: ago(0),
     book_id: book.id,
     book_title: book.title,
-    question: { question, selection: first ? quote : null, input_mode, preset, answer_language },
+    question: {
+      question,
+      selection: first ? quote : null,
+      input_mode,
+      preset,
+      answer_language,
+      furthest_seq: limit,
+    },
     explanation_event_id,
     explanation,
     memories,
@@ -173,7 +207,7 @@ function importText(reader, file) {
   return { book: shown(reader, book), created: true };
 }
 
-function state(reader, { statement, book_id, passage_id }) {
+function state(reader, { statement, book_id, passage_id, session_id }) {
   const { event_type, ...payload } = statement;
   const book = book_id ? bookOf(reader, book_id) : null;
   const made = {
@@ -184,22 +218,29 @@ function state(reader, { statement, book_id, passage_id }) {
     payload,
   };
   if (payload.preference === "answer_language") {
-    reader.language = payload.value;
-    reader.preferences.unshift(made);
+    reader.language = payload.value; // The history does not show this choice.
     return made;
   }
-  (book ? reader.reflections : reader.preferences).unshift(made);
+  const isWish = event_type === "PREFERENCE_STATED";
+  (isWish ? reader.preferences : reader.reflections).unshift(made);
+  if (payload.scope === "session") {
+    reader.wishes.unshift({ event_id: made.event_id, text: payload.value, session: session_id });
+    return made;
+  }
   const words = payload.text ?? payload.value;
-  const passage = book && passageOf(book, passage_id);
+  const passage = book && passage_id && passageOf(book, passage_id);
   const { event_id, created_at, book_title } = made;
   reader.memories.unshift({
     id: randomUUID(),
-    kind: book ? "semantic" : "preference",
+    kind: isWish ? "preference" : "semantic",
     text: `The reader said: ${words}`,
     status: "active",
     book_id: made.book_id,
     book_title,
     supersedes_id: null,
+    corrected: false,
+    saved: false,
+    pin: null,
     created_at,
     updated_at: created_at,
     evidence: [
@@ -261,14 +302,30 @@ const API = {
     );
     return { up_to_seq, results: results.slice(0, 20) };
   },
-  "POST /books/:id/sessions": () => ({}),
-  "POST /sessions/:id/end": () => undefined,
+  "POST /books/:id/sessions": (reader, { id, body }) => {
+    const book = bookOf(reader, id);
+    const { title } = chapterAt(book, reader.places.get(id)?.current_seq ?? 1);
+    if (body.without_memory)
+      reader.sessions.unshift({
+        ...{ id: body.session_id, book_id: id, book_title: book.title, without_memory: true },
+        ...{ started_at: ago(0), last_activity_at: ago(0), ended_at: null },
+        ...{ start_chapter: title, end_chapter: title, start_seq: 1, end_seq: 1 },
+        ...{ questions: 0, highlights: 0 },
+      });
+    return {};
+  },
+  "POST /sessions/:id/end": (reader, { id }) => {
+    reader.wishes = reader.wishes.filter((wish) => wish.session !== id);
+  },
+  "GET /sessions/:id/wishes": (reader, { id }) => reader.wishes.filter((w) => w.session === id),
   "PUT /books/:id/progress": (reader, { id, body }) => {
     const book = bookOf(reader, id);
     const { seq } = passageOf(book, body.passage_id);
     const old = reader.places.get(id) ?? { furthest_seq: 1, completed_at: null };
-    const furthest_seq =
-      body.movement === "jump" ? old.furthest_seq : Math.max(old.furthest_seq, seq);
+    // The server takes a long "read" step as a jump too (MAX_READ_STEP).
+    const jump =
+      body.movement === "jump" || (body.movement === "read" && seq - old.furthest_seq > 120);
+    const furthest_seq = jump ? old.furthest_seq : Math.max(old.furthest_seq, seq);
     const done = furthest_seq >= book.passage_count ? ago(0) : null;
     const place = {
       current_seq: seq,
@@ -280,8 +337,13 @@ const API = {
     reader.week[6] = true;
     return place;
   },
-  "GET /books/:id/highlights": (reader, { id }) =>
-    reader.highlights.filter((h) => h.book_id === id),
+  "GET /books/:id/highlights": (reader, { id, query }) => {
+    const chapter = Number(query.get("chapter"));
+    return reader.highlights.filter(
+      (h) =>
+        h.book_id === id && (!chapter || chapterAt(bookOf(reader, id), h.seq).ordinal === chapter),
+    );
+  },
   "POST /books/:id/highlights": (reader, { id, body }) => {
     const book = bookOf(reader, id);
     const passage = passageOf(book, body.passage_id);
@@ -313,21 +375,99 @@ const API = {
     const transcript = "ಆಲಿಸ್ ಯಾಕೆ ಬೇಸರಗೊಂಡಿದ್ದಳು?";
     return { transcript_event_id: randomUUID(), transcript, detected_language: "kn" };
   },
-  "POST /books/:id/questions": async (reader, { id, body }) => {
+  "POST /books/:id/questions": async (reader, { id, body, quiet }) => {
     await slow(MODEL);
-    return answer(reader, bookOf(reader, id), body);
+    return answer(reader, bookOf(reader, id), body, quiet);
+  },
+  "POST /books/:id/comparison": (reader, { id, body, quiet }) => {
+    const asked = body.question.toLowerCase().match(/\p{L}{5,}/gu) ?? [];
+    const about = (text) => asked.some((word) => text.toLowerCase().includes(word));
+    const side = (book, limit) => {
+      const passages = book.chapters.flatMap((c) =>
+        c.passages.map((p) => ({ ...p, chapter_title: c.title })),
+      );
+      return {
+        book_id: book.id,
+        book_title: book.title,
+        up_to_seq: limit,
+        places: passages
+          .filter((p) => p.kind === "text" && p.seq <= limit && about(p.content))
+          .slice(0, 2)
+          .map(({ id, seq, chapter_title, content }) => ({
+            passage_id: id,
+            seq,
+            chapter_title,
+            text: content,
+          })),
+        words: quiet
+          ? null
+          : reader.memories
+              .filter((m) => isPage(m) && m.book_id === book.id)
+              .flatMap((m) => m.evidence.map((event) => ({ ...event, memory_id: m.id })))
+              .filter((event) => event.words && event.seq <= limit)
+              .map(({ words, ...event }) => ({
+                ...event,
+                kind: "own_words",
+                text: words,
+                note: `You noted: “${words}”`,
+              })),
+      };
+    };
+    const read = reader.places.get(id)?.furthest_seq ?? 0;
+    const other = reader.places.get(body.with_book)?.furthest_seq ?? 0;
+    return {
+      question: body.question,
+      sides: [
+        side(bookOf(reader, id), Math.min(read, body.up_to_seq ?? read)),
+        side(bookOf(reader, body.with_book), other),
+      ],
+    };
   },
   "POST /explanations/:id/audio": async () => {
     await slow(MODEL / 2);
     return SOUND;
   },
-  "GET /history": ({ sessions, questions, reflections, preferences, highlights }) => ({
-    sessions,
-    questions,
-    reflections,
-    preferences,
-    highlights,
-  }),
+  "GET /history": (reader, { query }) => {
+    const only = query.get("type");
+    const wanted = (type, item) =>
+      !only || type === only || (only === "note" && (type === "reflection" || item.note));
+    const lists = {
+      sessions: ["session", "started_at"],
+      questions: ["question", "created_at"],
+      reflections: ["reflection", "created_at"],
+      preferences: ["wish", "created_at"],
+      highlights: ["highlight", "created_at"],
+    };
+    const all = Object.entries(lists)
+      .flatMap(([list, [type, time]]) =>
+        reader[list]
+          .filter((item) => wanted(type, item))
+          .map((item) => ({ list, item, mark: `${item[time]}_${item.id ?? item.event_id}` })),
+      )
+      .sort((a, b) => (a.mark < b.mark ? 1 : -1));
+    const rest = all.filter(({ mark }) => mark < (query.get("before") ?? "~"));
+    const page = rest.slice(0, Number(query.get("limit") ?? 100));
+    return {
+      ...Object.fromEntries(
+        Object.keys(lists).map((name) => [
+          name,
+          page.filter(({ list }) => list === name).map(({ item }) => item),
+        ]),
+      ),
+      next: rest.length > page.length ? page.at(-1).mark : null,
+    };
+  },
+  "GET /books/:id/questions": (reader, { id, query }) => {
+    const chapter = bookOf(reader, id).chapters.find(
+      (c) => c.ordinal === Number(query.get("chapter")),
+    );
+    const here = new Set(chapter?.passages.map((p) => p.id));
+    const inUse = ({ memory_id }) =>
+      !memory_id || reader.memories.some((m) => m.id === memory_id && m.status === "active");
+    return reader.questions
+      .filter((q) => here.has(q.explanation?.citations[0]?.passage_id))
+      .map((q) => ({ ...q, memories: q.memories.filter(inUse) }));
+  },
   "DELETE /history": (reader) => {
     for (const name of ["sessions", "questions", "reflections", "preferences", "highlights"])
       reader[name] = [];
@@ -335,12 +475,150 @@ const API = {
     reader.places.clear();
   },
   "DELETE /events/:id": (reader, { id }) => {
-    for (const name of ["questions", "reflections", "preferences"])
+    for (const name of ["questions", "reflections", "preferences", "wishes"])
       reader[name] = reader[name].filter((event) => event.event_id !== id);
     reader.memories = reader.memories.filter((m) => !m.evidence.some((e) => e.event_id === id));
   },
   "POST /statements": (reader, { body }) => state(reader, body),
-  "GET /memories": (reader) => reader.memories,
+  "GET /memories": (reader, { query }) => {
+    const partOf = (m) =>
+      m.status !== "active" ? "closed" : m.kind === "preference" ? "wishes" : "pages";
+    const mark = (m) => `${m.updated_at}_${m.id}`;
+    const fits = (name, value) => !query.get(name) || query.get(name) === value;
+    const words = (query.get("q") ?? "").toLowerCase().split(/\s+/);
+    const textOf = (m) => [m.text, ...m.evidence.flatMap((e) => [e.words, e.about])].join(" ");
+    const later = (e) =>
+      e.book_id === query.get("here") && e.seq > Number(query.get("up_to_seq") ?? Infinity);
+    return reader.memories
+      .filter((m) => !m.evidence.some(later))
+      .filter((m) => fits("part", partOf(m)) && fits("book_id", m.book_id))
+      .filter((m) => fits("kind", m.kind) && fits("in_use", String(m.status === "active")))
+      .filter((m) => words.every((word) => textOf(m).toLowerCase().includes(word)))
+      .filter((m) => mark(m) < (query.get("before") ?? "~"))
+      .sort((a, b) => (mark(a) < mark(b) ? 1 : -1))
+      .slice(0, 100);
+  },
+  "PUT /memories/pins": (reader, { body }) => {
+    const pinned = reader.memories.filter((m) => m.pin && m.status === "active");
+    const now = pinned.sort((a, b) => a.pin - b.pin).map((m) => m.id);
+    if (String(now) !== String(body.before))
+      throw new Refused(
+        409,
+        "pins_changed",
+        "Your pinned wishes changed a moment ago. Look again.",
+      );
+    for (const m of reader.memories) m.pin = body.memory_ids.indexOf(m.id) + 1 || null;
+  },
+  "GET /memories/archive": (reader, { query }) => {
+    const here = (e) => e.seq <= (reader.places.get(e.book_id)?.current_seq ?? Infinity);
+    const pages = reader.memories
+      .filter(isPage)
+      .filter((m) => query.get("up_to") !== "here" || m.evidence.every(here));
+    return [...reader.books.values()]
+      .map(({ id, title, author, edition_label = null, created_at = ago(9) }) => ({
+        ...{ id, title, author, edition_label, created_at },
+        pages: pages.filter((m) => m.book_id === id).length,
+      }))
+      .filter((book) => book.pages);
+  },
+  // Not a real archive. A journey looks at what the page asks for.
+  "POST /memories/archive": (_, { body }) => Buffer.from(JSON.stringify(body)),
+  "GET /memories/books": (reader) => {
+    const pages = reader.memories.filter((m) => m.status === "active" && m.kind !== "preference");
+    return [...reader.books.values()]
+      .filter((book) => pages.some((m) => m.book_id === book.id))
+      .map(({ id, title, author, edition_label = null, created_at = ago(9) }) => ({
+        id,
+        title,
+        author,
+        edition_label,
+        created_at,
+      }));
+  },
+  "POST /memories": (reader, { body }) => {
+    const mark = reader.highlights.find((h) => h.id === body.highlight_id);
+    const thought = reader.reflections.find((r) => r.event_id === body.event_id);
+    const { event_id = mark?.id, created_at, book_id, book_title } = must(mark ?? thought, "note");
+    const words = mark?.note ?? thought.payload.text;
+    const text = (body.text ?? words).split(/\s+/).filter(Boolean).join(" ");
+    const same = reader.memories.find((m) => m.saved && m.text === text);
+    if (same) return same;
+    const older = reader.memories.find((m) => m.evidence.some((e) => e.event_id === event_id));
+    if (older) older.status = "superseded";
+    const evidence = older?.evidence ?? [
+      {
+        ...{ event_id, type: "ANNOTATION_CREATED", created_at, words, about: mark.quote },
+        ...{ book_id, book_title, seq: mark.seq, chapter_title: mark.chapter_title },
+      },
+    ];
+    const made = {
+      ...{ id: randomUUID(), kind: "semantic", text, status: "active", saved: true, pin: null },
+      ...{ book_id, book_title, supersedes_id: older?.id ?? null, corrected: false },
+      ...{ created_at: ago(0), updated_at: ago(0), evidence },
+    };
+    reader.memories.unshift(made);
+    return made;
+  },
+  "GET /memories/:id": (reader, { id }) =>
+    must(
+      reader.memories.find((m) => m.id === id),
+      "memory",
+    ),
+  "GET /memories/:id/near": (reader, { id }) => {
+    const page = pageOf(reader, id);
+    return reader.memories
+      .filter((m) => isPage(m) && m.book_id !== page.book_id)
+      .filter((m) => !reader.hints.has(pairOf(id, m.id)))
+      .filter((m) => !reader.links.some((l) => pairOf(l.one, l.two) === pairOf(id, m.id)))
+      .slice(0, 3);
+  },
+  "GET /memory-links": (reader) => {
+    const page = (id) => reader.memories.find((m) => m.id === id && isPage(m));
+    return reader.links
+      .map((link) => ({ ...link, one: page(link.one), two: page(link.two) }))
+      .filter(({ one, two }) => one && two);
+  },
+  "POST /memory-links": (reader, { body: { one, two, relation, name } }) => {
+    for (const id of [one, two]) pageOf(reader, id);
+    const old = reader.links.find((l) => pairOf(l.one, l.two) === pairOf(one, two));
+    const link = old ?? { id: randomUUID(), created_at: ago(0), one, two };
+    Object.assign(link, { relation, name });
+    if (!old) reader.links.unshift(link);
+    reader.hints.delete(pairOf(one, two));
+    return { id: link.id };
+  },
+  "PUT /memory-links/hidden": (reader, { body: { one, two } }) => {
+    reader.hints.add(pairOf(one, two));
+  },
+  "DELETE /memory-links/:id": (reader, { id }) => {
+    const link = must(
+      reader.links.find((l) => l.id === id),
+      "link",
+    );
+    reader.links = reader.links.filter((l) => l !== link);
+    reader.hints.add(pairOf(link.one, link.two));
+  },
+  "GET /memories/:id/versions": (reader, { id }) => {
+    let first = must(
+      reader.memories.find((m) => m.id === id),
+      "memory",
+    );
+    const older = (m) => reader.memories.find((o) => o.id === m.supersedes_id);
+    while (older(first)) first = older(first);
+    const line = [];
+    for (let m = first; m; m = reader.memories.find((n) => n.supersedes_id === m.id)) line.push(m);
+    const fixes = (m) => m?.evidence.some((e) => e.type === "MEMORY_CORRECTED");
+    return line.map((m, i) => {
+      const mistaken = Boolean(fixes(line[i + 1])) && !fixes(m) && !m.saved;
+      const change = m.saved ? "kept" : fixes(m) ? "corrected" : "changed";
+      return {
+        ...{ id: m.id, status: m.status, change: i ? change : "first", words: m.evidence },
+        ...{ understood: mistaken || m.saved || fixes(m) ? null : m.text, mistaken },
+        processed_at: m.created_at,
+        closed_at: m.status === "retracted" ? m.updated_at : null,
+      };
+    });
+  },
   "POST /memories/consolidation": async () => {
     await slow(MODEL);
     return { outcome: "idle" };
@@ -350,7 +628,7 @@ const API = {
       reader.memories.find((m) => m.id === id),
       "memory",
     );
-    old.status = "superseded";
+    Object.assign(old, { status: "superseded", corrected: true, updated_at: ago(0) });
     const corrected = {
       ...old.evidence[0],
       event_id: randomUUID(),
@@ -358,21 +636,52 @@ const API = {
       created_at: ago(0),
       words: body.text,
     };
+    const made = randomUUID();
     reader.memories.unshift({
       ...old,
-      id: randomUUID(),
+      id: made,
       text: body.text,
       status: "active",
       supersedes_id: id,
+      corrected: false,
+      created_at: ago(0),
       updated_at: ago(0),
       evidence: [corrected],
     });
+    for (const link of reader.links)
+      for (const end of ["one", "two"]) if (link[end] === id) link[end] = made;
+    return { id: made };
   },
-  "POST /memories/:id/retraction": (reader, { id }) => {
-    must(
+  "POST /memories/:id/every-book": (reader, { id }) => {
+    const old = must(
       reader.memories.find((m) => m.id === id),
       "memory",
-    ).status = "retracted";
+    );
+    Object.assign(old, { status: "superseded", wider: true, updated_at: ago(0) });
+    const more = {
+      supersedes_id: id,
+      wider: false,
+      book_id: null,
+      book_title: null,
+      status: "active",
+    };
+    const made = { ...old, ...more, id: randomUUID(), created_at: ago(0), updated_at: ago(0) };
+    reader.memories.unshift(made);
+    return { id: made.id };
+  },
+  "POST /memories/:id/retraction": (reader, { id }) => {
+    const memory = must(
+      reader.memories.find((m) => m.id === id),
+      "memory",
+    );
+    Object.assign(memory, { status: "retracted", updated_at: ago(0) });
+  },
+  "POST /memories/:id/restoration": (reader, { id }) => {
+    const memory = must(
+      reader.memories.find((m) => m.id === id),
+      "memory",
+    );
+    Object.assign(memory, { status: "active", updated_at: ago(0) });
   },
   "DELETE /memories/:id": (reader, { id }) => {
     for (let next = id; next;) {
@@ -513,7 +822,7 @@ function signIn(where, query, body, token) {
   return session(reader, made);
 }
 
-async function handle(method, pathname, query, token, type, raw) {
+async function handle(method, pathname, query, token, type, raw, quiet) {
   const body = type.includes("json") && raw.length ? JSON.parse(raw) : {};
   if (pathname.startsWith("/auth/v1")) return signIn(pathname.slice(8), query, body, token);
   const reader = readers.get(token);
@@ -523,7 +832,7 @@ async function handle(method, pathname, query, token, type, raw) {
     routes.find((r) => r.method === method && r.match.test(where)),
     `address (${method} ${where})`,
   );
-  return route.run(reader, { ...route.match.exec(where).groups, body, query, raw });
+  return route.run(reader, { ...route.match.exec(where).groups, body, query, raw, quiet });
 }
 
 const server = createServer(async (request, response) => {
@@ -542,7 +851,8 @@ const server = createServer(async (request, response) => {
   const token = request.headers.authorization?.replace("Bearer ", "");
   try {
     const raw = Buffer.concat(parts);
-    const result = await handle(request.method, pathname, searchParams, token, type, raw);
+    const quiet = request.headers["x-mitro-memory"] === "off";
+    const result = await handle(request.method, pathname, searchParams, token, type, raw, quiet);
     if (result === undefined) send(204);
     else if (Buffer.isBuffer(result)) send(200, result, "audio/mpeg");
     else send(200, JSON.stringify(result));

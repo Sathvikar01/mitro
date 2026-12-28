@@ -52,7 +52,7 @@ def build_book(
     if sum(map(len, split)) > MAX_PASSAGES:
         raise IngestionError("too_large", "This book has too many passages.")
 
-    edition_hash = _sha("\x1d".join("\x1e".join(b.text for b in blocks) for blocks in split))
+    edition_hash = _sha("\x1d".join("\x1e".join(map(_known_as, blocks)) for blocks in split))
     book_id = uuid.uuid5(NAMESPACE, f"{owner_id or 'shared'}:{edition_hash}")
     chapter_rows: list[dict[str, Any]] = []
     passage_rows: list[dict[str, Any]] = []
@@ -62,8 +62,7 @@ def build_book(
         first = seq + 1
         for position, block in enumerate(blocks, start=1):
             seq += 1
-            text_hash = _sha(block.text)
-            key = f"c{ordinal:03d}/p{position:04d}/{text_hash[:8]}"
+            key = f"c{ordinal:03d}/p{position:04d}/{_sha(_known_as(block))[:8]}"
             passage_rows.append(
                 {
                     "id": uuid.uuid5(book_id, key),
@@ -74,7 +73,7 @@ def build_book(
                     "stable_key": f"{edition_hash[:12]}/{key}",
                     "kind": block.kind,
                     "content": block.text,
-                    "text_hash": text_hash,
+                    "text_hash": _sha(block.text),
                     "source_location": json.dumps(block.location),
                 }
             )
@@ -106,6 +105,11 @@ def build_book(
         "word_count": sum(len(p["content"].split()) for p in passage_rows),
     }
     return BuiltBook(book, chapter_rows, passage_rows)
+
+
+def _known_as(block: Block) -> str:
+    """The text that names a passage. It is the same as before the importer kept these lines."""
+    return block.text.replace("\n", " ") if block.from_layout else block.text
 
 
 def _merge_empty(chapters: list[ParsedChapter]) -> list[ParsedChapter]:

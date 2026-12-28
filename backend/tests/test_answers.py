@@ -16,6 +16,7 @@ from conftest import STORY, FakeSarvam, Reader, reply
 
 from mitro.ai import answers, retrieval
 from mitro.ai.sarvam import CallLog, SarvamClient, SarvamError
+from mitro.ai.validation import NOT_IN_TEXT_ANSWER
 from mitro.config import Settings
 from mitro.languages import CODES
 
@@ -142,6 +143,131 @@ def test_jumping_ahead_does_not_widen_the_context(reader: Reader, sarvam: FakeSa
     assert "grandfather" not in sarvam.prompts[0]
 
 
+AHEAD = STORY.replace("At the river gate", "She opened the door. At the river gate")
+
+
+@pytest.mark.parametrize(
+    ("language", "told"),
+    [
+        ("en", "It is not stated here, but she dies in the final chapter."),
+        ("en", "Not yet, but Basava probably wrote it."),
+        ("kn", "ಇಲ್ಲಿ ಹೇಳಿಲ್ಲ, ಆದರೆ ಕೊನೆಯ ಅಧ್ಯಾಯದಲ್ಲಿ ಅವಳು ಸಾಯುತ್ತಾಳೆ."),
+        ("hi", "यहाँ नहीं लिखा, पर आखिरी अध्याय में वह मर जाती है।"),
+        ("ta", "Wrong language, and she dies."),
+        ("en", ""),
+    ],
+)
+def test_a_missing_answer_tells_nothing_of_the_plot(
+    reader: Reader, sarvam: FakeSarvam, sql: Any, language: str, told: str
+) -> None:
+    book = reader.import_story()
+    reader.read_to(book, "brass lamp")
+    sarvam.chat = [reply(told, status="not_in_text", names="Basava")]
+    body = {"answer_language": language, "idempotency_key": "missing-key-1"}
+    answer = reader.ask(book, "What was she carrying?", **body).json()
+    assert (answer["status"], answer["citations"]) == ("not_in_text", [])
+    assert answer["answer"] == NOT_IN_TEXT_ANSWER[language]
+    # An answer that was saved before this rule has the words of the model.
+    sql(
+        "alter table reader_events disable trigger user;"
+        " update reader_events set payload = payload || jsonb_build_object('answer',"
+        f" 'She dies.') where event_id = '{answer['explanation_event_id']}';"
+        " alter table reader_events enable trigger user"
+    )
+    again = reader.ask(book, "What was she carrying?", **body).json()
+    entry = reader.ok("GET", "/history")["questions"][0]["explanation"]
+    assert reader.request(
+        "POST", f"/explanations/{answer['explanation_event_id']}/audio"
+    ).is_success
+    spoken = sarvam.calls("/text-to-speech")[-1]["text"]
+    assert {again["answer"], entry["answer"], spoken} == {NOT_IN_TEXT_ANSWER[language]}
+
+
+def test_a_question_stands_beside_the_chapter_of_its_first_quote(
+    reader: Reader, sarvam: FakeSarvam
+) -> None:
+    book, other = reader.import_story(), reader.import_story(STORY.replace("parrot", "mynah"))
+    for id_ in (book, other):
+        reader.read_to(id_, "brass lamp")
+        sarvam.chat = [cites("the evening power cut had made the steps dark")]
+        assert reader.ask(id_, QUESTION).is_success
+    (kept,) = reader.ok("GET", f"/books/{book}/questions?chapter=1")
+    assert (kept["book_id"], kept["question"]["question"]) == (book, QUESTION)
+    assert kept["explanation"]["citations"][0]["passage_id"]
+    assert reader.ok("GET", f"/books/{book}/questions?chapter=2") == []
+
+
+@pytest.mark.parametrize("preset", [None, "explain", "translate"])
+def test_after_a_jump_only_the_selected_words_are_sent(
+    reader: Reader, sarvam: FakeSarvam, preset: str | None
+) -> None:
+    """The next sentence of the same passage gives the plot away."""
+    book = reader.import_story(AHEAD)
+    reader.read_to(book, "brass lamp")
+    ahead = next(p for p in reader.passages(book) if "She opened" in p["content"])
+    reader.move(book, ahead["id"], "jump")
+    body = {"selections": [select(ahead, "She opened the door.")], "preset": preset}
+    sarvam.chat = [cites("She opened the door", "ಅವಳು ಬಾಗಿಲು ತೆರೆದಳು.")]
+    answer = reader.ask(book, "ಇದರ ಅರ್ಥವೇನು?", idempotency_key="ahead-key-1", **body)
+    assert answer.json()["citations"][0]["quote"] == "She opened the door"
+    for word in ("Basava", "ferryman", "confessed", "grandfather"):
+        assert word not in sarvam.prompts[0]
+    assert reader.ok("GET", "/books")[0]["furthest_seq"] < ahead["seq"]
+
+    # A quotation from the hidden sentence, or a name in it, is refused as before.
+    hidden = reply("ಅವಳು ಬಾಗಿಲು ತೆರೆದಳು.", "P1 | the ferryman Basava confessed")
+    named = cites("She opened the door", "ಅವಳು ಬಾಗಿಲು ತೆರೆದಳು.", names="Basava")
+    sarvam.chat = [hidden, named]
+    assert reader.ask(book, "ಇದರ ಅರ್ಥವೇನು?", **body).status_code == 502
+    # The same request again gives the saved answer, also after more reading.
+    reader.move(book, ahead["id"], "marked_read")
+    again = reader.ask(book, "ಇದರ ಅರ್ಥವೇನು?", idempotency_key="ahead-key-1", **body)
+    assert again.json()["explanation_event_id"] == answer.json()["explanation_event_id"]
+
+
+def test_a_new_try_after_a_jump_still_hides_what_was_not_selected(
+    reader: Reader, sarvam: FakeSarvam
+) -> None:
+    book = reader.import_story(AHEAD)
+    reader.read_to(book, "brass lamp")
+    ahead = next(p for p in reader.passages(book) if "She opened" in p["content"])
+    body = {
+        "selections": [select(ahead, "She opened the door.")],
+        "idempotency_key": "ahead-key-2",
+    }
+    sarvam.fail = {CHAT: httpx.ReadTimeout("slow")}
+    assert reader.ask(book, "ಇದರ ಅರ್ಥವೇನು?", **body).status_code == 503
+    sarvam.fail = {}
+    reader.move(book, ahead["id"], "marked_read")
+    sarvam.chat = [cites("She opened the door", "ಅವಳು ಬಾಗಿಲು ತೆರೆದಳು.")]
+    assert reader.ask(book, "ಇದರ ಅರ್ಥವೇನು?", **body).status_code == 200
+    assert "Basava" not in sarvam.prompts[-1]
+
+
+def test_a_selection_across_the_limit_trims_only_the_part_ahead(
+    reader: Reader, sarvam: FakeSarvam
+) -> None:
+    book = reader.import_story(AHEAD)
+    reader.read_to(book, "three mangoes")
+    read = next(p for p in reader.passages(book) if "three mangoes" in p["content"])
+    ahead = next(p for p in reader.passages(book) if "She opened" in p["content"])
+    # Two parts of one passage, and one word that is shorter than a usual quotation.
+    picked = [
+        select(read, "before noon"),
+        select(ahead, "door"),
+        select(ahead, "river gate"),
+    ]
+    sarvam.chat = [reply("ಬಾಗಿಲು.", "P1 | nothing like this\nP9 | river gate")]
+    answer = reader.ask(book, "ಇದರ ಅರ್ಥವೇನು?", selections=picked)
+    assert answer.status_code == 200, answer.text
+    prompt = sarvam.prompts[0]
+    assert "The letter asked her to bring three mangoes" in prompt  # Read, so it stays whole.
+    assert ">\ndoor\nriver gate\n</passage>" in prompt
+    assert "She opened" not in prompt
+    sarvam.chat = [reply("ಬಾಗಿಲು.", "P1 | door")]
+    assert reader.ask(book, "ಇದರ ಅರ್ಥವೇನು?", selections=picked[1:2]).status_code == 200
+
+
 @pytest.mark.parametrize(
     ("question", "language"),
     [
@@ -167,6 +293,83 @@ def test_a_finished_book_has_no_spoilers(reader: Reader, sarvam: FakeSarvam) -> 
     sarvam.chat = [cites("come home after twenty years at sea", "Her grandfather came home.")]
     answer = reader.ask(book, "How does the book end?", answer_language="en").json()
     assert answer["status"] == "answered"
+
+
+def progress_of(sql: Any, reader: Reader) -> Any:
+    return sql(
+        "select current_seq, furthest_seq, completed_at, updated_at from reading_progress"
+        " where reader_id = %s",
+        reader.id,
+    )
+
+
+def test_only_up_to_here_hides_the_rest_of_a_finished_book(
+    reader: Reader, sarvam: FakeSarvam, sql: Any
+) -> None:
+    """The reader goes back to the first chapter. The bookmark and the end stay as they are."""
+    book = reader.import_story()
+    reader.read_to(book, "twenty years at sea")
+    here = reader.read_to(book, "brass lamp")["seq"]
+    before = progress_of(sql, reader)
+    ending = reader.ask(book, "How does the book end?", answer_language="en", up_to_seq=here)
+    assert (ending.json()["status"], sarvam.calls(CHAT)) == ("declined_spoiler", [])
+
+    leak = cites("carried a brass lamp", names="Meera, Basava")
+    sarvam.chat = [leak, cites("carried a brass lamp", names="Meera")]
+    assert reader.ask(book, QUESTION, up_to_seq=here).json()["attempts"] == 2  # An unread name.
+    assert "brass lamp" in sarvam.prompts[0]
+    assert "torn letter" not in sarvam.prompts[0] and "grandfather" not in sarvam.prompts[0]
+    assert progress_of(sql, reader) == before
+
+    sarvam.chat = [cites("come home after twenty years at sea", "Her grandfather came home.")]
+    whole = reader.ask(book, "How does the book end?", answer_language="en")
+    assert whole.json()["status"] == "answered"
+
+
+def test_the_marked_words_are_the_place_with_an_earlier_limit(
+    reader: Reader, sarvam: FakeSarvam
+) -> None:
+    book = reader.import_story()
+    reader.read_to(book, "twenty years at sea")
+    here = reader.read_to(book, "torn letter")
+    sarvam.chat = [reply("ಪತ್ರ.", "P1 | a torn letter")]
+    picked = [select(here, "a torn letter")]
+    answer = reader.ask(book, "ಇದು ಏನು?", selections=picked, up_to_seq=here["seq"])
+    assert answer.status_code == 200, answer.text
+    assert "green ink" in sarvam.prompts[0] and "mangoes" not in sarvam.prompts[0]
+
+
+def test_a_chosen_limit_never_goes_past_the_furthest_place(
+    reader: Reader, sarvam: FakeSarvam, sql: Any
+) -> None:
+    """The reader jumped to the last chapter and asks there."""
+    book = reader.import_story()
+    first = reader.read_to(book, "brass lamp")
+    last = reader.passages(book)[-1]
+    reader.move(book, last["id"], "jump")
+    sarvam.chat = [cites("carried a brass lamp")]
+    assert reader.ask(book, QUESTION, up_to_seq=last["seq"]).json()["status"] == "answered"
+    assert "torn letter" not in sarvam.prompts[0]
+    (event,) = events_of(sql, reader, "QUESTION_ASKED")
+    assert event["payload"]["furthest_seq"] == first["seq"]
+    assert reader.ask(book, QUESTION, up_to_seq=0).status_code == 422
+
+
+def test_a_new_try_keeps_the_chosen_limit(reader: Reader, sarvam: FakeSarvam, sql: Any) -> None:
+    book = reader.import_story()
+    reader.read_to(book, "three mangoes")
+    here = reader.read_to(book, "brass lamp")["seq"]
+    body = {"idempotency_key": "ask-key-3", "up_to_seq": here}
+    sarvam.fail = {CHAT: httpx.Response(403, json={"error": {"code": "invalid_api_key_error"}})}
+    assert reader.ask(book, QUESTION, **body).status_code == 503
+    reader.read_to(book, "twenty years at sea")
+    sarvam.fail = {}
+    sarvam.chat = [cites("carried a brass lamp")]
+    assert reader.ask(book, QUESTION, **body).json()["status"] == "answered"
+    assert "torn letter" not in sarvam.prompts[-1]
+    # The page can hide this answer, or another one, by the limit that it had.
+    (past,) = reader.ok("GET", f"/books/{book}/questions?chapter=1")
+    assert past["question"]["furthest_seq"] == here
 
 
 def test_answer_with_an_unread_name_is_corrected_then_withheld(
@@ -618,7 +821,7 @@ def test_a_checked_answer_stays_when_the_wider_search_fails(
     sarvam.chat = [reply("ಇಲ್ಲಿ ಇದು ಇಲ್ಲ.", status="not_in_text"), down, down]
     answer = reader.ask(book, "ಮಾವು ಎಲ್ಲಿಗೆ?", selections=[select(first, "brass lamp")])
     assert answer.status_code == 200, answer.text
-    assert (answer.json()["status"], answer.json()["answer"]) == ("not_in_text", "ಇಲ್ಲಿ ಇದು ಇಲ್ಲ.")
+    assert answer.json()["status"] == "not_in_text"
 
 
 def test_no_call_starts_after_the_time_of_the_request(

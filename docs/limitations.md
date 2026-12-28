@@ -34,7 +34,8 @@ Telugu, Tamil, Malayalam, Marathi, Bengali, Gujarati, Punjabi and Odia are new s
   the script, so a Hindi answer for a Marathi reader passes.
 - Twelve more languages, such as Assamese and Urdu, are not in the list. Sarvam can write them down from
   speech, but has no Bulbul voice and no `mayura:v1` translation for them.
-- The menus and buttons of the web app are in English for all readers.
+- The menus and buttons of the web app are in English for all readers. Only the labels of the briefing are in its
+  language. No native speaker has read those labels, and no real screen reader has read them aloud.
 
 ## Memory
 
@@ -47,8 +48,9 @@ Telugu, Tamil, Malayalam, Marathi, Bengali, Gujarati, Punjabi and Odia are new s
   minute and 400 a day for each reader. The median answer takes about 0.4 s longer than without memory.
 - Some questions about the reader's own words are not recognised or miss the right words: see the
   [closure report](phase-6-1-closure-report.md). They work only inside one book.
-- After the deletion of a memory, all words of the same reading session that have no active memory stay out of the answers, because the
-  app does not keep which of them the memory came from. The app can then say that it has nothing. The words are still in History.
+- After the deletion of a memory, the words that it came from stay out of the answers. Before 28 December 2026 the app did not keep
+  which words those were. For a memory that was deleted before, all words of the same reading session that have no active memory stay
+  out of the answers. The app can then say that it has nothing. The words are still in History.
 - The daily limit in rupees counts the last 24 hours of the own log. Sarvam has no address that tells the balance, so the app cannot
   see it. The dashboard of Sarvam is the only source.
 - One reader can use the whole daily amount of the project. `DEMO_READER_ID` and `DEMO_RESERVE_INR` keep a part of it for one demo
@@ -59,6 +61,8 @@ Telugu, Tamil, Malayalam, Marathi, Bengali, Gujarati, Punjabi and Odia are new s
 - A reminder is the reader's exact words. When the reader was wrong about the book, the reminder is wrong too. It
   is marked as the reader's words.
 - Memory reads only finished sessions. A thought from this session is used in the next one.
+- Until then, an older memory rests when a new statement shares its words. The two can agree. A statement that
+  says the opposite in quite other words, or in another language, is not seen before the next run.
 - The patterns against judgements and orders are lists in English, Kannada and Hindi. New wordings can
   pass, and so can all wordings in the other languages.
 - Sarvam limits chat calls to about 60 a minute for the whole project. That is about 40 questions. Above this, consolidation
@@ -77,7 +81,8 @@ Telugu, Tamil, Malayalam, Marathi, Bengali, Gujarati, Punjabi and Odia are new s
 - The story part repeats when the reader opens the same place on a later day. The remark and the
   question change or rest.
 - The fixed Kannada and Hindi sentences of the briefing had no check by a native speaker.
-- A plan uses one reading speed for all readers, 180 words a minute. A slower reader gets too much.
+- A plan counts with the pace in Settings, 180 words a minute at first. The app does not measure the pace of a reader, so each time is
+  approximate. A plan that is made before a change of the pace keeps its stop.
 - The time zone is the one of Kolkata until the reader changes it. Settings offers the zone of the device
   one time in each browser. A reader who moves must change it there.
 - **Telegram is built and tested with a mocked bot. It has never sent a real message**, because there
@@ -95,6 +100,9 @@ Telugu, Tamil, Malayalam, Marathi, Bengali, Gujarati, Punjabi and Odia are new s
 
 - One file can have 4 MB, because of the request limit of the host.
 - A scanned PDF has no text and is refused. PDF chapters depend on the outline of the file.
+- An EPUB can hold a verse as plain lines in a paragraph. The importer keeps these lines only when the file breaks its prose at a
+  fixed column and the lines of the verse start with a capital letter. A verse in an Indian script then becomes one paragraph. A book
+  that a reader imported before keeps its old lines. The next `seed_shared_books` mends the demo book.
 - Pictures, tables and the typography of the original are not shown.
 
 ## Accounts and privacy

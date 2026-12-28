@@ -9,7 +9,8 @@ import { MemoryCenter } from "./memory-center";
 
 export const metadata: Metadata = { title: "Journal" };
 
-export default function JournalPage() {
+export default async function JournalPage({ searchParams }: PageProps<"/memory">) {
+  const { book } = await searchParams;
   return (
     <Page water>
       <Band title="Journal">
@@ -18,7 +19,7 @@ export default function JournalPage() {
       </Band>
       <div className={`${COLUMN} pt-10 md:pt-14`}>
         <RequireReader>
-          <MemoryCenter />
+          <MemoryCenter about={typeof book === "string" ? book : ""} />
         </RequireReader>
       </div>
     </Page>

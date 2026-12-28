@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
 
-import { pickedText, segments, trimmed, wordsAt } from "./text";
+import { type Mark, pickedText, segments, sharing, trimmed, wordsAt } from "./text";
 import type { Passage } from "./types";
 
 const mark = (id: string, start: number, end: number) => ({ id, start, end, note: false });
@@ -24,6 +24,33 @@ describe("segments", () => {
 
   it("ignores marks outside the text", () => {
     expect(segments("abc", [mark("old", 5, 9)])).toEqual([{ text: "abc", mark: null }]);
+  });
+});
+
+describe("sharing", () => {
+  const at = (id: string, start: number, end: number): Mark => ({ id, start, end, note: true });
+  const ids = (marks: Mark[], one: Mark) => sharing(marks, one).map((m) => m.id);
+
+  it("finds both notes on the same words", () => {
+    const marks = [at("b", 2, 6), at("a", 2, 6)];
+    expect(ids(marks, marks[0])).toEqual(["a", "b"]);
+    expect(ids(marks, marks[1])).toEqual(["a", "b"]);
+  });
+
+  it("finds a long mark that has no words of its own", () => {
+    const [long, left, right] = [at("long", 0, 10), at("left", 0, 5), at("right", 5, 10)];
+    const marks = [left, right, long];
+    expect(segments("0123456789", marks).map((s) => s.mark?.id)).toEqual(["left", "right"]);
+    expect(ids(marks, left)).toEqual(["long", "left"]);
+    expect(ids(marks, right)).toEqual(["long", "right"]);
+    expect(ids(marks, long)).toEqual(["long", "left", "right"]);
+  });
+
+  it("finds a part that two marks share, and leaves out a neighbour and a question", () => {
+    const [first, second, next] = [at("first", 0, 5), at("second", 3, 8), at("next", 8, 9)];
+    const question = { ...at("question", 0, 9), pending: true };
+    expect(ids([first, second, next, question], first)).toEqual(["first", "second"]);
+    expect(ids([first, second, next, question], next)).toEqual(["next"]);
   });
 });
 

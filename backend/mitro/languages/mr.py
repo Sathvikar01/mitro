@@ -8,8 +8,11 @@ TEXT = {
     "spoiler": "तो भाग तुम्ही अजून वाचलेला नाही, म्हणून मी सांगणार नाही. पुढे वाचून जाणून घ्या.",
     "nothing_read": "तुम्ही या पुस्तकात अजून काहीही वाचलेले नाही. थोडे वाचा आणि मग पुन्हा विचारा.",
     # ai/validation.py
+    "not_in_text": "तुम्ही वाचलेल्या पानांमध्ये हे नाही.",
     "nothing_kept": "याबद्दल तुमच्या आधीच्या वाचनातले माझ्याकडे काहीही नाही.",
     "from_memory": "तुमच्या आधीच्या वाचनातले माझ्या लक्षात असलेले हे आहे.",
+    # memory/when.py: the question names a time that can be many days
+    "which_day": "तुम्ही कोणत्या दिवसाबद्दल विचारत आहात? असे लिहा: “काल”, “मागच्या रविवारी” किंवा “12 मार्च”.",
     # ai/prompts.py: the model sees these as examples
     "narrator": "निवेदक",
     "brief_example": (
@@ -126,4 +129,6 @@ RULES = {
     r"|(?:पुढच्या|पुढील) प्रकरणा",
     "translate": r"भाषांतर",
     "example": r"उदाहरण",
+    # memory/fresh.py: the reader takes an earlier view back
+    "takes_back": r"चुकीच|चूक (?:होत|झाल)|(?:मत|विचार) बदल|आता (?:\S+ ){0,4}नाही",
 }

@@ -5,8 +5,11 @@ TEXT = {
     "spoiler": "ওটা এমন অংশে আছে যা আপনি এখনও পড়েননি, তাই আমি বলব না। এগিয়ে পড়ে জেনে নিন।",
     "nothing_read": "আপনি এই বইয়ের এখনও কিছু পড়েননি। একটু পড়ুন, তারপর আবার জিজ্ঞাসা করুন।",
     # ai/validation.py
+    "not_in_text": "আপনি যে পৃষ্ঠাগুলি পড়েছেন, সেগুলিতে এটা নেই।",
     "nothing_kept": "এই বিষয়ে আপনার আগের পড়া থেকে আমার কাছে কিছু নেই।",
     "from_memory": "আপনার আগের পড়া থেকে আমি এটা মনে রেখেছি।",
+    # memory/when.py: the question names a time that can be many days
+    "which_day": "আপনি কোন দিনের কথা বলছেন? এভাবে লিখুন: “গতকাল”, “গত রবিবার” বা “12 মার্চ”।",
     # ai/prompts.py: the model sees these as examples
     "narrator": "কথক",
     "brief_example": (
@@ -123,4 +126,6 @@ RULES = {
     r"|(?:গল্প|গল্পটা|গল্পটি|বই|বইটা|বইটি) (?:কীভাবে|কিভাবে) শেষ|(?:পরের|পরবর্তী) অধ্যায়ে",
     "translate": r"অনুবাদ|তর্জমা",
     "example": r"উদাহরণ|তুলনা",
+    # memory/fresh.py: the reader takes an earlier view back
+    "takes_back": r"ভুল (?:ছিল|ভেব|বুঝ)|(?:মত|মন) (?:বদল|পাল্ট)|এখন আর",
 }

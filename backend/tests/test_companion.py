@@ -240,6 +240,24 @@ def test_deleted_history_takes_the_briefing_along(
     assert sql("select 1 from briefings where reader_id = %s", reader.id) == []
 
 
+def test_a_briefing_leaves_out_a_memory_that_a_newer_statement_can_change(
+    reader: Reader, sarvam: FakeSarvam, book: str, sql: Any
+) -> None:
+    remember(reader, sarvam, book, "The lamp feels like a promise.", "Sees the lamp as a promise.")
+    sarvam.chat = [brief()]
+    assert "memory" in kinds(make(reader))
+    before = paid(sarvam)
+    session = reader.open(book)
+    statement = {"event_type": "REFLECTION_RECORDED", "text": "I was wrong about the lamp."}
+    body = {"statement": statement, "session_id": session, "book_id": book}
+    said = reader.ok("POST", "/statements", json={**body, "idempotency_key": uuid.uuid4().hex})
+    assert reader.ok("GET", "/companion/today")["briefing"] is None
+    assert "memory" not in kinds(make(reader)) and paid(sarvam) == before
+    sql("delete from reader_events where event_id = %s", said["event_id"])
+    sql("delete from briefings where reader_id = %s", reader.id)
+    assert "memory" in kinds(make(reader)) and paid(sarvam) == before
+
+
 def test_a_memory_that_closes_during_the_writing_is_not_saved(
     reader: Reader, sarvam: FakeSarvam, book: str, sql: Any
 ) -> None:
@@ -498,6 +516,44 @@ def test_the_plan_uses_the_time_of_the_reader(
     assert asked["evidence"]["asked"] and asked["evidence"]["minutes"] == 10
     assert paid(sarvam) == 1  # The scene stayed.
     assert "Basava" not in asked["text"] and "THREE" not in asked["text"]
+
+
+def test_the_plan_and_the_time_that_is_left_use_the_pace_of_the_reader(
+    reader: Reader, sarvam: FakeSarvam, sql: Any
+) -> None:
+    line = "Meera walked on with the lamp and the rain did not stop at all today"  # 14 words.
+    body = "\n\n".join(f"{line}, {number}." for number in range(300))
+    book = reader.import_story(f"{STORY}\n\nCHAPTER FOUR\n\n{body}\n")
+    reader.read_to(book, f"{line}, 0.")
+    place = "select current_seq, furthest_seq from reading_progress where book_id = %s"
+    before = sql(place, book)
+
+    def plan(pace: int) -> dict[str, Any]:
+        reader.ok("PATCH", "/companion/settings", json={"words_per_minute": pace})
+        return send(reader, book, "I have ten minutes")["plan"]
+
+    slow, usual, fast = plan(90), plan(180), plan(270)
+    assert [round(p["words"], -2) for p in (slow, usual, fast)] == [900, 1800, 2700]
+    assert slow["to_seq"] < usual["to_seq"] < fast["to_seq"]
+    assert not slow["ends_chapter"]
+    # A plan is not reading.
+    assert sql(place, book) == before
+
+    # Half of the slow plan is read. The rest of it takes the other five minutes.
+    plan(90)
+    halfway = next(p for p in reader.passages(book) if p["content"] == f"{line}, 30.")
+    reader.read_to(book, halfway["content"])
+    sarvam.fail = {"/v2/chat/completions": httpx.Response(400, json={})}  # No scene is needed.
+    assert "5 minutes" in part(wish(reader, book), "plan")["text"]
+    reader.ok("PATCH", "/companion/settings", json={"words_per_minute": 400})
+    assert "2 minutes" in part(wish(reader, book), "plan")["text"]
+
+
+def test_a_short_last_chapter_fits_each_pace(reader: Reader, book: str) -> None:
+    for pace in (60, 400):
+        reader.ok("PATCH", "/companion/settings", json={"words_per_minute": pace})
+        plan = send(reader, book, "I have ten minutes")["plan"]
+        assert plan["to_seq"] == reader.passages(book)[-1]["seq"] and plan["ends_chapter"]
 
 
 def test_each_open_book_has_its_own_briefing(reader: Reader, sarvam: FakeSarvam, book: str) -> None:
@@ -776,7 +832,7 @@ def test_settings_start_silent_and_are_checked(reader: Reader) -> None:
     )
     assert (changed["timezone"], changed["brief_at"]) == ("Europe/London", "07:30")
     for bad in ({"timezone": "Mars/Base"}, {"brief_at": "03:00"}, {"brief_at": "12:75"},
-                {"daily_minutes": 1}, {"reader_id": "x"}):  # fmt: skip
+                {"daily_minutes": 1}, {"words_per_minute": 20}, {"reader_id": "x"}):  # fmt: skip
         assert reader.request("PATCH", "/companion/settings", json=bad).status_code == 422
 
 
@@ -1105,6 +1161,40 @@ def test_a_connection_shows_both_books_and_can_be_dismissed(
         " where reader_id = %s", reader.id)  # fmt: skip
     assert refresh(reader) == "none"  # The same passages do not come back.
     assert len(sarvam.prompts) == calls
+
+
+@pytest.mark.parametrize("way", ["memory", "event"])
+def test_a_dismissal_outlives_the_memory_that_was_attached(
+    reader: Reader, sarvam: FakeSarvam, sql: Any, way: str
+) -> None:
+    ids = two(reader, (SURE,), (LOST,))
+    passage = next(p for p in reader.passages(ids[1]) if "Leela looked" in p["content"])
+    statement = {"event_type": "REFLECTION_RECORDED", "text": "Leela sounds like my aunt."}
+    said = reader.ok("POST", "/statements", json={
+        "statement": statement, "book_id": ids[1], "passage_id": passage["id"],
+        "idempotency_key": uuid.uuid4().hex,
+    })  # fmt: skip
+    sarvam.chat = [
+        "ACTION: ADD\nKIND: semantic\nQUOTE E1: Leela sounds like my aunt\n"
+        "MEMORY: Thinks that Leela sounds like an aunt.\nEND"
+    ]
+    assert reader.ok("POST", "/memories/consolidation")["accepted"] == 1
+    sarvam.chat = [says(Leela=1, Ravi=2)]
+    assert refresh(reader) == "found"
+    (link,) = reader.ok("GET", "/connections")
+    assert "aunt" in link["note"]
+    reader.ok("POST", f"/connections/{link['id']}/dismissal")
+    gone = f"/memories/{link['memory_id']}" if way == "memory" else f"/events/{said['event_id']}"
+    reader.ok("DELETE", gone)
+    (row,) = sql("select * from connections where reader_id = %s", reader.id)
+    assert (row["status"], row["note"], row["memory_id"]) == ("dismissed", None, None)
+    sql("update connection_checks set checked_at = now() - interval '2 days', state = 'x'"
+        " where reader_id = %s", reader.id)  # fmt: skip
+    assert refresh(reader) == "none"
+    assert reader.ok("GET", "/connections") == []
+    # A deletion of the history still takes everything.
+    reader.ok("DELETE", "/history")
+    assert sql("select 1 from connections where reader_id = %s", reader.id) == []
 
 
 def test_the_same_side_is_said_as_the_same(reader: Reader, sarvam: FakeSarvam) -> None:

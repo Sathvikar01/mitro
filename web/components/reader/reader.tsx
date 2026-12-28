@@ -14,22 +14,22 @@ import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import useSWR, { useSWRConfig } from "swr";
 
-import { AskIcon, BackIcon, CloseIcon, DownIcon, FocusIcon } from "@/components/icons";
+import { AskIcon, BackIcon, CloseIcon, DownIcon, FocusIcon, JournalIcon } from "@/components/icons";
 import { Loading, Problem } from "@/components/loading";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { messageOf, send } from "@/lib/api";
 import { focusOn } from "@/lib/focus";
 import { languageOf } from "@/lib/languages";
-import { useMedia } from "@/lib/stored";
-import { type Mark, percentRead, toMark } from "@/lib/text";
+import { useMedia, useStored, useTab } from "@/lib/stored";
+import { readerId } from "@/lib/supabase";
+import { type Mark, percentRead, sharing, toMark } from "@/lib/text";
 import type {
   BookWithChapters,
   Chapter,
   ChapterRef,
   Citation,
   Highlight,
-  History,
   PastQuestion,
   PickedText,
   Today,
@@ -40,6 +40,7 @@ import { useReading } from "@/lib/use-reading";
 import { AnswerView } from "./answer-view";
 import { ChapterText } from "./chapter-text";
 import { Companion, type Preset } from "./companion";
+import { BookJournal } from "./book-journal";
 import { Contents } from "./contents";
 import { Margin, type Note } from "./margin";
 import { NoteEditor } from "./note-editor";
@@ -48,7 +49,15 @@ import { type SelectionAction, SelectionBar } from "./selection-bar";
 import { TextSettings, useReadingPage } from "./text-settings";
 
 type Panel =
-  | { type: "ask"; key: string; anchor: string; picked: PickedText | null; preset: Preset | null }
+  | {
+      type: "ask";
+      key: string;
+      anchor: string;
+      /** The last marked passage, or the one that the reader was at. */
+      seq: number;
+      picked: PickedText | null;
+      preset: Preset | null;
+    }
   | { type: "note"; key: string; anchor: string; highlightId: string }
   | { type: "past"; key: string; anchor: string };
 
@@ -60,16 +69,20 @@ const READ_LINE = 0.5; // The last passage that starts above this line is the cu
 export function Reader({
   book,
   at,
+  again,
   onReady,
 }: {
   book: BookWithChapters;
   at: number | null;
+  /** The reader starts a finished book from its first page. */
+  again: boolean;
   /** The first chapter, or the reason why it is not here, is on the page. */
   onReady: () => void;
 }) {
-  const { sessionId, saving, place, moveTo } = useReading(book);
+  const [quiet, setQuiet] = useTab(`mitro:without-memory:${readerId()}:${book.id}`);
+  const { sessionId, saving, place, moveTo } = useReading(book, quiet);
   const [target, setTarget] = useState<Target>({
-    seq: at ?? book.current_seq ?? 1,
+    seq: at ?? (again ? 1 : book.current_seq) ?? 1,
     flash: at !== null,
   });
   // The place to keep while the reader only looks at a quotation from a link.
@@ -83,8 +96,11 @@ export function Reader({
   const [desk] = useState(() => document.createElement("div"));
   // The answer that is open in the panel with this key.
   const [open, setOpen] = useState<{ panel: string; answer: string | null } | null>(null);
+  // "Only up to here", for a reader who went back in this book. The device keeps the choice.
+  const [onlyHere, setOnlyHere] = useStored(`mitro:only-here:${readerId()}:${book.id}`, 0);
   const { cache, mutate: keep } = useSWRConfig();
   const [contentsOpen, setContentsOpen] = useState(false);
+  const [journalOpen, setJournalOpen] = useState(false);
   const text = useRef<HTMLDivElement>(null);
   const here = useRef<{ id: string; seq: number } | null>(null);
   const page = useReadingPage();
@@ -106,9 +122,11 @@ export function Reader({
     revalidateIfStale: false,
   });
   const { data: highlights, mutate: setHighlights } = useSWR<Highlight[]>(
-    `/books/${book.id}/highlights`,
+    `/books/${book.id}/highlights?chapter=${ordinal}`,
   );
-  const { data: history, mutate: refreshHistory } = useSWR<History>("/history");
+  const { data: questions, mutate: refreshQuestions } = useSWR<PastQuestion[]>(
+    `/books/${book.id}/questions?chapter=${ordinal}`,
+  );
   // The plan is an extra. Without it, the page is complete.
   const { data: today } = useSWR<Today>(todayPath(book.id), { shouldRetryOnError: false });
   const stopAfter = today?.plan?.book_id === book.id ? today.plan.to_seq : null;
@@ -141,6 +159,16 @@ export function Reader({
       });
     }
   }, [chapter, target]);
+
+  // A new start moves the place, and nothing else: the notes, the history and the end stay. Then the
+  // address is the one of the book, so that a reload does not start again.
+  const restart = useRef(again);
+  useEffect(() => {
+    if (!restart.current || !sessionId || !passages.length) return;
+    restart.current = false;
+    moveTo((here.current ?? passages[0]).id, "jump");
+    window.history.replaceState(null, "", window.location.pathname);
+  }, [sessionId, passages, moveTo]);
 
   // Save the place while the reader scrolls. Opening a page is not reading, so the scroll that
   // the app itself made does not count.
@@ -279,7 +307,7 @@ export function Reader({
     }
   }
 
-  const goToCitation = (citation: Citation) => {
+  const goToCitation = (citation: Pick<Citation, "seq">) => {
     if (!hasMargin) setPanel(null);
     goTo(citation.seq);
   };
@@ -308,7 +336,6 @@ export function Reader({
       return [];
     } finally {
       void setHighlights();
-      void refreshHistory();
     }
   }
 
@@ -322,14 +349,17 @@ export function Reader({
       if (first) setPanel({ type: "note", key: first.id, anchor, highlightId: first.id });
     } else {
       const preset = action === "ask" ? null : action;
-      setPanel({ type: "ask", key: crypto.randomUUID(), anchor, picked, preset });
+      const last = passages.find((p) => p.id === picked.selections.at(-1)!.passage_id);
+      const seq = last?.seq ?? 1;
+      setPanel({ type: "ask", key: crypto.randomUUID(), anchor, seq, picked, preset });
     }
   }
 
   const askHere = () => {
-    const anchor = here.current?.id ?? passages[0]?.id;
-    if (anchor)
-      setPanel({ type: "ask", key: crypto.randomUUID(), anchor, picked: null, preset: null });
+    const at = here.current ?? passages[0];
+    if (!at) return;
+    const key = crypto.randomUUID();
+    setPanel({ type: "ask", key, anchor: at.id, seq: at.seq, picked: null, preset: null });
   };
 
   const readOnHere = () => {
@@ -346,11 +376,12 @@ export function Reader({
     try {
       await send("PATCH", `/highlights/${highlight.id}`, { body: { note, session_id: sessionId } });
       await setHighlights();
-      void refreshHistory();
       // The reader can open something else while the note is saved. Close only this note.
       setPanel((now) => (now?.type === "note" && now.highlightId === highlight.id ? null : now));
+      return true;
     } catch (problem) {
       toast.error(`The note is not saved. ${messageOf(problem)}`);
+      return false;
     }
   }
 
@@ -363,7 +394,6 @@ export function Reader({
       toast.error(messageOf(problem));
     }
     await setHighlights();
-    void refreshHistory();
   }
 
   const marks = useMemo(() => {
@@ -385,16 +415,13 @@ export function Reader({
   }, [highlights, panel]);
 
   const past = useMemo(() => {
-    const inChapter = new Set(passages.map((p) => p.id));
     const map = new Map<string, PastQuestion[]>();
-    for (const item of history?.questions ?? []) {
+    for (const item of questions ?? []) {
       const anchor = item.explanation?.citations[0]?.passage_id;
-      if (item.book_id === book.id && anchor && inChapter.has(anchor)) {
-        map.set(anchor, [...(map.get(anchor) ?? []), item]);
-      }
+      if (anchor) map.set(anchor, [...(map.get(anchor) ?? []), item]);
     }
     return map;
-  }, [history, passages, book.id]);
+  }, [questions]);
   const asked = useMemo(() => new Map([...past].map(([id, items]) => [id, items.length])), [past]);
 
   const openMark = useCallback(
@@ -413,9 +440,15 @@ export function Reader({
   if (error && !chapter) return <Problem message={messageOf(error)} onRetry={() => retry()} />;
 
   const furthest = place.furthest_seq ?? 1;
-  const ahead = (place.current_seq ?? 1) > furthest;
   const nextChapter = book.chapters.find((c) => c.ordinal === ordinal + 1);
   const current = book.chapters.find((c) => c.ordinal === ordinal)!;
+  // The place of an open question goes on with the reader, but marked words keep theirs.
+  const askedAt = (asking: Extract<Panel, { type: "ask" }>) =>
+    asking.picked || kept !== null ? asking.seq : (place.current_seq ?? asking.seq);
+  // The saved place comes a moment after a jump back. The chapter on the page is a limit too.
+  const readingAt = Math.min(place.current_seq ?? 1, current.last_seq);
+  const isLater = ({ question }: PastQuestion) =>
+    onlyHere === 1 && question.furthest_seq > readingAt;
 
   const panelContent = () => {
     if (!panel) return null;
@@ -424,7 +457,13 @@ export function Reader({
       return (
         <div className="space-y-8 p-6">
           {past.get(panel.anchor)?.map((item) => (
-            <PastAnswer key={item.event_id} item={item} onCitation={goToCitation} open />
+            <PastAnswer
+              key={item.event_id}
+              item={item}
+              later={isLater(item)}
+              onCitation={goToCitation}
+              open
+            />
           ))}
         </div>
       );
@@ -435,6 +474,11 @@ export function Reader({
         <NoteEditor
           key={panel.key}
           highlight={highlight}
+          keepFor={quiet ? null : { book: book.title, chapter: current.title }}
+          sharing={sharing(marks.get(highlight.passage_id) ?? [], toMark(highlight)).flatMap(
+            ({ id }) => highlights?.find((h) => h.id === id) ?? [],
+          )}
+          onPick={openMark}
           onSave={(note) => saveNote(highlight, note)}
           onDelete={() => deleteHighlight(highlight)}
           onClose={() => setPanel(null)}
@@ -476,7 +520,7 @@ export function Reader({
         notes.push({
           key: item.event_id,
           passageId,
-          content: <PastAnswer item={item} onCitation={goToCitation} />,
+          content: <PastAnswer item={item} later={isLater(item)} onCitation={goToCitation} />,
         });
       }
     }
@@ -524,6 +568,15 @@ export function Reader({
         >
           <FocusIcon />
         </Button>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="text-current"
+          aria-label="Journal of this book"
+          onClick={() => setJournalOpen(true)}
+        >
+          <JournalIcon />
+        </Button>
         <TextSettings />
         <Button className="ml-1 hidden sm:inline-flex" onClick={askHere}>
           <AskIcon />
@@ -535,6 +588,16 @@ export function Reader({
             style={{ scale: `${percentRead(furthest, book.passage_count) / 100} 1` }}
           />
         </span>
+        {quiet && (
+          <button
+            type="button"
+            onClick={() => setJournalOpen(true)}
+            className="bg-wash hover:bg-aqua text-small absolute inset-x-0 top-full flex min-h-9 items-center justify-center gap-2 px-4 transition-colors"
+          >
+            <span className="font-medium">Without memory</span>
+            <span className="underline underline-offset-4">Change</span>
+          </button>
+        )}
       </header>
       {focus && (
         <Button
@@ -563,7 +626,8 @@ export function Reader({
           {kept !== null && (
             <div
               role="status"
-              className="bg-wash rise sticky top-18 z-20 mx-auto mb-8 flex max-w-[36rem] flex-wrap items-center gap-x-5 rounded-lg px-5 py-2"
+              data-lower={quiet || undefined}
+              className="bg-wash rise sticky top-18 z-20 mx-auto mb-8 flex max-w-[36rem] flex-wrap items-center gap-x-5 rounded-lg px-5 py-2 data-lower:top-28"
             >
               <span>Your place in the book is kept.</span>
               <button
@@ -603,6 +667,7 @@ export function Reader({
                   bookId={book.id}
                   passageId={passages.at(-1)!.id}
                   sessionId={sessionId}
+                  keepFor={quiet ? null : { book: book.title, chapter: current.title }}
                 />
                 <div className="mt-10">
                   {nextChapter ? (
@@ -616,7 +681,11 @@ export function Reader({
                   ) : (
                     <EndOfBook
                       done={place.completed_at !== null}
-                      onDone={() => moveTo(passages.at(-1)!.id, "read")}
+                      onDone={() => {
+                        setKept(null);
+                        // The reader says it. A long "read" step counts as a jump to the server.
+                        moveTo(passages.at(-1)!.id, "marked_read");
+                      }}
                     />
                   )}
                 </div>
@@ -637,17 +706,18 @@ export function Reader({
             sessionId={sessionId}
             picked={panel.picked}
             preset={panel.preset}
-            boundary={
-              ahead && !panel.picked
-                ? {
-                    chapter: chapterOf(book, furthest).title,
-                    onRead: markRead,
-                  }
-                : null
-            }
+            reach={{
+              seq: askedAt(panel),
+              furthest,
+              here: chapterOf(book, askedAt(panel)).title,
+              read: furthest < book.passage_count ? chapterOf(book, furthest).title : null,
+              only: onlyHere === 1,
+              onOnly: (only) => setOnlyHere(only ? 1 : 0),
+              onRead: markRead,
+            }}
             onAnswer={(answer) => {
               setOpen({ panel: panel.key, answer });
-              if (answer) void refreshHistory();
+              if (answer) void refreshQuestions();
             }}
             onCitation={goToCitation}
             onClose={() => setPanel(null)}
@@ -664,6 +734,27 @@ export function Reader({
         onOpenChange={setContentsOpen}
         onChapter={(next) => openChapter(next, "jump")}
         onPassage={(seq) => goTo(seq)}
+      />
+      <BookJournal
+        book={book}
+        side={tablet ? "right" : "bottom"}
+        open={journalOpen}
+        onOpenChange={setJournalOpen}
+        quiet={quiet}
+        onQuiet={setQuiet}
+        sessionId={sessionId}
+        limit={
+          onlyHere === 1 && readingAt < furthest
+            ? { here: book.id, up_to_seq: String(place.current_seq ?? 1) }
+            : null
+        }
+        onPassage={(seq) => {
+          setJournalOpen(false);
+          if (!hasMargin) setPanel(null);
+          // The reader only looks at the passage, and can go back to the line of this moment.
+          setKept(kept ?? place.current_seq ?? target.seq);
+          goTo(seq);
+        }}
       />
 
       <AskPill hidden={focus} onClick={askHere} />
@@ -746,16 +837,33 @@ function EndOfBook({ done, onDone }: { done: boolean; onDone: () => void }) {
 
 function PastAnswer({
   item,
+  later,
   onCitation,
   open: startOpen = false,
 }: {
   item: PastQuestion;
+  /** The answer uses pages after this place, and the reader wants to stay "only up to here". */
+  later: boolean;
   onCitation: (citation: Citation) => void;
   open?: boolean;
 }) {
   const [open, setOpen] = useState(startOpen);
+  const [revealed, setRevealed] = useState(false);
   const { question, explanation, explanation_event_id } = item;
   if (!explanation || !explanation_event_id) return null;
+  if (later && !revealed) {
+    return (
+      <div>
+        <p className="text-soft text-small">
+          You asked something here later in your reading. The question and the answer can tell what
+          comes next.
+        </p>
+        <button type="button" onClick={() => setRevealed(true)} className="link tap mt-1">
+          Show it
+        </button>
+      </div>
+    );
+  }
   if (!open) {
     return (
       <button type="button" onClick={() => setOpen(true)} className="group w-full text-left">

@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 
-import { byDay, journal, lasted } from "./journal";
+import { byDay, historyPath, journal, lasted } from "./journal";
 import type { History, ReadingSession } from "./types";
 
 const session = (id: string, started_at: string, ended_at: string | null) =>
@@ -12,25 +12,39 @@ const history = {
   reflections: [{ event_id: "r1", created_at: "2026-12-25T06:00:00Z" }],
   preferences: [
     { event_id: "p1", created_at: "2026-12-25T07:00:00Z", payload: { preference: "in_own_words" } },
-    {
-      event_id: "p2",
-      created_at: "2026-12-25T07:01:00Z",
-      payload: { preference: "answer_language" },
-    },
   ],
   highlights: [{ id: "h1", created_at: "2026-12-24T05:10:00Z" }],
 } as unknown as History;
 
 it("puts all records in one list, newest first, grouped by day", () => {
-  const days = byDay(journal(history, "all"));
+  const days = byDay(journal([history]));
   expect(days.map((d) => d.entries.map((e) => e.id))).toEqual([
     ["p1", "r1", "q1"],
     ["h1", "s1"],
   ]);
 });
 
-it("shows only the chosen type", () => {
-  expect(journal(history, "highlight").map((e) => e.id)).toEqual(["h1"]);
+it("puts an older page below, and joins the entries of one day", () => {
+  const older = {
+    sessions: [session("s0", "2026-12-24T04:00:00Z", null)],
+    questions: [],
+    reflections: [],
+    preferences: [],
+    highlights: [],
+  } as unknown as History;
+  const days = byDay(journal([history, older]));
+  expect(days.map((d) => d.entries.map((e) => e.id))).toEqual([
+    ["p1", "r1", "q1"],
+    ["h1", "s1", "s0"],
+  ]);
+});
+
+it("asks the server for one type and for the page after a mark", () => {
+  expect(historyPath("all")).toBe("/history");
+  expect(historyPath("highlight", { before: "2026-12-24T05:10:00+00:00_h1" })).toBe(
+    "/history?type=highlight&before=2026-12-24T05%3A10%3A00%2B00%3A00_h1",
+  );
+  expect(historyPath("note", { limit: 3 })).toBe("/history?type=note&limit=3");
 });
 
 it("uses the last activity for a session without an end", () => {

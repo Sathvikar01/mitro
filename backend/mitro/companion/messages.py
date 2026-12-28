@@ -11,7 +11,6 @@ from uuid import UUID
 
 from mitro.companion.assembly import line_at, place_and_time, spoken_title
 from mitro.companion.briefing import Day, facts_of
-from mitro.companion.plan import WORDS_PER_MINUTE
 from mitro.companion.settings import get_settings, week
 from mitro.db import Connection
 from mitro.languages import texts
@@ -32,8 +31,11 @@ _MARKED = texts("marked")
 
 _ALMOST = texts("almost")
 _ALMOST_ALL = texts("almost_all")
-ALMOST_WORDS = 10 * WORDS_PER_MINUTE
-SHORT_CHAPTER = 5 * WORDS_PER_MINUTE  # The end of such a chapter is always near. That is no news.
+ALMOST_MINUTES = 10
+# Marked words of a session without memory do not come back in a message.
+_MAY_RETURN = """not exists (select 1 from reader_events e where e.reader_id = h.reader_id
+  and e.without_memory and e.payload ->> 'highlight_id' = h.id::text)"""
+SHORT_CHAPTER = 5  # Minutes. The end of such a chapter is always near. That is no news.
 ALMOST_REST = 3  # Days between two such messages.
 _THEN = texts("then")
 _NOTE = texts("note")
@@ -105,7 +107,8 @@ async def _almost(conn: Connection, day: Day, app_url: str) -> Message | None:
     """The end of the chapter is near. It is told once for each chapter."""
     facts, language, book_id = await facts_of(conn, day), day.language, day.book["id"]
     left, whole = facts.words_left, facts.chapter_words
-    near = 0 < left <= ALMOST_WORDS and 2 * left <= whole and whole > SHORT_CHAPTER
+    near = 0 < left <= ALMOST_MINUTES * facts.pace and 2 * left <= whole
+    near = near and whole > SHORT_CHAPTER * facts.pace
     # After a jump, the end of the chapter is near on the page, but not for the reader.
     if not near or facts.seq > facts.furthest:
         return None
@@ -116,7 +119,7 @@ async def _almost(conn: Connection, day: Day, app_url: str) -> Message | None:
     if language == "en" and not chapter.lower().startswith("chapter"):
         chapter = f"the chapter {chapter}"
     wording = _ALMOST_ALL if facts.chapter == facts.chapters else _ALMOST
-    minutes = max(2, round(left / WORDS_PER_MINUTE))
+    minutes = max(2, round(left / facts.pace))
     text = wording[language].format(minutes=minutes, chapter=chapter, title=facts.title)
     buttons = [open_button(app_url, language, book_id), story_button(language, book_id)]
     return Message("almost", about, text, buttons, book_id)
@@ -134,7 +137,8 @@ async def _old_highlight(conn: Connection, day: Day, app_url: str) -> Message | 
             " from highlights h join books b on b.id = h.book_id"
             " join passages p on p.id = h.passage_id"
             " join reading_progress r on r.reader_id = h.reader_id and r.book_id = h.book_id"
-            " where h.reader_id = %s and h.created_at <= now() - interval '21 days'"
+            f" where h.reader_id = %s and {_MAY_RETURN} and h.created_at <= now()"
+            "  - interval '21 days'"
             " and (h.book_id = %s or r.completed_at is not null)"
             " and trim(h.quote) <> '' and not exists (select 1 from deliveries d"
             "  where d.reader_id = h.reader_id and d.kind = 'highlight'"
@@ -195,7 +199,8 @@ async def _weekly(
     marked = await (
         await conn.execute(
             "select h.quote, b.title from highlights h join books b on b.id = h.book_id"
-            " where h.reader_id = %s and h.created_at > now() - interval '7 days'"
+            f" where h.reader_id = %s and {_MAY_RETURN}"
+            " and h.created_at > now() - interval '7 days'"
             " order by h.created_at desc limit 1",
             (reader_id,),
         )

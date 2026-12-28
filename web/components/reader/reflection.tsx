@@ -1,17 +1,24 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { mutate } from "swr";
 
+import { KeepWords } from "@/components/keep-words";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { messageOf, send } from "@/lib/api";
 import { RetryKey } from "@/lib/retry-key";
 
 /** The reader's own words. They are stored as the reader's statement, never as Mitro's. */
-export function Reflection(props: { bookId: string; passageId: string; sessionId: string | null }) {
+export function Reflection(props: {
+  bookId: string;
+  passageId: string;
+  sessionId: string | null;
+  /** Where the words stand. Null while the reader reads without memory. */
+  keepFor: { book: string; chapter: string } | null;
+}) {
   const [text, setText] = useState("");
   const [state, setState] = useState<"writing" | "saving" | "saved">("writing");
+  const [event, setEvent] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
   const keys = useRef(new RetryKey());
 
@@ -20,7 +27,7 @@ export function Reflection(props: { bookId: string; passageId: string; sessionId
     setProblem(null);
     const statement = { event_type: "REFLECTION_RECORDED", text: text.trim() };
     try {
-      await send("POST", "/statements", {
+      const { event_id } = await send<{ event_id: string }>("POST", "/statements", {
         body: {
           statement,
           book_id: props.bookId,
@@ -29,8 +36,8 @@ export function Reflection(props: { bookId: string; passageId: string; sessionId
           idempotency_key: keys.current.for(statement),
         },
       });
+      setEvent(event_id);
       setState("saved");
-      void mutate("/history");
     } catch (error) {
       setProblem(messageOf(error));
       setState("writing");
@@ -39,9 +46,14 @@ export function Reflection(props: { bookId: string; passageId: string; sessionId
 
   if (state === "saved") {
     return (
-      <p role="status" className="rise text-lead">
-        Your reflection is saved. You can find it in History.
-      </p>
+      <div className="rise">
+        <p role="status" className="text-lead mb-4">
+          Your reflection is saved. You can find it in History.
+        </p>
+        {props.keepFor && (
+          <KeepWords source={{ event_id: event }} words={text} {...props.keepFor} />
+        )}
+      </div>
     );
   }
   return (

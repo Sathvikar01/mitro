@@ -13,6 +13,13 @@ export class ApiError extends Error {
   }
 }
 
+// The open book is read without memory. Each request says it, because the session on the server can
+// fail to start, and the words of the reader must stay out of the memory then too.
+let withoutMemory = false;
+export const readWithoutMemory = (on: boolean) => {
+  withoutMemory = on;
+};
+
 type Options = { body?: unknown; form?: FormData; keepalive?: boolean };
 
 async function call(method: string, path: string, options: Options = {}): Promise<Response> {
@@ -25,6 +32,7 @@ async function call(method: string, path: string, options: Options = {}): Promis
       signal: AbortSignal.timeout(LONGEST_WAIT),
       headers: {
         ...(token && { authorization: `Bearer ${token}` }),
+        ...(withoutMemory && { "x-mitro-memory": "off" }),
         ...(options.body !== undefined && { "content-type": "application/json" }),
       },
       body: options.form ?? (options.body !== undefined ? JSON.stringify(options.body) : undefined),
@@ -50,6 +58,11 @@ export const get = <T>(path: string) => send<T>("GET", path);
 
 export async function getAudio(path: string): Promise<Blob> {
   return (await call("POST", path)).blob();
+}
+
+/** A file that the server makes from the choices of the reader. */
+export async function getFile(path: string, body: unknown): Promise<Blob> {
+  return (await call("POST", path, { body })).blob();
 }
 
 export const messageOf = (error: unknown) =>

@@ -17,6 +17,10 @@ from mitro.memory.gate import Draft, Kind, Rejected, check_safe
 
 SCHEMA_VERSION = 1
 MAX_EVIDENCE = 40
+# The page shows the same limits before the reader pins a wish (web/lib/pins.ts).
+_HIDES = ("memory_link_hides", ", created_at")
+MAX_PINS = 3
+MAX_PIN_CHARS = 600
 
 
 async def lock(conn: Connection, reader_id: UUID) -> None:
@@ -36,24 +40,32 @@ async def add(
     book_id: UUID | None,
     vector: str | None,
     supersedes: UUID | None = None,
+    typed: bool = False,
 ) -> UUID:
     if supersedes:
         await _close(conn, reader_id, supersedes, "superseded")
     row = await (
         await conn.execute(
             "insert into memories (reader_id, kind, text, event_ids, book_id, supersedes_id,"
-            " schema_version, embedding) values (%s, %s, %s, %s, %s, %s, %s,"
-            " %s::extensions.vector) returning id",
-            (
-                reader_id,
-                kind,
-                text,
-                list(dict.fromkeys(event_ids)),
-                book_id,
-                supersedes,
-                SCHEMA_VERSION,
-                vector,
-            ),
+            " schema_version, embedding, typed) values (%(reader)s, %(kind)s, %(text)s, %(events)s,"
+            " %(book)s, %(older)s, %(schema)s, %(vector)s::extensions.vector,"
+            # A wish that the reader typed is a wish in each later version too. A saved thought is
+            # not: the next version has other words.
+            " %(typed)s or exists (select 1 from reader_events e where e.reader_id = %(reader)s"
+            "   and e.event_id = any(%(events)s) and e.event_type = 'PREFERENCE_STATED')"
+            " or exists (select 1 from memories o where o.id = %(older)s"
+            "   and o.reader_id = %(reader)s and o.typed and o.kind = 'preference')) returning id",
+            {
+                "reader": reader_id,
+                "kind": kind,
+                "text": text,
+                "events": list(dict.fromkeys(event_ids)),
+                "book": book_id,
+                "older": supersedes,
+                "schema": SCHEMA_VERSION,
+                "vector": vector,
+                "typed": typed,
+            },
         )
     ).fetchone()
     assert row is not None
@@ -69,7 +81,7 @@ async def apply(
         await _close(conn, reader_id, draft.target.id, "retracted")
         return draft.target.id
     # A new version keeps the older evidence, also when the two contradict each other.
-    older = draft.target.event_ids if draft.target else []
+    older = await _sources(conn, reader_id, draft.target.id) if draft.target else []
     event_ids = [*(e.event_id for e in draft.evidence), *older]
     return await add(
         conn,
@@ -77,10 +89,49 @@ async def apply(
         kind=draft.kind,
         text=draft.text,
         event_ids=event_ids[:MAX_EVIDENCE],
-        book_id=None if draft.kind == "preference" else book_id,
+        book_id=draft.evidence[0].counts_in if draft.kind == "preference" else book_id,
         vector=vector,
         supersedes=draft.target.id if draft.target else None,
     )
+
+
+async def support(
+    conn: Connection, reader_id: UUID, memory_id: UUID, event_ids: Iterable[UUID]
+) -> int:
+    """Link statements that say the same as a memory in use. Return the number of new links.
+
+    The memory does not become more certain by it, and its words do not change.
+    """
+    result = await conn.execute(
+        "insert into memory_support (memory_id, event_id, reader_id)"
+        " select m.id, s.event_id, m.reader_id from memories m"
+        " cross join unnest(%(events)s::uuid[]) with ordinality as s (event_id, place)"
+        " where m.id = %(memory)s and m.reader_id = %(reader)s and m.status = 'active'"
+        "  and s.event_id <> all(m.event_ids) and not exists (select 1 from memory_support o"
+        "    where o.memory_id = m.id and o.event_id = s.event_id)"
+        "  order by s.place limit greatest(0, %(most)s"
+        "    - (select cardinality(event_ids) from memories where id = %(memory)s)"
+        "    - (select count(*) from memory_support where memory_id = %(memory)s))",
+        {
+            "events": list(dict.fromkeys(event_ids)),
+            "memory": memory_id,
+            "reader": reader_id,
+            "most": MAX_EVIDENCE,
+        },
+    )
+    return result.rowcount
+
+
+async def _sources(conn: Connection, reader_id: UUID, memory_id: UUID) -> list[UUID]:
+    row = await (
+        await conn.execute(
+            "select event_ids || array(select s.event_id from memory_support s"
+            "   where s.memory_id = m.id order by s.created_at, s.event_id) as ids"
+            " from memories m where m.id = %s and m.reader_id = %s",
+            (memory_id, reader_id),
+        )
+    ).fetchone()
+    return row["ids"] if row else []
 
 
 async def correct(
@@ -100,14 +151,7 @@ async def correct(
         if row and done["payload"] == {"memory_id": str(memory_id), "text": text}:
             return row["id"]
         raise ApiError(409, "idempotency_conflict", "This action was already saved differently.")
-    try:
-        check_safe(text)
-    except Rejected as error:
-        raise ApiError(
-            422,
-            "not_a_memory",
-            "Mitro can only remember something about you and your reading, not an instruction.",
-        ) from error
+    refuse_orders(text)
     old = await _get(conn, reader_id, await _newest(conn, reader_id, memory_id))
     event, _ = await events.record(
         conn,
@@ -118,7 +162,7 @@ async def correct(
         # The correction keeps the place of the old evidence, so the spoiler limit stays.
         passage_id=old["passage_id"],
     )
-    return await _or_conflict(
+    made = await _or_conflict(
         add(
             conn,
             reader_id,
@@ -130,6 +174,139 @@ async def correct(
             supersedes=old["id"],
         )
     )
+    await _keep_pin(conn, reader_id, old["id"], made, text)
+    await _keep_links(conn, reader_id, old["id"], made)
+    return made
+
+
+def refuse_orders(text: str) -> None:
+    try:
+        check_safe(text)
+    except Rejected as error:
+        raise ApiError(
+            422,
+            "not_a_memory",
+            "Mitro can only remember something about you and your reading, not an instruction.",
+        ) from error
+
+
+async def find_words(
+    conn: Connection, reader_id: UUID, event_id: UUID | None, highlight_id: UUID | None
+) -> dict[str, Any]:
+    """The note or the reflection that the reader wants to keep. A highlight gives its last note."""
+    row = await (
+        await conn.execute(
+            "select e.event_id, e.book_id, e.without_memory, e.payload ->> 'highlight_id' as mark,"
+            " coalesce(e.payload ->> 'text', e.payload ->> 'note') as words from reader_events e"
+            " where e.reader_id = %(reader)s and e.author = 'reader' and e.book_id is not null"
+            " and (e.event_type = 'REFLECTION_RECORDED' and e.event_id = %(event)s"
+            "  or e.event_type = 'ANNOTATION_CREATED' and exists (select 1 from highlights h"
+            "   where h.id = %(mark)s and h.reader_id = e.reader_id"
+            "   and h.id::text = e.payload ->> 'highlight_id' and h.note = e.payload ->> 'note'))"
+            " order by e.created_at desc limit 1",
+            {"reader": reader_id, "event": event_id, "mark": highlight_id},
+        )
+    ).fetchone()
+    if row is None:
+        raise not_found("This note")
+    if row["without_memory"]:
+        raise ApiError(
+            409, "without_memory", "You wrote this without memory, so Mitro does not keep it."
+        )
+    return row
+
+
+async def keep(
+    conn: Connection, reader_id: UUID, source: dict[str, Any], text: str, vector: str | None
+) -> UUID:
+    """Save the reader's words about a book as they are. The same words again change nothing.
+
+    When a run already made its own sentence from these words, and only from them, the words of the
+    reader take the place of it.
+    """
+    await lock(conn, reader_id)
+    event_id: UUID = source["event_id"]
+    known = await (
+        await conn.execute(
+            "select m.id, m.text, m.status, m.typed from memories m"
+            " where m.reader_id = %(reader)s and m.kind <> 'preference'"
+            " and m.status <> 'superseded'"
+            " and m.event_ids && array(select e.event_id from reader_events e"
+            "   where e.reader_id = %(reader)s and (e.event_id = %(event)s"
+            "    or e.payload ->> 'highlight_id' = %(mark)s))"
+            " and not exists (select 1 from reader_events o where o.event_id = any(m.event_ids)"
+            "   and o.event_id <> %(event)s"
+            "   and (%(mark)s::text is null"
+            "    or o.payload ->> 'highlight_id' is distinct from %(mark)s))",
+            {"reader": reader_id, "event": event_id, "mark": source["mark"]},
+        )
+    ).fetchall()
+    for same in known:
+        if same["typed"] and same["text"] == text:
+            if same["status"] == "retracted":
+                await restore(conn, reader_id, same["id"])
+            return same["id"]
+    active = [m["id"] for m in known if m["status"] == "active"]
+    made = await _or_conflict(
+        add(
+            conn,
+            reader_id,
+            kind="semantic",
+            text=text,
+            event_ids=[event_id],
+            book_id=source["book_id"],
+            vector=vector,
+            supersedes=active[0] if len(active) == 1 else None,
+            typed=True,
+        )
+    )
+    # No run reads the words again. An older checkpoint without names keeps its meaning.
+    await conn.execute(
+        "insert into memory_checkpoints as c (event_id, reader_id, memory_ids)"
+        " values (%(event)s, %(reader)s, array[%(memory)s::uuid]) on conflict (event_id)"
+        " do update set memory_ids = c.memory_ids || excluded.memory_ids",
+        {"event": event_id, "reader": reader_id, "memory": made},
+    )
+    return made
+
+
+async def widen(conn: Connection, reader_id: UUID, memory_id: UUID) -> UUID:
+    """Let a wish for one book count in every book. Only the reader can do this."""
+    await lock(conn, reader_id)
+    memory_id = await _newest(conn, reader_id, memory_id)
+    row = await (
+        await conn.execute(
+            "select m.kind, m.text, m.book_id, m.event_ids, m.embedding::text as vector,"
+            " (select o.id from memories o where o.reader_id = m.reader_id and o.status = 'active'"
+            "   and o.kind = 'preference' and o.book_id is null"
+            "   and lower(o.text) = lower(m.text) limit 1) as same"
+            " from memories m where m.id = %s and m.reader_id = %s and m.status = 'active'",
+            (memory_id, reader_id),
+        )
+    ).fetchone()
+    if row is None:
+        await _get(conn, reader_id, memory_id)
+        raise _changed()
+    if row["kind"] != "preference":
+        raise ApiError(422, "not_a_wish", "Only a wish about the answers can count in every book.")
+    if row["same"]:  # It counts there already. Then the one for this book is not needed.
+        if row["same"] != memory_id:
+            await _or_conflict(_close(conn, reader_id, memory_id, "retracted"))
+        return row["same"]
+    made = await _or_conflict(
+        add(
+            conn,
+            reader_id,
+            kind="preference",
+            text=row["text"],
+            event_ids=row["event_ids"],
+            book_id=None,
+            vector=row["vector"],
+            supersedes=memory_id,
+        )
+    )
+    await _keep_pin(conn, reader_id, memory_id, made, row["text"])
+    return made
 
 
 async def retract(conn: Connection, reader_id: UUID, memory_id: UUID) -> None:
@@ -139,6 +316,21 @@ async def retract(conn: Connection, reader_id: UUID, memory_id: UUID) -> None:
     if (await _get(conn, reader_id, memory_id))["status"] == "retracted":
         return
     await _or_conflict(_close(conn, reader_id, memory_id, "retracted"))
+
+
+async def restore(conn: Connection, reader_id: UUID, memory_id: UUID) -> None:
+    """Use a withdrawn memory again. A version that a newer one replaced stays closed."""
+    await lock(conn, reader_id)
+    memory_id = await _newest(conn, reader_id, memory_id, "retracted")
+    if (await _get(conn, reader_id, memory_id))["status"] == "active":
+        return
+    result = await conn.execute(
+        "update memories set status = 'active', updated_at = clock_timestamp()"
+        " where id = %s and reader_id = %s and status = 'retracted'",
+        (memory_id, reader_id),
+    )
+    if result.rowcount != 1:
+        raise _changed()
 
 
 async def forget(
@@ -206,7 +398,9 @@ async def _close(conn: Connection, reader_id: UUID, memory_id: UUID, status: str
         raise Rejected("stale_revision")
 
 
-async def _newest(conn: Connection, reader_id: UUID, memory_id: UUID) -> UUID:
+async def _newest(
+    conn: Connection, reader_id: UUID, memory_id: UUID, status: str = "active"
+) -> UUID:
     """The version in use, when the model replaced this one while the reader looked at it.
 
     A version that the reader wrote, for example in another window, ends the search. Then the
@@ -221,11 +415,100 @@ async def _newest(conn: Connection, reader_id: UUID, memory_id: UUID) -> UUID:
             "  join versions v on m.supersedes_id = v.id where m.reader_id = %s"
             "    and not exists (select 1 from reader_events e where e.event_id = any(m.event_ids)"
             "      and e.event_id <> all(v.event_ids) and e.event_type = 'MEMORY_CORRECTED')"
-            ") select id from versions where status = 'active'",
-            (memory_id, reader_id, reader_id),
+            ") select id from versions where status = %s",
+            (memory_id, reader_id, reader_id, status),
         )
     ).fetchone()
     return row["id"] if row else memory_id
+
+
+async def _keep_pin(conn: Connection, reader_id: UUID, old: UUID, new: UUID, text: str) -> None:
+    """The reader changed a pinned wish. Its new version keeps the place, when it fits."""
+    row = await (
+        await conn.execute(
+            "delete from memory_pins where memory_id = %s and reader_id = %s returning place",
+            (old, reader_id),
+        )
+    ).fetchone()
+    if row is None:
+        return
+    others = await pins_of(conn, reader_id)
+    check_pins([*(p["text"] for p in others), text])
+    await conn.execute(
+        "insert into memory_pins (memory_id, reader_id, place) values (%s, %s, %s)",
+        (new, reader_id, row["place"]),
+    )
+
+
+async def _keep_links(conn: Connection, reader_id: UUID, old: UUID, new: UUID) -> None:
+    """The reader corrected a page. What they linked it with stays linked, and hidden pairs hidden.
+
+    A version that a run of Mitro made gets no links: there the reader said something new.
+    """
+    for table, more in (("memory_links", ", id, relation, name, created_at"), _HIDES):
+        await conn.execute(
+            f"with gone as (delete from {table} where reader_id = %(reader)s"
+            f"  and %(old)s in (one, two) returning *), pair as (select g.*,"
+            "   case when g.one = %(old)s then g.two else g.one end as other from gone g)"
+            f" insert into {table} (reader_id, one, two{more})"
+            f" select reader_id, least(other, %(new)s), greatest(other, %(new)s){more} from pair",
+            {"reader": reader_id, "old": old, "new": new},
+        )
+
+
+async def pins_of(conn: Connection, reader_id: UUID) -> list[dict[str, Any]]:
+    """The pinned wishes that are in use, in the order of the reader."""
+    return await (
+        await conn.execute(
+            "select m.id, m.text from memory_pins i join memories m on m.id = i.memory_id"
+            " where i.reader_id = %s and m.status = 'active' order by i.place",
+            (reader_id,),
+        )
+    ).fetchall()
+
+
+def check_pins(texts: list[str]) -> None:
+    if len(texts) > MAX_PINS or sum(len(text) for text in texts) > MAX_PIN_CHARS:
+        raise ApiError(
+            422,
+            "pin_budget",
+            f"You can pin {MAX_PINS} wishes with {MAX_PIN_CHARS} characters together."
+            " Unpin one or make one shorter first.",
+        )
+
+
+async def pin(
+    conn: Connection, reader_id: UUID, memory_ids: list[UUID], before: list[UUID]
+) -> None:
+    """Set the pinned wishes and their order. `before` is the order that the reader saw.
+
+    Another device can change or delete a pinned wish in the meantime. Then nothing is written, so
+    an old page cannot bring a wish back or drop one that it does not know.
+    """
+    await lock(conn, reader_id)
+    if [p["id"] for p in await pins_of(conn, reader_id)] != before:
+        raise ApiError(409, "pins_changed", "Your pinned wishes changed a moment ago. Look again.")
+    rows = await (
+        await conn.execute(
+            "select m.id, m.text, m.kind = 'preference' and exists (select 1 from reader_events e"
+            "   where e.event_id = any(m.event_ids)"
+            "   and e.payload ->> 'preference' is distinct from 'answer_language') as wish"
+            " from memories m where m.reader_id = %s and m.id = any(%s) and m.status = 'active'",
+            (reader_id, memory_ids),
+        )
+    ).fetchall()
+    found = {row["id"]: row for row in rows}
+    if len(found) != len(memory_ids):  # Also when one stands in the list two times.
+        raise _changed()
+    if not all(row["wish"] for row in rows):
+        raise ApiError(422, "not_a_wish", "Only a wish about the answers can be pinned.")
+    check_pins([row["text"] for row in rows])
+    await conn.execute("delete from memory_pins where reader_id = %s", (reader_id,))
+    for place, memory_id in enumerate(memory_ids, start=1):
+        await conn.execute(
+            "insert into memory_pins (memory_id, reader_id, place) values (%s, %s, %s)",
+            (memory_id, reader_id, place),
+        )
 
 
 async def _get(conn: Connection, reader_id: UUID, memory_id: UUID) -> dict[str, Any]:

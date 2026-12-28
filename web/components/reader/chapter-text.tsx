@@ -3,7 +3,7 @@
 import { memo } from "react";
 
 import { AskIcon } from "@/components/icons";
-import { type Mark, segments } from "@/lib/text";
+import { type Mark, segments, sharing } from "@/lib/text";
 import type { Passage } from "@/lib/types";
 
 type Props = {
@@ -55,6 +55,11 @@ export const ChapterText = memo(function ChapterText({
   });
 });
 
+function labelOf(mark: Mark, words: string, count: number): string {
+  const label = `${mark.note ? "Your note on" : "Your highlight"}: ${words}`;
+  return count > 1 ? `${label}. ${count} highlights share these words` : label;
+}
+
 function PassageText({
   passage,
   marks,
@@ -74,7 +79,7 @@ function PassageText({
         {...(!segment.mark.pending && {
           role: "button",
           tabIndex: 0,
-          "aria-label": `${segment.mark.note ? "Your note on" : "Your highlight"}: ${segment.text}`,
+          "aria-label": labelOf(segment.mark, segment.text, sharing(marks, segment.mark).length),
           onClick: () => window.getSelection()?.isCollapsed && onMark(segment.mark!.id),
           onKeyDown: (event: React.KeyboardEvent) => {
             if (event.key !== "Enter" && event.key !== " ") return;

@@ -107,6 +107,8 @@ _LINES = re.IGNORECASE | re.MULTILINE
 class Judged:
     asks: Asks
     chosen: list[dict[str, Any]] = field(default_factory=list)
+    days: str = ""  # The search looked only at these days.
+    unclear: bool = False  # The question names a time that can be many days.
 
 
 def can_be_about_reader(text: str) -> bool:
@@ -115,9 +117,19 @@ def can_be_about_reader(text: str) -> bool:
 
 
 async def judge(
-    sarvam: SarvamClient, log: CallLog, question: str, selected: str, saved: list[dict[str, Any]]
+    sarvam: SarvamClient,
+    log: CallLog,
+    question: str,
+    selected: str,
+    saved: list[dict[str, Any]],
+    first: bool = False,
+    always: bool = False,
 ) -> Judged | None:
-    """What the question asks for, and the saved words that answer it. None: no usable reply."""
+    """What the question asks for, and the saved words that answer it. None: no usable reply.
+
+    `first`: the question asks for the first time, so the oldest words that fit are the answer.
+    `always`: the reader wants their words also when the question itself is about the book.
+    """
     parts = [f"<question>\n{inert(question)}\n</question>"]
     if selected:
         parts.append(f"<selected>\n{inert(selected)}\n</selected>")
@@ -133,7 +145,7 @@ async def judge(
     if not any(questions):
         return None
     kind = asks_for(questions, question)
-    if kind == "book":
+    if kind == "book" and not always:
         return Judged(kind)
     parts_of = {
         name.upper(): value.strip()
@@ -152,7 +164,7 @@ async def judge(
     else:
         known = {f"M{i}": row for i, row in enumerate(saved, start=1)}
         chosen = [known[ref] for ref in refs or [] if ref in known]
-    which = parts_of.get("WHICH", "").lower()
+    which = "first" if first else parts_of.get("WHICH", "").lower()
     mine = " ".join(q for q in questions if _MINE.search(q))
     if re.search(
         r"\b(?:did|have|had) i (?:\w+ )?ask|\bmy (?:\w+ ){0,2}question", mine, re.IGNORECASE

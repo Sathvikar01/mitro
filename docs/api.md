@@ -37,8 +37,9 @@ highlight of another reader gives the same 404 as one that does not exist.
 | --- | --- |
 | `POST /books/{id}/sessions` | Start a session. The browser makes `session_id` |
 | `POST /sessions/{id}/end` | End it |
+| `GET /sessions/{id}/wishes` | The wishes for only this session, newest first. None after its end |
 | `PUT /books/{id}/progress` | Save the place: `passage_id`, `movement`, `session_id`, `idempotency_key` |
-| `GET /books/{id}/highlights` | Highlights and notes |
+| `GET /books/{id}/highlights?chapter=` | Every highlight and note of one chapter. Without `chapter`: the newest 500 of the book |
 | `POST /books/{id}/highlights` | `id`, `passage_id`, `start_offset`, `end_offset`, `note` |
 | `PATCH /highlights/{id}`, `DELETE /highlights/{id}` | Change the note, or delete |
 
@@ -51,6 +52,7 @@ answers. A `read` step of more than 120 passages counts as a jump.
 | --- | --- |
 | `POST /books/{id}/transcriptions` | Form fields `audio`, `seconds`, `language`, `session_id`, `idempotency_key`. 30 seconds at most. Returns the transcript and its `transcript_event_id` |
 | `POST /books/{id}/questions` | Ask. See below |
+| `POST /books/{id}/comparison` | Compare something in this book and in `with_book`, for a `question`. For each book: at most 2 places that share a word with the question, and apart from them the reader's own words about it, each with its memory when there is one. Each book has its own limit, and `up_to_seq` can make the one of this book earlier. `words` is null without memory. Mitro writes no text, and nothing is saved. 503 when a service failed, because "nothing" would be false |
 | `POST /explanations/{event_id}/audio` | The answer as MP3 |
 
 ```json
@@ -71,7 +73,7 @@ answers. A `read` step of more than 120 passages counts as a jump.
   searches the part of the book that was read.
 - The answer has a `status`, the text, and citations with the passage and the place of each quote.
 - Status `not_in_text` means that the permitted passages do not contain the answer. Status
-  `declined_spoiler` means that the question asks about later parts.
+  `declined_spoiler` means that the question asks about later parts. The text of both is fixed.
 - The same `idempotency_key` returns the first answer again and does not pay twice.
 
 Limits: 30 model calls a minute and 400 a day for each reader, and ₹200 a day for the project.
@@ -87,20 +89,36 @@ means that the question was about the reader's own earlier words.
 
 | Request | Purpose |
 | --- | --- |
-| `GET /memories` | Every memory with status, book, versions and the events that prove it |
+| `GET /memories?part=&book_id=&q=&kind=&in_use=&before=&limit=` | One page of the memories, newest first, with status, book, versions and the events that prove them: at most 100. `part` is `pages` (the journal), `wishes` or `closed`. Each word of `q` stands in the memory, in the reader's words behind it, or in the words of the book. For the next page, `before` is `<updated_at>_<id>` of the last memory. `corrected` says that the reader wrote the version after it |
+| `GET /memories/{id}` | One memory, for a link. 404 when it was deleted |
+| `GET /memories/books` | The books with an active memory: `id`, `title`, `author`, `edition_label`, `created_at` |
 | `POST /memories/consolidation` | Read finished sessions that are not read yet. A second call changes nothing |
 | `POST /memories/{id}/correction` | Replace a memory with the reader's version: `text`, `idempotency_key` |
 | `POST /memories/{id}/retraction` | Stop using a memory. It cannot come back from old events |
+| `PUT /memories/pins` | Set the pinned wishes and their order: `memory_ids`, first one first, and `before`, the order that the reader saw. 409 `pins_changed` when another device changed it. 422 `pin_budget` above 3 wishes or 600 characters |
+| `GET /memories/{id}/versions?here=&up_to_seq=` | How a thought changed, oldest version first, with the words that made each version. With a book and a place in it, later versions stay out |
+| `GET /memories/archive?up_to=` | The books that a copy of the Journal can have, with the number of pages of each. The pages without a book stand last, with no id. `up_to` is `read` (as far as the reader has read, also the default) or `here` (only up to where they are now) |
+| `POST /memories/archive` | The copy as a zip file with Markdown files, for `book_ids`, `without_book` and `up_to`. It has only what is there at that moment |
+| `GET /memories/{id}/near` | At most 3 pages of other books that are close in meaning, as a hint. Without linked and hidden pairs, and without a page that has evidence after the furthest place in its book |
+| `GET /memory-links` | The links between two pages, newest first, each with both whole pages. A link is left out while one of its pages is not in use or is after the furthest place in its book. At most the 200 newest |
+| `POST /memory-links` | Link `one` and `two`: `relation` is `same`, `different` or `own`, and `own` needs a `name` of at most 60 characters. The same pair again changes the relation. 409 when a page changed in the meantime |
+| `PUT /memory-links/hidden` | Do not show the pair `one` and `two` as a hint again |
+| `DELETE /memory-links/{id}` | Remove a link. Both pages stay, and the pair does not come back as a hint |
+| `POST /memories/{id}/every-book` | Let a wish for one book count in every book |
+| `POST /memories/{id}/restoration` | Use a withdrawn memory again. A replaced version gives `memory_changed` |
 | `DELETE /memories/{id}?in_use=` | Delete a memory, its earlier versions and their corrections. A newer version stays. With `in_use=true` the reader saw it in use, so a version that Mitro put in its place goes too |
 
 A new wish is a statement: `POST /statements` with `PREFERENCE_STATED`, `preference: "in_own_words"`.
+Its `scope` is `session` (with `session_id` and `book_id`), `book` (with `book_id`) or null for every
+book.
 A memory of another reader gives 404. A memory that changed in the meantime gives 409.
 
 ## History
 
 | Request | Purpose |
 | --- | --- |
-| `GET /history` | Events of all books, newest first |
+| `GET /history?type=&before=&limit=` | One page of the entries of all books, newest first: at most 100. `type` is `session`, `question`, `reflection`, `wish`, `highlight` or `note` (what the reader wrote), and it applies before the page is cut. `next` is the `before` of the next page, or null |
+| `GET /books/{id}/questions?chapter=` | Every answered question whose first quote is in this chapter |
 | `POST /statements` | Record a reflection or a preference in the reader's own words |
 | `DELETE /events/{id}` | Delete one event and every memory that depends on it |
 | `DELETE /history?book_id=` | Delete the history and the memories that depend on it |

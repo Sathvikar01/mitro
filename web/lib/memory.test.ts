@@ -1,62 +1,75 @@
 import { expect, it } from "vitest";
 
 import { languageOf } from "./languages";
-import { inUse, notInUse, stillWaits } from "./memory";
+import { foundIn, memoriesPath, readingOf, whyClosed } from "./memory";
 import type { Evidence, Memory } from "./types";
 
-const memory = (id: string, more: Partial<Memory>) =>
-  ({
-    id,
-    kind: "semantic",
-    status: "active",
-    supersedes_id: null,
-    evidence: [],
-    ...more,
-  }) as Memory;
-const did = (type: Evidence["type"], event_id = type as string) =>
-  [{ type, event_id }] as Evidence[];
-
-const all = [
-  memory("now", { supersedes_id: "wrong", evidence: did("MEMORY_CORRECTED") }),
-  memory("wrong", { status: "superseded" }),
-  memory("later", { supersedes_id: "before", evidence: did("REFLECTION_RECORDED") }),
-  memory("before", { status: "superseded" }),
-  memory("gone", { status: "retracted" }),
-  memory("wish", { kind: "preference" }),
-];
-
-it("shows only active memories of one kind as in use", () => {
-  expect(inUse(all, "semantic").map((m) => m.id)).toEqual(["now", "later"]);
-  expect(inUse(all, "preference").map((m) => m.id)).toEqual(["wish"]);
-});
+const memory = (more: Partial<Memory>) =>
+  ({ status: "active", corrected: false, ...more }) as Memory;
 
 it("says why a memory is not in use", () => {
-  expect(notInUse(all).map(({ memory, reason }) => [memory.id, reason])).toEqual([
-    ["wrong", "You corrected this"],
-    ["before", "You said something newer"],
-    ["gone", "You took this back"],
-  ]);
+  expect(whyClosed(memory({}))).toBeUndefined();
+  expect(whyClosed(memory({ status: "retracted" }))).toBe("You took this back");
+  expect(whyClosed(memory({ status: "superseded", corrected: true }))).toBe("You corrected this");
+  expect(whyClosed(memory({ status: "superseded" }))).toBe("You said something newer");
 });
 
-it("does not call a newer statement a correction, when it replaced one", () => {
-  const correction = did("MEMORY_CORRECTED", "k");
-  const versions = [
-    memory("c", {
-      supersedes_id: "b",
-      evidence: [...correction, ...did("REFLECTION_RECORDED")],
-    }),
-    memory("b", { status: "superseded", supersedes_id: "a", evidence: correction }),
-    memory("a", { status: "superseded", evidence: did("QUESTION_ASKED") }),
-  ];
-  expect(notInUse(versions).map(({ memory, reason }) => [memory.id, reason])).toEqual([
-    ["b", "You said something newer"],
-    ["a", "You corrected this"],
-  ]);
+it("asks for the page after the last memory, with the same filter", () => {
+  expect(memoriesPath({ part: "closed", book_id: "" })).toBe("/memories?part=closed");
+  const last = memory({ id: "m9", updated_at: "2026-12-24T05:00:00.123456Z" });
+  expect(memoriesPath({ part: "pages", book_id: "b1" }, last)).toBe(
+    "/memories?part=pages&book_id=b1&before=2026-12-24T05%3A00%3A00.123456Z_m9",
+  );
 });
 
-it("knows when the latest words still wait to be read", () => {
-  expect(["failed", "waiting", "limited"].map(stillWaits)).toEqual([true, true, true]);
-  expect(["done", "idle", "busy"].map(stillWaits)).toEqual([false, false, false]);
+it("shows where the words of a search stand, in the reader's own words first", () => {
+  const event = (id: string, words: string, about: string | null = null) =>
+    ({ event_id: id, words, about }) as Evidence;
+  const kept = memory({
+    text: "Sees the lamp as a promise.",
+    evidence: [event("old", "The lamp is a vow."), event("new", "ದೀಪ ಒಂದು ಮಾತು (vow?)", "a door")],
+  });
+  const found = (query: string) => {
+    const { event, pieces } = foundIn(kept, query);
+    return [event?.event_id, pieces];
+  };
+  expect(found("LAMP")).toEqual(["old", ["The ", "lamp", " is a vow."]]);
+  expect(found("ದೀಪ")).toEqual(["new", ["", "ದೀಪ", " ಒಂದು ಮಾತು (vow?)"]]);
+  expect(found("(vow?)")).toEqual(["new", ["ದೀಪ ಒಂದು ಮಾತು ", "(vow?)", ""]]);
+  expect(found("lamp promise")).toEqual(["new", ["Sees the ", "lamp", " as a ", "promise", "."]]);
+  expect(found("door")).toEqual(["new", ["a ", "door", ""]]);
+
+  const long = memory({
+    text: "",
+    evidence: [event("one", `${"far ".repeat(60)}lamp${" away".repeat(60)}`)],
+  });
+  const text = foundIn(long, "lamp").pieces.join("");
+  expect(text).toMatch(/^… far .*lamp away.* away …$/);
+  expect(text.length).toBeLessThan(170);
+});
+
+it("says nothing when everything is read", () => {
+  expect(["idle", "done"].map((outcome) => readingOf(outcome).words)).toEqual(["", ""]);
+});
+
+it("has other words for each reason to wait, and says that nothing is lost", () => {
+  const reasons = ["limited", "waiting", "failed"].map((outcome) => readingOf(outcome).words);
+  expect(new Set([...reasons, readingOf("busy").words, readingOf("looking").words]).size).toBe(5);
+  for (const words of reasons) expect(words).toContain("saved");
+});
+
+it("looks again only for a run that is about to end, and lets the reader try after a failure", () => {
+  const next = ["idle", "done", "busy", "waiting", "limited", "failed"].map(
+    (outcome) => readingOf(outcome).next,
+  );
+  expect(next).toEqual([
+    "nothing",
+    "nothing",
+    "look again",
+    "nothing",
+    "nothing",
+    "ask the reader",
+  ]);
 });
 
 it("finds the language of the reader's words", () => {

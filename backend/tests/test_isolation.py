@@ -35,16 +35,37 @@ def pair(new_reader: Callable[[], Reader], sarvam: Any) -> dict[str, Any]:
     )
     sarvam.chat = [reply("Meera carried a lamp.", "P1 | Meera carried a brass lamp")]
     answer = owner.ask(book, "Who carried the lamp?", answer_language="en").json()
-    sarvam.chat = [
-        "ACTION: ADD\nKIND: episodic\nQUOTE E3: Who carried the lamp\n"
+    asked = "ACTION: ADD\nKIND: episodic\nQUOTE {}: Who carried the lamp\n" + (
         "MEMORY: Asked who carried the lamp.\nEND"
-    ]
+    )
+    sarvam.chat = [asked.format("E3")]
     owner.ok("POST", f"/sessions/{session}/end")
     owner.ok("POST", "/memories/consolidation")
     memory = owner.ok("GET", "/memories")[0]["id"]
     sarvam.chat, sarvam.pick = [reply("It was Meera.", "P1 | Meera carried a brass lamp")], "M1"
     again = owner.ask(book, "Who carried the lamp?", answer_language="en").json()
     assert again["memories"][0]["memory_id"] == memory
+    sarvam.chat = [asked.format("E1")]
+    owner.ok("POST", "/memories/consolidation")  # The second question supports the memory.
+    wish = {
+        **{"event_type": "PREFERENCE_STATED", "preference": "in_own_words"},
+        "value": "Answer in short sentences.",
+    }
+    body = {"statement": wish, "idempotency_key": uuid.uuid4().hex}
+    owner.ok("POST", "/statements", json=body)
+    sarvam.chat = ["NONE"]
+    owner.ok("POST", "/memories/consolidation")
+    [wish_id] = [m["id"] for m in owner.ok("GET", "/memories?part=wishes")]
+    owner.ok("PUT", "/memories/pins", json={"memory_ids": [wish_id], "before": []})
+    pages = []
+    for words in ("The lamp waits.", "The letter waits.", "The parrot waits."):
+        said = {"event_type": "REFLECTION_RECORDED", "text": words}
+        body = {"statement": said, "book_id": book, "idempotency_key": uuid.uuid4().hex}
+        event = owner.ok("POST", "/statements", json=body)["event_id"]
+        pages.append(owner.ok("POST", "/memories", json={"event_id": event})["id"])
+    two = {"one": pages[0], "two": pages[1]}
+    link = owner.ok("POST", "/memory-links", json={**two, "relation": "same"})["id"]
+    owner.ok("PUT", "/memory-links/hidden", json={"one": pages[0], "two": pages[2]})
     return {
         "owner": owner,
         "stranger": stranger,
@@ -55,6 +76,7 @@ def pair(new_reader: Callable[[], Reader], sarvam: Any) -> dict[str, Any]:
         "question": answer["question_event_id"],
         "explanation": answer["explanation_event_id"],
         "memory": memory,
+        "link": link,
     }
 
 
@@ -84,6 +106,10 @@ def test_stranger_gets_404_for_everything(pair: dict[str, Any], sql: Any) -> Non
             },
         ),
         ("POST", f"/sessions/{pair['session']}/end", {}),
+        ("GET", f"/memories/{pair['memory']}/versions", {}),
+        ("GET", f"/memories/{pair['memory']}/near", {}),
+        ("DELETE", f"/memory-links/{pair['link']}", {}),
+        ("POST", f"/memories/{pair['memory']}/every-book", {}),
         ("PATCH", f"/highlights/{pair['highlight']}", {"json": {"note": "mine now"}}),
         ("DELETE", f"/highlights/{pair['highlight']}", {}),
         ("POST", f"/explanations/{pair['explanation']}/audio", {}),
@@ -95,6 +121,7 @@ def test_stranger_gets_404_for_everything(pair: dict[str, Any], sql: Any) -> Non
         ),
         ("POST", f"/memories/{pair['memory']}/retraction", {}),
         ("DELETE", f"/memories/{pair['memory']}", {}),
+        ("GET", f"/memories/{pair['memory']}", {}),
     ]
     stranger: Reader = pair["stranger"]
     for method, path, extra in attempts:
@@ -102,8 +129,10 @@ def test_stranger_gets_404_for_everything(pair: dict[str, Any], sql: Any) -> Non
         assert response.status_code == 404, f"{method} {path}: {response.status_code}"
     moved = stranger.request("PUT", f"/books/{b}/progress", json=move)
     assert moved.status_code == 409
-    assert stranger.ok("GET", f"/books/{b}/highlights") == []
-    assert stranger.ok("GET", "/memories") == []
+    for path in ("highlights", "highlights?chapter=1", "questions?chapter=1"):
+        assert stranger.ok("GET", f"/books/{b}/{path}") == []
+    for path in ("/memories", f"/memories?book_id={b}", "/memories/books", "/memory-links"):
+        assert stranger.ok("GET", path) == []
     assert all(not rows for rows in stranger.ok("GET", "/history").values())
     assert b not in [book["id"] for book in stranger.ok("GET", "/books")]
     # The owner still has everything.
@@ -136,6 +165,10 @@ TABLES = {
     "model_calls": "reader_id",
     "memories": "reader_id",
     "memory_notes": "reader_id",
+    "memory_support": "reader_id",
+    "memory_pins": "reader_id",
+    "memory_links": "reader_id",
+    "memory_link_hides": "reader_id",
     "memory_runs": "reader_id",
     "memory_checkpoints": "reader_id",
     "memory_proposals": "reader_id",

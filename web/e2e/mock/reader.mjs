@@ -63,8 +63,11 @@ export function newReader(email) {
     questions: [],
     reflections: [],
     preferences: [],
+    wishes: [], // Those for one session.
     sessions: [],
     memories: [],
+    links: [],
+    hints: new Set(), // The pairs that the reader does not want to see.
     connections: [],
     hidden: new Set(),
     written: new Set(),
@@ -77,6 +80,7 @@ export function newReader(email) {
       brief_at: "07:30",
       timezone: "Asia/Kolkata",
       daily_minutes: 15,
+      words_per_minute: 180,
       paused_until: null,
       telegram: { available: true, linked: false },
     },
@@ -98,7 +102,11 @@ function seed(reader) {
     });
   };
   place(ALICE, "Alice took up the fan", { last_read_at: ago(1, 2) });
-  place(HOME, "The sky which gives light is blue", { last_read_at: ago(3) });
+  // The reader went back here after the reflection about the mirror.
+  place(HOME, "The sky which gives light is blue", {
+    furthest_seq: find(HOME, "It made me angry with my mirror.").seq,
+    last_read_at: ago(3),
+  });
   place(LAMP, "She went down them slowly", { completed_at: ago(12), last_read_at: ago(12) });
 
   const highlight = (book, quote, note, created_at) => {
@@ -151,6 +159,9 @@ function seed(reader) {
       book_id: book?.id ?? null,
       book_title: book?.title ?? null,
       supersedes_id: null,
+      corrected: false,
+      saved: false,
+      pin: null,
       created_at: evidence.created_at,
       updated_at: evidence.created_at,
       evidence: [evidence],
@@ -219,7 +230,7 @@ function seed(reader) {
     { supersedes_id: old.id },
   );
 
-  const ask = (question, input_mode, language, created_at) =>
+  const ask = (question, input_mode, language, created_at, place) =>
     reader.questions.push({
       event_id: randomUUID(),
       created_at,
@@ -231,6 +242,7 @@ function seed(reader) {
         input_mode,
         preset: null,
         answer_language: language,
+        furthest_seq: place,
       },
       explanation_event_id: randomUUID(),
       explanation: {
@@ -244,8 +256,10 @@ function seed(reader) {
       },
       memories: [],
     });
-  ask("ಮೊಲ ತನ್ನ ಜೇಬಿನಿಂದ ಏನು ತೆಗೆಯಿತು?", "voice", "kn", ago(4, 1));
-  ask("Why is Alice so surprised by the watch?", "text", "en", ago(1, 3));
+  const watch = find(ALICE, "waistcoat-pocket").seq;
+  ask("ಮೊಲ ತನ್ನ ಜೇಬಿನಿಂದ ಏನು ತೆಗೆಯಿತು?", "voice", "kn", ago(4, 1), watch);
+  const { furthest_seq } = reader.places.get(ALICE.id); // The reader came back to the first page.
+  ask("Why is Alice so surprised by the watch?", "text", "en", ago(1, 3), furthest_seq);
 
   const session = (book, days, from, to, minutes, questions, highlights) =>
     reader.sessions.push({
@@ -259,6 +273,7 @@ function seed(reader) {
       end_chapter: chapterAt(book, to).title,
       start_seq: from,
       end_seq: to,
+      without_memory: false,
       questions,
       highlights,
     });

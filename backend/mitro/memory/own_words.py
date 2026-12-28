@@ -19,41 +19,52 @@ from mitro.db import Connection
 from mitro.languages import texts
 from mitro.memory import recall
 from mitro.memory.intent import asks_for
+from mitro.memory.when import When
 
 MAX_CHARS = 150
 MAX_SAVED = 8  # The saved words that one call judges.
 MAX_READ = 60  # The newest and the closest ones, from which those are taken.
+MAX_FIRST = 3  # The oldest ones that name the thing, for "when did I first ...?".
 MAX_NAMED = 15  # Older ones that share a word with the question. They can have no memory.
 VAGUE = 40  # "What does this mean?" says little without the words that the reader selected.
 
+EVERYWHERE = When()
 _COMMON = frozenset(
     "about what when where which that this said asked think thought wrote noted before earlier have"
     " with from does tell remind maine kaha tha naanu nanna bagge baare".split()
 )
 _FRAMES = {kind: texts(f"own.{kind}") for kind in ("asked", "noted", "marked")}
 
+# The memories that event `e` proves or supports.
+_FROM_IT = """(select b.id from memories b where b.event_ids @> array[e.event_id]
+    union all select s.memory_id from memory_support s where s.event_id = e.event_id)"""
 # The reader's own events that may be shown. An event stays hidden when the reader or a later
 # statement took its memory back, when the reader corrected that memory, and when the reader deleted
-# it. A deleted memory leaves no link to its event. Its run then has an accepted proposal without a
-# memory, so every event of that run is hidden, except those that still have an active memory.
-_ALLOWED = """
+# it. The checkpoint of an event names the memories that came from it. An older checkpoint can have
+# no names. Then an accepted proposal without a memory hides every event of its run. An event that
+# still has an active memory is never hidden.
+_ALLOWED = f"""
   e.reader_id = %(reader)s and e.author = 'reader' and e.payload ->> 'preset' is null
+  and not e.without_memory
   and (e.event_type in ('QUESTION_ASKED', 'REFLECTION_RECORDED', 'ANNOTATION_CREATED',
       'PASSAGE_HIGHLIGHTED', 'MEMORY_CORRECTED')
     or (e.event_type = 'PREFERENCE_STATED' and e.payload ->> 'preference' = 'in_own_words'))
-  and not exists (select 1 from memories m
-    where m.reader_id = e.reader_id and m.event_ids @> array[e.event_id]
+  and not exists (select 1 from memories m join {_FROM_IT} as l on l.id = m.id
+    where m.reader_id = e.reader_id
       and (m.status = 'retracted' or (m.status = 'superseded' and not exists (
         select 1 from memories s
         where s.supersedes_id = m.id and s.event_ids @> array[e.event_id]))))
-  and (exists (select 1 from memories m where m.reader_id = e.reader_id
-      and m.status = 'active' and m.event_ids @> array[e.event_id])
-    or not exists (select 1 from memory_checkpoints c
-      join memory_proposals p on p.run_id = c.run_id
-      where c.event_id = e.event_id and p.outcome = 'accepted' and p.memory_id is null))"""
+  and (exists (select 1 from memories m join {_FROM_IT} as l on l.id = m.id
+      where m.reader_id = e.reader_id and m.status = 'active')
+    or not exists (select 1 from memory_checkpoints c where c.event_id = e.event_id
+      and case when c.memory_ids is null
+        then exists (select 1 from memory_proposals p
+          where p.run_id = c.run_id and p.outcome = 'accepted' and p.memory_id is null)
+        else exists (select 1 from unnest(c.memory_ids) as s (id)
+          where not exists (select 1 from memories m where m.id = s.id)) end))"""
 
 _SAVED = """select e.event_id, e.event_type, e.created_at, e.passage_id, p.seq,
-    c.title as chapter_title,
+    c.title as chapter_title, e.book_id, b.title as book_title,
     coalesce(e.payload ->> 'question', e.payload ->> 'text', e.payload ->> 'note',
       e.payload ->> 'value', e.payload ->> 'quote') as words,
     case when e.event_type <> 'PASSAGE_HIGHLIGHTED'
@@ -61,6 +72,7 @@ _SAVED = """select e.event_id, e.event_type, e.created_at, e.passage_id, p.seq,
   from reader_events e
   left join passages p on p.id = e.passage_id
   left join chapters c on c.id = p.chapter_id
+  left join books b on b.id = e.book_id
   left join highlights h on h.id::text = e.payload ->> 'highlight_id'"""
 
 
@@ -69,27 +81,41 @@ async def saved(
     reader_id: UUID,
     book_id: UUID,
     query: SearchQuery,
-    before: UUID,
+    before: UUID | None,
     asked: str = "",
+    limit_seq: int | None = None,
+    when: When = EVERYWHERE,
+    only_book: bool = False,
 ) -> list[dict[str, Any]]:
     """What the reader said, asked or marked in this book, also when no memory was made of it.
 
     `before` is the question of now. The place of the reader does not matter: their own words
-    cannot spoil the book.
+    cannot spoil the book. But when the reader chose an earlier limit, the words that they said
+    after they had read on stay out.
+
+    `when` removes every other day or session before anything is ranked. `only_book` leaves out what
+    the reader said outside of any book.
     """
+    if when.nowhere:
+        return []
     near = (
         "[" + ",".join(f"{x:.6f}" for x in query.english_vector) + "]"
         if (query.english_vector)
         else None
     )
-    more = """, (select max(1 - (m.embedding
+    more = f""", (select max(1 - (m.embedding
         operator(extensions.<=>) %(vector)s::extensions.vector)) from memories m
-      where m.reader_id = e.reader_id and m.status = 'active'
-        and m.event_ids @> array[e.event_id]) as closeness"""
+      join {_FROM_IT} as l on l.id = m.id
+      where m.reader_id = e.reader_id and m.status = 'active') as closeness"""
     rows = await (
         await conn.execute(
             f"with found as ({_SAVED.format(more=more)} where {_ALLOWED}"
-            "  and (e.book_id = %(book)s or e.book_id is null) and e.event_id <> %(before)s"
+            "  and (e.book_id = %(book)s or (e.book_id is null and not %(only_book)s))"
+            "  and (%(before)s::uuid is null or e.event_id <> %(before)s)"
+            f"  and (%(limit)s::int is null or coalesce({recall.REACH}, 0) <= %(limit)s)"
+            "  and (%(start)s::timestamptz is null or e.created_at >= %(start)s)"
+            "  and (%(end)s::timestamptz is null or e.created_at < %(end)s)"
+            "  and (%(session)s::uuid is null or e.session_id = %(session)s)"
             # A note on marked words has two events. The one with the note has both texts.
             "  and not (e.event_type = 'PASSAGE_HIGHLIGHTED' and exists (select 1"
             "    from reader_events a where a.reader_id = e.reader_id"
@@ -106,23 +132,33 @@ async def saved(
             " union (select * from found order by created_at limit 1)"  # "My first question".
             " union (select * from found where lower(words) like any(%(named)s)"
             "  order by (select count(*) from unnest(%(named)s::text[]) as t"
-            "    where lower(words) like t) desc, created_at desc limit %(most)s)",
+            "    where lower(words) like t) desc, created_at desc limit %(most)s)"
+            # "When did I first write about him?" needs the oldest ones that name him.
+            " union (select * from found where %(first)s and lower(words) like any(%(named)s)"
+            "  order by created_at limit %(oldest)s)",
             {
                 "reader": reader_id,
                 "book": book_id,
                 "before": before,
+                "only_book": only_book,
+                "limit": limit_seq,
                 "vector": near,
                 "half": MAX_READ // 2,
                 "look_back": OWN_WORDS_PROMPT,
                 "named": _named(f"{asked} {query.english}"),
                 "most": MAX_NAMED,
+                "start": when.start,
+                "end": when.end,
+                "session": when.session,
+                "first": when.first,
+                "oldest": MAX_FIRST,
             },
         )
     ).fetchall()
-    # The same words said twice are shown once, as they were said last.
+    # The same words said twice are shown once, as they were said last, or first when that is asked.
     last = {
         " ".join(r["words"].lower().split()): r
-        for r in sorted(rows, key=lambda r: r["created_at"])
+        for r in sorted(rows, key=lambda r: r["created_at"], reverse=when.first)
         if r["words"]
     }
     return [
@@ -145,8 +181,12 @@ async def closest(
     rows: list[dict[str, Any]],
     query: SearchQuery,
     selected: set[UUID],
+    first: str = "",
 ) -> list[dict[str, Any]]:
-    """The few that fit the question best, in order of time. The newest one is always there."""
+    """The few that fit the question best, in order of time. The newest one is always there.
+
+    `first` is a question for the first time. Then the oldest ones that name its thing stay too.
+    """
     rows = sorted(rows, key=lambda r: r["created_at"])
     if len(rows) <= MAX_SAVED:
         return rows
@@ -162,8 +202,11 @@ async def closest(
     def score(i: int) -> float:
         own = max((_cosine(v, vectors[i]) for v in asked), default=0.0) if vectors else 0.0
         near = 0.2 if rows[i]["passage_id"] in selected else 0.0
-        return max(own, rows[i]["closeness"] or 0.0) + near
+        return max(own, rows[i]["closeness"] or 0.0) + near + (2 if i in early else 0)
 
+    names = [name.strip("%") for name in _named(first)]
+    early = [i for i, row in enumerate(rows) if any(n in row["words"].lower() for n in names)]
+    early = early[:MAX_FIRST]
     order = sorted(range(len(rows)), key=lambda i: (score(i), i), reverse=True)
     kept = [i for i in order if i not in (0, len(rows) - 1)][: MAX_SAVED - 2]
     return [rows[i] for i in sorted([0, *kept, len(rows) - 1])]
@@ -202,7 +245,10 @@ async def shown(
                 "note": say(
                     row["words"], row["event_type"], payload["answer_language"], row["about"]
                 ),
-                "created_at": row["created_at"],
+                # The same names as in the evidence of a memory, so the app shows both in one way.
+                "type": row["event_type"],
+                "about": row["about"],
+                **{name: row[name] for name in ("created_at", "book_id", "book_title", "seq")},
                 "chapter_title": row["chapter_title"],
             }
             for row in rows
@@ -251,15 +297,17 @@ async def notes_of(
     return [*(await recall.notes_of(conn, reader_id, answer_id)), *own.get(answer_id, [])]
 
 
-def say(words: str, event_type: str, language: str, about: str | None = None) -> str:
+def say(
+    words: str, event_type: str, language: str, about: str | None = None, most: int = MAX_CHARS
+) -> str:
     """`about` is the passage text that the reader had selected."""
-    words = _cut(words, MAX_CHARS)
+    words = cut(words, most)
     kind = {"QUESTION_ASKED": "asked", "PASSAGE_HIGHLIGHTED": "marked"}.get(event_type, "noted")
     said = _FRAMES[kind][language].format(words=words)
-    return f"{said} (“{_cut(about, 60)}”)" if about and len(words) <= VAGUE else said
+    return f"{said} (“{cut(about, 60)}”)" if about and len(words) <= VAGUE else said
 
 
-def _cut(text: str, most: int) -> str:
+def cut(text: str, most: int) -> str:
     text = " ".join(text.split()).strip('"“” ')
     if len(text) > most:
         text = text[:most].rsplit(" ", 1)[0].rstrip(",;:") + "…"

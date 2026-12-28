@@ -2,19 +2,22 @@
 
 from __future__ import annotations
 
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any, Literal, Self
 from uuid import UUID
 
 from fastapi import APIRouter, File, Form, Query, Request, Response, UploadFile
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 from mitro import events
-from mitro.ai import answers, speech
+from mitro.ai import answers, compare, speech
 from mitro.auth import Reader
+from mitro.companion import settings as companion
 from mitro.errors import ApiError
 from mitro.events import NO_NUL, IdempotencyKey, Text
 from mitro.languages import CODES, Language
-from mitro.memory import center, writer
+from mitro.memory import archive, center, links, wishes, writer
+from mitro.memory.gate import Kind
+from mitro.paging import PAGE
 from mitro.reading import books, highlights, history, progress
 
 router = APIRouter(prefix="/api/v1")
@@ -22,6 +25,14 @@ router = APIRouter(prefix="/api/v1")
 QuestionText = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=2, max_length=600, pattern=NO_NUL)
 ]
+
+
+# The start of a page in a long list: the time and the id of the last row before it.
+Mark = Annotated[str, Query(max_length=100, pattern=NO_NUL)]
+
+
+# "Only up to here": the last passage of the open book that the reader wants to know about.
+UpTo = Annotated[int | None, Query(ge=1)]
 
 
 class _Body(BaseModel):
@@ -38,6 +49,7 @@ class ProfileUpdate(_Body):
 
 class SessionStart(_Body):
     session_id: UUID
+    without_memory: bool = False
 
 
 class PositionUpdate(_Body):
@@ -70,9 +82,25 @@ class QuestionBody(_Body):
     input_mode: Literal["text", "voice"] = "text"
     selections: list[SelectionBody] = Field(default_factory=list, max_length=6)
     preset: Literal["explain", "translate"] | None = None
+    # "Only up to here": the reader went back and wants an answer from this part of the book.
+    up_to_seq: Annotated[int, Field(ge=1)] | None = None
     transcript_event_id: UUID | None = None
     session_id: UUID | None = None
     idempotency_key: IdempotencyKey
+
+
+class WordsToKeep(_Body):
+    """A reflection by its event, or the note of a highlight."""
+
+    event_id: UUID | None = None
+    highlight_id: UUID | None = None
+    text: Annotated[str, StringConstraints(max_length=4000, pattern=NO_NUL)] | None = None
+
+    @model_validator(mode="after")
+    def one_source(self) -> Self:
+        if (self.event_id is None) == (self.highlight_id is None):
+            raise ValueError("name one note or one reflection")
+        return self
 
 
 class StatementBody(_Body):
@@ -85,6 +113,37 @@ class StatementBody(_Body):
     passage_id: UUID | None = None
     session_id: UUID | None = None
     idempotency_key: IdempotencyKey
+
+
+class TwoPages(_Body):
+    one: UUID
+    two: UUID
+
+
+class LinkBody(TwoPages):
+    relation: links.Relation
+    name: Annotated[
+        str | None, StringConstraints(strip_whitespace=True, max_length=60, pattern=NO_NUL)
+    ] = None
+
+
+class ArchiveBody(_Body):
+    book_ids: Annotated[list[UUID], Field(max_length=1000)]
+    without_book: bool = False
+    up_to: archive.UpTo = "read"
+
+
+class ComparisonBody(_Body):
+    question: QuestionText
+    with_book: UUID
+    up_to_seq: Annotated[int, Field(ge=1)] | None = None
+
+
+class PinnedWishes(_Body):
+    """The whole order, first one first, and the order that the reader saw before."""
+
+    memory_ids: list[UUID] = Field(max_length=20)
+    before: list[UUID] = Field(max_length=20)
 
 
 class MemoryCorrection(_Body):
@@ -191,7 +250,9 @@ async def start_session(
 ) -> dict[str, Any]:
     async with request.app.state.db.reader_tx(reader) as conn:
         await books.get_book(conn, reader, book_id)
-        return await progress.start_session(conn, reader, book_id, body.session_id)
+        return await progress.start_session(
+            conn, reader, book_id, body.session_id, without_memory=body.without_memory
+        )
 
 
 @router.post("/sessions/{session_id}/end")
@@ -202,6 +263,14 @@ async def end_session(request: Request, reader: Reader, session_id: UUID) -> dic
     # The end is saved. If this part is cut off, the next visit continues it.
     await center.catch_up(state.db, state.sarvam, reader)
     return session
+
+
+@router.get("/sessions/{session_id}/wishes")
+async def read_session_wishes(
+    request: Request, reader: Reader, session_id: UUID
+) -> list[dict[str, Any]]:
+    async with request.app.state.db.reader_tx(reader) as conn:
+        return await wishes.of_session(conn, reader, session_id)
 
 
 @router.put("/books/{book_id}/progress")
@@ -221,9 +290,22 @@ async def update_position(
 
 
 @router.get("/books/{book_id}/highlights")
-async def list_highlights(request: Request, reader: Reader, book_id: UUID) -> list[dict[str, Any]]:
+async def list_highlights(
+    request: Request,
+    reader: Reader,
+    book_id: UUID,
+    chapter: Annotated[int | None, Query(ge=1)] = None,
+) -> list[dict[str, Any]]:
     async with request.app.state.db.reader_tx(reader) as conn:
-        return await highlights.list_highlights(conn, reader, book_id)
+        return await highlights.list_highlights(conn, reader, book_id, chapter)
+
+
+@router.get("/books/{book_id}/questions")
+async def list_questions(
+    request: Request, reader: Reader, book_id: UUID, chapter: Annotated[int, Query(ge=1)]
+) -> list[dict[str, Any]]:
+    async with request.app.state.db.reader_tx(reader) as conn:
+        return await history.questions_of_chapter(conn, reader, book_id, chapter)
 
 
 @router.post("/books/{book_id}/highlights", status_code=201)
@@ -269,11 +351,20 @@ async def ask(
         input_mode=body.input_mode,
         selections=[answers.Selection(**s.model_dump()) for s in body.selections],
         preset=body.preset,
+        up_to_seq=body.up_to_seq,
         transcript_event_id=body.transcript_event_id,
         session_id=body.session_id,
         key=body.idempotency_key,
     )
     return await answers.answer_question(state.db, state.sarvam, reader, book_id, question)
+
+
+@router.post("/books/{book_id}/comparison")
+async def compare_books(
+    request: Request, reader: Reader, book_id: UUID, body: ComparisonBody
+) -> dict[str, Any]:
+    state = request.app.state
+    return await compare.compare(state.db, state.sarvam, reader, book_id, **body.model_dump())
 
 
 @router.post("/books/{book_id}/transcriptions")
@@ -320,6 +411,8 @@ async def state_something(request: Request, reader: Reader, body: StatementBody)
         if body.passage_id:
             await books.check_passage(conn, body.passage_id, body.book_id)
         statement = body.statement
+        if isinstance(statement, events.PreferenceStated) and statement.scope:
+            await wishes.check_scope(conn, reader, statement, body.book_id, body.session_id)
         if isinstance(statement, events.PreferenceStated) and (
             statement.preference == "answer_language"
         ):
@@ -342,9 +435,15 @@ async def state_something(request: Request, reader: Reader, body: StatementBody)
 
 
 @router.get("/history")
-async def read_history(request: Request, reader: Reader) -> dict[str, Any]:
+async def read_history(
+    request: Request,
+    reader: Reader,
+    type: history.EntryType | None = None,
+    before: Mark | None = None,
+    limit: Annotated[int, Query(ge=1, le=PAGE)] = PAGE,
+) -> dict[str, Any]:
     async with request.app.state.db.reader_tx(reader) as conn:
-        return await history.get_history(conn, reader)
+        return await history.get_history(conn, reader, type, before, limit)
 
 
 @router.delete("/history", status_code=204)
@@ -360,9 +459,122 @@ async def delete_event(request: Request, reader: Reader, event_id: UUID) -> None
 
 
 @router.get("/memories")
-async def list_memories(request: Request, reader: Reader) -> list[dict[str, Any]]:
+async def list_memories(
+    request: Request,
+    reader: Reader,
+    part: center.Part | None = None,
+    book_id: UUID | None = None,
+    q: Annotated[str, Query(max_length=100, pattern=NO_NUL)] = "",
+    kind: Kind | None = None,
+    in_use: bool | None = None,
+    here: UUID | None = None,
+    up_to_seq: UpTo = None,
+    before: Mark | None = None,
+    limit: Annotated[int, Query(ge=1, le=PAGE)] = PAGE,
+) -> list[dict[str, Any]]:
     async with request.app.state.db.reader_tx(reader) as conn:
-        return await center.list_memories(conn, reader)
+        return await center.list_memories(
+            conn,
+            reader,
+            part=part,
+            book_id=book_id,
+            words=q,
+            kind=kind,
+            in_use=in_use,
+            here=here,
+            up_to_seq=up_to_seq,
+            before=before,
+            limit=limit,
+        )
+
+
+@router.get("/memories/books")
+async def list_memory_books(request: Request, reader: Reader) -> list[dict[str, Any]]:
+    async with request.app.state.db.reader_tx(reader) as conn:
+        return await center.books_with_pages(conn, reader)
+
+
+@router.get("/memories/archive")
+async def preview_archive(
+    request: Request, reader: Reader, up_to: archive.UpTo = "read"
+) -> list[dict[str, Any]]:
+    async with request.app.state.db.reader_tx(reader) as conn:
+        return await archive.preview(conn, reader, up_to)
+
+
+@router.post("/memories/archive")
+async def download_archive(request: Request, reader: Reader, body: ArchiveBody) -> Response:
+    state = request.app.state
+    async with state.db.reader_tx(reader) as conn:
+        prefs = await companion.get_settings(conn, reader)
+        made = await archive.build(
+            conn,
+            reader,
+            **body.model_dump(),
+            zone=companion.zone(prefs["timezone"]),
+            app_url=state.settings.app_url,
+        )
+    return Response(
+        made, media_type="application/zip", headers={"cache-control": "private, no-store"}
+    )
+
+
+@router.get("/memories/{memory_id}")
+async def read_memory(request: Request, reader: Reader, memory_id: UUID) -> dict[str, Any]:
+    async with request.app.state.db.reader_tx(reader) as conn:
+        return await center.one_memory(conn, reader, memory_id)
+
+
+@router.get("/memories/{memory_id}/near")
+async def read_near_memories(
+    request: Request, reader: Reader, memory_id: UUID
+) -> list[dict[str, Any]]:
+    async with request.app.state.db.reader_tx(reader) as conn:
+        await center.one_memory(conn, reader, memory_id)
+        return await links.near(conn, reader, memory_id)
+
+
+@router.get("/memory-links")
+async def read_links(request: Request, reader: Reader) -> list[dict[str, Any]]:
+    async with request.app.state.db.reader_tx(reader) as conn:
+        return await links.all_links(conn, reader)
+
+
+@router.post("/memory-links", status_code=201)
+async def connect_memories(request: Request, reader: Reader, body: LinkBody) -> dict[str, Any]:
+    async with request.app.state.db.writer_tx(reader) as conn:
+        made = await links.connect(conn, reader, body.one, body.two, body.relation, body.name)
+        return {"id": made}
+
+
+@router.put("/memory-links/hidden", status_code=204)
+async def hide_link(request: Request, reader: Reader, body: TwoPages) -> None:
+    async with request.app.state.db.writer_tx(reader) as conn:
+        await links.hide(conn, reader, body.one, body.two)
+
+
+@router.delete("/memory-links/{link_id}", status_code=204)
+async def disconnect_memories(request: Request, reader: Reader, link_id: UUID) -> None:
+    async with request.app.state.db.writer_tx(reader) as conn:
+        await links.disconnect(conn, reader, link_id)
+
+
+@router.get("/memories/{memory_id}/versions")
+async def read_versions(
+    request: Request,
+    reader: Reader,
+    memory_id: UUID,
+    here: UUID | None = None,
+    up_to_seq: UpTo = None,
+) -> list[dict[str, Any]]:
+    async with request.app.state.db.reader_tx(reader) as conn:
+        return await center.versions_of(conn, reader, memory_id, here, up_to_seq)
+
+
+@router.put("/memories/pins", status_code=204)
+async def pin_memories(request: Request, reader: Reader, body: PinnedWishes) -> None:
+    async with request.app.state.db.writer_tx(reader) as conn:
+        await writer.pin(conn, reader, body.memory_ids, body.before)
 
 
 @router.post("/memories/consolidation")
@@ -371,6 +583,15 @@ async def catch_up(request: Request, reader: Reader) -> dict[str, Any]:
     state = request.app.state
     result = await center.catch_up(state.db, state.sarvam, reader)
     return {"outcome": result.outcome, "events": result.events, "accepted": result.accepted}
+
+
+@router.post("/memories")
+async def keep_words(request: Request, reader: Reader, body: WordsToKeep) -> dict[str, Any]:
+    """The reader saves their own words as a memory. The same words again give the same memory."""
+    state = request.app.state
+    kept = await center.keep(state.db, state.sarvam, reader, **body.model_dump())
+    async with state.db.reader_tx(reader) as conn:
+        return await center.one_memory(conn, reader, kept)
 
 
 @router.post("/memories/{memory_id}/correction")
@@ -388,6 +609,18 @@ async def correct_memory(
 async def retract_memory(request: Request, reader: Reader, memory_id: UUID) -> None:
     async with request.app.state.db.writer_tx(reader) as conn:
         await writer.retract(conn, reader, memory_id)
+
+
+@router.post("/memories/{memory_id}/every-book", status_code=201)
+async def widen_memory(request: Request, reader: Reader, memory_id: UUID) -> dict[str, Any]:
+    async with request.app.state.db.writer_tx(reader) as conn:
+        return {"id": await writer.widen(conn, reader, memory_id)}
+
+
+@router.post("/memories/{memory_id}/restoration", status_code=204)
+async def restore_memory(request: Request, reader: Reader, memory_id: UUID) -> None:
+    async with request.app.state.db.writer_tx(reader) as conn:
+        await writer.restore(conn, reader, memory_id)
 
 
 @router.delete("/memories/{memory_id}", status_code=204)

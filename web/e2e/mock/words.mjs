@@ -50,6 +50,7 @@ const WORDS = {
     scene:
       "ಆಲಿಸ್ ತುಂಬಾ ಎತ್ತರವಾಗಿ ಬೆಳೆದು ಅಳುತ್ತಾಳೆ. ಆಗ ಮೊಲ ಹಿಂತಿರುಗಿ ಬಂದು ತನ್ನ ಬೀಸಣಿಗೆ ಮತ್ತು ಕೈಗವಸುಗಳನ್ನು ಬೀಳಿಸಿ ಓಡಿಹೋಗುತ್ತದೆ.",
     line: "ನೀವು ನಿಲ್ಲಿಸಿದ ಜಾಗದಲ್ಲಿ ಪುಸ್ತಕ ಹೀಗೆ ಹೇಳುತ್ತದೆ.",
+    noted: "ನೀವು ಬರೆದ ಮಾತು",
     memory: "ನೀವು ಬರೆದಿದ್ದೀರಿ: “ದೊಡ್ಡ ಸಭೆಯ ಮೊದಲು ನಾನು ಆಲಿಸ್‌ನಂತೆ ನನ್ನೊಂದಿಗೇ ವಾದಿಸುತ್ತೇನೆ.”",
     question: "ತಾನು ಇಂದು ಯಾರು ಎಂದು ಆಲಿಸ್ ಕೇಳುತ್ತಾಳೆ. ಅವಳಿಗೆ ನೀವು ಏನು ಹೇಳುತ್ತೀರಿ?",
     plan: (minutes) => `ಇಂದು ನಿಮಗೆ ${minutes} ನಿಮಿಷ ಇದೆ. ಈ ಅಧ್ಯಾಯದಲ್ಲಿ ಇನ್ನಷ್ಟು ಮುಂದೆ ಹೋಗಬಹುದು.`,
@@ -59,6 +60,7 @@ const WORDS = {
     scene:
       "ऐलिस बहुत लंबी हो गई है और रोने लगती है। फिर ख़रगोश लौटता है, अपना पंखा और दस्ताने गिराकर भाग जाता है।",
     line: "जहाँ आप रुके थे, वहाँ किताब यह कहती है।",
+    noted: "आपने लिखा था",
     memory: "आपने लिखा था: “किसी बड़ी बैठक से पहले मैं ऐलिस की तरह ख़ुद से बहस करता हूँ।”",
     question: "ऐलिस पूछती है कि आज वह कौन है। आप उसे क्या जवाब देंगे?",
     plan: (minutes) => `आज आपके पास ${minutes} मिनट हैं। इतने में आप इस अध्याय में आगे बढ़ जाएँगे।`,
@@ -120,7 +122,7 @@ export function briefingFor({ reader, book, place, plan, chapterAt }) {
   if (memory)
     parts.push({
       kind: "memory",
-      text: seeded ? say.memory : `You noted: “${proof.words}”`,
+      text: seeded ? say.memory : `${say.noted ?? "You noted"}: “${proof.words}”`,
       evidence: { memory_id: memory.id },
     });
   if (known) parts.push({ kind: "question", text: say.question, evidence: null });

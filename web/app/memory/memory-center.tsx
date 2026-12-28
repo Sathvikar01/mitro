@@ -1,184 +1,310 @@
 "use client";
 
 import Link from "next/link";
-import { type FormEvent, useEffect, useId, useMemo, useRef, useState } from "react";
+import {
+  type ComponentProps,
+  type ReactNode,
+  useDeferredValue,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { toast } from "sonner";
-import useSWR, { useSWRConfig } from "swr";
+import useSWR from "swr";
 
+import { Changes } from "@/components/changes";
 import { ConfirmDelete } from "@/components/confirm-delete";
-import { CorrectMemory, correctMemory } from "@/components/correct-memory";
+import { ConnectMemory } from "@/components/connect-memory";
+import { CorrectMemory } from "@/components/correct-memory";
 import { DownIcon } from "@/components/icons";
 import { Loading, Problem } from "@/components/loading";
+import { Older } from "@/components/older";
+import { Proof } from "@/components/proof";
+import { Tell } from "@/components/tell";
 import { Button } from "@/components/ui/button";
-import { FIELD } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { messageOf, send } from "@/lib/api";
+import { Choice } from "@/components/ui/choice";
+import { ApiError, messageOf } from "@/lib/api";
+import { bookNames } from "@/lib/books";
 import { besideOf, focusOn } from "@/lib/focus";
 import { languageOf } from "@/lib/languages";
-import { byMonth, inUse, notInUse, ownWords, stillWaits, whatYouDid } from "@/lib/memory";
-import type { Evidence, Memory } from "@/lib/types";
+import { type Linked, linksOf, nameOf } from "@/lib/links";
+import { byMonth, foundIn, ownWords, readingOf, whereOf, whyClosed } from "@/lib/memory";
+import {
+  correctMemory,
+  deleteMemory,
+  hideHint,
+  linkMemories,
+  pinMemories,
+  restoreMemory,
+  stopMemory,
+  tellMitro,
+  unlinkMemories,
+  widenMemory,
+} from "@/lib/memory-actions";
+import { canPin, MOST_PINS, moved, PIN_CHARACTERS, pinsOf, whyNoPin } from "@/lib/pins";
+import type { Edition, Memory, MemoryLink, Scope } from "@/lib/types";
+import { useLatestReading } from "@/lib/use-latest-reading";
+import { useMemories } from "@/lib/use-memories";
+
+import { Find, NO_SEARCH, type Search } from "./find";
+import { SaveCopy } from "./save-copy";
 
 const date = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "long", year: "numeric" });
 const short = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short" });
 
-export function MemoryCenter() {
-  const { data: memories, error, mutate } = useSWR<Memory[]>("/memories");
-  const { mutate: refresh } = useSWRConfig();
-  const [checking, setChecking] = useState<"yes" | "no" | "failed">("yes");
+/** `about`: the id of the book from which the reader comes. */
+export function MemoryCenter({ about }: { about: string }) {
+  const { data: editions, mutate: refreshBooks } = useSWR<Edition[]>("/memories/books");
   const [correcting, setCorrecting] = useState<Memory | null>(null);
   const [deleting, setDeleting] = useState<Memory | null>(null);
-  const [book, setBook] = useState("");
-  const wanted = useWantedMemory(memories);
+  const [connecting, setConnecting] = useState<Memory | null>(null);
+  const [book, setBook] = useState(about);
+  const books = useMemo(() => bookNames(editions ?? []), [editions]);
+  // A book can lose its last page here. Then the choice falls back to every book.
+  const chosen = books.has(book) ? book : "";
+  const pages = useMemories({ part: "pages", book_id: chosen });
+  const wishes = useMemories({ part: "wishes" });
+  const closed = useMemories({ part: "closed" });
+  const pairs = useSWR<MemoryLink[]>("/memory-links");
+  const links = useMemo(() => linksOf(pairs.data ?? []), [pairs.data]);
+  const linked = useLinkedMemory([pages.memories, wishes.memories, closed.memories]);
 
-  const check = useRef(async () => {
-    try {
-      const found = await send<{ outcome: string }>("POST", "/memories/consolidation");
-      if (found.outcome !== "idle") await mutate();
-      setChecking(stillWaits(found.outcome) ? "failed" : "no");
-    } catch {
-      setChecking("failed");
-    }
-  });
+  const [wishBook, setWishBook] = useState("");
+
+  const [search, setSearch] = useState<Search>(NO_SEARCH);
+  const { words, ...filters } = search;
+  const query = useDeferredValue(words.trim());
+  const searching = query.length > 1;
+  const found = useMemories(searching ? { q: query, book_id: chosen, ...filters } : null);
+  // A page that opens from a link, or after a correction, can have other words.
+  useEffect(() => onNewAddress(() => setSearch(NO_SEARCH)), []);
+
+  // The lists of this moment: another book can be chosen while a request is on its way.
+  const refresh = useRef(async () => {});
   useEffect(() => {
-    // The delay lets React's development double mount cancel the first request.
-    const timer = setTimeout(() => void check.current(), 0);
-    return () => clearTimeout(timer);
-  }, []);
+    refresh.current = async () => {
+      const lists = [pages, wishes, closed, linked, ...(searching ? [found] : [])];
+      await Promise.all([refreshBooks(), pairs.mutate(), ...lists.map((list) => list.refresh())]);
+    };
+  });
 
-  const pages = useMemo(
-    () => (memories ?? []).filter((m) => m.status === "active" && m.kind !== "preference"),
-    [memories],
-  );
-  const books = useMemo(
-    () => [...new Set(pages.flatMap((m) => (m.book_title ? [m.book_title] : [])))].sort(),
-    [pages],
-  );
+  // A page that the reader uses again takes the focus when it stands in its new list.
+  const restored = useRef("");
+  useEffect(() => {
+    const id = restored.current;
+    const entry = id && document.getElementById(id);
+    if (!entry || closed.memories?.some((memory) => memory.id === id)) return;
+    restored.current = "";
+    focusOn(entry);
+  });
 
-  if (error && !memories) return <Problem message={messageOf(error)} onRetry={() => mutate()} />;
-  if (!memories) return <Loading label="Opening your journal" />;
+  const latest = useLatestReading(refresh);
+  const reading = readingOf(latest.outcome);
 
-  async function change(run: () => Promise<unknown>, done: string): Promise<boolean> {
+  const error = wishes.error ?? closed.error ?? pages.error;
+  if (!wishes.memories || !closed.memories) {
+    if (!error) return <Loading label="Opening your journal" />;
+    return <Problem message={messageOf(error)} onRetry={() => void refresh.current()} />;
+  }
+
+  async function change(
+    run: () => Promise<unknown>,
+    done: string,
+    undo?: () => void,
+  ): Promise<boolean> {
     try {
       await run();
-      await mutate();
-      void refresh("/history");
-      toast(done);
+      await refresh.current();
+      toast(done, undo && { action: { label: "Undo", onClick: undo }, duration: 10_000 });
       return true;
     } catch (problem) {
       toast.error(messageOf(problem));
+      // Another device was faster. The page then shows what is there now.
+      if (problem instanceof ApiError && problem.status === 409) void refresh.current();
       return false;
     }
   }
-  const tell = (value: string) =>
+  const tell = (words: string, scope: Scope) =>
     change(async () => {
-      await send("POST", "/statements", {
-        body: {
-          statement: { event_type: "PREFERENCE_STATED", preference: "in_own_words", value },
-          idempotency_key: crypto.randomUUID(),
-        },
-      });
-      setChecking("yes");
-      await check.current();
+      await tellMitro(words, scope, { bookId: wishBook });
+      await latest.look();
     }, "Mitro has your words");
 
+  async function restore({ id }: Memory) {
+    restored.current = id;
+    if (!(await change(() => restoreMemory(id), "Mitro uses this again"))) restored.current = "";
+  }
+  async function stop(memory: Memory) {
+    const beside = besideOf(memory.id);
+    const run = () => stopMemory(memory.id);
+    if (await change(run, "Mitro does not use this now", () => void restore(memory)))
+      focusOn(beside);
+  }
+
+  async function unlink({ link }: Linked, page: Memory) {
+    const { one, two, relation, name } = link;
+    const again = () =>
+      void change(() => linkMemories(one.id, two.id, relation, name), "The two pages are linked");
+    if (await change(() => unlinkMemories(link.id), "Removed the link. Both pages stay", again))
+      focusOn(document.getElementById(page.id));
+  }
+
+  const pins = pinsOf(wishes.memories);
+  const free = wishes.memories.filter(({ pin }) => pin === null);
+  const order = (next: Memory[], done: string) => {
+    const ids = (list: Memory[]) => list.map(({ id }) => id);
+    return change(() => pinMemories(ids(next), ids(pins.pinned)), done);
+  };
   const row = {
-    wanted,
+    onPin: (memory: Memory) => {
+      const full = memory.pin ? null : whyNoPin(pins, memory.text);
+      if (full) return void toast.error(full); // Before anything is saved.
+      void order(
+        memory.pin ? pins.pinned.filter(({ id }) => id !== memory.id) : [...pins.pinned, memory],
+        memory.pin ? "This is not pinned now" : "This is pinned now",
+      );
+    },
+    wanted: linked.id,
+    books,
+    links,
+    onConnect: setConnecting,
+    onUnlink: (one: Linked, page: Memory) => void unlink(one, page),
+    // The other page can be about a book that is not on the page now.
+    onFollow: () => setBook(""),
     onCorrect: setCorrecting,
     onDelete: setDeleting,
-    onStop: (memory: Memory) =>
-      void change(
-        () => send("POST", `/memories/${memory.id}/retraction`),
-        "Mitro does not use this now",
-      ),
+    onStop: (memory: Memory) => void stop(memory),
+    onRestore: (memory: Memory) => void restore(memory),
+    onWiden: ({ id }: Memory) =>
+      void change(() => widenMemory(id), "This counts in every book now"),
   };
-  const wishes = inUse(memories, "preference");
-  const old = notInUse(memories);
-  // A book can lose its last page here. Then the choice falls back to every book.
-  const chosen = books.includes(book) ? book : "";
-  const shown = chosen ? pages.filter((m) => m.book_title === chosen) : pages;
   return (
     <>
-      <p role="status" className="text-soft text-small min-h-6">
-        {checking === "yes" && "Looking at your latest reading…"}
-        {checking === "failed" &&
-          "Mitro could not look at your latest reading now. It tries again later."}
+      <p role="status" className="text-soft text-small min-h-6 max-w-[60ch] text-pretty">
+        {reading.words}
       </p>
+      {reading.next === "ask the reader" && (
+        <Button variant="outline" className="mt-3" onClick={() => void latest.look()}>
+          Try again
+        </Button>
+      )}
       <div className="mt-6 grid gap-x-16 gap-y-16 lg:grid-cols-[minmax(0,1fr)_21rem]">
         <div className="min-w-0">
-          {books.length > 1 && (
-            <div className="mb-10 flex flex-wrap items-center gap-x-4 gap-y-2">
-              <Label htmlFor="journal-book">Pages about</Label>
-              <select
-                id="journal-book"
-                className={`${FIELD} h-11 max-w-[20rem] px-3`}
-                value={chosen}
-                onChange={(event) => setBook(event.target.value)}
-              >
-                <option value="">Every book</option>
-                {books.map((title) => (
-                  <option key={title}>{title}</option>
-                ))}
-              </select>
-            </div>
+          <Find
+            search={search}
+            books={books}
+            book={chosen}
+            searching={searching}
+            onSearch={setSearch}
+            onBook={setBook}
+          />
+          {pairs.error && !pairs.data && (
+            <Problem
+              message="Mitro could not open the links between your pages."
+              onRetry={() => void pairs.mutate()}
+            />
           )}
-          {pages.length === 0 && checking === "no" && (
-            <div className="max-w-[34rem]">
-              <h2 className="display text-title">Your first page is still blank</h2>
-              <p className="mt-3 text-pretty">
-                Ask a question, write a note or save a reflection in{" "}
-                <Link href="/library" className="link">
-                  a book
-                </Link>
-                . Mitro looks at your words when you leave the book.
-              </p>
-            </div>
-          )}
-          {byMonth(shown).map(({ month, memories: kept }) => (
-            <section key={month} className="mb-16">
-              <h2 className="display text-title">{month}</h2>
-              <ul className="mt-6 space-y-12">
-                {kept.map((memory) => (
-                  <JournalPage key={memory.id} memory={memory} {...row} />
+          {searching ? (
+            <Results found={found} query={query} row={row} />
+          ) : (
+            <>
+              {linked.apart && !chosen && (
+                <section className="mb-16">
+                  <h2 className="display text-title">The page you opened</h2>
+                  <ul className="mt-6">
+                    <JournalPage memory={linked.apart} status={whyClosed(linked.apart)} {...row} />
+                  </ul>
+                </section>
+              )}
+              {!pages.memories &&
+                (pages.error ? (
+                  <Problem message={messageOf(pages.error)} onRetry={() => void pages.refresh()} />
+                ) : (
+                  <Loading label="Opening these pages" />
                 ))}
-              </ul>
-            </section>
-          ))}
+              {pages.memories?.length === 0 && !chosen && !reading.words && (
+                <div className="max-w-[34rem]">
+                  <h2 className="display text-title">Your first page is still blank</h2>
+                  <p className="mt-3 text-pretty">
+                    Ask a question, write a note or save a reflection in{" "}
+                    <Link href="/library" className="link">
+                      a book
+                    </Link>
+                    . Mitro looks at your words when you leave the book.
+                  </p>
+                </div>
+              )}
+              {byMonth(pages.memories ?? []).map(({ month, memories: kept }) => (
+                <section key={month} className="mb-16">
+                  <h2 className="display text-title">{month}</h2>
+                  <ul className="mt-6 space-y-12">
+                    {kept.map((memory) => (
+                      <JournalPage key={memory.id} memory={memory} {...row} />
+                    ))}
+                  </ul>
+                </section>
+              ))}
+              <Older older={pages.older} label="Show older pages" />
+            </>
+          )}
         </div>
         <aside className="min-w-0 space-y-12">
           <section>
             <h2 className="display text-title">How you like your answers</h2>
-            {wishes.length > 0 && (
+            {!searching && (
+              <Pinned pins={pins} onOrder={order}>
+                {(memory) => <JournalPage key={memory.id} memory={memory} {...row} small />}
+              </Pinned>
+            )}
+            {!searching && free.length > 0 && (
               <ul className="mt-6 space-y-8">
-                {wishes.map((memory) => (
+                {free.map((memory) => (
                   <JournalPage key={memory.id} memory={memory} {...row} small />
                 ))}
               </ul>
             )}
-            <Tell onTell={tell} />
+            {!searching && <Older older={wishes.older} label="Show older requests" />}
+            <Tell scopes={["all", "book"]} ready={wishBook !== ""} onTell={tell}>
+              <BookOfWish value={wishBook} onChange={setWishBook} />
+            </Tell>
           </section>
         </aside>
       </div>
-      {old.length > 0 && (
+      {!searching && closed.memories.length > 0 && (
         <details
           className="group mt-8"
-          open={old.some(({ memory }) => memory.id === wanted) || undefined}
+          open={closed.memories.some(({ id }) => id === linked.id) || undefined}
         >
           <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 [&::-webkit-details-marker]:hidden">
             <span className="display text-title">Set aside</span>
-            <span className="text-soft tabular-nums">{old.length}</span>
+            <span className="text-soft tabular-nums">
+              {closed.memories.length}
+              {closed.older.any && "+"}
+            </span>
             <DownIcon className="size-5 transition-transform duration-300 group-open:rotate-180" />
           </summary>
           <p className="text-soft mt-2 max-w-[56ch] text-pretty">
             Answers do not use these. Mitro keeps them so that the old version does not come back.
+            You can use a page again that you took back.
           </p>
           <ul className="mt-8 max-w-[48rem] space-y-10">
-            {old.map(({ memory, reason }) => (
-              <JournalPage key={memory.id} memory={memory} status={reason} {...row} />
+            {closed.memories.map((memory) => (
+              <JournalPage key={memory.id} memory={memory} status={whyClosed(memory)} {...row} />
             ))}
           </ul>
+          <Older older={closed.older} label="Show older pages" />
         </details>
       )}
+      <section className="mt-16">
+        <h2 className="display text-title">Keep it with you</h2>
+        <p className="text-soft mt-2 mb-4 max-w-[56ch] text-pretty">
+          Your pages can also be files on your own device, with the links between them.
+        </p>
+        <SaveCopy />
+      </section>
       <p className="text-soft mt-16">
         An experiment:{" "}
         <Link href="/connections" className="link">
@@ -188,10 +314,29 @@ export function MemoryCenter() {
 
       <CorrectMemory
         key={correcting?.id}
-        remembered={correcting?.text ?? null}
+        memory={correcting}
+        most={correcting?.pin ? Math.min(400, pins.left + [...correcting.text].length) : undefined}
         onClose={() => setCorrecting(null)}
-        onSave={(text, key) =>
-          change(() => correctMemory(correcting!.id, text, key), "Mitro now uses your version")
+        onSave={async (text, key) => {
+          let made = "";
+          const saved = await change(async () => {
+            made = await correctMemory(correcting!.id, text, key);
+          }, "Mitro now uses your version");
+          if (!saved) return null;
+          window.location.replace(`#${made}`); // The new version opens, and comes into view.
+          return made;
+        }}
+      />
+      <ConnectMemory
+        memory={connecting}
+        books={books}
+        links={links.get(connecting?.id ?? "") ?? []}
+        onClose={() => setConnecting(null)}
+        onSave={({ id }, relation, name) =>
+          change(() => linkMemories(connecting!.id, id, relation, name), "The two pages are linked")
+        }
+        onHide={({ id }) =>
+          change(() => hideHint(connecting!.id, id), "Mitro does not show this one again")
         }
       />
       <ConfirmDelete
@@ -201,12 +346,10 @@ export function MemoryCenter() {
         action="Delete page"
         onClose={() => setDeleting(null)}
         onDelete={async () => {
-          const { id, status } = deleting!;
+          const memory = deleting!;
           setDeleting(null);
-          const beside = besideOf(id);
-          // In use: a version that Mitro put in its place a moment ago has to go too.
-          const path = `/memories/${id}${status === "active" ? "?in_use=true" : ""}`;
-          if (await change(() => send("DELETE", path), "Deleted the page")) focusOn(beside);
+          const beside = besideOf(memory.id);
+          if (await change(() => deleteMemory(memory), "Deleted the page")) focusOn(beside);
         }}
       >
         This deletes what Mitro remembers here, and its earlier versions. The question or note
@@ -216,48 +359,132 @@ export function MemoryCenter() {
   );
 }
 
-/** The memory in the address, from a link in an answer. It opens and comes into view once. */
-function useWantedMemory(memories: Memory[] | undefined): string | null {
-  const [wanted, setWanted] = useState<string | null>(null);
-  const looked = useRef(false);
+/** Every page of the journal in which the words stand, also one that answers do not use. */
+function Results({
+  found,
+  query,
+  row,
+}: {
+  found: ReturnType<typeof useMemories>;
+  query: string;
+  row: Omit<ComponentProps<typeof JournalPage>, "memory">;
+}) {
+  const count = found.memories?.length;
+  return (
+    <section aria-label="Pages that were found">
+      <p role="status" className="text-soft">
+        {count === undefined
+          ? !found.error && "Searching…"
+          : count
+            ? `${count}${found.older.any ? "+" : ""} ${count === 1 ? "page has" : "pages have"} these words`
+            : "No page has these words. Try fewer words, or clear the search."}
+      </p>
+      {!found.memories && found.error && (
+        <Problem message={messageOf(found.error)} onRetry={() => void found.refresh()} />
+      )}
+      <ul className="mt-8 space-y-12">
+        {found.memories?.map((memory) => (
+          <JournalPage
+            key={memory.id}
+            memory={memory}
+            status={whyClosed(memory)}
+            query={query}
+            {...row}
+          />
+        ))}
+      </ul>
+      <Older older={found.older} label="Show older pages" />
+    </section>
+  );
+}
+
+const onNewAddress = (tell: () => void) => {
+  window.addEventListener("hashchange", tell);
+  return () => window.removeEventListener("hashchange", tell);
+};
+
+/**
+ * The memory in the address, from a link in an answer. It opens and comes into view once. One that is
+ * not in the lists on the page, because it is older, stands `apart`.
+ */
+function useLinkedMemory(lists: (Memory[] | undefined)[]) {
+  const id = useSyncExternalStore(
+    onNewAddress,
+    () => window.location.hash.slice(1),
+    () => "",
+  );
+  const { data, error, mutate } = useSWR<Memory>(id && `/memories/${id}`);
+  const listed = lists.some((list) => list?.some((memory) => memory.id === id));
+  const apart = data?.id === id && !error && lists.every(Boolean) && !listed ? data : null;
+  const arrived = useRef("");
   useEffect(() => {
-    if (!memories || looked.current) return;
-    looked.current = true;
-    const id = window.location.hash.slice(1);
-    if (!id) return;
-    if (!memories.some((memory) => memory.id === id)) {
-      toast("Mitro no longer has this page");
-      return;
+    if (!id || arrived.current === id) return;
+    if (error instanceof ApiError && [404, 422].includes(error.status)) {
+      arrived.current = id;
+      toast("This page was deleted, so Mitro no longer has it");
     }
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- the address is outside React
-    setWanted(id);
-    requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: "center" }));
-  }, [memories]);
-  return wanted;
+    const page = document.getElementById(id);
+    if (!page) return;
+    arrived.current = id;
+    page.scrollIntoView({ block: "center" });
+  });
+  return { id: id || null, apart, refresh: mutate };
 }
 
 function JournalPage({
   memory,
   status,
+  query,
+  books,
+  links,
   wanted,
   small = false,
   onCorrect,
+  onConnect,
+  onUnlink,
+  onFollow,
   onStop,
+  onRestore,
+  onWiden,
+  onPin,
   onDelete,
 }: {
   memory: Memory;
   /** Why answers do not use it. */
   status?: string;
+  /** The words of a search. The page then shows where they stand. */
+  query?: string;
+  /** The names of the books, in which two editions differ. */
+  books: Map<string, string>;
+  links: Map<string, Linked[]>;
   wanted: string | null;
   small?: boolean;
   onCorrect: (memory: Memory) => void;
+  /** Link this page with another one. */
+  onConnect: (memory: Memory) => void;
+  onUnlink: (link: Linked, page: Memory) => void;
+  /** The reader goes to the page at the other end of a link. */
+  onFollow: () => void;
   onStop: (memory: Memory) => void;
+  onRestore: (memory: Memory) => void;
+  /** A wish for one book counts in every book from now on. */
+  onWiden: (memory: Memory) => void;
+  /** Pin a wish, or unpin it. */
+  onPin: (memory: Memory) => void;
   onDelete: (memory: Memory) => void;
 }) {
   const [asked, setAsked] = useState<boolean | null>(null);
   const why = useId();
   const open = asked ?? memory.id === wanted;
   const said = ownWords(memory);
+  const book = books.get(memory.book_id ?? "") ?? memory.book_title;
+  const found = query ? foundIn(memory, query) : null;
+  const about = [
+    status,
+    memory.kind === "preference" ? whereOf(memory, book) : book,
+    found?.event?.chapter_title,
+    found?.event && date.format(new Date(found.event.created_at)),
+  ].filter(Boolean);
   return (
     <li
       id={memory.id}
@@ -270,16 +497,22 @@ function JournalPage({
       )}
       <div className="min-w-0">
         <p
-          lang={languageOf(said)}
+          lang={languageOf(found ? found.pieces.join("") : said)}
           className={`font-book text-pretty break-words ${small ? "text-lg" : "text-[1.375rem] leading-relaxed"} ${status ? "text-soft" : ""}`}
         >
-          {said}
+          {found
+            ? found.pieces.map((piece, index) =>
+                index % 2 ? (
+                  <mark key={index} className="mark">
+                    {piece}
+                  </mark>
+                ) : (
+                  piece
+                ),
+              )
+            : said}
         </p>
-        {(status || (memory.book_title && !small)) && (
-          <p className="text-soft text-small mt-2">
-            {[status, memory.book_title].filter(Boolean).join(", ")}
-          </p>
-        )}
+        {about.length > 0 && <p className="text-soft text-small mt-2">{about.join(", ")}</p>}
         <div className="text-small mt-1 flex flex-wrap gap-x-5">
           <button
             type="button"
@@ -298,17 +531,66 @@ function JournalPage({
               <Act label={`Correct: ${memory.text}`} onClick={() => onCorrect(memory)}>
                 Correct
               </Act>
+              {memory.kind !== "preference" && (
+                <Act label={`Link: ${memory.text}`} onClick={() => onConnect(memory)}>
+                  Link
+                </Act>
+              )}
+              {canPin(memory) && (
+                <Act
+                  label={`${memory.pin ? "Unpin" : "Pin"}: ${memory.text}`}
+                  onClick={() => onPin(memory)}
+                >
+                  {memory.pin ? "Unpin" : "Pin"}
+                </Act>
+              )}
+              {memory.kind === "preference" && memory.book_id && (
+                <Act label={`Use in every book: ${memory.text}`} onClick={() => onWiden(memory)}>
+                  Use in every book
+                </Act>
+              )}
               <Act label={`Stop using: ${memory.text}`} onClick={() => onStop(memory)}>
                 Stop using
               </Act>
             </>
           )}
+          {memory.status === "retracted" && (
+            <Act label={`Use again: ${memory.text}`} onClick={() => onRestore(memory)}>
+              Use again
+            </Act>
+          )}
           <Act label={`Delete: ${memory.text}`} onClick={() => onDelete(memory)}>
             Delete
           </Act>
         </div>
+        {!status && links.has(memory.id) && (
+          <ul aria-label="Linked pages" className="border-rule mt-2 space-y-4 border-l-2 pl-4">
+            {links.get(memory.id)!.map((one) => (
+              <li key={one.link.id} className="text-small">
+                <p className="font-medium break-words">{nameOf(one.link)}</p>
+                <p
+                  lang={languageOf(ownWords(one.other))}
+                  className="font-book mt-1 line-clamp-3 text-lg break-words"
+                >
+                  <a href={`#${one.other.id}`} className="link" onClick={onFollow}>
+                    {ownWords(one.other)}
+                  </a>
+                </p>
+                <p className="text-soft mt-1">
+                  {books.get(one.other.book_id ?? "") ?? one.other.book_title}
+                </p>
+                <Act label={`Remove link: ${one.other.text}`} onClick={() => onUnlink(one, memory)}>
+                  Remove link
+                </Act>
+              </li>
+            ))}
+          </ul>
+        )}
         <div id={why} hidden={!open}>
           <ul className="bg-wash rise mt-2 space-y-5 rounded-xl p-5">
+            {memory.saved && (
+              <li className="text-soft text-small">You saved these words yourself.</li>
+            )}
             {said !== memory.text && (
               <li>
                 <p className="text-soft text-small">What Mitro understood. It can be wrong.</p>
@@ -318,8 +600,16 @@ function JournalPage({
               </li>
             )}
             {memory.evidence.map((event) => (
-              <Proof key={event.event_id} event={event} />
+              <li key={event.event_id}>
+                <Proof event={event} />
+              </li>
             ))}
+            {open && (memory.supersedes_id || memory.status === "superseded") && (
+              <li className="space-y-3">
+                <p className="text-soft text-small">How this changed</p>
+                <Changes memory={memory} />
+              </li>
+            )}
           </ul>
         </div>
       </div>
@@ -341,74 +631,79 @@ function Act({
       type="button"
       aria-label={label}
       onClick={onClick}
-      className="text-soft hover:text-voice min-h-11 transition-colors"
+      className="text-soft hover:text-voice min-h-11 min-w-8 text-left transition-colors"
     >
       {children}
     </button>
   );
 }
 
-/** The reader's own words, and the words of the book that they are about. */
-function Proof({ event }: { event: Evidence }) {
-  const place = [event.book_title, event.chapter_title].filter(Boolean).join(", ");
+/** The wishes that go into every answer, in the order of the reader, and the space for them. */
+function Pinned({
+  pins: { pinned, used },
+  onOrder,
+  children,
+}: {
+  pins: ReturnType<typeof pinsOf>;
+  onOrder: (next: Memory[], done: string) => Promise<boolean>;
+  children: (memory: Memory) => ReactNode;
+}) {
   return (
-    <li>
-      <p className="text-soft text-small">
-        {whatYouDid(event)}, {date.format(new Date(event.created_at))}
+    <section aria-label="Pinned" className="bg-wash mt-6 rounded-xl p-5">
+      <h3 className="font-medium">Pinned for every answer</h3>
+      <p className="text-soft text-small mt-1 text-pretty">
+        {pinned.length
+          ? "Mitro uses these each time, whatever the question is. The first one counts most."
+          : "Pin a wish, and Mitro uses it each time, whatever the question is. Mitro never pins one itself."}
       </p>
-      {event.words && (
-        <p lang={languageOf(event.words)} className="mt-1 break-words">
-          {event.words}
-        </p>
+      <p className="text-soft text-small mt-1 tabular-nums">
+        {pinned.length} of {MOST_PINS} wishes, {used} of {PIN_CHARACTERS} characters
+      </p>
+      {pinned.length > 0 && (
+        <ol className="mt-5 space-y-6">
+          {pinned.map((memory, index) => (
+            <li key={memory.id}>
+              <ul>{children(memory)}</ul>
+              {pinned.length > 1 && (
+                <div className="text-small flex gap-x-5">
+                  {index > 0 && (
+                    <Act
+                      label={`Move up: ${memory.text}`}
+                      onClick={() => void onOrder(moved(pinned, index, -1), "The order is saved")}
+                    >
+                      Move up
+                    </Act>
+                  )}
+                  {index < pinned.length - 1 && (
+                    <Act
+                      label={`Move down: ${memory.text}`}
+                      onClick={() => void onOrder(moved(pinned, index, 1), "The order is saved")}
+                    >
+                      Move down
+                    </Act>
+                  )}
+                </div>
+              )}
+            </li>
+          ))}
+        </ol>
       )}
-      {event.about && (
-        <p lang="en" className="font-book mt-2 text-lg">
-          <mark className="mark">{event.about}</mark>
-        </p>
-      )}
-      {place && event.book_id && (
-        <p className="text-small mt-2">
-          <Link
-            href={`/read/${event.book_id}${event.seq ? `?at=${event.seq}` : ""}`}
-            className="link"
-          >
-            {place}
-          </Link>
-        </p>
-      )}
-    </li>
+    </section>
   );
 }
 
-function Tell({ onTell }: { onTell: (words: string) => Promise<boolean> }) {
-  const [text, setText] = useState("");
-  const [saving, setSaving] = useState(false);
-  async function submit(event: FormEvent) {
-    event.preventDefault();
-    setSaving(true);
-    if (await onTell(text.trim())) setText("");
-    setSaving(false);
-  }
+/** Any book of the library, also one without a page in the Journal. */
+function BookOfWish({ value, onChange }: { value: string; onChange: (id: string) => void }) {
+  const { data: library } = useSWR<Edition[]>("/books");
+  const names = useMemo(() => bookNames(library ?? []), [library]);
   return (
-    <form onSubmit={submit} className="mt-6">
-      <Label htmlFor="tell">Tell Mitro in your own words</Label>
-      <Textarea
-        id="tell"
-        value={text}
-        rows={3}
-        maxLength={300}
-        placeholder="Short answers, with examples from daily life"
-        onChange={(event) => setText(event.target.value)}
-        className="mt-2"
+    <div className="mt-3">
+      <Choice
+        label="The book"
+        value={value}
+        options={[["", "Choose a book"], ...names]}
+        onChange={onChange}
       />
-      <Button
-        type="submit"
-        variant="outline"
-        className="mt-3"
-        disabled={saving || text.trim().length < 3}
-      >
-        Remember this
-      </Button>
-    </form>
+    </div>
   );
 }

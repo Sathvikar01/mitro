@@ -15,7 +15,7 @@ from mitro.ai.sarvam import (
     SarvamClient,
     SarvamError,
 )
-from mitro.ai.validation import MAX_ANSWER_CHARS
+from mitro.ai.validation import MAX_ANSWER_CHARS, saved_answer
 from mitro.db import Database
 from mitro.errors import ApiError, not_found
 from mitro.memory.own_words import notes_of
@@ -106,7 +106,7 @@ async def speak_explanation(
         ).fetchone()
         if event is None:
             raise not_found("This explanation")
-        text = event["payload"]["answer"]
+        text = saved_answer(event["payload"])
         for memory in await notes_of(conn, reader_id, event_id, event["payload"]):
             if memory["note"] and len(text) + len(memory["note"]) < MAX_ANSWER_CHARS:
                 text = f"{text} {memory['note']}"

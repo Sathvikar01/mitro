@@ -31,17 +31,21 @@ from mitro.ai.sarvam import (
 from mitro.ai.validation import (
     FROM_MEMORY_ANSWER,
     NOTHING_KEPT_ANSWER,
+    NOTHING_READ_ANSWER,
+    WHICH_DAY_ANSWER,
     CheckedAnswer,
     InvalidAnswer,
     check_answer,
     latin_names,
     names_only_in,
     repeats_memory,
+    saved_answer,
 )
+from mitro.companion import settings as companion
 from mitro.db import Connection, Database
 from mitro.errors import ApiError, not_found
 from mitro.languages import texts
-from mitro.memory import intent, own_words, recall, writer
+from mitro.memory import intent, own_words, recall, when, writer
 from mitro.memory.intent import Judged
 from mitro.memory.pick import by_refs, check, inert, note_blocks
 from mitro.memory.recall import Recalled, asks_for_example
@@ -62,9 +66,8 @@ UNAVAILABLE = "The answer service did not respond. Your question is saved. Try a
 BOOK_PART = (
     "Answer only the part about the book. The app shows the reader's earlier words next to it."
 )
+IN_ORDER = "When two wishes do not fit together, follow the one that stands first."
 SPOILER_ANSWER = texts("spoiler")
-
-NOTHING_READ_ANSWER = texts("nothing_read")
 
 
 @dataclass(frozen=True, slots=True)
@@ -84,6 +87,7 @@ class Question:
     transcript_event_id: UUID | None
     session_id: UUID | None
     key: str
+    up_to_seq: int | None = None  # The reader chose "only up to here".
 
 
 @dataclass(slots=True)
@@ -129,7 +133,8 @@ class Produced:
         """The memories behind the answer. A wish shapes it and is not repeated."""
         if self.checked.status == "declined_spoiler":
             return {}
-        return {m.id: None if m.wish else m.said for m in [*self.wishes, *self.picked]}
+        kept = [m for m in self.wishes if m.scope != "session"]  # A session has no memories.
+        return {m.id: None if m.wish else m.said for m in [*kept, *self.picked]}
 
 
 async def answer_question(
@@ -139,13 +144,16 @@ async def answer_question(
     log = CallLog(ends_at=started + MAX_REQUEST_SECONDS)
     async with db.reader_tx(reader_id) as conn:
         book = await get_book(conn, reader_id, book_id)
-        limit = book["furthest_seq"] or 0  # 0: the reader has not opened the book.
+        furthest = book["furthest_seq"] or 0  # 0: the reader has not opened the book.
+        limit = min(furthest, question.up_to_seq or furthest)
         # A new try keeps the place of the first one, also when the reader has read on since then.
         before = await events.find(conn, reader_id, f"question:{question.key}")
         place = before["payload"].get("furthest_seq") if before else None
         if place:
             limit = min(limit, place)
-        finished = book["completed_at"] is not None
+        # With an earlier limit, the rest of a finished book is a spoiler again.
+        finished = book["completed_at"] is not None and limit >= furthest
+        only_here = question.up_to_seq is not None and limit < furthest
         selected = await _load_selection(conn, book_id, question.selections)
         quote = "\n".join(text for _, text in selected) or None
         await _record_correction(conn, reader_id, book_id, question)
@@ -186,8 +194,8 @@ async def answer_question(
     outcome = "failed"
     try:
         produced = await _produce(
-            db, sarvam, log, trace, reader_id, book_id, event["event_id"], question, selected,
-            limit, finished,
+            db, sarvam, log, trace, reader_id, book_id, event, question, selected,
+            limit, finished, only_here, not event["without_memory"],
         )  # fmt: skip
         outcome = produced.checked.status
     except ApiError as error:
@@ -252,18 +260,20 @@ async def _produce(
     trace: Trace,
     reader_id: UUID,
     book_id: UUID,
-    question_id: UUID,
+    event: dict[str, Any],
     question: Question,
     selected: list[tuple[Passage, str]],
     limit: int,
     finished: bool,
+    only_here: bool,
+    with_memory: bool,
 ) -> Produced:
     language, route = question.answer_language, trace.route
     if route == "spoiler_request":
         return Produced(CheckedAnswer("declined_spoiler", SPOILER_ANSWER[language]))
 
     words = _topic(selected)
-    use_memory = sarvam.settings.memory_enabled and route != "translate_selection"
+    use_memory = sarvam.settings.memory_enabled and with_memory and route != "translate_selection"
     # Only the words of the question count. In the selected words, "I said" belongs to a character.
     can_ask = use_memory and question.preset is None
     signs_of_past = question.preset is None and route != "translate_selection"
@@ -278,13 +288,31 @@ async def _produce(
         trace.steps.append("look_back")
         query = await ready.alone()
         async with db.reader_tx(reader_id) as conn:
+            zone = companion.zone((await companion.get_settings(conn, reader_id))["timezone"])
+            today = event["created_at"].astimezone(zone).date()
+            # The reader's own time words come before those of the translation.
+            text, english = when.named(question.text, today), when.named(query.english, today)
+            named = text.what or english.what
+            place = own_words.EVERYWHERE
+            if named == "ambiguous":
+                if intent.asks_for([query.english], question.text) == "mine":
+                    trace.asks = "mine"
+                    return Judged("mine", unclear=True)
+            elif named == "session":
+                place = await when.last_session(conn, reader_id, book_id, question.session_id, zone)
+            elif named:
+                place = when.between(named, zone)
+            about = f"{text.rest} {english.rest}"
+            place = replace(place, first=when.asks_first(about))
             saved = await own_words.saved(
-                conn, reader_id, book_id, query, question_id, question.text
-            )
+                conn, reader_id, book_id, query, event["event_id"], text.rest,
+                limit if only_here else None, place,
+            )  # fmt: skip
         places = {p.id for p, _ in selected}
-        saved = await own_words.closest(sarvam, log, saved, query, places)
-        asked = _with_english(question.text, query.english)
-        judging = intent.judge(sarvam, log, asked, words, saved)
+        first = about if place.first else ""
+        saved = await own_words.closest(sarvam, log, saved, query, places, first)
+        asked = _with_english(text.rest, english.rest)
+        judging = intent.judge(sarvam, log, asked, words, saved, place.first)
         judged = await _within(judging, OWN_WORDS_SECONDS)
         if judged is None:
             # "I thought she slept, right?" is only about the book, also without the call.
@@ -294,15 +322,21 @@ async def _produce(
             # "Nothing is kept" would be false here.
             raise ApiError(503, "answer_unavailable", UNAVAILABLE)
         trace.asks = judged.asks
-        return replace(judged, chosen=judged.chosen[-MAX_OWN_WORDS:])
+        return replace(judged, chosen=judged.chosen[-MAX_OWN_WORDS:], days=place.label)
+
+    def nothing(judged: Judged) -> str:
+        """The days stand there, so the reader sees that no other day took their place."""
+        days = f" ({judged.days})" if judged.days else ""
+        return NOTHING_KEPT_ANSWER[language] + days
 
     def only_own(judged: Judged, attempts: int = 0) -> Produced:
         own = [row["event_id"] for row in judged.chosen]
-        checked = (
-            CheckedAnswer("from_memory", FROM_MEMORY_ANSWER[language])
-            if own
-            else CheckedAnswer("not_in_text", NOTHING_KEPT_ANSWER[language])
-        )
+        if judged.unclear:
+            checked = CheckedAnswer("not_in_text", WHICH_DAY_ANSWER[language])
+        elif own:
+            checked = CheckedAnswer("from_memory", FROM_MEMORY_ANSWER[language])
+        else:
+            checked = CheckedAnswer("not_in_text", nothing(judged))
         return Produced(checked, attempts=attempts, prompt=OWN_WORDS_PROMPT, own=own)
 
     looked = await look_back() if signs else None
@@ -311,14 +345,19 @@ async def _produce(
 
     query: SearchQuery | None = None
     if selected:
-        seqs = [p.seq for p, _ in selected]
+        picked_words: dict[int, str] = {}
+        for p, text in selected:
+            picked_words[p.seq] = "\n".join(filter(None, [picked_words.get(p.seq), text]))
+        seqs = list(picked_words)
         first, last = min(seqs), max(seqs)
         around = [*seqs, first - 1, first - 2, first - 3, last + 1]
         async with db.reader_tx(reader_id) as conn:
             passages = await retrieval.load(
-                conn, book_id, around, limit_seq=limit, always=frozenset(seqs)
+                conn, book_id, around, limit_seq=limit, selected=picked_words
             )
-            use_memory = use_memory and await recall.has_any(conn, reader_id, book_id)
+            use_memory = use_memory and await recall.has_any(
+                conn, reader_id, book_id, question.session_id
+            )
         if use_memory:
             # A ready-made button has no words of the reader, so the selected words are the topic.
             query = await (ready.only_selected() if question.preset else ready.with_selected())
@@ -332,12 +371,16 @@ async def _produce(
         query = await ready.alone()
         async with db.reader_tx(reader_id) as conn:
             passages = await retrieval.search(conn, book_id, limit, query)
-            use_memory = use_memory and await recall.has_any(conn, reader_id, book_id)
+            use_memory = use_memory and await recall.has_any(
+                conn, reader_id, book_id, question.session_id
+            )
     found: list[Recalled] = []
     if use_memory and query:
         near = retrieval.for_notes(query)
         async with db.reader_tx(reader_id) as conn:
-            found = await _recall(conn, reader_id, book_id, limit, near, language)
+            found = await _recall(
+                conn, reader_id, book_id, limit, near, language, only_here, question.session_id
+            )
     wishes = [m for m in found if m.wish]
     candidates = [m for m in found if m.said and not m.wish]
     asked = question.text
@@ -421,8 +464,8 @@ async def _produce(
         own = []
     elif own and checked.status == "not_in_text":
         checked = CheckedAnswer("from_memory", FROM_MEMORY_ANSWER[language])
-    elif both and not own and checked.status == "answered":
-        checked = replace(checked, answer=f"{checked.answer}\n\n{NOTHING_KEPT_ANSWER[language]}")
+    elif looked and both and not own and checked.status == "answered":
+        checked = replace(checked, answer=f"{checked.answer}\n\n{nothing(looked)}")
     elif not both and shown and (fitting := by_refs(checked.fitting or [], candidates)):
         trace.steps.append("note_check")
         one = check(sarvam, log, asked, words, checked, fitting[:1])
@@ -470,9 +513,11 @@ async def _recall(
     limit: int,
     query: SearchQuery,
     language: str,
+    only_here: bool,
+    session_id: UUID | None,
 ) -> list[Recalled]:
     """The memories that fit, each with what the reader said. Without that, nothing can be shown."""
-    found = await recall.recall(conn, reader_id, book_id, limit, query)
+    found = await recall.recall(conn, reader_id, book_id, limit, query, only_here, session_id)
     own = await own_words.load(conn, reader_id, [m.id for m in found])
     result = []
     for memory in found:
@@ -515,7 +560,8 @@ async def _generate(
 ) -> tuple[CheckedAnswer | None, int]:
     sources = {f"P{i}": p.content for i, p in enumerate(passages, start=1)}
     own = [text for m in notes for text in (m.text, m.words, m.about) if text]
-    example = any(asks_for_example(m.text) for m in wishes)
+    # The narrowest wish about examples decides, and it can also be "no examples".
+    example = next((a for m in wishes if (a := asks_for_example(m.text)) is not None), False)
     memories = bool(wishes or notes)
     language = question.answer_language
     prompt = MEMORY_ANSWER_PROMPT if memories else ANSWER_PROMPT
@@ -532,7 +578,7 @@ async def _generate(
             )
             if checked.status == "declined_spoiler":
                 return CheckedAnswer("declined_spoiler", SPOILER_ANSWER[language]), attempt
-            if checked.status == "from_memory":  # Its text is fixed, so there is nothing to check.
+            if checked.status in ("from_memory", "not_in_text"):  # Fixed texts need no check.
                 return checked, attempt
             if repeats_memory(checked.answer, own, " ".join([question.text, *sources.values()])):
                 raise InvalidAnswer(
@@ -586,6 +632,8 @@ def _user_message(
     ]
     if selected:
         parts.append(f"<selected>\n{inert(chr(10).join(t for _, t in selected))}\n</selected>")
+    if len({m.scope for m in wishes}) > 1 or (len(wishes) > 1 and any(m.pin for m in wishes)):
+        parts.append(IN_ORDER)
     parts += [f"<wish>\n{inert(m.text)}\n</wish>" for m in wishes]
     if notes:
         parts.append(note_blocks(notes))
@@ -654,8 +702,9 @@ def _response(
         "request_id": log.request_id,
         **{
             key: explanation["payload"][key]
-            for key in ("status", "kind", "answer", "answer_language", "citations", "attempts")
+            for key in ("status", "kind", "answer_language", "citations", "attempts")
         },
+        "answer": saved_answer(explanation["payload"]),
         "selection": question["payload"]["selection"],
         "memories": memories,
         "cost_inr": round(log.cost_inr, 5),

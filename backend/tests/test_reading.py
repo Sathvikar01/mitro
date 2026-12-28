@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import json
 import uuid
 from typing import Any
+from urllib.parse import urlencode
 
 from conftest import STORY, Reader
 
@@ -57,6 +59,21 @@ def test_a_very_long_read_step_counts_as_a_jump(reader: Reader) -> None:
     passages = reader.passages(book)
     assert reader.move(book, passages[299]["id"])["furthest_seq"] == 1
     assert reader.move(book, passages[100]["id"])["furthest_seq"] == 101
+
+
+def test_the_reader_can_finish_a_long_book_after_a_jump(reader: Reader) -> None:
+    """The button "I have finished this book" sends `marked_read`: the reader says it."""
+    text = "\n\n".join(f"Paragraph number {i} of a long book about rivers." for i in range(300))
+    book = reader.import_story(text)
+    reader.open(book)
+    last = reader.passages(book)[-1]
+    assert reader.move(book, last["id"], "jump")["furthest_seq"] == 1
+    assert reader.move(book, last["id"], "marked_read")["completed_at"] is not None
+    # The end, the date and the shelf stay when the book is opened again.
+    reader.open(book)
+    [kept] = [b for b in reader.ok("GET", "/books") if b["id"] == book]
+    assert (kept["current_seq"], kept["furthest_seq"]) == (last["seq"], last["seq"])
+    assert kept["completed_at"] is not None
 
 
 def test_repeated_position_update_is_ignored(reader: Reader, sql: Any) -> None:
@@ -167,6 +184,109 @@ def test_word_search_stays_inside_the_read_part(reader: Reader) -> None:
     reader.read_to(book, "torn letter")
     assert reader.ok("GET", f"/books/{book}/search?q=letter")["results"]
     assert reader.ok("GET", f"/books/{book}/search?q=ferryman")["results"] == []
+
+
+def old_entries(reader: Reader, sql: Any, book: str, kind: str, count: int, at: str) -> None:
+    """Rows as the app writes them. The rows of one call all have the same time."""
+    passage = reader.passages(book)[0]["id"]
+    if kind == "session":
+        sql(
+            "insert into reading_sessions (id, reader_id, book_id, started_at, last_activity_at,"
+            " start_seq, end_seq) select gen_random_uuid(), %s, %s, %s, %s, 1, 1"
+            " from generate_series(1, %s)", reader.id, book, at, at, count,
+        )  # fmt: skip
+        return
+    if kind == "highlight":
+        sql(
+            "insert into highlights (id, reader_id, book_id, passage_id, start_offset, end_offset,"
+            " quote, note, created_at) select gen_random_uuid(), %s, %s, %s, 0, 3, 'CHA',"
+            " 'Note ' || n, %s from generate_series(1, %s) n",
+            reader.id, book, passage, at, count,
+        )  # fmt: skip
+        return
+    payload = {
+        "QUESTION_ASKED": {"question": "Why?", "answer_language": "en", "input_mode": "text"},
+        "REFLECTION_RECORDED": {"text": "A thought."},
+        "PREFERENCE_STATED": {"preference": "in_own_words", "value": "Short, please."},
+    }[kind]
+    sql(
+        "insert into reader_events (event_id, reader_id, event_type, author, book_id, payload,"
+        " idempotency_key, created_at) select gen_random_uuid(), %s, %s, 'reader', %s, %s::jsonb,"
+        " %s || n, %s from generate_series(1, %s) n",
+        reader.id, kind, book, json.dumps(payload), kind, at, count,
+    )  # fmt: skip
+
+
+def every_entry(reader: Reader, kind: str = "", limit: int = 100) -> list[str]:
+    """The ids of all pages, in the order of the lists."""
+    ids, before = [], ""
+    while True:
+        query = {"limit": limit} | ({"type": kind} if kind else {})
+        query |= {"before": before} if before else {}
+        page = reader.ok("GET", f"/history?{urlencode(query)}")
+        before = page.pop("next")
+        rows = [row for list_ in page.values() for row in list_]
+        assert len(rows) <= limit
+        ids += [row.get("event_id") or row["id"] for row in rows]
+        if not before:
+            return ids
+
+
+def test_every_entry_of_the_history_can_be_reached(reader: Reader, sql: Any) -> None:
+    book = reader.import_story()
+    old = reader.ok(
+        "POST",
+        "/statements",
+        json={
+            "statement": {"event_type": "REFLECTION_RECORDED", "text": "The first thought."},
+            "idempotency_key": "the-first-thought",
+        },
+    )["event_id"]
+    kinds = {
+        "session": "session",
+        "question": "QUESTION_ASKED",
+        "wish": "PREFERENCE_STATED",
+        "highlight": "highlight",
+    }
+    for stored in kinds.values():
+        old_entries(reader, sql, book, stored, 201, "2027-06-01T10:00:00Z")
+    for name in kinds:
+        ids = every_entry(reader, name)
+        assert (len(ids), len(set(ids))) == (201, 201), name
+    everything = every_entry(reader, limit=97)
+    assert (len(everything), len(set(everything))) == (4 * 201 + 1, 4 * 201 + 1)
+    # The filter works before the limit, so the only reflection is on the first page.
+    page = reader.ok("GET", "/history?type=reflection")
+    assert ([r["event_id"] for r in page["reflections"]], page["next"]) == ([old], None)
+    assert set(every_entry(reader, "note")) == {old, *every_entry(reader, "highlight")}
+    reader.ok("DELETE", f"/events/{old}")
+    assert every_entry(reader, "reflection") == []
+
+
+def test_an_old_highlight_stays_in_its_chapter_and_can_be_changed(reader: Reader, sql: Any) -> None:
+    book, other = reader.import_story(), reader.import_story(STORY.replace("parrot", "mynah"))
+    old_entries(reader, sql, book, "highlight", 1, "2026-01-01T10:00:00Z")
+    (oldest,) = reader.ok("GET", f"/books/{book}/highlights?chapter=1")
+    for id_ in (book, other):
+        old_entries(reader, sql, id_, "highlight", 501, "2026-06-01T10:00:00Z")
+    kept = reader.ok("GET", f"/books/{book}/highlights?chapter=1")
+    assert (len(kept), len({h["id"] for h in kept})) == (502, 502)
+    assert kept[-1]["id"] == oldest["id"]
+    assert {h["book_id"] for h in kept} == {book}
+    assert reader.ok("GET", f"/books/{book}/highlights?chapter=2") == []
+    for old in (kept[-1], kept[500]):
+        reader.ok("PATCH", f"/highlights/{old['id']}", json={"note": "Changed."})
+        now = reader.ok("GET", f"/books/{book}/highlights?chapter=1")
+        assert next(h for h in now if h["id"] == old["id"])["note"] == "Changed."
+        reader.ok("DELETE", f"/highlights/{old['id']}")
+    assert len(reader.ok("GET", f"/books/{book}/highlights?chapter=1")) == 500
+    assert oldest["id"] not in every_entry(reader, "highlight")
+
+
+def test_a_wrong_place_in_the_history_is_refused(reader: Reader) -> None:
+    for before in ("x", "2026-12-24T05:00:00Z_x", "2026-12-24T05:00:00_" + str(uuid.uuid4())):
+        response = reader.request("GET", f"/history?{urlencode({'before': before})}")
+        assert (response.status_code, response.json()["error"]["code"]) == (422, "invalid_page")
 
 
 def test_history_can_be_deleted_for_one_book_and_for_all(reader: Reader, sql: Any) -> None:

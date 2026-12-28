@@ -28,6 +28,12 @@ import { dayText, isTelegramLink, sameZone, timezones, zoneName } from "@/lib/to
 import type { CompanionSettings, Profile } from "@/lib/types";
 
 const MINUTES = [5, 10, 15, 20, 30, 45, 60];
+const PACES = new Map([
+  [90, "Slow"],
+  [130, "Unhurried"],
+  [180, "Medium"],
+  [240, "Fast"],
+]);
 /** `pause_days` 0 ends a pause. The server counts the days in the zone of the reader. */
 type Change = Partial<Omit<CompanionSettings, "telegram" | "paused_until">> & {
   pause_days?: number;
@@ -217,6 +223,28 @@ function Companion() {
                   </option>
                 ))}
             </select>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="pace">Your reading pace</Label>
+            <select
+              id="pace"
+              aria-describedby="pace-help"
+              className={NARROW}
+              value={data.words_per_minute}
+              onChange={(event) => save({ words_per_minute: Number(event.target.value) })}
+            >
+              {[...new Set([...PACES.keys(), data.words_per_minute])]
+                .sort((a, b) => a - b)
+                .map((words) => (
+                  <option key={words} value={words}>
+                    {PACES.get(words) ?? "Your own"}, {words} words a minute
+                  </option>
+                ))}
+            </select>
+            <p id="pace-help" className="text-soft text-small">
+              Mitro uses it to say how far you get in your time. This is always approximate. Choose
+              a slower pace if you do not reach the end of your plans.
+            </p>
           </div>
           <div className="space-y-2">
             <Label htmlFor="brief-at">Briefing time</Label>

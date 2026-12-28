@@ -61,6 +61,13 @@ async def seed(url: str, sarvam: SarvamClient, data: bytes, name: str, rights: s
                         "update passages set embedding = %s::extensions.vector where id = %s",
                         (vector, passage["id"]),
                     )
+            # A newer importer can keep the lines of a verse. The id and the length stay the same.
+            for passage in built.passages:
+                await conn.execute(
+                    "update passages set content = %s, kind = %s, text_hash = %s"
+                    " where id = %s and text_hash <> %s",
+                    (*(passage[k] for k in ("content", "kind", "text_hash", "id", "text_hash")),),
+                )
         stored = await _vectors(conn, built.book["id"])
     missing = sum(p["kind"] in ("text", "verse") and not stored[p["id"]] for p in built.passages)
     return (

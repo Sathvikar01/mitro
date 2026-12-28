@@ -82,6 +82,7 @@ the Supabase CLI and a Sarvam API key.
 | `cd web && pnpm test` | Text offsets, margin layout, saving of the place, history list, memory list |
 | `cd backend && uv run python -m scripts.live_check [url]` | **Live** Sarvam calls: voice loop, translation, search, spoilers. About ₹1.60 |
 | `cd backend && uv run python -m scripts.isolation_check <url>` | Another reader cannot reach your data |
+| `cd backend && EVIDENCE_REPORT=<file> uv run pytest tests/test_evidence.py` | Which memories reach the search, the prompt and the reader, with sizes and times. No paid call. `python -m scripts.evidence_report <before> <after>` compares two runs |
 | `cd backend && uv run python -m scripts.memory_check [url]` | **Live** memory: two sessions, correction, stop, delete, another reader. About ₹0.10 |
 | `cd backend && uv run python -m scripts.memory_eval dev <file>` | **Live** memory quality on the `dev` or the `frozen` scenarios. About ₹0.50, see [the set](backend/evals/memory/README.md) |
 | `cd backend && uv run python -m scripts.companion_eval dev <file> [quiet]` | **Live** briefings, Kannada questions, spoilers and links on the `dev` cases. The final set costs about ₹12 |

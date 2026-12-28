@@ -5,8 +5,11 @@ TEXT = {
     "spoiler": "એ ભાગ તમે હજી વાંચ્યો નથી, તેથી હું નહીં કહું. આગળ વાંચીને જાણો.",
     "nothing_read": "તમે આ પુસ્તકમાં હજી કંઈ વાંચ્યું નથી. થોડું વાંચો, પછી મને ફરી પૂછો.",
     # ai/validation.py
+    "not_in_text": "તમે વાંચેલાં પાનાંમાં આ નથી.",
     "nothing_kept": "આ વિશે તમારા અગાઉના વાંચનમાંથી મારી પાસે કંઈ નથી.",
     "from_memory": "તમારા અગાઉના વાંચનમાંથી મને આ યાદ છે.",
+    # memory/when.py: the question names a time that can be many days
+    "which_day": "તમે કયા દિવસની વાત કરો છો? આ રીતે લખો: “ગઈકાલે”, “ગયા રવિવારે” અથવા “12 માર્ચ”.",
     # ai/prompts.py: the model sees these as examples
     "narrator": "કથાકાર",
     "brief_example": (
@@ -124,4 +127,6 @@ RULES = {
     r"|(?:આગલા|આગળના|પછીના) પ્રકરણ",
     "translate": r"અનુવાદ|ભાષાંતર",
     "example": r"ઉદાહરણ|દાખલો|સરખામણી",
+    # memory/fresh.py: the reader takes an earlier view back
+    "takes_back": r"ખોટ(?:ો|ી|ું) હત|(?:મત|વિચાર|મન) બદલ|હવે (?:\S+ ){0,4}નથી",
 }

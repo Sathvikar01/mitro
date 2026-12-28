@@ -40,6 +40,7 @@ class SettingsUpdate(BaseModel):
     brief_at: Annotated[str, StringConstraints(pattern=r"^[0-9]{2}:[0-9]{2}$")] | None = None
     timezone: Annotated[str, StringConstraints(max_length=60)] | None = None
     daily_minutes: int | None = Field(default=None, ge=5, le=180)
+    words_per_minute: int | None = Field(default=None, ge=60, le=400)
     answer_language: Language | None = None
     pause_days: int | None = Field(default=None, ge=0, le=MAX_DAYS)  # 0 ends the pause.
 

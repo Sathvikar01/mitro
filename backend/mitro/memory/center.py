@@ -11,11 +11,29 @@ from mitro.db import Database
 from mitro.errors import ApiError
 from mitro.memory import writer
 from mitro.memory.dream import Result, consolidate
-from mitro.memory.recall import embed_texts, list_memories
+from mitro.memory.recall import (
+    Part,
+    books_with_pages,
+    embed_texts,
+    list_memories,
+    one_memory,
+    versions_of,
+)
 
-__all__ = ["catch_up", "correct", "list_memories"]
+__all__ = [
+    "Part",
+    "books_with_pages",
+    "catch_up",
+    "correct",
+    "keep",
+    "list_memories",
+    "one_memory",
+    "versions_of",
+]
 
 logger = logging.getLogger(__name__)
+
+MAX_KEPT = 600  # The database allows no longer memory.
 
 
 async def catch_up(db: Database, sarvam: SarvamClient, reader_id: UUID) -> Result:
@@ -32,15 +50,52 @@ async def correct(
     db: Database, sarvam: SarvamClient, reader_id: UUID, memory_id: UUID, text: str, key: str
 ) -> UUID:
     text = " ".join(text.split())
+    vector = await _vector(db, sarvam, reader_id, text)
+    async with db.writer_tx(reader_id) as conn:
+        return await writer.correct(conn, reader_id, memory_id, text, key, vector)
+
+
+async def keep(
+    db: Database,
+    sarvam: SarvamClient,
+    reader_id: UUID,
+    *,
+    event_id: UUID | None,
+    highlight_id: UUID | None,
+    text: str | None,
+) -> UUID:
+    """Save the words of a note or a reflection as a memory of its book, just as they are."""
+    async with db.reader_tx(reader_id) as conn:
+        source = await writer.find_words(conn, reader_id, event_id, highlight_id)
+    words = " ".join(source["words"].split())
+    # A long note does not fit. Then the reader chooses a part, and adds no other words.
+    part = " ".join((text or words).split())
+    if part not in words:
+        raise ApiError(422, "other_words", "Choose words that stand in your note.")
+    if not 3 <= len(part) <= MAX_KEPT:
+        raise ApiError(
+            422, "too_long", f"Choose a part of your note, with 3 to {MAX_KEPT} characters."
+        )
+    writer.refuse_orders(part)
+    vector = await _vector(db, sarvam, reader_id, part)
+    async with db.writer_tx(reader_id) as conn:
+        # The reader can change or delete the note while the vector is made.
+        source = await writer.find_words(conn, reader_id, event_id, highlight_id)
+        if part not in " ".join(source["words"].split()):
+            raise ApiError(409, "note_changed", "This note changed a moment ago. Look at it again.")
+        return await writer.keep(conn, reader_id, source, part, vector)
+
+
+async def _vector(db: Database, sarvam: SarvamClient, reader_id: UUID, text: str) -> str | None:
+    """The words of the reader are saved in every case. Without a vector, their words find them."""
     log = CallLog()
     try:
         async with db.reader_tx(reader_id) as conn:
             await enforce_limits(conn, reader_id, sarvam, log, HOLD_ONE_VECTOR)
         vector = (await embed_texts(sarvam, log, [text]))[0]
     except ApiError:
-        vector = None  # A correction always works. Without a vector it is found by its words.
-    # On its own: the call is paid, also when the correction is refused.
+        vector = None
+    # On its own: the call is paid, also when the change is refused.
     async with db.reader_tx(reader_id) as conn:
         await log.save(conn, reader_id)
-    async with db.writer_tx(reader_id) as conn:
-        return await writer.correct(conn, reader_id, memory_id, text, key, vector)
+    return vector

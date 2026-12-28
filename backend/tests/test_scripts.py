@@ -108,5 +108,16 @@ def test_a_second_seed_repairs_the_vectors_and_pays_once(
         paid = len(sarvam.calls("/v2/embeddings"))
         assert "vectors complete" in seed()
         assert len(sarvam.calls("/v2/embeddings")) == paid
+
+        # A copy from an importer that lost the lines of a verse. The next seed mends its text.
+        mine = "book_id = (select id from books where title = 'The Lamp of Seeds')"
+        before = sql(f"select id, content, kind from passages where {mine} order by seq")
+        sql(
+            "update passages set content = 'flat', kind = 'text', text_hash = repeat('0', 64)"
+            f" where {mine} and seq = 2"
+        )
+        assert "already there" in seed()
+        assert sql(f"select id, content, kind from passages where {mine} order by seq") == before
+        assert len(sarvam.calls("/v2/embeddings")) == paid
     finally:
         sql("delete from books where owner_id is null and rights_note = 'Public domain.'")

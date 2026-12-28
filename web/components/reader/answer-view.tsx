@@ -1,12 +1,11 @@
 "use client";
 
-import Link from "next/link";
-
 import { VoicePlayer } from "@/components/voice/player";
 import { getAudio } from "@/lib/api";
-import { languageOf } from "@/lib/languages";
 import { inMarks } from "@/lib/today";
 import type { AnswerKind, AnswerStatus, Citation, Language, UsedMemory } from "@/lib/types";
+
+import { FromMemory } from "./from-memory";
 
 export type ShownAnswer = {
   id: string;
@@ -22,10 +21,13 @@ export function AnswerView({
   shown,
   autoPlay = false,
   onCitation,
+  onChanged,
 }: {
   shown: ShownAnswer;
   autoPlay?: boolean;
   onCitation: (citation: Citation) => void;
+  /** The reader changed a memory behind the answer. */
+  onChanged?: () => void;
 }) {
   return (
     <div>
@@ -35,7 +37,7 @@ export function AnswerView({
       >
         {shown.answer}
       </p>
-      <FromMemory memories={shown.memories} language={shown.language} />
+      <FromMemory memories={shown.memories} language={shown.language} onChanged={onChanged} />
       <VoicePlayer
         load={() => getAudio(`/explanations/${shown.id}/audio`)}
         name="Listen"
@@ -64,46 +66,6 @@ export function AnswerView({
           </ul>
         </div>
       )}
-    </div>
-  );
-}
-
-/** What Mitro knows from the reader, apart from the book and from its own words. */
-export function FromMemory({ memories, language }: { memories: UsedMemory[]; language: Language }) {
-  const notes = memories.filter((memory) => memory.note);
-  const wishes = memories.filter((memory) => !memory.note && memory.kind === "preference");
-  if (!notes.length && !wishes.length) return null;
-  return (
-    <div className="mt-6">
-      <h3 className="text-soft text-small">
-        {notes.length > 0 ? "From your earlier reading" : "The way you asked for"}
-      </h3>
-      <ul className="mt-1 space-y-2">
-        {[...notes, ...wishes].map((used) => (
-          <li key={used.memory_id ?? used.event_id}>
-            <Link
-              href={used.memory_id ? `/memory#${used.memory_id}` : "/history"}
-              lang={used.note ? language : languageOf(used.text)}
-              className="link"
-            >
-              {used.note ?? `You asked: ${used.text}`}
-            </Link>
-            {used.memory_id === null && (
-              <p className="text-soft text-small">
-                {[
-                  new Date(used.created_at).toLocaleDateString("en-IN", {
-                    day: "numeric",
-                    month: "long",
-                  }),
-                  used.chapter_title,
-                ]
-                  .filter(Boolean)
-                  .join(", ")}
-              </p>
-            )}
-          </li>
-        ))}
-      </ul>
     </div>
   );
 }

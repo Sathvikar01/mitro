@@ -7,9 +7,11 @@ the events as read. If anything fails, nothing is marked, and the next trigger t
 
 from __future__ import annotations
 
+import json
 import logging
 import re
 from dataclasses import dataclass, field, replace
+from itertools import accumulate
 from typing import Any, Literal
 from uuid import UUID
 
@@ -24,14 +26,21 @@ from mitro.db import Connection, Database
 from mitro.errors import ApiError
 from mitro.memory import gate, writer
 from mitro.memory.gate import Draft, Evidence, Memory, Proposal, Rejected
-from mitro.memory.recall import LANGUAGE_MEMORY, embed_texts, nearest, open_memories
+from mitro.memory.recall import (
+    LANGUAGE_MEMORY,
+    embed_texts,
+    has_more_open,
+    nearest,
+    open_memories,
+)
 
 logger = logging.getLogger(__name__)
 
 BATCH_EVENTS = 24
 MAX_ROUNDS = 3  # Batches in one request. The next trigger continues.
 MAX_OUTPUT_TOKENS = 1200
-MAX_WORDS = 700  # Characters of one event in the prompt.
+# Characters of the reader in one prompt. An event is never cut: its end can take its start back.
+MAX_BATCH_CHARS = 16_000
 LEASE = "3 minutes"  # A run that is older was cut off, and another one may take over.
 MAX_FAILURES = 3  # After these, wait before the model is paid again.
 RETRY_AFTER = "6 hours"
@@ -50,7 +59,8 @@ left join reading_sessions s on s.id = e.session_id
 where e.reader_id = %(reader)s and e.author = 'reader'
   and e.event_type in ('QUESTION_ASKED', 'REFLECTION_RECORDED', 'ANNOTATION_CREATED',
     'PASSAGE_HIGHLIGHTED', 'PREFERENCE_STATED')
-  and e.payload ->> 'preset' is null
+  and e.payload ->> 'preset' is null and not e.without_memory
+  and e.payload ->> 'scope' is distinct from 'session'
   and (e.session_id is null or s.ended_at is not null)
   and not exists (select 1 from memory_checkpoints c where c.event_id = e.event_id)
 order by e.created_at, e.event_id
@@ -107,6 +117,7 @@ async def _round(db: Database, sarvam: SarvamClient, reader_id: UUID) -> Result:
 
     error_code = "internal"
     try:
+        await _find_targets(db, sarvam, log, reader_id, batch)
         proposals = await _propose(sarvam, log, batch)
         drafts, rejected = _screen(proposals, batch)
         vectors = await embed_texts(sarvam, log, [draft.text for _, draft in drafts])
@@ -149,7 +160,7 @@ async def _claim(
     rows = await (await conn.execute(_PENDING, {"reader": reader_id})).fetchall()
     if not rows:
         return "idle"
-    rows = [r for r in rows if r["book_id"] == rows[0]["book_id"]][:BATCH_EVENTS]
+    rows = _fitting([r for r in rows if r["book_id"] == rows[0]["book_id"]][:BATCH_EVENTS])
     await conn.execute(
         "update memory_runs set status = 'failed', error_code = 'cut_off', finished_at = now()"
         f" where reader_id = %s and status = 'running' and started_at < now() - interval '{LEASE}'",
@@ -188,15 +199,46 @@ async def _claim(
         return "busy"
     if any(e.words for e in events.values()):
         await enforce_limits(conn, reader_id, sarvam, log, HOLD_MEMORY)
-    known = await open_memories(conn, reader_id, rows[0]["book_id"])
     return Batch(
         run_id=run["id"],
         book_id=rows[0]["book_id"],
         book_title=rows[0]["book_title"],
         events=events,
         languages=languages,
-        memories={f"M{i}": m for i, m in enumerate(known, start=1)},
+        memories={},
     )
+
+
+async def _find_targets(
+    db: Database, sarvam: SarvamClient, log: CallLog, reader_id: UUID, batch: Batch
+) -> None:
+    """The memories that these events can change. An old one about the same topic is one of them.
+
+    The vectors are paid for only when there are more memories than the prompt can hold.
+    """
+    if not any(e.words for e in batch.events.values()):
+        return
+    async with db.reader_tx(reader_id) as conn:
+        crowded = await has_more_open(conn, reader_id, batch.book_id)
+        known = [] if crowded else await open_memories(conn, reader_id, batch.book_id)
+    if crowded:
+        texts = [f"{e.words} {e.book_words[:300]}".strip() for e in batch.events.values()]
+        vectors = await embed_texts(sarvam, log, texts)
+        async with db.reader_tx(reader_id) as conn:
+            known = await open_memories(
+                conn, reader_id, batch.book_id, list(zip(texts, vectors, strict=True))
+            )
+    batch.memories = {f"M{i}": m for i, m in enumerate(known, start=1)}
+
+
+def _fitting(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The first events that fit in one prompt, at least one. The others wait for the next batch."""
+    sizes = accumulate(len(_evidence(row).words) for row in rows)
+    return [
+        row
+        for i, (row, size) in enumerate(zip(rows, sizes, strict=True))
+        if i == 0 or size <= MAX_BATCH_CHARS
+    ]
 
 
 def _evidence(row: dict[str, Any]) -> Evidence:
@@ -214,6 +256,10 @@ def _evidence(row: dict[str, Any]) -> Evidence:
         words=words or "",
         book_words=book_words or "",
         created_at=row["created_at"],
+        # Words from the field for wishes count in every book, unless the reader chose this one.
+        counts_in=row["book_id"]
+        if row["event_type"] != "PREFERENCE_STATED" or payload.get("scope") == "book"
+        else None,
     )
 
 
@@ -266,7 +312,7 @@ def user_message(batch: Batch) -> str:
         about = f"<about>{inert(event.book_words[:300])}</about>" if event.book_words else ""
         lines.append(
             f'<event id="{ref}" type="{_TYPE_NAMES[event.event_type]}">'
-            f"{inert(event.words[:MAX_WORDS])}{about}</event>"
+            f"{inert(event.words)}{about}</event>"
         )
     return "\n".join(lines)
 
@@ -334,10 +380,12 @@ async def _commit(
         return Result("busy")  # The lease ran out, and another run has these events now.
 
     outcomes = [(p, reason, None) for p, reason in rejected]
+    supplied: dict[str, list[str]] = {}  # The memories that each event is behind.
     for (proposal, draft), vector in zip(drafts, vectors, strict=True):
         try:
             if draft.action != "retract":
-                gate.check_against(draft, await nearest(conn, reader_id, draft.text, vector))
+                near = await nearest(conn, reader_id, batch.book_id, draft.text, vector)
+                gate.check_against(draft, near)
                 await _check_names(conn, reader_id, batch, draft)
             try:
                 memory_id = await writer.apply(conn, reader_id, draft, batch.book_id, vector)
@@ -346,9 +394,20 @@ async def _commit(
                 if draft.action != "update" or not _is_typed(draft):
                     raise
                 draft = replace(draft, action="add", target=None)
-                gate.check_against(draft, await nearest(conn, reader_id, draft.text, vector))
+                near = await nearest(conn, reader_id, batch.book_id, draft.text, vector)
+                gate.check_against(draft, near)
                 memory_id = await writer.apply(conn, reader_id, draft, batch.book_id, vector)
             outcomes.append((proposal, None, memory_id))
+            for event in draft.evidence:
+                supplied.setdefault(str(event.event_id), []).append(str(memory_id))
+        except gate.Restated as again:
+            # One memory, and one more source. A deletion of the memory reaches this source too.
+            sources = [e.event_id for e in draft.evidence]
+            known = again.memory.id
+            linked = await writer.support(conn, reader_id, known, sources)
+            outcomes.append((proposal, *((None, known) if linked else (again.reason, None))))
+            for source in sources:
+                supplied.setdefault(str(source), []).append(str(known))
         except Rejected as problem:
             outcomes.append((proposal, problem.reason, None))
     accepted = sum(reason is None for _, reason, _ in outcomes)
@@ -371,10 +430,11 @@ async def _commit(
         )
     read = [e.event_id for e in batch.events.values()] + [e for e, _ in batch.languages]
     await conn.execute(
-        "insert into memory_checkpoints (event_id, reader_id, run_id)"
-        " select e.event_id, e.reader_id, %s from reader_events e"
+        "insert into memory_checkpoints (event_id, reader_id, run_id, memory_ids)"
+        " select e.event_id, e.reader_id, %s, array(select jsonb_array_elements_text("
+        "   %s::jsonb -> e.event_id::text)::uuid) from reader_events e"
         " where e.reader_id = %s and e.event_id = any(%s)",
-        (batch.run_id, reader_id, read),
+        (batch.run_id, json.dumps(supplied), reader_id, read),
     )
     reasons = [reason for _, reason, _ in outcomes if reason]
     await conn.execute(

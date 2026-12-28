@@ -5,8 +5,11 @@ TEXT = {
     "spoiler": "ସେହି ଅଂଶ ଆପଣ ଏପର୍ଯ୍ୟନ୍ତ ପଢ଼ି ନାହାନ୍ତି, ତେଣୁ ମୁଁ କହିବି ନାହିଁ। ଆଗକୁ ପଢ଼ି ଜାଣନ୍ତୁ।",
     "nothing_read": "ଆପଣ ଏହି ବହିରେ ଏପର୍ଯ୍ୟନ୍ତ କିଛି ପଢ଼ି ନାହାନ୍ତି। ଟିକେ ପଢ଼ନ୍ତୁ, ତାପରେ ମୋତେ ପୁଣି ପଚାରନ୍ତୁ।",
     # ai/validation.py
+    "not_in_text": "ଆପଣ ପଢ଼ିଥିବା ପୃଷ୍ଠାଗୁଡ଼ିକରେ ଏହା ନାହିଁ।",
     "nothing_kept": "ଏହା ବିଷୟରେ ଆପଣଙ୍କ ପୂର୍ବ ପଢ଼ାରୁ ମୋ ପାଖରେ କିଛି ନାହିଁ।",
     "from_memory": "ଆପଣଙ୍କ ପୂର୍ବ ପଢ଼ାରୁ ମୋର ଏହା ମନେ ଅଛି।",
+    # memory/when.py: the question names a time that can be many days
+    "which_day": "ଆପଣ କେଉଁ ଦିନ କଥା ପଚାରୁଛନ୍ତି? ଏପରି ଲେଖନ୍ତୁ: “ଗତକାଲି”, “ଗତ ରବିବାର” କିମ୍ବା “ମାର୍ଚ୍ଚ 12”।",
     # ai/prompts.py: the model sees these as examples
     "narrator": "କଥାବାଚକ",
     "brief_example": (
@@ -124,4 +127,6 @@ RULES = {
     r"|ପରବର୍ତ୍ତୀ ଅଧ୍ୟାୟ",
     "translate": r"ଅନୁବାଦ|ଭାଷାନ୍ତର",
     "example": r"ଉଦାହରଣ|ତୁଳନା",
+    # memory/fresh.py: the reader takes an earlier view back
+    "takes_back": r"ଭୁଲ (?:ଥିଲ|ଭାବ|ବୁଝ)|(?:ମତ|ମନ) ବଦଳ|ଏବେ ଆଉ",
 }

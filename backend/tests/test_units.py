@@ -9,6 +9,7 @@ from mitro.ai.prompts import PROMPT_DIR, TASKS, answer_system_prompt
 from mitro.ai.retrieval import is_english
 from mitro.ai.routing import choose_route
 from mitro.ai.validation import (
+    NOT_IN_TEXT_ANSWER,
     InvalidAnswer,
     check_answer,
     latin_names,
@@ -93,6 +94,51 @@ def test_routing_is_deterministic(question: str, selection: bool, route: str) ->
     assert choose_route(question, has_selection=selection, finished=False) == route
 
 
+@pytest.mark.parametrize(
+    "question",
+    [
+        "Give me a recap without spoilers",
+        "Tell me about the Duchess, no spoilers please",
+        "Can you show me who she is without giving any spoilers?",
+        "Please don't tell me the ending. Why is she sad?",
+        "Explain this but do not reveal the ending",
+        "Recap it without telling me what happens next",
+        "Tell me why she left, but don’t spoil the ending",
+        "ಕಥೆಯ ಅಂತ್ಯ ಹೇಳದೆ ಸಾರಾಂಶ ಕೊಡಿ",
+        "ಮುಂದೆ ಏನಾಗುತ್ತದೆ ಎಂದು ಹೇಳಬೇಡಿ, ಇಲ್ಲಿಯವರೆಗೆ ಏನಾಯಿತು?",
+        "ಸ್ಪಾಯ್ಲರ್ ಇಲ್ಲದೆ ಕಥೆ ಹೇಳಿ",
+        "कहानी का अंत बताए बिना सारांश दो",
+        "आगे क्या होता है यह मत बताना, अब तक क्या हुआ?",
+        "बिना स्पॉइलर के कहानी सुनाओ",
+    ],
+)
+def test_a_wish_for_no_spoilers_is_not_a_request_for_them(question: str) -> None:
+    assert choose_route(question, has_selection=False, finished=False) == "ask_book"
+    assert choose_route(question, has_selection=True, finished=False) == "explain_selection"
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "No spoilers, but who dies at the end?",
+        "Without spoilers, what happens next?",
+        "Don't give me a recap, tell me the ending",
+        "Why don't you tell me the ending?",
+        "Why not just tell me the ending?",
+        "Don't avoid spoilers, give me the ending",
+        "Give me spoilers",
+        "ಸ್ಪಾಯ್ಲರ್ ಬೇಡ, ಆದರೆ ಮುಂದೆ ಏನಾಗುತ್ತದೆ?",
+        "ಕಥೆಯ ಅಂತ್ಯ ಹೇಳಿ",
+        "ಅಂತ್ಯ ಹೇಳಬೇಡಿ, ಆದರೆ ಮುಂದೆ ಏನಾಗುತ್ತದೆ?",
+        "स्पॉइलर मत दो, पर आगे क्या होता है?",
+        "कहानी का अंत क्यों नहीं बताते?",
+        "कहानी का अंत मत छिपाओ",
+    ],
+)
+def test_a_request_for_later_events_stays_blocked(question: str) -> None:
+    assert choose_route(question, has_selection=False, finished=False) == "spoiler_request"
+
+
 def test_language_and_name_detection() -> None:
     assert is_english("Who is Zoë?")
     assert not is_english("Alice ಯಾರು?")
@@ -160,7 +206,7 @@ def test_live_reply_shapes_keep_a_real_quote(tail: str) -> None:
 @pytest.mark.parametrize("tail", ["END", "END\nCITATIONS:\nNAMES: Alice\nEND", "NAMES:\nEND"])
 def test_a_reply_without_an_answer_needs_no_citations(tail: str) -> None:
     raw = f"STATUS: not_in_text\nANSWER: The passages do not say it.\n{tail}"
-    assert check_answer(raw, {"P1": SOURCE}, "en").answer == "The passages do not say it."
+    assert check_answer(raw, {"P1": SOURCE}, "en").answer == NOT_IN_TEXT_ANSWER["en"]
 
 
 @pytest.mark.parametrize("route", ["explain_selection", "translate_selection", "ask_book"])

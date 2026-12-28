@@ -12,19 +12,40 @@ from mitro.reading.text import utf16_slice
 _COLUMNS = "id, book_id, passage_id, start_offset, end_offset, quote, note, created_at, updated_at"
 
 
+_SHOWN = """
+select h.id, h.book_id, h.passage_id, h.start_offset, h.end_offset, h.quote, h.note,
+  h.created_at, h.updated_at, p.seq, c.ordinal as chapter, c.title as chapter_title,
+  b.title as book_title
+from highlights h join passages p on p.id = h.passage_id join chapters c on c.id = p.chapter_id
+join books b on b.id = h.book_id
+"""
+
+
 async def list_highlights(
-    conn: Connection, reader_id: UUID, book_id: UUID | None = None
+    conn: Connection, reader_id: UUID, book_id: UUID, chapter: int | None = None
 ) -> list[dict[str, Any]]:
+    """Every highlight of one chapter. Without a chapter: the newest ones of the book."""
     return await (
         await conn.execute(
-            "select h.id, h.book_id, h.passage_id, h.start_offset, h.end_offset, h.quote, h.note,"
-            " h.created_at, h.updated_at, p.seq, c.ordinal as chapter, c.title as chapter_title,"
-            " b.title as book_title from highlights h"
-            " join passages p on p.id = h.passage_id join chapters c on c.id = p.chapter_id"
-            " join books b on b.id = h.book_id"
-            " where h.reader_id = %s and (%s::uuid is null or h.book_id = %s)"
-            " order by h.created_at desc limit 500",
-            (reader_id, book_id, book_id),
+            f"{_SHOWN} where h.reader_id = %(reader)s and h.book_id = %(book)s"
+            " and (%(chapter)s::int is null or c.ordinal = %(chapter)s)"
+            " order by h.created_at desc, h.id desc limit %(limit)s",
+            {
+                "reader": reader_id,
+                "book": book_id,
+                "chapter": chapter,
+                "limit": 500 if chapter is None else None,
+            },
+        )
+    ).fetchall()
+
+
+async def highlights_of(conn: Connection, reader_id: UUID, ids: list[UUID]) -> list[dict[str, Any]]:
+    return await (
+        await conn.execute(
+            f"{_SHOWN} where h.reader_id = %s and h.id = any(%s)"
+            " order by h.created_at desc, h.id desc",
+            (reader_id, ids),
         )
     ).fetchall()
 

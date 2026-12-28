@@ -107,13 +107,24 @@ sequenceDiagram
 
 `reading_progress` has two values. `current_seq` is where the reader is. `furthest_seq` is how far
 the reader has read. A jump through the chapter list moves only the first one. The reader can say "I
-have read up to here".
+have read up to here", or "I have finished this book" at the end.
 
-1. Retrieval uses only passages up to `furthest_seq`. Selected words are always allowed.
+1. Retrieval uses only passages up to `furthest_seq`. Selected words are always allowed. In a passage
+   after that place, the rest of the passage is not: the prompt, the quotes and the name check get
+   the selected words only.
 2. Fixed patterns in each language decline questions such as "how does it end" without a model.
 3. The prompt forbids remembered knowledge and hints.
 4. Every quote must exist in a permitted passage.
 5. A name that the book uses only later stops the answer. One correction follows, then an error.
+6. When the permitted passages do not contain the answer, a fixed sentence says so. No word of the
+   model is shown, because no quote proves it. An older saved answer is shown in the same way.
+
+A reader who went back can choose "Only up to here" (`up_to_seq` in the question). Then the same steps
+use that passage as the limit, also in a finished book. A note on an early page can tell the end when
+the reader wrote it later, so the notes and the own words also need an early date: `REACH` in
+`memory/recall.py` takes the reader's furthest place at the moment of the words. Wishes still apply.
+Saved answers with a later limit stay closed beside the text until the reader opens them. The place,
+the furthest place and the end of the book do not change.
 
 These steps make spoilers rare. They do not make them impossible: the model has read famous books,
 and a spoiler without a new name passes step 5.
@@ -125,7 +136,7 @@ The model proposes, fixed rules decide, and one component writes. This is the id
 
 ```mermaid
 flowchart TD
-  E[Reader events of finished sessions] --> D[Dream: one Sarvam call for up to 24 events]
+  E[Reader events of finished sessions] --> D[Dream: one Sarvam call for up to 24 whole events]
   D --> P[Proposals: add, update, retract]
   W[Wish in the reader's own words, answer language] --> V
   P --> V{Gate: fixed rules}
@@ -145,6 +156,11 @@ flowchart TD
 | semantic | A thought that the reader stated | Thinks that the Rabbit is afraid of the Duchess |
 | preference | A wish that the reader stated, in the reader's own words | Please keep the answers short |
 
+A reader can also keep a note or a reflection word for word ("Keep for answers", `POST /memories`).
+That memory is there at once, without a model, with `typed` and the event as its proof. It takes the
+place of a sentence that Mitro made only from the same words, and no later run reads those words. The
+same note again gives the same memory.
+
 Progress, language and place stay ordinary application state. The system does not keep a level of
 knowledge, a personality, a habit or a sensitive attribute.
 
@@ -156,13 +172,35 @@ does not need new memories.
 
 1. **Claim.** One transaction with a lock for this reader takes the next events and opens a run. A
    second request finds the open run and stops. It does not pay for a model call.
-2. **Propose.** One call, outside a transaction. Text of the reader is shown as quoted data. Answers
+   An event is never cut, because its end can take its start back. Long texts fill a batch earlier, and
+   the others wait for the next one.
+2. **Find what can change.** The prompt has at most 30 memories. When the reader has more, half of the
+   places go to those that are closest to one of the events, by one cheap call for vectors or by rare
+   words. The other half goes to the newest ones.
+3. **Propose.** One call, outside a transaction. Text of the reader is shown as quoted data. Answers
    of the model are not in the input at all.
-3. **Check and commit.** One transaction writes the memories, the outcome of each proposal and the
+4. **Check and commit.** One transaction writes the memories, the outcome of each proposal and the
    checkpoint. When it fails, nothing is written and the events stay unread.
 
 After three failures in a row the system waits six hours before it pays again. A run that is older
 than three minutes was cut off, and another one can take its place.
+
+### A session without memory
+
+The reader can choose "Read without memory" in the Journal of the open book. The choice ends the
+session and starts a new one with `reading_sessions.without_memory`. Answers then use the book only.
+Each event carries `reader_events.without_memory` from the moment it is written, and no run, answer,
+message or connection reads such an event, also not later. The page also says it in each request
+(`x-mitro-memory: off`), because a session can fail to start or be deleted. The place in the book is
+saved, and History shows everything. It is not the research choice in the settings.
+
+### How a thought changed
+
+A new version closes the one before it and points to it. The Journal shows this line, oldest first
+(`versions_of`): the words of the reader, their chapter and their date. The day when Mitro read them
+or when the reader corrected Mitro stands apart. When a version was corrected, its sentence was a
+mistake of Mitro and never a thought of the reader, so it is not shown. A deleted version leaves the
+line. With "only up to here", a version with evidence from later in the book leaves no trace.
 
 ### What the gate checks
 
@@ -171,6 +209,8 @@ than three minutes was cut off, and another one can take its place.
 | Layout and size | `bad_action`, `bad_kind`, `bad_length`, `too_many`, `not_english` |
 | The event exists, belongs to the reader and is in this batch | `unknown_event` |
 | Each quote is in the event, and the event has the reader's own words | `quote_not_in_evidence`, `no_reader_words` |
+| A wish changes only a wish that counts in the same place | `other_scope`, or a new wish |
+| Only a request of the reader changes a pinned wish | `pinned`, or a new wish |
 | Only a reflection, a note or a stated wish proves a wish or takes a memory back | `not_a_statement` |
 | The event decides the kind, whatever the model gave: a question is episodic, and a statement without a wish or a taste is semantic | changed, not rejected |
 | No judgement about the reader, and no taste that the reader did not state | `forbidden_inference`, `first_person` |
@@ -178,8 +218,14 @@ than three minutes was cut off, and another one can take its place.
 | The memory that changes is active, belongs to the reader and is still the version that the model saw | `unknown_memory`, `stale_revision` |
 | Words that the reader wrote are not changed by the model | `reader_wrote_it` |
 | A corrected memory changes only because of words that the reader wrote after the correction | `older_than_correction` |
-| No second copy, and nothing that the reader closed before | `duplicate`, `already_closed`, `no_change` |
+| No second copy in the same book, and nothing that the reader closed before | `duplicate`, `already_closed`, `no_change` |
 | No name from a later page | `unread_name` |
+
+A second statement that says the same is one more source of the first memory (`memory_support`), and
+the journal shows both. A denial or the opposite word is a claim of its own. The memory goes with the
+statement that its sentence was made from, and then the other sources are read again. A deletion of
+another source takes only its link away. The prompt still tells the model to write nothing for what a
+memory in the prompt says already, so most repetitions make no link.
 
 A wish is copied from the event. The model only points to it. The database checks owner, evidence
 and status again, and only the role `memory_writer` can write. These rules prove where a memory
@@ -188,15 +234,58 @@ comes from. They do not prove that its sentence is right, see the
 
 ### Which notes belong to a question
 
-A **wish** is about the form of the answers ("use an example", "two sentences"). It applies to every
-answer. A **taste** ("the Mouse is my favourite") is not a wish: like every other memory, it must belong
-to the question. `is_wish` in `memory/recall.py` makes this choice with word lists. For the other
-memories there are three steps (`memory/recall.py`, then `memory/pick.py`):
+A **wish** is about the form of the answers ("use an example", "two sentences", "explain in Hindi"). It
+applies to every answer. A **taste** ("the Mouse is my favourite", "I like short Hindi stories") is not a
+wish: like every other memory, it must belong to the question. `is_wish` in `memory/recall.py` makes this choice with word lists. What the reader typed
+in the field for wishes is always a wish, also after a correction (`memories.typed`). For the other
+memories there are three steps below (`memory/recall.py`, then `memory/pick.py`).
+
+The reader chooses where a wish counts (`memory/wishes.py`). A wish for **this session** stays an event:
+no run reads it, and it ends with the session. A wish for **this book** is a memory with that book. A wish
+for **every book** has no book. The narrower one goes first in the prompt, and when they do not fit together
+the first one counts. It never closes the broader one, so that one is there again later. A wish that Mitro
+finds in a reflection counts only in its book, until the reader says "Use in every book".
+
+The reader can **pin** up to 3 wishes with 600 characters together (`memory_pins`). They go into every
+answer where they count, in the order of the reader, and other wishes cannot take their space. The page
+shows the space, and a wish that does not fit is refused before it is saved. Only a request of the
+reader pins, moves or unpins: no run pins a wish, changes a pinned one or takes it back. A pin gives
+priority and nothing more: the language, the exact quotes, the place in the book and "Read without
+memory" stay as they are.
+
+The reader can **link** two pages of the Journal and say how they belong together (`memory_links`). Mitro
+shows pages of other books that are close in meaning as a hint, with a limit that no set measured, and it
+never makes a link itself. The answers do not read the links, so the words of one book do not come into an
+answer about another one. A correction of the reader moves the link to the new version. A link is not shown
+while one of its pages is not in use, or while its evidence is after the furthest place in its book. When
+a run of Mitro changes a page, because the reader said something new, the link stays with the old version
+and is not shown. The reader can link the new version again.
+
+The reader can **compare** the open book with another one that they have opened (`ai/compare.py`). Only
+this request looks into a second book: an ordinary answer stays in its own. Each book is searched alone,
+and its own limit removes the later pages before anything is ranked. A place must share a word with the
+question, because a search by meaning always finds something. The prompt that finds the reader's own words
+for an answer (`own_words_v1`) does the same here, one time for each book that has such words. No set
+measured it for questions about two books. The page shows the places and the words apart, says when a book
+has none, and writes no text of its own.
+
+The reader can save **a copy of the Journal** as a zip file with Markdown files (`archive.py`): a short
+index, a folder for each book and a file for each page, with the links between linked pages. The words of
+the reader stand apart from the sentence of Mitro. The file names have a hash of the first version of a page
+and of the book, so equal titles, a new title and a correction do not break a link. No id of the account,
+a memory or an event is there. Only the link to a place has the id of the book, because it opens the book
+in Mitro. A quote from a book has at most 300 characters. Pages that are set aside, wishes about
+the answers and statements that no run has read yet are not in it. Nothing is published, and the
+database stays the source.
 
 1. **Candidates.** The database gives the wishes and the six notes that are closest to the question. Fixed
    rules decide what can be a candidate: active, of this reader, of this book, and not from a page after
    the reader's place. A note with a cosine below 0.63 is too far. This limit only removes notes. It is the
    same for each language, because the English text of the question is compared with the English text of the note.
+   A second search finds a note that has no vector, for example a correction that was saved while the
+   vectors were not available: it must share two words with the question. Each search has its own limit.
+   A note rests while a newer statement about the same thing waits for the next run
+   (`memory/fresh.py`). Only the words are compared, so this costs no call.
 2. **Verdict.** The answer call (`answer_v5`) writes the answer from the passages first. Then it writes one
    line for each note: what the note is about, what the question is about, and YES or NO. The call reads
    the passages, so it knows that two descriptions are of the same scene. This costs no extra call.
@@ -211,10 +300,10 @@ question about the reader's own words gives an error then, because "nothing is k
 
 | Rule | Value |
 | --- | --- |
-| Wishes | At most 3 and 900 characters, always used |
+| Wishes | At most 3 and 900 characters, always used: first for this session, then this book, then every book. Pinned ones have 3 more places and 600 characters |
 | Candidates | 6. For a question about the reader's own words, the wishes too: at most 9 |
 | Notes shown | At most 1. Zero is normal |
-| "What did I ...?", "Have I ...?" | At most 3, and no limit on the place: the reader's own words are no spoiler |
+| "What did I ...?", "Have I ...?" | At most 3, and no limit on the place: the reader's own words are no spoiler. With "Only up to here" they are |
 
 A limit on the similarity alone cannot do this. Two sentences about Alice are always alike: on the
 development sets, a limit without wrong notes found 4 of 58 useful notes
@@ -243,6 +332,13 @@ again without any note. The code shows the exact words that the reader once wrot
 | Own words | The quotations with their date and chapter, under a fixed sentence. There is no answer call |
 | Both | The answer from the book, with the quotations next to it |
 | Book | The normal answer |
+
+A question can name a time: "yesterday", "last Sunday", "24 December", "in my last session". Plain rules
+(`memory/when.py`) read it in the reader's time zone, from the moment when the reader spoke and not from the run of
+Mitro. The search then looks only there, before anything is ranked, and the answer names the days when it finds
+nothing: no other day takes their place. The time words are cut out before the small call, so "last Sunday" does not
+become "the last note". A time that can be many days ("a few days ago", "on Sunday" on a Sunday, "3/4") gives a question
+back, without a paid call. "When did I first ...?" also looks at the oldest words that name the thing.
 
 When nothing fits, a fixed sentence says so. When the small call fails, the app gives an error for a question about own
 words, and the normal answer for a question that is only about the book. The answer event keeps only the ids of the quoted

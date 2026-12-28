@@ -1,6 +1,6 @@
 "use client";
 
-import { useDeferredValue, useState } from "react";
+import { useDeferredValue, useRef, useState } from "react";
 import useSWR from "swr";
 
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,8 @@ type Found = {
   up_to_seq: number;
   results: { passage_id: string; seq: number; chapter_title: string; excerpt: string }[];
 };
+
+const MOST_FOUND = 50; // The server gives at most this many.
 
 export function Contents({
   book,
@@ -33,11 +35,23 @@ export function Contents({
 }) {
   const [words, setWords] = useState("");
   const query = useDeferredValue(words.trim());
-  const { data, error, mutate } = useSWR<Found>(
-    open && query.length > 1 ? `/books/${book.id}/search?q=${encodeURIComponent(query)}` : null,
-    { keepPreviousData: true },
+  const field = useRef<HTMLInputElement>(null);
+  const searching = open && query.length > 1;
+  // The results of other words are never here: each search has its own data and its own error.
+  const { data, error, isValidating, mutate } = useSWR<Found>(
+    searching ? `/books/${book.id}/search?q=${encodeURIComponent(query)}` : null,
   );
-  const found = error ? undefined : data; // Older results do not belong to these words.
+  const found = error ? undefined : data;
+  const count = found?.results.length ?? 0;
+  const state = !searching
+    ? ""
+    : found
+      ? count === 0
+        ? "Not found in the part you read. The search does not look further ahead."
+        : `${count === MOST_FOUND ? `The first ${count}` : count} ${count === 1 ? "place" : "places"} in the part you read`
+      : error && !isValidating
+        ? `The search did not work. ${messageOf(error)}`
+        : "Searching…";
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="left">
@@ -49,6 +63,7 @@ export function Contents({
         </div>
         <div className="px-6 pb-4">
           <Input
+            ref={field}
             type="search"
             value={words}
             aria-label="Find words in the part you read"
@@ -56,21 +71,25 @@ export function Contents({
             onChange={(event) => setWords(event.target.value)}
           />
         </div>
+        {/* Always on the page, so that a screen reader hears each change. */}
+        <p role="status" className={`text-soft px-6 ${state ? "pb-3" : ""}`}>
+          {state}
+        </p>
+        {searching && error && !found && (
+          <Button
+            variant="outline"
+            className="mx-6 mb-4"
+            disabled={isValidating}
+            onClick={() => {
+              field.current?.focus(); // This button goes away. The words stay in the field.
+              void mutate();
+            }}
+          >
+            Try again
+          </Button>
+        )}
         {query.length > 1 ? (
-          <ul className="px-3 pb-8" aria-live="polite">
-            {error && (
-              <li className="px-3 py-2">
-                <p>{messageOf(error)}</p>
-                <Button variant="outline" className="mt-3" onClick={() => mutate()}>
-                  Try again
-                </Button>
-              </li>
-            )}
-            {found?.results.length === 0 && (
-              <li className="text-soft px-3 py-2">
-                Not found in the part you read. The search does not look further ahead.
-              </li>
-            )}
+          <ul className="px-3 pb-8">
             {found?.results.map((hit) => (
               <li key={hit.passage_id}>
                 <button

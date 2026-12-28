@@ -6,11 +6,21 @@ import asyncio
 import json
 import uuid
 from collections.abc import Callable
+from pathlib import Path
 from typing import Any
 
 import httpx
 import pytest
-from conftest import BOOK_REPLY, BOTH_REPLY, MINE_REPLY, STORY, FakeSarvam, Reader, reply
+from conftest import (
+    BOOK_REPLY,
+    BOTH_REPLY,
+    MINE_REPLY,
+    STORY,
+    FakeSarvam,
+    Reader,
+    _vector,
+    reply,
+)
 from test_answers import KANNADA, cites, select
 from test_memory import block, correct, memories, prefer, say
 
@@ -337,6 +347,40 @@ def test_a_preference_shapes_every_answer_and_is_shown(
     assert [(m["text"], m["note"]) for m in answer["memories"]] == [(wish, None)]
 
 
+def test_a_typed_wish_stays_a_wish_after_each_correction(
+    reader: Reader, sarvam: FakeSarvam, book: str, shared_book: str, sql: Any
+) -> None:
+    prefer(reader, "Use a numbered list.")
+    sarvam.chat = ["NONE"]
+    reader.ok("POST", "/memories/consolidation")
+    reader.read_to(shared_book, "brass lamp")
+    first = memories(reader)[0]["id"]
+    second = correct(reader, first, "Use a table.").json()["id"]
+    third = correct(reader, second, "Like a teacher, but funny.").json()["id"]
+    # The versions before it can go, and the event of the first wish too.
+    reader.ok("DELETE", f"/memories/{second}")
+    assert [m["id"] for m in memories(reader, None)] == [third]
+    for id_, question in ((book, QUESTION), (shared_book, "Which bird spoke?")):
+        sarvam.chat = [reply("Not here.", status="not_in_text")] * 2
+        ask(reader, id_, question)
+        assert "Like a teacher, but funny." in sarvam.prompts[-1].split("<wish>")[1]
+        assert "a table" not in sarvam.prompts[-1] and "numbered" not in sarvam.prompts[-1]
+    reader.ok("POST", f"/memories/{third}/retraction")
+    sarvam.chat = [DARK]
+    ask(reader, book)
+    assert "<wish>" not in sarvam.prompts[-1]
+
+
+def test_a_corrected_taste_is_not_a_wish(reader: Reader, sarvam: FakeSarvam, book: str) -> None:
+    """The correction says what the reader likes. It was never a wish about the answers."""
+    taste = "I like the parrot on the wall most."
+    kept = remember(reader, sarvam, book, taste, taste, kind="preference")
+    assert correct(reader, kept["id"], "I like the brass lamp most.").is_success
+    sarvam.chat = [DARK]
+    ask(reader, book)
+    assert "<wish>" not in sarvam.prompts[-1]
+
+
 def test_a_typed_taste_answers_a_question_about_the_past(
     reader: Reader, sarvam: FakeSarvam, book: str
 ) -> None:
@@ -380,6 +424,63 @@ def test_only_a_wish_about_answers_applies_everywhere(
     kind: str, text: str, typed: bool, expected: bool
 ) -> None:
     assert is_wish(kind, text, typed) is expected
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Please explain in Hindi.",
+        "Hindi, please.",
+        "I want simple English.",
+        "Always tell me who is speaking.",
+        "I prefer short explanations with examples from the book.",
+        "Explain books that are hard in simple words.",
+        "ದಯವಿಟ್ಟು ಕನ್ನಡದಲ್ಲಿ ಹೇಳಿ.",
+        "ಅಧ್ಯಾಯದ ಅರ್ಥ ಚಿಕ್ಕ ವಾಕ್ಯಗಳಲ್ಲಿ ಬೇಕು.",
+        "कृपया हिंदी में बताइए।",
+        "मुझे छोटे जवाब पसंद हैं।",
+    ],
+)
+def test_a_request_about_the_answers_is_a_wish(text: str) -> None:
+    assert is_wish("preference", text, typed=False)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "I like English novels.",
+        "I like historical novels.",
+        "I love short stories in English.",
+        "I like books written in Hindi.",
+        "I like books that explain history.",
+        "I love long, detailed descriptions.",
+        "Short stories give me joy.",
+        "My school was English.",
+        "ನನಗೆ ಕನ್ನಡ ಕಾದಂಬರಿಗಳು ಇಷ್ಟ.",
+        "ನನಗೆ ಕನ್ನಡದಲ್ಲಿ ಬರೆದ ಪುಸ್ತಕಗಳು ಇಷ್ಟ.",
+        "ನನಗೆ ಚಿಕ್ಕ ಕಥೆಗಳು ಇಷ್ಟ.",
+        "मुझे अंग्रेज़ी उपन्यास पसंद हैं।",
+        "मुझे हिंदी में लिखी किताबें पसंद हैं।",
+        "मुझे छोटी कहानियाँ पसंद हैं।",
+    ],
+)
+def test_a_taste_in_books_is_not_a_wish(text: str) -> None:
+    assert not is_wish("preference", text, typed=False)
+
+
+def test_a_taste_stays_out_of_the_wishes_in_another_book(
+    reader: Reader, sarvam: FakeSarvam, book: str, shared_book: str
+) -> None:
+    taste, wish = "I like English novels.", "Please explain in short sentences."
+    for words in (taste, wish):
+        kept = remember(reader, sarvam, book, words, words, kind="preference")
+        reader.ok("POST", f"/memories/{kept['id']}/every-book")
+    reader.read_to(shared_book, "brass lamp")
+    sarvam.chat = [reply("Not here.", status="not_in_text")] * 2
+    ask(reader, shared_book, "Which bird spoke?")
+    prompt = sarvam.prompts[-1]
+    assert prompt.count("<wish>") == 1 and wish in prompt.split("<wish>")[1]
+    assert taste not in prompt.split("<wish>")[1].split("</wish>")[0]
 
 
 def test_a_wrong_claim_of_the_reader_stays_a_quotation(
@@ -611,6 +712,180 @@ def test_a_note_without_a_vector_is_found_by_its_words(
     assert sarvam.prompts[-1].count("<note ") == 6
 
 
+SAFE = "I think that the brass lamp keeps Meera safe in the old temple."
+SAFE_NOTE = "Thinks that the brass lamp keeps Meera safe in the old temple."
+
+
+@pytest.fixture
+def safe(reader: Reader, sarvam: FakeSarvam, book: str) -> dict[str, Any]:
+    return remember(reader, sarvam, book, SAFE, SAFE_NOTE)
+
+
+def is_offered(reader: Reader, sarvam: FakeSarvam, book: str) -> bool:
+    """Whether the next answer can use the memory about the lamp."""
+    before = len(sarvam.prompts)
+    sarvam.chat, sarvam.pick = [DARK], "NONE"
+    ask(reader, book)
+    return any("<note " in prompt and SAFE in prompt for prompt in sarvam.prompts[before:])
+
+
+@pytest.mark.parametrize(
+    "words",
+    [
+        "The brass lamp does not keep Meera safe.",
+        "I was wrong about the lamp.",
+        "It is cold tonight. I no longer believe in that lamp!",
+    ],
+)
+@pytest.mark.parametrize("waits", ["open session", "failed run", "daily limit"])
+def test_an_old_memory_rests_while_a_newer_statement_waits(
+    reader: Reader, sarvam: FakeSarvam, book: str, safe: Any, words: str, waits: str, sql: Any
+) -> None:
+    assert is_offered(reader, sarvam, book)
+    session = reader.open(book)
+    say(reader, words, session, book)
+    if waits != "open session":
+        reader.ok("POST", f"/sessions/{session}/end")
+        sarvam.fail["/v2/chat/completions"] = httpx.Response(500)
+        reader.ok("POST", "/memories/consolidation")
+        del sarvam.fail["/v2/chat/completions"]
+    if waits == "daily limit":
+        sql(
+            "insert into memory_runs (reader_id, status, started_at, finished_at)"
+            " select %s, 'failed', now(), now() from generate_series(1, 3)",
+            reader.id,
+        )
+    assert not is_offered(reader, sarvam, book)
+    # The journal still has it, and nothing was written.
+    assert [m["status"] for m in memories(reader, None)] == ["active"]
+
+
+def test_the_accepted_version_is_used_after_the_run(
+    reader: Reader, sarvam: FakeSarvam, book: str, safe: Any
+) -> None:
+    against = "The brass lamp does not keep Meera safe in the old temple."
+    say(reader, against, None, book)
+    assert not is_offered(reader, sarvam, book)
+    now = "Now thinks that the brass lamp does not keep Meera safe in the old temple."
+    sarvam.chat = [block(now, action="UPDATE M1", quote=against)]
+    assert reader.ok("POST", "/memories/consolidation")["accepted"] == 1
+    before = len(sarvam.prompts)
+    assert not is_offered(reader, sarvam, book)
+    assert any("<note " in p and against in p for p in sarvam.prompts[before:])
+
+
+def test_a_withdrawn_statement_lets_the_memory_work_again(
+    reader: Reader, sarvam: FakeSarvam, book: str, safe: Any, sql: Any
+) -> None:
+    event = say(reader, "I was wrong about the lamp.", None, book)
+    assert not is_offered(reader, sarvam, book)
+    sql("delete from reader_events where event_id = %s", event)
+    assert is_offered(reader, sarvam, book)
+
+
+def test_words_about_something_else_do_not_stop_a_memory(
+    reader: Reader, sarvam: FakeSarvam, book: str, safe: Any
+) -> None:
+    session = reader.open(book)
+    say(reader, "The parrot is funny. Meera should feed it.", session, book)
+    say(reader, "I was wrong about the parrot.", session, book)
+    say(reader, "This chapter is not interesting.", session, book)
+    # Another book, and a question.
+    other = reader.import_story(STORY.replace("parrot", "mynah"))
+    say(reader, "The brass lamp does not keep Meera safe.", None, other)
+    sarvam.chat = [DARK]
+    ask(reader, book, "Does the brass lamp not keep Meera safe in the old temple?")
+    assert is_offered(reader, sarvam, book)
+
+
+def test_a_correction_wins_against_what_the_reader_said_before_it(
+    reader: Reader, sarvam: FakeSarvam, book: str, safe: Any
+) -> None:
+    session = reader.open(book)
+    say(reader, "The brass lamp does not keep Meera safe in the old temple.", session, book)
+    mine = "The brass lamp in the old temple is what keeps Meera safe."
+    assert correct(reader, safe["id"], mine).is_success
+    before = len(sarvam.prompts)
+    is_offered(reader, sarvam, book)
+    assert any("<note " in p and mine in p for p in sarvam.prompts[before:])
+
+
+def test_a_statement_in_an_indian_language_is_compared_with_the_words_behind_the_memory(
+    reader: Reader, sarvam: FakeSarvam, book: str, sql: Any
+) -> None:
+    words = "ಹಿತ್ತಾಳೆ ದೀಪ ಮೀರಾಳನ್ನು ಕಾಪಾಡುತ್ತದೆ."
+    remember(reader, sarvam, book, words, SAFE_NOTE)
+    sarvam.chat, sarvam.pick = [DARK], "NONE"
+    ask(reader, book)
+    assert any("<note " in p and words in p for p in sarvam.prompts)
+    say(reader, "ಮೀರಾಳ ಬಗ್ಗೆ ತಪ್ಪಾಗಿ ತಿಳಿದಿದ್ದೆ.", None, book)
+    before = len(sarvam.prompts)
+    sarvam.chat, sarvam.pick = [DARK], "NONE"
+    ask(reader, book)
+    assert not any("<note " in p for p in sarvam.prompts[before:])
+
+
+def many_notes(sql: Any, reader: Reader, event: str, book: str, vector: list[float]) -> None:
+    """500 notes as close to the question as they can be, all newer than the others."""
+    sql(
+        "insert into memories (reader_id, kind, text, event_ids, book_id, embedding, updated_at)"
+        " select %s, 'semantic', 'Unrelated thought ' || n, array[%s::uuid], %s,"
+        " %s::extensions.vector, now() + interval '1 hour' from generate_series(1, 500) n",
+        reader.id, event, book, str(vector),
+    )  # fmt: skip
+
+
+@pytest.mark.parametrize("asked_in", ["en", "kn", "without vectors"])
+def test_a_correction_without_a_vector_is_found_behind_500_notes(
+    reader: Reader, sarvam: FakeSarvam, book: str, asked: dict[str, Any], sql: Any, asked_in: str
+) -> None:
+    sarvam.fail["/v2/embeddings"] = httpx.Response(500)
+    text = "Thinks that Meera and the parrot are alike."
+    assert correct(reader, asked["id"], text).is_success
+    question = "Is the parrot like Meera?"
+    if asked_in != "without vectors":
+        del sarvam.fail["/v2/embeddings"]
+    if asked_in == "kn":  # The names are found in the translation of the question.
+        question, sarvam.english = "ಗಿಳಿ ಮೀರಾಳ ಹಾಗೆ ಇದೆಯೇ?", question
+    vector = _vector(question)
+    many_notes(sql, reader, asked["evidence"][0]["event_id"], book, vector)
+    sarvam.chat = [reply("Not here.", status="not_in_text")] * 2
+    ask(reader, book, question, answer_language="kn" if asked_in == "kn" else "en")
+    prompt = next(p for p in sarvam.prompts if "<note " in p)
+    assert f"\n{text}\n</note>" in prompt
+    assert prompt.count("<note ") == 6
+
+
+def test_one_common_word_does_not_bring_a_note_without_a_vector(
+    reader: Reader, sarvam: FakeSarvam, book: str, asked: dict[str, Any], sql: Any
+) -> None:
+    sarvam.fail["/v2/embeddings"] = httpx.Response(500)
+    text = "Thinks that Meera is brave."
+    assert correct(reader, asked["id"], text).is_success
+    del sarvam.fail["/v2/embeddings"]
+    question = "Where did Meera go with Meera's uncle?"
+    many_notes(sql, reader, asked["evidence"][0]["event_id"], book, _vector(question))
+    sarvam.chat = [reply("Not here.", status="not_in_text")] * 2
+    ask(reader, book, question)
+    prompt = next(p for p in sarvam.prompts if "<note " in p)
+    assert text not in prompt and prompt.count("<note ") == 6
+
+
+def test_a_typed_wish_without_a_vector_is_used_behind_500_notes(
+    reader: Reader, sarvam: FakeSarvam, book: str, asked: dict[str, Any], sql: Any
+) -> None:
+    wish = "Like a teacher, but funny."
+    sarvam.fail["/v2/embeddings"] = httpx.Response(500)
+    prefer(reader, wish)
+    sarvam.chat = ["NONE"]
+    reader.ok("POST", "/memories/consolidation")
+    del sarvam.fail["/v2/embeddings"]
+    many_notes(sql, reader, asked["evidence"][0]["event_id"], book, _vector(QUESTION))
+    sarvam.chat = [DARK]
+    ask(reader, book)
+    assert wish in sarvam.prompts[-1].split("<wish>")[1]
+
+
 @pytest.mark.parametrize("way", ["retract", "delete", "switch"])
 def test_a_closed_memory_is_never_used(
     reader: Reader, sarvam: FakeSarvam, book: str, asked: dict[str, Any], way: str, app_client: Any
@@ -669,6 +944,31 @@ def test_memories_stay_with_their_book_and_place(
     assert ahead["content"] not in sarvam.prompts[-1]  # The page itself stays closed.
 
 
+def was_read(sql: Any, reader: Reader) -> None:
+    """Mark each statement as read, for memories that a test writes into the table itself."""
+    sql(
+        "insert into memory_checkpoints (event_id, reader_id) select event_id, reader_id"
+        " from reader_events where reader_id = %s on conflict do nothing",
+        reader.id,
+    )
+
+
+def test_a_thought_about_the_story_does_not_stop_a_wish(
+    reader: Reader, sarvam: FakeSarvam, book: str
+) -> None:
+    prefer(reader, "Explain each lamp with an example.")
+    sarvam.chat = ["NONE"]
+    reader.ok("POST", "/memories/consolidation")
+    for words, offered in (
+        ("This lamp is an example of old work.", True),
+        ("No longer explain a lamp to me.", False),
+    ):
+        say(reader, words, None, book)
+        sarvam.chat = [DARK]
+        ask(reader, book)
+        assert ("<wish>" in sarvam.prompts[-1]) is offered
+
+
 def test_the_context_has_a_strict_budget(
     reader: Reader, sarvam: FakeSarvam, book: str, sql: Any
 ) -> None:
@@ -683,6 +983,7 @@ def test_the_context_has_a_strict_budget(
                 " values (%s, %s, %s, array[%s::uuid], %s)",
                 reader.id, kind, text, event, None if kind == "preference" else book,
             )  # fmt: skip
+    was_read(sql, reader)
     refs = " ".join(f"M{n}" for n in range(1, 13))
     sarvam.chat, sarvam.pick = [DARK, KEPT], refs
     assert len([m for m in ask(reader, book)["memories"] if m["note"]]) == 1
@@ -756,12 +1057,55 @@ def status_of(answer: dict[str, Any]) -> tuple[str, list[str]]:
 def test_the_own_words_are_found_without_a_memory_and_cost_one_call(
     reader: Reader, sarvam: FakeSarvam, book: str
 ) -> None:
-    say(reader, "The lamp is a small brave thing.", None, book)
+    event = say(reader, "The lamp is a small brave thing.", None, book)
     answer = ask(reader, book, MINE)
     assert status_of(answer) == ("from_memory", ["You noted: “The lamp is a small brave thing.”"])
+    (source,) = answer["memories"]  # The app opens this event, and can delete it.
+    assert (source["event_id"], source["type"]) == (event, "REFLECTION_RECORDED")
+    assert (source["book_id"], source["book_title"]) == (book, "The Lamp of Hampi")
     assert (sarvam.prompts, len(sarvam.routed), answer["attempts"]) == ([], 1, 0)
     # The earlier question about the reader is not an answer to the next one.
     assert len(ask(reader, book, "What did I ask before?")["memories"]) == 1
+
+
+def test_words_from_later_in_the_reading_stay_out_of_an_earlier_limit(
+    reader: Reader, sarvam: FakeSarvam, book: str
+) -> None:
+    """A note on the first page can tell the end, when the reader wrote it after the end."""
+    here = reader.read_to(book, "brass lamp")
+    say(reader, "The lamp is a small brave thing.", None, book)
+    reader.read_to(book, "twenty years at sea")
+    say(reader, "The lamp led her to her grandfather.", None, book)
+    mark = {"passage_id": here["id"], "start_offset": 0, "end_offset": 5}
+    note = {"id": str(uuid.uuid4()), "note": "The lamp is from Basava.", **mark}
+    reader.ok("POST", f"/books/{book}/highlights", json=note)
+    sarvam.own, sarvam.chat = BOOK_REPLY, [DARK]
+    ask(reader, book, "I like the lamp, does her grandfather see it?")
+    reader.move(book, here["id"], "jump")
+    sarvam.own = None
+    early = ask(reader, book, MINE, up_to_seq=here["seq"])
+    assert status_of(early) == ("from_memory", ["You noted: “The lamp is a small brave thing.”"])
+    assert "grandfather" not in sarvam.routed[-1] and "Basava" not in sarvam.routed[-1]
+    assert len(ask(reader, book, MINE)["memories"]) == 3
+
+
+def test_a_memory_from_later_in_the_reading_stays_out_of_an_earlier_limit(
+    reader: Reader, sarvam: FakeSarvam, book: str
+) -> None:
+    here = reader.read_to(book, "brass lamp")
+    reader.read_to(book, "twenty years at sea")
+    remember(reader, sarvam, book, "Why did Meera bring that brass lamp?", ASKED)
+    prefer(reader, "Please keep the answers short.")
+    sarvam.chat = ["NONE"]
+    reader.ok("POST", "/memories/consolidation")
+    reader.move(book, here["id"], "jump")
+    sarvam.chat, sarvam.pick = [DARK], "M1"
+    early = ask(reader, book, up_to_seq=here["seq"])
+    assert ASKED not in sarvam.prompts[-1]
+    assert "Please keep the answers short." in sarvam.prompts[-1]  # A wish tells no story.
+    assert [m["note"] for m in early["memories"]] == [None]
+    sarvam.chat, sarvam.pick = [DARK], "M1"
+    assert NOTE in [m["note"] for m in ask(reader, book)["memories"]]
 
 
 def test_a_question_about_the_book_with_i_in_it_goes_to_the_book(
@@ -856,6 +1200,48 @@ def test_words_that_the_reader_took_back_or_deleted_stay_away(
     current = next(m for m in memories(reader) if m["status"] == "active")
     reader.ok("DELETE", f"/memories/{current['id']}")
     assert status_of(ask(reader, book, MINE)) == ("not_in_text", [])
+
+
+TRICK, DOOR = "The lamp is a trick of the king.", "The lamp by the door is mine."
+
+
+def shown_after_deletes(reader: Reader, book: str, *gone: str) -> list[str]:
+    for text in gone:
+        memory = next(m for m in memories(reader) if m["text"] == text)
+        reader.ok("DELETE", f"/memories/{memory['id']}")
+    return status_of(ask(reader, book, MINE))[1]
+
+
+@pytest.mark.parametrize("source", ["kept", "found by the migration", "unknown"])
+def test_a_deleted_memory_hides_only_the_words_behind_it(
+    reader: Reader, sarvam: FakeSarvam, book: str, sql: Any, source: str
+) -> None:
+    for words in (TRICK, DOOR):
+        say(reader, words, None, book)
+    sarvam.chat = [block("Thinks that the lamp is a trick.", quote=TRICK)]
+    assert reader.ok("POST", "/memories/consolidation")["accepted"] == 1
+    if source != "kept":  # A run from before the app kept the sources.
+        sql("update memory_checkpoints set memory_ids = null where reader_id = %s", reader.id)
+    if source == "found by the migration":
+        path = Path(__file__).parents[2] / "supabase/migrations/20261228160000_memory_sources.sql"
+        sql("with known" + path.read_text(encoding="utf-8").partition("with known")[2])
+    left = shown_after_deletes(reader, book, "Thinks that the lamp is a trick.")
+    assert left == ([] if source == "unknown" else [f"You noted: “{DOOR}”"])
+    # Both are still in History.
+    assert len(reader.ok("GET", "/history")["reflections"]) == 2
+
+
+def test_words_behind_two_memories_stay_until_both_are_deleted(
+    reader: Reader, sarvam: FakeSarvam, book: str
+) -> None:
+    say(reader, f"{TRICK} {DOOR}", None, book)
+    first = block("Thinks that the king plays tricks.", quote=TRICK)
+    second = block("Owns a door light at home.", quote=DOOR)
+    sarvam.chat = [first.removesuffix("END") + second]
+    assert reader.ok("POST", "/memories/consolidation")["accepted"] == 2
+    both = [f"You noted: “{TRICK} {DOOR}”"]
+    assert shown_after_deletes(reader, book, "Thinks that the king plays tricks.") == both
+    assert shown_after_deletes(reader, book, "Owns a door light at home.") == []
 
 
 def test_own_words_of_another_reader_or_book_are_never_read(

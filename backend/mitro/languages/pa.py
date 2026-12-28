@@ -5,8 +5,11 @@ TEXT = {
     "spoiler": "ਉਹ ਹਿੱਸਾ ਤੁਸੀਂ ਅਜੇ ਨਹੀਂ ਪੜ੍ਹਿਆ, ਇਸ ਲਈ ਇਹ ਦੱਸਿਆ ਨਹੀਂ ਜਾਵੇਗਾ। ਅੱਗੇ ਪੜ੍ਹ ਕੇ ਜਾਣੋ।",
     "nothing_read": "ਤੁਸੀਂ ਇਸ ਕਿਤਾਬ ਵਿੱਚ ਅਜੇ ਕੁਝ ਨਹੀਂ ਪੜ੍ਹਿਆ। ਥੋੜ੍ਹਾ ਪੜ੍ਹੋ, ਫਿਰ ਮੈਨੂੰ ਦੁਬਾਰਾ ਪੁੱਛੋ।",
     # ai/validation.py
+    "not_in_text": "ਤੁਹਾਡੇ ਪੜ੍ਹੇ ਹੋਏ ਪੰਨਿਆਂ ਵਿੱਚ ਇਹ ਨਹੀਂ ਹੈ।",
     "nothing_kept": "ਇਸ ਬਾਰੇ ਤੁਹਾਡੀ ਪਿਛਲੀ ਪੜ੍ਹਾਈ ਵਿੱਚੋਂ ਮੇਰੇ ਕੋਲ ਕੁਝ ਨਹੀਂ ਹੈ।",
     "from_memory": "ਤੁਹਾਡੀ ਪਿਛਲੀ ਪੜ੍ਹਾਈ ਵਿੱਚੋਂ ਮੈਨੂੰ ਇਹ ਯਾਦ ਹੈ।",
+    # memory/when.py: the question names a time that can be many days
+    "which_day": "ਤੁਸੀਂ ਕਿਹੜੇ ਦਿਨ ਦੀ ਗੱਲ ਕਰ ਰਹੇ ਹੋ? ਇਸ ਤਰ੍ਹਾਂ ਲਿਖੋ: “ਕੱਲ੍ਹ”, “ਪਿਛਲੇ ਐਤਵਾਰ” ਜਾਂ “12 ਮਾਰਚ”।",
     # ai/prompts.py: the model sees these as examples
     "narrator": "ਬਿਰਤਾਂਤਕਾਰ",
     "brief_example": (
@@ -122,4 +125,6 @@ RULES = {
     "spoiler": r"ਅੱਗੇ ਕੀ (?:ਹੋਵੇਗਾ|ਹੁੰਦਾ|ਹੋਊ)|(?:ਕਹਾਣੀ|ਕਿਤਾਬ) ਕਿਵੇਂ (?:ਖ(?:਼)?ਤਮ|ਮੁੱਕ)|ਅਗਲੇ ਅਧਿਆਇ",
     "translate": r"ਅਨੁਵਾਦ|ਤਰਜਮਾ",
     "example": r"ਉਦਾਹਰਨ|ਉਦਾਹਰਣ|ਮਿਸਾਲ|ਤੁਲਨਾ",
+    # memory/fresh.py: the reader takes an earlier view back
+    "takes_back": r"ਗਲਤ (?:ਸੀ|ਸੋਚ|ਸਮਝ)|(?:ਰਾਏ|ਮਨ|ਵਿਚਾਰ) ਬਦਲ|ਹੁਣ (?:\S+ ){0,4}ਨਹੀਂ",
 }

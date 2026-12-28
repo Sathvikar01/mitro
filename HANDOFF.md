@@ -117,7 +117,7 @@ Test accounts have the mark `is_synthetic`, and the checks delete them.
    ```
 
    For a change in the web app, start `bash web/e2e/mock/start.sh`. Then run
-   `node web/e2e/journeys.mjs http://127.0.0.1:3010`: 77 steps, about one minute, free. Run one browser
+   `node web/e2e/journeys.mjs http://127.0.0.1:3010`: 203 steps, about two minutes, free. Run one browser
    suite at a time.
 
 4. Open a pull request. GitHub runs the same checks.

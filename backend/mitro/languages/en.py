@@ -5,8 +5,11 @@ TEXT = {
     "spoiler": "That part is ahead of where you are, so I will not tell you. Read on to find out.",
     "nothing_read": "You have not read any text of this book yet. Read a little, then ask me again.",
     # ai/validation.py
+    "not_in_text": "The pages you have read do not say this.",
     "nothing_kept": "I have nothing about this from your earlier reading.",
     "from_memory": "This is what I kept from your earlier reading.",
+    # memory/when.py: the question names a time that can be many days
+    "which_day": "Which day do you mean? Write for example “yesterday”, “last Sunday” or “12 March”.",
     # ai/prompts.py: the model sees these as examples
     "narrator": "the narrator",
     "brief_example": (

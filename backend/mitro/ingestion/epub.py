@@ -7,6 +7,7 @@ import posixpath
 import re
 import zipfile
 import zlib
+from itertools import pairwise
 from urllib.parse import unquote
 from xml.etree.ElementTree import Element, ParseError
 
@@ -78,6 +79,7 @@ _SKIP = frozenset(
 )
 _HEADINGS = frozenset(("h1", "h2", "h3", "h4", "h5", "h6"))
 _LINE_BREAK = "\x1e"
+_WRAP = "\x1f"  # The end of a line in the file. In most paragraphs it is layout, not text.
 _FONT_OBFUSCATION = ("http://www.idpf.org/2008/embedding", "http://ns.adobe.com/pdf/enc#RC")
 
 
@@ -224,19 +226,64 @@ def _chapters(
     archive: zipfile.ZipFile, spine: list[str], toc: dict[str, dict[str, str]]
 ) -> list[ParsedChapter]:
     chapters: list[ParsedChapter] = []
-    for path in spine:
-        body = _html(_read(archive, path)).body
-        if body is None:
-            continue
+    bodies = [(path, body) for path in spine if (body := _html(_read(archive, path)).body)]
+    width = _wrap_width([body for _, body in bodies])
+    for path, body in bodies:
         marks = dict(toc.get(path, {}))
         # The walker sees only what is inside the body, so an entry for the body itself opens here.
         title = marks.pop("", None) or marks.pop(body.attributes.get("id") or "", None)
         if title or not chapters:
             chapters.append(ParsedChapter(title or "Beginning", location={"href": path}))
-        walker = _Walker(path, chapters, marks, split_on_headings=not toc)
+        walker = _Walker(path, chapters, marks, width, split_on_headings=not toc)
         walker.walk(body)
         walker.flush()
     return chapters
+
+
+def _wrap_width(bodies: list[LexborNode]) -> int:
+    """The column at which the file breaks the lines of its prose. 0 when it does not do that."""
+    # A line that starts in the middle of a sentence was broken for the layout.
+    breaks = [
+        (line, following)
+        for body in bodies
+        for paragraph in body.css("p")
+        if not paragraph.css_first("br")
+        for line, following in pairwise(_lines(paragraph.text() or "", "\n"))
+        if _first_letter(following).islower()
+    ]
+    if not breaks:
+        return 0
+    lengths = sorted(len(line) for line, _ in breaks)
+    width = lengths[int(len(lengths) * 0.95)]  # One very long line says nothing about the others.
+    early = sum(_stops_early(line, following, width) for line, following in breaks)
+    return width if early < len(breaks) / 2 else 0
+
+
+def _lines(text: str, separator: str) -> list[str]:
+    return [line for part in text.split(separator) if (line := clean(part))]
+
+
+def _first_letter(line: str) -> str:
+    return next((c for c in line if c.isalpha()), "")
+
+
+def _stops_early(line: str, following: str, width: int) -> bool:
+    """The next word had room in this line."""
+    return len(line) + 1 + len(following.split()[0]) <= width
+
+
+def _is_stanza(lines: list[str], width: int) -> bool:
+    """Verse in a file that wraps its prose: short lines that each start with a capital letter.
+
+    In five lines or more, one can start differently, and some can fill the width.
+    """
+    if len(lines) < 2 or not width:
+        return False
+    other = sum(not _first_letter(line).isupper() for line in lines)
+    early = [_stops_early(line, following, width) for line, following in pairwise(lines)]
+    return (other == 0 and all(early)) or (
+        len(lines) >= 5 and other <= 1 and sum(early) >= len(early) / 2
+    )
 
 
 class _Walker:
@@ -247,17 +294,20 @@ class _Walker:
         path: str,
         chapters: list[ParsedChapter],
         marks: dict[str, str],
+        width: int,
         *,
         split_on_headings: bool,
     ) -> None:
         self.path = path
         self.chapters = chapters
         self.marks = marks
+        self.width = width
         self.split_on_headings = split_on_headings
         self.buffer: list[str] = []
         self.element_id: str | None = None
         self.heading = False
         self.verse = False
+        self.paragraph = False
         self.count = 0
 
     def walk(self, node: LexborNode) -> None:
@@ -265,8 +315,7 @@ class _Walker:
             tag = child.tag
             if tag == "-text":
                 text = child.text(deep=False) or ""
-                # Only <pre> keeps its newlines. Elsewhere a newline is layout, not text.
-                self.buffer.append(text if self.verse else text.replace("\n", " "))
+                self.buffer.append(text if self.verse else text.replace("\n", _WRAP))
                 continue
             if tag in _SKIP or tag is None or tag.startswith("-"):
                 continue
@@ -282,14 +331,15 @@ class _Walker:
             for key in (attributes.get("id"), attributes.get("name")):
                 if key in self.marks:
                     # The anchor may sit inside a heading, so the block state must survive.
-                    state = self.element_id, self.heading, self.verse
+                    state = self.element_id, self.heading, self.verse, self.paragraph
                     self.flush()
-                    self.element_id, self.heading, self.verse = state
+                    self.element_id, self.heading, self.verse, self.paragraph = state
                     self._open(self.marks.pop(key), key)
             if block:
                 self.element_id = attributes.get("id") or self.element_id
                 self.heading = tag in _HEADINGS
                 self.verse = tag == "pre"
+                self.paragraph = tag == "p"
                 if self.split_on_headings and tag in ("h1", "h2"):
                     title = clean((child.text() or "").replace("\n", " "))
                     if title:
@@ -309,10 +359,15 @@ class _Walker:
         element_id, self.element_id = self.element_id, None
         heading, self.heading = self.heading, False
         preformatted, self.verse = self.verse, False
-        lines = [clean(line) for line in raw.replace(_LINE_BREAK, "\n").split("\n")]
-        lines = [line for line in lines if line]
+        paragraph, self.paragraph = self.paragraph, False
+        lines = _lines(raw.replace(_LINE_BREAK, "\n").replace(_WRAP, " "), "\n")
         if not lines:
             return
+        # Only <pre> and <br> say where a line ends. In a plain paragraph the shape has to show it.
+        wrapped = _lines(raw, _WRAP)
+        stanza = paragraph and len(lines) == 1 and _is_stanza(wrapped, self.width)
+        if stanza:
+            lines = wrapped
         verse = not heading and (preformatted or len(lines) > 1)
         text = "\n".join(lines) if verse else " ".join(lines)
         self.count += 1
@@ -320,4 +375,4 @@ class _Walker:
         if element_id:
             location["element_id"] = element_id
         kind = "heading" if heading else classify(text, verse=verse)
-        self.chapters[-1].blocks.append(Block(text, kind, location))
+        self.chapters[-1].blocks.append(Block(text, kind, location, from_layout=stanza))
