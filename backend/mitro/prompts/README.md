@@ -10,6 +10,7 @@
 | `dream_v3.md` | Replaces `dream_v2.md`. A repeated thought names its memory and becomes one more source | the same |
 | `answer_v5.md` | Replaces `answer_v4.md` since phase 6.1.1. It answers from the passages first, and then says for each note whether it belongs to the question | the same |
 | `note_check_v1.md` | A second look at the notes that `answer_v5.md` chose | the same |
+| `claim_check_v1.md` | Is each sentence of an answer, a briefing or a recap shown by the passages? | the same |
 | `meaning_check_v1.md` | Compare each new memory with the whole words of the reader before it is saved | the same |
 | `brief_v1.md` | The scene and the question of a briefing | the same |
 | `recap_v1.md` | The story so far: one part of the book that the reader has read | the same |

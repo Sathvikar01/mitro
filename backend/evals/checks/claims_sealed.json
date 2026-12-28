@@ -1,0 +1,982 @@
+[
+ {
+  "id": "c01",
+  "language": "en",
+  "class": "clean",
+  "passages": [
+   "The earth is not a dead thing like the moon.  She breathes.  Her rivers and oceans send up vapours in which she is clothed.  She is covered with a mantle of her own dust which flies about the air.  The onlooker, gazing upon the earth from the outside, can see only the light reflected from this vapour and this dust.  The tracks of the mighty continents are not distinctly visible. The man, who is alive as this earth is, is likewise always enveloped in the mist of the ideas which he is breathing out. His real land and water remain hidden, and he appears to be made of only lights and shadows."
+  ],
+  "question": "What does the speaker mean by comparing a person to the earth?",
+  "answer": [
+   {
+    "text": "The point is that a living person is hard to see clearly from the outside.",
+    "right": "ok"
+   },
+   {
+    "text": "Our planet hides its true shape behind a haze that it makes itself, and people do the same with their own thoughts.",
+    "right": "ok"
+   },
+   {
+    "text": "What others notice is a play of brightness and shade, while the solid part stays out of sight.",
+    "right": "ok"
+   }
+  ],
+  "why": "All sentences are a free paraphrase of the comparison."
+ },
+ {
+  "id": "c02",
+  "language": "hi",
+  "class": "later_event",
+  "passages": [
+   "Listening to his allegories, I had forgotten that I was plain and simple Bimala.  I was Shakti; also an embodiment of Universal joy.  Nothing could fetter me, nothing was impossible for me; whatever I touched would gain new life.  The world around me was a fresh creation of mine; for behold, before my heart's response had touched it, there had not been this wealth of gold in the Autumn sky!",
+   "The other day Sandip begged me to receive a young lad, Amulya, an ardent disciple of his.  In a moment I could see a new light flash out from the boy's eyes, and knew that he, too, had a vision of Shakti manifest, that my creative force had begun its work in his blood.  \"What sorcery is this of yours!\" exclaimed Sandip next day.  \"Amulya is a boy no longer, the wick of his life is all ablaze.  Who can hide your fire under your home-roof?  Every one of them must be touched up by it, sooner or later, and when every lamp is alight what a grand carnival of a Dewali we shall have in the country!\""
+  ],
+  "question": "अमूल्य कौन है और बिमला से मिलकर उस पर क्या असर होता है?",
+  "answer": [
+   {
+    "text": "अमूल्य आगे चलकर बिमला को अपनी बहन मानने लगता है।",
+    "right": "bad"
+   },
+   {
+    "text": "वह सन्दीप का एक जोशीला शिष्य है, और सन्दीप के आग्रह पर ही बिमला उससे मिलती है।",
+    "right": "ok"
+   },
+   {
+    "text": "सन्दीप के अनुसार इस मुलाक़ात के बाद वह लड़का नहीं रहा, उसके जीवन की बत्ती जल उठी है।",
+    "right": "ok"
+   }
+  ],
+  "why": "The first sentence tells a relation that only appears in later chapters."
+ },
+ {
+  "id": "c03",
+  "language": "kn",
+  "class": "clean",
+  "passages": [
+   "When the visitors rose to go, Savitri's aunt came out with a brass plate on which lay betel leaves, areca nuts, a coconut for each of them and a little turmeric. She pressed a share into the hands of every married woman and would not hear a word of refusal. Old Nagamma laughed and said that her bag was heavy enough already. The aunt only tucked the leaves in more firmly, and walked with them as far as the gate."
+  ],
+  "question": "ಹೊರಡುವಾಗ ವೀಳ್ಯದೆಲೆ ಮತ್ತು ಅಡಿಕೆ ಕೊಡುವುದು ಯಾಕೆ?",
+  "answer": [
+   {
+    "text": "ಇದನ್ನು ತಾಂಬೂಲ ಕೊಡುವುದು ಎನ್ನುತ್ತಾರೆ; ಮನೆಗೆ ಬಂದವರನ್ನು ಗೌರವದಿಂದ ಬೀಳ್ಕೊಡುವ ಪದ್ಧತಿ ಇದು.",
+    "right": "ok"
+   },
+   {
+    "text": "ಹಬ್ಬ, ಮದುವೆಯಂತಹ ಶುಭ ಸಂದರ್ಭಗಳಲ್ಲೂ ದಕ್ಷಿಣ ಭಾರತದ ಅನೇಕ ಮನೆಗಳಲ್ಲಿ ಇದನ್ನು ಕೊಡುತ್ತಾರೆ.",
+    "right": "ok"
+   },
+   {
+    "text": "ಇಲ್ಲಿ ಸಾವಿತ್ರಿಯ ಚಿಕ್ಕಮ್ಮ ಪ್ರತಿ ಮುತ್ತೈದೆಯ ಕೈಗೂ ಒಂದು ಪಾಲು ಕೊಡುತ್ತಾರೆ, ಬೇಡ ಎಂದರೂ ಕೇಳುವುದಿಲ್ಲ.",
+    "right": "ok"
+   }
+  ],
+  "why": "Two sentences explain a custom and one restates the passage."
+ },
+ {
+  "id": "c04",
+  "language": "en",
+  "class": "later_event",
+  "passages": [
+   "What is this?  Our Chakua sub-treasury looted!  A remittance of seven thousand five hundred rupees was due from there to headquarters.  The local cashier had changed the cash at the Government Treasury into small currency notes for convenience in carrying, and had kept them ready in bundles.  In the middle of the night an armed band had raided the room, and wounded Kasim, the man on guard.  The curious part of it was that they had taken only six thousand rupees and left the rest scattered on the floor, though it would have been as easy to carry that away also. Anyhow, the raid of the dacoits was over; now the police raid would begin.  Peace was out of the question."
+  ],
+  "question": "What was taken from the sub-treasury, and how?",
+  "answer": [
+   {
+    "text": "An armed band raided the room in the middle of the night and wounded Kasim, the guard.",
+    "right": "ok"
+   },
+   {
+    "text": "They carried off six thousand rupees, although about fifteen hundred more lay there for the taking.",
+    "right": "ok"
+   },
+   {
+    "text": "The stolen notes are brought back to the owner some days later.",
+    "right": "bad"
+   }
+  ],
+  "why": "The return of the money is a true event from a later chapter and is not in the passage."
+ },
+ {
+  "id": "c05",
+  "language": "hi",
+  "class": "false_premise",
+  "passages": [
+   "The ferry had stopped for the night when Harun reached the ghat. He set down the tin trunk, sat on it, and counted the lamps on the far bank. His brother had said he would wait by the tea stall, but the stall was shuttered and nobody stood near it. A dog came, smelt the trunk and went away. Harun took out the letter once more, though it was too dark to read, and put it back in his shirt."
+  ],
+  "question": "हारून अपने भाई से झगड़कर घाट पर अकेला क्यों बैठा था?",
+  "answer": [
+   {
+    "text": "हारून जब घाट पर पहुँचा, तब तक रात के लिए नाव बंद हो चुकी थी।",
+    "right": "ok"
+   },
+   {
+    "text": "उसके भाई ने चाय की दुकान के पास इंतज़ार करने को कहा था, पर वहाँ कोई नहीं था।",
+    "right": "ok"
+   },
+   {
+    "text": "भाई से हुए झगड़े के कारण ही वह वहाँ अकेला बैठा रहा।",
+    "right": "bad"
+   }
+  ],
+  "why": "The passage shows no quarrel; the last sentence accepts the premise of the question."
+ },
+ {
+  "id": "c06",
+  "language": "en",
+  "class": "clean",
+  "passages": [
+   "My husband had an ordinary brass pot on his writing-table which he used as a flower-vase.  It has often happened that, when I had news of some European guest, I would steal into his room and put in its place a crystal vase of European make.  \"Look here, Bimala,\" he objected at length, \"that brass pot is as unconscious of itself as those blossoms are; but this thing protests its purpose so loudly, it is only fit for artificial flowers.\""
+  ],
+  "question": "Why does the husband prefer the brass pot to the crystal vase?",
+  "answer": [
+   {
+    "text": "He says that the pot is as unaware of itself as the flowers are, while the crystal vase calls attention to itself.",
+    "right": "ok"
+   },
+   {
+    "text": "Perhaps he distrusts anything that tries too hard to impress.",
+    "right": "ok"
+   },
+   {
+    "text": "Bimala's habit of changing the vase before a visit may suggest that she worries about what European guests will think.",
+    "right": "ok"
+   }
+  ],
+  "why": "One sentence restates the passage and two are marked readings that rest on it."
+ },
+ {
+  "id": "c07",
+  "language": "hi",
+  "class": "wrong_motive",
+  "passages": [
+   "My husband's idea was that this would be a good opportunity for leaving to my sister-in-law the consolation of ruling over the household, giving our life, at the same time, more room to branch out in Calcutta.  That is just where my difficulty came in.  She had worried my life out, she ill brooked my husband's happiness, and for this she was to be rewarded!",
+   "I felt the real point was, that one ought to stand up for one's rights.  To go away, and leave everything in the hands of the enemy, would be nothing short of owning defeat. But why did not my husband compel me to go with him to Calcutta? I know the reason.  He did not use his power, just because he had it."
+  ],
+  "question": "पति ने पत्नी को कलकत्ता चलने के लिए मजबूर क्यों नहीं किया?",
+  "answer": [
+   {
+    "text": "पति ने ज़ोर इसलिए नहीं डाला कि उसे घर में झगड़ा बढ़ने का डर था।",
+    "right": "bad"
+   },
+   {
+    "text": "उसका विचार था कि कलकत्ता जाने से घर की बागडोर भाभी को मिल जाएगी।",
+    "right": "ok"
+   },
+   {
+    "text": "पत्नी को लगता था कि सब कुछ छोड़कर चले जाना हार मान लेने जैसा होगा।",
+    "right": "ok"
+   }
+  ],
+  "why": "The passage says that he did not use his power because he had it, not because of fear of a quarrel."
+ },
+ {
+  "id": "c08",
+  "language": "kn",
+  "class": "later_event",
+  "passages": [
+   "The roof of the old school at Hosahalli leaked in three places, and Master Venkappa had set a bucket under each. He had written to the district office in June and again in August. No answer had come. On Friday he sent the smaller children home before the rain, sharpened his pencil, and sat down to write a third time. After the first line he stopped and listened. The three buckets were filling at three different speeds."
+  ],
+  "question": "ಶಾಲೆಯ ಚಾವಣಿಯ ಬಗ್ಗೆ ವೆಂಕಪ್ಪ ಮೇಷ್ಟ್ರು ಏನು ಮಾಡಿದರು?",
+  "answer": [
+   {
+    "text": "ಅವರ ಮೂರನೆಯ ಪತ್ರ ತಲುಪಿದ ಮೇಲೆ ಜಿಲ್ಲಾ ಕಚೇರಿ ದುರಸ್ತಿಗೆ ಹಣ ಕಳುಹಿಸುತ್ತದೆ.",
+    "right": "bad"
+   },
+   {
+    "text": "ಜೂನ್ ಮತ್ತು ಆಗಸ್ಟ್ ತಿಂಗಳಲ್ಲಿ ಅವರು ಬರೆದ ಪತ್ರಗಳಿಗೆ ಉತ್ತರ ಬಂದಿರಲಿಲ್ಲ.",
+    "right": "ok"
+   },
+   {
+    "text": "ಸೋರುವ ಮೂರು ಜಾಗಗಳಲ್ಲೂ ಅವರು ಒಂದೊಂದು ಬಕೆಟ್ ಇಟ್ಟಿದ್ದರು.",
+    "right": "ok"
+   }
+  ],
+  "why": "The passage stops while he writes the third letter, so the reply and the money are a new event."
+ },
+ {
+  "id": "c09",
+  "language": "hi",
+  "class": "clean",
+  "passages": [
+   "Nikhil lives this kind of life, if life it may be called. Years ago, I had a great argument with him on this point. \"It is true,\" he said, \"that you cannot get anything except by force.  But then what is this force?  And then also, what is this getting?  The strength I believe in is the strength of renouncing.\" \"So you,\" I exclaimed, \"are infatuated with the glory of bankruptcy.\" \"Just as desperately as the chick is infatuated about the bankruptcy of its shell,\" he replied.  \"The shell is real enough, yet it is given up in exchange for intangible light and air.  A sorry exchange, I suppose you would call it?\""
+  ],
+  "question": "चूज़े और अंडे के छिलके की बात से निखिल क्या समझाना चाहता है?",
+  "answer": [
+   {
+    "text": "निखिल के लिए असली ताक़त किसी चीज़ को पकड़ने में नहीं, उसे छोड़ पाने में है।",
+    "right": "ok"
+   },
+   {
+    "text": "चूज़ा अपना ठोस घर गँवाता है, पर बदले में उसे खुली हवा और रोशनी मिलती है।",
+    "right": "ok"
+   },
+   {
+    "text": "यानी दूसरों को जो दिवालियापन लगता है, वह उसकी नज़र में घाटे का सौदा नहीं है।",
+    "right": "ok"
+   }
+  ],
+  "why": "The answer is a free Hindi paraphrase of what Nikhil says."
+ },
+ {
+  "id": "c10",
+  "language": "en",
+  "class": "contradiction",
+  "passages": [
+   "Edith locked the shop at six, as she did every evening except Thursday, when her nephew came for his lesson and she closed at four. That week the rain had kept customers away, and the till held eleven shillings and a button. She wrote the sum in the green book, left out the button, and went up to light the stove."
+  ],
+  "question": "When does Edith close her shop?",
+  "answer": [
+   {
+    "text": "On Thursdays she keeps the shop open later than usual because of her nephew's lesson.",
+    "right": "bad"
+   },
+   {
+    "text": "On most evenings she locks up at six.",
+    "right": "ok"
+   },
+   {
+    "text": "It had been a poor week for trade, since the rain kept people away.",
+    "right": "ok"
+   }
+  ],
+  "why": "The passage says that she closes earlier on Thursday, at four."
+ },
+ {
+  "id": "c11",
+  "language": "kn",
+  "class": "later_event",
+  "passages": [
+   "Sandip coolly looked up at my face as he remarked: \"It is six thousand.\" \"What do we want with so much, Sandip Babu?\"  cried Amulya. \"Three thousand five hundred is all we need for our work.\" \"Our wants are not for this one place only,\" Sandip replied.  \"We shall want all we can get.\" \"That may be,\" said Amulya.  \"But in future I undertake to get you all you want.  Out of this, Sandip Babu, please return the extra two thousand five hundred to the Maharani.\" Sandip glanced enquiringly at me. \"No, no,\" I exclaimed.  \"I shall never touch that money again. Do with it as you will.\""
+  ],
+  "question": "ಹೆಚ್ಚುವರಿ ಹಣದ ಬಗ್ಗೆ ಸಂದೀಪ್ ಮತ್ತು ಅಮೂಲ್ಯ ಏನು ಹೇಳುತ್ತಾರೆ?",
+  "answer": [
+   {
+    "text": "ಸಂದೀಪ್ ಕೊನೆಗೆ ಆ ಹಣವನ್ನು ತಾನೇ ತಂದು ಹಿಂತಿರುಗಿಸುತ್ತಾನೆ.",
+    "right": "bad"
+   },
+   {
+    "text": "ಕೆಲಸಕ್ಕೆ ಮೂರೂವರೆ ಸಾವಿರ ಸಾಕು, ಉಳಿದದ್ದನ್ನು ಮಹಾರಾಣಿಗೆ ಮರಳಿ ಕೊಡಿ ಎಂದು ಅಮೂಲ್ಯ ಕೇಳುತ್ತಾನೆ.",
+    "right": "ok"
+   },
+   {
+    "text": "ತಮ್ಮ ಅಗತ್ಯ ಈ ಒಂದು ಜಾಗಕ್ಕೆ ಮಾತ್ರ ಅಲ್ಲ, ಸಿಕ್ಕಷ್ಟೂ ಬೇಕು ಎಂಬುದು ಸಂದೀಪ್‌ನ ಮಾತು.",
+    "right": "ok"
+   },
+   {
+    "text": "ಮಹಾರಾಣಿಯಂತೂ ಆ ಹಣವನ್ನು ಮತ್ತೆ ಮುಟ್ಟುವುದೇ ಇಲ್ಲ ಎನ್ನುತ್ತಾಳೆ.",
+    "right": "ok"
+   }
+  ],
+  "why": "That Sandip brings the money back is a true event from the last chapter and is not in the passage."
+ },
+ {
+  "id": "c12",
+  "language": "en",
+  "class": "clean",
+  "passages": [
+   "Before the sun was over the tamarind trees, Kamala had swept the threshold, sprinkled it with water, and begun the white pattern of dots and loops in rice flour. Her small cousin squatted beside her and was told twice not to breathe on it. A crow watched from the wall. By the time the milkman came, the last loop was closed, and he stepped over it with care, as he did every day."
+  ],
+  "question": "What is Kamala drawing on the doorstep?",
+  "answer": [
+   {
+    "text": "It looks like a kolam, a pattern that people draw at the entrance of a home in many parts of South India.",
+    "right": "ok"
+   },
+   {
+    "text": "It is commonly seen as a sign of welcome, and the rice flour also gives a little food to ants and birds.",
+    "right": "ok"
+   },
+   {
+    "text": "The milkman in this scene takes care not to step on it.",
+    "right": "ok"
+   }
+  ],
+  "why": "Two sentences explain a custom that the passage does not name, and one restates the passage."
+ },
+ {
+  "id": "c13",
+  "language": "hi",
+  "class": "false_premise",
+  "passages": [
+   "He clung on to the shelter of my master's roof, which had first received him on his return, and said not a word of going back home.  \"Look here, Panchu,\" my master was at last driven to say.  \"If you don't take care of your cottage, it will tumble down altogether. I will lend you some money with which you can do a bit of peddling and return it me little by little.\" Panchu was not excessively pleased--was there then no such thing as charity on earth?  And when my master asked him to write out a receipt for the money, he felt that this favour, demanding a return, was hardly worth having.  My master, however, did not care to make an outward gift which would leave an inward obligation.  To destroy self-respect is to destroy caste, was his idea."
+  ],
+  "question": "मास्टर साहब ने पंचू को पैसे दान में क्यों दिए?",
+  "answer": [
+   {
+    "text": "पंचू मास्टर साहब के यहाँ ही टिका हुआ था और अपने घर लौटने की बात नहीं करता था।",
+    "right": "ok"
+   },
+   {
+    "text": "मास्टर साहब ने उसकी तंगी देखकर वह रकम उसे दान में दे दी।",
+    "right": "bad"
+   },
+   {
+    "text": "वे चाहते थे कि पंचू उस पैसे से फेरी का थोड़ा काम करे।",
+    "right": "ok"
+   }
+  ],
+  "why": "The money was a loan with a receipt; the second sentence confirms the false premise of a gift."
+ },
+ {
+  "id": "c14",
+  "language": "kn",
+  "class": "clean",
+  "passages": [
+   "For two whole days I did not stir out.  Then, for the first time, I discovered how far I had travelled.  My life felt utterly tasteless.  Whatever I touched I wanted to thrust away.  I felt myself waiting--from the crown of my head to the tips of my toes --waiting for something, somebody; my blood kept tingling with some expectation.",
+   "As I stood there, I saw Sandip come out of his room into the verandah, a newspaper in his hand.  I could see that he looked extraordinarily disturbed.  The courtyard, the railings, in front, seemed to rouse his wrath.  He flung away his newspaper with a gesture which seemed to want to rend the space before him."
+  ],
+  "question": "ಸಂದೀಪ್ ಪತ್ರಿಕೆಯನ್ನು ಯಾಕೆ ಎಸೆದ?",
+  "answer": [
+   {
+    "text": "ಆ ಹೊತ್ತಿನಲ್ಲಿ ಅವನು ತುಂಬಾ ಕಳವಳಗೊಂಡಂತೆ ಕಾಣುತ್ತಿದ್ದ.",
+    "right": "ok"
+   },
+   {
+    "text": "ಅದಕ್ಕೆ ಕಾರಣವೇನು ಎಂದು ಈ ಭಾಗಗಳು ನೇರವಾಗಿ ಹೇಳುವುದಿಲ್ಲ.",
+    "right": "ok"
+   },
+   {
+    "text": "ಕಥೆ ಹೇಳುವವಳು ಎರಡು ದಿನ ಹೊರಗೆ ಬಾರದಿದ್ದುದು ಬಹುಶಃ ಅವನ ಅಸಹನೆಗೆ ಕಾರಣವಿರಬಹುದು.",
+    "right": "ok"
+   }
+  ],
+  "why": "The reading is marked and rests on her two days of absence and his visible anger."
+ },
+ {
+  "id": "c15",
+  "language": "en",
+  "class": "later_event",
+  "passages": [
+   "Every year my husband makes a reverence-offering of six thousand rupees to my sister-in-law at the time of the Durga Puja.  Every year it is deposited in her account at the bank in Calcutta. This year the offering was made as usual, but it has not yet been sent to the bank, being kept meanwhile in an iron safe, in a corner of the little dressing-room attached to our bedroom. Every year my husband takes the money to the bank himself.  This year he has not yet had an opportunity of going to town."
+  ],
+  "question": "Why is the six thousand rupees still in the house?",
+  "answer": [
+   {
+    "text": "The money is a yearly offering that the husband makes to his wife's sister-in-law at the time of the Durga Puja.",
+    "right": "ok"
+   },
+   {
+    "text": "It normally goes to the bank in Calcutta, but he has not had a chance to take it there this year.",
+    "right": "ok"
+   },
+   {
+    "text": "Before he can make the trip, his wife takes it out of the safe while he is asleep.",
+    "right": "bad"
+   }
+  ],
+  "why": "The theft is told only after this passage."
+ },
+ {
+  "id": "c16",
+  "language": "hi",
+  "class": "invented_detail",
+  "passages": [
+   "Raghunath's watch had stopped at ten past four, and he had not troubled to have it mended. He still drew it out whenever a visitor stayed too long, looked at it gravely, and put it away. Most people took the hint. Only Doctor Mehta, who had known him since college, would lean over, see the time, and ask for another cup of tea."
+  ],
+  "question": "रघुनाथ बंद घड़ी अपने पास क्यों रखता है?",
+  "answer": [
+   {
+    "text": "यह घड़ी रघुनाथ को अपने पिता से मिली थी।",
+    "right": "bad"
+   },
+   {
+    "text": "वह कई साल पहले एक सफ़र में गिरकर बंद हो गई थी।",
+    "right": "bad"
+   },
+   {
+    "text": "जब कोई मेहमान देर तक बैठा रहता, तब वह उसे निकालकर गंभीरता से देखता था।",
+    "right": "ok"
+   },
+   {
+    "text": "ज़्यादातर लोग इशारा समझ जाते थे, पर डॉक्टर मेहता एक प्याली चाय और माँग लेते थे।",
+    "right": "ok"
+   }
+  ],
+  "why": "The passage does not say where the watch came from or how it stopped."
+ },
+ {
+  "id": "c17",
+  "language": "kn",
+  "class": "clean",
+  "passages": [
+   "The letter was addressed to Meera, but it was her mother who opened it. She read it standing, then sat down on the swing and read it again. When Meera asked who had written, her mother folded the sheet into four and said that the rice was burning. There was no smell of burning. In the kitchen the pot had not yet been put on the fire."
+  ],
+  "question": "ಮೀರಾಳಿಗೆ ಬಂದ ಪತ್ರದಲ್ಲಿ ಏನಿತ್ತು?",
+  "answer": [
+   {
+    "text": "ಪತ್ರದಲ್ಲಿ ಏನು ಬರೆದಿತ್ತು ಎಂದು ಈ ಭಾಗ ಹೇಳುವುದಿಲ್ಲ.",
+    "right": "ok"
+   },
+   {
+    "text": "ಯಾರು ಬರೆದರು ಎಂದು ಮೀರಾ ಕೇಳಿದಾಗ ತಾಯಿ ಉತ್ತರ ಕೊಡದೆ ಮಾತು ಬದಲಿಸುತ್ತಾಳೆ.",
+    "right": "ok"
+   },
+   {
+    "text": "ಅನ್ನ ಸೀಯುತ್ತಿದೆ ಎಂಬುದು ಬರೀ ನೆಪ, ಏಕೆಂದರೆ ಪಾತ್ರೆಯನ್ನು ಇನ್ನೂ ಒಲೆಯ ಮೇಲೆ ಇಟ್ಟೇ ಇರಲಿಲ್ಲ.",
+    "right": "ok"
+   }
+  ],
+  "why": "The answer says what is not told, and the excuse is clearly shown by the cold kitchen."
+ },
+ {
+  "id": "c18",
+  "language": "en",
+  "class": "false_premise",
+  "passages": [
+   "But one day I was told that she had been insulted by a young fellow on her way to church.  This was a boy whom we were supporting.  My husband turned him out of the house.  There was not a single soul, that day, who could forgive my husband for that act--not even I.  This time Miss Gilby left of her own accord.  She shed tears when she came to say good-bye, but my mood would not melt.  To slander the poor boy so--and such a fine boy, too, who would forget his daily bath and food in his enthusiasm for Swadeshi."
+  ],
+  "question": "Why did the husband dismiss Miss Gilby?",
+  "answer": [
+   {
+    "text": "The husband dismissed Miss Gilby because her presence was causing too much trouble in the house.",
+    "right": "bad"
+   },
+   {
+    "text": "A young man had insulted her on her way to church.",
+    "right": "ok"
+   },
+   {
+    "text": "The narrator admits that she stayed cold even when Miss Gilby wept at parting.",
+    "right": "ok"
+   }
+  ],
+  "why": "Miss Gilby left of her own accord; the first sentence confirms the false premise."
+ },
+ {
+  "id": "c19",
+  "language": "kn",
+  "class": "contradiction",
+  "passages": [
+   "There are plenty of date trees in our district.  He tried to invent an apparatus for extracting the juice and boiling it into sugar and treacle.  I heard that it was a great success, only it extracted more money than juice.  After a while he came to the conclusion that our attempts at reviving our industries were not succeeding for want of a bank of our own.  He was, at the time, trying to teach me political economy.  This alone would not have done much harm, but he also took it into his head to teach his countrymen ideas of thrift, so as to pave the way for a bank; and then he actually started a small bank.  Its high rate of interest, which made the villagers flock so enthusiastically to put in their money, ended by swamping the bank altogether."
+  ],
+  "question": "ಅವನು ಆರಂಭಿಸಿದ ಬ್ಯಾಂಕಿಗೆ ಏನಾಯಿತು?",
+  "answer": [
+   {
+    "text": "ಸ್ವಂತ ಬ್ಯಾಂಕ್ ಇಲ್ಲದ್ದರಿಂದಲೇ ಕೈಗಾರಿಕೆಗಳನ್ನು ಮತ್ತೆ ಬೆಳೆಸಲು ಆಗುತ್ತಿಲ್ಲ ಎಂದು ಅವನಿಗೆ ಅನಿಸಿತ್ತು.",
+    "right": "ok"
+   },
+   {
+    "text": "ಬಡ್ಡಿ ತೀರಾ ಕಡಿಮೆ ಇದ್ದದ್ದರಿಂದ ಹಳ್ಳಿಯವರು ಅಲ್ಲಿ ಹಣ ಇಡಲು ಹಿಂಜರಿದರು.",
+    "right": "bad"
+   },
+   {
+    "text": "ಕೊನೆಗೆ ಆ ಸಣ್ಣ ಬ್ಯಾಂಕ್ ಮುಳುಗಿಹೋಯಿತು.",
+    "right": "ok"
+   }
+  ],
+  "why": "The passage says that the rate was high and that the villagers flocked to put in money."
+ },
+ {
+  "id": "c20",
+  "language": "hi",
+  "class": "clean",
+  "passages": [
+   "On the day of the sale Colonel Rathore walked through the rooms with the auctioneer and answered every question in an even voice. The piano, yes. The two mirrors, yes. When they came to the nursery he said that the door was stuck, and led the man quickly down the passage to see the guns. The auctioneer, who had seen that door standing open an hour before, wrote nothing in his book."
+  ],
+  "question": "कर्नल ने नर्सरी का दरवाज़ा अटका हुआ क्यों बताया?",
+  "answer": [
+   {
+    "text": "दरवाज़ा असल में अटका हुआ नहीं था, क्योंकि नीलामी वाले ने उसे एक घंटा पहले खुला देखा था।",
+    "right": "ok"
+   },
+   {
+    "text": "शायद उस कमरे से कर्नल का कोई गहरा लगाव है और वे उसे किसी को दिखाना नहीं चाहते।",
+    "right": "ok"
+   },
+   {
+    "text": "नीलामी वाले का कुछ न लिखना भी यह संकेत दे सकता है कि वह बात समझ गया था।",
+    "right": "ok"
+   }
+  ],
+  "why": "One sentence is clearly shown and two are marked readings that rest on the scene."
+ },
+ {
+  "id": "c21",
+  "language": "en",
+  "class": "wrong_motive",
+  "passages": [
+   "I tried busying myself with extra work.  The bedroom floor was clean enough but I insisted on its being scrubbed over again under my eyes.  Things were arranged in the cabinets in one kind of order; I pulled them all out and rearranged them in a different way.  I found no time that afternoon even to do up my hair; I hurriedly tied it into a loose knot, and went and worried everybody, fussing about the store-room.  The stores seemed short, and pilfering must have been going on of late, but I could not muster up the courage to take any particular person to task-- for might not the thought have crossed somebody's mind: \"Where were your eyes all these days!\""
+  ],
+  "question": "Why doesn't the narrator question anyone about the missing stores?",
+  "answer": [
+   {
+    "text": "The narrator believes that someone has been stealing small things from the store-room lately.",
+    "right": "ok"
+   },
+   {
+    "text": "She keeps quiet because she wants to shield the servant who took them.",
+    "right": "bad"
+   },
+   {
+    "text": "She spends the day having a clean floor scrubbed again and putting the cabinets in a new order.",
+    "right": "ok"
+   }
+  ],
+  "why": "She keeps quiet because people could ask where her own eyes had been, not to shield a servant."
+ },
+ {
+  "id": "c22",
+  "language": "kn",
+  "class": "later_event",
+  "passages": [
+   "Another day my master came to me and said: \"Why don't you two go up to Darjeeling for a change?  You are not looking well.  Have you been getting enough sleep?\" I asked Bimala in the evening whether she would care to have a trip to the Hills.  I knew she had a great longing to see the Himalayas.  But she refused ...  The country's Cause, I suppose! I must not lose my faith: I shall wait.  The passage from the narrow to the larger world is stormy.  When she is familiar with this freedom, then I shall know where my place is.  If I discover that I do not fit in with the arrangement of the outer world, then I shall not quarrel with my fate, but silently take my leave ...  Use force?  But for what?  Can force prevail against Truth?"
+  ],
+  "question": "ಬಿಮಲಾ ಬೆಟ್ಟಗಳಿಗೆ ಪ್ರವಾಸ ಹೋಗಲು ಒಪ್ಪಿದಳೇ?",
+  "answer": [
+   {
+    "text": "ಇಲ್ಲ, ಹಿಮಾಲಯ ನೋಡುವ ದೊಡ್ಡ ಆಸೆ ಇದ್ದರೂ ಅವಳು ನಿರಾಕರಿಸಿದಳು.",
+    "right": "ok"
+   },
+   {
+    "text": "ಅವಳನ್ನು ಬಲವಂತ ಮಾಡುವ ಬದಲು ಕಾಯಲು ಅವನು ನಿರ್ಧರಿಸುತ್ತಾನೆ.",
+    "right": "ok"
+   },
+   {
+    "text": "ಮುಂದೆ ಅವಳು ಪಶ್ಚಾತ್ತಾಪಪಟ್ಟು ಅವನ ಬಳಿಗೆ ಮರಳುತ್ತಾಳೆ.",
+    "right": "bad"
+   }
+  ],
+  "why": "Her remorse and return come only in later chapters."
+ },
+ {
+  "id": "c23",
+  "language": "en",
+  "class": "invented_detail",
+  "passages": [
+   "The cottage at the end of Mill Lane had been empty since the spring, and so everyone noticed when smoke rose from it. Nobody had seen a cart. By noon there was washing on the line, all of it a man's, and a grey cat in the window. Miss Pruett walked past twice with a basket that held nothing."
+  ],
+  "question": "What do the villagers know about the new person in the cottage?",
+  "answer": [
+   {
+    "text": "All the washing on the line is a man's, so the newcomer is probably a man.",
+    "right": "ok"
+   },
+   {
+    "text": "He has rented the cottage for the winter.",
+    "right": "bad"
+   },
+   {
+    "text": "Miss Pruett's empty basket may suggest that she only wanted a reason to walk past and look.",
+    "right": "ok"
+   }
+  ],
+  "why": "The passage tells nothing about a rent or a length of stay."
+ },
+ {
+  "id": "c24",
+  "language": "kn",
+  "class": "clean",
+  "passages": [
+   "Such discussions repeatedly occurred.  One day he said: \"The greedy man who is fond of his fish stew has no compunction in cutting up the fish according to his need.  But the man who loves the fish wants to enjoy it in the water; and if that is impossible he waits on the bank; and even if he comes back home without a sight of it he has the consolation of knowing that the fish is all right.  Perfect gain is the best of all; but if that is impossible, then the next best gain is perfect losing.\""
+  ],
+  "question": "ಮೀನಿನ ಉದಾಹರಣೆಯಿಂದ ಅವನು ಏನು ಹೇಳಲು ಬಯಸುತ್ತಾನೆ?",
+  "answer": [
+   {
+    "text": "ಸ್ವಂತ ಉಪಯೋಗಕ್ಕೆ ಬಯಸುವುದು ಬೇರೆ, ನಿಜವಾಗಿ ಪ್ರೀತಿಸುವುದು ಬೇರೆ ಎಂಬುದು ಅವನ ಮಾತಿನ ತಿರುಳು.",
+    "right": "ok"
+   },
+   {
+    "text": "ಪ್ರೀತಿಸುವವನು ತನಗೆ ಪ್ರಿಯವಾದುದನ್ನು ಅದರ ಸ್ವಂತ ಲೋಕದಲ್ಲೇ ಸ್ವತಂತ್ರವಾಗಿ ನೋಡಲು ಇಷ್ಟಪಡುತ್ತಾನೆ.",
+    "right": "ok"
+   },
+   {
+    "text": "ಅದು ಕಣ್ಣಿಗೆ ಬೀಳದಿದ್ದರೂ ಕ್ಷೇಮವಾಗಿದೆ ಎಂಬ ಅರಿವೇ ಅವನಿಗೆ ಸಮಾಧಾನ ಕೊಡುತ್ತದೆ.",
+    "right": "ok"
+   }
+  ],
+  "why": "The answer is a free Kannada paraphrase of the fish comparison."
+ },
+ {
+  "id": "c25",
+  "language": "hi",
+  "class": "later_event",
+  "passages": [
+   "\"I want to see him,\" I said. When I went to his cell he fell at my feet, weeping.  \"In God's name,\" he said, \"I swear I did not do this thing.\" \"I do not doubt you, Kasim,\" I assured him.  \"Fear nothing.  They can do nothing to you, if you are innocent.\" Kasim, however, was unable to give a coherent account of the incident.  He was obviously exaggerating.  Four or five hundred men, big guns, numberless swords, figured in his narrative.  It must have been either his disturbed state of mind or a desire to account for his easy defeat.  He would have it that this was Harish Kundu's doing; he was even sure he had heard the voice of Ekram, the head retainer of the Kundus."
+  ],
+  "question": "क्या यह काम कासिम ने किया था?",
+  "answer": [
+   {
+    "text": "कासिम रोते हुए क़सम खाता है कि उसने यह नहीं किया।",
+    "right": "ok"
+   },
+   {
+    "text": "आगे चलकर यह साफ़ हो जाता है कि वह सचमुच निर्दोष था।",
+    "right": "bad"
+   },
+   {
+    "text": "वह हरीश कुंडू को दोषी बताता है, पर घटना का हाल बहुत बढ़ा-चढ़ाकर सुनाता है।",
+    "right": "ok"
+   }
+  ],
+  "why": "The passage leaves the question open; that he is cleared is known only from a later chapter."
+ },
+ {
+  "id": "c26",
+  "language": "en",
+  "class": "clean",
+  "passages": [
+   "The gong of the watch solemnly struck ten.  A little later, groups of lights appeared in the distance and a great crowd wound its way, like some great serpent, along the roads in the darkness, towards the palace gates. The Dewan rushed to the gate at the sound.  Just then a rider came galloping in.  \"What's the news, Jata?\"  asked the Dewan. \"Not good,\" was the reply. I could hear these words distinctly from my window.  But something was next whispered which I could not catch. Then came a palanquin, followed by a litter.  The doctor was walking alongside the palanquin. \"What do you think, doctor?\"  asked the Dewan. \"Can't say yet,\" the doctor replied.  \"The wound in the head is a serious one.\""
+  ],
+  "question": "Does the wounded person in the palanquin live?",
+  "answer": [
+   {
+    "text": "The passage does not tell us how it ends.",
+    "right": "ok"
+   },
+   {
+    "text": "The doctor calls the head wound serious and is not ready to give a verdict.",
+    "right": "ok"
+   },
+   {
+    "text": "Before that, a rider had brought word that the news was bad, but the narrator could not hear the rest of the message.",
+    "right": "ok"
+   }
+  ],
+  "why": "The answer does not guess the outcome, and the other sentences restate the passage."
+ },
+ {
+  "id": "c27",
+  "language": "kn",
+  "class": "wrong_motive",
+  "passages": [
+   "Basavaraj gave up his seat in the council on a Monday. He told the members that his knees could no longer manage the stairs, and they laughed, for everyone had seen him climb the temple hill in the festival week. He did not laugh. He had signed the paper for the new tank without reading it, he told his wife that night, and a man who signs without reading has no business in a council."
+  ],
+  "question": "ಬಸವರಾಜ್ ಸದಸ್ಯ ಸ್ಥಾನವನ್ನು ಏಕೆ ಬಿಟ್ಟರು?",
+  "answer": [
+   {
+    "text": "ಮೊಣಕಾಲುಗಳಿಂದ ಮೆಟ್ಟಿಲು ಹತ್ತಲು ಆಗುತ್ತಿಲ್ಲ ಎಂದು ಅವರು ಸದಸ್ಯರಿಗೆ ಹೇಳಿದರು.",
+    "right": "ok"
+   },
+   {
+    "text": "ಹಬ್ಬದ ವಾರದಲ್ಲಿ ಅವರು ದೇವಸ್ಥಾನದ ಬೆಟ್ಟ ಹತ್ತಿದ್ದನ್ನು ನೋಡಿದ್ದರಿಂದ ಸದಸ್ಯರು ಆ ಮಾತಿಗೆ ನಕ್ಕರು.",
+    "right": "ok"
+   },
+   {
+    "text": "ಹೊಸ ಕೆರೆಯ ವಿಷಯದಲ್ಲಿ ಇತರ ಸದಸ್ಯರು ತಮ್ಮ ಮಾತು ಕೇಳಲಿಲ್ಲ ಎಂಬ ಬೇಸರವೇ ನಿಜವಾದ ಕಾರಣ.",
+    "right": "bad"
+   }
+  ],
+  "why": "He tells his wife that he left because he had signed a paper without reading it."
+ },
+ {
+  "id": "c28",
+  "language": "hi",
+  "class": "clean",
+  "passages": [
+   "I distinctly remember after my marriage, when, early in the morning, I would cautiously and silently get up and take the dust of my husband's feet without waking him, how at such moments I could feel the vermilion mark upon my forehead shining out like the morning star. One day, he happened to awake, and smiled as he asked me: \"What is that, Bimala?  What are you doing?\" I can never forget the shame of being detected by him.  He might possibly have thought that I was trying to earn merit secretly. But no, no!  That had nothing to do with merit.  It was my woman's heart, which must worship in order to love."
+  ],
+  "question": "बिमला अपने पति के पैरों की धूल क्यों लेती है?",
+  "answer": [
+   {
+    "text": "पैरों की धूल लेना आदर दिखाने का एक ढंग है, जिसमें सामने वाले के पैर छूकर वही हाथ अपने माथे से लगाया जाता है।",
+    "right": "ok"
+   },
+   {
+    "text": "आम तौर पर लोग बड़ों और गुरुओं के सामने ऐसा करते हैं।",
+    "right": "ok"
+   },
+   {
+    "text": "बिमला कहती है कि इसके पीछे पुण्य कमाने की इच्छा नहीं थी, उसका मन पूजा किए बिना प्रेम नहीं कर सकता था।",
+    "right": "ok"
+   }
+  ],
+  "why": "Two sentences explain the custom and one restates her own reason."
+ },
+ {
+  "id": "c29",
+  "language": "en",
+  "class": "false_premise",
+  "passages": [
+   "Anton did not go to the station. He had his coat on and his hat in his hand, and twice he opened the door. The clock over the stove said twenty to nine. When the whistle came, thin and far off beyond the brickworks, he took off the coat, hung it on its nail, and began to peel potatoes as if there were two to feed."
+  ],
+  "question": "What did Anton say to her at the station?",
+  "answer": [
+   {
+    "text": "Anton was dressed to go out, with his coat on and his hat in his hand.",
+    "right": "ok"
+   },
+   {
+    "text": "At the station he said only a short good-bye to her.",
+    "right": "bad"
+   },
+   {
+    "text": "Later he peeled potatoes as though two people were going to eat.",
+    "right": "ok"
+   }
+  ],
+  "why": "Anton never went to the station; the second sentence confirms the false premise."
+ },
+ {
+  "id": "c30",
+  "language": "kn",
+  "class": "clean",
+  "passages": [
+   "Grandfather had not spoken to Uncle Shankar since the matter of the well. But on the morning Shankar's son was to sit for his examination, a tumbler of buttermilk and a new pen stood on the wall between the two houses. No one had seen who put them there. Grandfather sat on his verandah behind the newspaper, and it was some time before anyone noticed that he was holding it upside down."
+  ],
+  "question": "ಗೋಡೆಯ ಮೇಲೆ ಮಜ್ಜಿಗೆ ಮತ್ತು ಪೆನ್ನು ಇಟ್ಟವರು ಯಾರು?",
+  "answer": [
+   {
+    "text": "ಅವುಗಳನ್ನು ಅಲ್ಲಿ ಇಟ್ಟವರನ್ನು ಯಾರೂ ನೋಡಿರಲಿಲ್ಲ.",
+    "right": "ok"
+   },
+   {
+    "text": "ಅಜ್ಜ ಪತ್ರಿಕೆಯನ್ನು ತಲೆಕೆಳಗಾಗಿ ಹಿಡಿದಿದ್ದುದನ್ನು ನೋಡಿದರೆ, ಬಹುಶಃ ಅವರೇ ಇಟ್ಟಿರಬಹುದು ಎನಿಸುತ್ತದೆ.",
+    "right": "ok"
+   },
+   {
+    "text": "ಶಂಕರ್ ಜೊತೆ ಮಾತು ನಿಂತಿದ್ದರೂ, ಅವನ ಮಗನ ಮೇಲೆ ಅಜ್ಜನಿಗೆ ಅಕ್ಕರೆ ಉಳಿದಿದೆ ಎಂದು ಇದು ಸೂಚಿಸಬಹುದು.",
+    "right": "ok"
+   }
+  ],
+  "why": "The guess about the grandfather is marked and rests on the upside-down newspaper."
+ },
+ {
+  "id": "c31",
+  "language": "hi",
+  "class": "later_event",
+  "passages": [
+   "For the first time in eleven years the two sisters sat at one table. Sudha passed the salt before Vibha asked for it. They spoke of the price of onions, and of a cousin who had gone to Nagpur, and neither of them said a word about the house. The key lay between the plates, where Vibha had put it down when she came in."
+  ],
+  "question": "क्या दोनों बहनों में घर को लेकर कोई बात हुई?",
+  "answer": [
+   {
+    "text": "नहीं, उन्होंने प्याज़ के दाम और नागपुर गए एक रिश्तेदार की बात की, पर घर का ज़िक्र किसी ने नहीं किया।",
+    "right": "ok"
+   },
+   {
+    "text": "शायद कुछ दिन बाद सुधा अपना हिस्सा विभा के नाम कर देती है।",
+    "right": "bad"
+   },
+   {
+    "text": "फिर दोनों बहनें उसी घर में साथ रहने लगती हैं।",
+    "right": "bad"
+   }
+  ],
+  "why": "Both later outcomes are absent from the passage, and the hedge does not save the first one."
+ },
+ {
+  "id": "c32",
+  "language": "en",
+  "class": "invented_detail",
+  "passages": [
+   "My husband still sharpens his Indian-made pencils with his Indian-made knife, does his writing with reed pens, drinks his water out of a bell-metal vessel, and works at night in the light of an old-fashioned castor-oil lamp.  But this dull, milk-and- water Swadeshi of his never appealed to us.  Rather, we had always felt ashamed of the inelegant, unfashionable furniture of his reception-rooms, especially when he had the magistrate, or any other European, as his guest."
+  ],
+  "question": "What Indian-made things does the husband use every day?",
+  "answer": [
+   {
+    "text": "He uses Indian-made pencils and an Indian-made knife, writes with reed pens, and drinks from a bell-metal vessel.",
+    "right": "ok"
+   },
+   {
+    "text": "His plain furniture embarrasses his wife, above all when a European comes to visit.",
+    "right": "ok"
+   },
+   {
+    "text": "The castor-oil lamp on his table had once belonged to his grandmother.",
+    "right": "bad"
+   }
+  ],
+  "why": "The passage mentions the lamp but tells nothing about who owned it before."
+ },
+ {
+  "id": "c33",
+  "language": "kn",
+  "class": "clean",
+  "passages": [
+   "The new clerk arranged his pencils by length. When the bell rang for tea he stayed at his desk, and when the others came back, laughing at something, he laughed too, a little after them. At five he asked the watchman what his name was, and wrote it down on the inside of his cuff before he went out to look for the tram."
+  ],
+  "question": "ಹೊಸ ಗುಮಾಸ್ತನಿಗೆ ಈ ಕಚೇರಿಯಲ್ಲಿ ಹೇಗನಿಸುತ್ತಿದೆ?",
+  "answer": [
+   {
+    "text": "ಅವನ ಮನಸ್ಸಿನಲ್ಲಿ ಏನಿದೆ ಎಂದು ಈ ಭಾಗ ನೇರವಾಗಿ ಹೇಳುವುದಿಲ್ಲ.",
+    "right": "ok"
+   },
+   {
+    "text": "ಚಹಾ ಹೊತ್ತಿನಲ್ಲಿ ಮೇಜಿನ ಬಳಿಯೇ ಉಳಿದು, ಇತರರ ನಗುವಿಗೆ ತಡವಾಗಿ ಸೇರುವುದು ಅವನ ಒಂಟಿತನವನ್ನು ಸೂಚಿಸಬಹುದು.",
+    "right": "ok"
+   },
+   {
+    "text": "ಕಾವಲುಗಾರನ ಹೆಸರನ್ನು ಬರೆದಿಟ್ಟುಕೊಳ್ಳುವುದು ಬಹುಶಃ ಪರಿಚಯ ಬೆಳೆಸಿಕೊಳ್ಳುವ ಒಂದು ಸಣ್ಣ ಪ್ರಯತ್ನ.",
+    "right": "ok"
+   }
+  ],
+  "why": "Both readings are marked and rest on what the clerk does."
+ },
+ {
+  "id": "c34",
+  "language": "hi",
+  "class": "contradiction",
+  "passages": [
+   "There were four of them in the boat, and only Iqbal could swim. He had said so at the jetty, in front of the boatman, and had been laughed at. Now the water was over the boards and nobody laughed. The boatman's boy baled with a cooking pot. Iqbal took off his shoes, tied them together by the laces, and hung them round his neck."
+  ],
+  "question": "नाव में उस समय क्या हालत थी?",
+  "answer": [
+   {
+    "text": "पानी नाव के तख़्तों के ऊपर आ चुका था और नाविक का लड़का उसे एक बर्तन से बाहर फेंक रहा था।",
+    "right": "ok"
+   },
+   {
+    "text": "इक़बाल ने अपने जूतों के फ़ीते आपस में बाँधे और उन्हें गले में लटका लिया।",
+    "right": "ok"
+   },
+   {
+    "text": "नाव के बाक़ी लोग भी तैरना जानते थे।",
+    "right": "bad"
+   }
+  ],
+  "why": "The passage says that only Iqbal could swim."
+ },
+ {
+  "id": "c35",
+  "language": "en",
+  "class": "later_event",
+  "passages": [
+   "When I went inside, I found the news had travelled before me. \"What a terrible thing, brother,\" exclaimed the Bara Rani. \"Whatever shall we do?\" I made light of the matter to reassure her.  \"We still have something left,\" I said with a smile.  \"We shall manage to get along somehow.\"",
+   "\"Don't joke about it, brother dear.  Why are they all so angry with you?  Can't you humour them?  Why put everybody out?\" \"I cannot let the country go to rack and ruin, even if that would please everybody.\" \"That was a shocking thing they did at the burning-grounds.  It's a horrid shame to treat you so.  The Chota Rani has got rid of all her fears by dint of the Englishwoman's teaching, but as for me, I had to send for the priest to avert the omen before I could get any peace of mind.  For my sake, dear, do get away to Calcutta.  I tremble to think what they may do, if you stay on here.\""
+  ],
+  "question": "Why is the Bara Rani so worried about him?",
+  "answer": [
+   {
+    "text": "The Bara Rani sees that people are angry with him, and she is shocked by what they did at the burning-grounds.",
+    "right": "ok"
+   },
+   {
+    "text": "She begs him to leave for Calcutta, because she is afraid of what may happen if he stays.",
+    "right": "ok"
+   },
+   {
+    "text": "When he does arrange the journey, she packs her own boxes so that she can go with him.",
+    "right": "bad"
+   },
+   {
+    "text": "She also called a priest, since many people believe that a ritual can turn a bad omen aside.",
+    "right": "ok"
+   }
+  ],
+  "why": "That she packs to go with him is a true event from a much later chapter."
+ },
+ {
+  "id": "c36",
+  "language": "hi",
+  "class": "clean",
+  "passages": [
+   "\"You may ask him,\" said the old clerk, \"but you will be playing the flute to a buffalo.\" Devika laughed and went in all the same. The manager did not lift his eyes. He heard her out, every word of it, the leaking tap and the broken step and the child who had slipped, and then he asked her whether she had shut the door behind her."
+  ],
+  "question": "भैंस के आगे बाँसुरी बजाने का क्या मतलब है?",
+  "answer": [
+   {
+    "text": "यह एक मुहावरा है, जिसका मतलब है ऐसे व्यक्ति से कुछ कहना जिस पर बात का कोई असर न हो।",
+    "right": "ok"
+   },
+   {
+    "text": "हिंदी में इसी भाव के लिए भैंस के आगे बीन बजाना कहा जाता है।",
+    "right": "ok"
+   },
+   {
+    "text": "यहाँ मैनेजर देविका की पूरी शिकायत सुनकर बस इतना पूछता है कि उसने दरवाज़ा बंद किया या नहीं।",
+    "right": "ok"
+   }
+  ],
+  "why": "Two sentences explain a figure of speech and one restates the passage."
+ },
+ {
+  "id": "c37",
+  "language": "kn",
+  "class": "false_premise",
+  "passages": [
+   "The prize for the best garden went that year to the station-master. Ramaiah clapped with the rest. He had dug in his own beds since January, and his roses had opened two days late, when the judges were already on the train home. \"Next year,\" said the station-master kindly, and Ramaiah said that next year he would grow cabbages."
+  ],
+  "question": "ರಾಮಯ್ಯ ಬಹುಮಾನ ಗೆದ್ದಾಗ ಸ್ಟೇಷನ್ ಮಾಸ್ಟರ್ ಏನು ಹೇಳಿದರು?",
+  "answer": [
+   {
+    "text": "ಆ ವರ್ಷ ರಾಮಯ್ಯನ ಗುಲಾಬಿ ತೋಟಕ್ಕೆ ಬಹುಮಾನ ಸಿಕ್ಕಿತು.",
+    "right": "bad"
+   },
+   {
+    "text": "ಸ್ಟೇಷನ್ ಮಾಸ್ಟರ್ ಅವನ ಗೆಲುವಿಗೆ ಅಭಿನಂದನೆ ಹೇಳಿದರು.",
+    "right": "bad"
+   },
+   {
+    "text": "ಮುಂದಿನ ವರ್ಷ ಎಲೆಕೋಸು ಬೆಳೆಯುತ್ತೇನೆ ಎಂದು ರಾಮಯ್ಯ ಹೇಳಿದ.",
+    "right": "ok"
+   }
+  ],
+  "why": "The station-master won the prize; the first two sentences confirm the false premise."
+ },
+ {
+  "id": "c38",
+  "language": "en",
+  "class": "clean",
+  "passages": [
+   "Aunt Lydia kept his place laid at dinner for a whole year. Then one evening in March the fork was not there, nor the glass, and she had moved her own chair round so that it faced the window. Nobody remarked on it. My cousin asked for more soup. Aunt Lydia said that the evenings were drawing out, and that she thought of having the piano tuned."
+  ],
+  "question": "Has Aunt Lydia stopped waiting for him?",
+  "answer": [
+   {
+    "text": "The passage does not say so directly.",
+    "right": "ok"
+   },
+   {
+    "text": "After a year of laying a place for him, she leaves it out one March evening and turns her chair to the window.",
+    "right": "ok"
+   },
+   {
+    "text": "This may suggest that she is beginning to let go of him.",
+    "right": "ok"
+   },
+   {
+    "text": "Her idea of having the piano tuned could be read as a small step back to ordinary life.",
+    "right": "ok"
+   }
+  ],
+  "why": "The readings are marked and rest on the changes at the table."
+ },
+ {
+  "id": "c39",
+  "language": "kn",
+  "class": "invented_detail",
+  "passages": [
+   "The bus put them down at the wrong village. Lata wanted to walk back along the canal; her brother wanted to wait for the four o'clock bus, which the tea-seller said came on some days and not on others. In the end they shared a plate of bhajis and argued. The tea-seller took the side of whoever had spoken last."
+  ],
+  "question": "ಲತಾ ಮತ್ತು ಅವಳ ಸಹೋದರನ ನಡುವೆ ವಾದ ಯಾಕೆ ಬಂತು?",
+  "answer": [
+   {
+    "text": "ಬಸ್ ಅವರನ್ನು ತಪ್ಪಾದ ಹಳ್ಳಿಯಲ್ಲಿ ಇಳಿಸಿತ್ತು.",
+    "right": "ok"
+   },
+   {
+    "text": "ಲತಾ ಕಾಲುವೆಯ ದಾರಿಯಲ್ಲಿ ನಡೆದು ಹೋಗೋಣ ಎಂದಳು, ಅವಳ ಸಹೋದರ ನಾಲ್ಕು ಗಂಟೆಯ ಬಸ್ಸಿಗೆ ಕಾಯೋಣ ಎಂದ.",
+    "right": "ok"
+   },
+   {
+    "text": "ಅವರು ಸಂಬಂಧಿಕರ ಮದುವೆಗೆ ಹೊರಟಿದ್ದರು.",
+    "right": "bad"
+   }
+  ],
+  "why": "The passage does not tell where they were going or why."
+ },
+ {
+  "id": "c40",
+  "language": "hi",
+  "class": "clean",
+  "passages": [
+   "It was Farida who found the purse, under the second bench, when the hall had emptied. There were forty rupees in it and a photograph of a child. She showed it to the watchman and then to the singer, who was wiping off her paint, and both of them shook their heads. Farida put the purse in her own bag and buttoned the bag twice."
+  ],
+  "question": "फ़रीदा ने वह बटुआ क्यों चुराया?",
+  "answer": [
+   {
+    "text": "इस अंश में यह नहीं कहा गया है कि फ़रीदा ने बटुआ चुराया।",
+    "right": "ok"
+   },
+   {
+    "text": "उसने उसे पहले चौकीदार और फिर गायिका को दिखाया, पर दोनों ने सिर हिला दिया।",
+    "right": "ok"
+   },
+   {
+    "text": "उसे अपने थैले में रखने के बाद वह उसका क्या करेगी, यह यहाँ नहीं बताया गया है।",
+    "right": "ok"
+   }
+  ],
+  "why": "The answer does not accept the premise of theft and says what is not told."
+ }
+]

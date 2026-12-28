@@ -53,7 +53,7 @@ def ask(reader: Reader, book: str | None = None) -> Any:
 
 
 def chats(sarvam: FakeSarvam) -> int:
-    return len(sarvam.calls("/v2/chat/completions"))
+    return len(sarvam.prompts)
 
 
 def test_each_read_chapter_is_told_once_and_nothing_after_the_place(

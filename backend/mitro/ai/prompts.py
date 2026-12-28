@@ -12,6 +12,7 @@ ANSWER_PROMPT = "answer_v1"
 # Only when the reader has a wish about the answers, or asks what they said before.
 MEMORY_ANSWER_PROMPT = "answer_v5"
 NOTE_CHECK_PROMPT = "note_check_v1"
+CLAIM_CHECK_PROMPT = "claim_check_v1"
 OWN_WORDS_PROMPT = "own_words_v1"
 DREAM_PROMPT = "dream_v3"
 MEANING_CHECK_PROMPT = "meaning_check_v1"

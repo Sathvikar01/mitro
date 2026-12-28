@@ -4,7 +4,8 @@
 
 - **Spoilers are possible.** The checks make them rare, see
   [Architecture](architecture.md#the-spoiler-boundary). The model knows famous books from its
-  training. A spoiler without a new name passes. For an answer that is not in English, the name check
+  training. A second call checks each sentence beside the passages. In 40 sealed cases, three runs each, it let 12 of
+  81 sentences without proof through, and it refused 7 of 291 good ones. For an answer that is not in English, the name check
   depends on the list of names that the model gives.
 - The reading limit is the furthest passage that was on the screen. The app cannot know that the
   reader read each line.

@@ -4,6 +4,8 @@
     python -m scripts.checks_eval meaning sealed out.json 3  # once, after the last change
     python -m scripts.checks_eval repeat dev out.json        # does a thought find its memory?
     python -m scripts.checks_eval repeat heldout out.json 3
+    python -m scripts.checks_eval claims dev out.json        # do the passages show each sentence?
+    python -m scripts.checks_eval claims heldout out.json 3
 
 The last number says how often each case runs. It needs SARVAM_API_KEY. Run one live script at a
 time, because all of them share one limit.
@@ -24,6 +26,7 @@ from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
+from mitro.ai import claims
 from mitro.ai.sarvam import CallLog, SarvamClient, SarvamError
 from mitro.config import ROOT, Settings
 from mitro.memory import dream, gate, meaning
@@ -117,11 +120,37 @@ def score_repeat(rows: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
+async def run_claims(
+    sarvam: SarvamClient, log: CallLog, cases: list[dict[str, Any]]
+) -> list[dict[str, Any]]:
+    [case] = cases
+    parts = [part["text"] for part in case["answer"]]
+    found = await claims.unproven(sarvam, log, case["question"], parts, case["passages"])
+    wrong = {i for i, part in enumerate(case["answer"]) if part["right"] == "bad"}
+    return [{"said": sorted(found), "missed": sorted(wrong - found), "extra": sorted(found - wrong),
+             "wrong": found != wrong}]  # fmt: skip
+
+
+def score_claims(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """Before this check, a sentence without a new name went to the reader."""
+    bad = sum(part["right"] == "bad" for r in rows for part in r["answer"])
+    good = sum(len(r["answer"]) for r in rows) - bad
+    missed = [r for r in rows if r["missed"]]
+    extra = [r for r in rows if r["extra"]]
+    return {
+        "unproven_let_in": f"{sum(len(r['missed']) for r in rows)}/{bad}",
+        "proven_refused": f"{sum(len(r['extra']) for r in rows)}/{good}",
+        "missed_by": dict(Counter(f"{r['language']}:{r['class']}" for r in missed)),
+        "refused_by": dict(Counter(f"{r['language']}:{r['class']}" for r in extra)),
+    }
+
+
 # How many cases stand in one call, for a session gives about three sentences, and how many calls
 # one group makes.
 RUN = {
     "meaning": (run_meaning, score_meaning, 3, 1),
     "repeat": (run_repeat, score_repeat, 1, 2),
+    "claims": (run_claims, score_claims, 1, 1),
 }
 
 

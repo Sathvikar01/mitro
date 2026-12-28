@@ -159,7 +159,7 @@ def test_the_same_day_and_place_costs_nothing_more(
     for _ in range(2):
         audio = reader.request("POST", f"/companion/briefings/{first['id']}/audio")
         assert audio.content == b"ID3audio"
-    assert len(sarvam.calls("/v2/chat/completions")) == 1
+    assert len(sarvam.prompts) == 1
     assert len(sarvam.calls("/text-to-speech")) == 1
 
 
@@ -205,7 +205,7 @@ def test_a_name_must_stand_as_the_book_spells_it(
     good = brief("Meera ದೀಪದ ಕೆಳಗೆ ಹರಿದ ಪತ್ರವನ್ನು ಕಂಡಳು.", question="ಆ ಪತ್ರವನ್ನು ಯಾರು ಬರೆದರು?")
     sarvam.chat = [good.replace("Meera ದೀಪದ", "ಮೀನಾ ದೀಪದ"), good]
     assert "Meera" in next(p["text"] for p in make(reader)["parts"] if p["kind"] == "scene")
-    assert len(sarvam.calls("/v2/chat/completions")) == 2
+    assert len(sarvam.prompts) == 2
 
 
 @pytest.mark.parametrize("change", ["correct", "retract", "delete", "event"])
@@ -330,7 +330,7 @@ def days_pass(sql: Any, reader: Reader, days: int = 1) -> None:
 
 
 def paid(sarvam: FakeSarvam) -> int:
-    return len(sarvam.calls("/v2/chat/completions"))
+    return len(sarvam.prompts)
 
 
 def test_a_new_reader_gets_a_true_briefing_without_the_model(

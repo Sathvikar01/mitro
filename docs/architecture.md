@@ -116,7 +116,11 @@ have read up to here", or "I have finished this book" at the end.
 3. The prompt forbids remembered knowledge and hints.
 4. Every quote must exist in a permitted passage.
 5. A name that the book uses only later stops the answer. One correction follows, then an error.
-6. When the permitted passages do not contain the answer, a fixed sentence says so. No word of the
+6. A small second call (`ai/claims.py`) reads each sentence beside the same passages: shown there, a
+   marked reading, the meaning of a word, or no proof. Sentences without proof at the end are left out.
+   Another gap leads to one correction, which does not repeat the sentence. Without this check no
+   answer, briefing or recap is shown, spoken or saved. A translation of selected words has no check.
+7. When the permitted passages do not contain the answer, a fixed sentence says so. No word of the
    model is shown, because no quote proves it. An older saved answer is shown in the same way.
 
 A reader who went back can choose "Only up to here" (`up_to_seq` in the question). Then the same steps
@@ -127,7 +131,7 @@ Saved answers with a later limit stay closed beside the text until the reader op
 the furthest place and the end of the book do not change.
 
 These steps make spoilers rare. They do not make them impossible: the model has read famous books,
-and a spoiler without a new name passes step 5.
+and the check of step 6 is a model too.
 
 ## Memory
 

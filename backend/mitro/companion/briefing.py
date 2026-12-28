@@ -17,7 +17,7 @@ from uuid import UUID
 
 from psycopg.types.json import Jsonb
 
-from mitro.ai import retrieval
+from mitro.ai import claims, retrieval
 from mitro.ai.limits import enforce_limits
 from mitro.ai.prompts import BRIEF_PROMPT, brief_system_prompt
 from mitro.ai.retrieval import Passage
@@ -469,6 +469,7 @@ async def _write(
             raw = await sarvam.chat(messages, log, prompt_version=BRIEF_PROMPT, max_tokens=700)
         except SarvamError:
             return None  # The place and the time are still true, so the briefing is only shorter.
+        row = log.rows[-1]
         try:
             checked = check_brief(raw, passages, language)
             written = [checked.scene, checked.question]
@@ -476,9 +477,13 @@ async def _write(
                 db, reader_id, book["id"], book["furthest_seq"], language, passages, written,
                 checked.names,
             )  # fmt: skip
+            sources = [p.content for p in passages]
+            await claims.refuse_unproven(sarvam, log, "", " ".join(written), sources)
             return checked
+        except SarvamError:
+            return None  # Without its check, the scene is not shown.
         except InvalidAnswer as problem:
-            log.rows[-1].update(status="invalid_output", error_code="invalid_brief")
+            row.update(status="invalid_output", error_code="invalid_brief")
             messages += [
                 {"role": "assistant", "content": raw[:2500] or "(empty)"},
                 {

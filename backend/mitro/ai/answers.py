@@ -11,7 +11,7 @@ from typing import Any, Literal
 from uuid import UUID
 
 from mitro import events
-from mitro.ai import retrieval
+from mitro.ai import claims, retrieval
 from mitro.ai.limits import enforce_limits
 from mitro.ai.prompts import (
     ANSWER_PROMPT,
@@ -30,6 +30,7 @@ from mitro.ai.sarvam import (
 )
 from mitro.ai.validation import (
     FROM_MEMORY_ANSWER,
+    NOT_IN_TEXT_ANSWER,
     NOTHING_KEPT_ANSWER,
     NOTHING_READ_ANSWER,
     WHICH_DAY_ANSWER,
@@ -453,6 +454,9 @@ async def _produce(
     past = both or (looked is None and signs_of_past)
     if checked is None and (own or (past and _only_claims(log))):
         checked = CheckedAnswer("not_in_text", NOTHING_KEPT_ANSWER[language])
+    if checked is None and _is_last(log, "unproven_claim"):
+        # Nothing of it stands in what the reader has read. That is an answer too.
+        checked = CheckedAnswer("not_in_text", NOT_IN_TEXT_ANSWER[language])
     if checked is None:
         raise ApiError(
             502,
@@ -497,6 +501,12 @@ async def _within[T](checking: Coroutine[Any, Any, T | None], seconds: float) ->
             return await checking
     except (SarvamError, TimeoutError):
         return None
+
+
+def _is_last(log: CallLog, code: str) -> bool:
+    prompts = (ANSWER_PROMPT, MEMORY_ANSWER_PROMPT)
+    codes = [row.get("error_code") for row in log.rows if row.get("prompt_version") in prompts]
+    return bool(codes) and codes[-1] == code
 
 
 def _only_claims(log: CallLog) -> bool:
@@ -606,6 +616,8 @@ async def _generate(
                         "Use only what the passages say.",
                         "unread_name",
                     )
+            if route != "translate_selection":
+                checked = await _proven(sarvam, log, asked, checked, passages, attempt == budget)
             return checked, attempt
         except InvalidAnswer as problem:
             row.update(status="invalid_output", error_code=problem.code)
@@ -617,6 +629,31 @@ async def _generate(
                 },
             ]
     return None, budget
+
+
+async def _proven(
+    sarvam: SarvamClient,
+    log: CallLog,
+    asked: str,
+    checked: CheckedAnswer,
+    passages: list[Passage],
+    last: bool,
+) -> CheckedAnswer:
+    """The answer without the sentences that the passages do not show.
+
+    When only the end has no proof, the rest is a whole answer. Another gap needs a new answer, and
+    the last try loses its sentences without proof. An answer never goes out without this check:
+    when the service fails here, the reader can try again.
+    """
+    parts = claims.sentences(checked.answer)
+    bad = await claims.unproven(sarvam, log, asked, parts, [p.content for p in passages])
+    if not bad:
+        return checked
+    kept = [part for i, part in enumerate(parts) if i not in bad]
+    at_the_end = min(bad) == len(kept)
+    if kept and (at_the_end or last):
+        return replace(checked, answer="".join(kept).strip())
+    raise InvalidAnswer(claims.UNPROVEN, "unproven_claim")
 
 
 def _user_message(

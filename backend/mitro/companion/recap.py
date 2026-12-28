@@ -17,6 +17,7 @@ from uuid import UUID
 
 from psycopg.types.json import Jsonb
 
+from mitro.ai import claims
 from mitro.ai.limits import enforce_limits
 from mitro.ai.prompts import RECAP_PROMPT, recap_system_prompt
 from mitro.ai.retrieval import Passage
@@ -309,14 +310,19 @@ async def _write(
             )
         except SarvamError:
             return None
+        row = log.rows[-1]
         try:
             text, names, content = check_recap(raw, passages, work.language)
             await refuse_unread_names(
                 db, work.reader, work.book, part.last, work.language, passages, [text], names
             )
+            sources = [p.content for p in passages]
+            await claims.refuse_unproven(sarvam, log, "", text, sources)
             return content
+        except SarvamError:
+            return None  # Without its check, the part is not shown.
         except InvalidAnswer as problem:
-            log.rows[-1].update(status="invalid_output", error_code="invalid_recap")
+            row.update(status="invalid_output", error_code="invalid_recap")
             messages += [
                 {"role": "assistant", "content": raw[:2500] or "(empty)"},
                 {
