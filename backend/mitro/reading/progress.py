@@ -102,7 +102,12 @@ async def _touch(
 
 
 async def start_session(
-    conn: Connection, reader_id: UUID, book_id: UUID, session_id: UUID
+    conn: Connection,
+    reader_id: UUID,
+    book_id: UUID,
+    session_id: UUID,
+    *,
+    without_memory: bool = False,
 ) -> dict[str, Any]:
     first = await (
         await conn.execute("select id from passages where book_id = %s and seq = 1", (book_id,))
@@ -131,9 +136,16 @@ async def start_session(
         await end_session(conn, reader_id, row["id"], reason="inactive")
     session = await (
         await conn.execute(
-            "insert into reading_sessions (id, reader_id, book_id, start_seq, end_seq)"
-            " values (%s, %s, %s, %s, %s) on conflict do nothing returning *",
-            (session_id, reader_id, book_id, progress["current_seq"], progress["current_seq"]),
+            "insert into reading_sessions (id, reader_id, book_id, start_seq, end_seq,"
+            " without_memory) values (%s, %s, %s, %s, %s, %s) on conflict do nothing returning *",
+            (
+                session_id,
+                reader_id,
+                book_id,
+                progress["current_seq"],
+                progress["current_seq"],
+                without_memory,
+            ),
         )
     ).fetchone()
     if session is None:

@@ -529,6 +529,18 @@ def test_an_old_highlight_comes_back_once_with_its_note(
     assert "highlight" not in days_of_reading(reader, sarvam, sql, book, 8)
 
 
+def test_words_marked_without_memory_do_not_come_back(
+    reader: Reader, sarvam: FakeSarvam, telegram: FakeTelegram, book: str, sql: Any
+) -> None:
+    link(reader, chat_id())
+    reader.headers["x-mitro-memory"] = "off"
+    mark(reader, book, "the evening power cut", "This is my street in summer.")
+    del reader.headers["x-mitro-memory"]
+    next_day(sql, reader, 30)
+    assert "highlight" not in days_of_reading(reader, sarvam, sql, book, 2)
+    assert "power cut" not in telegram.text
+
+
 def test_old_highlights_come_one_a_week_and_a_note_goes_first(
     reader: Reader, sarvam: FakeSarvam, telegram: FakeTelegram, book: str, sql: Any
 ) -> None:

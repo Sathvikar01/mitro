@@ -44,6 +44,7 @@ class ProfileUpdate(_Body):
 
 class SessionStart(_Body):
     session_id: UUID
+    without_memory: bool = False
 
 
 class PositionUpdate(_Body):
@@ -199,7 +200,9 @@ async def start_session(
 ) -> dict[str, Any]:
     async with request.app.state.db.reader_tx(reader) as conn:
         await books.get_book(conn, reader, book_id)
-        return await progress.start_session(conn, reader, book_id, body.session_id)
+        return await progress.start_session(
+            conn, reader, book_id, body.session_id, without_memory=body.without_memory
+        )
 
 
 @router.post("/sessions/{session_id}/end")

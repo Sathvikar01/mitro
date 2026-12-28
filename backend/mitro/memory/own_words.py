@@ -42,6 +42,7 @@ _FROM_IT = """(select b.id from memories b where b.event_ids @> array[e.event_id
 # still has an active memory is never hidden.
 _ALLOWED = f"""
   e.reader_id = %(reader)s and e.author = 'reader' and e.payload ->> 'preset' is null
+  and not e.without_memory
   and (e.event_type in ('QUESTION_ASKED', 'REFLECTION_RECORDED', 'ANNOTATION_CREATED',
       'PASSAGE_HIGHLIGHTED', 'MEMORY_CORRECTED')
     or (e.event_type = 'PREFERENCE_STATED' and e.payload ->> 'preference' = 'in_own_words'))

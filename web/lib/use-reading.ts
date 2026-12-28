@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { ApiError, send } from "./api";
+import { ApiError, readWithoutMemory, send } from "./api";
 import { ProgressQueue, type SaveState, type Step } from "./progress-queue";
 import type { Book, Movement } from "./types";
 import { isRefused, keepUnsaved } from "./unsaved";
@@ -11,13 +11,21 @@ export type Place = Pick<Book, "current_seq" | "furthest_seq" | "completed_at">;
 
 const isNotStarted = (error: unknown) => error instanceof ApiError && error.code === "not_started";
 
-/** One reading session for as long as the book is open, and the place inside it. */
-export function useReading(book: Book) {
+/**
+ * One reading session for as long as the book is open, and the place inside it. Another choice about
+ * the memory ends the session and starts a new one.
+ */
+export function useReading(book: Book, withoutMemory: boolean) {
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [saving, setSaving] = useState<SaveState>("saved");
   const [place, setPlace] = useState<Place>(book);
   const queue = useRef<ProgressQueue | null>(null);
   const bookId = book.id;
+
+  useEffect(() => {
+    readWithoutMemory(withoutMemory);
+    return () => readWithoutMemory(false);
+  }, [withoutMemory]);
 
   useEffect(() => {
     let id = ""; // Of the open session. Empty after the page closed.
@@ -26,7 +34,8 @@ export function useReading(book: Book) {
 
     const begin = () => {
       const mine = (id = session = crypto.randomUUID());
-      started = send("POST", `/books/${bookId}/sessions`, { body: { session_id: mine } }).then(
+      const body = { session_id: mine, without_memory: withoutMemory };
+      started = send("POST", `/books/${bookId}/sessions`, { body }).then(
         () => {
           setSessionId(mine);
           // The last session can have ended without a memory check. This does it, or does nothing.
@@ -84,7 +93,7 @@ export function useReading(book: Book) {
       window.removeEventListener("pageshow", reopen);
       window.removeEventListener("online", online);
     };
-  }, [bookId]);
+  }, [bookId, withoutMemory]);
 
   const moveTo = useCallback((passageId: string, movement: Movement) => {
     queue.current?.add(passageId, movement);

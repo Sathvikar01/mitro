@@ -65,7 +65,7 @@ async def get_history(
     sessions = await rows(
         """
         select s.id, s.book_id, b.title as book_title, s.started_at, s.last_activity_at,
-          s.ended_at, s.end_reason, s.start_seq, s.end_seq,
+          s.ended_at, s.end_reason, s.start_seq, s.end_seq, s.without_memory,
           cs.title as start_chapter, ce.title as end_chapter,
           count(e.*) filter (where e.event_type = 'QUESTION_ASKED') as questions,
           count(e.*) filter (where e.event_type = 'PASSAGE_HIGHLIGHTED') as highlights

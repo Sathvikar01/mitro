@@ -191,7 +191,7 @@ async def answer_question(
     try:
         produced = await _produce(
             db, sarvam, log, trace, reader_id, book_id, event["event_id"], question, selected,
-            limit, finished, only_here,
+            limit, finished, only_here, not event["without_memory"],
         )  # fmt: skip
         outcome = produced.checked.status
     except ApiError as error:
@@ -262,13 +262,14 @@ async def _produce(
     limit: int,
     finished: bool,
     only_here: bool,
+    with_memory: bool,
 ) -> Produced:
     language, route = question.answer_language, trace.route
     if route == "spoiler_request":
         return Produced(CheckedAnswer("declined_spoiler", SPOILER_ANSWER[language]))
 
     words = _topic(selected)
-    use_memory = sarvam.settings.memory_enabled and route != "translate_selection"
+    use_memory = sarvam.settings.memory_enabled and with_memory and route != "translate_selection"
     # Only the words of the question count. In the selected words, "I said" belongs to a character.
     can_ask = use_memory and question.preset is None
     signs_of_past = question.preset is None and route != "translate_selection"

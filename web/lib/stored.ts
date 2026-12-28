@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 
 const listeners = new Set<() => void>();
 
@@ -38,6 +38,29 @@ export function useStored(key: string, initial: number): [number, (value: number
         return;
       }
       listeners.forEach((notify) => notify());
+    },
+  ];
+}
+
+/** A choice that ends with this browser tab. A reload keeps it. */
+export function useTab(key: string): [boolean, (on: boolean) => void] {
+  const [on, setOn] = useState(() => {
+    try {
+      return sessionStorage.getItem(key) !== null;
+    } catch {
+      return false;
+    }
+  });
+  return [
+    on,
+    (next) => {
+      setOn(next);
+      try {
+        if (next) sessionStorage.setItem(key, "on");
+        else sessionStorage.removeItem(key);
+      } catch {
+        // The choice stays for as long as this page is open.
+      }
     },
   ];
 }

@@ -7,6 +7,7 @@ cannot store model output as something the reader said.
 
 from __future__ import annotations
 
+from contextvars import ContextVar
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
@@ -191,6 +192,10 @@ AUTHOR: dict[str, Literal["reader", "model", "system"]] = {
 }
 
 
+# The reader reads without memory, and this request says so. `mitro/auth.py` sets it.
+without_memory: ContextVar[bool] = ContextVar("without_memory", default=False)
+
+
 async def record(
     conn: Connection,
     reader_id: UUID,
@@ -208,16 +213,20 @@ async def record(
     content is a client defect and is refused, so a retry can never replace history.
     `keep_first` is for model output, where two runs of one request differ by nature.
     A session that the reader deleted, or that is not theirs, is left out: the words still count.
+
+    In a session without memory, the event carries that mark for good. A correction of a memory does
+    not: there the reader changes what is kept.
     """
     body = payload.model_dump(mode="json", exclude={"event_type"})
     kind = payload.event_type
     row = await (
         await conn.execute(
             "insert into reader_events (reader_id, book_id, passage_id, session_id, event_type,"
-            " author, payload, schema_version, idempotency_key)"
+            " author, payload, schema_version, idempotency_key, without_memory)"
             " values (%s, %s, %s, (select s.id from reading_sessions s where s.id = %s"
             "  and s.reader_id = %s and (%s::uuid is null or s.book_id = %s) for key share),"
-            "  %s, %s, %s, %s, %s)"
+            "  %s, %s, %s, %s, %s, %s and (%s or exists (select 1 from reading_sessions s"
+            "   where s.id = %s and s.reader_id = %s and s.without_memory)))"
             " on conflict (reader_id, idempotency_key) do nothing returning *",
             (
                 reader_id,
@@ -232,6 +241,10 @@ async def record(
                 Jsonb(body),
                 SCHEMA_VERSION,
                 idempotency_key,
+                kind != "MEMORY_CORRECTED",
+                without_memory.get(),
+                session_id,
+                reader_id,
             ),
         )
     ).fetchone()

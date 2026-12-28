@@ -264,6 +264,7 @@ function seed(reader) {
       end_chapter: chapterAt(book, to).title,
       start_seq: from,
       end_seq: to,
+      without_memory: false,
       questions,
       highlights,
     });

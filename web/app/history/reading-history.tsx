@@ -199,6 +199,9 @@ function EntryBody({ entry, onChanged }: { entry: Entry; onChanged: () => void }
           Read <cite className="font-book not-italic">{book_title}</cite> for {lasted(entry.item)}
           {counts.length > 0 && `, with ${counts.join(" and ")}`}
         </p>
+        {entry.item.without_memory && (
+          <p className="text-soft">Without memory. Mitro learns nothing from this session.</p>
+        )}
         <p className="text-soft">
           {start_chapter === end_chapter ? start_chapter : `${start_chapter} to ${end_chapter}`}
         </p>

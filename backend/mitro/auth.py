@@ -11,6 +11,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from starlette.concurrency import run_in_threadpool
 
 from mitro.errors import ApiError
+from mitro.events import without_memory
 
 _bearer = HTTPBearer(auto_error=False)
 
@@ -41,6 +42,8 @@ async def current_reader(
     request: Request,
     credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)],
 ) -> UUID:
+    # The open page says it too: the session can fail to start, or the reader can delete it.
+    without_memory.set(request.headers.get("x-mitro-memory") == "off")
     if credentials is None:
         raise ApiError(401, "not_signed_in", "Sign in to continue.")
     try:

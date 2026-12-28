@@ -59,7 +59,7 @@ left join reading_sessions s on s.id = e.session_id
 where e.reader_id = %(reader)s and e.author = 'reader'
   and e.event_type in ('QUESTION_ASKED', 'REFLECTION_RECORDED', 'ANNOTATION_CREATED',
     'PASSAGE_HIGHLIGHTED', 'PREFERENCE_STATED')
-  and e.payload ->> 'preset' is null
+  and e.payload ->> 'preset' is null and not e.without_memory
   and (e.session_id is null or s.ended_at is not null)
   and not exists (select 1 from memory_checkpoints c where c.event_id = e.event_id)
 order by e.created_at, e.event_id

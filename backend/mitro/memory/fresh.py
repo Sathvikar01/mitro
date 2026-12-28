@@ -49,7 +49,8 @@ async def resting(conn: Connection, reader_id: UUID, memory_ids: list[UUID]) -> 
     waiting = await (
         await conn.execute(
             f"select e.book_id, e.created_at, e.event_type, {_WORDS} as words from reader_events e"
-            " where e.reader_id = %s and e.author = 'reader' and e.event_type in"
+            " where e.reader_id = %s and e.author = 'reader' and not e.without_memory"
+            " and e.event_type in"
             "  ('REFLECTION_RECORDED', 'ANNOTATION_CREATED', 'PREFERENCE_STATED')"
             " and not exists (select 1 from memory_checkpoints c where c.event_id = e.event_id)"
             f" and {_WORDS} is not null order by e.created_at desc limit %s",

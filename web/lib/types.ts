@@ -111,6 +111,7 @@ export type ReadingSession = {
   end_chapter: string | null;
   start_seq: number;
   end_seq: number;
+  without_memory: boolean;
   questions: number;
   highlights: number;
 };

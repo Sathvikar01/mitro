@@ -180,6 +180,15 @@ does not need new memories.
 After three failures in a row the system waits six hours before it pays again. A run that is older
 than three minutes was cut off, and another one can take its place.
 
+### A session without memory
+
+The reader can choose "Read without memory" in the Journal of the open book. The choice ends the
+session and starts a new one with `reading_sessions.without_memory`. Answers then use the book only.
+Each event carries `reader_events.without_memory` from the moment it is written, and no run, answer,
+message or connection reads such an event, also not later. The page also says it in each request
+(`x-mitro-memory: off`), because a session can fail to start or be deleted. The place in the book is
+saved, and History shows everything. It is not the research choice in the settings.
+
 ### What the gate checks
 
 | Rule | Reason codes |

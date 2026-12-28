@@ -19,6 +19,9 @@ type Props = {
   side: "right" | "bottom";
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** The reader reads without memory now. */
+  quiet: boolean;
+  onQuiet: (quiet: boolean) => void;
   /** Opens a passage of this book. */
   onPassage: (seq: number) => void;
 };
@@ -27,7 +30,8 @@ type Props = {
  * What Mitro remembers and what the reader noted, beside the open page. The page, the selected words
  * and an open question stay as they are.
  */
-export function BookJournal({ book, side, open, onOpenChange, onPassage }: Props) {
+export function BookJournal(props: Props) {
+  const { book, side, open, onOpenChange, quiet, onQuiet, onPassage } = props;
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side={side}>
@@ -35,9 +39,40 @@ export function BookJournal({ book, side, open, onOpenChange, onPassage }: Props
           <SheetTitle>Journal</SheetTitle>
           <SheetDescription className="mt-1">Your place in the book stays.</SheetDescription>
         </div>
+        <Session quiet={quiet} onQuiet={onQuiet} />
         {open && <Entries book={book} onPassage={onPassage} />}
       </SheetContent>
     </Sheet>
+  );
+}
+
+/** Each choice starts a new reading session, so a session is with memory or without it. */
+function Session({ quiet, onQuiet }: Pick<Props, "quiet" | "onQuiet">) {
+  return (
+    <section aria-label="Memory in this session" className="bg-wash mx-6 mb-6 rounded-lg p-4">
+      <p role="status" className="font-medium">
+        {quiet ? "You read without memory" : "Mitro remembers this session"}
+      </p>
+      <p className="mt-1 text-pretty">
+        {quiet
+          ? "Answers use the book and none of your earlier words. Mitro does not learn from what you ask, mark or write now, also not later. This holds for this book until you change it or close this tab."
+          : "Answers can use what you wrote before, and Mitro can learn from this session."}
+      </p>
+      <details className="mt-1">
+        <summary className="link tap my-2 w-fit cursor-pointer">What stays</summary>
+        <ul className="list-disc space-y-1 pb-2 pl-5 text-pretty">
+          <li>Your place in the book is saved in both cases.</li>
+          <li>
+            Without memory, your questions and notes still stay in History. Delete them there.
+          </li>
+          <li>What Mitro remembers already does not change.</li>
+          <li>The research choice in Settings is something else. It does not change either.</li>
+        </ul>
+      </details>
+      <Button variant="outline" className="mt-2" onClick={() => onQuiet(!quiet)}>
+        {quiet ? "Read with memory again" : "Read without memory"}
+      </Button>
+    </section>
   );
 }
 

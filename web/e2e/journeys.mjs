@@ -987,6 +987,73 @@ const groups = [
       expect((await page.getByText("ಕನ್ನಡಿ").count()) === 0, "a page about another book is here");
     });
   }),
+  ...[
+    ["wide", WIDE],
+    ["phone", PHONE],
+  ].map(([screen, use]) =>
+    group(`without memory ${screen}`, use, async ({ page, step }) => {
+      const journal = page.getByRole("button", { name: "Journal of this book" });
+      const sheet = page.getByRole("dialog", { name: "Journal" });
+      const state = page.getByRole("button", { name: /^Without memory/ });
+      const panel = panelOf(page);
+      const starts = () =>
+        page.waitForRequest((r) => r.method() === "POST" && /\/sessions$/.test(r.url()));
+      const ask = async (words) => {
+        if (use === PHONE) {
+          await page.evaluate(() => window.scrollBy(0, -60)); // The button comes with the way back.
+          await button(page, "Ask").click();
+        } else await page.getByRole("banner").getByRole("button", { name: "Ask" }).click();
+        await panel.getByRole("textbox", { name: "Your question" }).fill(words);
+        const sent = page.waitForRequest(
+          (r) => r.method() === "POST" && /questions$/.test(r.url()),
+        );
+        await panel.getByRole("button", { name: "Ask", exact: true }).click();
+        const headers = (await sent).headers();
+        await panel.getByText("Written by AI.").waitFor();
+        return headers["x-mitro-memory"];
+      };
+      await step("the choice starts a new session, and the page shows it", async () => {
+        const first = starts();
+        await signIn(page, "reader", ALICE);
+        expect(!(await first).postDataJSON().without_memory, "the first session has no memory");
+        await opened(page);
+        await journal.click();
+        await sheet.getByText("Mitro remembers this session").waitFor();
+        await sheet.getByText("What stays").click();
+        await fits(page, "the choice");
+        const second = starts();
+        await button(sheet, "Read without memory").click();
+        expect((await second).postDataJSON().without_memory, "the new session has memory");
+        await sheet.getByText("You read without memory").waitFor();
+        await page.keyboard.press("Escape");
+        await state.waitFor();
+        await fits(page);
+      });
+      await step("an answer uses the book only", async () => {
+        expect((await ask("Does Alice argue before a meeting?")) === "off", "no mark was sent");
+        await panel.getByText("From the book").waitFor();
+        expect(!(await panel.getByText(/^You noted/).count()), "a memory was used");
+        await button(panel, "Close").click();
+      });
+      await step("a reload keeps it, and the reader ends it", async () => {
+        const again = starts();
+        await page.reload();
+        expect((await again).postDataJSON().without_memory, "the reload brought memory back");
+        await opened(page);
+        await state.click();
+        await button(sheet, "Read with memory again").click();
+        await sheet.getByText("Mitro remembers this session").waitFor();
+        await page.keyboard.press("Escape");
+        await state.waitFor({ state: "detached" });
+        expect((await ask("Does Alice argue before a meeting?")) === undefined, "a mark was sent");
+        await panel.getByRole("button", { name: /^You noted:/ }).waitFor();
+      });
+      await step("History says which session it was", async () => {
+        await page.goto("/history");
+        await page.getByText("Without memory. Mitro learns nothing from this").first().waitFor();
+      });
+    }),
+  ),
   group("history", WIDE, async ({ page, step }) => {
     await step("filters and deletes one thing", async () => {
       await signIn(page, "reader", "/history");

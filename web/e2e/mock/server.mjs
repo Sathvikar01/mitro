@@ -105,7 +105,7 @@ const briefing = (reader, book) =>
     chapterAt,
   });
 
-function answer(reader, book, asked) {
+function answer(reader, book, asked, quiet) {
   const { question, answer_language, input_mode, selections = [], preset = null } = asked;
   const [first] = selections;
   const furthest = reader.places.get(book.id)?.furthest_seq ?? 1;
@@ -117,10 +117,11 @@ function answer(reader, book, asked) {
   const quote = first
     ? source.content.slice(first.start_offset, first.end_offset)
     : source.content.split(/(?<=[.!?;])\s/)[0].slice(0, 160);
-  const own = /did I|compare/.test(question) ? reader.reflections[0] : null;
-  const known = /meeting/.test(question)
-    ? reader.memories.find((m) => m.status === "active" && m.kind === "semantic")
-    : null;
+  const own = !quiet && /did I|compare/.test(question) ? reader.reflections[0] : null;
+  const known =
+    !quiet && /meeting/.test(question)
+      ? reader.memories.find((m) => m.status === "active" && m.kind === "semantic")
+      : null;
   const status = own
     ? "from_memory"
     : /how does it end/i.test(question)
@@ -286,7 +287,18 @@ const API = {
     );
     return { up_to_seq, results: results.slice(0, 20) };
   },
-  "POST /books/:id/sessions": () => ({}),
+  "POST /books/:id/sessions": (reader, { id, body }) => {
+    const book = bookOf(reader, id);
+    const { title } = chapterAt(book, reader.places.get(id)?.current_seq ?? 1);
+    if (body.without_memory)
+      reader.sessions.unshift({
+        ...{ id: body.session_id, book_id: id, book_title: book.title, without_memory: true },
+        ...{ started_at: ago(0), last_activity_at: ago(0), ended_at: null },
+        ...{ start_chapter: title, end_chapter: title, start_seq: 1, end_seq: 1 },
+        ...{ questions: 0, highlights: 0 },
+      });
+    return {};
+  },
   "POST /sessions/:id/end": () => undefined,
   "PUT /books/:id/progress": (reader, { id, body }) => {
     const book = bookOf(reader, id);
@@ -345,9 +357,9 @@ const API = {
     const transcript = "ಆಲಿಸ್ ಯಾಕೆ ಬೇಸರಗೊಂಡಿದ್ದಳು?";
     return { transcript_event_id: randomUUID(), transcript, detected_language: "kn" };
   },
-  "POST /books/:id/questions": async (reader, { id, body }) => {
+  "POST /books/:id/questions": async (reader, { id, body, quiet }) => {
     await slow(MODEL);
-    return answer(reader, bookOf(reader, id), body);
+    return answer(reader, bookOf(reader, id), body, quiet);
   },
   "POST /explanations/:id/audio": async () => {
     await slow(MODEL / 2);
@@ -621,7 +633,7 @@ function signIn(where, query, body, token) {
   return session(reader, made);
 }
 
-async function handle(method, pathname, query, token, type, raw) {
+async function handle(method, pathname, query, token, type, raw, quiet) {
   const body = type.includes("json") && raw.length ? JSON.parse(raw) : {};
   if (pathname.startsWith("/auth/v1")) return signIn(pathname.slice(8), query, body, token);
   const reader = readers.get(token);
@@ -631,7 +643,7 @@ async function handle(method, pathname, query, token, type, raw) {
     routes.find((r) => r.method === method && r.match.test(where)),
     `address (${method} ${where})`,
   );
-  return route.run(reader, { ...route.match.exec(where).groups, body, query, raw });
+  return route.run(reader, { ...route.match.exec(where).groups, body, query, raw, quiet });
 }
 
 const server = createServer(async (request, response) => {
@@ -650,7 +662,8 @@ const server = createServer(async (request, response) => {
   const token = request.headers.authorization?.replace("Bearer ", "");
   try {
     const raw = Buffer.concat(parts);
-    const result = await handle(request.method, pathname, searchParams, token, type, raw);
+    const quiet = request.headers["x-mitro-memory"] === "off";
+    const result = await handle(request.method, pathname, searchParams, token, type, raw, quiet);
     if (result === undefined) send(204);
     else if (Buffer.isBuffer(result)) send(200, result, "audio/mpeg");
     else send(200, JSON.stringify(result));

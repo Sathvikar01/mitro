@@ -21,7 +21,7 @@ import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { messageOf, send } from "@/lib/api";
 import { focusOn } from "@/lib/focus";
 import { languageOf } from "@/lib/languages";
-import { useMedia, useStored } from "@/lib/stored";
+import { useMedia, useStored, useTab } from "@/lib/stored";
 import { readerId } from "@/lib/supabase";
 import { type Mark, percentRead, sharing, toMark } from "@/lib/text";
 import type {
@@ -79,7 +79,8 @@ export function Reader({
   /** The first chapter, or the reason why it is not here, is on the page. */
   onReady: () => void;
 }) {
-  const { sessionId, saving, place, moveTo } = useReading(book);
+  const [quiet, setQuiet] = useTab(`mitro:without-memory:${readerId()}:${book.id}`);
+  const { sessionId, saving, place, moveTo } = useReading(book, quiet);
   const [target, setTarget] = useState<Target>({
     seq: at ?? (again ? 1 : book.current_seq) ?? 1,
     flash: at !== null,
@@ -586,6 +587,16 @@ export function Reader({
             style={{ scale: `${percentRead(furthest, book.passage_count) / 100} 1` }}
           />
         </span>
+        {quiet && (
+          <button
+            type="button"
+            onClick={() => setJournalOpen(true)}
+            className="bg-wash hover:bg-aqua text-small absolute inset-x-0 top-full flex min-h-9 items-center justify-center gap-2 px-4 transition-colors"
+          >
+            <span className="font-medium">Without memory</span>
+            <span className="underline underline-offset-4">Change</span>
+          </button>
+        )}
       </header>
       {focus && (
         <Button
@@ -614,7 +625,8 @@ export function Reader({
           {kept !== null && (
             <div
               role="status"
-              className="bg-wash rise sticky top-18 z-20 mx-auto mb-8 flex max-w-[36rem] flex-wrap items-center gap-x-5 rounded-lg px-5 py-2"
+              data-lower={quiet || undefined}
+              className="bg-wash rise sticky top-18 z-20 mx-auto mb-8 flex max-w-[36rem] flex-wrap items-center gap-x-5 rounded-lg px-5 py-2 data-lower:top-28"
             >
               <span>Your place in the book is kept.</span>
               <button
@@ -726,6 +738,8 @@ export function Reader({
         side={tablet ? "right" : "bottom"}
         open={journalOpen}
         onOpenChange={setJournalOpen}
+        quiet={quiet}
+        onQuiet={setQuiet}
         onPassage={(seq) => {
           setJournalOpen(false);
           if (!hasMargin) setPanel(null);
