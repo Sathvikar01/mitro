@@ -17,6 +17,9 @@ from mitro.memory.gate import Draft, Kind, Rejected, check_safe
 
 SCHEMA_VERSION = 1
 MAX_EVIDENCE = 40
+# The page shows the same limits before the reader pins a wish (web/lib/pins.ts).
+MAX_PINS = 3
+MAX_PIN_CHARS = 600
 
 
 async def lock(conn: Connection, reader_id: UUID) -> None:
@@ -158,7 +161,7 @@ async def correct(
         # The correction keeps the place of the old evidence, so the spoiler limit stays.
         passage_id=old["passage_id"],
     )
-    return await _or_conflict(
+    made = await _or_conflict(
         add(
             conn,
             reader_id,
@@ -170,6 +173,8 @@ async def correct(
             supersedes=old["id"],
         )
     )
+    await _keep_pin(conn, reader_id, old["id"], made, text)
+    return made
 
 
 def refuse_orders(text: str) -> None:
@@ -286,7 +291,7 @@ async def widen(conn: Connection, reader_id: UUID, memory_id: UUID) -> UUID:
         if row["same"] != memory_id:
             await _or_conflict(_close(conn, reader_id, memory_id, "retracted"))
         return row["same"]
-    return await _or_conflict(
+    made = await _or_conflict(
         add(
             conn,
             reader_id,
@@ -298,6 +303,8 @@ async def widen(conn: Connection, reader_id: UUID, memory_id: UUID) -> UUID:
             supersedes=memory_id,
         )
     )
+    await _keep_pin(conn, reader_id, memory_id, made, row["text"])
+    return made
 
 
 async def retract(conn: Connection, reader_id: UUID, memory_id: UUID) -> None:
@@ -411,6 +418,79 @@ async def _newest(
         )
     ).fetchone()
     return row["id"] if row else memory_id
+
+
+async def _keep_pin(conn: Connection, reader_id: UUID, old: UUID, new: UUID, text: str) -> None:
+    """The reader changed a pinned wish. Its new version keeps the place, when it fits."""
+    row = await (
+        await conn.execute(
+            "delete from memory_pins where memory_id = %s and reader_id = %s returning place",
+            (old, reader_id),
+        )
+    ).fetchone()
+    if row is None:
+        return
+    others = await pins_of(conn, reader_id)
+    check_pins([*(p["text"] for p in others), text])
+    await conn.execute(
+        "insert into memory_pins (memory_id, reader_id, place) values (%s, %s, %s)",
+        (new, reader_id, row["place"]),
+    )
+
+
+async def pins_of(conn: Connection, reader_id: UUID) -> list[dict[str, Any]]:
+    """The pinned wishes that are in use, in the order of the reader."""
+    return await (
+        await conn.execute(
+            "select m.id, m.text from memory_pins i join memories m on m.id = i.memory_id"
+            " where i.reader_id = %s and m.status = 'active' order by i.place",
+            (reader_id,),
+        )
+    ).fetchall()
+
+
+def check_pins(texts: list[str]) -> None:
+    if len(texts) > MAX_PINS or sum(len(text) for text in texts) > MAX_PIN_CHARS:
+        raise ApiError(
+            422,
+            "pin_budget",
+            f"You can pin {MAX_PINS} wishes with {MAX_PIN_CHARS} characters together."
+            " Unpin one or make one shorter first.",
+        )
+
+
+async def pin(
+    conn: Connection, reader_id: UUID, memory_ids: list[UUID], before: list[UUID]
+) -> None:
+    """Set the pinned wishes and their order. `before` is the order that the reader saw.
+
+    Another device can change or delete a pinned wish in the meantime. Then nothing is written, so
+    an old page cannot bring a wish back or drop one that it does not know.
+    """
+    await lock(conn, reader_id)
+    if [p["id"] for p in await pins_of(conn, reader_id)] != before:
+        raise ApiError(409, "pins_changed", "Your pinned wishes changed a moment ago. Look again.")
+    rows = await (
+        await conn.execute(
+            "select m.id, m.text, m.kind = 'preference' and exists (select 1 from reader_events e"
+            "   where e.event_id = any(m.event_ids)"
+            "   and e.payload ->> 'preference' is distinct from 'answer_language') as wish"
+            " from memories m where m.reader_id = %s and m.id = any(%s) and m.status = 'active'",
+            (reader_id, memory_ids),
+        )
+    ).fetchall()
+    found = {row["id"]: row for row in rows}
+    if len(found) != len(memory_ids):  # Also when one stands in the list two times.
+        raise _changed()
+    if not all(row["wish"] for row in rows):
+        raise ApiError(422, "not_a_wish", "Only a wish about the answers can be pinned.")
+    check_pins([row["text"] for row in rows])
+    await conn.execute("delete from memory_pins where reader_id = %s", (reader_id,))
+    for place, memory_id in enumerate(memory_ids, start=1):
+        await conn.execute(
+            "insert into memory_pins (memory_id, reader_id, place) values (%s, %s, %s)",
+            (memory_id, reader_id, place),
+        )
 
 
 async def _get(conn: Connection, reader_id: UUID, memory_id: UUID) -> dict[str, Any]:

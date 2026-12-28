@@ -607,7 +607,7 @@ def _user_message(
     ]
     if selected:
         parts.append(f"<selected>\n{inert(chr(10).join(t for _, t in selected))}\n</selected>")
-    if len({m.scope for m in wishes}) > 1:
+    if len({m.scope for m in wishes}) > 1 or (len(wishes) > 1 and any(m.pin for m in wishes)):
         parts.append(IN_ORDER)
     parts += [f"<wish>\n{inert(m.text)}\n</wish>" for m in wishes]
     if notes:

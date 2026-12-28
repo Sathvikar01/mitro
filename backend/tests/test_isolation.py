@@ -47,6 +47,16 @@ def pair(new_reader: Callable[[], Reader], sarvam: Any) -> dict[str, Any]:
     assert again["memories"][0]["memory_id"] == memory
     sarvam.chat = [asked.format("E1")]
     owner.ok("POST", "/memories/consolidation")  # The second question supports the memory.
+    wish = {
+        **{"event_type": "PREFERENCE_STATED", "preference": "in_own_words"},
+        "value": "Answer in short sentences.",
+    }
+    body = {"statement": wish, "idempotency_key": uuid.uuid4().hex}
+    owner.ok("POST", "/statements", json=body)
+    sarvam.chat = ["NONE"]
+    owner.ok("POST", "/memories/consolidation")
+    [wish_id] = [m["id"] for m in owner.ok("GET", "/memories?part=wishes")]
+    owner.ok("PUT", "/memories/pins", json={"memory_ids": [wish_id], "before": []})
     return {
         "owner": owner,
         "stranger": stranger,
@@ -86,6 +96,8 @@ def test_stranger_gets_404_for_everything(pair: dict[str, Any], sql: Any) -> Non
             },
         ),
         ("POST", f"/sessions/{pair['session']}/end", {}),
+        ("GET", f"/memories/{pair['memory']}/versions", {}),
+        ("POST", f"/memories/{pair['memory']}/every-book", {}),
         ("PATCH", f"/highlights/{pair['highlight']}", {"json": {"note": "mine now"}}),
         ("DELETE", f"/highlights/{pair['highlight']}", {}),
         ("POST", f"/explanations/{pair['explanation']}/audio", {}),
@@ -142,6 +154,7 @@ TABLES = {
     "memories": "reader_id",
     "memory_notes": "reader_id",
     "memory_support": "reader_id",
+    "memory_pins": "reader_id",
     "memory_runs": "reader_id",
     "memory_checkpoints": "reader_id",
     "memory_proposals": "reader_id",

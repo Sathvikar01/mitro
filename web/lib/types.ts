@@ -201,6 +201,8 @@ export type Memory = {
   supersedes_id: string | null;
   /** The reader wrote the version that took its place. */
   corrected: boolean;
+  /** Its place among the pinned wishes, 1 to 3. Null when it is not pinned. */
+  pin: number | null;
   /** A wish for one book that the reader lets count in every book now. */
   wider?: boolean;
   /** The exact words of a note or a reflection. The reader saved them. */

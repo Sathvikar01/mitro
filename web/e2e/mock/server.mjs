@@ -233,6 +233,7 @@ function state(reader, { statement, book_id, passage_id, session_id }) {
     supersedes_id: null,
     corrected: false,
     saved: false,
+    pin: null,
     created_at,
     updated_at: created_at,
     evidence: [
@@ -446,6 +447,17 @@ const API = {
       .sort((a, b) => (mark(a) < mark(b) ? 1 : -1))
       .slice(0, 100);
   },
+  "PUT /memories/pins": (reader, { body }) => {
+    const pinned = reader.memories.filter((m) => m.pin && m.status === "active");
+    const now = pinned.sort((a, b) => a.pin - b.pin).map((m) => m.id);
+    if (String(now) !== String(body.before))
+      throw new Refused(
+        409,
+        "pins_changed",
+        "Your pinned wishes changed a moment ago. Look again.",
+      );
+    for (const m of reader.memories) m.pin = body.memory_ids.indexOf(m.id) + 1 || null;
+  },
   "GET /memories/books": (reader) => {
     const pages = reader.memories.filter((m) => m.status === "active" && m.kind !== "preference");
     return [...reader.books.values()]
@@ -475,7 +487,7 @@ const API = {
       },
     ];
     const made = {
-      ...{ id: randomUUID(), kind: "semantic", text, status: "active", saved: true },
+      ...{ id: randomUUID(), kind: "semantic", text, status: "active", saved: true, pin: null },
       ...{ book_id, book_title, supersedes_id: older?.id ?? null, corrected: false },
       ...{ created_at: ago(0), updated_at: ago(0), evidence },
     };

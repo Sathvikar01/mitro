@@ -210,6 +210,7 @@ line. With "only up to here", a version with evidence from later in the book lea
 | The event exists, belongs to the reader and is in this batch | `unknown_event` |
 | Each quote is in the event, and the event has the reader's own words | `quote_not_in_evidence`, `no_reader_words` |
 | A wish changes only a wish that counts in the same place | `other_scope`, or a new wish |
+| Only a request of the reader changes a pinned wish | `pinned`, or a new wish |
 | Only a reflection, a note or a stated wish proves a wish or takes a memory back | `not_a_statement` |
 | The event decides the kind, whatever the model gave: a question is episodic, and a statement without a wish or a taste is semantic | changed, not rejected |
 | No judgement about the reader, and no taste that the reader did not state | `forbidden_inference`, `first_person` |
@@ -245,6 +246,13 @@ for **every book** has no book. The narrower one goes first in the prompt, and w
 the first one counts. It never closes the broader one, so that one is there again later. A wish that Mitro
 finds in a reflection counts only in its book, until the reader says "Use in every book".
 
+The reader can **pin** up to 3 wishes with 600 characters together (`memory_pins`). They go into every
+answer where they count, in the order of the reader, and other wishes cannot take their space. The page
+shows the space, and a wish that does not fit is refused before it is saved. Only a request of the
+reader pins, moves or unpins: no run pins a wish, changes a pinned one or takes it back. A pin gives
+priority and nothing more: the language, the exact quotes, the place in the book and "Read without
+memory" stay as they are.
+
 1. **Candidates.** The database gives the wishes and the six notes that are closest to the question. Fixed
    rules decide what can be a candidate: active, of this reader, of this book, and not from a page after
    the reader's place. A note with a cosine below 0.63 is too far. This limit only removes notes. It is the
@@ -267,7 +275,7 @@ question about the reader's own words gives an error then, because "nothing is k
 
 | Rule | Value |
 | --- | --- |
-| Wishes | At most 3 and 900 characters, always used: first for this session, then this book, then every book |
+| Wishes | At most 3 and 900 characters, always used: first for this session, then this book, then every book. Pinned ones have 3 more places and 600 characters |
 | Candidates | 6. For a question about the reader's own words, the wishes too: at most 9 |
 | Notes shown | At most 1. Zero is normal |
 | "What did I ...?", "Have I ...?" | At most 3, and no limit on the place: the reader's own words are no spoiler. With "Only up to here" they are |

@@ -94,6 +94,7 @@ means that the question was about the reader's own earlier words.
 | `POST /memories/consolidation` | Read finished sessions that are not read yet. A second call changes nothing |
 | `POST /memories/{id}/correction` | Replace a memory with the reader's version: `text`, `idempotency_key` |
 | `POST /memories/{id}/retraction` | Stop using a memory. It cannot come back from old events |
+| `PUT /memories/pins` | Set the pinned wishes and their order: `memory_ids`, first one first, and `before`, the order that the reader saw. 409 `pins_changed` when another device changed it. 422 `pin_budget` above 3 wishes or 600 characters |
 | `GET /memories/{id}/versions?here=&up_to_seq=` | How a thought changed, oldest version first, with the words that made each version. With a book and a place in it, later versions stay out |
 | `POST /memories/{id}/every-book` | Let a wish for one book count in every book |
 | `POST /memories/{id}/restoration` | Use a withdrawn memory again. A replaced version gives `memory_changed` |

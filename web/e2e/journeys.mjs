@@ -1064,6 +1064,64 @@ const groups = [
     ["wide", WIDE],
     ["phone", PHONE],
   ].map(([screen, use]) =>
+    group(`pinned wishes ${screen}`, use, async ({ page, problems, step }) => {
+      const box = page.getByRole("region", { name: "Pinned" });
+      const DAILY = "The reader wants short answers with examples from daily life.";
+      const first = () => box.getByRole("listitem").first().innerText();
+      await step("the reader pins two wishes and sees the space for them", async () => {
+        await signIn(page, "reader", "/memory");
+        await box.getByText("0 of 3 wishes, 0 of 600 characters").waitFor();
+        await button(page, `Pin: ${DAILY}`).click();
+        await box.getByText("1 of 3 wishes, 61 of 600 characters").waitFor();
+        await page.getByLabel("Tell Mitro in your own words").fill("Explain with one example.");
+        await page.getByRole("radio", { name: /^Every book/ }).check();
+        await button(page, "Remember this").click();
+        await page.getByRole("button", { name: /^Pin: .*one example/ }).click();
+        await box.getByText("2 of 3 wishes").waitFor();
+        await fits(page, "the pinned wishes");
+      });
+      await step("the order changes, and a correction keeps the place", async () => {
+        await page.getByRole("button", { name: /^Move up: .*one example/ }).click();
+        await page.getByRole("button", { name: /^Move down: .*one example/ }).waitFor();
+        await page.reload();
+        await box.getByText("2 of 3 wishes").waitFor();
+        expect((await first()).startsWith("Explain with one example."), "the order was lost");
+        await page.getByRole("button", { name: /^Correct: .*one example/ }).click();
+        await page.getByText(/This is pinned, so it can have up to \d+ characters/).waitFor();
+        await button(page, "Cancel").click();
+      });
+      await step("a wish that does not fit is refused before it is saved", async () => {
+        const more = ["Use easy words.", "Give me the meaning of old words."];
+        await state(page, more.map(wish), {});
+        await page.reload();
+        await page.getByRole("button", { name: /^Pin: .*easy words/ }).click();
+        await box.getByText("3 of 3 wishes").waitFor();
+        await page.getByRole("button", { name: /^Pin: .*old words/ }).click();
+        await page.getByText("3 wishes are pinned already. Unpin one first.").waitFor();
+        await page.getByRole("button", { name: /^Unpin: .*easy words/ }).click();
+        await box.getByText("2 of 3 wishes").waitFor();
+      });
+      await step("a wish that another device deleted does not come back", async () => {
+        await page.evaluate(async (text) => {
+          const token = JSON.parse(localStorage.getItem("sb-127-auth-token")).access_token;
+          const headers = { authorization: `Bearer ${token}` };
+          const list = await (await fetch("/api/v1/memories?part=wishes", { headers })).json();
+          const { id } = list.find((memory) => memory.text === text);
+          await fetch(`/api/v1/memories/${id}`, { method: "DELETE", headers });
+        }, DAILY);
+        await page.getByRole("button", { name: /^Move down: .*one example/ }).click();
+        await page.getByText("Your pinned wishes changed a moment ago").waitFor();
+        await box.getByText("1 of 3 wishes").waitFor();
+        forget(problems, 409, "/memories/pins");
+        await page.getByRole("button", { name: /^Unpin: / }).click();
+        await box.getByText("0 of 3 wishes").waitFor();
+      });
+    }),
+  ),
+  ...[
+    ["wide", WIDE],
+    ["phone", PHONE],
+  ].map(([screen, use]) =>
     group(`where a wish counts ${screen}`, use, async ({ page, step }) => {
       const words = page.getByLabel("Tell Mitro in your own words");
       const remember = button(page, "Remember this");

@@ -155,6 +155,7 @@ function seed(reader) {
       supersedes_id: null,
       corrected: false,
       saved: false,
+      pin: null,
       created_at: evidence.created_at,
       updated_at: evidence.created_at,
       evidence: [evidence],

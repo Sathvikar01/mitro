@@ -32,6 +32,10 @@ export const tellMitro = (
 /** Let a wish for one book count in every book. */
 export const widenMemory = (id: string) => send("POST", `/memories/${id}/every-book`);
 
+/** The whole order of the pinned wishes. `before` is the order that the reader saw. */
+export const pinMemories = (ids: string[], before: string[]) =>
+  send("PUT", "/memories/pins", { body: { memory_ids: ids, before } });
+
 export const stopMemory = (id: string) => send("POST", `/memories/${id}/retraction`);
 
 export const restoreMemory = (id: string) => send("POST", `/memories/${id}/restoration`);

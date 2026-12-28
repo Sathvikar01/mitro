@@ -17,7 +17,10 @@ export function WishesHere({ book, sessionId }: { book: Book; sessionId: string 
   const saved = useMemories({ part: "wishes" });
   const here = (saved.memories ?? [])
     .filter(({ book_id }) => !book_id || book_id === book.id)
-    .sort((a, b) => Number(!a.book_id) - Number(!b.book_id));
+    .sort(
+      (a, b) =>
+        Number(!a.book_id) - Number(!b.book_id) || (a.pin ?? Infinity) - (b.pin ?? Infinity),
+    );
 
   async function change(run: () => Promise<unknown>, done: string, undo?: () => void) {
     try {
@@ -62,7 +65,7 @@ export function WishesHere({ book, sessionId }: { book: Book; sessionId: string 
             <Wish
               key={memory.id}
               words={ownWords(memory)}
-              where={memory.book_id ? "Only in this book" : whereOf(memory)}
+              where={`${memory.book_id ? "Only in this book" : whereOf(memory)}${memory.pin ? ", pinned" : ""}`}
               act="Stop using"
               onAct={() => stop(memory)}
             />

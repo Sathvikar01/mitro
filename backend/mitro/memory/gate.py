@@ -69,6 +69,7 @@ class Memory:
     corrected_at: datetime | None = None  # The last correction by the reader.
     similarity: float | None = None
     book_id: UUID | None = None
+    pinned: bool = False  # Only a request of the reader changes a pinned wish.
 
     def is_other_scope(self, source: Evidence) -> bool:
         """A wish that counts somewhere else than a wish in these words."""
@@ -195,6 +196,8 @@ def check(proposal: Proposal, events: dict[str, Evidence], memories: dict[str, M
         assert target is not None
         if source.event_type not in STATEMENTS:
             raise Rejected("not_a_statement")
+        if target.pinned:
+            raise Rejected("pinned")
         if source.event_type == "PREFERENCE_STATED" and target.is_other_scope(source):
             raise Rejected("other_scope")
         return Draft("retract", target.kind, "", evidence, target)
@@ -223,8 +226,11 @@ def check(proposal: Proposal, events: dict[str, Evidence], memories: dict[str, M
         ) and not _PREFERS.search(sentence_with(quote, source.words)):
             raise Rejected("forbidden_inference")
     check_safe(text)
-    if kind == "preference" and target and target.is_other_scope(source):
-        # "Short answers in this book" does not end the wish for every book.
+    if target and target.pinned and kind != "preference":
+        raise Rejected("pinned")
+    if kind == "preference" and target and (target.pinned or target.is_other_scope(source)):
+        # "Short answers in this book" does not end the wish for every book, and no words in a book
+        # end a pinned one. The new wish stands beside it.
         return Draft("add", kind, text, evidence)
     if target and _plain(text) == _plain(target.text):
         raise Rejected("no_change")

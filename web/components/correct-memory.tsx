@@ -24,12 +24,15 @@ import type { Language, Memory } from "@/lib/types";
 export function CorrectMemory({
   memory,
   language = "en",
+  most = 400,
   onClose,
   onSave,
 }: {
   memory: Memory | null;
   /** The language of the page that opens this. */
   language?: Language;
+  /** The most characters. A pinned wish has only the space that the other pins leave. */
+  most?: number;
   onClose: () => void;
   /** The id of the new version, or null when it was not saved. */
   onSave: (text: string, key: string) => Promise<string | null>;
@@ -87,7 +90,7 @@ export function CorrectMemory({
               ref={editor}
               value={text}
               rows={4}
-              maxLength={400}
+              maxLength={most}
               autoFocus
               lang={text ? languageOf(text) : language}
               placeholder={words.hint}
@@ -97,6 +100,11 @@ export function CorrectMemory({
               }}
               className="mt-2"
             />
+            {memory?.pin && (
+              <p lang="en" className="text-soft text-small mt-2">
+                This is pinned, so it can have up to {most} characters.
+              </p>
+            )}
           </div>
           {leaving ? (
             <div role="alert">

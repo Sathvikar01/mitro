@@ -3,6 +3,7 @@
 import Link from "next/link";
 import {
   type ComponentProps,
+  type ReactNode,
   useDeferredValue,
   useEffect,
   useId,
@@ -31,11 +32,13 @@ import { byMonth, foundIn, ownWords, readingOf, whereOf, whyClosed } from "@/lib
 import {
   correctMemory,
   deleteMemory,
+  pinMemories,
   restoreMemory,
   stopMemory,
   tellMitro,
   widenMemory,
 } from "@/lib/memory-actions";
+import { canPin, MOST_PINS, moved, PIN_CHARACTERS, pinsOf, whyNoPin } from "@/lib/pins";
 import type { Edition, Memory, Scope } from "@/lib/types";
 import { useLatestReading } from "@/lib/use-latest-reading";
 import { useMemories } from "@/lib/use-memories";
@@ -99,6 +102,8 @@ export function MemoryCenter({ about }: { about: string }) {
       return true;
     } catch (problem) {
       toast.error(messageOf(problem));
+      // Another device was faster. The page then shows what is there now.
+      if (problem instanceof ApiError && problem.status === 409) void refresh.current();
       return false;
     }
   }
@@ -120,7 +125,21 @@ export function MemoryCenter({ about }: { about: string }) {
       focusOn(beside);
   }
 
+  const pins = pinsOf(wishes.memories);
+  const free = wishes.memories.filter(({ pin }) => pin === null);
+  const order = (next: Memory[], done: string) => {
+    const ids = (list: Memory[]) => list.map(({ id }) => id);
+    return change(() => pinMemories(ids(next), ids(pins.pinned)), done);
+  };
   const row = {
+    onPin: (memory: Memory) => {
+      const full = memory.pin ? null : whyNoPin(pins, memory.text);
+      if (full) return void toast.error(full); // Before anything is saved.
+      void order(
+        memory.pin ? pins.pinned.filter(({ id }) => id !== memory.id) : [...pins.pinned, memory],
+        memory.pin ? "This is not pinned now" : "This is pinned now",
+      );
+    },
     wanted: linked.id,
     books,
     onCorrect: setCorrecting,
@@ -197,9 +216,14 @@ export function MemoryCenter({ about }: { about: string }) {
         <aside className="min-w-0 space-y-12">
           <section>
             <h2 className="display text-title">How you like your answers</h2>
-            {!searching && wishes.memories.length > 0 && (
+            {!searching && (
+              <Pinned pins={pins} onOrder={order}>
+                {(memory) => <JournalPage key={memory.id} memory={memory} {...row} small />}
+              </Pinned>
+            )}
+            {!searching && free.length > 0 && (
               <ul className="mt-6 space-y-8">
-                {wishes.memories.map((memory) => (
+                {free.map((memory) => (
                   <JournalPage key={memory.id} memory={memory} {...row} small />
                 ))}
               </ul>
@@ -246,6 +270,7 @@ export function MemoryCenter({ about }: { about: string }) {
       <CorrectMemory
         key={correcting?.id}
         memory={correcting}
+        most={correcting?.pin ? Math.min(400, pins.left + [...correcting.text].length) : undefined}
         onClose={() => setCorrecting(null)}
         onSave={async (text, key) => {
           let made = "";
@@ -360,6 +385,7 @@ function JournalPage({
   onStop,
   onRestore,
   onWiden,
+  onPin,
   onDelete,
 }: {
   memory: Memory;
@@ -376,6 +402,8 @@ function JournalPage({
   onRestore: (memory: Memory) => void;
   /** A wish for one book counts in every book from now on. */
   onWiden: (memory: Memory) => void;
+  /** Pin a wish, or unpin it. */
+  onPin: (memory: Memory) => void;
   onDelete: (memory: Memory) => void;
 }) {
   const [asked, setAsked] = useState<boolean | null>(null);
@@ -436,6 +464,14 @@ function JournalPage({
               <Act label={`Correct: ${memory.text}`} onClick={() => onCorrect(memory)}>
                 Correct
               </Act>
+              {canPin(memory) && (
+                <Act
+                  label={`${memory.pin ? "Unpin" : "Pin"}: ${memory.text}`}
+                  onClick={() => onPin(memory)}
+                >
+                  {memory.pin ? "Unpin" : "Pin"}
+                </Act>
+              )}
               {memory.kind === "preference" && memory.book_id && (
                 <Act label={`Use in every book: ${memory.text}`} onClick={() => onWiden(memory)}>
                   Use in every book
@@ -504,6 +540,60 @@ function Act({
     >
       {children}
     </button>
+  );
+}
+
+/** The wishes that go into every answer, in the order of the reader, and the space for them. */
+function Pinned({
+  pins: { pinned, used },
+  onOrder,
+  children,
+}: {
+  pins: ReturnType<typeof pinsOf>;
+  onOrder: (next: Memory[], done: string) => Promise<boolean>;
+  children: (memory: Memory) => ReactNode;
+}) {
+  return (
+    <section aria-label="Pinned" className="bg-wash mt-6 rounded-xl p-5">
+      <h3 className="font-medium">Pinned for every answer</h3>
+      <p className="text-soft text-small mt-1 text-pretty">
+        {pinned.length
+          ? "Mitro uses these each time, whatever the question is. The first one counts most."
+          : "Pin a wish, and Mitro uses it each time, whatever the question is. Mitro never pins one itself."}
+      </p>
+      <p className="text-soft text-small mt-1 tabular-nums">
+        {pinned.length} of {MOST_PINS} wishes, {used} of {PIN_CHARACTERS} characters
+      </p>
+      {pinned.length > 0 && (
+        <ol className="mt-5 space-y-6">
+          {pinned.map((memory, index) => (
+            <li key={memory.id}>
+              <ul>{children(memory)}</ul>
+              {pinned.length > 1 && (
+                <div className="text-small flex gap-x-5">
+                  {index > 0 && (
+                    <Act
+                      label={`Move up: ${memory.text}`}
+                      onClick={() => void onOrder(moved(pinned, index, -1), "The order is saved")}
+                    >
+                      Move up
+                    </Act>
+                  )}
+                  {index < pinned.length - 1 && (
+                    <Act
+                      label={`Move down: ${memory.text}`}
+                      onClick={() => void onOrder(moved(pinned, index, 1), "The order is saved")}
+                    >
+                      Move down
+                    </Act>
+                  )}
+                </div>
+              )}
+            </li>
+          ))}
+        </ol>
+      )}
+    </section>
   );
 }
 

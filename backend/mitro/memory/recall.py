@@ -20,6 +20,7 @@ from mitro.languages import LANGUAGES, NAMES, nfc, rule
 from mitro.memory.fresh import resting
 from mitro.memory.gate import Kind, Memory
 from mitro.memory.wishes import ORDER, Scope, of_session
+from mitro.memory.writer import MAX_PINS
 from mitro.paging import PAGE, after
 
 MAX_PREFERENCES = 3
@@ -36,6 +37,7 @@ MIN_SIMILARITY = 0.63
 
 LANGUAGE_MEMORY = {code: f"Chose answers in {spec.name}." for code, spec in LANGUAGES.items()}
 
+_PINNED = "exists (select 1 from memory_pins i where i.memory_id = m.id) as pinned"
 _STATED = """(m.kind = 'preference' or m.typed or exists (select 1 from reader_events e
   where e.event_id = any(m.event_ids) and e.event_type = 'MEMORY_CORRECTED')) as stated,
   (select max(e.created_at) from reader_events e
@@ -52,6 +54,7 @@ class Recalled:
     words: str = ""  # The same words without a frame, and the words of the book they are about.
     about: str | None = None
     scope: Scope = "all"  # Where a wish counts.
+    pin: int | None = None  # Its place among the pinned wishes.
 
 
 # "Explain with an example" shapes every answer. "The Mouse is my favourite" is a taste: it belongs
@@ -185,7 +188,8 @@ async def open_memories(
               select o.id from open o left join topic t on t.id = o.id
               order by t.id is null, o.updated_at desc limit %(limit)s
             )
-            select m.id, m.kind, m.text, m.status, m.event_ids, m.updated_at, m.book_id, {_STATED}
+            select m.id, m.kind, m.text, m.status, m.event_ids, m.updated_at, m.book_id, {_PINNED},
+              {_STATED}
             from memories m join chosen c on c.id = m.id order by m.updated_at desc
             """,
             {
@@ -229,7 +233,7 @@ async def nearest(
     rows = await (
         await conn.execute(
             "select m.id, m.kind, m.text, m.status, m.event_ids, m.updated_at, m.book_id,"
-            f" {_STATED},"
+            f" {_PINNED}, {_STATED},"
             " 1 - (m.embedding operator(extensions.<=>) %(vector)s::extensions.vector)"
             "   as similarity"
             " from memories m where m.reader_id = %(reader)s"
@@ -293,6 +297,7 @@ async def recall(
             f"""
             with eligible as (
               select m.id, m.kind, m.text, m.typed, m.updated_at, m.book_id,
+                (select i.place from memory_pins i where i.memory_id = m.id) as pin,
                 m.embedding is null as bare,
                 w.shared, later.it as later,
                 1 - (m.embedding operator(extensions.<=>) %(vector)s::extensions.vector)
@@ -321,9 +326,9 @@ async def recall(
                   order by e.shared desc, e.updated_at desc) as place_by_words
               from eligible e
             )
-            select id, kind, text, typed, book_id, bare, shared, similarity, later from ranked
+            select id, kind, text, typed, book_id, pin, bare, shared, similarity, later from ranked
             -- Two searches: the closest ones, and the ones without a vector that share most words.
-            where place <= %(most)s or (bare and place_by_words <= %(most)s)
+            where place <= %(most)s or (bare and place_by_words <= %(most)s) or pin is not null
             order by similarity desc nulls last, shared desc, updated_at desc
             """,
             {
@@ -338,7 +343,7 @@ async def recall(
             },
         )
     ).fetchall()
-    rest = await resting(conn, reader_id, [r["id"] for r in rows])
+    rest = await resting(conn, reader_id, [r["id"] for r in rows if r["pin"] is None])
     rows = [
         r
         for r in rows
@@ -349,8 +354,9 @@ async def recall(
             r["id"],
             r["kind"],
             r["text"],
-            is_wish(r["kind"], r["text"], r["typed"]),
+            r["pin"] is not None or is_wish(r["kind"], r["text"], r["typed"]),
             scope="book" if r["book_id"] else "all",
+            pin=r["pin"],
         )
         for r in rows
     ]
@@ -360,11 +366,15 @@ async def recall(
     ]
     wishes: list[Recalled] = []
     in_order = sorted(
-        [*now, *(m for m in found if m.wish)], key=lambda wish: ORDER.index(wish.scope)
+        [*now, *(m for m in found if m.wish and m.pin is None)],
+        key=lambda wish: ORDER.index(wish.scope),
     )
     for wish in in_order[:MAX_PREFERENCES]:
         if sum(len(m.text) for m in [*wishes, wish]) <= MAX_CHARS:
             wishes.append(wish)
+    # The pinned ones have a space of their own, so no other wish can take their place.
+    wishes += [m for m in found if m.pin is not None]
+    wishes.sort(key=lambda wish: (ORDER.index(wish.scope), wish.pin or MAX_PINS + 1))
     # Without a vector, on either side, the similarity is not known and the note stays.
     far = {
         r["id"] for r in rows if r["similarity"] is not None and r["similarity"] < MIN_SIMILARITY
@@ -441,6 +451,9 @@ async def list_memories(
             f"""
             select m.id, m.kind, m.text, m.status, m.book_id, b.title as book_title,
               m.supersedes_id, m.created_at, m.updated_at,
+              -- After "Stop using" the pin waits, so "Undo" brings the wish back to its place.
+              case when m.status = 'active' then (select i.place from memory_pins i
+                where i.memory_id = m.id) end as pin,
               -- The exact words of a note or a reflection, because the reader wanted that.
               m.typed and m.kind <> 'preference' as saved,
               m.kind = 'preference' and m.book_id is not null and exists (select 1 from memories n

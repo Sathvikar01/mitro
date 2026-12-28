@@ -114,6 +114,13 @@ class StatementBody(_Body):
     idempotency_key: IdempotencyKey
 
 
+class PinnedWishes(_Body):
+    """The whole order, first one first, and the order that the reader saw before."""
+
+    memory_ids: list[UUID] = Field(max_length=20)
+    before: list[UUID] = Field(max_length=20)
+
+
 class MemoryCorrection(_Body):
     text: Annotated[
         str, StringConstraints(strip_whitespace=True, min_length=3, max_length=400, pattern=NO_NUL)
@@ -470,6 +477,12 @@ async def read_versions(
 ) -> list[dict[str, Any]]:
     async with request.app.state.db.reader_tx(reader) as conn:
         return await center.versions_of(conn, reader, memory_id, here, up_to_seq)
+
+
+@router.put("/memories/pins", status_code=204)
+async def pin_memories(request: Request, reader: Reader, body: PinnedWishes) -> None:
+    async with request.app.state.db.writer_tx(reader) as conn:
+        await writer.pin(conn, reader, body.memory_ids, body.before)
 
 
 @router.post("/memories/consolidation")

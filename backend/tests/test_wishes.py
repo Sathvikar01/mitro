@@ -51,9 +51,7 @@ def wishes(reader: Reader, sarvam: FakeSarvam, book: str, session: str | None = 
     """The wishes in the prompt of an answer, in their order."""
     sarvam.chat = [DARK]
     ask(reader, book, session_id=session)
-    parts = sarvam.prompts[-1].split("<wish>\n")[1:]
-    assert (IN_ORDER in sarvam.prompts[-1]) == (len(parts) > 1)  # One wish needs no order.
-    return [part.split("\n</wish>")[0] for part in parts]
+    return [part.split("\n</wish>")[0] for part in sarvam.prompts[-1].split("<wish>\n")[1:]]
 
 
 @pytest.fixture
@@ -74,12 +72,14 @@ def test_the_narrower_wish_goes_first_and_the_broader_one_comes_back(
     session = reader.open(book)
     assert tell(reader, sarvam, ONE, "session", book, session).status_code == 201
     assert wishes(reader, sarvam, book, session) == [ONE, LONG, SHORT]
+    assert IN_ORDER in sarvam.prompts[-1]
 
     reader.ok("POST", f"/sessions/{session}/end")
     assert wishes(reader, sarvam, book, session) == [LONG, SHORT]
     override = next(m["id"] for m in memories(reader) if m["text"] == LONG)
     reader.ok("POST", f"/memories/{override}/retraction")
     assert wishes(reader, sarvam, book) == [SHORT]
+    assert IN_ORDER not in sarvam.prompts[-1]  # One wish needs no order.
     assert reader.ok("GET", f"/books/{book}")["furthest_seq"] == place
 
 

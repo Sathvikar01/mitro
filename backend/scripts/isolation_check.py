@@ -24,6 +24,7 @@ MEMORY_TABLES = (
     "memories",
     "memory_notes",
     "memory_support",
+    "memory_pins",
     "memory_runs",
     "memory_checkpoints",
     "memory_proposals",
