@@ -368,7 +368,9 @@ def _one_target(
     drafts: list[tuple[Proposal, Draft]], rejected: list[tuple[Proposal, str]]
 ) -> list[tuple[Proposal, Draft]]:
     """A thought replaces one memory: the one with the most of its words. The model sometimes
-    replaced a memory about something else with it too."""
+    replaced a memory about something else with it too, or took one away with the same quote."""
+    # A new view that the gate refused is a view all the same.
+    views = {p.quotes for p, _ in [*drafts, *rejected] if p.action != "retract"}
     best: dict[str, tuple[int, int]] = {}
     for i, (_, draft) in enumerate(drafts):
         if draft.action == "update" and draft.target:
@@ -378,6 +380,8 @@ def _one_target(
     for i, (proposal, draft) in enumerate(drafts):
         if draft.action == "update" and best[draft.text][1] != -i:
             rejected.append((proposal, "duplicate"))
+        elif draft.action == "retract" and proposal.quotes in views:
+            rejected.append((proposal, "not_taken_back"))
         else:
             kept.append((proposal, draft))
     return kept

@@ -251,3 +251,18 @@ def test_a_new_view_replaces_only_the_memory_that_it_is_about(
     read_session(reader, book, words)
     assert sorted(texts(reader)) == ["Finds the street too quiet.", "Sees the lamp as a threat."]
     assert reasons(sql, reader) == ["duplicate"]
+
+
+@pytest.mark.usefixtures("remembered")
+@pytest.mark.parametrize("refused", [False, True])
+def test_the_words_of_a_new_view_take_nothing_else_away(
+    reader: Reader, sarvam: FakeSarvam, book: str, sql: Any, refused: bool
+) -> None:
+    words = "The street is too quiet."
+    text = "Is depressed about the street." if refused else "Finds the street too quiet."
+    new = block(text, quote=words).removesuffix("END")
+    sarvam.chat = [new + block(action="RETRACT M1", quote=words)]
+    read_session(reader, book, words)
+    assert sorted(texts(reader)) == [text, "Sees the lamp as a promise."][refused:]
+    assert ("forbidden_inference" in reasons(sql, reader)) == refused
+    assert "not_taken_back" in reasons(sql, reader)
