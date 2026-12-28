@@ -99,4 +99,10 @@ describe("inMarks", () => {
     expect(inMarks("Alice ran")).toBe("“Alice ran”");
     expect(inMarks("“Oh!” said Alice")).toBe("“Oh!” said Alice");
   });
+
+  it("gives back a mark that the server cut off with the edge of the quotation", () => {
+    expect(inMarks("What a feeling!” said Alice")).toBe("“What a feeling!” said Alice");
+    expect(inMarks("Oh!” she said. “I must go")).toBe("“Oh!” she said. “I must go”");
+    expect(inMarks("Alice said: “I must go")).toBe("“Alice said: “I must go””");
+  });
 });

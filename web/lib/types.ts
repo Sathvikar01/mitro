@@ -42,7 +42,7 @@ export type Passage = {
   id: string;
   seq: number;
   stable_key: string;
-  kind: "heading" | "paragraph" | "verse" | "break";
+  kind: "heading" | "text" | "verse" | "break";
   content: string;
   source_location: { part?: number };
 };

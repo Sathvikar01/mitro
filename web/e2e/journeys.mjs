@@ -30,6 +30,12 @@ const expect = (condition, message) => {
   if (!condition) throw new Error(message);
 };
 
+/** The browser itself reports a request that a step makes fail. Every other problem stays. */
+const forget = (problems, status, where) => {
+  const expected = (line) => line.includes(`status of ${status} `) && line.includes(where);
+  problems.splice(0, problems.length, ...problems.filter((line) => !expected(line)));
+};
+
 const group = (name, options, run) => name.includes(only) && (() => walk(name, options, run));
 async function walk(name, options, run) {
   const context = await browser.newContext({ baseURL: site, ...options });
@@ -173,7 +179,7 @@ const groups = [
       await page.getByLabel("Password").fill("wrong-password");
       await page.getByRole("main").getByRole("button", { name: "Sign in" }).click();
       await page.getByText("The email or the password is not correct.").waitFor();
-      problems.length = 0; // The browser itself reports the refused request.
+      forget(problems, 400, "/auth/v1/token");
     });
     await step("another site is never the next page", async () => {
       await page.goto("/sign-in?next=//other.site");
@@ -185,7 +191,7 @@ const groups = [
     await step("an unknown address has a page of its own", async () => {
       await page.goto("/no-such-page");
       await page.getByRole("heading", { name: "This page is not in the book" }).waitFor();
-      problems.length = 0; // The address answers 404, as it must.
+      forget(problems, 404, "/no-such-page");
     });
   }),
   group("new reader", WIDE, async ({ page, step }) => {
@@ -220,7 +226,7 @@ const groups = [
       await page.unroute("**/chapters/**");
       await page.getByRole("button", { name: "Try again" }).click();
       await opened(page);
-      problems.length = 0; // The browser names each lost answer.
+      forget(problems, 404, "/chapters/");
     });
   }),
   group("marks", WIDE, async ({ page, step }) => {
@@ -231,7 +237,8 @@ const groups = [
       await pick(page, "Note");
       await page.getByRole("textbox", { name: "Your note" }).fill("One odd detail.");
       await button(page, "Save note").click();
-      await page.getByRole("complementary").getByText("One odd detail").waitFor();
+      // The note in the margin, not the field that still holds the same words.
+      await page.getByRole("button", { name: /One odd detail/ }).waitFor();
     });
     await step("a mark can be opened and deleted", async () => {
       await page.locator(".mark[role=button]").first().click();
@@ -489,7 +496,7 @@ const groups = [
       await briefing.getByRole("button", { name: "Listen" }).first().click();
       await briefing.getByText(/still read the text/).waitFor();
       await page.unroute("**/briefings/*/audio");
-      problems.length = 0; // The browser itself reports the lost sound.
+      forget(problems, 503, "/audio");
     });
   }),
   group("journal", WIDE, async ({ page, step }) => {
@@ -576,13 +583,16 @@ const groups = [
       await page.locator("html.dark").waitFor();
       await page.getByLabel("Time to read each day").selectOption("5");
       await page.getByText("Saved").first().waitFor();
-      await page.getByRole("checkbox", { name: /reading history/ }).click();
+      const research = page.getByRole("checkbox", { name: /reading history/ });
+      const agreed = await research.isChecked();
+      await research.click();
       await page.getByText(/Your history can be used|Research use stopped/).waitFor();
       await page.reload();
       expect(
         (await page.getByLabel("Time to read each day").inputValue()) === "5",
         "the time was not kept",
       );
+      await research.and(page.locator(agreed ? ":not(:checked)" : ":checked")).waitFor();
       await page.locator("html.dark").waitFor();
       expect(await page.getByRole("radio", { name: "हिन्दी" }).isChecked(), "Hindi was not kept");
     });
@@ -670,6 +680,10 @@ const groups = [
 ];
 
 const waiting = groups.filter(Boolean);
+if (!waiting.length) {
+  console.log(`No group has "${only}" in its name, so nothing was tested.`);
+  process.exit(1);
+}
 const lane = async () => {
   for (let next = waiting.shift(); next; next = waiting.shift()) await next();
 };

@@ -106,7 +106,7 @@ function answer(reader, book, asked) {
   const chapter = chapterAt(book, reader.places.get(book.id)?.furthest_seq ?? 1);
   const source = first
     ? passageOf(book, first.passage_id)
-    : { ...chapter.passages.find((p) => p.kind === "paragraph"), chapter };
+    : { ...chapter.passages.find((p) => p.kind === "text"), chapter };
   const quote = first
     ? source.content.slice(first.start_offset, first.end_offset)
     : source.content.split(/(?<=[.!?;])\s/)[0].slice(0, 160);
