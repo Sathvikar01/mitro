@@ -103,6 +103,7 @@ class Draft:
     text: str
     evidence: tuple[Evidence, ...]
     target: Memory | None = None
+    refused: UUID | None = None  # The memory that this does not support, by the check.
 
     @property
     def newest_statement(self) -> datetime | None:
@@ -372,7 +373,8 @@ _ASKED = re.compile(
 _OPINION = re.compile(
     r"\b(?:I(?:'m| am)? (?:\w+ )?(?:think|thought|feel|felt|believe|guess|find|found|love|like|hate"
     r"|suppose|bet|sure|afraid)|in my (?:view|opinion)|seems? to me)\b"
-    r"|ಅನಿಸ|ಅನ್ನಿಸ|ಅನ್ಸ|ನನ್ನ ಪ್ರಕಾರ|लगता है|लगा कि|मेरे ख़?्?य",
+    # Only with "to me": "why does she think that he lies?" is the view of a character.
+    r"|(?:ನನಗ|ನಂಗ)[^.?!]*(?:ಅನಿಸ|ಅನ್ನಿಸ|ಅನ್ಸ)|ನನ್ನ ಪ್ರಕಾರ|मुझे[^.?!।]*(?:लगता|लगा)|मेरे ख़?्?य",
     re.IGNORECASE,
 )
 
@@ -388,7 +390,8 @@ _SAYS_NOT = re.compile(
     r"\b(?:not|no|never|nor|neither|nothing|nobody|none|without|cannot|hardly|no longer"
     r"|rather than|\w+n['’]t|(?:dis(?:trust|like|agree|believe|approve)|doubt)\w*|cant|dont|isnt"
     r"|nahi|nahin|nai|mat|illa|alla|beda|gottilla|agalla|\w+illa)\b"
-    r"|(?:ಿಲ್ಲ|ಇಲ್ಲ|ಅಲ್ಲ|ಡಲ್ಲ|ರಲ್ಲ|ಗಲ್ಲ|ಬೇಡ|ಬಾರದ)(?![ಿಾ])|(?<!\S)(?:नहीं|नही|मत|न|बिना)(?!\S)",
+    r"|(?<![ಎಬ])ಲ್ಲ(?![\u0cbe-\u0ccd])|ಲಾರ|ಬೇಡ|ಬಾರದ"
+    r"|(?<![\u0900-\u0963])(?:नहीं|नही|मत|न|ना|बिना)(?![\u0900-\u0963])",
     re.IGNORECASE,
 )
 
@@ -403,7 +406,18 @@ def _opposed(one: str, other: str) -> bool:
 
 
 def words_of(text: str) -> set[str]:
-    return set(_plain(text).split())
+    """The words that tell what a memory is about."""
+    return set(_plain(text).split()) - _COMMON
+
+
+_COMMON = set(
+    "a an the that this these those there is are was were be been being has have had do does did"
+    " of to in on at by for from with about as and or but if than so not no nor never more most"
+    " he she it they him her them his hers its their who what why how when where which whether"
+    " now still also again only very too can could would will may might must thinks think finds"
+    " find sees feels asked asks notes believes wonders reads says likes loves enjoys wants unsure"
+    " longer reader book story".split()
+)
 
 
 def _plain(text: str) -> str:

@@ -393,9 +393,10 @@ async def _only_fair(
     """Leave out each sentence of the model that does not say what the reader said.
 
     The model often writes a new version when the reader only said the same again. So the check
-    reads the older sentence too. When it still says what the reader says now, the words are one
-    more source for it. The exact words of the reader need no check. When the service fails here,
-    the run fails and comes again: a sentence is never saved without its check.
+    reads the older sentence too. When it still says what the reader says now, and the new sentence
+    adds nothing to it, the words are one more source for it. The exact words of the reader need no
+    check. When the service fails here, the run fails and comes again: a sentence is never saved
+    without its check.
     """
     claims: list[meaning.Claim] = []
     asked: dict[int, tuple[int, int | None]] = {}  # The claims of each draft: its own, the older.
@@ -415,11 +416,16 @@ async def _only_fair(
         asked[i] = (len(claims), older)
         claims.append(claim)
     verdicts = await meaning.check(sarvam, log, claims)
-    # One verdict took a few reversals for a repetition. So a link needs a second one, alone.
-    links = [n for _, n in asked.values() if n is not None and verdicts[n] == "fair"]
-    again = await meaning.check(sarvam, log, [claims[n] for n in links])
-    for n, verdict in zip(links, again, strict=True):
-        verdicts[n] = verdict
+    # One verdict took a few reversals for a repetition. So a link needs a second one. "Still a
+    # promise, but she will break it" agrees with the older sentence and is a new view all the same.
+    links = [(i, n) for i, (_, n) in asked.items() if n is not None and verdicts[n] == "fair"]
+    second: list[meaning.Claim] = []
+    for i, n in links:
+        second += [claims[n], meaning.Claim(drafts[i][1].text, [(claims[n].text, "")])]
+    again = await meaning.check(sarvam, log, second)
+    for place, (_, n) in enumerate(links):
+        if again[2 * place : 2 * place + 2] != ["fair", "fair"]:
+            verdicts[n] = "changed"
     fair = []
     for i, (proposal, draft) in enumerate(drafts):
         own, older = asked.get(i, (None, None))
@@ -427,7 +433,8 @@ async def _only_fair(
             fair.append((proposal, replace(draft, action="same")))
         elif own is None or verdicts[own] == "fair":
             if draft.action == "same":  # A thought of its own after all.
-                draft = replace(draft, action="add", target=None)
+                refused = draft.target.id if draft.target else None
+                draft = replace(draft, action="add", target=None, refused=refused)
             fair.append((proposal, draft))
         else:
             changed = verdicts[own] == "changed"
@@ -480,6 +487,9 @@ async def _commit(
             for event in draft.evidence:
                 supplied.setdefault(str(event.event_id), []).append(str(memory_id))
         except gate.Restated as again:
+            if again.memory.id == draft.refused:  # Near vectors do not outvote the check.
+                outcomes.append((proposal, again.reason, None))
+                continue
             # One memory, and one more source. A deletion of the memory reaches this source too.
             sources = [e.event_id for e in draft.evidence]
             known = again.memory.id

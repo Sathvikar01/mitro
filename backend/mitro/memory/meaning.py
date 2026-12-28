@@ -12,13 +12,13 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Literal
 
-from mitro.ai.prompts import MEANING_CHECK_PROMPT, load
+from mitro.ai.prompts import MEANING_CHECK_PROMPT
 from mitro.ai.sarvam import CallLog, SarvamClient
+from mitro.ai.verdicts import ask
 
 Verdict = Literal["fair", "changed", "unclear"]
 MAX_OUTPUT_TOKENS = 1200  # For sixteen sentences: eight new ones, and those they replace.
-MAX_WORDS = 2000  # Of one event.
-_LINE = re.compile(r"^\W*D(\d{1,2})\b.*\b(FAIR|CHANGED|UNCLEAR)\W*$", re.MULTILINE)
+MAX_WORDS = 4000  # Of one event, which is all: its end can take its start back.
 
 
 @dataclass(frozen=True, slots=True)
@@ -30,27 +30,21 @@ class Claim:
 
 
 async def check(sarvam: SarvamClient, log: CallLog, claims: Sequence[Claim]) -> list[Verdict]:
-    """One verdict for each sentence. No verdict in the reply counts as unclear."""
+    """One verdict for each sentence. Two different ones count as unclear."""
     if not claims:
         return []
-    reply = await sarvam.chat(
-        [
-            {"role": "system", "content": load(MEANING_CHECK_PROMPT)},
-            {"role": "user", "content": "\n\n".join(map(_item, range(1, 99), claims))},
-        ],
+    verdicts = await ask(
+        sarvam,
         log,
-        prompt_version=MEANING_CHECK_PROMPT,
+        prompt=MEANING_CHECK_PROMPT,
+        items="\n\n".join(map(_item, range(1, 99), claims)),
+        letter="D",
+        count=len(claims),
+        words=("FAIR", "CHANGED", "UNCLEAR"),
         max_tokens=MAX_OUTPUT_TOKENS,
     )
-    said: dict[int, set[str]] = {}
-    for number, verdict in _LINE.findall(reply):
-        said.setdefault(int(number), set()).add(verdict)
-    # Two different verdicts for one sentence are no verdict.
-    found = [said.get(i, set()) for i in range(1, len(claims) + 1)]
-    return [
-        "fair" if one == {"FAIR"} else "changed" if one == {"CHANGED"} else "unclear"
-        for one in found
-    ]
+    said: dict[str | None, Verdict] = {"FAIR": "fair", "CHANGED": "changed"}
+    return [said.get(verdict, "unclear") for verdict in verdicts]
 
 
 def _item(number: int, claim: Claim) -> str:
