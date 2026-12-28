@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import logging
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any, Literal
 from uuid import UUID
 
@@ -297,7 +297,12 @@ def _screen(
             rejected.append((proposal, problem.reason))
     # A typed preference is remembered in the reader's exact words, also when the model skipped
     # it. The model only decides whether it replaces an older one.
-    used = {e.event_id for _, draft in drafts for e in draft.evidence}
+    used = {
+        e.event_id
+        for _, draft in drafts
+        if draft.kind == "preference" or draft.action == "retract"
+        for e in draft.evidence
+    }
     for ref, event in batch.events.items():
         if event.event_type == "PREFERENCE_STATED" and event.event_id not in used:
             text = " ".join(event.words.split())[: gate.MAX_PREFERENCE]
@@ -334,7 +339,15 @@ async def _commit(
             if draft.action != "retract":
                 gate.check_against(draft, await nearest(conn, reader_id, draft.text, vector))
                 await _check_names(conn, reader_id, batch, draft)
-            memory_id = await writer.apply(conn, reader_id, draft, batch.book_id, vector)
+            try:
+                memory_id = await writer.apply(conn, reader_id, draft, batch.book_id, vector)
+            except Rejected:
+                # The reader changed the older memory during the call. A typed wish still counts.
+                if draft.action != "update" or not _is_typed(draft):
+                    raise
+                draft = replace(draft, action="add", target=None)
+                gate.check_against(draft, await nearest(conn, reader_id, draft.text, vector))
+                memory_id = await writer.apply(conn, reader_id, draft, batch.book_id, vector)
             outcomes.append((proposal, None, memory_id))
         except Rejected as problem:
             outcomes.append((proposal, problem.reason, None))
@@ -372,6 +385,10 @@ async def _commit(
     return Result("done", len(read), accepted, len(reasons), reasons)
 
 
+def _is_typed(draft: Draft) -> bool:
+    return any(e.event_type == "PREFERENCE_STATED" for e in draft.evidence)
+
+
 async def _check_names(conn: Connection, reader_id: UUID, batch: Batch, draft: Draft) -> None:
     """A name that the book uses only later comes from the model, not from the reader."""
     if draft.kind == "preference" or batch.book_id is None:
@@ -396,6 +413,16 @@ async def _remember_language(
 ) -> int:
     """The language switch is a fact and needs no model. The last choice replaces the older one."""
     text = LANGUAGE_MEMORY.get(language)
+    newer = await conn.execute(
+        # A choice in a session is read when the session ends, so a newer one can be read before.
+        "select 1 from reader_events e join reader_events n on n.reader_id = e.reader_id"
+        " and n.event_type = 'PREFERENCE_STATED' and n.created_at > e.created_at"
+        " and n.payload ->> 'preference' = 'answer_language'"
+        " where e.reader_id = %s and e.event_id = %s limit 1",
+        (reader_id, event_id),
+    )
+    if await newer.fetchone():
+        return 0
     current = await (
         await conn.execute(
             "select id, text from memories where reader_id = %s and status = 'active'"

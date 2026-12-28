@@ -262,3 +262,38 @@ def test_api_role_reads_nothing_without_a_reader(database_url: str, shared_book:
             conn.execute("set local role serene_api")
             conn.execute("select set_config('role', 'authenticated', true)")
             assert conn.execute("select count(*) from books").fetchone() != (0,)
+
+
+def test_the_cost_of_a_deleted_account_still_counts_for_the_day(
+    new_reader: Callable[[], Reader], sql: Any, database_url: str
+) -> None:
+    """With a demo account and without one."""
+    gone, reader = new_reader(), new_reader()
+    sql("delete from model_calls")
+    sql("delete from paid_starts")
+    sql(
+        "insert into model_calls (reader_id, request_id, service, model, status, latency_ms,"
+        " cost_inr) values (%s, gen_random_uuid(), 'tts', 'x', 'ok', 1, 50)",
+        gone.id,
+    )
+    sql("delete from auth.users where id = %s", gone.id)
+    try:
+        with psycopg.connect(database_url) as conn:
+            conn.execute(
+                "select set_config('request.jwt.claim.sub', %s, true),"
+                " set_config('request.jwt.claims', %s, true)",
+                (str(reader.id), json.dumps({"sub": str(reader.id)})),
+            )
+            allowed = [
+                conn.execute(
+                    "select allowed from app.hold_payment("
+                    "gen_random_uuid(), 0, %s::numeric, %s::uuid, 0)",
+                    (pool, demo),
+                ).fetchone()
+                for demo in (None, uuid.uuid4())
+                for pool in (49, 50)
+            ]
+            conn.rollback()
+        assert allowed == [(False,), (True,)] * 2
+    finally:
+        sql("delete from model_calls")

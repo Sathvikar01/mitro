@@ -173,7 +173,7 @@ def check(proposal: Proposal, events: dict[str, Evidence], memories: dict[str, M
 
     kind: str = proposal.kind or (target.kind if target else "")
     # The model often copies the type of the event. The event itself decides the kind below.
-    if kind in ("question", "reflection", "annotation"):
+    if kind in ("question", "reflection", "note", "annotation"):
         kind = "semantic"
     if proposal.action == "retract":
         assert target is not None
@@ -182,6 +182,8 @@ def check(proposal: Proposal, events: dict[str, Evidence], memories: dict[str, M
         return Draft("retract", target.kind, "", evidence, target)
     if kind not in KINDS:
         raise Rejected("bad_kind")
+    if source.event_type == "PREFERENCE_STATED":
+        kind = "preference"  # The reader typed it as a wish, whatever the model calls it.
     if target and target.stated and source.event_type not in STATEMENTS:
         # The reader wrote this memory. A question or a guess cannot replace it.
         raise Rejected("reader_wrote_it")

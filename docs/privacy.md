@@ -16,8 +16,8 @@ What the app keeps about a reader, who can see it, and what a deletion does.
 | `model_calls` | Service, tokens, time, cost. No text of the reader | The reader |
 | Server logs | Codes and ids. No question, note or memory | The team |
 
-Row level security applies to each table. The team can use a history only when the reader agrees on
-the History page. Recordings are not stored.
+Row level security applies to each table. The team can use a history only when the reader agrees in Settings.
+Recordings are not stored.
 
 Sarvam receives the question, the passages, and the wishes of the reader. To choose a note, it receives
 the six memories that are closest to the question, with the words of the reader and of the book behind
@@ -41,8 +41,8 @@ Telegram is off until the owner sets a bot token, and off for each reader until 
 | Action | Effect |
 | --- | --- |
 | Correct | The reader's version takes its place. The old version is closed and not used again |
-| Stop using | The memory stays on the page under "Not in use". Old events cannot bring it back |
-| Delete | The memory, its earlier versions, the corrections with their words, and the notes in earlier answers that used it are deleted |
+| Stop using | The memory stays on the page under "Set aside". Old events cannot bring it back |
+| Delete | The memory, the version that Mitro put in its place a moment before, its earlier versions, the corrections with their words, and the notes in earlier answers that used it are deleted |
 | Delete the evidence in History | Each memory that depends on this event is deleted too |
 | Delete the history | Each memory that depends on it is deleted too |
 | Delete the account (by the team) | Every row is deleted |
@@ -50,6 +50,8 @@ Telegram is off until the owner sets a bot token, and off for each reader until 
 After "Delete", the reflections and questions that the memory came from stay in History, because
 they are the reader's own words. They are read once and never again, so the memory does not come back
 from them. To remove these words too, delete them in History.
+
+To delete an old version under "Set aside" does not touch a newer one that is in use.
 
 A closed claim can become active again in one case: the reader says it again in new words after the
 memory was closed.

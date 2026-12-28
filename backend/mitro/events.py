@@ -19,7 +19,10 @@ from mitro.errors import ApiError
 SCHEMA_VERSION = 1
 
 Language = Literal["en", "kn", "hi"]
-Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=4000)]
+NO_NUL = r"^[^\x00]*$"  # PostgreSQL cannot store this character.
+Text = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=4000, pattern=NO_NUL)
+]
 IdempotencyKey = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9:_\-.]{8,200}$")]
 
 
@@ -202,6 +205,7 @@ async def record(
     The same key with the same content returns the first event. The same key with different
     content is a client defect and is refused, so a retry can never replace history.
     `keep_first` is for model output, where two runs of one request differ by nature.
+    A session that the reader deleted, or that is not theirs, is left out: the words still count.
     """
     body = payload.model_dump(mode="json", exclude={"event_type"})
     kind = payload.event_type
@@ -209,13 +213,18 @@ async def record(
         await conn.execute(
             "insert into reader_events (reader_id, book_id, passage_id, session_id, event_type,"
             " author, payload, schema_version, idempotency_key)"
-            " values (%s, %s, %s, %s, %s, %s, %s, %s, %s)"
+            " values (%s, %s, %s, (select s.id from reading_sessions s where s.id = %s"
+            "  and s.reader_id = %s and (%s::uuid is null or s.book_id = %s) for key share),"
+            "  %s, %s, %s, %s, %s)"
             " on conflict (reader_id, idempotency_key) do nothing returning *",
             (
                 reader_id,
                 book_id,
                 passage_id,
                 session_id,
+                reader_id,
+                book_id,
+                book_id,
                 kind,
                 AUTHOR[kind],
                 Jsonb(body),

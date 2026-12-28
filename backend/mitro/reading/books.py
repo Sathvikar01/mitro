@@ -103,6 +103,16 @@ async def get_chapter(conn: Connection, book_id: UUID, ordinal: int) -> dict[str
     return {**chapter, "passages": passages}
 
 
+async def check_passage(conn: Connection, passage_id: UUID, book_id: UUID | None) -> None:
+    """A foreign key does not look at the owner of a passage, or at its book. This does."""
+    found = await conn.execute(
+        "select 1 from passages where id = %s and (%s::uuid is null or book_id = %s)",
+        (passage_id, book_id, book_id),
+    )
+    if await found.fetchone() is None:
+        raise not_found("This passage")
+
+
 async def import_book(
     db: Database, sarvam: SarvamClient, reader_id: UUID, data: bytes, filename: str
 ) -> tuple[dict[str, Any], bool]:

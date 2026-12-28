@@ -11,10 +11,17 @@ export function notInUse(memories: Memory[]): { memory: Memory; reason: string }
     .map((memory) => {
       if (memory.status === "retracted") return { memory, reason: "You took this back" };
       const next = newer.get(memory.id);
-      const corrected = next?.evidence.some((event) => event.type === "MEMORY_CORRECTED");
+      // A newer version keeps the older evidence, so an earlier correction is there too.
+      const before = new Set(memory.evidence.map((event) => event.event_id));
+      const corrected = next?.evidence.some(
+        (event) => event.type === "MEMORY_CORRECTED" && !before.has(event.event_id),
+      );
       return { memory, reason: corrected ? "You corrected this" : "You said something newer" };
     });
 }
+
+/** The latest words are saved, but Mitro could not read them now: no answer, or a daily limit. */
+export const stillWaits = (outcome: string) => ["failed", "waiting", "limited"].includes(outcome);
 
 const DID: Record<Evidence["type"], string> = {
   QUESTION_ASKED: "You asked",

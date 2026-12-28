@@ -13,7 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 from mitro.auth import Reader
 from mitro.companion import briefing, connections, plan, replies, settings, telegram
 from mitro.errors import ApiError
-from mitro.events import IdempotencyKey, Language
+from mitro.events import NO_NUL, IdempotencyKey, Language
 
 router = APIRouter(prefix="/api/v1")
 
@@ -21,7 +21,10 @@ router = APIRouter(prefix="/api/v1")
 class ReplyBody(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=2000)]
+    text: Annotated[
+        str,
+        StringConstraints(strip_whitespace=True, min_length=2, max_length=2000, pattern=NO_NUL),
+    ]
     book_id: UUID
     input_mode: Literal["text", "voice"] = "text"
     transcript_event_id: UUID | None = None
@@ -32,7 +35,7 @@ class SettingsUpdate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     push_enabled: bool | None = None
-    brief_at: Annotated[str, StringConstraints(pattern=r"^\d\d:\d\d$")] | None = None
+    brief_at: Annotated[str, StringConstraints(pattern=r"^[0-9]{2}:[0-9]{2}$")] | None = None
     timezone: Annotated[str, StringConstraints(max_length=60)] | None = None
     daily_minutes: int | None = Field(default=None, ge=5, le=180)
     answer_language: Language | None = None

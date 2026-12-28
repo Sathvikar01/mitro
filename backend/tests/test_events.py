@@ -88,6 +88,8 @@ def test_client_cannot_write_model_or_system_events(reader: Reader) -> None:
             "POST", "/statements", json=statement(kind, text="Reader knows it")
         )
         assert response.status_code == 422, kind
+        # The type itself is refused, not a field that is missing in this short payload.
+        assert "expected tags" in response.json()["error"]["fields"][0]["problem"], kind
 
 
 def test_database_refuses_model_text_as_reader_speech_and_any_update(
@@ -111,6 +113,71 @@ def test_stated_language_updates_the_profile(reader: Reader) -> None:
     assert reader.ok("GET", "/me")["answer_language"] == "kn"
     wrong = statement("PREFERENCE_STATED", preference="answer_language", value="fr")
     assert reader.request("POST", "/statements", json=wrong).status_code == 422
+
+
+def test_words_are_kept_when_their_session_is_gone(
+    reader: Reader, new_reader: Any, sql: Any
+) -> None:
+    """The history was deleted in another window. This one still sends the old session."""
+    book = reader.import_story()
+    gone, other = reader.open(book), new_reader()
+    reader.ok("DELETE", "/history")
+    foreign = other.open(other.import_story())
+    passage = reader.passages(book)[0]["id"]
+    for session in (gone, foreign, str(uuid.uuid4())):
+        event = reader.ok("POST", "/statements", json={**statement(), "session_id": session})
+        assert event["session_id"] is None
+        place = {"passage_id": passage, "start_offset": 0, "end_offset": 5}
+        body = {"id": str(uuid.uuid4()), "note": "Kept.", "session_id": session, **place}
+        assert reader.ok("POST", f"/books/{book}/highlights", json=body)["note"] == "Kept."
+    now = reader.open(book)
+    event = reader.ok("POST", "/statements", json={**statement(), "session_id": now})
+    assert event["session_id"] == now
+
+
+def test_a_statement_needs_a_passage_that_the_reader_can_open(
+    reader: Reader, new_reader: Any, shared_book: str
+) -> None:
+    other = new_reader()
+    book = reader.import_story()
+    mine, shared = reader.passages(book)[0]["id"], reader.passages(shared_book)[0]["id"]
+    foreign = other.passages(other.import_story())[0]["id"]
+
+    def status(passage: str, in_book: str | None) -> int:
+        body = {**statement(), "passage_id": passage, "book_id": in_book}
+        return reader.request("POST", "/statements", json=body).status_code
+
+    assert [status(mine, book), status(mine, None)] == [201, 201]
+    for wrong in (str(uuid.uuid4()), foreign):
+        assert [status(wrong, book), status(wrong, None)] == [404, 404]
+    assert status(shared, book) == 404  # A passage of another book.
+
+
+def test_text_that_the_database_cannot_hold_is_refused(reader: Reader) -> None:
+    book, nul = reader.import_story(), "a\x00bc"
+    passage = reader.read_to(book, "brass lamp")
+    place = {"passage_id": passage["id"], "start_offset": 0, "end_offset": 5}
+    mark, key = str(uuid.uuid4()), uuid.uuid4().hex
+    reader.ok("POST", f"/books/{book}/highlights", json={"id": mark, **place})
+    refused = [
+        reader.request("POST", "/statements", json=statement(text=nul)),
+        reader.request("PATCH", f"/highlights/{mark}", json={"note": nul}),
+        reader.request("PATCH", "/me", json={"display_name": nul}),
+        reader.request("GET", f"/books/{book}/search", params={"q": nul}),
+        reader.request(
+            "POST", f"/memories/{mark}/correction", json={"text": nul, "idempotency_key": key}
+        ),
+        reader.request(
+            "POST",
+            "/companion/replies",
+            json={"text": nul, "book_id": book, "idempotency_key": key},
+        ),
+        reader.ask(book, nul),
+        # Digits of another script are digits for Python, but not for the time of PostgreSQL.
+        reader.request("PATCH", "/companion/settings", json={"brief_at": "1\u0665:30"}),
+    ]
+    codes = [(r.status_code, r.json()["error"]["code"]) for r in refused]
+    assert codes == [(422, "invalid_request")] * len(refused)
 
 
 def test_reader_can_delete_one_event(reader: Reader) -> None:

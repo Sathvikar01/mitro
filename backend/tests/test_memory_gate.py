@@ -158,6 +158,7 @@ def test_the_event_decides_the_kind_when_the_model_copies_its_type() -> None:
     asked = add(events=("E1",), quote="why does the ferryman hide", kind="question")
     assert check(asked, EVENTS, MEMORIES).kind == "episodic"
     assert check(add(kind="reflection"), EVENTS, MEMORIES).kind == "semantic"
+    assert check(add(kind="note"), EVENTS, MEMORIES).kind == "semantic"
     # A statement is a thought, also when the model calls it a moment.
     assert check(add(kind="episodic"), EVENTS, MEMORIES).kind == "semantic"
 

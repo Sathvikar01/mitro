@@ -39,6 +39,8 @@ async def correct(
         vector = (await embed_texts(sarvam, log, [text]))[0]
     except ApiError:
         vector = None  # A correction always works. Without a vector it is found by its words.
-    async with db.writer_tx(reader_id) as conn:
+    # On its own: the call is paid, also when the correction is refused.
+    async with db.reader_tx(reader_id) as conn:
         await log.save(conn, reader_id)
+    async with db.writer_tx(reader_id) as conn:
         return await writer.correct(conn, reader_id, memory_id, text, key, vector)
