@@ -1,4 +1,4 @@
--- Undo of 20261228090000_audit_fixes.sql. Run it by hand, and only after the old code is live: the new
+-- Undo of 20261228120000_audit_fixes.sql. Run it by hand, and only after the old code is live: the new
 -- code gives an error without app.release_corrections when a reader deletes a corrected memory.
 -- Nothing that a reader wrote is lost.
 begin;
@@ -78,5 +78,5 @@ begin
   end if;
 end;
 $$;
-delete from supabase_migrations.schema_migrations where version = '20261228090000';
+delete from supabase_migrations.schema_migrations where version = '20261228120000';
 commit;

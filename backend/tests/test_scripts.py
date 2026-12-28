@@ -72,6 +72,9 @@ def test_an_unknown_set_never_runs_the_frozen_cases() -> None:
 def test_a_second_seed_repairs_the_vectors_and_pays_once(
     database_url: str, sarvam: FakeSarvam, sql: Callable[..., list[dict[str, Any]]]
 ) -> None:
+    # The `shared_book` of another test can still be in this database, so this is another book.
+    text = STORY.replace("Lamp of Hampi", "Lamp of Seeds")
+
     def seed() -> str:
         async def run() -> str:
             http = httpx.AsyncClient(
@@ -80,7 +83,7 @@ def test_a_second_seed_repairs_the_vectors_and_pays_once(
             client = SarvamClient(Settings(_env_file=None, sarvam_api_key=SecretStr("test")), http)
             try:
                 return await seed_shared_books.seed(
-                    database_url, client, STORY.encode(), "seeded.txt", "Public domain."
+                    database_url, client, text.encode(), "seeded.txt", "Public domain."
                 )
             finally:
                 await client.close()
@@ -97,7 +100,7 @@ def test_a_second_seed_repairs_the_vectors_and_pays_once(
         assert "already there" in second and "vectors complete" in second
         missing = (
             "select 1 from passages p join books b on b.id = p.book_id"
-            " where b.owner_id is null and p.kind in ('text', 'verse') and p.embedding is null"
+            " where b.title = 'The Lamp of Seeds' and p.kind in ('text', 'verse') and p.embedding is null"
         )
         assert sql(missing) == []
         paid = len(sarvam.calls("/v2/embeddings"))
