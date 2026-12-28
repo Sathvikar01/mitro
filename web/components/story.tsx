@@ -76,7 +76,8 @@ export function Story() {
             className="rise text-lead mt-5 max-w-[34ch] text-pretty lg:mt-8"
             style={{ "--i": 5 } as CSSProperties}
           >
-            Mark a line you do not follow and ask about it, by voice, in Kannada, Hindi or English.
+            Mark a line you do not follow and ask about it, by voice, in English or ten Indian
+            languages.
           </p>
           <div className="rise mt-6 lg:mt-9" style={{ "--i": 6 } as CSSProperties}>
             <Link

@@ -98,7 +98,7 @@ export function ReplyToBriefing({
                 rows={3}
                 maxLength={600}
                 aria-describedby="reply-help"
-                placeholder="In Kannada, Hindi or English"
+                placeholder="In your own language"
                 disabled={sending}
                 onChange={(event) => setText(event.target.value)}
                 onKeyDown={(event) => {

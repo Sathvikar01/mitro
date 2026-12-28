@@ -7,7 +7,7 @@
 //   API_ORIGIN=http://127.0.0.1:4010 NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:4010 \
 //   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=mock  next build && next start
 //
-// The name in the email picks the reader: new@, reader@, kannada@ or hindi@, at any domain. Every
+// The name in the email picks the reader: new@, reader@ or a language such as telugu@, at any domain. Every
 // password works, but "wrong-password" is refused.
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";

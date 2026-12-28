@@ -6,7 +6,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { messageOf, send } from "@/lib/api";
-import { languageOf } from "@/lib/memory";
+import { languageOf } from "@/lib/languages";
 import { placeIn } from "@/lib/today";
 import type { Connection, ConnectionSide } from "@/lib/types";
 

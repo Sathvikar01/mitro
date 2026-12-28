@@ -16,8 +16,7 @@ import {
 } from "@/components/voice/recorder";
 import { Waterline } from "@/components/voice/waterline";
 import { messageOf, send } from "@/lib/api";
-import { LANGUAGES } from "@/lib/languages";
-import { languageOf } from "@/lib/memory";
+import { LANGUAGES, languageOf } from "@/lib/languages";
 import type { Answer, Citation, Language, PickedText, Profile } from "@/lib/types";
 
 import { AnswerView } from "./answer-view";
@@ -161,15 +160,18 @@ export function Companion(props: Props) {
       {stage === "compose" && pickLanguage && !asked && (
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <p className="w-full">Translate into</p>
-          {LANGUAGES.filter((l) => l.id !== "en").map((l) => (
-            <Button
-              key={l.id}
-              variant="outline"
-              onClick={() => ask({ text: PRESET_TEXT.translate, voice: false }, preset, l.id)}
-            >
-              <span lang={l.id}>{l.own}</span>
-            </Button>
-          ))}
+          {/* The language of the answers comes first. */}
+          {LANGUAGES.filter((l) => l.id !== "en")
+            .sort((a, b) => +(b.id === me?.answer_language) - +(a.id === me?.answer_language))
+            .map((l) => (
+              <Button
+                key={l.id}
+                variant="outline"
+                onClick={() => ask({ text: PRESET_TEXT.translate, voice: false }, preset, l.id)}
+              >
+                <span lang={l.id}>{l.own}</span>
+              </Button>
+            ))}
         </div>
       )}
 
@@ -192,7 +194,7 @@ export function Companion(props: Props) {
                 maxLength={600}
                 rows={3}
                 aria-label="Your question"
-                placeholder="Ask in Kannada, Hindi or English"
+                placeholder="Ask in your own language"
                 onChange={(event) => setText(event.target.value)}
                 onKeyDown={(event) => {
                   if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {

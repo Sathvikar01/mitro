@@ -3,6 +3,7 @@
 import { useId } from "react";
 import useSWR from "swr";
 
+import { FIELD } from "@/components/ui/input";
 import { send } from "@/lib/api";
 import { LANGUAGES } from "@/lib/languages";
 import type { Language, Profile } from "@/lib/types";
@@ -19,7 +20,7 @@ export function LanguageChoice({
   className?: string;
   sessionId?: string | null;
 }) {
-  const group = useId(); // Two of them can be on one page.
+  const field = useId(); // Two of them can be on one page.
   const { data: me, mutate } = useSWR<Profile>("/me");
 
   async function choose(next: Language) {
@@ -35,26 +36,23 @@ export function LanguageChoice({
   }
 
   return (
-    <fieldset className={className}>
-      <legend className={legendClassName || "mb-2 font-medium"}>{legend}</legend>
-      <div className="border-field inline-flex max-w-full rounded-lg border p-1">
+    <div className={className}>
+      <label htmlFor={field} className={`block ${legendClassName || "mb-2 font-medium"}`}>
+        {legend}
+      </label>
+      <select
+        id={field}
+        className={`${FIELD} h-12 max-w-xs px-3.5`}
+        value={me?.answer_language ?? "en"}
+        disabled={!me}
+        onChange={(event) => choose(event.target.value as Language)}
+      >
         {LANGUAGES.map((l) => (
-          <label
-            key={l.id}
-            className="has-checked:bg-aqua has-checked:ring-voice hover:not-has-checked:bg-wash has-focus-visible:outline-ring relative flex h-10 cursor-pointer items-center rounded-md px-4 font-medium transition-colors duration-300 has-checked:text-[#14302f] has-checked:ring-2 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 max-[22rem]:px-3"
-          >
-            <input
-              type="radio"
-              name={group}
-              className="absolute inset-0 cursor-pointer opacity-0"
-              checked={me?.answer_language === l.id}
-              disabled={!me}
-              onChange={() => choose(l.id)}
-            />
-            <span lang={l.id}>{l.own}</span>
-          </label>
+          <option key={l.id} value={l.id} lang={l.id}>
+            {l.id === "en" ? l.name : `${l.own} (${l.name})`}
+          </option>
         ))}
-      </div>
-    </fieldset>
+      </select>
+    </div>
   );
 }

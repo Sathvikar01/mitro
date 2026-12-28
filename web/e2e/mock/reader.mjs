@@ -37,12 +37,25 @@ export const citation = (passage, quote) => ({
   chapter_title: passage.chapter.title,
 });
 
+const LANGUAGE = {
+  kannada: "kn",
+  hindi: "hi",
+  telugu: "te",
+  tamil: "ta",
+  malayalam: "ml",
+  marathi: "mr",
+  bengali: "bn",
+  gujarati: "gu",
+  punjabi: "pa",
+  odia: "or",
+};
+
 export function newReader(email) {
   const kind = email.split("@")[0].split("+")[0];
   const reader = {
     id: randomUUID(),
     email,
-    language: { kannada: "kn", hindi: "hi" }[kind] ?? "en",
+    language: LANGUAGE[kind] ?? "en",
     consent: null,
     books: new Map([ALICE, HOME].map((book) => [book.id, book])),
     places: new Map(),
