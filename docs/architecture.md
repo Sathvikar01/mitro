@@ -119,7 +119,7 @@ have read up to here", or "I have finished this book" at the end.
 6. A small second call (`ai/claims.py`) reads each sentence beside the same passages: shown there, a
    marked reading, the meaning of a word, or no proof. Sentences without proof at the end are left out.
    Another gap leads to one correction, which does not repeat the sentence. Without this check no
-   answer, briefing or recap is shown, spoken or saved. A translation of selected words has no check.
+   answer, briefing or recap is shown, spoken or saved. Only the ready-made button Translate has no check.
 7. When the permitted passages do not contain the answer, a fixed sentence says so. No word of the
    model is shown, because no quote proves it. An older saved answer is shown in the same way.
 
@@ -226,13 +226,15 @@ line. With "only up to here", a version with evidence from later in the book lea
 | No name from a later page | `unread_name` |
 | Who only asks has not said what they believe | `question_as_belief` |
 | The sentence says what the reader said: a small second call compares it with the whole words | `changed_meaning`, `unclear_meaning` |
+| The reader takes this memory back: a small call reads the memory and the later words | `not_taken_back` |
 
 A second statement that says the same is one more source of the first memory (`memory_support`), and
 the journal shows both. A denial or the opposite word is a claim of its own. The memory goes with the
 statement that its sentence was made from, and then the other sources are read again. A deletion of
 another source takes only its link away. The model names the memory that a thought repeats (`SAME M3`).
-Code refuses the link when only one of the two has a "not", and the check of the meaning must say yes two
-times. Without the link, the thought is a memory of its own.
+Code refuses the link when only one of the two has a "not". The check of the meaning must say yes two times,
+and the new sentence must add nothing. Without the link, the thought is a memory of its own. A new memory
+that has the same words as an older one, or nearly the same vector, is linked without these checks.
 
 A wish is copied from the event. The model only points to it. The database checks owner, evidence
 and status again, and only the role `memory_writer` can write. These rules prove where a memory
