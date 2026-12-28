@@ -15,6 +15,7 @@ from mitro.errors import ApiError
 from mitro.events import NO_NUL, IdempotencyKey, Text
 from mitro.languages import CODES, Language
 from mitro.memory import center, writer
+from mitro.memory.gate import Kind
 from mitro.paging import PAGE
 from mitro.reading import books, highlights, history, progress
 
@@ -389,12 +390,23 @@ async def list_memories(
     reader: Reader,
     part: center.Part | None = None,
     book_id: UUID | None = None,
+    q: Annotated[str, Query(max_length=100, pattern=NO_NUL)] = "",
+    kind: Kind | None = None,
+    in_use: bool | None = None,
     before: Mark | None = None,
     limit: Annotated[int, Query(ge=1, le=PAGE)] = PAGE,
 ) -> list[dict[str, Any]]:
     async with request.app.state.db.reader_tx(reader) as conn:
         return await center.list_memories(
-            conn, reader, part=part, book_id=book_id, before=before, limit=limit
+            conn,
+            reader,
+            part=part,
+            book_id=book_id,
+            words=q,
+            kind=kind,
+            in_use=in_use,
+            before=before,
+            limit=limit,
         )
 
 

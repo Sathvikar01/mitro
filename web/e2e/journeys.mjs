@@ -661,6 +661,30 @@ const groups = [
       await entry("This one is too short.").waitFor({ state: "detached" });
       await choice.selectOption({ label: "Every book" });
     });
+    await step("finds words of the reader and of Mitro in each language", async () => {
+      const search = page.getByRole("searchbox", { name: "Find words in your journal" });
+      const results = page.getByRole("region", { name: "Pages that were found" });
+      const marked = (words) => results.locator("mark", { hasText: words }).first().waitFor();
+      await search.fill("PROMISE");
+      await results.getByText("No page has these words").waitFor();
+      await search.fill("big meeting"); // In the words of the reader.
+      await results.getByText("1 page has these words").waitFor();
+      await marked("meeting");
+      await results
+        .getByText(/Alice's Adventures in Wonderland.*The Pool of Tears.*December/)
+        .waitFor();
+      await search.fill("grandmother"); // Only in the sentence of Mitro.
+      await marked("grandmother");
+      await search.fill("ಕನ್ನಡಿ");
+      await marked("ಕನ್ನಡಿ");
+      await search.fill("simple english"); // A version before the one in use.
+      await results.getByText("You said something newer").waitFor();
+      await page.getByLabel("In use or set aside").selectOption({ label: "In use" });
+      await results.getByText("No page has these words").waitFor();
+      await button(page, "Clear the search").click();
+      await entry(/argue with myself/).waitFor();
+      expect((await search.inputValue()) === "", "the search still has its words");
+    });
     await step("keeps a wish", async () => {
       await page.getByLabel("Tell Mitro in your own words").fill("Please keep answers short.");
       await button(page, "Remember this").click();

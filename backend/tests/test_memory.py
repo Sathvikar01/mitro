@@ -433,6 +433,50 @@ def test_a_closed_memory_says_if_the_reader_corrected_it(
     assert [m["corrected"] for m in memories(reader)] == [False]
 
 
+def test_the_journal_is_searched_in_the_memory_and_in_the_words_behind_it(
+    reader: Reader, new_reader: Callable[[], Reader], sarvam: FakeSarvam, book: str
+) -> None:
+    said = {
+        "Sees a warning.": PROMISE,  # "lamp" is only in the words of the reader.
+        "Has a grandmother who reads.": "ನನ್ನ ಅಜ್ಜಿ ದೀಪದ ಬಳಿ ಓದುತ್ತಿದ್ದರು.",
+        "Finds the road long.": "वह सड़क बहुत लंबी थी।",
+    }
+    ids = {}
+    for text, words in said.items():
+        sarvam.chat = [block(text, quote=words)]
+        read_session(reader, book, words)
+        ids[text] = memories(reader)[0]["id"]
+    prefer(reader, "Short answers, with a lamp in each example.")
+    sarvam.chat = ["NONE"]
+    catch_up(reader)
+
+    def found(q: str, **more: str) -> list[str]:
+        query = urlencode({"q": q, "limit": 1, **more})
+        texts_, last = [], ""
+        while page := reader.ok("GET", f"/memories?{query}{last}"):
+            texts_ += [m["text"] for m in page]
+            last = "&" + urlencode({"before": f"{page[-1]['updated_at']}_{page[-1]['id']}"})
+        return texts_
+
+    wish = "Short answers, with a lamp in each example."
+    assert found("LAMP") == [wish, "Sees a warning."]
+    assert found("promise warning") == ["Sees a warning."]  # One in each text.
+    assert found("lamp grandmother") == []
+    assert found("ದೀಪದ") == ["Has a grandmother who reads."]
+    # One letter that can be written in two ways.
+    assert found("स\u0921\u093cक") == found("स\u095cक") == ["Finds the road long."]
+    assert found("%") == found("_") == []
+    assert found("lamp", kind="preference") == found("lamp", part="wishes") == [wish]
+    assert found("lamp", book_id=book) == ["Sees a warning."]
+
+    correct(reader, ids["Sees a warning."], "The lamp is only a lamp.")
+    assert found("lamp", in_use="false") == ["Sees a warning."]
+    assert found("lamp", in_use="true") == ["The lamp is only a lamp.", wish]
+    reader.ok("DELETE", f"/memories/{ids['Sees a warning.']}")
+    assert found("warning") == []
+    assert new_reader().ok("GET", "/memories?q=lamp") == []
+
+
 def test_two_books_with_one_title_keep_their_own_pages(
     reader: Reader, sarvam: FakeSarvam, book: str
 ) -> None:

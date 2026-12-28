@@ -3,14 +3,16 @@
 import { useMemo } from "react";
 import useSWRInfinite from "swr/infinite";
 
-import { memoriesPath, PAGE, type Part } from "./memory";
+import { type Filter, memoriesPath, PAGE } from "./memory";
 import type { Memory } from "./types";
 
-/** One part of the memories, page by page. */
-export function useMemories(part: Part, book = "") {
+/** The memories that fit a filter, page by page. */
+export function useMemories(filter: Filter | null) {
   const { data, error, size, setSize, isValidating, mutate } = useSWRInfinite<Memory[]>(
     (_, previous: Memory[] | null) =>
-      previous && previous.length < PAGE ? null : memoriesPath(part, book, previous?.at(-1)),
+      !filter || (previous && previous.length < PAGE)
+        ? null
+        : memoriesPath(filter, previous?.at(-1)),
     // A change of one memory can move another one, so no part of the list is old.
     { revalidateAll: true },
   );

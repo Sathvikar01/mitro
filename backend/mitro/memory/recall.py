@@ -271,12 +271,22 @@ async def books_with_pages(conn: Connection, reader_id: UUID) -> list[dict[str, 
 Part = Literal["pages", "wishes", "closed"]
 
 
+# What the reader wrote in an event, and the words of the book that it is about.
+_WRITTEN = """case when e.payload ->> 'preference' = 'answer_language' then null
+  else coalesce(e.payload ->> 'question', e.payload ->> 'text',
+    e.payload ->> 'note', e.payload ->> 'value') end"""
+_ABOUT = "coalesce(e.payload ->> 'selection', h.quote, e.payload ->> 'quote')"
+
+
 async def list_memories(
     conn: Connection,
     reader_id: UUID,
     *,
     part: Part | None = None,
     book_id: UUID | None = None,
+    words: str = "",
+    kind: Kind | None = None,
+    in_use: bool | None = None,
     memory_id: UUID | None = None,
     before: str | None = None,
     limit: int = PAGE,
@@ -284,11 +294,12 @@ async def list_memories(
     """One page of the memories with the events that prove them, newest first.
 
     `before` is the `updated_at` and the `id` of the last memory of the page before this one.
+    Each of the `words` stands in the memory, in the words behind it, or in the words of the book.
     """
     at, last = after(before)
     return await (
         await conn.execute(
-            """
+            f"""
             select m.id, m.kind, m.text, m.status, m.book_id, b.title as book_title,
               m.supersedes_id, m.created_at, m.updated_at,
               -- The reader corrected it. A newer version keeps the older evidence, so an earlier
@@ -299,10 +310,7 @@ async def list_memories(
                   and e.event_id <> all(m.event_ids)) as corrected,
               (select coalesce(jsonb_agg(jsonb_build_object(
                   'event_id', e.event_id, 'type', e.event_type, 'created_at', e.created_at,
-                  'words', case when e.payload ->> 'preference' = 'answer_language' then null
-                    else coalesce(e.payload ->> 'question', e.payload ->> 'text',
-                      e.payload ->> 'note', e.payload ->> 'value') end,
-                  'about', coalesce(e.payload ->> 'selection', h.quote, e.payload ->> 'quote'),
+                  'words', {_WRITTEN}, 'about', {_ABOUT},
                   'book_id', e.book_id, 'book_title', eb.title, 'seq', p.seq,
                   'chapter_title', c.title) order by e.created_at), '[]'::jsonb)
                 from reader_events e
@@ -317,13 +325,29 @@ async def list_memories(
               and (%(book)s::uuid is null or m.book_id = %(book)s)
               and (%(part)s::text is null or %(part)s = case when m.status <> 'active' then 'closed'
                 when m.kind = 'preference' then 'wishes' else 'pages' end)
+              and (%(kind)s::text is null or m.kind = %(kind)s)
+              and (%(in_use)s::boolean is null or (m.status = 'active') = %(in_use)s)
               and (%(at)s::timestamptz is null or (m.updated_at, m.id) < (%(at)s, %(last)s::uuid))
+              and (%(words)s::text[] = '{{}}' or m.id in (
+                select kept.id from (
+                  select k.id, lower(normalize(concat_ws(' ', k.text,
+                    string_agg(concat_ws(' ', {_WRITTEN}, {_ABOUT}), ' ')))) as words
+                  from memories k cross join unnest(k.event_ids) as source (event_id)
+                  join reader_events e on e.event_id = source.event_id
+                  left join highlights h on h.id::text = e.payload ->> 'highlight_id'
+                  where k.reader_id = %(reader)s and e.reader_id = %(reader)s
+                  group by k.id) as kept
+                where not exists (select 1 from unnest(%(words)s::text[]) as word
+                  where strpos(kept.words, word) = 0)))
             order by m.updated_at desc, m.id desc limit %(limit)s
             """,
             {
                 "reader": reader_id,
                 "id": memory_id,
                 "book": book_id,
+                "words": nfc(words.lower()).split(),
+                "kind": kind,
+                "in_use": in_use,
                 "part": part,
                 "at": at,
                 "last": last,

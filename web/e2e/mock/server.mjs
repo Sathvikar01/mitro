@@ -381,8 +381,12 @@ const API = {
       m.status !== "active" ? "closed" : m.kind === "preference" ? "wishes" : "pages";
     const mark = (m) => `${m.updated_at}_${m.id}`;
     const fits = (name, value) => !query.get(name) || query.get(name) === value;
+    const words = (query.get("q") ?? "").toLowerCase().split(/\s+/);
+    const textOf = (m) => [m.text, ...m.evidence.flatMap((e) => [e.words, e.about])].join(" ");
     return reader.memories
       .filter((m) => fits("part", partOf(m)) && fits("book_id", m.book_id))
+      .filter((m) => fits("kind", m.kind) && fits("in_use", String(m.status === "active")))
+      .filter((m) => words.every((word) => textOf(m).toLowerCase().includes(word)))
       .filter((m) => mark(m) < (query.get("before") ?? "~"))
       .sort((a, b) => (mark(a) < mark(b) ? 1 : -1))
       .slice(0, 100);
