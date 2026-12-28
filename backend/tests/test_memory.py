@@ -12,6 +12,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
+import conftest
 import httpx
 import psycopg
 import pytest
@@ -280,6 +281,51 @@ def test_a_duplicate_is_not_stored_twice(
         '<memory id="M1" kind="semantic">Sees the lamp as a promise.</memory>'
         in (sarvam.prompts[-1])
     )
+
+
+@pytest.mark.parametrize("second", ["Sees the lamp as a promise.", "Sees that lamp as a promise."])
+def test_the_same_thought_about_two_books_is_kept_for_each(
+    reader: Reader,
+    sarvam: FakeSarvam,
+    book: str,
+    shared_book: str,
+    sql: Any,
+    second: str,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Both sentences have the same vector here, like the same thought in other words."""
+    monkeypatch.setattr(conftest, "_vector", lambda text: [0.1] * 768)
+    events: dict[str, str] = {}
+    for id_, text in ((book, "Sees the lamp as a promise."), (shared_book, second)):
+        events[id_] = say(reader, PROMISE, None, id_)
+        sarvam.chat = [block(text)]
+        assert catch_up(reader)["accepted"] == 1
+    kept = {m["book_id"]: m for m in memories(reader)}
+    assert {id_: [e["event_id"] for e in m["evidence"]] for id_, m in kept.items()} == {
+        id_: [event] for id_, event in events.items()
+    }
+    # A repetition in one of the books is still a duplicate.
+    say(reader, PROMISE, None, shared_book)
+    sarvam.chat = [block(second)]
+    catch_up(reader)
+    assert reasons(sql, reader) == ["duplicate"]
+    # A change of one does not reach the other.
+    assert correct(reader, kept[book]["id"], "The lamp is a warning.").is_success
+    assert second in texts(reader)
+    reader.ok("DELETE", f"/memories/{kept[shared_book]['id']}")
+    assert set(texts(reader, None)) == {"The lamp is a warning.", "Sees the lamp as a promise."}
+
+
+def test_a_preference_is_kept_once_for_all_books(
+    reader: Reader, sarvam: FakeSarvam, book: str, shared_book: str, sql: Any
+) -> None:
+    wish = "I prefer short answers."
+    for id_ in (book, shared_book):
+        say(reader, wish, None, id_)
+        sarvam.chat = [block(wish, kind="preference", quote=wish)]
+        catch_up(reader)
+    assert texts(reader, None) == [wish]
+    assert reasons(sql, reader) == ["duplicate"]
 
 
 def test_an_update_keeps_the_older_version_and_both_pieces_of_evidence(

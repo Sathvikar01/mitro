@@ -127,17 +127,24 @@ async def open_memories(
     return [Memory(**row) for row in rows]
 
 
-async def nearest(conn: Connection, reader_id: UUID, text: str, vector: str | None) -> list[Memory]:
-    """The memories closest to a text, with every status, also the closed ones."""
+async def nearest(
+    conn: Connection, reader_id: UUID, book_id: UUID | None, text: str, vector: str | None
+) -> list[Memory]:
+    """The memories closest to a text, with every status, also the closed ones.
+
+    Only those of this book and those without a book: the same thought about another book is a
+    memory of its own, with its own evidence.
+    """
     rows = await (
         await conn.execute(
             f"select m.id, m.kind, m.text, m.status, m.event_ids, m.updated_at, {_STATED},"
             " 1 - (m.embedding operator(extensions.<=>) %(vector)s::extensions.vector)"
             "   as similarity"
             " from memories m where m.reader_id = %(reader)s"
+            " and (m.book_id is null or m.book_id = %(book)s)"
             " order by (lower(m.text) = lower(%(text)s)) desc, similarity desc nulls last"
             " limit 40",
-            {"reader": reader_id, "text": text, "vector": vector},
+            {"reader": reader_id, "book": book_id, "text": text, "vector": vector},
         )
     ).fetchall()
     return [Memory(**row) for row in rows]

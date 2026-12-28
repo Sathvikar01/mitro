@@ -337,7 +337,8 @@ async def _commit(
     for (proposal, draft), vector in zip(drafts, vectors, strict=True):
         try:
             if draft.action != "retract":
-                gate.check_against(draft, await nearest(conn, reader_id, draft.text, vector))
+                near = await nearest(conn, reader_id, batch.book_id, draft.text, vector)
+                gate.check_against(draft, near)
                 await _check_names(conn, reader_id, batch, draft)
             try:
                 memory_id = await writer.apply(conn, reader_id, draft, batch.book_id, vector)
@@ -346,7 +347,8 @@ async def _commit(
                 if draft.action != "update" or not _is_typed(draft):
                     raise
                 draft = replace(draft, action="add", target=None)
-                gate.check_against(draft, await nearest(conn, reader_id, draft.text, vector))
+                near = await nearest(conn, reader_id, batch.book_id, draft.text, vector)
+                gate.check_against(draft, near)
                 memory_id = await writer.apply(conn, reader_id, draft, batch.book_id, vector)
             outcomes.append((proposal, None, memory_id))
         except Rejected as problem:

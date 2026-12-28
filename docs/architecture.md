@@ -182,7 +182,7 @@ than three minutes was cut off, and another one can take its place.
 | The memory that changes is active, belongs to the reader and is still the version that the model saw | `unknown_memory`, `stale_revision` |
 | Words that the reader wrote are not changed by the model | `reader_wrote_it` |
 | A corrected memory changes only because of words that the reader wrote after the correction | `older_than_correction` |
-| No second copy, and nothing that the reader closed before | `duplicate`, `already_closed`, `no_change` |
+| No second copy in the same book, and nothing that the reader closed before | `duplicate`, `already_closed`, `no_change` |
 | No name from a later page | `unread_name` |
 
 A wish is copied from the event. The model only points to it. The database checks owner, evidence
