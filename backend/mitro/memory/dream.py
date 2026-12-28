@@ -7,6 +7,7 @@ the events as read. If anything fails, nothing is marked, and the next trigger t
 
 from __future__ import annotations
 
+import json
 import logging
 import re
 from dataclasses import dataclass, field, replace
@@ -346,6 +347,7 @@ async def _commit(
         return Result("busy")  # The lease ran out, and another run has these events now.
 
     outcomes = [(p, reason, None) for p, reason in rejected]
+    supplied: dict[str, list[str]] = {}  # The memories that each event is behind.
     for (proposal, draft), vector in zip(drafts, vectors, strict=True):
         try:
             if draft.action != "retract":
@@ -363,6 +365,8 @@ async def _commit(
                 gate.check_against(draft, near)
                 memory_id = await writer.apply(conn, reader_id, draft, batch.book_id, vector)
             outcomes.append((proposal, None, memory_id))
+            for event in draft.evidence:
+                supplied.setdefault(str(event.event_id), []).append(str(memory_id))
         except Rejected as problem:
             outcomes.append((proposal, problem.reason, None))
     accepted = sum(reason is None for _, reason, _ in outcomes)
@@ -385,10 +389,11 @@ async def _commit(
         )
     read = [e.event_id for e in batch.events.values()] + [e for e, _ in batch.languages]
     await conn.execute(
-        "insert into memory_checkpoints (event_id, reader_id, run_id)"
-        " select e.event_id, e.reader_id, %s from reader_events e"
+        "insert into memory_checkpoints (event_id, reader_id, run_id, memory_ids)"
+        " select e.event_id, e.reader_id, %s, array(select jsonb_array_elements_text("
+        "   %s::jsonb -> e.event_id::text)::uuid) from reader_events e"
         " where e.reader_id = %s and e.event_id = any(%s)",
-        (batch.run_id, reader_id, read),
+        (batch.run_id, json.dumps(supplied), reader_id, read),
     )
     reasons = [reason for _, reason, _ in outcomes if reason]
     await conn.execute(

@@ -34,8 +34,9 @@ _FRAMES = {kind: texts(f"own.{kind}") for kind in ("asked", "noted", "marked")}
 
 # The reader's own events that may be shown. An event stays hidden when the reader or a later
 # statement took its memory back, when the reader corrected that memory, and when the reader deleted
-# it. A deleted memory leaves no link to its event. Its run then has an accepted proposal without a
-# memory, so every event of that run is hidden, except those that still have an active memory.
+# it. The checkpoint of an event names the memories that came from it. An older checkpoint can have
+# no names. Then an accepted proposal without a memory hides every event of its run. An event that
+# still has an active memory is never hidden.
 _ALLOWED = """
   e.reader_id = %(reader)s and e.author = 'reader' and e.payload ->> 'preset' is null
   and (e.event_type in ('QUESTION_ASKED', 'REFLECTION_RECORDED', 'ANNOTATION_CREATED',
@@ -48,9 +49,12 @@ _ALLOWED = """
         where s.supersedes_id = m.id and s.event_ids @> array[e.event_id]))))
   and (exists (select 1 from memories m where m.reader_id = e.reader_id
       and m.status = 'active' and m.event_ids @> array[e.event_id])
-    or not exists (select 1 from memory_checkpoints c
-      join memory_proposals p on p.run_id = c.run_id
-      where c.event_id = e.event_id and p.outcome = 'accepted' and p.memory_id is null))"""
+    or not exists (select 1 from memory_checkpoints c where c.event_id = e.event_id
+      and case when c.memory_ids is null
+        then exists (select 1 from memory_proposals p
+          where p.run_id = c.run_id and p.outcome = 'accepted' and p.memory_id is null)
+        else exists (select 1 from unnest(c.memory_ids) as s (id)
+          where not exists (select 1 from memories m where m.id = s.id)) end))"""
 
 _SAVED = """select e.event_id, e.event_type, e.created_at, e.passage_id, p.seq,
     c.title as chapter_title,

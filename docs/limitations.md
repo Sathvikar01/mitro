@@ -47,8 +47,9 @@ Telugu, Tamil, Malayalam, Marathi, Bengali, Gujarati, Punjabi and Odia are new s
   minute and 400 a day for each reader. The median answer takes about 0.4 s longer than without memory.
 - Some questions about the reader's own words are not recognised or miss the right words: see the
   [closure report](phase-6-1-closure-report.md). They work only inside one book.
-- After the deletion of a memory, all words of the same reading session that have no active memory stay out of the answers, because the
-  app does not keep which of them the memory came from. The app can then say that it has nothing. The words are still in History.
+- After the deletion of a memory, the words that it came from stay out of the answers. Before 28 December 2026 the app did not keep
+  which words those were. For a memory that was deleted before, all words of the same reading session that have no active memory stay
+  out of the answers. The app can then say that it has nothing. The words are still in History.
 - The daily limit in rupees counts the last 24 hours of the own log. Sarvam has no address that tells the balance, so the app cannot
   see it. The dashboard of Sarvam is the only source.
 - One reader can use the whole daily amount of the project. `DEMO_READER_ID` and `DEMO_RESERVE_INR` keep a part of it for one demo

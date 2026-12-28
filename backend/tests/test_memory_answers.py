@@ -6,6 +6,7 @@ import asyncio
 import json
 import uuid
 from collections.abc import Callable
+from pathlib import Path
 from typing import Any
 
 import httpx
@@ -1016,6 +1017,48 @@ def test_words_that_the_reader_took_back_or_deleted_stay_away(
     current = next(m for m in memories(reader) if m["status"] == "active")
     reader.ok("DELETE", f"/memories/{current['id']}")
     assert status_of(ask(reader, book, MINE)) == ("not_in_text", [])
+
+
+TRICK, DOOR = "The lamp is a trick of the king.", "The lamp by the door is mine."
+
+
+def shown_after_deletes(reader: Reader, book: str, *gone: str) -> list[str]:
+    for text in gone:
+        memory = next(m for m in memories(reader) if m["text"] == text)
+        reader.ok("DELETE", f"/memories/{memory['id']}")
+    return status_of(ask(reader, book, MINE))[1]
+
+
+@pytest.mark.parametrize("source", ["kept", "found by the migration", "unknown"])
+def test_a_deleted_memory_hides_only_the_words_behind_it(
+    reader: Reader, sarvam: FakeSarvam, book: str, sql: Any, source: str
+) -> None:
+    for words in (TRICK, DOOR):
+        say(reader, words, None, book)
+    sarvam.chat = [block("Thinks that the lamp is a trick.", quote=TRICK)]
+    assert reader.ok("POST", "/memories/consolidation")["accepted"] == 1
+    if source != "kept":  # A run from before the app kept the sources.
+        sql("update memory_checkpoints set memory_ids = null where reader_id = %s", reader.id)
+    if source == "found by the migration":
+        path = Path(__file__).parents[2] / "supabase/migrations/20261228160000_memory_sources.sql"
+        sql("with known" + path.read_text(encoding="utf-8").partition("with known")[2])
+    left = shown_after_deletes(reader, book, "Thinks that the lamp is a trick.")
+    assert left == ([] if source == "unknown" else [f"You noted: “{DOOR}”"])
+    # Both are still in History.
+    assert len(reader.ok("GET", "/history")["reflections"]) == 2
+
+
+def test_words_behind_two_memories_stay_until_both_are_deleted(
+    reader: Reader, sarvam: FakeSarvam, book: str
+) -> None:
+    say(reader, f"{TRICK} {DOOR}", None, book)
+    first = block("Thinks that the king plays tricks.", quote=TRICK)
+    second = block("Owns a door light at home.", quote=DOOR)
+    sarvam.chat = [first.removesuffix("END") + second]
+    assert reader.ok("POST", "/memories/consolidation")["accepted"] == 2
+    both = [f"You noted: “{TRICK} {DOOR}”"]
+    assert shown_after_deletes(reader, book, "Thinks that the king plays tricks.") == both
+    assert shown_after_deletes(reader, book, "Owns a door light at home.") == []
 
 
 def test_own_words_of_another_reader_or_book_are_never_read(
