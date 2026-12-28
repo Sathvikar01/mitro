@@ -60,7 +60,7 @@ _ALLOWED = f"""
           where not exists (select 1 from memories m where m.id = s.id)) end))"""
 
 _SAVED = """select e.event_id, e.event_type, e.created_at, e.passage_id, p.seq,
-    c.title as chapter_title,
+    c.title as chapter_title, e.book_id, b.title as book_title,
     coalesce(e.payload ->> 'question', e.payload ->> 'text', e.payload ->> 'note',
       e.payload ->> 'value', e.payload ->> 'quote') as words,
     case when e.event_type <> 'PASSAGE_HIGHLIGHTED'
@@ -68,6 +68,7 @@ _SAVED = """select e.event_id, e.event_type, e.created_at, e.passage_id, p.seq,
   from reader_events e
   left join passages p on p.id = e.passage_id
   left join chapters c on c.id = p.chapter_id
+  left join books b on b.id = e.book_id
   left join highlights h on h.id::text = e.payload ->> 'highlight_id'"""
 
 
@@ -209,7 +210,10 @@ async def shown(
                 "note": say(
                     row["words"], row["event_type"], payload["answer_language"], row["about"]
                 ),
-                "created_at": row["created_at"],
+                # The same names as in the evidence of a memory, so the app shows both in one way.
+                "type": row["event_type"],
+                "about": row["about"],
+                **{name: row[name] for name in ("created_at", "book_id", "book_title", "seq")},
                 "chapter_title": row["chapter_title"],
             }
             for row in rows

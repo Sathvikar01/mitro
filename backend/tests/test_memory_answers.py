@@ -1056,9 +1056,12 @@ def status_of(answer: dict[str, Any]) -> tuple[str, list[str]]:
 def test_the_own_words_are_found_without_a_memory_and_cost_one_call(
     reader: Reader, sarvam: FakeSarvam, book: str
 ) -> None:
-    say(reader, "The lamp is a small brave thing.", None, book)
+    event = say(reader, "The lamp is a small brave thing.", None, book)
     answer = ask(reader, book, MINE)
     assert status_of(answer) == ("from_memory", ["You noted: “The lamp is a small brave thing.”"])
+    (source,) = answer["memories"]  # The app opens this event, and can delete it.
+    assert (source["event_id"], source["type"]) == (event, "REFLECTION_RECORDED")
+    assert (source["book_id"], source["book_title"]) == (book, "The Lamp of Hampi")
     assert (sarvam.prompts, len(sarvam.routed), answer["attempts"]) == ([], 1, 0)
     # The earlier question about the reader is not an answer to the next one.
     assert len(ask(reader, book, "What did I ask before?")["memories"]) == 1

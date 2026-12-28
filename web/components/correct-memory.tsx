@@ -13,21 +13,12 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { send } from "@/lib/api";
 import { focusOn } from "@/lib/focus";
 import { briefingWords } from "@/lib/briefing-words";
 import { languageOf } from "@/lib/languages";
 import { ownWords } from "@/lib/memory";
 import { RetryKey } from "@/lib/retry-key";
 import type { Language, Memory } from "@/lib/types";
-
-/** The id of the version that takes its place. */
-export const correctMemory = async (id: string, text: string, key: string) =>
-  (
-    await send<{ id: string }>("POST", `/memories/${id}/correction`, {
-      body: { text, idempotency_key: key },
-    })
-  ).id;
 
 /** The reader changes what Mitro remembers. The words that it comes from stay as they are. */
 export function CorrectMemory({

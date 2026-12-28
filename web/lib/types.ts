@@ -80,13 +80,7 @@ export type AnswerKind = "explanation" | "translation";
  */
 export type UsedMemory = { text: string; note: string | null } & (
   | { memory_id: string; kind: MemoryKind }
-  | {
-      memory_id: null;
-      kind: "own_words";
-      event_id: string;
-      created_at: string;
-      chapter_title: string | null;
-    }
+  | ({ memory_id: null; kind: "own_words" } & Omit<Evidence, "words">)
 );
 
 export type Answer = {

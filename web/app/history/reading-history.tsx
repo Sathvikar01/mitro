@@ -9,7 +9,7 @@ import { ConfirmDelete } from "@/components/confirm-delete";
 import { TrashIcon } from "@/components/icons";
 import { Loading, Problem } from "@/components/loading";
 import { Older } from "@/components/older";
-import { FromMemory } from "@/components/reader/answer-view";
+import { FromMemory } from "@/components/reader/from-memory";
 import { Button } from "@/components/ui/button";
 import { messageOf, send } from "@/lib/api";
 import { besideOf, focusOn } from "@/lib/focus";
@@ -124,7 +124,7 @@ export function ReadingHistory() {
                   {time.format(new Date(entry.at))}
                 </time>
                 <div className="min-w-0">
-                  <EntryBody entry={entry} />
+                  <EntryBody entry={entry} onChanged={() => void mutate()} />
                 </div>
                 {entry.type !== "session" && (
                   <Button
@@ -186,7 +186,7 @@ function wordsOf(entry: Entry): string {
   return words.length > 80 ? `${words.slice(0, 79).trimEnd()}…` : words;
 }
 
-function EntryBody({ entry }: { entry: Entry }) {
+function EntryBody({ entry, onChanged }: { entry: Entry; onChanged: () => void }) {
   if (entry.type === "session") {
     const { book_title, start_chapter, end_chapter, questions, highlights } = entry.item;
     const counts = [
@@ -255,7 +255,11 @@ function EntryBody({ entry }: { entry: Entry }) {
           >
             {explanation.answer}
           </p>
-          <FromMemory memories={memories} language={explanation.answer_language} />
+          <FromMemory
+            memories={memories}
+            language={explanation.answer_language}
+            onChanged={onChanged}
+          />
         </>
       ) : (
         <p className="text-soft mt-2">Mitro did not give an answer.</p>

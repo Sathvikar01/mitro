@@ -16,10 +16,11 @@ import { toast } from "sonner";
 import useSWR from "swr";
 
 import { ConfirmDelete } from "@/components/confirm-delete";
-import { CorrectMemory, correctMemory } from "@/components/correct-memory";
+import { CorrectMemory } from "@/components/correct-memory";
 import { DownIcon } from "@/components/icons";
 import { Loading, Problem } from "@/components/loading";
 import { Older } from "@/components/older";
+import { Proof } from "@/components/proof";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -27,8 +28,9 @@ import { ApiError, messageOf, send } from "@/lib/api";
 import { bookNames } from "@/lib/books";
 import { besideOf, focusOn } from "@/lib/focus";
 import { languageOf } from "@/lib/languages";
-import { byMonth, foundIn, ownWords, readingOf, whatYouDid, whyClosed } from "@/lib/memory";
-import type { Edition, Evidence, Memory } from "@/lib/types";
+import { byMonth, foundIn, ownWords, readingOf, whyClosed } from "@/lib/memory";
+import { correctMemory, deleteMemory, restoreMemory, stopMemory } from "@/lib/memory-actions";
+import type { Edition, Memory } from "@/lib/types";
 import { useLatestReading } from "@/lib/use-latest-reading";
 import { useMemories } from "@/lib/use-memories";
 
@@ -104,14 +106,13 @@ export function MemoryCenter({ about }: { about: string }) {
     }, "Mitro has your words");
 
   async function restore({ id }: Memory) {
-    const run = () => send("POST", `/memories/${id}/restoration`);
-    if (!(await change(run, "Mitro uses this again"))) return;
+    if (!(await change(() => restoreMemory(id), "Mitro uses this again"))) return;
     // The next frame has the page in its new list.
     requestAnimationFrame(() => focusOn(document.getElementById(id)));
   }
   async function stop(memory: Memory) {
     const beside = besideOf(memory.id);
-    const run = () => send("POST", `/memories/${memory.id}/retraction`);
+    const run = () => stopMemory(memory.id);
     if (await change(run, "Mitro does not use this now", () => void restore(memory)))
       focusOn(beside);
   }
@@ -256,12 +257,10 @@ export function MemoryCenter({ about }: { about: string }) {
         action="Delete page"
         onClose={() => setDeleting(null)}
         onDelete={async () => {
-          const { id, status } = deleting!;
+          const memory = deleting!;
           setDeleting(null);
-          const beside = besideOf(id);
-          // In use: a version that Mitro put in its place a moment ago has to go too.
-          const path = `/memories/${id}${status === "active" ? "?in_use=true" : ""}`;
-          if (await change(() => send("DELETE", path), "Deleted the page")) focusOn(beside);
+          const beside = besideOf(memory.id);
+          if (await change(() => deleteMemory(memory), "Deleted the page")) focusOn(beside);
         }}
       >
         This deletes what Mitro remembers here, and its earlier versions. The question or note
@@ -452,7 +451,9 @@ function JournalPage({
               </li>
             )}
             {memory.evidence.map((event) => (
-              <Proof key={event.event_id} event={event} />
+              <li key={event.event_id}>
+                <Proof event={event} />
+              </li>
             ))}
             {memory.supersedes_id && (
               <li className="text-small">
@@ -486,38 +487,6 @@ function Act({
     >
       {children}
     </button>
-  );
-}
-
-/** The reader's own words, and the words of the book that they are about. */
-function Proof({ event }: { event: Evidence }) {
-  const place = [event.book_title, event.chapter_title].filter(Boolean).join(", ");
-  return (
-    <li>
-      <p className="text-soft text-small">
-        {whatYouDid(event)}, {date.format(new Date(event.created_at))}
-      </p>
-      {event.words && (
-        <p lang={languageOf(event.words)} className="mt-1 break-words">
-          {event.words}
-        </p>
-      )}
-      {event.about && (
-        <p lang="en" className="font-book mt-2 text-lg">
-          <mark className="mark">{event.about}</mark>
-        </p>
-      )}
-      {place && event.book_id && (
-        <p className="text-small mt-2">
-          <Link
-            href={`/read/${event.book_id}${event.seq ? `?at=${event.seq}` : ""}`}
-            className="link"
-          >
-            {place}
-          </Link>
-        </p>
-      )}
-    </li>
   );
 }
 

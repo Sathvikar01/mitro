@@ -1,0 +1,357 @@
+"use client";
+
+import Link from "next/link";
+import { useRef, useState } from "react";
+import { toast } from "sonner";
+import useSWR, { useSWRConfig } from "swr";
+
+import { ConfirmDelete } from "@/components/confirm-delete";
+import { CorrectMemory } from "@/components/correct-memory";
+import { Loading, Problem } from "@/components/loading";
+import { Proof } from "@/components/proof";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { ApiError, messageOf, send } from "@/lib/api";
+import { focusOn } from "@/lib/focus";
+import { languageOf } from "@/lib/languages";
+import { correctMemory, deleteMemory, restoreMemory, stopMemory } from "@/lib/memory-actions";
+import type { Evidence, Language, Memory, UsedMemory } from "@/lib/types";
+
+type Change = { used: UsedMemory } & (
+  { what: "corrected"; into: string } | { what: "stopped" | "deleted" }
+);
+/** The lists on the page that can hold the old memory. The dialog asks for its own memory itself. */
+const OLD = /^\/(memories(\?|\/books)|companion|books\/[^/]+\/questions)/;
+const idOf = (used: UsedMemory) => used.memory_id ?? used.event_id;
+
+/**
+ * What Mitro knows from the reader, apart from the book and from its own words. Each of them opens,
+ * and the reader can change it without leaving the page.
+ */
+export function FromMemory({
+  memories,
+  language,
+  onChanged,
+}: {
+  memories: UsedMemory[];
+  language: Language;
+  /** Other answers on the page can show the same memory. */
+  onChanged?: () => void;
+}) {
+  const { mutate } = useSWRConfig();
+  const [open, setOpen] = useState<UsedMemory | null>(null);
+  // The server leaves a memory out of the answer after a change. The reader still sees what it was.
+  const [changes, setChanges] = useState<Change[]>([]);
+  const list = useRef<HTMLUListElement>(null);
+  const changed = new Map(changes.map((change) => [idOf(change.used), change]));
+  const all = [
+    ...memories,
+    ...changes.map(({ used }) => used).filter((u) => !memories.some((m) => idOf(m) === idOf(u))),
+  ];
+  const notes = all.filter((memory) => memory.note);
+  const wishes = all.filter((memory) => !memory.note && memory.kind === "preference");
+  if (!notes.length && !wishes.length) return null;
+
+  function refresh() {
+    void mutate((key) => typeof key === "string" && OLD.test(key));
+    onChanged?.();
+  }
+  /** The entry keeps the focus, also when its link became a sentence. */
+  const back = (id: string) =>
+    requestAnimationFrame(() =>
+      focusOn(list.current?.querySelector<HTMLElement>(`[data-used="${id}"]`)),
+    );
+  function done(change: Change) {
+    setChanges((now) => [...now.filter((c) => idOf(c.used) !== idOf(change.used)), change]);
+    setOpen(null);
+    back(idOf(change.used));
+    refresh();
+  }
+  async function undo(used: UsedMemory) {
+    try {
+      await restoreMemory(idOf(used));
+    } catch (error) {
+      toast.error(messageOf(error));
+      return;
+    }
+    setChanges((now) => now.filter((change) => change.used !== used));
+    back(idOf(used));
+    refresh();
+  }
+
+  return (
+    <div className="mt-6">
+      <h3 className="text-soft text-small">
+        {notes.length > 0 ? "From your earlier reading" : "The way you asked for"}
+      </h3>
+      <ul ref={list} className="mt-1 space-y-2">
+        {[...notes, ...wishes].map((used) => {
+          const id = idOf(used);
+          const change = changed.get(id);
+          return (
+            <li key={id}>
+              {change ? (
+                <p data-used={id} className="text-soft outline-none">
+                  {change.what === "corrected" && (
+                    <>
+                      You corrected this. Mitro uses{" "}
+                      <Link href={`/memory#${change.into}`} className="link">
+                        your version
+                      </Link>{" "}
+                      from now on.
+                    </>
+                  )}
+                  {change.what === "stopped" && (
+                    <>
+                      Mitro does not use this now.{" "}
+                      <button type="button" className="link tap" onClick={() => void undo(used)}>
+                        Undo
+                      </button>
+                    </>
+                  )}
+                  {change.what === "deleted" && "You deleted this."}
+                </p>
+              ) : (
+                <button
+                  type="button"
+                  data-used={id}
+                  aria-haspopup="dialog"
+                  lang={used.note ? language : languageOf(used.text)}
+                  className="link text-left"
+                  onClick={() => setOpen(used)}
+                >
+                  {used.note ?? `You asked: ${used.text}`}
+                </button>
+              )}
+              {used.memory_id === null && !change && (
+                <p className="text-soft text-small">
+                  {[
+                    new Date(used.created_at).toLocaleDateString("en-IN", {
+                      day: "numeric",
+                      month: "long",
+                    }),
+                    used.chapter_title,
+                  ]
+                    .filter(Boolean)
+                    .join(", ")}
+                </p>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      {open &&
+        (open.memory_id === null ? (
+          <OwnWords
+            key={open.event_id}
+            used={open}
+            onClose={() => setOpen(null)}
+            onDeleted={() => done({ used: open, what: "deleted" })}
+          />
+        ) : (
+          <MemoryDetails
+            key={open.memory_id}
+            id={open.memory_id}
+            onClose={() => setOpen(null)}
+            onCorrected={(into) => done({ used: open, what: "corrected", into })}
+            onStopped={() => done({ used: open, what: "stopped" })}
+            onDeleted={() => done({ used: open, what: "deleted" })}
+          />
+        ))}
+    </div>
+  );
+}
+
+/** One memory with its proof, and the same actions as in the Journal. */
+function MemoryDetails({
+  id,
+  onClose,
+  onCorrected,
+  onStopped,
+  onDeleted,
+}: {
+  id: string;
+  onClose: () => void;
+  onCorrected: (into: string) => void;
+  onStopped: () => void;
+  onDeleted: () => void;
+}) {
+  const { data: memory, error, mutate } = useSWR<Memory>(`/memories/${id}`);
+  const [step, setStep] = useState<"look" | "correct" | "delete">("look");
+  const [busy, setBusy] = useState(false);
+
+  async function run(action: () => Promise<unknown>, then: () => void) {
+    setBusy(true);
+    try {
+      await action();
+      then();
+    } catch (problem) {
+      toast.error(messageOf(problem));
+      setBusy(false);
+      setStep("look");
+      void mutate(); // Another window can have changed it.
+    }
+  }
+
+  if (memory && step === "correct")
+    return (
+      <CorrectMemory
+        memory={memory}
+        onClose={() => setStep("look")}
+        onSave={async (text, key) => {
+          try {
+            const made = await correctMemory(id, text, key);
+            onCorrected(made);
+            return made;
+          } catch (problem) {
+            toast.error(messageOf(problem));
+            return null;
+          }
+        }}
+      />
+    );
+  if (memory && step === "delete")
+    return (
+      <ConfirmDelete
+        open
+        title="Delete this page?"
+        keep="Keep page"
+        action="Delete page"
+        onClose={() => setStep("look")}
+        onDelete={() => void run(() => deleteMemory(memory), onDeleted)}
+      >
+        This deletes what Mitro remembers here, and its earlier versions. The question or note
+        behind it stays in History, and Mitro does not learn from it again. You cannot undo it.
+      </ConfirmDelete>
+    );
+  const gone = error instanceof ApiError && error.status === 404;
+  return (
+    <Dialog open onOpenChange={(next) => !next && !busy && onClose()}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>What Mitro used</DialogTitle>
+          <DialogDescription>
+            {gone
+              ? "This page was deleted, so Mitro no longer has it."
+              : "This answer used what you said before."}
+          </DialogDescription>
+        </DialogHeader>
+        {!memory && !error && <Loading label="Opening this page" />}
+        {error && !gone && <Problem message={messageOf(error)} onRetry={() => void mutate()} />}
+        {memory && (
+          <ul className="space-y-5">
+            <li>
+              <p className="text-soft text-small">What Mitro understood. It can be wrong.</p>
+              <p lang={languageOf(memory.text)} className="mt-1 break-words">
+                {memory.text}
+              </p>
+            </li>
+            {memory.evidence.map((event) => (
+              <li key={event.event_id}>
+                <Proof event={event} onPlace={onClose} />
+              </li>
+            ))}
+          </ul>
+        )}
+        {memory && memory.status !== "active" && (
+          <p className="text-soft">Mitro does not use this now.</p>
+        )}
+        {memory?.status === "active" && (
+          <div>
+            <div className="flex flex-wrap gap-3">
+              <Button onClick={() => setStep("correct")} disabled={busy}>
+                Correct this
+              </Button>
+              <Button
+                variant="outline"
+                disabled={busy}
+                onClick={() => void run(() => stopMemory(id), onStopped)}
+              >
+                Stop using
+              </Button>
+              <Button variant="outline" disabled={busy} onClick={() => setStep("delete")}>
+                Delete
+              </Button>
+            </div>
+            <p className="text-soft text-small mt-3 text-pretty">
+              “Stop using” keeps the page in your journal, and answers do not use it. The answer
+              here does not change.
+            </p>
+          </div>
+        )}
+        <DialogFooter>
+          <DialogClose render={<Button variant="quiet" />}>Close</DialogClose>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** Words of the reader that are no memory. They live in History, so only a deletion fits them. */
+function OwnWords({
+  used,
+  onClose,
+  onDeleted,
+}: {
+  used: UsedMemory & { memory_id: null };
+  onClose: () => void;
+  onDeleted: () => void;
+}) {
+  const [sure, setSure] = useState(false);
+  const event: Evidence = { ...used, words: used.text };
+  // A highlight and its note live in the book, and a correction in the Journal.
+  const alone = ["QUESTION_ASKED", "REFLECTION_RECORDED", "PREFERENCE_STATED"].includes(used.type);
+  if (sure)
+    return (
+      <ConfirmDelete
+        open
+        title="Delete these words?"
+        keep="Keep them"
+        action="Delete them"
+        onClose={() => setSure(false)}
+        onDelete={async () => {
+          try {
+            await send("DELETE", `/events/${used.event_id}`);
+            onDeleted();
+          } catch (problem) {
+            toast.error(messageOf(problem));
+            setSure(false);
+          }
+        }}
+      >
+        This deletes what you {used.type === "QUESTION_ASKED" ? "asked, with its answer," : "wrote"}{" "}
+        from History, and what Mitro remembers from it. You cannot undo it.
+      </ConfirmDelete>
+    );
+  return (
+    <Dialog open onOpenChange={(next) => !next && onClose()}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Your own words</DialogTitle>
+          <DialogDescription>
+            They are in your History, as you wrote them. Mitro made no memory from them.
+          </DialogDescription>
+        </DialogHeader>
+        <div>
+          <Proof event={event} onPlace={onClose} />
+        </div>
+        <DialogFooter>
+          <DialogClose render={<Button variant="quiet" />}>Close</DialogClose>
+          {alone && (
+            <Button variant="outline" onClick={() => setSure(true)}>
+              Delete from History
+            </Button>
+          )}
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}

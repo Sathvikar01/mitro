@@ -4,13 +4,14 @@ import Link from "next/link";
 import { type CSSProperties, useState } from "react";
 import { toast } from "sonner";
 
-import { CorrectMemory, correctMemory } from "@/components/correct-memory";
+import { CorrectMemory } from "@/components/correct-memory";
 import { LoadingIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { VoicePlayer } from "@/components/voice/player";
 import { get, getAudio } from "@/lib/api";
 import { type BriefingWords, briefingWords, problemIn } from "@/lib/briefing-words";
 import { languageOf } from "@/lib/languages";
+import { correctMemory } from "@/lib/memory-actions";
 import { inMarks, placeIn } from "@/lib/today";
 import type { Briefing, BriefingPart, Memory } from "@/lib/types";
 

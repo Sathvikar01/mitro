@@ -116,6 +116,9 @@ function answer(reader, book, asked) {
     ? source.content.slice(first.start_offset, first.end_offset)
     : source.content.split(/(?<=[.!?;])\s/)[0].slice(0, 160);
   const own = /did I|compare/.test(question) ? reader.reflections[0] : null;
+  const known = /meeting/.test(question)
+    ? reader.memories.find((m) => m.status === "active" && m.kind === "semantic")
+    : null;
   const status = own
     ? "from_memory"
     : /how does it end/i.test(question)
@@ -137,13 +140,27 @@ function answer(reader, book, asked) {
             memory_id: null,
             kind: "own_words",
             event_id: own.event_id,
+            type: "REFLECTION_RECORDED",
             created_at: own.created_at,
+            about: null,
+            book_id: book.id,
+            book_title: book.title,
+            seq: null,
             chapter_title: chapter.title,
             text: own.payload.text,
             note: `You wrote: “${own.payload.text}”`,
           },
         ]
-      : [],
+      : known
+        ? [
+            {
+              memory_id: known.id,
+              kind: known.kind,
+              text: known.text,
+              note: `You noted: “${known.evidence.at(-1).words}”`,
+            },
+          ]
+        : [],
   };
   const { question_event_id, explanation_event_id, memories, ...explanation } = made;
   reader.questions.unshift({
@@ -362,7 +379,11 @@ const API = {
       (c) => c.ordinal === Number(query.get("chapter")),
     );
     const here = new Set(chapter?.passages.map((p) => p.id));
-    return reader.questions.filter((q) => here.has(q.explanation?.citations[0]?.passage_id));
+    const inUse = ({ memory_id }) =>
+      !memory_id || reader.memories.some((m) => m.id === memory_id && m.status === "active");
+    return reader.questions
+      .filter((q) => here.has(q.explanation?.citations[0]?.passage_id))
+      .map((q) => ({ ...q, memories: q.memories.filter(inUse) }));
   },
   "DELETE /history": (reader) => {
     for (const name of ["sessions", "questions", "reflections", "preferences", "highlights"])

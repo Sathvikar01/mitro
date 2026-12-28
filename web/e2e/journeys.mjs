@@ -1154,6 +1154,81 @@ const groups = [
       await fits(page);
     });
   }),
+  ...[
+    ["wide", WIDE],
+    ["phone", PHONE],
+  ].map(([screen, use]) =>
+    group(`memory in an answer ${screen}`, use, async ({ page, step }) => {
+      const panel = panelOf(page);
+      const ask = async (words) => {
+        if (use === PHONE) {
+          await page.evaluate(() => window.scrollBy(0, -60)); // The button comes with the way back.
+          await button(page, "Ask").click();
+        } else await page.getByRole("banner").getByRole("button", { name: "Ask" }).click();
+        await panel.getByRole("textbox", { name: "Your question" }).fill(words);
+        await panel.getByRole("button", { name: "Ask", exact: true }).click();
+      };
+      const again = () => button(panel, "Close").click();
+      const details = page.getByRole("dialog", { name: "What Mitro used" });
+      const noted = panel.getByRole("button", { name: /^You noted:/ });
+      const top = () => page.evaluate(() => window.scrollY);
+      await step("opens with its proof, and gives the focus and the place back", async () => {
+        await signIn(page, "reader", ALICE);
+        await opened(page);
+        await ask("Does Alice argue before a meeting?");
+        await noted.click(); // The click itself can bring the link into view.
+        await details.getByText("What Mitro understood. It can be wrong.").waitFor();
+        const before = await top();
+        await details.getByText("I argue with myself like Alice does").waitFor();
+        await details.getByRole("link", { name: /The Pool of Tears|Down the Rabbit/ }).waitFor();
+        await fits(page, "the memory");
+        await page.keyboard.press("Escape");
+        await details.waitFor({ state: "detached" });
+        await noted.and(page.locator(":focus")).waitFor();
+        const after = await top();
+        expect(after === before, `the page moved from ${before} to ${after}`);
+      });
+      await step("stops being used, and comes back", async () => {
+        await noted.click();
+        await button(details, "Stop using").click();
+        const line = panel.getByText("Mitro does not use this now.");
+        await line.and(page.locator(":focus")).waitFor();
+        await button(panel, "Undo").click();
+        await noted.and(page.locator(":focus")).waitFor();
+      });
+      await step("is corrected, and the next answer has the new words", async () => {
+        await noted.click();
+        await button(details, "Correct this").click();
+        await page.getByLabel("What Mitro remembers").fill("I argue only when I am tired.");
+        await button(page, "Save my version").click();
+        await panel.getByText("You corrected this.").and(page.locator(":focus")).waitFor();
+        await again();
+        await ask("Did Alice argue at the meeting?");
+        await panel.getByRole("button", { name: /only when I am tired/ }).waitFor();
+      });
+      await step("is deleted after a second question", async () => {
+        await panel.getByRole("button", { name: /only when I am tired/ }).click();
+        await button(details, "Delete").click();
+        await button(page, "Keep page").click();
+        await button(details, "Delete").click();
+        await button(page, "Delete page").click();
+        await panel.getByText("You deleted this.").and(page.locator(":focus")).waitFor();
+      });
+      await step("the reader's own words open too, with what fits them", async () => {
+        await state(page, [thought("The pool is made of worries.")], FIRST_PAGE);
+        await again();
+        await ask("What did I say before?");
+        await panel.getByRole("button", { name: /^You wrote:/ }).click();
+        const own = page.getByRole("dialog", { name: "Your own words" });
+        await own.getByText("The pool is made of worries.").waitFor();
+        expect(!(await button(own, "Stop using").count()), "words cannot be stopped");
+        await button(own, "Delete from History").click();
+        await button(page, "Delete them").click();
+        await panel.getByText("You deleted this.").and(page.locator(":focus")).waitFor();
+        await fits(page);
+      });
+    }),
+  ),
   group("phone journal", PHONE, async ({ page, step }) => {
     await step("a new reader sees why the journal of the book is empty", async () => {
       await signIn(page, "new", ALICE);
