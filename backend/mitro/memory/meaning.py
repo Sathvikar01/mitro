@@ -12,7 +12,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Literal
 
-from mitro.ai.prompts import MEANING_CHECK_PROMPT
+from mitro.ai.prompts import MEANING_CHECK_PROMPT, TAKE_BACK_PROMPT
 from mitro.ai.sarvam import CallLog, SarvamClient
 from mitro.ai.verdicts import ask
 
@@ -47,6 +47,30 @@ async def check(sarvam: SarvamClient, log: CallLog, claims: Sequence[Claim]) -> 
     return [said.get(verdict, "unclear") for verdict in verdicts]
 
 
+async def taken_back(
+    sarvam: SarvamClient, log: CallLog, asked: Sequence[tuple[str, str]]
+) -> list[bool]:
+    """For each memory and later words: whether the words take it back. Only a clear yes counts."""
+    if not asked:
+        return []
+    items = [
+        f'<item ref="D{number}">\n<note>The reader: {_inert(memory)}</note>\n'
+        f"<words>{_inert(words[:MAX_WORDS])}</words>\n</item>"
+        for number, (memory, words) in enumerate(asked, start=1)
+    ]
+    verdicts = await ask(
+        sarvam,
+        log,
+        prompt=TAKE_BACK_PROMPT,
+        items="\n\n".join(items),
+        letter="D",
+        count=len(asked),
+        words=("BACK", "KEEPS", "OTHER"),
+        max_tokens=MAX_OUTPUT_TOKENS,
+    )
+    return [verdict == "BACK" for verdict in verdicts]
+
+
 def _item(number: int, claim: Claim) -> str:
     lines = [f'<item ref="D{number}">']
     for words, about in claim.sources:
@@ -64,5 +88,5 @@ def _item(number: int, claim: Claim) -> str:
 
 def _inert(text: str) -> str:
     """Stop the words of the reader and the book from closing or opening our own tags."""
-    tags = r"<(?=/?(?:item|words|about|before|sentence)\b)"
+    tags = r"<(?=/?(?:item|note|words|about|before|sentence)\b)"
     return re.sub(tags, "(", " ".join(text.split()), flags=re.IGNORECASE)

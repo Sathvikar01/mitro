@@ -787,6 +787,16 @@ def test_the_reader_can_take_a_memory_back_in_a_reflection(
     assert texts(reader, "retracted") == ["Sees the lamp as a promise."]
 
 
+def test_a_memory_is_not_taken_back_with_words_about_something_else(
+    reader: Reader, sarvam: FakeSarvam, book: str, remembered: dict[str, Any], sql: Any
+) -> None:
+    sarvam.chat = ["ACTION: RETRACT M1\nQUOTE E1: The street is too quiet\nEND"]
+    sarvam.back = "D1 | the lamp | the street | nothing | OTHER"
+    read_session(reader, book, "The street is too quiet.")
+    assert texts(reader) == ["Sees the lamp as a promise."]
+    assert reasons(sql, reader) == ["not_taken_back"]
+
+
 def test_a_typed_preference_is_kept_word_for_word(
     reader: Reader, sarvam: FakeSarvam, sql: Any
 ) -> None:

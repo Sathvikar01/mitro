@@ -4,6 +4,7 @@
     python -m scripts.checks_eval meaning sealed out.json 3  # once, after the last change
     python -m scripts.checks_eval repeat dev out.json        # does a thought find its memory?
     python -m scripts.checks_eval repeat heldout out.json 3
+    python -m scripts.checks_eval back dev out.json 3        # does the reader take it back?
     python -m scripts.checks_eval claims dev out.json        # do the passages show each sentence?
     python -m scripts.checks_eval claims heldout out.json 3
 
@@ -107,6 +108,27 @@ async def run_repeat(
     ]
 
 
+async def run_back(
+    sarvam: SarvamClient, log: CallLog, cases: list[dict[str, Any]]
+) -> list[dict[str, Any]]:
+    """Whether the later words of the reader take a memory away."""
+    said = await meaning.taken_back(sarvam, log, [(c["memory"], c["words"]) for c in cases])
+    return [
+        {"said": back, "wrong": back != (c["right"] == "back")}
+        for c, back in zip(cases, said, strict=True)
+    ]
+
+
+def score_back(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    stays = [r for r in rows if r["right"] != "back"]
+    goes = [r for r in rows if r["right"] == "back"]
+    return {
+        "wrongly_taken_away": f"{sum(r['wrong'] for r in stays)}/{len(stays)}",
+        "wrongly_kept": f"{sum(r['wrong'] for r in goes)}/{len(goes)}",
+        "wrong": [f"{r['id']}:{r['right']}" for r in rows if r["wrong"]],
+    }
+
+
 def score_repeat(rows: list[dict[str, Any]]) -> dict[str, Any]:
     """`dream_v2` wrote nothing for a repeated thought, so it had no second source."""
     again = [r for r in rows if r["right"] == "same"]
@@ -150,6 +172,7 @@ def score_claims(rows: list[dict[str, Any]]) -> dict[str, Any]:
 RUN = {
     "meaning": (run_meaning, score_meaning, 3, 1),
     "repeat": (run_repeat, score_repeat, 1, 2),
+    "back": (run_back, score_back, 2, 1),
     "claims": (run_claims, score_claims, 1, 1),
 }
 

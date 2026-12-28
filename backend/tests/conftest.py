@@ -28,6 +28,7 @@ from mitro.ai.prompts import (
     MEMORY_ANSWER_PROMPT,
     NOTE_CHECK_PROMPT,
     OWN_WORDS_PROMPT,
+    TAKE_BACK_PROMPT,
     load,
 )
 from mitro.ai.sarvam import CallLog, SarvamClient
@@ -175,7 +176,8 @@ class FakeSarvam:
         self.claims: str | httpx.Response | None = None
         # The reply of the check of new memories. None: each one says what the reader said, and an
         # older one that a new version replaces does not.
-        self.meaning: str | httpx.Response | None = None
+        self.back: str | None = None
+        self.meaning: str | httpx.Response | Callable[[str], str] | None = None
         self.fail: dict[str, httpx.Response | Exception] = {}
         self.transcript = "ಮೀರಾ ದೀಪವನ್ನು ಏಕೆ ತಂದಳು?"
         self.transcript_language = "kn-IN"
@@ -210,6 +212,10 @@ class FakeSarvam:
                     for ref, text in found
                 )
                 reply = self.claims if isinstance(self.claims, httpx.Response) else verdicts
+            elif _is(body, TAKE_BACK_PROMPT):
+                shown = re.findall(r'<item ref="(D\d+)">', body["messages"][1]["content"])
+                verdicts = "\n".join(f"{ref} | a | a | b | BACK" for ref in shown)
+                reply = verdicts if self.back is None else self.back
             elif _is(body, MEANING_CHECK_PROMPT):
                 verdicts = _fair(body["messages"][1]["content"])
                 reply = verdicts if self.meaning is None else self.meaning
@@ -250,7 +256,13 @@ class FakeSarvam:
     @property
     def prompts(self) -> list[str]:
         calls = self.calls("/v2/chat/completions")
-        others = (NOTE_CHECK_PROMPT, OWN_WORDS_PROMPT, MEANING_CHECK_PROMPT, CLAIM_CHECK_PROMPT)
+        others = (
+            NOTE_CHECK_PROMPT,
+            OWN_WORDS_PROMPT,
+            MEANING_CHECK_PROMPT,
+            TAKE_BACK_PROMPT,
+            CLAIM_CHECK_PROMPT,
+        )
         return [c["messages"][1]["content"] for c in calls if not any(_is(c, p) for p in others)]
 
     @property

@@ -426,8 +426,19 @@ async def _only_fair(
     for place, (_, n) in enumerate(links):
         if again[2 * place : 2 * place + 2] != ["fair", "fair"]:
             verdicts[n] = "changed"
+    # The model sometimes takes a memory back with words about something else.
+    backs = [
+        (i, draft.target.text, " ".join(e.words for e in draft.evidence))
+        for i, (_, draft) in enumerate(drafts)
+        if draft.action == "retract" and draft.kind != "preference" and draft.target
+    ]
+    answers = await meaning.taken_back(sarvam, log, [(text, words) for _, text, words in backs])
+    kept = {i for (i, _, _), back in zip(backs, answers, strict=True) if not back}
     fair = []
     for i, (proposal, draft) in enumerate(drafts):
+        if i in kept:
+            rejected.append((proposal, "not_taken_back"))
+            continue
         own, older = asked.get(i, (None, None))
         if older is not None and verdicts[older] == "fair":
             fair.append((proposal, replace(draft, action="same")))
