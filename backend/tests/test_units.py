@@ -9,6 +9,7 @@ from mitro.ai.prompts import PROMPT_DIR, TASKS, answer_system_prompt
 from mitro.ai.retrieval import is_english
 from mitro.ai.routing import choose_route
 from mitro.ai.validation import (
+    NOT_IN_TEXT_ANSWER,
     InvalidAnswer,
     check_answer,
     latin_names,
@@ -205,7 +206,7 @@ def test_live_reply_shapes_keep_a_real_quote(tail: str) -> None:
 @pytest.mark.parametrize("tail", ["END", "END\nCITATIONS:\nNAMES: Alice\nEND", "NAMES:\nEND"])
 def test_a_reply_without_an_answer_needs_no_citations(tail: str) -> None:
     raw = f"STATUS: not_in_text\nANSWER: The passages do not say it.\n{tail}"
-    assert check_answer(raw, {"P1": SOURCE}, "en").answer == "The passages do not say it."
+    assert check_answer(raw, {"P1": SOURCE}, "en").answer == NOT_IN_TEXT_ANSWER["en"]
 
 
 @pytest.mark.parametrize("route", ["explain_selection", "translate_selection", "ask_book"])

@@ -116,6 +116,8 @@ have read up to here".
 3. The prompt forbids remembered knowledge and hints.
 4. Every quote must exist in a permitted passage.
 5. A name that the book uses only later stops the answer. One correction follows, then an error.
+6. When the permitted passages do not contain the answer, a fixed sentence says so. No word of the
+   model is shown, because no quote proves it. An older saved answer is shown in the same way.
 
 These steps make spoilers rare. They do not make them impossible: the model has read famous books,
 and a spoiler without a new name passes step 5.

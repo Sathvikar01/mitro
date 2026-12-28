@@ -71,7 +71,7 @@ answers. A `read` step of more than 120 passages counts as a jump.
   searches the part of the book that was read.
 - The answer has a `status`, the text, and citations with the passage and the place of each quote.
 - Status `not_in_text` means that the permitted passages do not contain the answer. Status
-  `declined_spoiler` means that the question asks about later parts.
+  `declined_spoiler` means that the question asks about later parts. The text of both is fixed.
 - The same `idempotency_key` returns the first answer again and does not pay twice.
 
 Limits: 30 model calls a minute and 400 a day for each reader, and ₹200 a day for the project.

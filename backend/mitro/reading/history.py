@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 from uuid import UUID
 
+from mitro.ai.validation import saved_answer
 from mitro.db import Connection
 from mitro.errors import not_found
 from mitro.memory import own_words
@@ -58,6 +59,8 @@ async def get_history(conn: Connection, reader_id: UUID) -> dict[str, Any]:
         {q["explanation_event_id"]: q["explanation"] for q in questions if q["explanation"]},
     )
     for q in questions:
+        if q["explanation"]:
+            q["explanation"]["answer"] = saved_answer(q["explanation"])
         q["memories"] += own.get(q["explanation_event_id"], [])
     reflections = await rows(
         """

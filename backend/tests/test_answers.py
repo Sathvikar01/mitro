@@ -16,6 +16,7 @@ from conftest import STORY, FakeSarvam, Reader, reply
 
 from mitro.ai import answers, retrieval
 from mitro.ai.sarvam import CallLog, SarvamClient, SarvamError
+from mitro.ai.validation import NOT_IN_TEXT_ANSWER
 from mitro.config import Settings
 from mitro.languages import CODES
 
@@ -143,6 +144,43 @@ def test_jumping_ahead_does_not_widen_the_context(reader: Reader, sarvam: FakeSa
 
 
 AHEAD = STORY.replace("At the river gate", "She opened the door. At the river gate")
+
+
+@pytest.mark.parametrize(
+    ("language", "told"),
+    [
+        ("en", "It is not stated here, but she dies in the final chapter."),
+        ("en", "Not yet, but Basava probably wrote it."),
+        ("kn", "ಇಲ್ಲಿ ಹೇಳಿಲ್ಲ, ಆದರೆ ಕೊನೆಯ ಅಧ್ಯಾಯದಲ್ಲಿ ಅವಳು ಸಾಯುತ್ತಾಳೆ."),
+        ("hi", "यहाँ नहीं लिखा, पर आखिरी अध्याय में वह मर जाती है।"),
+        ("ta", "Wrong language, and she dies."),
+        ("en", ""),
+    ],
+)
+def test_a_missing_answer_tells_nothing_of_the_plot(
+    reader: Reader, sarvam: FakeSarvam, sql: Any, language: str, told: str
+) -> None:
+    book = reader.import_story()
+    reader.read_to(book, "brass lamp")
+    sarvam.chat = [reply(told, status="not_in_text", names="Basava")]
+    body = {"answer_language": language, "idempotency_key": "missing-key-1"}
+    answer = reader.ask(book, "What was she carrying?", **body).json()
+    assert (answer["status"], answer["citations"]) == ("not_in_text", [])
+    assert answer["answer"] == NOT_IN_TEXT_ANSWER[language]
+    # An answer that was saved before this rule has the words of the model.
+    sql(
+        "alter table reader_events disable trigger user;"
+        " update reader_events set payload = payload || jsonb_build_object('answer',"
+        f" 'She dies.') where event_id = '{answer['explanation_event_id']}';"
+        " alter table reader_events enable trigger user"
+    )
+    again = reader.ask(book, "What was she carrying?", **body).json()
+    entry = reader.ok("GET", "/history")["questions"][0]["explanation"]
+    assert reader.request(
+        "POST", f"/explanations/{answer['explanation_event_id']}/audio"
+    ).is_success
+    spoken = sarvam.calls("/text-to-speech")[-1]["text"]
+    assert {again["answer"], entry["answer"], spoken} == {NOT_IN_TEXT_ANSWER[language]}
 
 
 @pytest.mark.parametrize("preset", [None, "explain", "translate"])
@@ -692,7 +730,7 @@ def test_a_checked_answer_stays_when_the_wider_search_fails(
     sarvam.chat = [reply("ಇಲ್ಲಿ ಇದು ಇಲ್ಲ.", status="not_in_text"), down, down]
     answer = reader.ask(book, "ಮಾವು ಎಲ್ಲಿಗೆ?", selections=[select(first, "brass lamp")])
     assert answer.status_code == 200, answer.text
-    assert (answer.json()["status"], answer.json()["answer"]) == ("not_in_text", "ಇಲ್ಲಿ ಇದು ಇಲ್ಲ.")
+    assert answer.json()["status"] == "not_in_text"
 
 
 def test_no_call_starts_after_the_time_of_the_request(

@@ -11,7 +11,7 @@ import unicodedata
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from difflib import SequenceMatcher
-from typing import Literal
+from typing import Any, Literal
 
 from mitro.languages import LANGUAGES, texts
 
@@ -61,8 +61,10 @@ APOSTROPHES = "['’‘ʼ]"  # A book prints one of these, and a keyboard writes
 _FOLD = str.maketrans({"“": '"', "”": '"', "„": '"', "‘": "'", "’": "'", "—": "-", "–": "-"})
 
 
+NOTHING_READ_ANSWER = texts("nothing_read")
 NOTHING_KEPT_ANSWER = texts("nothing_kept")
 FROM_MEMORY_ANSWER = texts("from_memory")
+NOT_IN_TEXT_ANSWER = texts("not_in_text")
 
 
 class InvalidAnswer(ValueError):
@@ -112,6 +114,12 @@ def check_answer(
     if status == "from_memory":
         return CheckedAnswer("from_memory", FROM_MEMORY_ANSWER[language], [], names, fits)
     answer = re.sub(r"[ \t]+", " ", sections["ANSWER"]).strip()
+    # In a line of the book, "you said" is a character who speaks to another one.
+    own = "" if translation else _without_quotations(answer, sources)
+    claims = _INVENTED_PAST.search(own) or (memories and _ABOUT_READER.search(own))
+    if status == "not_in_text" and not claims:
+        # Nothing proves the words of such a reply: "it is not stated, but she dies at the end".
+        return CheckedAnswer(status, NOT_IN_TEXT_ANSWER[language], [], [], fits)
     if status not in _STATUSES or not answer:
         raise InvalidAnswer("The reply did not follow the required layout.", "bad_layout")
     if len(answer) > MAX_ANSWER_CHARS:
@@ -124,9 +132,7 @@ def check_answer(
         raise InvalidAnswer(
             "The answer is not in the requested language and script.", "wrong_language"
         )
-    # In a line of the book, "you said" is a character who speaks to another one.
-    own = "" if translation else _without_quotations(answer, sources)
-    if _INVENTED_PAST.search(own) or (memories and _ABOUT_READER.search(own)):
+    if claims:
         raise InvalidAnswer(
             "ANSWER contains a claim about the reader. Write there only what the passages say.",
             "claim_about_reader",
@@ -138,6 +144,15 @@ def check_answer(
             "no_valid_citation",
         )
     return CheckedAnswer(status, answer, citations, names, fits)
+
+
+def saved_answer(payload: dict[str, Any]) -> str:
+    """The text of a saved answer. An older "not in the text" still holds the words of the model."""
+    language, answer = payload["answer_language"], payload["answer"]
+    fixed = (NOT_IN_TEXT_ANSWER, NOTHING_KEPT_ANSWER, NOTHING_READ_ANSWER)
+    if payload["status"] == "not_in_text" and answer not in [text[language] for text in fixed]:
+        return NOT_IN_TEXT_ANSWER[language]
+    return answer
 
 
 def _without_quotations(answer: str, sources: dict[str, str]) -> str:

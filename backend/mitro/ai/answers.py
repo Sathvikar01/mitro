@@ -31,12 +31,14 @@ from mitro.ai.sarvam import (
 from mitro.ai.validation import (
     FROM_MEMORY_ANSWER,
     NOTHING_KEPT_ANSWER,
+    NOTHING_READ_ANSWER,
     CheckedAnswer,
     InvalidAnswer,
     check_answer,
     latin_names,
     names_only_in,
     repeats_memory,
+    saved_answer,
 )
 from mitro.db import Connection, Database
 from mitro.errors import ApiError, not_found
@@ -63,8 +65,6 @@ BOOK_PART = (
     "Answer only the part about the book. The app shows the reader's earlier words next to it."
 )
 SPOILER_ANSWER = texts("spoiler")
-
-NOTHING_READ_ANSWER = texts("nothing_read")
 
 
 @dataclass(frozen=True, slots=True)
@@ -535,7 +535,7 @@ async def _generate(
             )
             if checked.status == "declined_spoiler":
                 return CheckedAnswer("declined_spoiler", SPOILER_ANSWER[language]), attempt
-            if checked.status == "from_memory":  # Its text is fixed, so there is nothing to check.
+            if checked.status in ("from_memory", "not_in_text"):  # Fixed texts need no check.
                 return checked, attempt
             if repeats_memory(checked.answer, own, " ".join([question.text, *sources.values()])):
                 raise InvalidAnswer(
@@ -657,8 +657,9 @@ def _response(
         "request_id": log.request_id,
         **{
             key: explanation["payload"][key]
-            for key in ("status", "kind", "answer", "answer_language", "citations", "attempts")
+            for key in ("status", "kind", "answer_language", "citations", "attempts")
         },
+        "answer": saved_answer(explanation["payload"]),
         "selection": question["payload"]["selection"],
         "memories": memories,
         "cost_inr": round(log.cost_inr, 5),
