@@ -14,11 +14,9 @@ that fits.
 
 ![The home page: the book you read, and the briefing of the day](docs/screenshots/today.png)
 
-![The reader](docs/screenshots/reader.png)
+![The reader: an answer stands in the margin beside the marked words](docs/screenshots/reader.png)
 
-![The journal of what Mitro remembers](docs/screenshots/journal.png)
-
-[The design and its reasons](docs/design/DESIGN.md)
+![The journal of what Mitro remembers, with the source of each entry](docs/screenshots/journal.png)
 
 ## Documents
 
@@ -29,18 +27,14 @@ that fits.
 | [Evaluation of phases 3 to 5](docs/evaluation-report.md) | Briefings, Kannada answers, spoilers, links: raw counts and failures |
 | [Phase 2.1 report](docs/phase-2-1-report.md) | Does memory harm answers? Cause, comparison, limits |
 | [Experiment log](docs/experiments.md) | What was tried, kept and rejected |
-| [Phase 2 report](docs/phase-2-report.md) | Memory: evaluation, live results, cost, defects, blockers |
-| [Phase 1 report](docs/phase-1-report.md) | Reading and questions: tests, live results, cost, latency, defects |
 | [Audit](docs/audit.md) | Mitro reuse, Sarvam facts, book rights, hackathon rules |
-| [Plan](docs/plan.md) | Implementation plan and acceptance criteria with their state |
-| [Architecture](docs/architecture.md) | Diagram, decisions, spoiler boundary, events |
+| [Architecture](docs/architecture.md) | Diagram, decisions, spoiler boundary, events, interface |
 | [API](docs/api.md), [Companion API](docs/companion-api.md) | Every endpoint |
 | [Prompt pack](backend/mitro/prompts/README.md) | Versioned prompts and their rules |
 | [Limitations](docs/limitations.md) | What does not work, or not well enough |
 | [Demo](docs/demo.md), [Submission drafts](docs/submission.md) | Walkthrough with a scripted reader, texts for the hackathon |
 | [Key rotation](docs/key-rotation.md) | How to replace the old Supabase keys |
 | [Privacy](docs/privacy.md) | What is stored, and what a correction or deletion does |
-| [Phase 2 readiness](docs/phase-2-readiness.md) | Written at the end of phase 1 |
 
 ## Structure
 

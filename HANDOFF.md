@@ -1,7 +1,7 @@
 # Handoff
 
 Read this page first. It tells you what the project is, where it stands, how to run it, and what to do
-next. State on 2026-12-27, after phase 9 (the redesign).
+next. State on 2026-12-28, after the second change of the design.
 
 ## In one minute
 
@@ -25,8 +25,8 @@ two books that you read.
 | Phase 6.1 closure: questions about own words | A router and the reader's exact words. [Report](docs/phase-6-1-closure-report.md) |
 | Phase 6.2: languages and streamed speech | **Not in `main`.** The language gate failed: 171 of 252, limit 179. See "Open work" |
 | Phase 6.3: a briefing that brings the reader back | Done and live. [Report](docs/reports/phase-6-3/README.md) |
-| Phase 7: run control of answers | In `main`. [Report](docs/phase-7-report.md) |
-| Phase 9: new design | In `main`. [Design](docs/design/DESIGN.md), [audit and speed](docs/design/audit.md) |
+| Phase 7: run control of answers | In `main`. [Decisions](docs/architecture.md#decisions) |
+| Phase 9: new design | In `main`. Changed again on 2026-12-28. [Interface](docs/architecture.md#interface) |
 | Messages that bring a reader back, and the story so far | Built with a mocked bot and a mocked model. [Which message comes when](docs/architecture.md#the-companion) |
 | Largest open point | No real person has used the app in a complete, agreed session |
 
@@ -38,10 +38,10 @@ the steps in [Before a merge](#before-a-merge).
 1. Open the live app and make an account.
 2. Open *Alice's Adventures in Wonderland*. Read a little, then select words and choose **Ask**.
 3. At the end of the chapter, write a thought in "What stays with you".
-4. Leave the book, then open **Journal**. Your thought is there. Click **Where this comes from**.
+4. Leave the book, then open **Journal**. Your thought is there. Choose **Source and changes**.
 5. Go back to the book and ask "What did I say about ...?". The answer shows your exact words.
-6. In the Journal, correct it. Ask again. The old version is not used.
-7. Open **Today**. **Listen** plays the briefing. Write "I only have ten minutes today".
+6. In the same place, choose **Correct**. Ask again. The old version is not used.
+7. Open **Today**. **Listen to your briefing** plays it. Write "I only have ten minutes today".
 
 These steps are for the new design. To see it without keys and without cost, run it with mocked data:
 `bash web/e2e/mock/start.sh`, then open http://127.0.0.1:3010 and sign in as `reader@example.test` with
@@ -52,12 +52,11 @@ the password `long-enough`.
 | Question | Document |
 | --- | --- |
 | How is it built, and why this way? | [docs/architecture.md](docs/architecture.md) |
-| What was measured in phase 2? What is weak? | [docs/phase-2-report.md](docs/phase-2-report.md) |
+| What was measured, and what is weak? | [docs/evaluation-report.md](docs/evaluation-report.md), [docs/experiments.md](docs/experiments.md) |
 | What can go wrong? | [docs/limitations.md](docs/limitations.md) |
 | What is stored about a reader, and what does a deletion do? | [docs/privacy.md](docs/privacy.md) |
 | Which requests does the API have? | [docs/api.md](docs/api.md) |
-| What are the rules of the design? | [docs/design/DESIGN.md](docs/design/DESIGN.md) |
-| What changed in the design, and how fast is it? | [docs/design/audit.md](docs/design/audit.md) |
+| What are the rules of the design? | [docs/architecture.md](docs/architecture.md#interface), and the comments in `web/app/globals.css` |
 | Which files are in the evaluation set? | [backend/evals/memory/README.md](backend/evals/memory/README.md) |
 
 ## Where the code is
@@ -120,7 +119,7 @@ of earlier sessions. It is off by default. It only stores suggestions, and no pa
    ```
 
    For a change in the web app, start `bash web/e2e/mock/start.sh`. Then run
-   `node web/e2e/journeys.mjs http://127.0.0.1:3010`: 203 steps, about two minutes, free. Run one browser
+   `node web/e2e/journeys.mjs http://127.0.0.1:3010`: 216 steps, about two minutes, free. Run one browser
    suite at a time.
 
 4. Open a pull request. GitHub runs the same checks.
@@ -150,7 +149,7 @@ These steps are still open for the state that is live now:
 2. Read some texts of "The story so far" in more than one language before readers see them. The prompt
    `recap_v1.md` has not run against a live model.
 3. Ask one question by voice in each of the eight languages that are new since 2026-12-28, and listen
-   to the answer. None of them has run against the live services. See
+   to the answer. Each one had only one live question, outside the app. See
    [Limitations](docs/limitations.md#languages).
 
 To go back to code from before the eight languages, run
@@ -169,7 +168,11 @@ The reports of phase 6.2 (#20) are merged into the branch of #19, not into `main
 
 Known limits of the new design:
 
-- Lighthouse on a phone is 82 to 93. The goal was 95. The computer has 100.
+- Lighthouse on a phone was 82 to 93, and the goal was 95. The computer had 100. This was before the
+  change of 2026-12-28, and it was not measured again.
+- The landing page shows one question with its answer and voice in ten languages (`ASKED` in
+  `web/components/example.tsx`). The answers and voices came from Mitro on 2026-12-28 and before. An AI
+  model wrote nine of the ten questions. A native reader must check the questions and the answers.
 - The app has no legal pages, only [docs/privacy.md](docs/privacy.md). The owner must supply the text.
 - A Kannada briefing still has some English labels.
 - Poems in the demo EPUB show as prose, because the backend joins their lines.
@@ -204,8 +207,10 @@ Do not break these. Tests guard most of them.
 
 First deploy the new state, see above. The other steps need a person. The code is ready for each of them.
 
-1. **Get real sessions.** Ask some people to read, and to agree in Settings. Then run
-   `uv run python -m scripts.real_history` in `backend/`. [Steps](docs/plan.md#how-to-meet-the-last-criterion)
+1. **Get real sessions.** A person makes an account, reads for some minutes, asks at least one question
+   by voice and closes the book. In Settings, under Privacy, the person agrees to "The Mitro team can use
+   my reading history". Then run `uv run python -m scripts.real_history` in `backend/`. The last line
+   must be 1 or more.
 2. **Let speakers of each language review** the fixed sentences in `backend/mitro/languages/`, the
    answers and the briefings. For Kannada and Hindi there are also test questions with a doubt, see
    [Limitations](docs/limitations.md#waiting-for-a-native-speaker).

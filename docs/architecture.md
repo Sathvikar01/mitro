@@ -264,8 +264,8 @@ that has the same words as an older one, or nearly the same vector, is linked wi
 
 A wish is copied from the event. The model only points to it. The database checks owner, evidence
 and status again, and only the role `memory_writer` can write. These rules prove where a memory
-comes from. They do not prove that its sentence is right, see the
-[evaluation](phase-2-report.md#frozen-evaluation).
+comes from. They do not prove that its sentence is right: in the frozen evaluation, a judge found 4 of
+65 memories without support ([data](reports/memory-eval-judge.json)).
 
 ### Which notes belong to a question
 

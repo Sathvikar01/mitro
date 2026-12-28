@@ -19,8 +19,10 @@
 
 Telugu, Tamil, Malayalam, Marathi, Bengali, Gujarati, Punjabi and Odia are new since 2026-12-28.
 
-- **No live call was made in the eight new languages.** The tests use mocked services. The quality of
-  the answers, the voices and the speech to text is not measured.
+- **The eight new languages had one live question each**, for the landing page, on 2026-12-28. The
+  answers were right, and speech to text heard 98 to 100% of the letters of each voice again. This was one
+  easy question, outside the app. The quality of the answers, the voices and the speech to text is not
+  measured.
 - **No native speaker has read their fixed sentences or their patterns.** An AI wrote them.
 - The Sarvam page of the chat model says "10 most-spoken Indian languages + English", and does not name
   them. The pages for translation, speech to text and voices name all 11.
@@ -61,6 +63,8 @@ Telugu, Tamil, Malayalam, Marathi, Bengali, Gujarati, Punjabi and Odia are new s
   account. Both are off by default, because the part is taken from the other readers.
 - A book that is imported when the daily amount is used up gets no vectors. Its search then uses only words.
 - A hold is an estimate. A call that costs more than its hold can pass the limit by that difference.
+- A second request with the same key, while the first one still runs, can pay twice. The web page makes
+  one key for one press, so this is rare.
 - The embedding service allows about 50 calls a minute for the whole project. Above it, the search uses only words.
 - A reminder is the reader's exact words. When the reader was wrong about the book, the reminder is wrong too. It
   is marked as the reader's words.

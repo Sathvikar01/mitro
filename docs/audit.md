@@ -31,7 +31,7 @@ memories to Git.
 | Deterministic checks of model output | Adapt the idea, rebuild | `ai/validation.py`: layout, language, quotes, names |
 | Row level security | Adapt the idea, rebuild | Every table, through a database role that owns nothing |
 | Hash chain between events | Do not use | Readers must be able to delete one event. A chain would break |
-| Dream, critic, promotion gate, Git memory | Not in Phase 1 | See [Phase 2 readiness](phase-2-readiness.md) |
+| Dream, critic, promotion gate, Git memory | Not in Phase 1 | Built later in another form, see [Memory](architecture.md#memory) |
 | Telegram, daily briefings | Not in Phase 1 | |
 
 ## 2. Sarvam services
