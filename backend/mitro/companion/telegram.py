@@ -42,6 +42,7 @@ from mitro.companion.replies import ORDERS, choose_way, obey, reply
 from mitro.config import Settings
 from mitro.db import Connection, Database
 from mitro.errors import ApiError
+from mitro.languages import texts
 from mitro.reading.books import get_book
 
 log = logging.getLogger(__name__)
@@ -57,38 +58,19 @@ TYPING_SECONDS = 4.5  # Telegram shows "typing" for five seconds.
 _ID = r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}"
 _KEYS = UUID("5e5e1a7e-0000-4000-8000-0000000be11e")
 
-_TEXT = {
-    "linked": {
-        "en": "This chat is linked to Mitro. You get one briefing a day. Send /stop to end.",
-        "kn": "ಈ ಚಾಟ್ Mitro ಜೊತೆ ಸೇರಿದೆ. ದಿನಕ್ಕೆ ಒಂದು ಸಾರಾಂಶ ಬರುತ್ತದೆ. ನಿಲ್ಲಿಸಲು /stop ಕಳುಹಿಸಿ.",
-        "hi": "यह चैट Mitro से जुड़ गई है। दिन में एक ब्रीफ़िंग आएगी। बंद करने के लिए /stop भेजें।",
-    },
-    "no_book": {
-        "en": "Open a book in the app first. Then I can help you here.",
-        "kn": "ಮೊದಲು ಆ್ಯಪ್‌ನಲ್ಲಿ ಒಂದು ಪುಸ್ತಕ ತೆರೆಯಿರಿ. ಆಮೇಲೆ ಇಲ್ಲಿ ಸಹಾಯ ಮಾಡುತ್ತೇನೆ.",
-        "hi": "पहले ऐप में कोई किताब खोलिए। फिर मैं यहाँ मदद कर सकती हूँ।",
-    },
-    "books": {
-        "en": "The books that you started. This chat is about the one with the ✓.",
-        "kn": "ನೀವು ಶುರು ಮಾಡಿದ ಪುಸ್ತಕಗಳು. ಈ ಚಾಟ್ ✓ ಗುರುತಿನ ಪುಸ್ತಕದ ಬಗ್ಗೆ ಇದೆ.",
-        "hi": "आपकी शुरू की हुई किताबें। यह चैट ✓ वाली किताब के बारे में है।",
-    },
-    "chosen": {
-        "en": "This chat is now about {title}. Send /books to change it.",
-        "kn": "ಈ ಚಾಟ್ ಈಗ {title} ಬಗ್ಗೆ ಇದೆ. ಬದಲಾಯಿಸಲು /books ಕಳುಹಿಸಿ.",
-        "hi": "यह चैट अब {title} के बारे में है। बदलने के लिए /books भेजें।",
-    },
-}
+_TEXT = {name: texts(f"chat.{name}") for name in ("linked", "no_book", "books", "chosen")}
 UNKNOWN_CHAT = "Open Mitro, go to Settings and choose Telegram to link this chat."
-ASK = (
-    "Connect this chat to the Mitro account {account}? What you write here is then saved in"
-    " that account. Send /yes only if it is your account.\n\n"
-    "ಈ ಚಾಟ್ ಅನ್ನು {account} ಖಾತೆಗೆ ಸೇರಿಸಬೇಕೇ? ಅದು ನಿಮ್ಮ ಖಾತೆಯಾದರೆ ಮಾತ್ರ /yes ಕಳುಹಿಸಿ.\n\n"
-    "क्या इस चैट को {account} खाते से जोड़ना है? खाता आपका हो, तभी /yes भेजें।"
-)
+_ASK = texts("chat.ask")
 TAKEN = "This chat is linked to another Mitro account. Send /stop first, then open the link."
 BAD_CODE = "This link is old or was used before. Make a new one in Settings of Mitro."
 ENDED = "This chat is not linked any more. You get no messages."
+
+
+def ask_text(account: str, phone: str) -> str:
+    """The reader is not known yet. `phone` is the language of their Telegram, which Telegram sends.
+    Many readers in India keep it in English, so Kannada and Hindi always stand there too."""
+    codes = dict.fromkeys(("en", "kn", "hi", phone.split("-")[0].lower()))
+    return "\n\n".join(_ASK[code].format(account=account) for code in codes if code in _ASK)
 
 
 class TelegramError(Exception):
@@ -318,7 +300,8 @@ async def _handle(
         if account is None:
             return await telegram.send_text(chat_id, BAD_CODE)
         taken = account == "taken"
-        return await telegram.send_text(chat_id, TAKEN if taken else ASK.format(account=account))
+        phone = str((message.get("from") or {}).get("language_code") or "")
+        return await telegram.send_text(chat_id, TAKEN if taken else ask_text(account, phone))
     if text.lower() == "/yes":
         async with db.service_tx() as conn:
             reader = await _value(conn, "select app.telegram_confirm(%s) as value", chat_id)

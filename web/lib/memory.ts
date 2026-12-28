@@ -1,4 +1,4 @@
-import type { Evidence, Language, Memory, MemoryKind } from "./types";
+import type { Evidence, Memory, MemoryKind } from "./types";
 
 export const inUse = (memories: Memory[], kind: MemoryKind) =>
   memories.filter((memory) => memory.status === "active" && memory.kind === kind);
@@ -30,12 +30,6 @@ export const whatYouDid = (event: Evidence) => DID[event.type];
 export function ownWords(memory: Memory): string {
   const words = memory.evidence.flatMap((event) => (event.words ? [event.words] : []));
   return words.at(-1) ?? memory.text;
-}
-
-/** The language for the browser and the screen reader. Memories keep the reader's language. */
-export function languageOf(text: string): Language {
-  if (/[\u0c80-\u0cff]/.test(text)) return "kn";
-  return /[\u0900-\u097f]/.test(text) ? "hi" : "en";
 }
 
 /** The journal, newest first, one part for each month. */

@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 
-import { inUse, languageOf, notInUse } from "./memory";
+import { inUse, notInUse } from "./memory";
 import type { Evidence, Memory } from "./types";
 
 const memory = (id: string, more: Partial<Memory>) =>
@@ -34,8 +34,4 @@ it("says why a memory is not in use", () => {
     ["before", "You said something newer"],
     ["gone", "You took this back"],
   ]);
-});
-
-it("finds the language of the reader's words", () => {
-  expect(["ಚಿಕ್ಕ ಉತ್ತರ", "छोटा उत्तर", "Short answers"].map(languageOf)).toEqual(["kn", "hi", "en"]);
 });

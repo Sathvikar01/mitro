@@ -40,6 +40,7 @@ from mitro.ai.validation import (
 )
 from mitro.db import Connection, Database
 from mitro.errors import ApiError, not_found
+from mitro.languages import texts
 from mitro.memory import intent, own_words, recall, writer
 from mitro.memory.intent import Judged
 from mitro.memory.pick import by_refs, check, inert, note_blocks
@@ -61,17 +62,9 @@ UNAVAILABLE = "The answer service did not respond. Your question is saved. Try a
 BOOK_PART = (
     "Answer only the part about the book. The app shows the reader's earlier words next to it."
 )
-SPOILER_ANSWER = {
-    "en": "That part is ahead of where you are, so I will not tell you. Read on to find out.",
-    "kn": "ಅದು ನೀವು ಇನ್ನೂ ಓದದ ಭಾಗದಲ್ಲಿದೆ, ಆದ್ದರಿಂದ ನಾನು ಹೇಳುವುದಿಲ್ಲ. ಮುಂದೆ ಓದಿ ತಿಳಿದುಕೊಳ್ಳಿ.",
-    "hi": "यह हिस्सा आपने अभी नहीं पढ़ा है, इसलिए मैं नहीं बताऊँगा। आगे पढ़कर जानिए।",
-}
+SPOILER_ANSWER = texts("spoiler")
 
-NOTHING_READ_ANSWER = {
-    "en": "You have not read any text of this book yet. Read a little, then ask me again.",
-    "kn": "ನೀವು ಈ ಪುಸ್ತಕದಲ್ಲಿ ಇನ್ನೂ ಏನನ್ನೂ ಓದಿಲ್ಲ. ಸ್ವಲ್ಪ ಓದಿ, ಆಮೇಲೆ ಮತ್ತೆ ಕೇಳಿ.",
-    "hi": "आपने इस किताब में अभी कुछ नहीं पढ़ा है। थोड़ा पढ़िए, फिर मुझसे दोबारा पूछिए।",
-}
+NOTHING_READ_ANSWER = texts("nothing_read")
 
 
 @dataclass(frozen=True, slots=True)

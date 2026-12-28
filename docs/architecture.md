@@ -110,7 +110,7 @@ the reader has read. A jump through the chapter list moves only the first one. T
 have read up to here".
 
 1. Retrieval uses only passages up to `furthest_seq`. Selected words are always allowed.
-2. Fixed patterns in three languages decline questions such as "how does it end" without a model.
+2. Fixed patterns in each language decline questions such as "how does it end" without a model.
 3. The prompt forbids remembered knowledge and hints.
 4. Every quote must exist in a permitted passage.
 5. A name that the book uses only later stops the answer. One correction follows, then an error.
@@ -348,9 +348,26 @@ reader. An explanation is a statement of the model. It never means that the read
 `profiles.is_synthetic` separates test accounts. A reader cannot change it. `history_consent_at` is
 set only when the reader agrees on the History page.
 
+## Languages
+
+A reader chooses one of 11 languages. They are the ones for which Sarvam has all four services that
+Mitro needs: chat, speech to text, translation to English for the search, and a voice.
+
+| Part | Where |
+| --- | --- |
+| Codes, names, scripts, voices, text sizes | `backend/mitro/languages/__init__.py` |
+| The fixed sentences of one language | `TEXT` in `backend/mitro/languages/<code>.py` |
+| Patterns for "how does it end", "not today", "ten minutes" and similar | `RULES` in the same file. English, Kannada and Hindi have theirs beside the code that uses them |
+| The list in the web app | `web/lib/languages.ts` |
+| The codes that the database accepts | Check constraints, widened in `20261228090000_more_languages.sql` |
+
+To add a language, add a file with the same keys, a line in the registry, a line in the web list, a
+font and a migration. `tests/test_languages.py` fails when a sentence, a rule or a code is missing.
+Mitro uses the code `or` for Odia, and sends `od-IN` to Sarvam.
+
 ## Interface
 
 Three voices have three inks. The book is dark ink, Mitro is peacock blue, and the marks of the
 reader are turmeric yellow. Answers and notes stand in the margin beside their passage, or in a
-sheet on a phone. The typefaces are Tiro and Anek, two Indian families that cover Latin, Kannada and
-Devanagari.
+sheet on a phone. The typefaces are Newsreader and Geist for English. For the Indian scripts they are
+Tiro and Anek, and Noto Serif where Tiro has no face. See [Design](design/DESIGN.md).

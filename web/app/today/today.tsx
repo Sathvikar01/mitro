@@ -18,7 +18,7 @@ import { Water } from "@/components/water";
 import { COLUMN } from "@/lib/column";
 import { ApiError, messageOf, send } from "@/lib/api";
 import { journal } from "@/lib/journal";
-import { languageOf } from "@/lib/memory";
+import { languageOf } from "@/lib/languages";
 import { percentRead } from "@/lib/text";
 import { placeIn, planText, todayPath } from "@/lib/today";
 import type { Book, Briefing, Chapter, History, Profile, Today as Day } from "@/lib/types";

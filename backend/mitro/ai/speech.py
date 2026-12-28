@@ -7,7 +7,14 @@ from uuid import UUID
 
 from mitro import events
 from mitro.ai.limits import enforce_limits
-from mitro.ai.sarvam import STT_PER_SECOND, TTS_PER_CHARACTER, CallLog, SarvamClient, SarvamError
+from mitro.ai.sarvam import (
+    BCP47,
+    STT_PER_SECOND,
+    TTS_PER_CHARACTER,
+    CallLog,
+    SarvamClient,
+    SarvamError,
+)
 from mitro.ai.validation import MAX_ANSWER_CHARS
 from mitro.db import Database
 from mitro.errors import ApiError, not_found
@@ -18,7 +25,8 @@ MAX_SECONDS = 30.0
 AUDIO_TYPES = frozenset(
     ("audio/webm", "audio/ogg", "audio/mp4", "audio/mpeg", "audio/wav", "audio/x-wav", "audio/aac")
 )
-_SHORT = {"en-IN": "en", "kn-IN": "kn", "hi-IN": "hi"}
+# Sarvam uses `od-IN` for Odia here, and `or-IN` in its realtime service.
+_SHORT = {long: code for code, long in BCP47.items()} | {"or-IN": "or"}
 
 
 async def transcribe(

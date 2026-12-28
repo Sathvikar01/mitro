@@ -1,6 +1,7 @@
 # Mitro
 
-Read a book in English. Ask about it in Kannada, Hindi or English, by voice or by typing. The
+Read a book in English. Ask about it in English or in one of ten Indian languages, by voice or by
+typing: Kannada, Hindi, Telugu, Tamil, Malayalam, Marathi, Bengali, Gujarati, Punjabi or Odia. The
 answer stands in the margin and shows the words of the book that it cites. Mitro searches only the
 part that you have read, and tries not to spoil the story. It keeps what you say about the book, and
 shows you why. It makes mistakes: see [Limits](docs/limitations.md).

@@ -4,8 +4,8 @@
 
 - **Spoilers are possible.** The checks make them rare, see
   [Architecture](architecture.md#the-spoiler-boundary). The model knows famous books from its
-  training. A spoiler without a new name passes. For Kannada and Hindi the name check depends on the
-  list of names that the model gives.
+  training. A spoiler without a new name passes. For an answer that is not in English, the name check
+  depends on the list of names that the model gives.
 - The reading limit is the furthest passage that was on the screen. The app cannot know that the
   reader read each line.
 - A quote proves that the words are in the book. It does not prove that the explanation is right.
@@ -13,6 +13,28 @@
   "stupid", "sister" as "younger sister", and long translations that are too literal. **No Kannada
   or Hindi speaker has reviewed the answers.**
 - One recording has a limit of 28 seconds.
+
+## Languages
+
+Telugu, Tamil, Malayalam, Marathi, Bengali, Gujarati, Punjabi and Odia are new since 2026-12-28.
+
+- **No live call was made in the eight new languages.** The tests use mocked services. The quality of
+  the answers, the voices and the speech to text is not measured.
+- **No native speaker has read their fixed sentences or their patterns.** An AI wrote them.
+- The Sarvam page of the chat model says "10 most-spoken Indian languages + English", and does not name
+  them. The pages for translation, speech to text and voices name all 11.
+- Sarvam lists no narration voice for Bengali, Gujarati and Malayalam. They have a conversation voice.
+- The speaking speed and the text sizes of the new languages are copied from the other languages, so a
+  briefing can be longer or shorter than 30 seconds.
+- The patterns for claims about the reader, for wishes, for the reader's own words and for orders to
+  the model exist only for English, Kannada and Hindi. For the reader's own words, the English
+  translation of the question helps. The other rules depend on the prompt alone.
+- A phrase in English letters, such as "inka cheppu", is not recognised in the new languages.
+- Hindi and Marathi share one script. Typical words tell them apart. The check of an answer sees only
+  the script, so a Hindi answer for a Marathi reader passes.
+- Twelve more languages, such as Assamese and Urdu, are not in the list. Sarvam can write them down from
+  speech, but has no Bulbul voice and no `mayura:v1` translation for them.
+- The menus and buttons of the web app are in English for all readers.
 
 ## Memory
 
@@ -37,7 +59,8 @@
 - A reminder is the reader's exact words. When the reader was wrong about the book, the reminder is wrong too. It
   is marked as the reader's words.
 - Memory reads only finished sessions. A thought from this session is used in the next one.
-- The patterns against judgements and orders are lists in three languages. New wordings can pass.
+- The patterns against judgements and orders are lists in English, Kannada and Hindi. New wordings can
+  pass, and so can all wordings in the other languages.
 - Sarvam limits chat calls to about 60 a minute for the whole project. That is about 40 questions. Above this, consolidation
   stops and continues later, and an answer gives an error.
 - **All evaluation data is synthetic.** No real reader has used the memory.
@@ -62,7 +85,7 @@
 - **The story so far (`recap_v1.md`) has not run against a live model.** Its checks are tested with
   written replies. How good, how long and how expensive the texts are is not measured. A book with many
   chapters needs several requests, and each part that is written costs one or two calls.
-- The Kannada and Hindi sentences of the messages, buttons and commands had no check by a native speaker.
+- The sentences of the messages, buttons and commands had no check by a native speaker in any Indian language.
 - "Not today", "pause for a week" and similar wishes are fixed patterns. A wording that they do not know
   is kept as a thought about the book. The reader can delete it on the History page.
 - "Almost finished" counts words. Notes or an index at the end of a chapter count as reading too.

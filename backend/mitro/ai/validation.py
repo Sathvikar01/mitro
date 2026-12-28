@@ -13,6 +13,8 @@ from dataclasses import dataclass, field
 from difflib import SequenceMatcher
 from typing import Literal
 
+from mitro.languages import LANGUAGES, texts
+
 MAX_ANSWER_CHARS = 2400  # One Bulbul request accepts 2,500 characters.
 MIN_QUOTE_CHARS = 8
 MIN_RUN_WORDS = 6  # Words in a row that a joined quote must share with its source.
@@ -21,7 +23,7 @@ _HEADING = re.compile(r"^\s*(STATUS|ANSWER|CITATIONS|NAMES|NOTES):\s*(.*)$")
 Status = Literal["answered", "from_memory", "not_in_text", "declined_spoiler"]
 _STATUSES = ("answered", "not_in_text", "declined_spoiler")
 _CITATION = re.compile(r"^\W*(?:(P\d{1,2})\b[\]\s]*[|:]?)?[\s|]*(.+)$")
-_SCRIPT = {"en": (0x41, 0x24F), "kn": (0xC80, 0xCFF), "hi": (0x900, 0x97F)}
+_SCRIPT = {code: spec.block for code, spec in LANGUAGES.items()}
 # The model writes nothing about the reader. The app shows the reader their own words.
 _ABOUT_READER = re.compile(
     r"\b(?:as )?you(?:'ve| have| had)? (?:(?:just|already|earlier|previously|once) )?(?:told|said"
@@ -58,16 +60,8 @@ _ABILITY = re.compile(
 _FOLD = str.maketrans({"“": '"', "”": '"', "„": '"', "‘": "'", "’": "'", "—": "-", "–": "-"})
 
 
-NOTHING_KEPT_ANSWER = {
-    "en": "I have nothing about this from your earlier reading.",
-    "kn": "ಇದರ ಬಗ್ಗೆ ನಿಮ್ಮ ಹಿಂದಿನ ಓದಿನಿಂದ ನನ್ನ ಬಳಿ ಏನೂ ಇಲ್ಲ.",
-    "hi": "इसके बारे में आपकी पिछली पढ़ाई से मेरे पास कुछ नहीं है।",
-}
-FROM_MEMORY_ANSWER = {
-    "en": "This is what I kept from your earlier reading.",
-    "kn": "ನಿಮ್ಮ ಹಿಂದಿನ ಓದಿನಿಂದ ನಾನು ನೆನಪಿಟ್ಟಿರುವುದು ಇದು.",
-    "hi": "आपकी पिछली पढ़ाई से मुझे यह याद है।",
-}
+NOTHING_KEPT_ANSWER = texts("nothing_kept")
+FROM_MEMORY_ANSWER = texts("from_memory")
 
 
 class InvalidAnswer(ValueError):

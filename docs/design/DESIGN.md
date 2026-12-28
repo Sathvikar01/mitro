@@ -46,11 +46,12 @@ Calculated with the WCAG formula. Text needs 4.5. The edge of a field needs 3.
 | --- | --- |
 | Newsreader | Books, headings, and the words of the reader |
 | Geist | Controls and explanations |
-| Anek Kannada, Anek Devanagari | The same controls in Kannada and Hindi |
-| Tiro Kannada, Tiro Devanagari | Book text and headings in Kannada and Hindi |
+| Anek, one for each Indian script | The same controls in the Indian languages |
+| Tiro Kannada, Devanagari, Telugu, Tamil, Bangla, Gurmukhi | Book text and headings in these scripts |
+| Noto Serif Malayalam, Gujarati, Odia | The same, because Tiro has no face for these scripts |
 
 Sizes: `small` 15 px, body 16 px, then `lead`, `title`, `page` and `hero`, which grow with the
-window. Kannada and Hindi headings have more line height and no tight letter spacing, so that no
+window. Headings in an Indian language have more line height and no tight letter spacing, so that no
 vowel sign is cut. The reader chooses the size, the line height and the width of book text.
 
 ## Shape

@@ -21,8 +21,9 @@ Routes of phases 3 and 4, under `/api/v1`. All need the reader's token, except t
 | `POST /telegram/webhook` | for Telegram, with its secret header |
 
 ```ts
+type Language = "en" | "kn" | "hi" | "te" | "ta" | "ml" | "mr" | "bn" | "gu" | "pa" | "or";
 type Briefing = {
-  id: string; book_id: string; book_title: string; language: "en" | "kn" | "hi";
+  id: string; book_id: string; book_title: string; language: Language;
   current_seq: number; created_at: string; audio_seconds: number | null;
   parts: BriefingPart[];               // in spoken order
   story: "ready" | "available" | "none"; // available: the reader can ask for the story part
@@ -46,7 +47,7 @@ type Today = {
   week: { days: boolean[]; minutes: number };    // last 7 local days, oldest first, today last
   connections: Connection[];                     // at most 1
 };
-type Recap = { book_id: string; book_title: string; language: "en" | "kn" | "hi"; more: boolean;
+type Recap = { book_id: string; book_title: string; language: Language; more: boolean;
   chapters: { chapter: number; title: string; text: string; quotes: { seq: number; quote: string }[] }[] };
 type Reply =
   | { kind: "recap"; text: string; recap: Recap }
@@ -55,7 +56,7 @@ type Reply =
   | { kind: "noted" | "help"; text: string }              // help: a command that Mitro does not know
   | { kind: "paused" | "quiet" | "resumed"; text: string };   // messages: off, quiet for some days, on
 type Settings = { push_enabled: boolean; brief_at: string /* "08:00" */; timezone: string;
-  daily_minutes: number; answer_language: "en" | "kn" | "hi";
+  daily_minutes: number; answer_language: Language;
   paused_until: string | null;                   // "2027-01-03": the first day with messages again
   telegram: { available: boolean; linked: boolean } };
 type Connection = { id: string; explanation: string | null; note: string | null; memory_id: string | null;

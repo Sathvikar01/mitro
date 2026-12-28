@@ -35,6 +35,7 @@ from mitro.companion.settings import get_settings as companion_settings
 from mitro.companion.settings import local_day, lock_briefings, open_book
 from mitro.db import Connection, Database
 from mitro.errors import ApiError, not_found
+from mitro.languages import nfc, whole_words
 from mitro.memory.own_words import with_own_words
 from mitro.memory.pick import inert
 from mitro.memory.recall import LANGUAGE_MEMORY, is_wish
@@ -47,7 +48,6 @@ CLAIM_SECONDS = 150  # After this, the server that was writing is gone.
 AUDIO_CLAIM_SECONDS = 90
 WAIT_SECONDS, WAIT_STEP = 20.0, 0.5
 REST_DAYS = 7  # A memory or a question that was heard does not come back sooner.
-_SCENE_SIZE = {"en": "25 to 40 words", "kn": "15 to 26 words", "hi": "24 to 38 words"}
 
 
 @dataclass(frozen=True, slots=True)
@@ -450,7 +450,7 @@ async def _write(
     passages: list[Passage],
 ) -> CheckedBrief | None:
     messages = [
-        {"role": "system", "content": brief_system_prompt(language, _SCENE_SIZE[language])},
+        {"role": "system", "content": brief_system_prompt(language)},
         {"role": "user", "content": passages_message(passages)},
     ]
     for _ in range(2):
@@ -510,6 +510,7 @@ _FIRST_PERSON = re.compile(
     r"\b(?:I|[Mm](?:e|y|ine|yself))\b"
     r"|(?:^|\s)(?:मैं|मैंने|मुझे|मुझसे|मुझको|मुझमें|मेरा|मेरी|मेरे)(?=[\s,.?!।]|$)"
     r"|(?:^|\s)(?:ನನ್ನ|ನನಗ|ನಾನ)"
+    rf"|{whole_words('first_person')}"
 )
 
 
@@ -539,12 +540,12 @@ def names_in(sections: dict[str, str]) -> list[str]:
 
 def check_retelling(told: str, names: list[str], asked: str = "") -> None:
     """Rules for a text that tells the story again, and for the question behind it."""
-    if _FIRST_PERSON.search(f"{told} {asked}"):
+    if _FIRST_PERSON.search(nfc(f"{told} {asked}")):
         raise InvalidAnswer(
             "You are not a person in the book. Do not write I, me or my in any language. Where the"
             " text says I, write the narrator; where it says my husband, the narrator's husband."
         )
-    if re.search(r"[\u0900-\u0963\u0C80-\u0CFF][A-Za-z]", f"{told} {asked}"):
+    if re.search(r"[\u0900-\u0963\u0971-\u0D7F][A-Za-z]", f"{told} {asked}"):
         raise InvalidAnswer("Do not mix two scripts in one word. Use another word for it.")
     if names and not any(name in told for name in names):
         # A name in another script is often a different name: Bimala became "Bindali".
