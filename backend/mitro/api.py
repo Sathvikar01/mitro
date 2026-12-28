@@ -12,7 +12,8 @@ from mitro import events
 from mitro.ai import answers, speech
 from mitro.auth import Reader
 from mitro.errors import ApiError
-from mitro.events import IdempotencyKey, Language, Text
+from mitro.events import IdempotencyKey, Text
+from mitro.languages import CODES, Language
 from mitro.memory import center, writer
 from mitro.reading import books, highlights, history, progress
 
@@ -317,8 +318,8 @@ async def state_something(request: Request, reader: Reader, body: StatementBody)
         if isinstance(statement, events.PreferenceStated) and (
             statement.preference == "answer_language"
         ):
-            if statement.value not in ("en", "kn", "hi"):
-                raise ApiError(422, "bad_language", "Choose English, Kannada or Hindi.")
+            if statement.value not in CODES:
+                raise ApiError(422, "bad_language", "Choose a language from the list.")
             await conn.execute(
                 "update profiles set answer_language = %s, updated_at = now() where id = %s",
                 (statement.value, reader),

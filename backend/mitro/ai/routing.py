@@ -5,6 +5,8 @@ from __future__ import annotations
 import re
 from typing import Literal
 
+from mitro.languages import NAMES, nfc, rule
+
 Route = Literal["explain_selection", "translate_selection", "ask_book", "spoiler_request"]
 
 # Narrow on purpose: only questions that ask for unread plot by their wording. Everything else
@@ -29,11 +31,13 @@ _SPOILER = [
         r"(?:अंत|आखिर|आख़िर) में क्या(?! (?:हुआ|हुई|हुए|मिला))",
         r"(?:कहानी|किताब|पुस्तक) (?:कैसे|का) (?:खत्म|ख़त्म|समाप्त|अंत)",
         r"अगले अध्याय",
+        rule("spoiler"),
     )
 ]
 _TRANSLATE = re.compile(
     r"\btranslat(?:e|ion)\b|ಅನುವಾದ|ಭಾಷಾಂತರ|अनुवाद|तर्जुमा"
-    r"|\b(?:in|into) (?:kannada|hindi)\b.{0,12}(?:please|\?|$)",
+    rf"|{rule('translate')}"
+    rf"|\b(?:in|into) (?:{NAMES})\b.{{0,12}}(?:please|\?|$)",
     re.IGNORECASE,
 )
 
@@ -41,6 +45,7 @@ _TRANSLATE = re.compile(
 def choose_route(
     question: str, *, has_selection: bool, finished: bool, preset: str | None = None
 ) -> Route:
+    question = nfc(question)
     if not finished and preset is None and any(p.search(question) for p in _SPOILER):
         return "spoiler_request"
     if has_selection:

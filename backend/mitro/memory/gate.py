@@ -15,6 +15,7 @@ from typing import Literal
 from uuid import UUID
 
 from mitro.ai.validation import locate_joined, locate_quote
+from mitro.languages import NAMES
 
 Kind = Literal["episodic", "semantic", "preference"]
 KINDS: tuple[Kind, ...] = ("episodic", "semantic", "preference")
@@ -339,12 +340,12 @@ _INFERENCE = re.compile(
     re.IGNORECASE,
 )
 
-# First-person wording of a wish or a taste, in the three languages.
+# First-person wording of a wish or a taste, in English, Kannada and Hindi.
 _PREFERS = re.compile(
     r"\b(?:i|i'm|i'd|me|my|please|pls)\b.*\b(?:prefer\w*|like|love|enjoy|hate|dislike|want|wish"
     r"|need|rather|favou?rites?|interest\w*|fan of|fond of|explain|answer|keep|use|give)\b"
     r"|\b(?:prefer|favou?rite|please|pls|more|fewer|less|no more|don'?t)\b.*"
-    r"\b(?:answers?|explanations?|examples?|words?|language|kannada|hindi|english|stories|books)\b"
+    rf"\b(?:answers?|explanations?|examples?|words?|language|{NAMES}|stories|books)\b"
     r"|ಇಷ್ಟ|ಬೇಕು|ಬೇಡ|ಆಸಕ್ತಿ|ಬಯಸ|ಮೆಚ್ಚ|ದಯವಿಟ್ಟು"
     r"|पसंद|पसन्द|(?:मुझे(?! लग)|हमें|जवाब|उत्तर|उदाहरण|व्याख्या|वाक्य)[^.?!।]{0,60}चाहि(?:ए|ये)(?! थ)"
     r"|चाहत|चाहूँ|चाहू|रुचि|दिलचस्पी|अच्छ\S* लग|कृपया|मत\b",

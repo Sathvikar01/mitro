@@ -16,11 +16,12 @@ import httpx
 
 from mitro.config import Settings
 from mitro.db import Connection
+from mitro.languages import LANGUAGES
 
 Service = Literal["chat", "stt", "tts", "translate", "embedding"]
 
-BCP47 = {"en": "en-IN", "kn": "kn-IN", "hi": "hi-IN"}
-VOICE = {"en": "chandrika_en_stories", "kn": "chaitra_kn_narration", "hi": "ishita_hi_edtech"}
+BCP47 = {code: spec.sarvam for code, spec in LANGUAGES.items()}
+VOICE = {code: spec.voice for code, spec in LANGUAGES.items()}
 MAX_ATTEMPTS = 2
 MAX_SECONDS = 30.0  # For one try.
 MIN_SECONDS = 1.0  # With less time left, a call cannot end in time and is not started.

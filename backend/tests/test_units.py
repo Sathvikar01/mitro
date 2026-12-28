@@ -5,7 +5,7 @@ import re
 import pytest
 from conftest import reply
 
-from mitro.ai.prompts import LANGUAGES, PROMPT_DIR, TASKS, answer_system_prompt
+from mitro.ai.prompts import PROMPT_DIR, TASKS, answer_system_prompt
 from mitro.ai.retrieval import is_english
 from mitro.ai.routing import choose_route
 from mitro.ai.validation import (
@@ -15,6 +15,7 @@ from mitro.ai.validation import (
     locate_quote,
     repeats_memory,
 )
+from mitro.languages import CODES, LANGUAGES
 from mitro.memory import intent
 
 SOURCE = (
@@ -33,7 +34,7 @@ def test_production_prompts_have_at_most_100_lines() -> None:
 def test_prompt_is_complete_for_each_route_and_language(route: str, language: str) -> None:
     prompt = answer_system_prompt(route, language)
     assert "{" not in prompt
-    assert LANGUAGES[language][0] in prompt
+    assert LANGUAGES[language].name in prompt
     assert "read only up to the last passage" in prompt
 
 
@@ -127,7 +128,7 @@ def test_a_reply_without_an_answer_needs_no_citations(tail: str) -> None:
 
 
 @pytest.mark.parametrize("route", ["explain_selection", "translate_selection", "ask_book"])
-@pytest.mark.parametrize("language", ["en", "kn", "hi"])
+@pytest.mark.parametrize("language", CODES)
 def test_production_prompt_is_complete_and_short(route: str, language: str) -> None:
     prompt = answer_system_prompt(route, language)
     assert not re.search(r"[{}]", prompt)

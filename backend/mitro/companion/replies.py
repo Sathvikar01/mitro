@@ -18,76 +18,33 @@ from mitro.companion.pause import pause_days, quiet_text, wants_again
 from mitro.companion.plan import make_plan, minutes_in, plan_text
 from mitro.companion.recap import make_recap, recap_text
 from mitro.db import Connection, Database
+from mitro.languages import language_of, nfc, rule, texts, whole_words
 from mitro.reading.books import get_book
 
 _STOP = re.compile(
     r"^\W*(?:stop|unsubscribe|stop (?:the |these |sending )?(?:messages?|reminders?|it)"
     r"|don'?t (?:message|remind) me|ನಿಲ್ಲಿಸಿ|ನಿಲ್ಲಿಸು|ಸಂದೇಶ (?:ಬೇಡ|ನಿಲ್ಲಿಸಿ)|ಮೆಸೇಜ್ ಬೇಡ"
-    r"|बंद करो|बंद करें|बंद कीजिए|मैसेज (?:मत भेजो|बंद करो))\W*$",
+    rf"|बंद करो|बंद करें|बंद कीजिए|मैसेज (?:मत भेजो|बंद करो)|{rule('stop')})\W*$",
     re.IGNORECASE,
 )
 _ASKS = re.compile(
     r"\?\s*$|^\W*(?:who|what|why|when|where|which|how|is|are|was|were|did|does|do(?! not)|can|could"
     r"|explain|tell me|translate)\b"
-    r"|ಯಾಕೆ|ಏಕೆ|ಏನು|ಯಾರು|ಹೇಗೆ|ಎಲ್ಲಿ|ಯಾವ|ಅಂದ್ರೆ|क्यों|क्या|कौन|कैसे|कहाँ|कहां|मतलब",
+    r"|ಯಾಕೆ|ಏಕೆ|ಏನು|ಯಾರು|ಹೇಗೆ|ಎಲ್ಲಿ|ಯಾವ|ಅಂದ್ರೆ|क्यों|क्या|कौन|कैसे|कहाँ|कहां|मतलब"
+    rf"|{whole_words('asks')}",
     re.IGNORECASE,
 )
-_NOTED = {
-    "en": "I kept your words with this book. You can delete them on the History page.",
-    "kn": "ನಿಮ್ಮ ಮಾತನ್ನು ಈ ಪುಸ್ತಕದ ಜೊತೆ ಇಟ್ಟಿದ್ದೇನೆ. History ಪುಟದಲ್ಲಿ ಅದನ್ನು ಅಳಿಸಬಹುದು.",
-    "hi": "आपकी बात इस किताब के साथ रख ली है। History पेज पर इसे मिटाया जा सकता है।",
-}
-_PAUSED = {
-    "en": "The messages are off. Your briefing is still in the app when you want it.",
-    "kn": "ಸಂದೇಶಗಳು ನಿಂತಿವೆ. ಬೇಕಾದಾಗ ನಿಮ್ಮ ಸಾರಾಂಶ ಆ್ಯಪ್‌ನಲ್ಲಿ ಇರುತ್ತದೆ.",
-    "hi": "मैसेज बंद हैं। आपकी ब्रीफ़िंग ऐप में मिलती रहेगी।",
-}
-_RESUMED = {
-    "en": "The messages are on again. You get one a day at most.",
-    "kn": "ಸಂದೇಶಗಳು ಮತ್ತೆ ಶುರುವಾಗಿವೆ. ದಿನಕ್ಕೆ ಹೆಚ್ಚೆಂದರೆ ಒಂದು ಬರುತ್ತದೆ.",
-    "hi": "मैसेज फिर से चालू हैं। दिन में ज़्यादा से ज़्यादा एक आएगा।",
-}
-_NO_CHAT = {
-    "en": "No Telegram chat is connected. You can connect one in Settings.",
-    "kn": "ಯಾವ ಟೆಲಿಗ್ರಾಂ ಚಾಟ್ ಕೂಡ ಸೇರಿಲ್ಲ. Settings ಪುಟದಲ್ಲಿ ಸೇರಿಸಬಹುದು.",
-    "hi": "कोई टेलीग्राम चैट नहीं जुड़ी है। Settings पेज पर जोड़ सकते हैं।",
-}
+_NOTED = texts("noted")
+_PAUSED = texts("paused")
+_RESUMED = texts("resumed")
+_NO_CHAT = texts("no_chat")
 
 Way = Literal["paused", "quiet", "resumed", "help", "recap", "plan", "answer", "noted"]
 # Orders to the app. They need no book, and their words are not reading history.
 ORDERS: tuple[Way, ...] = ("paused", "quiet", "resumed", "help")
 # The menu of the bot, in the order that it shows. scripts/setup_telegram.py sends it to Telegram.
 COMMANDS: dict[str, dict[str, str]] = {
-    "recap": {
-        "en": "The story so far, up to your page",
-        "kn": "ನಿಮ್ಮ ಪುಟದವರೆಗಿನ ಕಥೆ",
-        "hi": "आपके पन्ने तक की कहानी",
-    },
-    "books": {
-        "en": "Choose the book for this chat",
-        "kn": "ಈ ಚಾಟ್‌ಗೆ ಪುಸ್ತಕ ಆರಿಸಿ",
-        "hi": "इस चैट के लिए किताब चुनें",
-    },
-    "pause": {
-        "en": "No messages for a week, or /pause 3 for three days",
-        "kn": "ಒಂದು ವಾರ ಸಂದೇಶ ಬೇಡ, ಅಥವಾ ಮೂರು ದಿನಕ್ಕೆ /pause 3",
-        "hi": "एक हफ़्ते तक मैसेज नहीं, या तीन दिन के लिए /pause 3",
-    },
-    "resume": {
-        "en": "Start the messages again",
-        "kn": "ಸಂದೇಶಗಳನ್ನು ಮತ್ತೆ ಶುರು ಮಾಡಿ",
-        "hi": "मैसेज फिर से शुरू करें",
-    },
-    "help": {
-        "en": "What you can write here",
-        "kn": "ಇಲ್ಲಿ ಏನು ಬರೆಯಬಹುದು",
-        "hi": "यहाँ क्या लिख सकते हैं",
-    },
-    "stop": {
-        "en": "End the messages",
-        "kn": "ಸಂದೇಶಗಳನ್ನು ನಿಲ್ಲಿಸಿ",
-        "hi": "संदेश बंद करें",
-    },
+    name: texts(f"command.{name}") for name in ("recap", "books", "pause", "resume", "help", "stop")
 }
 CHAT_ONLY = ("books",)  # In the app, the reader chooses a book by its page.
 _WAY_OF: dict[str, Way] = {
@@ -112,17 +69,11 @@ _RECAP = re.compile(
     r"|^\W*(?:(?:मुझे|कृपया)\s+)?(?:(?:अब|यहाँ|यहां) तक (?:की|का)\s+)(?:कहानी|सारांश)"
     r"(?:\s+(?:बताओ|बताइए|बताएं|सुनाओ|सुनाइए|दो|दीजिए|चाहिए|क्या है))?\W*$"
     r"|^\W*(?:(?:मुझे|कृपया)\s+)?(?:कहानी का\s+)?सारांश(?:\s+(?:बताओ|बताइए|दो|दीजिए|चाहिए))?\W*$"
-    r"|^\W*(?:अब|यहाँ|यहां) तक क्या(?: क्या)? हुआ\W*$",
+    r"|^\W*(?:अब|यहाँ|यहां) तक क्या(?: क्या)? हुआ\W*$"
+    rf"|^\W*(?:{rule('recap')})\W*$",
     re.IGNORECASE,
 )
-_HELP = {
-    "en": "Ask about your book, by typing or by voice. Say “I have ten minutes” for a plan. Any"
-    " other words are kept as your thought about the book.",
-    "kn": "ನಿಮ್ಮ ಪುಸ್ತಕದ ಬಗ್ಗೆ ಬರೆದು ಅಥವಾ ಮಾತನಾಡಿ ಕೇಳಿ. ಓದುವ ಯೋಜನೆಗೆ “ನನಗೆ ಹತ್ತು ನಿಮಿಷ ಇದೆ” ಎಂದು ಹೇಳಿ."
-    " ಬೇರೆ ಮಾತುಗಳನ್ನು ಪುಸ್ತಕದ ಬಗ್ಗೆ ನಿಮ್ಮ ಅನಿಸಿಕೆ ಎಂದು ಇಟ್ಟುಕೊಳ್ಳುತ್ತೇನೆ.",
-    "hi": "अपनी किताब के बारे में लिखकर या बोलकर पूछिए। पढ़ने की योजना के लिए “मेरे पास दस मिनट हैं” कहिए।"
-    " बाकी बातें किताब पर आपके विचार के रूप में रखी जाती हैं।",
-}
+_HELP = texts("help")
 
 
 def help_text(language: str, chat: bool) -> str:
@@ -138,6 +89,7 @@ def choose_way(text: str) -> Way:
     # A command is an order to the app, also a mistyped one. It is never a thought of the reader.
     if command := re.match(r"/(\w+)", text):
         return _WAY_OF.get(command[1].lower(), "help")
+    text = nfc(text)
     if _STOP.match(text):
         return "paused"
     if pause_days(text):
@@ -149,15 +101,6 @@ def choose_way(text: str) -> Way:
     if minutes_in(text):
         return "plan"
     return "answer" if _ASKS.search(text) else "noted"
-
-
-def language_of(text: str, usual: str) -> str:
-    """The script of the reply decides. Latin letters can be any of the three languages."""
-    if re.search(r"[\u0c80-\u0cff]", text):
-        return "kn"
-    if re.search(r"[\u0900-\u097f]", text):
-        return "hi"
-    return usual
 
 
 async def obey(

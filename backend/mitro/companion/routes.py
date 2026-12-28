@@ -14,7 +14,8 @@ from mitro.auth import Reader
 from mitro.companion import briefing, connections, plan, recap, replies, settings, telegram
 from mitro.companion.pause import MAX_DAYS
 from mitro.errors import ApiError
-from mitro.events import IdempotencyKey, Language
+from mitro.events import IdempotencyKey
+from mitro.languages import Language
 
 router = APIRouter(prefix="/api/v1")
 

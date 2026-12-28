@@ -12,74 +12,25 @@ from typing import Any
 from uuid import UUID
 
 from mitro.companion.plan import WORDS_PER_MINUTE, plan_text
+from mitro.languages import LANGUAGES, texts
 
-# Bulbul speaks about this many characters in a second. scripts/companion_eval.py measures it.
-CHARS_PER_SECOND = {"en": 12.9, "kn": 12.9, "hi": 14.0}
+# Bulbul speaks about this many characters in a second. scripts/companion_eval.py measured it for
+# English, Kannada and Hindi.
+CHARS_PER_SECOND = {code: spec.chars_per_second for code, spec in LANGUAGES.items()}
 MAX_SECONDS = 34.0
 LONG_ABSENCE_DAYS = 7
 _LINE_CHARS = 200
 
-_PLACE = {
-    "en": "You stopped in {title}, in the chapter {chapter}.",
-    "kn": "ನೀವು {title} ಪುಸ್ತಕದಲ್ಲಿ, {chapter} ಅಧ್ಯಾಯದಲ್ಲಿ ನಿಲ್ಲಿಸಿದ್ದೀರಿ.",
-    "hi": "आप {title} में, {chapter} अध्याय पर रुके थे।",
-}
-_SHORT_PLACE = {
-    "en": "You stopped in {title}.",
-    "kn": "ನೀವು {title} ಪುಸ್ತಕದಲ್ಲಿ ನಿಲ್ಲಿಸಿದ್ದೀರಿ.",
-    "hi": "आप {title} में रुके थे।",
-}
+_PLACE = texts("place")
+_SHORT_PLACE = texts("short_place")
 # After a long time away: a welcome, and no word about how long it was.
-_BACK = {
-    "en": "Welcome back to {title}. Your place is kept, in the chapter {chapter}.",
-    "kn": "{title} ಪುಸ್ತಕಕ್ಕೆ ಮತ್ತೆ ಸ್ವಾಗತ. ನೀವು {chapter} ಅಧ್ಯಾಯದಲ್ಲಿ ನಿಲ್ಲಿಸಿದ್ದೀರಿ.",
-    "hi": "{title} में फिर से स्वागत है। आप {chapter} अध्याय पर रुके थे।",
-}
-_LINE = {
-    "en": "At your place, the book says: “{quote}”",
-    "kn": "ನೀವು ನಿಲ್ಲಿಸಿದ ಜಾಗದಲ್ಲಿ ಪುಸ್ತಕ ಹೀಗೆ ಹೇಳುತ್ತದೆ: “{quote}”",
-    "hi": "जहाँ आप रुके थे, वहाँ किताब में लिखा है: “{quote}”",
-}
-_CHAPTER = {
-    "en": "This is chapter {chapter} of {chapters}.",
-    "kn": "ಇದು {chapters} ಅಧ್ಯಾಯಗಳಲ್ಲಿ {chapter}ನೇ ಅಧ್ಯಾಯ.",
-    "hi": "यह अध्याय {chapter} है, कुल {chapters} में से।",
-}
-_PERCENT = {
-    "en": " You have read about {percent} percent of the book.",
-    "kn": " ನೀವು ಪುಸ್ತಕದ ಸುಮಾರು ಶೇಕಡಾ {percent} ಓದಿದ್ದೀರಿ.",
-    "hi": " आप किताब का लगभग {percent} प्रतिशत पढ़ चुके हैं।",
-}
-_PLAN = {
-    "en": {
-        "finish": "In about {k} minutes you can finish this chapter.",
-        "more": "In about {k} minutes you can finish this chapter and start the next one.",
-        "book": "In about {k} minutes you can finish the book.",
-        "next": "With {m} minutes, you can start the next chapter.",
-        "part": "This chapter has about {k} minutes left. With {m} minutes, you can read {share}"
-        " of it.",
-    },
-    "kn": {
-        "finish": "ಸುಮಾರು {k} ನಿಮಿಷದಲ್ಲಿ ನೀವು ಈ ಅಧ್ಯಾಯ ಮುಗಿಸಬಹುದು.",
-        "more": "ಸುಮಾರು {k} ನಿಮಿಷದಲ್ಲಿ ನೀವು ಈ ಅಧ್ಯಾಯ ಮುಗಿಸಿ, ಮುಂದಿನದನ್ನು ಶುರು ಮಾಡಬಹುದು.",
-        "book": "ಸುಮಾರು {k} ನಿಮಿಷದಲ್ಲಿ ನೀವು ಈ ಪುಸ್ತಕ ಮುಗಿಸಬಹುದು.",
-        "next": "{m} ನಿಮಿಷದಲ್ಲಿ ನೀವು ಮುಂದಿನ ಅಧ್ಯಾಯ ಶುರು ಮಾಡಬಹುದು.",
-        "part": "ಈ ಅಧ್ಯಾಯದಲ್ಲಿ ಸುಮಾರು {k} ನಿಮಿಷದ ಓದು ಉಳಿದಿದೆ. {m} ನಿಮಿಷದಲ್ಲಿ ಅದರ {share} ಓದಬಹುದು.",
-    },
-    "hi": {
-        "finish": "लगभग {k} मिनट में आप यह अध्याय पूरा कर सकते हैं।",
-        "more": "लगभग {k} मिनट में आप यह अध्याय पूरा करके अगला शुरू कर सकते हैं।",
-        "book": "लगभग {k} मिनट में आप यह किताब पूरी कर सकते हैं।",
-        "next": "{m} मिनट में आप अगला अध्याय शुरू कर सकते हैं।",
-        "part": "इस अध्याय को पूरा करने में लगभग {k} मिनट और लगेंगे। {m} मिनट में आप उसका {share} पढ़ सकते हैं।",
-    },
-}
+_BACK = texts("back")
+_LINE = texts("line")
+_CHAPTER = texts("chapter")
+_PERCENT = texts("percent")
+_PLAN = texts("time")
 _SHARE_FROM = (0.6, 0.42, 0.29, 0.2, 0.0)
-_SHARE = {
-    "en": ("more than half", "about half", "about a third", "about a quarter", "a part"),
-    "kn": ("ಅರ್ಧಕ್ಕಿಂತ ಹೆಚ್ಚು", "ಸುಮಾರು ಅರ್ಧ", "ಸುಮಾರು ಮೂರನೇ ಒಂದು ಭಾಗ", "ಸುಮಾರು ಕಾಲು ಭಾಗ", "ಒಂದು ಭಾಗ"),
-    "hi": ("आधे से ज़्यादा हिस्सा", "लगभग आधा हिस्सा", "लगभग एक तिहाई", "लगभग एक चौथाई", "एक हिस्सा"),
-}
+_SHARE = texts("share")
 
 
 @dataclass(frozen=True, slots=True)
@@ -156,7 +107,9 @@ def sentences(text: str) -> list[str]:
     return [s.replace("\0", ".") for s in re.split(r"(?<=[.!?।])\s+", whole)]
 
 
-_SHORT_WORD = re.compile(r"\b(Mr|Mrs|Ms|Dr|St|Prof|Rev|Capt|Col|[A-Z]|डॉ|ಡಾ)\.(?=\s)")
+_SHORT_WORD = re.compile(
+    r"\b(Mr|Mrs|Ms|Dr|St|Prof|Rev|Capt|Col|[A-Z]|डॉ|ಡಾ|డా|டா|ഡോ|ডা|ডঃ|ડૉ|ਡਾ|ଡା|ଡଃ)\.(?=\s)"
+)
 
 
 def _shorter(part: dict[str, Any]) -> dict[str, Any]:
