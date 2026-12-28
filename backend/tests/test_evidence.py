@@ -70,7 +70,13 @@ def later_page(world: World) -> frozenset[str]:
     place = {"passage_id": last["id"], "start_offset": 0, "end_offset": 6}
     note = {"id": str(uuid.uuid4()), "note": TRAP, **place}
     reader.ok("POST", f"/books/{world.book}/highlights", json=note)
-    world.sarvam.chat = [block("Sees the lamp as a walrus.", quote=TRAP, events="E2")]
+
+    def about_the_note(prompt: str) -> str:
+        """The highlight and its note have the same time, so either one can come first."""
+        ref = re.findall(r'"(E\d+)"', prompt[: prompt.index(TRAP)])[-1]
+        return block("Sees the lamp as a walrus.", quote=TRAP, events=ref)
+
+    world.sarvam.chat = [about_the_note]
     assert reader.ok("POST", "/memories/consolidation")["accepted"] == 1
     kept = next(m for m in memories(reader) if "walrus" in m["text"])
     return frozenset({kept["id"], *(e["event_id"] for e in kept["evidence"])})
