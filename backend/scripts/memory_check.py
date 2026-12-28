@@ -35,6 +35,9 @@ TABLES = (
     "memory_runs",
     "memory_checkpoints",
     "memory_proposals",
+    "memory_reviews",
+    "memory_suggestions",
+    "memory_suggestion_sources",
 )
 
 WISH = "Please keep the answers short and use an example from daily life."

@@ -302,9 +302,7 @@ def _prove(proposal: Proposal, events: dict[str, Evidence]) -> list[tuple[Eviden
         event = events[ref]
         if event.event_type not in OWN_WORDS or not event.words:
             continue
-        # A very short note can be quoted only as a whole.
-        shortest = min(8, max(2, len(event.words.strip(" .!?।"))))
-        found = locate_quote(quote.strip().strip('"“”'), event.words, shortest)
+        found = _whole_quote(quote, event.words)
         context = sentence_with(found, event.words) if found else event.words
         if found := found or locate_joined(quote, event.words):
             if is_order(context):
@@ -318,6 +316,17 @@ def _prove(proposal: Proposal, events: dict[str, Evidence]) -> list[tuple[Eviden
         own = any(e.event_type in OWN_WORDS and e.words for e in shown)
         raise Rejected("quote_not_in_evidence" if own else "no_reader_words")
     return sorted(proven.values(), key=lambda item: item[0].event_type not in STATEMENTS)
+
+
+def _whole_quote(quote: str, words: str) -> str | None:
+    # A very short note can be quoted only as a whole.
+    shortest = min(8, max(2, len(words.strip(" .!?।"))))
+    return locate_quote(quote.strip().strip('"“”'), words, shortest)
+
+
+def find_quote(quote: str, words: str) -> str | None:
+    """The part of the reader's words that a quote of the model really is, or None."""
+    return _whole_quote(quote, words) or locate_joined(quote, words)
 
 
 def sentence_with(quote: str, words: str) -> str:
@@ -341,8 +350,13 @@ def check_words(text: str) -> None:
         raise Rejected("not_english")
     if re.match(r"(?:I|I'm|I'd|I've|My)\b", text):
         raise Rejected("first_person")  # Only the reader speaks as "I".
-    if _INFERENCE.search(text):
+    if judges(text):
         raise Rejected("forbidden_inference")
+
+
+def judges(text: str) -> bool:
+    """The sentence starts with a claim about the person that reading cannot prove."""
+    return bool(_INFERENCE.search(text))
 
 
 def check_asked(text: str, questions: list[str]) -> None:

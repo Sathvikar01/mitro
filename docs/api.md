@@ -92,7 +92,7 @@ means that the question was about the reader's own earlier words.
 | `GET /memories?part=&book_id=&q=&kind=&in_use=&before=&limit=` | One page of the memories, newest first, with status, book, versions and the events that prove them: at most 100. `part` is `pages` (the journal), `wishes` or `closed`. Each word of `q` stands in the memory, in the reader's words behind it, or in the words of the book. For the next page, `before` is `<updated_at>_<id>` of the last memory. `corrected` says that the reader wrote the version after it |
 | `GET /memories/{id}` | One memory, for a link. 404 when it was deleted |
 | `GET /memories/books` | The books with an active memory: `id`, `title`, `author`, `edition_label`, `created_at` |
-| `POST /memories/consolidation` | Read finished sessions that are not read yet. A second call changes nothing |
+| `POST /memories/consolidation` | Read finished sessions that are not read yet. A second call changes nothing. After the reply, a [look back](architecture.md#looking-back-at-earlier-sessions) can start |
 | `POST /memories/{id}/correction` | Replace a memory with the reader's version: `text`, `idempotency_key` |
 | `POST /memories/{id}/retraction` | Stop using a memory. It cannot come back from old events |
 | `PUT /memories/pins` | Set the pinned wishes and their order: `memory_ids`, first one first, and `before`, the order that the reader saw. 409 `pins_changed` when another device changed it. 422 `pin_budget` above 3 wishes or 600 characters |

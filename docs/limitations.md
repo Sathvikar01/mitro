@@ -67,6 +67,9 @@ Telugu, Tamil, Malayalam, Marathi, Bengali, Gujarati, Punjabi and Odia are new s
 - Memory reads only finished sessions. A thought from this session is used in the next one.
 - Until then, an older memory rests when a new statement shares its words. The two can agree. A statement that
   says the opposite in quite other words, or in another language, is not seen before the next run.
+- The look back at earlier sessions is off, and nobody sees its suggestions yet. It was measured with 20 invented cases by one
+  AI author, not with real readers. It compares a new memory only with the 3 closest ones. It runs after the reply, and it is not
+  proved that Vercel lets this work end each time: a run that is cut off is tried again later, and its call may be paid twice.
 - The patterns against judgements and orders are lists in English, Kannada and Hindi. New wordings can
   pass, and so can all wordings in the other languages.
 - Sarvam limits chat calls to about 60 a minute for the whole project. That is about 40 questions. Above this, consolidation

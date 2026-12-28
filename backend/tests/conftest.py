@@ -28,6 +28,7 @@ from mitro.ai.prompts import (
     MEMORY_ANSWER_PROMPT,
     NOTE_CHECK_PROMPT,
     OWN_WORDS_PROMPT,
+    REVIEW_PROMPT,
     TAKE_BACK_PROMPT,
     load,
 )
@@ -178,6 +179,8 @@ class FakeSarvam:
         # older one that a new version replaces does not.
         self.back: str | None = None
         self.meaning: str | httpx.Response | Callable[[str], str] | None = None
+        # The replies of the look back at older sessions, in order.
+        self.review: list[str | httpx.Response | Callable[[str], str]] = []
         self.fail: dict[str, httpx.Response | Exception] = {}
         self.transcript = "ಮೀರಾ ದೀಪವನ್ನು ಏಕೆ ತಂದಳು?"
         self.transcript_language = "kn-IN"
@@ -219,6 +222,8 @@ class FakeSarvam:
             elif _is(body, MEANING_CHECK_PROMPT):
                 verdicts = _fair(body["messages"][1]["content"])
                 reply = verdicts if self.meaning is None else self.meaning
+            elif _is(body, REVIEW_PROMPT):
+                reply = self.review.pop(0)
             else:
                 reply = self.chat.pop(0)
             if isinstance(reply, httpx.Response):
@@ -261,6 +266,7 @@ class FakeSarvam:
             OWN_WORDS_PROMPT,
             MEANING_CHECK_PROMPT,
             TAKE_BACK_PROMPT,
+            REVIEW_PROMPT,
             CLAIM_CHECK_PROMPT,
         )
         return [c["messages"][1]["content"] for c in calls if not any(_is(c, p) for p in others)]
@@ -279,6 +285,11 @@ class FakeSarvam:
     def meanings(self) -> list[str]:
         calls = self.calls("/v2/chat/completions")
         return [c["messages"][1]["content"] for c in calls if _is(c, MEANING_CHECK_PROMPT)]
+
+    @property
+    def reviews(self) -> list[str]:
+        calls = self.calls("/v2/chat/completions")
+        return [c["messages"][1]["content"] for c in calls if _is(c, REVIEW_PROMPT)]
 
     @property
     def routed(self) -> list[str]:

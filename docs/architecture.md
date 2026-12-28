@@ -1,7 +1,8 @@
 # Architecture
 
 One web application and one Python application, deployed together. There are no background workers,
-no queues and no agents. The optional Telegram messages use one database schedule.
+no queues and no agents. The optional Telegram messages use one database schedule. One kind of work, the
+[look back](#looking-back-at-earlier-sessions), runs after a reply is sent.
 
 ```mermaid
 flowchart LR
@@ -188,6 +189,31 @@ does not need new memories.
 
 After three failures in a row the system waits six hours before it pays again. A run that is older
 than three minutes was cut off, and another one can take its place.
+
+### Looking back at earlier sessions
+
+A run reads each event one time, so two notes from sessions weeks apart may never be compared again.
+`memory/review.py` looks at them together and **only suggests**: a repeated idea, a possible duplicate or a
+conflict. It changes no memory, correction or checkpoint, and no page or request shows a suggestion yet.
+It is off until `MEMORY_REVIEW_ENABLED=true`.
+
+- **When.** After the reply to `POST /memories/consolidation`, which the app sends when a reader comes
+  back. The end of a session starts nothing, so a reader who does not return costs nothing. One book at a
+  time, and only with new memories from at least two finished sessions: the run that made the memories of
+  one session has compared them already. Words outside a session count as one session for each day.
+  What did not fit in one review goes into the next one.
+- **What it reads.** At most 12 new memories, the 3 closest ones of the same book for each, and the
+  reader's own words behind them. No answer, place, wish, closed memory or words "without memory".
+- **What counts as new.** Each finished review keeps the ids that it read. The id of a memory is its
+  revision, so nothing is paid for two times. A memory that the reader uses again is new.
+- **Check.** Two to five known memories, one of them new, an exact quote from the words behind each one,
+  a reason that fits its kind, no judgement about the reader, no order and no name from a later page. Before
+  the save, each memory must still be active.
+- **Limits.** The lock, the lease of three minutes and the six hours after three failures are those of
+  the run above, with runs of its own (`memory_reviews`). One call, no correction of a bad reply.
+
+A suggestion counts only while all its memories are active. When a memory or a statement behind it is
+deleted, the database deletes the whole suggestion, because its reason can repeat the words.
 
 ### A session without memory
 

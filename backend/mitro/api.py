@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Annotated, Any, Literal, Self
 from uuid import UUID
 
-from fastapi import APIRouter, File, Form, Query, Request, Response, UploadFile
+from fastapi import APIRouter, BackgroundTasks, File, Form, Query, Request, Response, UploadFile
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 from mitro import events
@@ -578,10 +578,13 @@ async def pin_memories(request: Request, reader: Reader, body: PinnedWishes) -> 
 
 
 @router.post("/memories/consolidation")
-async def catch_up(request: Request, reader: Reader) -> dict[str, Any]:
+async def catch_up(request: Request, reader: Reader, background: BackgroundTasks) -> dict[str, Any]:
     """Read finished sessions that are not read yet. Calling it again changes nothing."""
     state = request.app.state
     result = await center.catch_up(state.db, state.sarvam, reader)
+    # The app asks for this when a reader comes back. While words still wait, it is too early.
+    if result.outcome in ("done", "idle"):
+        background.add_task(center.look_back, state.db, state.sarvam, reader)
     return {"outcome": result.outcome, "events": result.events, "accepted": result.accepted}
 
 
