@@ -629,6 +629,38 @@ const groups = [
         "the page is still there",
       );
     });
+    await step("says why the latest words still wait, and looks again", async () => {
+      const answers = ["limited"];
+      let asked = 0;
+      await page.route("**/memories/consolidation", (route) => {
+        asked += 1;
+        const outcome = answers.length > 1 ? answers.shift() : answers[0];
+        return route.fulfill({ json: { outcome, events: 0, accepted: 0 } });
+      });
+      const status = (words) => page.getByRole("status").filter({ hasText: words }).waitFor();
+      const kept = page.getByRole("listitem").filter({ hasText: "Where this comes from" }).first();
+      await page.reload();
+      await status("reached its limit for now");
+      await kept.waitFor(); // The saved pages stay.
+      await page.getByLabel("Tell Mitro in your own words").fill("Use easy words.");
+      await button(page, "Remember this").click();
+      await page.getByText("Mitro has your words").waitFor();
+      expect(asked === 1, "a limited journal asked again");
+      answers.splice(0, 1, "waiting");
+      await page.reload();
+      await status("rests for some hours");
+      answers.splice(0, 1, "busy", "idle");
+      await page.reload();
+      await status("still reading your latest words");
+      await state(page, [thought("Written by the other run.")], FIRST_PAGE);
+      await entry("Written by the other run.").waitFor();
+      answers.splice(0, 1, "failed", "done");
+      await page.reload();
+      await status("could not look at your latest reading");
+      await button(page, "Try again").click();
+      await button(page, "Try again").waitFor({ state: "detached" });
+      await page.unroute("**/memories/consolidation");
+    });
     await step("an old page behind 100 newer ones opens from its link", async () => {
       const words = "The first thought of this test.";
       await state(page, [thought(words)], FIRST_PAGE);

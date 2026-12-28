@@ -26,8 +26,9 @@ import { ApiError, messageOf, send } from "@/lib/api";
 import { bookNames } from "@/lib/books";
 import { besideOf, focusOn } from "@/lib/focus";
 import { languageOf } from "@/lib/languages";
-import { byMonth, ownWords, stillWaits, whatYouDid, whyClosed } from "@/lib/memory";
+import { byMonth, ownWords, readingOf, whatYouDid, whyClosed } from "@/lib/memory";
 import type { Edition, Evidence, Memory } from "@/lib/types";
+import { useLatestReading } from "@/lib/use-latest-reading";
 import { useMemories } from "@/lib/use-memories";
 
 const date = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "long", year: "numeric" });
@@ -35,7 +36,6 @@ const short = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short" 
 
 export function MemoryCenter() {
   const { data: editions, mutate: refreshBooks } = useSWR<Edition[]>("/memories/books");
-  const [checking, setChecking] = useState<"yes" | "no" | "failed">("yes");
   const [correcting, setCorrecting] = useState<Memory | null>(null);
   const [deleting, setDeleting] = useState<Memory | null>(null);
   const [book, setBook] = useState("");
@@ -56,20 +56,8 @@ export function MemoryCenter() {
     };
   });
 
-  const check = useRef(async () => {
-    try {
-      const found = await send<{ outcome: string }>("POST", "/memories/consolidation");
-      if (found.outcome !== "idle") await refresh.current();
-      setChecking(stillWaits(found.outcome) ? "failed" : "no");
-    } catch {
-      setChecking("failed");
-    }
-  });
-  useEffect(() => {
-    // The delay lets React's development double mount cancel the first request.
-    const timer = setTimeout(() => void check.current(), 0);
-    return () => clearTimeout(timer);
-  }, []);
+  const latest = useLatestReading(refresh);
+  const reading = readingOf(latest.outcome);
 
   const error = wishes.error ?? closed.error ?? pages.error;
   if (!wishes.memories || !closed.memories) {
@@ -96,8 +84,7 @@ export function MemoryCenter() {
           idempotency_key: crypto.randomUUID(),
         },
       });
-      setChecking("yes");
-      await check.current();
+      await latest.look();
     }, "Mitro has your words");
 
   const row = {
@@ -113,11 +100,14 @@ export function MemoryCenter() {
   };
   return (
     <>
-      <p role="status" className="text-soft text-small min-h-6">
-        {checking === "yes" && "Looking at your latest reading…"}
-        {checking === "failed" &&
-          "Mitro could not look at your latest reading now. It tries again later."}
+      <p role="status" className="text-soft text-small min-h-6 max-w-[60ch] text-pretty">
+        {reading.words}
       </p>
+      {reading.next === "ask the reader" && (
+        <Button variant="outline" className="mt-3" onClick={() => void latest.look()}>
+          Try again
+        </Button>
+      )}
       <div className="mt-6 grid gap-x-16 gap-y-16 lg:grid-cols-[minmax(0,1fr)_21rem]">
         <div className="min-w-0">
           {books.size > 1 && (
@@ -152,7 +142,7 @@ export function MemoryCenter() {
             ) : (
               <Loading label="Opening these pages" />
             ))}
-          {pages.memories?.length === 0 && !chosen && checking === "no" && (
+          {pages.memories?.length === 0 && !chosen && !reading.words && (
             <div className="max-w-[34rem]">
               <h2 className="display text-title">Your first page is still blank</h2>
               <p className="mt-3 text-pretty">

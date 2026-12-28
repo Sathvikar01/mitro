@@ -19,8 +19,34 @@ export function whyClosed(memory: Memory): string | undefined {
   return memory.corrected ? "You corrected this" : "You said something newer";
 }
 
-/** The latest words are saved, but Mitro could not read them now: no answer, or a daily limit. */
-export const stillWaits = (outcome: string) => ["failed", "waiting", "limited"].includes(outcome);
+/** What the journal says about the latest words, and what happens next. The words are always saved. */
+type Reading = { words: string; next: "nothing" | "look again" | "ask the reader" };
+const READINGS: Record<string, Reading> = {
+  looking: { words: "Looking at your latest reading…", next: "nothing" },
+  // Another window, or the end of a session, reads the same words now.
+  busy: {
+    words: "Mitro is still reading your latest words. They come to this page when it is done.",
+    next: "look again",
+  },
+  limited: {
+    words:
+      "Mitro has reached its limit for now, so your latest words are not on this page yet. They are saved, and Mitro reads them on a later visit. You do not need to do anything.",
+    next: "nothing",
+  },
+  waiting: {
+    words:
+      "Mitro could not read your latest words a few times, so it rests for some hours. They are saved, and it tries again on a later visit. You do not need to do anything.",
+    next: "nothing",
+  },
+  failed: {
+    words: "Mitro could not look at your latest reading. Your words are saved.",
+    next: "ask the reader",
+  },
+};
+const FINISHED: Reading = { words: "", next: "nothing" };
+
+/** `outcome` is an answer of the server, or "looking" while it is on its way. */
+export const readingOf = (outcome: string) => READINGS[outcome] ?? FINISHED;
 
 const DID: Record<Evidence["type"], string> = {
   QUESTION_ASKED: "You asked",

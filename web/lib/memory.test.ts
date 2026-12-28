@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 
 import { languageOf } from "./languages";
-import { memoriesPath, stillWaits, whyClosed } from "./memory";
+import { memoriesPath, readingOf, whyClosed } from "./memory";
 import type { Memory } from "./types";
 
 const memory = (more: Partial<Memory>) =>
@@ -22,9 +22,28 @@ it("asks for the page after the last memory, with the same filter", () => {
   );
 });
 
-it("knows when the latest words still wait to be read", () => {
-  expect(["failed", "waiting", "limited"].map(stillWaits)).toEqual([true, true, true]);
-  expect(["done", "idle", "busy"].map(stillWaits)).toEqual([false, false, false]);
+it("says nothing when everything is read", () => {
+  expect(["idle", "done"].map((outcome) => readingOf(outcome).words)).toEqual(["", ""]);
+});
+
+it("has other words for each reason to wait, and says that nothing is lost", () => {
+  const reasons = ["limited", "waiting", "failed"].map((outcome) => readingOf(outcome).words);
+  expect(new Set([...reasons, readingOf("busy").words, readingOf("looking").words]).size).toBe(5);
+  for (const words of reasons) expect(words).toContain("saved");
+});
+
+it("looks again only for a run that is about to end, and lets the reader try after a failure", () => {
+  const next = ["idle", "done", "busy", "waiting", "limited", "failed"].map(
+    (outcome) => readingOf(outcome).next,
+  );
+  expect(next).toEqual([
+    "nothing",
+    "nothing",
+    "look again",
+    "nothing",
+    "nothing",
+    "ask the reader",
+  ]);
 });
 
 it("finds the language of the reader's words", () => {
