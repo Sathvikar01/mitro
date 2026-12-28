@@ -4,8 +4,8 @@
 
 - **Spoilers are possible.** The checks make them rare, see
   [Architecture](architecture.md#the-spoiler-boundary). The model knows famous books from its
-  training. A second call checks each sentence beside the passages. In 40 sealed cases, three runs each, it let 12 of
-  81 sentences without proof through, and it refused 7 of 291 good ones. For an answer that is not in English, the name check
+  training. A second call checks each sentence beside the passages. In 40 sealed cases, three runs each, it let 15 of
+  81 sentences without proof through, and it refused 8 of 291 good ones. For an answer that is not in English, the name check
   depends on the list of names that the model gives.
 - The reading limit is the furthest passage that was on the screen. The app cannot know that the
   reader read each line.
@@ -43,8 +43,8 @@ Telugu, Tamil, Malayalam, Marathi, Bengali, Gujarati, Punjabi and Odia are new s
 - Not everything is remembered: 165 of 170 expected facts in the sealed set of phase 6.1.1, 130 of 142 in the older one.
 - A memory can be wrong although its evidence is real. In phase 6.1.1 an AI judge found 9 of 169 sentences unsupported and 13 that say too
   much. The Memory page shows the evidence and has a correction. Since then a second call compares each new
-  sentence with the words of the reader. In 60 sealed cases, three runs each, it let 12 of 96 wrong sentences in and
-  refused 21 of 84 fair ones. The cases are hard on purpose. It misses irony most. A refused sentence is lost for the
+  sentence with the words of the reader. In 60 sealed cases, three runs each, it let 13 of 96 wrong sentences in and
+  refused 22 of 84 fair ones. The cases are hard on purpose. It misses irony most. A refused sentence is lost for the
   Journal, but the words stay in History and answer "what did I say".
 - **A stored memory is often not used**: a useful note was shown for 104 of 187 questions. A wrong one was shown for
   4 of 117 questions where none belongs. See the [phase 6.1.1 report](phase-6-1-1-report.md#targets).
