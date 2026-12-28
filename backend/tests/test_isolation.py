@@ -35,16 +35,18 @@ def pair(new_reader: Callable[[], Reader], sarvam: Any) -> dict[str, Any]:
     )
     sarvam.chat = [reply("Meera carried a lamp.", "P1 | Meera carried a brass lamp")]
     answer = owner.ask(book, "Who carried the lamp?", answer_language="en").json()
-    sarvam.chat = [
-        "ACTION: ADD\nKIND: episodic\nQUOTE E3: Who carried the lamp\n"
+    asked = "ACTION: ADD\nKIND: episodic\nQUOTE {}: Who carried the lamp\n" + (
         "MEMORY: Asked who carried the lamp.\nEND"
-    ]
+    )
+    sarvam.chat = [asked.format("E3")]
     owner.ok("POST", f"/sessions/{session}/end")
     owner.ok("POST", "/memories/consolidation")
     memory = owner.ok("GET", "/memories")[0]["id"]
     sarvam.chat, sarvam.pick = [reply("It was Meera.", "P1 | Meera carried a brass lamp")], "M1"
     again = owner.ask(book, "Who carried the lamp?", answer_language="en").json()
     assert again["memories"][0]["memory_id"] == memory
+    sarvam.chat = [asked.format("E1")]
+    owner.ok("POST", "/memories/consolidation")  # The second question supports the memory.
     return {
         "owner": owner,
         "stranger": stranger,
@@ -139,6 +141,7 @@ TABLES = {
     "model_calls": "reader_id",
     "memories": "reader_id",
     "memory_notes": "reader_id",
+    "memory_support": "reader_id",
     "memory_runs": "reader_id",
     "memory_checkpoints": "reader_id",
     "memory_proposals": "reader_id",

@@ -74,7 +74,7 @@ async def apply(
         await _close(conn, reader_id, draft.target.id, "retracted")
         return draft.target.id
     # A new version keeps the older evidence, also when the two contradict each other.
-    older = draft.target.event_ids if draft.target else []
+    older = await _sources(conn, reader_id, draft.target.id) if draft.target else []
     event_ids = [*(e.event_id for e in draft.evidence), *older]
     return await add(
         conn,
@@ -86,6 +86,45 @@ async def apply(
         vector=vector,
         supersedes=draft.target.id if draft.target else None,
     )
+
+
+async def support(
+    conn: Connection, reader_id: UUID, memory_id: UUID, event_ids: Iterable[UUID]
+) -> int:
+    """Link statements that say the same as a memory in use. Return the number of new links.
+
+    The memory does not become more certain by it, and its words do not change.
+    """
+    result = await conn.execute(
+        "insert into memory_support (memory_id, event_id, reader_id)"
+        " select m.id, s.event_id, m.reader_id from memories m"
+        " cross join unnest(%(events)s::uuid[]) with ordinality as s (event_id, place)"
+        " where m.id = %(memory)s and m.reader_id = %(reader)s and m.status = 'active'"
+        "  and s.event_id <> all(m.event_ids) and not exists (select 1 from memory_support o"
+        "    where o.memory_id = m.id and o.event_id = s.event_id)"
+        "  order by s.place limit greatest(0, %(most)s"
+        "    - (select cardinality(event_ids) from memories where id = %(memory)s)"
+        "    - (select count(*) from memory_support where memory_id = %(memory)s))",
+        {
+            "events": list(dict.fromkeys(event_ids)),
+            "memory": memory_id,
+            "reader": reader_id,
+            "most": MAX_EVIDENCE,
+        },
+    )
+    return result.rowcount
+
+
+async def _sources(conn: Connection, reader_id: UUID, memory_id: UUID) -> list[UUID]:
+    row = await (
+        await conn.execute(
+            "select event_ids || array(select s.event_id from memory_support s"
+            "   where s.memory_id = m.id order by s.created_at, s.event_id) as ids"
+            " from memories m where m.id = %s and m.reader_id = %s",
+            (memory_id, reader_id),
+        )
+    ).fetchone()
+    return row["ids"] if row else []
 
 
 async def correct(

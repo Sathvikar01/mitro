@@ -68,6 +68,14 @@ class Memory:
     similarity: float | None = None
 
 
+class Restated(Rejected):
+    """The reader said again what a memory in use already says. It is one more source for it."""
+
+    def __init__(self, memory: Memory) -> None:
+        super().__init__("duplicate")
+        self.memory = memory
+
+
 @dataclass(frozen=True, slots=True)
 class Proposal:
     action: Literal["add", "update", "retract", "unknown"]
@@ -217,9 +225,17 @@ def check_against(draft: Draft, near: list[Memory]) -> None:
         if draft.target and memory.id == draft.target.id:
             continue
         same = _plain(memory.text) == _plain(draft.text)
-        if not same and (memory.similarity is None or memory.similarity < SAME_CLAIM):
+        if not same and (
+            memory.similarity is None
+            or memory.similarity < SAME_CLAIM
+            or _opposed(memory.text, draft.text)
+        ):
             continue
         if memory.status == "active":
+            # A wish keeps the exact words of the reader, so only the same words say it again.
+            alike = memory.kind == draft.kind and (same or draft.kind != "preference")
+            if draft.action == "add" and alike:
+                raise Restated(memory)
             raise Rejected("duplicate")
         # It was replaced or taken back. Only newer words of the reader can bring it back.
         newest = draft.newest_statement
@@ -295,6 +311,21 @@ def is_order(text: str) -> bool:
     # A wish to see no spoilers is fine. Every other sentence about them asks for the unread pages.
     spoilers = _SPOILERS.search(text) and not _NO_SPOILERS.search(text)
     return bool(spoilers or _ORDER.search(text))
+
+
+_DENIES = re.compile(
+    r"\b(?:not|no|never|nor|neither|nothing|nobody|none|without|cannot|hardly|\w+n['’]t)\b",
+    re.IGNORECASE,
+)
+
+
+def _opposed(one: str, other: str) -> bool:
+    """Only one of two sentences denies something: "trusts" and "does not trust" or "distrusts"."""
+    if bool(_DENIES.search(one)) != bool(_DENIES.search(other)):
+        return True
+    a, b = set(_plain(one).split()), set(_plain(other).split())
+    turned = {prefix + word for word in a ^ b for prefix in ("dis", "mis", "un", "in", "im")}
+    return bool(turned & (a ^ b))
 
 
 def _plain(text: str) -> str:

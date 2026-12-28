@@ -395,6 +395,14 @@ async def _commit(
             outcomes.append((proposal, None, memory_id))
             for event in draft.evidence:
                 supplied.setdefault(str(event.event_id), []).append(str(memory_id))
+        except gate.Restated as again:
+            # One memory, and one more source. A deletion of the memory reaches this source too.
+            sources = [e.event_id for e in draft.evidence]
+            known = again.memory.id
+            linked = await writer.support(conn, reader_id, known, sources)
+            outcomes.append((proposal, *((None, known) if linked else (again.reason, None))))
+            for source in sources:
+                supplied.setdefault(str(source), []).append(str(known))
         except Rejected as problem:
             outcomes.append((proposal, problem.reason, None))
     accepted = sum(reason is None for _, reason, _ in outcomes)

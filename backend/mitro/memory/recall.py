@@ -364,7 +364,7 @@ async def list_memories(
     before: str | None = None,
     limit: int = PAGE,
 ) -> list[dict[str, Any]]:
-    """One page of the memories with the events that prove them, newest first.
+    """One page of the memories with the events that prove or support them, newest first.
 
     `before` is the `updated_at` and the `id` of the last memory of the page before this one.
     Each of the `words` stands in the memory, in the words behind it, or in the words of the book.
@@ -391,7 +391,8 @@ async def list_memories(
                 left join passages p on p.id = e.passage_id
                 left join chapters c on c.id = p.chapter_id
                 left join highlights h on h.id::text = e.payload ->> 'highlight_id'
-                where e.event_id = any(m.event_ids)) as evidence
+                where e.event_id = any(m.event_ids) or e.event_id in (
+                  select s.event_id from memory_support s where s.memory_id = m.id)) as evidence
             from memories m left join books b on b.id = m.book_id
             where m.reader_id = %(reader)s
               and (%(id)s::uuid is null or m.id = %(id)s)
@@ -405,7 +406,9 @@ async def list_memories(
                 select kept.id from (
                   select k.id, lower(normalize(concat_ws(' ', k.text,
                     string_agg(concat_ws(' ', {_WRITTEN}, {_ABOUT}), ' ')))) as words
-                  from memories k cross join unnest(k.event_ids) as source (event_id)
+                  from memories k cross join lateral (select unnest(k.event_ids)
+                    union all select s.event_id from memory_support s where s.memory_id = k.id
+                  ) as source (event_id)
                   join reader_events e on e.event_id = source.event_id
                   left join highlights h on h.id::text = e.payload ->> 'highlight_id'
                   where k.reader_id = %(reader)s and e.reader_id = %(reader)s

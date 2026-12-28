@@ -22,6 +22,7 @@ from fastapi.testclient import TestClient
 
 CHAT = "/v2/chat/completions"
 PROMISE = "The lamp feels like a promise to me."
+AGAIN = "The lamp feels like a promise, still."
 
 
 def block(
@@ -322,17 +323,135 @@ def test_two_books_are_read_one_after_the_other(
     assert {m["book_id"] for m in memories(reader)} == {book, shared_book}
 
 
-def test_a_duplicate_is_not_stored_twice(
+def test_the_same_thought_in_two_sessions_is_one_memory_with_both_sources(
     reader: Reader, sarvam: FakeSarvam, book: str, remembered: dict[str, Any], sql: Any
 ) -> None:
     sarvam.chat = [block("sees the lamp as a promise")]
-    read_session(reader, book, PROMISE)
-    assert [m["id"] for m in memories(reader, None)] == [remembered["id"]]
-    assert reasons(sql, reader) == ["duplicate"]
+    read_session(reader, book, AGAIN)
+    (one,) = memories(reader, None)
+    assert (one["id"], one["text"]) == (remembered["id"], remembered["text"])
+    assert [e["words"] for e in one["evidence"]] == [PROMISE, AGAIN]
+    assert reasons(sql, reader) == []
+    # The journal is also searched in the later words.
+    assert [m["id"] for m in reader.ok("GET", "/memories?q=still")] == [one["id"]]
+    # Nothing is counted twice when the same work is asked for again.
+    catch_up(reader)
+    assert len(memories(reader)[0]["evidence"]) == 2
     assert (
         '<memory id="M1" kind="semantic">Sees the lamp as a promise.</memory>'
         in (sarvam.prompts[-1])
     )
+
+
+@pytest.fixture
+def repeated(
+    reader: Reader, sarvam: FakeSarvam, book: str, remembered: dict[str, Any]
+) -> dict[str, Any]:
+    """The same thought in a second statement."""
+    say(reader, AGAIN, None, book)
+    sarvam.chat = [block()]
+    catch_up(reader)
+    (one,) = memories(reader)
+    assert len(one["evidence"]) == 2
+    return one
+
+
+def erase(sql: Any, reader: Reader, words: str) -> None:
+    sql(
+        "delete from reader_events where reader_id = %s and payload ->> 'text' = %s",
+        reader.id, words,
+    )  # fmt: skip
+
+
+def test_a_source_that_goes_takes_only_its_own_part(
+    reader: Reader, sarvam: FakeSarvam, repeated: dict[str, Any], sql: Any
+) -> None:
+    erase(sql, reader, AGAIN)
+    (one,) = memories(reader)
+    assert (one["id"], [e["words"] for e in one["evidence"]]) == (repeated["id"], [PROMISE])
+
+
+def test_what_is_left_proves_the_memory_again_when_its_first_source_goes(
+    reader: Reader, sarvam: FakeSarvam, repeated: dict[str, Any], sql: Any
+) -> None:
+    erase(sql, reader, PROMISE)
+    assert memories(reader, None) == []  # At once, before the other source is read again.
+    sarvam.chat = [block()]
+    assert catch_up(reader)["accepted"] == 1
+    (new,) = memories(reader)
+    assert new["id"] != repeated["id"]
+    assert [e["words"] for e in new["evidence"]] == [AGAIN]
+
+
+@pytest.mark.parametrize("closed_by", ["delete", "stop", "stop, then the first source goes"])
+def test_a_repeated_thought_does_not_come_back_after_the_reader_closed_it(
+    reader: Reader,
+    sarvam: FakeSarvam,
+    book: str,
+    repeated: dict[str, Any],
+    sql: Any,
+    closed_by: str,
+) -> None:
+    if closed_by == "delete":
+        reader.ok("DELETE", f"/memories/{repeated['id']}")
+    else:
+        reader.ok("POST", f"/memories/{repeated['id']}/retraction")
+    if "goes" in closed_by:
+        erase(sql, reader, PROMISE)
+    asked = len(sarvam.calls(CHAT))
+    catch_up(reader)
+    assert len(sarvam.calls(CHAT)) == asked  # Nothing is read again.
+    assert memories(reader) == []
+    # The second statement is hidden like the first, also from "what did I say?".
+    sarvam.chat = [reply("Nothing.", status="not_in_text")] * 2
+    reader.ask(book, "What did I say about the lamp?", answer_language="en")
+    assert not any(AGAIN in prompt for prompt in sarvam.prompts[asked:])
+
+
+def test_a_change_keeps_every_source_and_a_reversal_supports_nothing(
+    reader: Reader, sarvam: FakeSarvam, book: str, repeated: dict[str, Any], sql: Any
+) -> None:
+    against = "The lamp is not a promise."
+    say(reader, against, None, book)
+    sarvam.chat = [block("Does not see the lamp as a promise.", quote="The lamp is not a promise")]
+    catch_up(reader)
+    kept = {m["text"]: [e["words"] for e in m["evidence"]] for m in memories(reader)}
+    assert kept == {
+        "Sees the lamp as a promise.": [PROMISE, AGAIN],
+        "Does not see the lamp as a promise.": [against],
+    }
+    sarvam.chat = [
+        block("Now sees it as a threat.", action="UPDATE M2", quote="It is a threat after all")
+    ]
+    say(reader, "It is a threat after all.", None, book)
+    catch_up(reader)
+    (new,) = [m for m in memories(reader) if m["supersedes_id"]]
+    assert [e["words"] for e in new["evidence"]] == [PROMISE, AGAIN, "It is a threat after all."]
+
+
+def test_a_memory_has_at_most_40_sources(
+    reader: Reader, sarvam: FakeSarvam, book: str, remembered: dict[str, Any], sql: Any
+) -> None:
+    for start in range(0, 48, 24):  # More than one batch, with one proposal each.
+        for n in range(start, start + 24):
+            say(reader, f"{PROMISE} Evening {n}.", None, book)
+        quotes = "\n".join(f"QUOTE E{i}: The lamp feels like a promise" for i in range(1, 25))
+        again = "Sees the lamp as a promise."
+        sarvam.chat = [f"ACTION: ADD\nKIND: semantic\n{quotes}\nMEMORY: {again}\nEND"]
+        catch_up(reader)
+    (one,) = memories(reader)
+    assert (one["id"], len(one["evidence"])) == (remembered["id"], 40)
+    # One more is not linked, and is a plain copy.
+    say(reader, AGAIN, None, book)
+    sarvam.chat = [block()]
+    catch_up(reader)
+    assert reasons(sql, reader) == ["duplicate"]
+    assert len(memories(reader)[0]["evidence"]) == 40
+    # An answer still gets one sentence, not its sources.
+    sarvam.chat = [reply("Not here.", status="not_in_text")] * 2
+    asked = len(sarvam.prompts)
+    reader.ask(book, "Is the lamp a promise?", answer_language="en")
+    assert all(prompt.count("Evening") == 0 for prompt in sarvam.prompts[asked:])
 
 
 @pytest.mark.parametrize("second", ["Sees the lamp as a promise.", "Sees that lamp as a promise."])
@@ -356,11 +475,11 @@ def test_the_same_thought_about_two_books_is_kept_for_each(
     assert {id_: [e["event_id"] for e in m["evidence"]] for id_, m in kept.items()} == {
         id_: [event] for id_, event in events.items()
     }
-    # A repetition in one of the books is still a duplicate.
+    # A repetition in one of the books is one more source for the memory of that book.
     say(reader, PROMISE, None, shared_book)
     sarvam.chat = [block(second)]
     catch_up(reader)
-    assert reasons(sql, reader) == ["duplicate"]
+    assert {m["book_id"]: len(m["evidence"]) for m in memories(reader)} == {book: 1, shared_book: 2}
     # A change of one does not reach the other.
     assert correct(reader, kept[book]["id"], "The lamp is a warning.").is_success
     assert second in texts(reader)
@@ -376,8 +495,8 @@ def test_a_preference_is_kept_once_for_all_books(
         say(reader, wish, None, id_)
         sarvam.chat = [block(wish, kind="preference", quote=wish)]
         catch_up(reader)
-    assert texts(reader, None) == [wish]
-    assert reasons(sql, reader) == ["duplicate"]
+    (one,) = memories(reader, None)
+    assert (one["text"], len(one["evidence"])) == (wish, 2)
 
 
 def test_every_memory_can_be_reached_behind_many_newer_ones(
@@ -1095,6 +1214,7 @@ INSERT = (
     "insert into memories (reader_id, kind, text, event_ids, book_id, supersedes_id, status)"
     " values (%s, 'semantic', 'A forged memory.', %s, %s, %s, %s)"
 )
+SUPPORT = "insert into memory_support (memory_id, event_id, reader_id) values (%s, %s, %s)"
 
 
 def test_the_database_refuses_every_unauthorized_write(
@@ -1131,6 +1251,10 @@ def test_the_database_refuses_every_unauthorized_write(
         ("memory_writer", INSERT, (who, [mine], None, None, "retracted"), invalid),
         ("memory_writer", "update memories set text = 'Changed words'", (), denied),
         ("memory_writer", "update memories set event_ids = '{}'", (), denied),
+        # One more source needs a memory and a statement of the same reader.
+        ("authenticated", SUPPORT, (memory, mine, who), denied),
+        ("memory_writer", SUPPORT, (memory, mine, who), denied),
+        ("memory_writer", SUPPORT, (memory, foreign, victim), denied),
     ]
     with psycopg.connect(database_url) as conn:
         for role, statement, params, error in attempts:
@@ -1163,7 +1287,9 @@ def test_the_database_refuses_every_unauthorized_write(
 
 
 def test_only_the_writer_module_changes_memories() -> None:
-    change = re.compile(r"(?:insert into|update|delete from) (?:public\.)?memor(?:ies|y_notes)\b")
+    change = re.compile(
+        r"(?:insert into|update|delete from) (?:public\.)?memor(?:ies|y_notes|y_support)\b"
+    )
     package = ROOT / "backend/mitro"
     found = {
         str(path.relative_to(package)).replace("\\", "/")

@@ -25,7 +25,14 @@ import httpx
 from mitro.config import get_settings
 from scripts.live_check import ALICE_PLACE, ROOT, Check, accounts, owner_sql
 
-TABLES = ("memories", "memory_notes", "memory_runs", "memory_checkpoints", "memory_proposals")
+TABLES = (
+    "memories",
+    "memory_notes",
+    "memory_support",
+    "memory_runs",
+    "memory_checkpoints",
+    "memory_proposals",
+)
 
 WISH = "Please keep the answers short and use an example from daily life."
 FALL = "The slow fall down the well reminds me of waiting at a bus stand at night."

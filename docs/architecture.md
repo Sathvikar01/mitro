@@ -190,6 +190,12 @@ than three minutes was cut off, and another one can take its place.
 | No second copy in the same book, and nothing that the reader closed before | `duplicate`, `already_closed`, `no_change` |
 | No name from a later page | `unread_name` |
 
+A second statement that says the same is one more source of the first memory (`memory_support`), and
+the journal shows both. A denial or the opposite word is a claim of its own. The memory goes with the
+statement that its sentence was made from, and then the other sources are read again. A deletion of
+another source takes only its link away. The prompt still tells the model to write nothing for what a
+memory in the prompt says already, so most repetitions make no link.
+
 A wish is copied from the event. The model only points to it. The database checks owner, evidence
 and status again, and only the role `memory_writer` can write. These rules prove where a memory
 comes from. They do not prove that its sentence is right, see the

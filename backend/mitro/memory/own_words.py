@@ -32,23 +32,26 @@ _COMMON = frozenset(
 )
 _FRAMES = {kind: texts(f"own.{kind}") for kind in ("asked", "noted", "marked")}
 
+# The memories that event `e` proves or supports.
+_FROM_IT = """(select b.id from memories b where b.event_ids @> array[e.event_id]
+    union all select s.memory_id from memory_support s where s.event_id = e.event_id)"""
 # The reader's own events that may be shown. An event stays hidden when the reader or a later
 # statement took its memory back, when the reader corrected that memory, and when the reader deleted
 # it. The checkpoint of an event names the memories that came from it. An older checkpoint can have
 # no names. Then an accepted proposal without a memory hides every event of its run. An event that
 # still has an active memory is never hidden.
-_ALLOWED = """
+_ALLOWED = f"""
   e.reader_id = %(reader)s and e.author = 'reader' and e.payload ->> 'preset' is null
   and (e.event_type in ('QUESTION_ASKED', 'REFLECTION_RECORDED', 'ANNOTATION_CREATED',
       'PASSAGE_HIGHLIGHTED', 'MEMORY_CORRECTED')
     or (e.event_type = 'PREFERENCE_STATED' and e.payload ->> 'preference' = 'in_own_words'))
-  and not exists (select 1 from memories m
-    where m.reader_id = e.reader_id and m.event_ids @> array[e.event_id]
+  and not exists (select 1 from memories m join {_FROM_IT} as l on l.id = m.id
+    where m.reader_id = e.reader_id
       and (m.status = 'retracted' or (m.status = 'superseded' and not exists (
         select 1 from memories s
         where s.supersedes_id = m.id and s.event_ids @> array[e.event_id]))))
-  and (exists (select 1 from memories m where m.reader_id = e.reader_id
-      and m.status = 'active' and m.event_ids @> array[e.event_id])
+  and (exists (select 1 from memories m join {_FROM_IT} as l on l.id = m.id
+      where m.reader_id = e.reader_id and m.status = 'active')
     or not exists (select 1 from memory_checkpoints c where c.event_id = e.event_id
       and case when c.memory_ids is null
         then exists (select 1 from memory_proposals p
@@ -86,10 +89,10 @@ async def saved(
         if (query.english_vector)
         else None
     )
-    more = """, (select max(1 - (m.embedding
+    more = f""", (select max(1 - (m.embedding
         operator(extensions.<=>) %(vector)s::extensions.vector)) from memories m
-      where m.reader_id = e.reader_id and m.status = 'active'
-        and m.event_ids @> array[e.event_id]) as closeness"""
+      join {_FROM_IT} as l on l.id = m.id
+      where m.reader_id = e.reader_id and m.status = 'active') as closeness"""
     rows = await (
         await conn.execute(
             f"with found as ({_SAVED.format(more=more)} where {_ALLOWED}"
