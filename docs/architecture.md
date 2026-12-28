@@ -194,6 +194,14 @@ message or connection reads such an event, also not later. The page also says it
 (`x-mitro-memory: off`), because a session can fail to start or be deleted. The place in the book is
 saved, and History shows everything. It is not the research choice in the settings.
 
+### How a thought changed
+
+A new version closes the one before it and points to it. The Journal shows this line, oldest first
+(`versions_of`): the words of the reader, their chapter and their date. The day when Mitro read them
+or when the reader corrected Mitro stands apart. When a version was corrected, its sentence was a
+mistake of Mitro and never a thought of the reader, so it is not shown. A deleted version leaves the
+line. With "only up to here", a version with evidence from later in the book leaves no trace.
+
 ### What the gate checks
 
 | Rule | Reason codes |

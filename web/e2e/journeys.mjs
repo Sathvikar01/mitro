@@ -809,8 +809,12 @@ const groups = [
       await save.click();
       await page.locator("li:focus").filter({ hasText: "their cat" }).waitFor();
 
-      await entry(mine).getByRole("link", { name: "See the version before this one" }).click();
-      await page.getByText("You corrected this").first().waitFor();
+      // How it changed: the first words stay, and the sentence that was wrong does not.
+      const line = entry(mine).getByRole("region", { name: "How this changed" });
+      await line.getByText("You corrected Mitro").waitFor();
+      await line.getByText("I argue with myself like Alice does").waitFor();
+      await line.getByText("Mitro understood these words wrongly.").waitFor();
+      expect(!(await line.getByText(saved).count()), "a wrong sentence is shown as a thought");
       await entry(mine)
         .getByRole("button", { name: /^Stop using/ })
         .click();
@@ -1051,6 +1055,65 @@ const groups = [
       await step("History says which session it was", async () => {
         await page.goto("/history");
         await page.getByText("Without memory. Mitro learns nothing from this").first().waitFor();
+      });
+    }),
+  ),
+  ...[
+    ["wide", WIDE],
+    ["phone", PHONE],
+  ].map(([screen, use]) =>
+    group(`how a thought changed ${screen}`, use, async ({ page, step }) => {
+      const MINE = "I argue with my cat before a big meeting.";
+      const sheet = page.getByRole("dialog", { name: "Journal" });
+      const line = sheet.getByRole("region", { name: "How this changed" });
+      const openJournal = async () => {
+        if (use === PHONE) await page.evaluate(() => window.scrollBy(0, -60));
+        await page.getByRole("button", { name: "Journal of this book" }).click();
+      };
+      await step("the open book shows the older words beside the newer ones", async () => {
+        await signIn(page, "reader", "/memory");
+        await page
+          .getByRole("button", { name: /^Correct: The reader argues/ })
+          .first()
+          .click();
+        await page.getByRole("textbox", { name: "What Mitro remembers" }).fill(MINE);
+        await button(page, "Save my version").click();
+        await page.getByText(MINE).first().waitFor();
+        await page.goto(ALICE);
+        await opened(page);
+        await openJournal();
+        await sheet.getByText("How this changed").first().click();
+        await line.getByText("You corrected Mitro").waitFor();
+        await line.getByText("I argue with myself like Alice does").waitFor();
+        await line.getByText(MINE).waitFor();
+        await line.getByText("Mitro understood these words wrongly.").waitFor();
+        await fits(page, "the versions");
+        await page.keyboard.press("Escape");
+        await sheet.waitFor({ state: "detached" });
+      });
+      await step("it stays hidden while the reader is before it", async () => {
+        const back = saved(page);
+        await chapters(page, /Down the Rabbit/);
+        await back;
+        const past = saved(page); // Past the note, but before the thought.
+        await page.evaluate(() => {
+          const all = [...document.querySelectorAll("[data-passage]")];
+          const next = all.find((e) => e.textContent.includes("waistcoat-pocket"));
+          window.scrollBy(0, next.getBoundingClientRect().top - window.innerHeight * 0.2);
+        });
+        await past;
+        if (use === PHONE) {
+          await page.evaluate(() => window.scrollBy(0, -60));
+          await button(page, "Ask").click();
+        } else await page.getByRole("banner").getByRole("button", { name: "Ask" }).click();
+        const panel = panelOf(page);
+        await panel.getByRole("radio", { name: /^Only up to/ }).check();
+        await button(panel, "Close").click();
+        await openJournal();
+        await sheet.getByText("You read only up to here").waitFor();
+        await sheet.getByText("Your notes").waitFor();
+        expect(!(await sheet.getByText(MINE).count()), "a later thought was shown");
+        await fits(page, "the limited journal");
       });
     }),
   ),

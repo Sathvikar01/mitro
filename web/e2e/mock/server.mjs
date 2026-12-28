@@ -427,7 +427,10 @@ const API = {
     const fits = (name, value) => !query.get(name) || query.get(name) === value;
     const words = (query.get("q") ?? "").toLowerCase().split(/\s+/);
     const textOf = (m) => [m.text, ...m.evidence.flatMap((e) => [e.words, e.about])].join(" ");
+    const later = (e) =>
+      e.book_id === query.get("here") && e.seq > Number(query.get("up_to_seq") ?? Infinity);
     return reader.memories
+      .filter((m) => !m.evidence.some(later))
       .filter((m) => fits("part", partOf(m)) && fits("book_id", m.book_id))
       .filter((m) => fits("kind", m.kind) && fits("in_use", String(m.status === "active")))
       .filter((m) => words.every((word) => textOf(m).toLowerCase().includes(word)))
@@ -476,6 +479,27 @@ const API = {
       reader.memories.find((m) => m.id === id),
       "memory",
     ),
+  "GET /memories/:id/versions": (reader, { id }) => {
+    let first = must(
+      reader.memories.find((m) => m.id === id),
+      "memory",
+    );
+    const older = (m) => reader.memories.find((o) => o.id === m.supersedes_id);
+    while (older(first)) first = older(first);
+    const line = [];
+    for (let m = first; m; m = reader.memories.find((n) => n.supersedes_id === m.id)) line.push(m);
+    const fixes = (m) => m?.evidence.some((e) => e.type === "MEMORY_CORRECTED");
+    return line.map((m, i) => {
+      const mistaken = Boolean(fixes(line[i + 1])) && !fixes(m) && !m.saved;
+      const change = m.saved ? "kept" : fixes(m) ? "corrected" : "changed";
+      return {
+        ...{ id: m.id, status: m.status, change: i ? change : "first", words: m.evidence },
+        ...{ understood: mistaken || m.saved || fixes(m) ? null : m.text, mistaken },
+        processed_at: m.created_at,
+        closed_at: m.status === "retracted" ? m.updated_at : null,
+      };
+    });
+  },
   "POST /memories/consolidation": async () => {
     await slow(MODEL);
     return { outcome: "idle" };
@@ -501,6 +525,7 @@ const API = {
       status: "active",
       supersedes_id: id,
       corrected: false,
+      created_at: ago(0),
       updated_at: ago(0),
       evidence: [corrected],
     });

@@ -378,6 +378,7 @@ _WRITTEN = """case when e.payload ->> 'preference' = 'answer_language' then null
   else coalesce(e.payload ->> 'question', e.payload ->> 'text',
     e.payload ->> 'note', e.payload ->> 'value') end"""
 _ABOUT = "coalesce(e.payload ->> 'selection', h.quote, e.payload ->> 'quote')"
+_REACH_HERE = REACH.replace("%(book)s", "%(here)s::uuid")
 
 
 async def list_memories(
@@ -390,6 +391,8 @@ async def list_memories(
     kind: Kind | None = None,
     in_use: bool | None = None,
     memory_id: UUID | None = None,
+    here: UUID | None = None,
+    up_to_seq: int | None = None,
     before: str | None = None,
     limit: int = PAGE,
 ) -> list[dict[str, Any]]:
@@ -397,6 +400,7 @@ async def list_memories(
 
     `before` is the `updated_at` and the `id` of the last memory of the page before this one.
     Each of the `words` stands in the memory, in the words behind it, or in the words of the book.
+    `up_to_seq` is a limit of the reader in the book `here`. What they said later is not there.
     """
     at, last = after(before)
     return await (
@@ -432,6 +436,9 @@ async def list_memories(
                 when m.kind = 'preference' then 'wishes' else 'pages' end)
               and (%(kind)s::text is null or m.kind = %(kind)s)
               and (%(in_use)s::boolean is null or (m.status = 'active') = %(in_use)s)
+              and (%(up_to)s::int is null or not exists (select 1 from reader_events e
+                left join passages p on p.id = e.passage_id
+                where e.event_id = any(m.event_ids) and {_REACH_HERE} > %(up_to)s))
               and (%(at)s::timestamptz is null or (m.updated_at, m.id) < (%(at)s, %(last)s::uuid))
               and (%(words)s::text[] = '{{}}' or m.id in (
                 select kept.id from (
@@ -456,12 +463,102 @@ async def list_memories(
                 "kind": kind,
                 "in_use": in_use,
                 "part": part,
+                "here": here,
+                "up_to": up_to_seq,
                 "at": at,
                 "last": last,
                 "limit": limit,
             },
         )
     ).fetchall()
+
+
+async def versions_of(
+    conn: Connection,
+    reader_id: UUID,
+    memory_id: UUID,
+    here: UUID | None = None,
+    up_to_seq: int | None = None,
+) -> list[dict[str, Any]]:
+    """How one entry changed, oldest version first, with the words that made each version.
+
+    `processed_at` is when Mitro read the words. The date of the words themselves is in `words`.
+    When the next version is a correction, the sentence of this one was a mistake of Mitro. So it
+    is not given: the reader never thought that. A version from after the limit leaves no trace.
+    """
+    rows = await (
+        await conn.execute(
+            f"""
+            with recursive older as (
+              select id, supersedes_id, 0 as place from memories
+              where id = %(id)s and reader_id = %(reader)s
+              union all
+              select m.id, m.supersedes_id, o.place - 1 from memories m
+              join older o on m.id = o.supersedes_id where m.reader_id = %(reader)s
+            ), newer as (
+              select id, 0 as place from memories where id = %(id)s and reader_id = %(reader)s
+              union all
+              select m.id, n.place + 1 from memories m
+              join newer n on m.supersedes_id = n.id where m.reader_id = %(reader)s
+            )
+            select m.id, m.status, m.text, m.typed and m.kind <> 'preference' as saved,
+              m.created_at as processed_at, m.updated_at,
+              (select coalesce(jsonb_agg(jsonb_build_object(
+                  'event_id', e.event_id, 'type', e.event_type, 'created_at', e.created_at,
+                  'words', {_WRITTEN}, 'about', {_ABOUT},
+                  'book_id', e.book_id, 'book_title', eb.title, 'seq', p.seq,
+                  'chapter_title', c.title) order by e.created_at), '[]'::jsonb)
+                from reader_events e
+                left join books eb on eb.id = e.book_id
+                left join passages p on p.id = e.passage_id
+                left join chapters c on c.id = p.chapter_id
+                left join highlights h on h.id::text = e.payload ->> 'highlight_id'
+                -- A version keeps the evidence of the one before it. Only the new words count here,
+                -- but words that the reader kept are the same words as before.
+                where e.event_id = any(m.event_ids) and (b.id is null
+                  or m.typed and m.kind <> 'preference' or e.event_id <> all(
+                  b.event_ids || array(select s.event_id from memory_support s
+                    where s.memory_id = b.id)))) as words,
+              %(up_to)s::int is not null and exists (select 1 from reader_events e
+                left join passages p on p.id = e.passage_id
+                where e.event_id = any(m.event_ids) and {_REACH_HERE} > %(up_to)s) as later
+            from (select id, place from older union select id, place from newer) as line
+            join memories m on m.id = line.id left join memories b on b.id = m.supersedes_id
+            order by line.place
+            """,
+            {"reader": reader_id, "id": memory_id, "here": here, "up_to": up_to_seq},
+        )
+    ).fetchall()
+    if not rows:
+        raise not_found("This memory")
+    result = []
+    for i, row in enumerate(rows):
+        after_it = rows[i + 1] if i + 1 < len(rows) else None
+        corrected = after_it is not None and _is_correction(after_it)
+        # Then the words of the reader say it, and not a sentence of Mitro.
+        own = _is_correction(row) or row["saved"]
+        if row["later"]:
+            continue
+        change = "kept" if row["saved"] else "corrected" if _is_correction(row) else "changed"
+        mistaken = corrected and not own
+        result.append(
+            {
+                "id": row["id"],
+                "status": row["status"],
+                "change": change if result else "first",
+                "words": row["words"],
+                "understood": None if own or mistaken else row["text"],
+                # A hidden correction must not show itself here.
+                "mistaken": mistaken and after_it is not None and not after_it["later"],
+                "processed_at": row["processed_at"],
+                "closed_at": row["updated_at"] if row["status"] == "retracted" else None,
+            }
+        )
+    return result
+
+
+def _is_correction(version: dict[str, Any]) -> bool:
+    return any(e["type"] == "MEMORY_CORRECTED" for e in version["words"])
 
 
 async def one_memory(conn: Connection, reader_id: UUID, memory_id: UUID) -> dict[str, Any]:

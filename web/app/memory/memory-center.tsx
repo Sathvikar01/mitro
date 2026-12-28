@@ -15,6 +15,7 @@ import {
 import { toast } from "sonner";
 import useSWR from "swr";
 
+import { Changes } from "@/components/changes";
 import { ConfirmDelete } from "@/components/confirm-delete";
 import { CorrectMemory } from "@/components/correct-memory";
 import { DownIcon } from "@/components/icons";
@@ -458,11 +459,10 @@ function JournalPage({
                 <Proof event={event} />
               </li>
             ))}
-            {memory.supersedes_id && (
-              <li className="text-small">
-                <a href={`#${memory.supersedes_id}`} className="link">
-                  See the version before this one
-                </a>
+            {open && (memory.supersedes_id || memory.status === "superseded") && (
+              <li className="space-y-3">
+                <p className="text-soft text-small">How this changed</p>
+                <Changes memory={memory} />
               </li>
             )}
           </ul>

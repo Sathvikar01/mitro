@@ -4,13 +4,14 @@ import Link from "next/link";
 import { useState } from "react";
 import useSWR from "swr";
 
+import { Changes } from "@/components/changes";
 import { Loading, Problem } from "@/components/loading";
 import { Older } from "@/components/older";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { messageOf } from "@/lib/api";
 import { languageOf } from "@/lib/languages";
-import { ownWords } from "@/lib/memory";
+import { type Limit, ownWords } from "@/lib/memory";
 import type { Book, Highlight, Memory } from "@/lib/types";
 import { useMemories } from "@/lib/use-memories";
 
@@ -22,6 +23,8 @@ type Props = {
   /** The reader reads without memory now. */
   quiet: boolean;
   onQuiet: (quiet: boolean) => void;
+  /** Set when the reader went back and wants to know nothing from later in the reading. */
+  limit: Limit | null;
   /** Opens a passage of this book. */
   onPassage: (seq: number) => void;
 };
@@ -31,7 +34,7 @@ type Props = {
  * and an open question stay as they are.
  */
 export function BookJournal(props: Props) {
-  const { book, side, open, onOpenChange, quiet, onQuiet, onPassage } = props;
+  const { book, side, open, onOpenChange, quiet, onQuiet, limit, onPassage } = props;
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side={side}>
@@ -40,7 +43,7 @@ export function BookJournal(props: Props) {
           <SheetDescription className="mt-1">Your place in the book stays.</SheetDescription>
         </div>
         <Session quiet={quiet} onQuiet={onQuiet} />
-        {open && <Entries book={book} onPassage={onPassage} />}
+        {open && <Entries book={book} limit={limit} onPassage={onPassage} />}
       </SheetContent>
     </Sheet>
   );
@@ -76,11 +79,12 @@ function Session({ quiet, onQuiet }: Pick<Props, "quiet" | "onQuiet">) {
   );
 }
 
-function Entries({ book, onPassage }: Pick<Props, "book" | "onPassage">) {
+function Entries({ book, limit, onPassage }: Pick<Props, "book" | "limit" | "onPassage">) {
   const [every, setEvery] = useState(false);
-  const pages = useMemories({ part: "pages", book_id: every ? "" : book.id });
+  const pages = useMemories({ part: "pages", book_id: every ? "" : book.id, ...limit });
   const marks = useSWR<Highlight[]>(every ? null : `/books/${book.id}/highlights`);
-  const notes = marks.data?.filter((mark) => mark.note) ?? [];
+  const last = limit ? Number(limit.up_to_seq) : Infinity;
+  const notes = marks.data?.filter((mark) => mark.note && mark.seq! <= last) ?? [];
   const error = pages.error ?? marks.error;
   const ready = pages.memories && (every || marks.data);
   return (
@@ -106,7 +110,12 @@ function Entries({ book, onPassage }: Pick<Props, "book" | "onPassage">) {
         ) : (
           <Loading label="Opening your journal" />
         ))}
-      {ready && !pages.memories!.length && !notes.length && (
+      {limit && (
+        <p className="text-soft text-small mt-6 text-pretty">
+          You read only up to here, so pages and notes from later in the book are not shown.
+        </p>
+      )}
+      {ready && !limit && !pages.memories!.length && !notes.length && (
         <p className="mt-6 text-pretty">
           Nothing is here yet. Ask a question, write a note or save a reflection. Mitro looks at
           your words when you leave the book.
@@ -120,7 +129,13 @@ function Entries({ book, onPassage }: Pick<Props, "book" | "onPassage">) {
           </p>
           <ul className="mt-5 space-y-6">
             {pages.memories!.map((memory) => (
-              <Remembered key={memory.id} memory={memory} book={book} onPassage={onPassage} />
+              <Remembered
+                key={memory.id}
+                memory={memory}
+                book={book}
+                limit={limit}
+                onPassage={onPassage}
+              />
             ))}
           </ul>
           <Older older={pages.older} label="Show older pages" />
@@ -157,12 +172,15 @@ function Entries({ book, onPassage }: Pick<Props, "book" | "onPassage">) {
 function Remembered({
   memory,
   book,
+  limit,
   onPassage,
 }: {
   memory: Memory;
   book: Book;
+  limit: Limit | null;
   onPassage: (seq: number) => void;
 }) {
+  const [open, setOpen] = useState(false);
   const said = ownWords(memory);
   const at = memory.evidence.findLast((event) => event.seq !== null);
   const here = at?.book_id === book.id;
@@ -185,6 +203,12 @@ function Remembered({
         >
           {[at.book_title, at.chapter_title].filter(Boolean).join(", ")}
         </Link>
+      )}
+      {memory.supersedes_id && (
+        <details className="mt-2" onToggle={(event) => setOpen(event.currentTarget.open)}>
+          <summary className="link tap text-small w-fit cursor-pointer">How this changed</summary>
+          <div className="mt-3">{open && <Changes memory={memory} limit={limit} />}</div>
+        </details>
       )}
     </li>
   );

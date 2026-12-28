@@ -197,6 +197,20 @@ export type Memory = {
   evidence: Evidence[];
 };
 
+/** One version of a memory, with only the words that are new in it. */
+export type Version = {
+  id: string;
+  status: Memory["status"];
+  change: "first" | "changed" | "corrected" | "kept";
+  words: Evidence[];
+  /** The sentence of Mitro. Null when the words say it, or when the reader corrected it. */
+  understood: string | null;
+  mistaken: boolean;
+  /** When Mitro read the words. Their own date is in `words`. */
+  processed_at: string;
+  closed_at: string | null;
+};
+
 /** One spoken part of a briefing, with the proof behind it. A question has none: it is Mitro's. */
 export type BriefingPart =
   | { kind: "place"; text: string; evidence: { chapter_title: string; seq: number } }

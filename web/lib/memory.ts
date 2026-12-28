@@ -4,8 +4,17 @@ import type { Evidence, Memory } from "./types";
 export type Part = "pages" | "wishes" | "closed";
 export const PAGE = 100; // The server gives at most this many.
 
+/** "Only up to here" in the open book. What the reader said later than that is not shown. */
+export type Limit = { here: string; up_to_seq: string };
+
 /** An empty value is no filter. */
-export type Filter = { part?: Part; q?: string; book_id?: string; kind?: string; in_use?: string };
+export type Filter = {
+  part?: Part;
+  q?: string;
+  book_id?: string;
+  kind?: string;
+  in_use?: string;
+} & Partial<Limit>;
 
 /** The address of one page of the memories. `last` is the end of the page before it. */
 export function memoriesPath(filter: Filter, last?: Memory): string {

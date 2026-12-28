@@ -742,6 +742,11 @@ export function Reader({
         onOpenChange={setJournalOpen}
         quiet={quiet}
         onQuiet={setQuiet}
+        limit={
+          onlyHere === 1 && readingAt < furthest
+            ? { here: book.id, up_to_seq: String(place.current_seq ?? 1) }
+            : null
+        }
         onPassage={(seq) => {
           setJournalOpen(false);
           if (!hasMargin) setPanel(null);

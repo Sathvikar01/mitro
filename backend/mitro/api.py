@@ -30,6 +30,10 @@ QuestionText = Annotated[
 Mark = Annotated[str, Query(max_length=100, pattern=NO_NUL)]
 
 
+# "Only up to here": the last passage of the open book that the reader wants to know about.
+UpTo = Annotated[int | None, Query(ge=1)]
+
+
 class _Body(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -413,6 +417,8 @@ async def list_memories(
     q: Annotated[str, Query(max_length=100, pattern=NO_NUL)] = "",
     kind: Kind | None = None,
     in_use: bool | None = None,
+    here: UUID | None = None,
+    up_to_seq: UpTo = None,
     before: Mark | None = None,
     limit: Annotated[int, Query(ge=1, le=PAGE)] = PAGE,
 ) -> list[dict[str, Any]]:
@@ -425,6 +431,8 @@ async def list_memories(
             words=q,
             kind=kind,
             in_use=in_use,
+            here=here,
+            up_to_seq=up_to_seq,
             before=before,
             limit=limit,
         )
@@ -440,6 +448,18 @@ async def list_memory_books(request: Request, reader: Reader) -> list[dict[str, 
 async def read_memory(request: Request, reader: Reader, memory_id: UUID) -> dict[str, Any]:
     async with request.app.state.db.reader_tx(reader) as conn:
         return await center.one_memory(conn, reader, memory_id)
+
+
+@router.get("/memories/{memory_id}/versions")
+async def read_versions(
+    request: Request,
+    reader: Reader,
+    memory_id: UUID,
+    here: UUID | None = None,
+    up_to_seq: UpTo = None,
+) -> list[dict[str, Any]]:
+    async with request.app.state.db.reader_tx(reader) as conn:
+        return await center.versions_of(conn, reader, memory_id, here, up_to_seq)
 
 
 @router.post("/memories/consolidation")
