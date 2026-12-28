@@ -389,6 +389,12 @@ async def list_memories(request: Request, reader: Reader) -> list[dict[str, Any]
         return await center.list_memories(conn, reader)
 
 
+@router.get("/memories/books")
+async def list_memory_books(request: Request, reader: Reader) -> list[dict[str, Any]]:
+    async with request.app.state.db.reader_tx(reader) as conn:
+        return await center.books_with_pages(conn, reader)
+
+
 @router.post("/memories/consolidation")
 async def catch_up(request: Request, reader: Reader) -> dict[str, Any]:
     """Read finished sessions that are not read yet. Calling it again changes nothing."""

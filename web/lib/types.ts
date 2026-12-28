@@ -29,6 +29,11 @@ export type Book = {
   current_chapter_title: string | null;
 };
 
+/** What tells two books with the same title apart. */
+export type Edition = Pick<Book, "id" | "title" | "author" | "edition_label"> & {
+  created_at: string;
+};
+
 export type ChapterRef = {
   id: string;
   ordinal: number;

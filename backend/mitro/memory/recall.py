@@ -252,6 +252,19 @@ async def notes_of(conn: Connection, reader_id: UUID, explanation_id: UUID) -> l
     ).fetchall()
 
 
+async def books_with_pages(conn: Connection, reader_id: UUID) -> list[dict[str, Any]]:
+    """The books that the journal has a page about, with what tells two editions apart."""
+    return await (
+        await conn.execute(
+            "select b.id, b.title, b.author, b.edition_label, b.created_at from books b"
+            " where exists (select 1 from memories m where m.book_id = b.id and m.reader_id = %s"
+            "  and m.status = 'active' and m.kind <> 'preference')"
+            " order by lower(b.title), b.created_at, b.id",
+            (reader_id,),
+        )
+    ).fetchall()
+
+
 async def list_memories(conn: Connection, reader_id: UUID) -> list[dict[str, Any]]:
     """Every memory with the events that prove it, newest first."""
     return await (

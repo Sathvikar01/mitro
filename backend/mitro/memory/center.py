@@ -11,9 +11,9 @@ from mitro.db import Database
 from mitro.errors import ApiError
 from mitro.memory import writer
 from mitro.memory.dream import Result, consolidate
-from mitro.memory.recall import embed_texts, list_memories
+from mitro.memory.recall import books_with_pages, embed_texts, list_memories
 
-__all__ = ["catch_up", "correct", "list_memories"]
+__all__ = ["books_with_pages", "catch_up", "correct", "list_memories"]
 
 logger = logging.getLogger(__name__)
 

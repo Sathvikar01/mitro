@@ -377,6 +377,18 @@ const API = {
   },
   "POST /statements": (reader, { body }) => state(reader, body),
   "GET /memories": (reader) => reader.memories,
+  "GET /memories/books": (reader) => {
+    const pages = reader.memories.filter((m) => m.status === "active" && m.kind !== "preference");
+    return [...reader.books.values()]
+      .filter((book) => pages.some((m) => m.book_id === book.id))
+      .map(({ id, title, author, edition_label = null, created_at = ago(9) }) => ({
+        id,
+        title,
+        author,
+        edition_label,
+        created_at,
+      }));
+  },
   "POST /memories/consolidation": async () => {
     await slow(MODEL);
     return { outcome: "idle" };

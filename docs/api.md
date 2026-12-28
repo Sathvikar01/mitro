@@ -88,6 +88,7 @@ means that the question was about the reader's own earlier words.
 | Request | Purpose |
 | --- | --- |
 | `GET /memories` | Every memory with status, book, versions and the events that prove it |
+| `GET /memories/books` | The books with an active memory: `id`, `title`, `author`, `edition_label`, `created_at` |
 | `POST /memories/consolidation` | Read finished sessions that are not read yet. A second call changes nothing |
 | `POST /memories/{id}/correction` | Replace a memory with the reader's version: `text`, `idempotency_key` |
 | `POST /memories/{id}/retraction` | Stop using a memory. It cannot come back from old events |

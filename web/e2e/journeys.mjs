@@ -548,6 +548,40 @@ const groups = [
       await kept.getByRole("button", { name: "Where this comes from" }).click();
       await kept.getByRole("listitem").first().waitFor();
     });
+    await step("two books with one title have a choice each", async () => {
+      await page.evaluate(async () => {
+        const token = JSON.parse(localStorage.getItem("sb-127-auth-token")).access_token;
+        const headers = { authorization: `Bearer ${token}` };
+        const form = new FormData();
+        const file =
+          "Title: Alice's Adventures in Wonderland\nAuthor: Retold\n\nCHAPTER ONE\n\nShort.\n";
+        form.append("file", new Blob([file], { type: "text/plain" }), "retold.txt");
+        const post = (path, more) =>
+          fetch(`/api/v1${path}`, { method: "POST", ...more }).then((r) => r.json());
+        const { book } = await post("/books", { headers, body: form });
+        const chapter = await fetch(`/api/v1/books/${book.id}/chapters/1`, { headers });
+        const [passage] = (await chapter.json()).passages;
+        await post("/statements", {
+          headers: { ...headers, "content-type": "application/json" },
+          body: JSON.stringify({
+            statement: { event_type: "REFLECTION_RECORDED", text: "This one is too short." },
+            book_id: book.id,
+            passage_id: passage.id,
+            idempotency_key: crypto.randomUUID(),
+          }),
+        });
+      });
+      await page.reload();
+      await entry("This one is too short.").waitFor();
+      const choice = page.getByLabel("Pages about");
+      await choice.selectOption({ label: "Alice's Adventures in Wonderland, Retold" });
+      await entry(/argue with myself/).waitFor({ state: "detached" });
+      await entry("This one is too short.").waitFor();
+      await choice.selectOption({ label: "Alice's Adventures in Wonderland, Lewis Carroll" });
+      await entry(/argue with myself/).waitFor();
+      await entry("This one is too short.").waitFor({ state: "detached" });
+      await choice.selectOption({ label: "Every book" });
+    });
     await step("keeps a wish", async () => {
       await page.getByLabel("Tell Mitro in your own words").fill("Please keep answers short.");
       await button(page, "Remember this").click();

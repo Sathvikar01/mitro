@@ -16,7 +16,7 @@ import conftest
 import httpx
 import psycopg
 import pytest
-from conftest import ROOT, FakeSarvam, Reader, reply
+from conftest import ROOT, STORY, FakeSarvam, Reader, reply
 from fastapi.testclient import TestClient
 
 CHAT = "/v2/chat/completions"
@@ -377,6 +377,29 @@ def test_a_preference_is_kept_once_for_all_books(
         catch_up(reader)
     assert texts(reader, None) == [wish]
     assert reasons(sql, reader) == ["duplicate"]
+
+
+def test_two_books_with_one_title_keep_their_own_pages(
+    reader: Reader, sarvam: FakeSarvam, book: str
+) -> None:
+    other = reader.import_story(STORY.replace("parrot", "mynah"))
+    empty = reader.import_story(STORY.replace("parrot", "crow"))
+    for id_, text in ((book, "Sees the lamp as a promise."), (other, "Finds the lamp sad.")):
+        say(reader, PROMISE, None, id_)
+        sarvam.chat = [block(text)]
+        assert catch_up(reader)["accepted"] == 1
+    books = reader.ok("GET", "/memories/books")
+    assert [b["id"] for b in books] == [book, other] and empty not in str(books)
+    assert books[0]["title"] == books[1]["title"]
+    assert books[0]["created_at"] != books[1]["created_at"]
+    mine = {m["book_id"]: m["id"] for m in memories(reader)}
+    assert correct(reader, mine[book], "The lamp is a warning.").is_success
+    assert {m["book_id"]: m["text"] for m in memories(reader)} == {
+        book: "The lamp is a warning.",
+        other: "Finds the lamp sad.",
+    }
+    reader.ok("DELETE", f"/memories/{mine[other]}")
+    assert [b["id"] for b in reader.ok("GET", "/memories/books")] == [book]
 
 
 def test_an_update_keeps_the_older_version_and_both_pieces_of_evidence(

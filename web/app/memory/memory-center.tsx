@@ -14,16 +14,18 @@ import { FIELD } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { messageOf, send } from "@/lib/api";
+import { bookNames } from "@/lib/books";
 import { besideOf, focusOn } from "@/lib/focus";
 import { languageOf } from "@/lib/languages";
 import { byMonth, inUse, notInUse, ownWords, stillWaits, whatYouDid } from "@/lib/memory";
-import type { Evidence, Memory } from "@/lib/types";
+import type { Edition, Evidence, Memory } from "@/lib/types";
 
 const date = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "long", year: "numeric" });
 const short = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short" });
 
 export function MemoryCenter() {
   const { data: memories, error, mutate } = useSWR<Memory[]>("/memories");
+  const { data: editions, mutate: refreshBooks } = useSWR<Edition[]>("/memories/books");
   const [checking, setChecking] = useState<"yes" | "no" | "failed">("yes");
   const [correcting, setCorrecting] = useState<Memory | null>(null);
   const [deleting, setDeleting] = useState<Memory | null>(null);
@@ -33,7 +35,7 @@ export function MemoryCenter() {
   const check = useRef(async () => {
     try {
       const found = await send<{ outcome: string }>("POST", "/memories/consolidation");
-      if (found.outcome !== "idle") await mutate();
+      if (found.outcome !== "idle") await Promise.all([mutate(), refreshBooks()]);
       setChecking(stillWaits(found.outcome) ? "failed" : "no");
     } catch {
       setChecking("failed");
@@ -49,10 +51,7 @@ export function MemoryCenter() {
     () => (memories ?? []).filter((m) => m.status === "active" && m.kind !== "preference"),
     [memories],
   );
-  const books = useMemo(
-    () => [...new Set(pages.flatMap((m) => (m.book_title ? [m.book_title] : [])))].sort(),
-    [pages],
-  );
+  const books = useMemo(() => bookNames(editions ?? []), [editions]);
 
   if (error && !memories) return <Problem message={messageOf(error)} onRetry={() => mutate()} />;
   if (!memories) return <Loading label="Opening your journal" />;
@@ -60,7 +59,7 @@ export function MemoryCenter() {
   async function change(run: () => Promise<unknown>, done: string): Promise<boolean> {
     try {
       await run();
-      await mutate();
+      await Promise.all([mutate(), refreshBooks()]);
       toast(done);
       return true;
     } catch (problem) {
@@ -82,6 +81,7 @@ export function MemoryCenter() {
 
   const row = {
     wanted,
+    books,
     onCorrect: setCorrecting,
     onDelete: setDeleting,
     onStop: (memory: Memory) =>
@@ -93,8 +93,8 @@ export function MemoryCenter() {
   const wishes = inUse(memories, "preference");
   const old = notInUse(memories);
   // A book can lose its last page here. Then the choice falls back to every book.
-  const chosen = books.includes(book) ? book : "";
-  const shown = chosen ? pages.filter((m) => m.book_title === chosen) : pages;
+  const chosen = books.has(book) ? book : "";
+  const shown = chosen ? pages.filter((m) => m.book_id === chosen) : pages;
   return (
     <>
       <p role="status" className="text-soft text-small min-h-6">
@@ -104,7 +104,7 @@ export function MemoryCenter() {
       </p>
       <div className="mt-6 grid gap-x-16 gap-y-16 lg:grid-cols-[minmax(0,1fr)_21rem]">
         <div className="min-w-0">
-          {books.length > 1 && (
+          {books.size > 1 && (
             <div className="mb-10 flex flex-wrap items-center gap-x-4 gap-y-2">
               <Label htmlFor="journal-book">Pages about</Label>
               <select
@@ -114,8 +114,10 @@ export function MemoryCenter() {
                 onChange={(event) => setBook(event.target.value)}
               >
                 <option value="">Every book</option>
-                {books.map((title) => (
-                  <option key={title}>{title}</option>
+                {[...books].map(([id, name]) => (
+                  <option key={id} value={id}>
+                    {name}
+                  </option>
                 ))}
               </select>
             </div>
@@ -237,6 +239,7 @@ function useWantedMemory(memories: Memory[] | undefined): string | null {
 function JournalPage({
   memory,
   status,
+  books,
   wanted,
   small = false,
   onCorrect,
@@ -246,6 +249,8 @@ function JournalPage({
   memory: Memory;
   /** Why answers do not use it. */
   status?: string;
+  /** The names of the books, in which two editions differ. */
+  books: Map<string, string>;
   wanted: string | null;
   small?: boolean;
   onCorrect: (memory: Memory) => void;
@@ -256,6 +261,7 @@ function JournalPage({
   const why = useId();
   const open = asked ?? memory.id === wanted;
   const said = ownWords(memory);
+  const book = books.get(memory.book_id ?? "") ?? memory.book_title;
   return (
     <li
       id={memory.id}
@@ -273,10 +279,8 @@ function JournalPage({
         >
           {said}
         </p>
-        {(status || (memory.book_title && !small)) && (
-          <p className="text-soft text-small mt-2">
-            {[status, memory.book_title].filter(Boolean).join(", ")}
-          </p>
+        {(status || (book && !small)) && (
+          <p className="text-soft text-small mt-2">{[status, book].filter(Boolean).join(", ")}</p>
         )}
         <div className="text-small mt-1 flex flex-wrap gap-x-5">
           <button
