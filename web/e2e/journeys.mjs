@@ -492,6 +492,23 @@ const groups = [
       problems.length = 0; // The browser itself reports the lost sound.
     });
   }),
+  group("story so far", WIDE, async ({ page, step }) => {
+    const story = page.getByRole("region", { name: "The story so far" });
+    await step("tells the newest chapter first, then the missing ones", async () => {
+      await signIn(page, "reader");
+      await story.getByRole("button", { name: "Tell me the story" }).click();
+      await story.getByText("This mocked text tells").waitFor();
+      const first = await story.getByRole("listitem").filter({ hasText: "mocked text" }).count();
+      await story.getByRole("button", { name: "Write the missing chapters" }).click();
+      await story.getByText("This mocked text tells").nth(first).waitFor();
+      await story.getByRole("button").waitFor({ state: "detached" }); // No chapter is missing.
+    });
+    await step("a quotation opens its page", async () => {
+      await story.getByRole("link").first().click();
+      await page.waitForURL(/\/read\/.*\?at=\d+/);
+      await page.getByText("Your place in the book is kept.").waitFor();
+    });
+  }),
   group("journal", WIDE, async ({ page, step }) => {
     const entry = (words) => page.getByRole("listitem").filter({ hasText: words }).first();
     await step("shows the words and where they come from", async () => {
@@ -585,6 +602,16 @@ const groups = [
       );
       await page.locator("html.dark").waitFor();
       expect(await page.getByRole("radio", { name: "हिन्दी" }).isChecked(), "Hindi was not kept");
+    });
+    await step("messages pause for a week and start again", async () => {
+      // The mock links the chat at once, as if the reader had pressed Start in Telegram.
+      await button(page, "Connect Telegram").click();
+      await page.getByRole("link", { name: "Open Telegram" }).waitFor();
+      await page.reload();
+      await page.getByRole("button", { name: "Pause them for a week" }).click();
+      await page.getByText(/^No messages until \w+day, \d+ \w+\./).waitFor();
+      await page.getByRole("button", { name: "Start them again now" }).click();
+      await page.getByRole("button", { name: "Pause them for a week" }).waitFor();
     });
     await step("all history can be deleted", async () => {
       await button(page, "Delete all history").click();

@@ -33,6 +33,16 @@ export function lastDays(count: number, today: Date): string[] {
   );
 }
 
+/** A day without a time, as "Sunday, 3 January". It is the same day in each time zone. */
+export function dayText(day: string): string {
+  return new Intl.DateTimeFormat("en-IN", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    timeZone: "UTC",
+  }).format(new Date(`${day}T00:00:00Z`));
+}
+
 const minutesText = (minutes: number) => `${minutes} ${minutes === 1 ? "minute" : "minutes"}`;
 
 /** Only what happened. A week without reading is not a failure, so nothing here asks for more. */

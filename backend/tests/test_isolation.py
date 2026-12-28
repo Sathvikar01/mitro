@@ -118,6 +118,7 @@ COMPANION = (
     "briefings",
     "briefing_scenes",
     "briefing_hides",
+    "chapter_recaps",
     "reading_plans",
     "connections",
     "connection_checks",

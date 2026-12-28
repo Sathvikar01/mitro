@@ -27,6 +27,7 @@ two books that you read.
 | Phase 6.3: a briefing that brings the reader back | Done and live. [Report](docs/reports/phase-6-3/README.md) |
 | Phase 7: run control of answers | In `main`. [Report](docs/phase-7-report.md) |
 | Phase 9: new design | In `main`. [Design](docs/design/DESIGN.md), [audit and speed](docs/design/audit.md) |
+| Messages that bring a reader back, and the story so far | Built with a mocked bot and a mocked model. [Which message comes when](docs/architecture.md#the-companion) |
 | Largest open point | No real person has used the app in a complete, agreed session |
 
 **`main` is ahead of the live app.** A merge does not deploy. Before the next deployment, do the steps
@@ -116,7 +117,7 @@ Test accounts have the mark `is_synthetic`, and the checks delete them.
    ```
 
    For a change in the web app, start `bash web/e2e/mock/start.sh`. Then run
-   `node web/e2e/journeys.mjs http://127.0.0.1:3010`: 73 steps, about one minute, free. Run one browser
+   `node web/e2e/journeys.mjs http://127.0.0.1:3010`: 77 steps, about one minute, free. Run one browser
    suite at a time.
 
 4. Open a pull request. GitHub runs the same checks.
@@ -135,6 +136,11 @@ The reports say that phases 6.4 and 7 are not deployed. Phase 9 is not deployed.
 3. Test the preview on a real phone: sign-in, a question by voice, the briefing.
 4. Run `vercel deploy --prod`, only after the owner approves.
 5. Run the live checks. They cost money, so ask first.
+6. For Telegram, make a bot with BotFather, put `TELEGRAM_BOT_TOKEN` in `.env` and follow
+   `backend/scripts/setup_telegram.py`. A bot from before needs `start` again: it sends the menu of commands
+   and asks Telegram for the presses of buttons. Then link your own chat first, and look at one day of messages.
+7. Read some texts of "The story so far" in the three languages before readers see them. The prompt
+   `recap_v1.md` has not run against a live model.
 
 ## Open work
 

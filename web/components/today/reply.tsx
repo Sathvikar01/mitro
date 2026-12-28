@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { type FormEvent, useRef, useState } from "react";
 
 import { AnswerView } from "@/components/reader/answer-view";
+import { Chapters } from "@/components/today/story";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -163,9 +164,13 @@ function Result({
       </div>
     );
   }
+  if (reply.kind === "recap") return <Chapters recap={reply.recap} />;
   return (
     <div className="mt-5">
-      <p lang={language} className="font-book text-voice text-xl leading-relaxed">
+      <p
+        lang={language}
+        className="font-book text-voice text-xl leading-relaxed whitespace-pre-line"
+      >
         {reply.text}
       </p>
       {reply.kind === "plan" && (
@@ -181,7 +186,7 @@ function Result({
           </Link>
         </>
       )}
-      {reply.kind === "paused" && (
+      {["paused", "quiet", "resumed"].includes(reply.kind) && (
         <Link href="/settings" className="link mt-2 inline-block">
           Change this in Settings
         </Link>

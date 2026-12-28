@@ -57,7 +57,15 @@
 - A plan uses one reading speed for all readers, 180 words a minute. A slower reader gets too much.
 - The time zone comes from the device once. A reader who moves must change it in Settings.
 - **Telegram is built and tested with a mocked bot. It has never sent a real message**, because there
-  is no bot token. No schedule runs. The same briefing and replies work in the app.
+  is no bot token. No schedule runs. The same briefing and replies work in the app. The short messages
+  (away, week, end of a chapter, old highlight, finished book) exist only in Telegram.
+- **The story so far (`recap_v1.md`) has not run against a live model.** Its checks are tested with
+  written replies. How good, how long and how expensive the texts are is not measured. A book with many
+  chapters needs several requests, and each part that is written costs one or two calls.
+- The Kannada and Hindi sentences of the messages, buttons and commands had no check by a native speaker.
+- "Not today", "pause for a week" and similar wishes are fixed patterns. A wording that they do not know
+  is kept as a thought about the book. The reader can delete it on the History page.
+- "Almost finished" counts words. Notes or an index at the end of a chapter count as reading too.
 
 ## Books
 

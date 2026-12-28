@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   clock,
+  dayText,
   inMarks,
   isTelegramLink,
   lastDays,
@@ -23,6 +24,12 @@ const plan = {
   ends_chapter: true,
   chapter_title: "A Caucus-Race",
 };
+
+describe("dayText", () => {
+  it("names the day of the server, whatever the zone of the browser is", () => {
+    expect(dayText("2027-01-03")).toMatch(/^Sunday,? 3 January$/);
+  });
+});
 
 describe("clock", () => {
   it("shows minutes and two digits of seconds", () => {

@@ -13,6 +13,7 @@ NOTE_CHECK_PROMPT = "note_check_v1"
 OWN_WORDS_PROMPT = "own_words_v1"
 DREAM_PROMPT = "dream_v2"
 BRIEF_PROMPT = "brief_v1"
+RECAP_PROMPT = "recap_v1"
 THEME_CHECK_PROMPT = "theme_check_v1"
 
 LANGUAGES = {
@@ -89,4 +90,25 @@ def brief_system_prompt(language: str, scene: str) -> str:
         narrator=_NARRATOR[language],
         example_scene=example_scene,
         example_question=example_question,
+    )
+
+
+_RECAP_EXAMPLE = {
+    "en": "Mira climbs to the lamp room and finds that the lamp has gone out. She carries oil up"
+    " the stairs and lights the lamp again.",
+    "kn": "Mira ದೀಪದ ಕೋಣೆಗೆ ಹತ್ತಿ ಹೋಗುತ್ತಾಳೆ, ಆದರೆ ದೀಪ ಆರಿಹೋಗಿರುತ್ತದೆ. ಅವಳು ಮೆಟ್ಟಿಲು ಹತ್ತಿ ಎಣ್ಣೆ ತಂದು"
+    " ದೀಪವನ್ನು ಮತ್ತೆ ಹಚ್ಚುತ್ತಾಳೆ.",
+    "hi": "Mira दीपक वाले कमरे में चढ़ती है और देखती है कि दीपक बुझ चुका है। वह सीढ़ियों से तेल ऊपर लाती है"
+    " और दीपक फिर से जलाती है।",
+}
+
+
+def recap_system_prompt(language: str, size: str) -> str:
+    name, script = LANGUAGES[language]
+    return load(RECAP_PROMPT).format(
+        language=name,
+        script=script,
+        size=size,
+        narrator=_NARRATOR[language],
+        example=_RECAP_EXAMPLE[language],
     )

@@ -55,6 +55,7 @@ export function newReader(email) {
     connections: [],
     hidden: new Set(),
     written: new Set(),
+    told: new Set(),
     story: false,
     plan: null,
     week: Array(7).fill(false),
@@ -63,6 +64,7 @@ export function newReader(email) {
       brief_at: "07:30",
       timezone: "Asia/Kolkata",
       daily_minutes: 15,
+      paused_until: null,
       telegram: { available: true, linked: false },
     },
   };

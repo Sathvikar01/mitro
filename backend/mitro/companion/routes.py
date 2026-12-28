@@ -11,7 +11,8 @@ from fastapi import APIRouter, Header, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from mitro.auth import Reader
-from mitro.companion import briefing, connections, plan, replies, settings, telegram
+from mitro.companion import briefing, connections, plan, recap, replies, settings, telegram
+from mitro.companion.pause import MAX_DAYS
 from mitro.errors import ApiError
 from mitro.events import IdempotencyKey, Language
 
@@ -36,6 +37,7 @@ class SettingsUpdate(BaseModel):
     timezone: Annotated[str, StringConstraints(max_length=60)] | None = None
     daily_minutes: int | None = Field(default=None, ge=5, le=180)
     answer_language: Language | None = None
+    pause_days: int | None = Field(default=None, ge=0, le=MAX_DAYS)  # 0 ends the pause.
 
 
 class BriefingWish(BaseModel):
@@ -43,6 +45,12 @@ class BriefingWish(BaseModel):
 
     book_id: UUID | None = None
     story: bool = False
+
+
+class RecapWish(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    book_id: UUID | None = None
 
 
 class BriefingHide(BaseModel):
@@ -90,6 +98,14 @@ async def speak_briefing(request: Request, reader: Reader, briefing_id: UUID) ->
     return Response(audio, media_type="audio/mpeg", headers={"cache-control": "private, no-store"})
 
 
+@router.post("/companion/recap")
+async def make_recap(
+    request: Request, reader: Reader, body: RecapWish | None = None
+) -> dict[str, Any]:
+    state, wish = request.app.state, body or RecapWish()
+    return await recap.make_recap(state.db, state.sarvam, reader, wish.book_id)
+
+
 @router.post("/companion/replies")
 async def send_reply(request: Request, reader: Reader, body: ReplyBody) -> dict[str, Any]:
     state = request.app.state
@@ -128,7 +144,11 @@ async def update_settings(request: Request, reader: Reader, body: SettingsUpdate
     if not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", changes.get("brief_at", "08:00")):
         raise ApiError(422, "bad_time", "This is not a time of the day.")
     async with request.app.state.db.reader_tx(reader) as conn:
+        # The zone first: it decides which day is today.
+        days = changes.pop("pause_days", None)
         await settings.update_settings(conn, reader, changes)
+        if days is not None:
+            await settings.pause(conn, reader, days)
     return await _settings(request, reader)
 
 

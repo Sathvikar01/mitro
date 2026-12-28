@@ -9,9 +9,10 @@ What the app keeps about a reader, who can see it, and what a deletion does.
 | Events | Questions, highlights, notes, reflections, wishes, corrections, times | The reader |
 | Memories | Short sentences made from these events, with the ids of the events | The reader |
 | Briefings, plans, links between books | The words, the passages they come from, and the audio of the briefing | The reader |
-| Companion settings | Time zone, time of the message, minutes a day, permission for messages | The reader |
-| Telegram link | The number of the chat. Mitro uses it only after the reader confirms | The app |
-| `deliveries` | Day, state and time of each message. No text | The app |
+| The story so far | A short text for each chapter that the reader read and asked about, with the passages it comes from. No word about the reader | The reader |
+| Companion settings | Time zone, time of the message, minutes a day, permission for messages, the end of a pause | The reader |
+| Telegram link | The number of the chat, and the book that the reader chose for it. Mitro uses it only after the reader confirms | The app |
+| `deliveries` | Day, state, time and kind of each message, and the id of the book or highlight that it was about. No text | The app |
 | `memory_runs`, `memory_proposals` | Counts, times and reason codes. No text of the reader | The reader |
 | `model_calls` | Service, tokens, time, cost. No text of the reader | The reader |
 | Server logs | Codes and ids. No question, note or memory | The team |
@@ -23,7 +24,7 @@ Sarvam receives the question, the passages, and the wishes of the reader. To cho
 the six memories that are closest to the question, with the words of the reader and of the book behind
 them. When the reader asks for their own words, a small call receives at most 8 of their earlier questions, notes, reflections and marked lines from this book. When there are more, their text also goes to the embedding model. For consolidation it receives the reader's own words of finished sessions. For a briefing it receives the passages
 near the reader's place. It reads the finished text aloud, and this text can hold one sentence of the
-reader. For a link between books it receives passages that the reader has read in both books.
+reader. For the story so far it receives the passages that the reader has read, and nothing about the reader. For a link between books it receives passages that the reader has read in both books.
 
 ## Telegram
 
@@ -32,9 +33,13 @@ Telegram is off until the owner sets a bot token, and off for each reader until 
 - The reader opens a link from Settings. The bot shows the masked account and waits for `/yes`. A link
   that somebody else sends you cannot take your chat without this step.
 - Mitro writes only to a linked chat with messages turned on, once a day at most, never in the night.
-- `/stop` in the chat, or Settings, ends it at once. The permission is read again just before sending.
-- Telegram sees the messages, the voice notes and the audio. Mitro deletes the transcript of a voice
-  note that only asked for a plan or a stop. A thought becomes a note in History.
+- After 14 days without reading, the messages end by themselves, until the reader reads again. A message
+  can say how many days it has been. It says this once, without blame.
+- `/stop` in the chat, or Settings, ends it at once. `/pause` holds the messages back for up to 30 days.
+  The permission is read again just before sending.
+- Telegram sees the messages, the voice notes and the audio. A message can hold words that the reader
+  marked or wrote. Mitro deletes the transcript of a voice note that was only an order, for example for a
+  plan, a pause or a stop. A thought becomes a note in History.
 
 ## What the reader can do with a memory
 
@@ -44,7 +49,7 @@ Telegram is off until the owner sets a bot token, and off for each reader until 
 | Stop using | The memory stays on the page under "Not in use". Old events cannot bring it back |
 | Delete | The memory, its earlier versions, the corrections with their words, and the notes in earlier answers that used it are deleted |
 | Delete the evidence in History | Each memory that depends on this event is deleted too |
-| Delete the history | Each memory that depends on it is deleted too |
+| Delete the history | Each memory that depends on it is deleted too. So are the story so far, the book of the chat, and what the sent messages were about |
 | Delete the account (by the team) | Every row is deleted |
 
 After "Delete", the reflections and questions that the memory came from stay in History, because

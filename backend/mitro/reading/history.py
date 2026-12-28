@@ -106,6 +106,18 @@ async def delete_history(conn: Connection, reader_id: UUID, book_id: UUID | None
         (reader_id, book_id, book_id),
     )
     await conn.execute("delete from connection_checks where reader_id = %s", (reader_id,))
+    await conn.execute(
+        "update telegram_links set book_id = null, chosen_at = null"
+        " where reader_id = %s and (%s::uuid is null or book_id = %s)",
+        (reader_id, book_id, book_id),
+    )
+    # The id of a book or of a highlight. The day stays, so that it gets no second message.
+    await conn.execute(
+        "update deliveries d set about = null where reader_id = %s and about is not null"
+        " and (%s::uuid is null or starts_with(about, %s::text) or exists (select 1"
+        "  from highlights h where h.id::text = d.about and h.book_id = %s))",
+        (reader_id, book_id, book_id, book_id),
+    )
     for table in (
         "reader_events",
         "highlights",
@@ -113,6 +125,7 @@ async def delete_history(conn: Connection, reader_id: UUID, book_id: UUID | None
         "reading_progress",
         "briefings",
         "briefing_scenes",
+        "chapter_recaps",
         "briefing_hides",
         "reading_plans",
     ):

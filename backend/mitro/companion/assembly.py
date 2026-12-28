@@ -102,6 +102,7 @@ class Facts:
     line: dict[str, Any] | None = None  # {seq, quote}: the words at the place, for no scene.
     note: dict[str, Any] | None = None  # {id, said}: a memory in the reader's own words.
     plan_left: dict[str, int] | None = None  # {minutes, words}: the rest of a plan that began.
+    chapter_words: int = 0  # In the whole chapter.
 
 
 def build(facts: Facts, language: str) -> tuple[list[dict[str, Any]], UUID | None]:
@@ -165,6 +166,12 @@ def _shorter(part: dict[str, Any]) -> dict[str, Any]:
     if len(said) == len(quotes):
         quotes = quotes[:1]
     return _part("scene", said[0], {"quotes": quotes})
+
+
+def place_and_time(facts: Facts, language: str) -> str:
+    """Two sentences for a short message: where the reader stopped, and how far their time goes."""
+    place = _place(replace(facts, days_away=0), language)
+    return f"{place['text']} {_time(facts, language)['text']}"
 
 
 def _place(facts: Facts, language: str) -> dict[str, Any]:

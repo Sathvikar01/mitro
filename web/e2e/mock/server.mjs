@@ -16,7 +16,7 @@ import path from "node:path";
 
 import { makeText } from "./books.mjs";
 import { ago, chapterAt, citation, newReader } from "./reader.mjs";
-import { answerFor, briefingFor } from "./words.mjs";
+import { answerFor, briefingFor, recapFor } from "./words.mjs";
 
 const PORT = Number(process.argv[2] ?? 4010);
 const MODEL = Number(process.env.MOCK_DELAY ?? 700); // Long enough to see the waiting states.
@@ -69,6 +69,11 @@ const lastRead = (reader) =>
     .filter(([, place]) => !place.completed_at)
     .sort(([, a], [, b]) => b.last_read_at.localeCompare(a.last_read_at))[0]?.[0];
 
+function pause(reader, days) {
+  const until = new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
+  reader.settings.paused_until = days ? until : null;
+}
+
 function planOf(reader, book) {
   const place = reader.places.get(book.id);
   if (!place || place.completed_at) return null;
@@ -106,7 +111,7 @@ function answer(reader, book, asked) {
   const chapter = chapterAt(book, reader.places.get(book.id)?.furthest_seq ?? 1);
   const source = first
     ? passageOf(book, first.passage_id)
-    : { ...chapter.passages.find((p) => p.kind === "paragraph"), chapter };
+    : { ...chapter.passages.find((p) => p.kind === "text"), chapter };
   const quote = first
     ? source.content.slice(first.start_offset, first.end_offset)
     : source.content.split(/(?<=[.!?;])\s/)[0].slice(0, 160);
@@ -404,6 +409,13 @@ const API = {
     await slow(MODEL / 2);
     return SOUND;
   },
+  "POST /companion/recap": async (reader, { body }) => {
+    await slow(MODEL);
+    const book = bookOf(reader, body.book_id);
+    const place = reader.places.get(book.id);
+    if (!place) throw new Refused(409, "nothing_to_retell", "Read a few pages first.");
+    return recapFor(reader, book, place);
+  },
   "POST /companion/replies": async (reader, { body }) => {
     await slow(MODEL);
     const book = bookOf(reader, body.book_id);
@@ -417,17 +429,26 @@ const API = {
       const asked = { ...body, question: body.text, answer_language: reader.language };
       return { kind: "answer", text: "", answer: answer(reader, book, asked) };
     }
+    if (/^not today$/i.test(body.text.trim())) {
+      pause(reader, 1);
+      return { kind: "quiet", text: "No more messages today. The next one can come tomorrow." };
+    }
     return { kind: "noted", text: "I will keep this thought with the chapter." };
   },
   "GET /companion/settings": (reader) => ({
     ...reader.settings,
     answer_language: reader.language,
   }),
-  "PATCH /companion/settings": (reader, { body }) => ({
-    ...Object.assign(reader.settings, body),
-    answer_language: reader.language,
-  }),
-  "POST /companion/telegram/link": () => ({ url: "https://t.me/mitro_mock_bot?start=mock" }),
+  "PATCH /companion/settings": (reader, { body: { pause_days, ...changes } }) => {
+    Object.assign(reader.settings, changes);
+    if (pause_days !== undefined) pause(reader, pause_days);
+    return { ...reader.settings, answer_language: reader.language };
+  },
+  "POST /companion/telegram/link": (reader) => {
+    // The next look at the settings finds the chat linked.
+    reader.settings.telegram.linked = reader.settings.push_enabled = true;
+    return { url: "https://t.me/mitro_mock_bot?start=mock" };
+  },
   "DELETE /companion/telegram": (reader) => {
     reader.settings.telegram.linked = false;
   },
