@@ -10,6 +10,7 @@ import { Loading, Problem } from "@/components/loading";
 import { SiteHeader } from "@/components/site-header";
 import { BriefingView } from "@/components/today/briefing";
 import { ReplyToBriefing } from "@/components/today/reply";
+import { StorySoFar } from "@/components/today/story";
 import { Week } from "@/components/today/week";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Waterline } from "@/components/voice/waterline";
@@ -17,7 +18,7 @@ import { Water } from "@/components/water";
 import { COLUMN } from "@/lib/column";
 import { ApiError, messageOf, send } from "@/lib/api";
 import { journal } from "@/lib/journal";
-import { languageOf } from "@/lib/memory";
+import { languageOf } from "@/lib/languages";
 import { percentRead, wordsAt } from "@/lib/text";
 import { placeIn, planText, todayPath } from "@/lib/today";
 import type { Book, Briefing, Chapter, History, Profile, Today as Day } from "@/lib/types";
@@ -191,6 +192,7 @@ function Day({
               </button>
             </p>
           )}
+          {today && <StorySoFar key={`story ${open.id}`} bookId={open.id} />}
           {today && (
             <ReplyToBriefing
               key={open.id}

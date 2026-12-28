@@ -66,7 +66,7 @@ answers. A `read` step of more than 120 passages counts as a jump.
 }
 ```
 
-- `answer_language` is `en`, `kn` or `hi`. `preset` is `explain`, `translate` or null.
+- `answer_language` is `en`, `kn`, `hi`, `te`, `ta`, `ml`, `mr`, `bn`, `gu`, `pa` or `or`. `preset` is `explain`, `translate` or null.
 - With `selections` the answer uses those passages and their neighbours. Without them the API
   searches the part of the book that was read.
 - The answer has a `status`, the text, and citations with the passage and the place of each quote.

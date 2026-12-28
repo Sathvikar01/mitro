@@ -110,7 +110,7 @@ the reader has read. A jump through the chapter list moves only the first one. T
 have read up to here".
 
 1. Retrieval uses only passages up to `furthest_seq`. Selected words are always allowed.
-2. Fixed patterns in three languages decline questions such as "how does it end" without a model.
+2. Fixed patterns in each language decline questions such as "how does it end" without a model.
 3. The prompt forbids remembered knowledge and hints.
 4. Every quote must exist in a permitted passage.
 5. A name that the book uses only later stops the answer. One correction follows, then an error.
@@ -269,7 +269,8 @@ flowchart LR
   Way -->|ten minutes| Plan[Reading plan]
   Way -->|question| Answer[Normal answer path]
   Way -->|thought| Mem
-  Way -->|stop| Off[Messages off]
+  Way -->|story so far| Recap[A short text for each chapter read]
+  Way -->|not today, stop| Off[Messages wait or end]
 ```
 
 **Briefing.** One for each book, day, place and language, 20 to 35 seconds when it is spoken. It has the
@@ -285,6 +286,12 @@ the same scene. A remark or a question that was used rests for seven days. Witho
 failure, or a second place on the same day) the briefing quotes the line at the place. The sound is
 made only when the reader presses Listen, once for each briefing.
 
+**Story so far.** One short text for each part of the book that the reader has read, only when they
+ask for it. A part is a chapter, or a piece of a long one. The part with the reader's page ends at that
+page. The model sees only the passages of its own part, and the checks are those of the briefing:
+citations, script, names and length. A text is written once, kept in `chapter_recaps` and claimed like
+a scene. One request writes at most eight new parts, the newest first (`companion/recap.py`).
+
 **Plan.** The number of minutes becomes a number of words (180 a minute), and the stop is a paragraph
 end that the reader sees as a line in the book. No model is used.
 
@@ -295,11 +302,35 @@ answer is stored in `connection_checks.answers`. See the [report](reports/phase-
 
 **Messages.** Telegram needs a bot token. Without it the same functions are in the app. The link of a
 chat uses a code that works once for ten minutes, and the person confirms the account in the chat.
-`app.claim_deliveries` gives each reader and day to one run only. A message that may have been
-sent is never sent again. After four messages without reading, the messages stop.
+A schedule asks every 15 minutes. `app.claim_messages` gives each reader and day to one run only. A
+message that may have been sent is never sent again.
+
+A reader gets one message a day at most, at the hour that they chose, and none in the three hours after
+they read. `app.due_message` chooses the first line of this table that fits. For the last three lines,
+`companion/messages.py` decides, because they need the words of the chapter.
+
+| Message | When |
+| --- | --- |
+| `finished` | A book was finished in the last three days. Once for each book |
+| `away` | The third, seventh and fourteenth day after the last reading. Then silence until the reader reads |
+| `weekly` | Sunday, when the reader read in the last seven days |
+| `almost` | The day after reading: ten minutes or less to the end of a chapter. Once for each chapter |
+| `highlight` | The day after reading: words that the reader marked three weeks ago or more. Once a week |
+| `briefing` | The day after reading, when nothing above fits |
+
+Only the briefing calls a model. The others are fixed sentences around the title, the numbers and the
+exact words of the book or the reader. `deliveries` keeps the kind and what it was about, so that
+nothing comes twice. A pause (`companion_settings.paused_until`) holds back all of them.
+
+A button of a message opens an address or sends a command, as if the reader had typed it.
+
+The chat is about one book at a time: the open book that was read last, or the one that the reader chose
+with `/books`. To read another book ends the choice. A message about another book moves the chat to that
+book, so an answer to a message is always kept with the book of the message.
 
 **Rights.** Work without a signed-in reader uses the role `companion_service`. It has no table
-rights, only six functions.
+rights, only ten functions. Two of them, `app.claim_deliveries` and `app.finish_delivery`, are only for
+the code before the kinds of messages. A later migration can remove them.
 
 ## Events
 
@@ -317,9 +348,26 @@ reader. An explanation is a statement of the model. It never means that the read
 `profiles.is_synthetic` separates test accounts. A reader cannot change it. `history_consent_at` is
 set only when the reader agrees in Settings.
 
+## Languages
+
+A reader chooses one of 11 languages. They are the ones for which Sarvam has all four services that
+Mitro needs: chat, speech to text, translation to English for the search, and a voice.
+
+| Part | Where |
+| --- | --- |
+| Codes, names, scripts, voices, text sizes | `backend/mitro/languages/__init__.py` |
+| The fixed sentences of one language | `TEXT` in `backend/mitro/languages/<code>.py` |
+| Patterns for "how does it end", "not today", "ten minutes" and similar | `RULES` in the same file. English, Kannada and Hindi have theirs beside the code that uses them |
+| The list in the web app | `web/lib/languages.ts` |
+| The codes that the database accepts | Check constraints, widened in `20261228090000_more_languages.sql` |
+
+To add a language, add a file with the same keys, a line in the registry, a line in the web list, a
+font and a migration. `tests/test_languages.py` fails when a sentence, a rule or a code is missing.
+Mitro uses the code `or` for Odia, and sends `od-IN` to Sarvam.
+
 ## Interface
 
 Three voices have three inks. The book is dark ink, Mitro is peacock blue, and the marks of the
 reader are turmeric yellow. Answers and notes stand in the margin beside their passage, or in a
-sheet on a phone. The typefaces are Tiro and Anek, two Indian families that cover Latin, Kannada and
-Devanagari.
+sheet on a phone. The typefaces are Newsreader and Geist for English. For the Indian scripts they are
+Tiro and Anek, and Noto Serif where Tiro has no face. See [Design](design/DESIGN.md).

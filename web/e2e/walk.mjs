@@ -179,7 +179,7 @@ async function desktop() {
     );
     await pick(page, "Ask");
     const panel = page.getByRole("region", { name: "Ask Mitro" });
-    await panel.getByLabel("ಕನ್ನಡ").check();
+    await panel.getByLabel("Answer in").selectOption("kn");
     await panel.getByRole("button", { name: "Speak" }).click();
     await page.waitForTimeout(3600); // The recorded question is about three seconds long.
     await panel.getByRole("button", { name: /^Stop/ }).click();

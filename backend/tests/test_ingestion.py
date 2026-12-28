@@ -11,6 +11,7 @@ from reportlab.pdfgen import canvas
 
 from mitro.ingestion import IngestionError, build_book, parse_file
 from mitro.ingestion.text import MAX_PASSAGE_CHARS
+from mitro.languages import LANGUAGES
 
 CONTAINER = (
     '<?xml version="1.0"?><container xmlns="urn:oasis:names:tc:opendocument:xmlns:container">'
@@ -86,6 +87,12 @@ def test_plain_text_keeps_every_word_and_line_numbers() -> None:
     source_words = STORY.split("\n\n", 1)[1].split()
     assert " ".join(p["content"] for p in built.passages).split() == source_words
     assert built.passages[0]["source_location"] == '{"line_start": 5, "line_end": 5}'
+
+
+def test_the_language_line_of_a_text_file_gives_our_code() -> None:
+    for code, spec in LANGUAGES.items():
+        raw = f"Title: A Lamp\nLanguage: {spec.name}\n\n" + STORY.split("\n\n", 1)[1]
+        assert build(raw.encode(), "lamp.txt").book["language"] == code
 
 
 def test_pdf_text_with_page_locations_and_without_page_numbers() -> None:

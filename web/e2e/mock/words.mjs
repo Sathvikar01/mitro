@@ -3,11 +3,27 @@ const ANSWERS = {
   en: "The Rabbit took a watch out of its waistcoat-pocket and looked at it. Alice had never seen a rabbit with a pocket, or with a watch, so she jumped up and ran after it.",
   kn: "ಮೊಲ ತನ್ನ ಸೊಂಟದ ಜೇಬಿನಿಂದ ಒಂದು ಗಡಿಯಾರವನ್ನು ತೆಗೆಯಿತು. ಆ ಗಡಿಯಾರವನ್ನು ನೋಡಿ ಆಲಿಸ್ ಆಶ್ಚರ್ಯಚಕಿತಳಾದಳು.",
   hi: "ख़रगोश ने अपनी जेब से एक घड़ी निकाली और उसे देखा। ऐलिस ने पहले कभी ऐसा ख़रगोश नहीं देखा था, इसलिए वह उसके पीछे दौड़ी।",
+  te: "కుందేలు తన జేబులో నుండి ఒక గడియారం తీసి చూసింది. ఆలిస్ అలాంటి కుందేలును ఎప్పుడూ చూడలేదు, కాబట్టి ఆమె దాని వెనుక పరుగెత్తింది.",
+  ta: "முயல் தன் சட்டைப் பையிலிருந்து ஒரு கடிகாரத்தை எடுத்துப் பார்த்தது. ஆலிஸ் அப்படிப்பட்ட முயலை இதற்கு முன் பார்த்ததில்லை, அதனால் அதன் பின்னால் ஓடினாள்.",
+  ml: "മുയൽ തന്റെ കീശയിൽ നിന്ന് ഒരു വാച്ച് എടുത്ത് നോക്കി. ആലീസ് അങ്ങനെയൊരു മുയലിനെ മുമ്പ് കണ്ടിട്ടില്ലായിരുന്നു, അതിനാൽ അവൾ അതിന്റെ പിന്നാലെ ഓടി.",
+  mr: "सशाने आपल्या खिशातून एक घड्याळ काढले आणि पाहिले. ॲलिसने असा ससा आधी कधीच पाहिला नव्हता, म्हणून ती त्याच्या मागे धावली.",
+  bn: "খরগোশটি তার পকেট থেকে একটি ঘড়ি বের করে দেখল। অ্যালিস আগে কখনও এমন খরগোশ দেখেনি, তাই সে তার পিছনে দৌড়াল।",
+  gu: "સસલાએ પોતાના ખિસ્સામાંથી એક ઘડિયાળ કાઢીને જોઈ. એલિસે આવું સસલું પહેલાં ક્યારેય જોયું નહોતું, તેથી તે તેની પાછળ દોડી.",
+  pa: "ਖ਼ਰਗੋਸ਼ ਨੇ ਆਪਣੀ ਜੇਬ ਵਿੱਚੋਂ ਇੱਕ ਘੜੀ ਕੱਢ ਕੇ ਦੇਖੀ। ਐਲਿਸ ਨੇ ਪਹਿਲਾਂ ਕਦੇ ਅਜਿਹਾ ਖ਼ਰਗੋਸ਼ ਨਹੀਂ ਦੇਖਿਆ ਸੀ, ਇਸ ਲਈ ਉਹ ਉਸ ਦੇ ਪਿੱਛੇ ਦੌੜੀ।",
+  or: "ଠେକୁଆଟି ନିଜ ପକେଟରୁ ଗୋଟିଏ ଘଣ୍ଟା ବାହାର କରି ଦେଖିଲା। ଆଲିସ୍ ଏପରି ଠେକୁଆ ପୂର୍ବରୁ କେବେ ଦେଖି ନଥିଲା, ତେଣୁ ସେ ତା ପଛରେ ଦୌଡ଼ିଲା।",
 };
 const TRANSLATIONS = {
   en: "It had no pictures or conversations in it.",
   kn: "ಅದರಲ್ಲಿ ಚಿತ್ರಗಳಾಗಲಿ ಸಂಭಾಷಣೆಗಳಾಗಲಿ ಇರಲಿಲ್ಲ.",
   hi: "उसमें न चित्र थे, न बातचीत।",
+  te: "అందులో బొమ్మలు గానీ సంభాషణలు గానీ లేవు.",
+  ta: "அதில் படங்களோ உரையாடல்களோ இல்லை.",
+  ml: "അതിൽ ചിത്രങ്ങളോ സംഭാഷണങ്ങളോ ഉണ്ടായിരുന്നില്ല.",
+  mr: "त्यात चित्रे नव्हती आणि संवादही नव्हते.",
+  bn: "তাতে ছবিও ছিল না, কথোপকথনও ছিল না।",
+  gu: "તેમાં ચિત્રો નહોતાં અને વાતચીત પણ નહોતી.",
+  pa: "ਉਸ ਵਿੱਚ ਨਾ ਤਸਵੀਰਾਂ ਸਨ, ਨਾ ਗੱਲਬਾਤ।",
+  or: "ସେଥିରେ ଚିତ୍ର ନଥିଲା କି କଥାବାର୍ତ୍ତା ନଥିଲା।",
 };
 
 export function answerFor(language, preset, status = "answered") {
@@ -47,10 +63,37 @@ const WORDS = {
     question: "ऐलिस पूछती है कि आज वह कौन है। आप उसे क्या जवाब देंगे?",
     plan: (minutes) => `आज आपके पास ${minutes} मिनट हैं। इतने में आप इस अध्याय में आगे बढ़ जाएँगे।`,
   },
+  te: {
+    place: (book, chapter) => `మీరు ${book} పుస్తకంలో “${chapter}” అధ్యాయంలో ఆగారు.`,
+    scene:
+      "ఆలిస్ చాలా పొడవుగా పెరిగి ఏడుస్తుంది. అప్పుడు కుందేలు తిరిగి వచ్చి, తన విసనకర్రను, చేతి తొడుగులను పడేసి పారిపోతుంది.",
+    line: "మీరు ఆగిన చోట పుస్తకం ఇలా చెబుతుంది.",
+    memory: "మీరు రాసిన మాట: “పెద్ద సమావేశానికి ముందు నేను ఆలిస్‌లాగా నాతో నేనే వాదించుకుంటాను.”",
+    question: "ఈ రోజు తాను ఎవరని ఆలిస్ అడుగుతుంది. మీరు ఆమెకు ఏమి చెబుతారు?",
+    plan: (minutes) => `ఈ రోజు మీకు ${minutes} నిమిషాలు ఉన్నాయి. ఈ అధ్యాయంలో ఇంకా ముందుకు వెళ్ళవచ్చు.`,
+  },
+  ta: {
+    place: (book, chapter) => `நீங்கள் ${book} புத்தகத்தின் “${chapter}” அத்தியாயத்தில் நிறுத்தினீர்கள்.`,
+    scene:
+      "ஆலிஸ் மிகவும் உயரமாக வளர்ந்து அழுகிறாள். பிறகு முயல் திரும்பி வந்து, தன் விசிறியையும் கையுறைகளையும் கீழே போட்டுவிட்டு ஓடிவிடுகிறது.",
+    line: "நீங்கள் நிறுத்திய இடத்தில் புத்தகம் இப்படிச் சொல்கிறது.",
+    memory: "நீங்கள் எழுதியது: “பெரிய கூட்டத்திற்கு முன்பு நான் ஆலிஸைப் போல என்னுடனேயே வாதிடுகிறேன்.”",
+    question: "இன்று தான் யார் என்று ஆலிஸ் கேட்கிறாள். நீங்கள் அவளுக்கு என்ன பதில் சொல்வீர்கள்?",
+    plan: (minutes) => `இன்று உங்களுக்கு ${minutes} நிமிடங்கள் உள்ளன. இந்த அத்தியாயத்தில் இன்னும் முன்னேறலாம்.`,
+  },
+  ml: {
+    place: (book, chapter) => `നിങ്ങൾ ${book} എന്ന പുസ്തകത്തിലെ “${chapter}” എന്ന അധ്യായത്തിൽ നിർത്തി.`,
+    scene:
+      "ആലീസ് വളരെ ഉയരത്തിൽ വളർന്ന് കരയുന്നു. പിന്നെ മുയൽ തിരിച്ചുവന്ന്, തന്റെ വിശറിയും കൈയുറകളും താഴെയിട്ട് ഓടിപ്പോകുന്നു.",
+    line: "നിങ്ങൾ നിർത്തിയ സ്ഥലത്ത് പുസ്തകം ഇങ്ങനെ പറയുന്നു.",
+    memory: "നിങ്ങൾ എഴുതിയത്: “വലിയ യോഗത്തിന് മുമ്പ് ഞാൻ ആലീസിനെപ്പോലെ എന്നോടുതന്നെ തർക്കിക്കുന്നു.”",
+    question: "ഇന്ന് താൻ ആരാണെന്ന് ആലീസ് ചോദിക്കുന്നു. നിങ്ങൾ അവളോട് എന്ത് പറയും?",
+    plan: (minutes) => `ഇന്ന് നിങ്ങൾക്ക് ${minutes} മിനിറ്റ് ഉണ്ട്. ഈ അധ്യായത്തിൽ ഇനിയും മുന്നോട്ട് പോകാം.`,
+  },
 };
 
 export function briefingFor({ reader, book, place, plan, chapterAt }) {
-  const say = WORDS[reader.language];
+  const say = WORDS[reader.language] ?? WORDS.en; // The pictures need no more languages.
   const chapter = chapterAt(book, place.current_seq);
   const passage = chapter.passages.find((p) => p.seq === place.current_seq);
   const first = passage.content.split(/(?<=[.!?:;])\s/)[0];
@@ -97,5 +140,27 @@ export function briefingFor({ reader, book, place, plan, chapterAt }) {
     audio_seconds: null,
     parts,
     story: known || reader.story ? "ready" : "available",
+  };
+}
+
+/** The first request writes only the newest chapter, so that the page shows how to get the rest. */
+export function recapFor(reader, book, place) {
+  const read = book.chapters.filter((c) => c.first_seq <= place.furthest_seq);
+  const chapters = reader.told.has(book.id) ? read : read.slice(-1);
+  reader.told.add(book.id);
+  return {
+    book_id: book.id,
+    book_title: book.title,
+    language: reader.language,
+    chapters: chapters.map((chapter) => {
+      const passage = chapter.passages.find((p) => p.kind !== "heading") ?? chapter.passages[0];
+      return {
+        chapter: chapter.ordinal,
+        title: chapter.title,
+        text: `This mocked text tells what happens in ${chapter.title}, up to your page.`,
+        quotes: [{ seq: passage.seq, quote: passage.content.split(" ").slice(0, 12).join(" ") }],
+      };
+    }),
+    more: chapters.length < read.length,
   };
 }

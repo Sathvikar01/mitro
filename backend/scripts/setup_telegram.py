@@ -3,7 +3,7 @@
     1. Put TELEGRAM_BOT_TOKEN=... in .env (git ignores it).
     2. python -m scripts.setup_telegram secrets    # reads the bot name, stores 4 Vercel variables
     3. vercel deploy --prod                        # the API reads them only after a deployment
-    4. python -m scripts.setup_telegram start      # the webhook, and a call every 15 minutes
+    4. python -m scripts.setup_telegram start      # the webhook, the menu, a call every 15 minutes
        python -m scripts.setup_telegram stop       # takes both away again
 
 No secret is printed. A reader still gets a message only after they linked their own chat.
@@ -19,6 +19,9 @@ from pathlib import Path
 
 import httpx
 import psycopg
+
+from mitro.companion.replies import COMMANDS
+from mitro.languages import CODES
 
 ROOT = Path(__file__).resolve().parents[2]
 ENV = ROOT / ".env"
@@ -64,9 +67,14 @@ def main(action: str, url: str) -> None:
         "setWebhook",
         url=f"{url}/api/v1/telegram/webhook",
         secret_token=env["TELEGRAM_WEBHOOK_SECRET"],
-        allowed_updates=["message"],
+        allowed_updates=["message", "callback_query"],  # The second one is a press of a button.
         drop_pending_updates=True,
     )
+    for language in CODES:
+        menu = [{"command": name, "description": w[language]} for name, w in COMMANDS.items()]
+        # Without a language, the menu is for every reader who has another one.
+        only = {} if language == "en" else {"language_code": language}
+        _call(bot, "setMyCommands", commands=menu, **only)
     print("Started. Link your own chat in Settings to try it.")
 
 

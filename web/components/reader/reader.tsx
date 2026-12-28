@@ -20,7 +20,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { messageOf, send } from "@/lib/api";
 import { focusOn } from "@/lib/focus";
-import { languageOf } from "@/lib/memory";
+import { languageOf } from "@/lib/languages";
 import { useMedia } from "@/lib/stored";
 import { type Mark, percentRead, toMark } from "@/lib/text";
 import type {

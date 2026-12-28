@@ -12,7 +12,7 @@ import { Loading, Problem } from "@/components/loading";
 import { Button } from "@/components/ui/button";
 import { messageOf, send } from "@/lib/api";
 import { besideOf, focusOn } from "@/lib/focus";
-import { languageOf } from "@/lib/memory";
+import { languageOf } from "@/lib/languages";
 import { percentRead } from "@/lib/text";
 import type { Book } from "@/lib/types";
 import { getWithPlace } from "@/lib/unsaved";

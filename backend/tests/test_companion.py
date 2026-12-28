@@ -5,7 +5,7 @@ import logging
 import re
 import time
 import uuid
-from collections.abc import Callable, Iterator
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from typing import Any
@@ -13,8 +13,19 @@ from typing import Any
 import httpx
 import psycopg
 import pytest
-from conftest import ROOT, STORY, SUPABASE, FakeSarvam, Reader
-from pydantic import SecretStr
+from conftest import (
+    ROOT,
+    STORY,
+    SUPABASE,
+    FakeSarvam,
+    FakeTelegram,
+    Reader,
+    chat_id,
+    due,
+    link,
+    run_tick,
+    update,
+)
 from test_isolation import COMPANION
 
 from mitro.ai.retrieval import Passage
@@ -33,9 +44,9 @@ from mitro.companion.briefing import check_brief, mp3_seconds
 from mitro.companion.connections import Side, choose, confirmed
 from mitro.companion.plan import minutes_in
 from mitro.companion.replies import choose_way
-from mitro.companion.telegram import Telegram
 from mitro.companion.themes import THEMES, in_words, sentences_with
 from mitro.config import Settings
+from mitro.languages import CODES
 
 SAVED = json.loads((ROOT / "docs/reports/final-eval.json").read_text(encoding="utf-8"))["outputs"][
     "briefings"
@@ -50,13 +61,6 @@ def brief(
     names: str = "Meera",
 ) -> str:
     return f"SCENE:\n{scene}\nCITATIONS:\nP1 | {quote}\nQUESTION:\n{question}\nNAMES: {names}\nEND"
-
-
-@pytest.fixture
-def book(reader: Reader) -> str:
-    book_id = reader.import_story()
-    reader.read_to(book_id, "torn letter")
-    return book_id
 
 
 def remember(reader: Reader, sarvam: FakeSarvam, book: str, words: str, memory: str) -> str:
@@ -600,7 +604,7 @@ def test_the_plan_fits_the_time(words: int, minutes: int, chapter: int, says: st
     assert build(facts, "en")[0][-1]["text"].endswith(says)
 
 
-@pytest.mark.parametrize("language", ["en", "kn", "hi"])
+@pytest.mark.parametrize("language", CODES)
 def test_a_long_briefing_is_cut_in_order_and_never_too_long(language: str) -> None:
     long = "Meera carried the lamp up the steps of the temple before the evening rain came. "
     quotes = [{"seq": 1, "quote": "a"}, {"seq": 2, "quote": "b"}]
@@ -623,7 +627,7 @@ def test_a_short_title_does_not_end_a_sentence() -> None:
     assert parts[1]["text"] == "Mr. Darcy refuses to dance with Elizabeth."
 
 
-@pytest.mark.parametrize("language", ["en", "kn", "hi"])
+@pytest.mark.parametrize("language", CODES)
 def test_a_scene_that_cannot_be_cut_gives_its_place_to_the_line(language: str) -> None:
     scene = {"scene": "word " * 83 + "end.", "quotes": [], "question": "Who " + "x" * 190 + "?"}
     line = {"seq": 40, "quote": "The lamp was still warm when Meera came back to the temple steps."}
@@ -707,6 +711,9 @@ def test_the_time_of_the_reader_is_understood(text: str, minutes: int | None) ->
         ("Why did Meera bring the lamp?", "answer"),
         ("ಮೀರಾ ದೀಪ ಯಾಕೆ ತಂದಳು", "answer"),
         ("The lamp makes me think of home", "noted"),
+        ("/stop", "paused"),
+        ("/help", "help"),
+        ("/sotp", "help"),
     ],
 )
 def test_a_reply_goes_one_way(text: str, way: str) -> None:
@@ -747,6 +754,12 @@ def test_a_thought_becomes_the_readers_own_words(reader: Reader, book: str, sql:
     ]
 
 
+def test_a_command_is_never_kept_as_a_thought(reader: Reader, book: str) -> None:
+    answer = send(reader, book, "/sumary")
+    assert answer["kind"] == "help" and "/stop" in answer["text"]
+    assert reader.ok("GET", "/history")["reflections"] == []
+
+
 def test_the_week_counts_only_sessions(reader: Reader, book: str) -> None:
     assert reader.ok("GET", "/companion/today")["week"]["days"] == [False] * 6 + [True]
 
@@ -768,90 +781,6 @@ def test_settings_start_silent_and_are_checked(reader: Reader) -> None:
 
 
 # Telegram -------------------------------------------------------------------------------
-
-
-class FakeTelegram:
-    def __init__(self) -> None:
-        self.sent: list[tuple[str, str]] = []
-        self.fail: httpx.Response | Exception | None = None
-
-    def __call__(self, request: httpx.Request) -> httpx.Response:
-        method = request.url.path.rsplit("/", 1)[-1]
-        if request.method == "GET":
-            return httpx.Response(200, content=b"OggS-voice")
-        if method == "getFile":
-            return httpx.Response(200, json={"ok": True, "result": {"file_path": "voice/f.oga"}})
-        if isinstance(self.fail, Exception):
-            raise self.fail
-        if self.fail:
-            return self.fail
-        self.sent.append((method, request.content.decode("utf-8", "ignore")))
-        return httpx.Response(200, json={"ok": True, "result": {}})
-
-
-@pytest.fixture
-def telegram(reader: Reader, sql: Any) -> Iterator[FakeTelegram]:
-    fake = FakeTelegram()
-    settings = Settings(
-        _env_file=None,
-        supabase_url=SUPABASE,
-        telegram_bot_token=SecretStr("1:token"),
-        telegram_webhook_secret=SecretStr("hook"),
-        telegram_bot_name="mitro_bot",
-        cron_secret=SecretStr("cron"),
-    )
-    state = reader.client.app.state
-    http = httpx.AsyncClient(
-        transport=httpx.MockTransport(fake), base_url="https://api.telegram.org"
-    )
-    state.telegram, state.settings = Telegram(settings, http), settings
-    yield fake
-
-
-_numbers = iter(range(1, 10_000))
-
-
-def update(reader: Reader, chat: int, number: int | None = None, **message: Any) -> int:
-    body = {
-        "update_id": number or uuid.uuid4().int % 2**52,
-        "message": {"chat": {"id": chat, "type": "private"}, **message},
-    }
-    return reader.client.post(
-        "/api/v1/telegram/webhook",
-        json=body,
-        headers={"x-telegram-bot-api-secret-token": "hook"},
-    ).status_code
-
-
-def link(reader: Reader, chat: int) -> str:
-    url = reader.ok("POST", "/companion/telegram/link")["url"]
-    code = url.split("start=")[1]
-    assert update(reader, chat, text=f"/start {code}") == 200
-    update(reader, chat, text="/yes")
-    return code
-
-
-def chat_id() -> int:
-    return uuid.uuid4().int % 2**40
-
-
-def run_tick(reader: Reader) -> dict[str, int]:
-    return reader.client.post(
-        "/api/v1/companion/tick", headers={"authorization": "Bearer cron"}
-    ).json()
-
-
-def due(sql: Any, reader: Reader) -> None:
-    """The reader's hour is now, and the last reading was yesterday."""
-    sql(
-        "update companion_settings set timezone = (select name from pg_timezone_names where"
-        " (now() at time zone name)::time between '09:00' and '20:00' and name like 'Etc/%%'"
-        " limit 1) where reader_id = %s", reader.id)  # fmt: skip
-    sql(
-        "update companion_settings set brief_at = date_trunc('minute', (now() at time zone"
-        " timezone) - interval '5 minutes')::time where reader_id = %s", reader.id)  # fmt: skip
-    sql("update reading_progress set updated_at = now() - interval '1 day' where reader_id = %s",
-        reader.id)  # fmt: skip
 
 
 def test_a_code_links_one_chat_once(
@@ -899,7 +828,7 @@ def test_sent_messages_do_not_block_other_readers(
     broken.ok("PATCH", "/companion/settings", json={"push_enabled": True})
     sql("insert into telegram_links values (%s, %s)", broken.id, chat_id())
     sql("update companion_settings set timezone = 'Mars/Base' where reader_id = %s", broken.id)
-    claimed = [sql("select reader from app.claim_deliveries(2)") for _ in range(3)]
+    claimed = [sql("select reader from app.claim_messages(2)") for _ in range(3)]
     ours = {str(row["reader"]) for rows in claimed for row in rows}
     assert {str(one.id) for one in readers} <= ours
     assert str(broken.id) not in ours
@@ -1017,11 +946,11 @@ def test_a_failed_send_never_becomes_two(
         "update companion_settings set push_enabled = false where reader_id = %s",
         "delete from telegram_links where reader_id = %s",
         "update reading_progress set updated_at = now() where reader_id = %s",
-        "update reading_progress set completed_at = now() where reader_id = %s",
+        # A book that was finished in the last three days gets one message: see test_messages.py.
+        "update reading_progress set completed_at = now() - interval '4 days' where reader_id = %s",
         "update companion_settings set brief_at = brief_at + interval '30 minutes'"
         " where reader_id = %s",
-        "insert into deliveries (reader_id, channel, local_date, status) select %s, 'telegram',"
-        " current_date - n, 'sent' from generate_series(3, 6) as n",
+        "update reading_progress set updated_at = now() - interval '2 days' where reader_id = %s",
     ],
 )
 def test_no_message_without_a_reason(
@@ -1056,6 +985,18 @@ def test_stop_ends_the_link(reader: Reader, telegram: FakeTelegram) -> None:
     update(reader, chat, text="/stop")
     state = reader.ok("GET", "/companion/settings")
     assert not state["push_enabled"] and not state["telegram"]["linked"]
+
+
+def test_help_needs_no_open_book_and_a_command_can_name_the_bot(
+    reader: Reader, telegram: FakeTelegram
+) -> None:
+    chat = chat_id()
+    link(reader, chat)
+    for text in ("/help", "/start", "/help@mitro_bot"):
+        update(reader, chat, text=text)
+        assert "Ask about your book" in telegram.sent[-1][1]
+    update(reader, chat, text="/stop@mitro_bot")
+    assert not reader.ok("GET", "/companion/settings")["telegram"]["linked"]
 
 
 def test_strangers_cannot_call_the_schedule_or_the_webhook(
@@ -1369,6 +1310,8 @@ def test_a_stranger_cannot_touch_the_companion(
     briefing = make(reader)["id"]
     hide = {"book_id": ids[0], "hidden": True}
     reader.ok("PUT", "/companion/briefing/hidden", json=hide)
+    sarvam.chat = ["bad", "bad"]
+    assert reader.request("POST", "/companion/recap").status_code == 503  # It leaves a row.
     link(reader, chat_id())
     reader.ok("POST", "/companion/telegram/link")
     sql("insert into deliveries (reader_id, channel, local_date, status)"

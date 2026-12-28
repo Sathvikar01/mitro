@@ -37,12 +37,25 @@ export const citation = (passage, quote) => ({
   chapter_title: passage.chapter.title,
 });
 
+const LANGUAGE = {
+  kannada: "kn",
+  hindi: "hi",
+  telugu: "te",
+  tamil: "ta",
+  malayalam: "ml",
+  marathi: "mr",
+  bengali: "bn",
+  gujarati: "gu",
+  punjabi: "pa",
+  odia: "or",
+};
+
 export function newReader(email) {
   const kind = email.split("@")[0].split("+")[0];
   const reader = {
     id: randomUUID(),
     email,
-    language: { kannada: "kn", hindi: "hi" }[kind] ?? "en",
+    language: LANGUAGE[kind] ?? "en",
     consent: null,
     books: new Map([ALICE, HOME].map((book) => [book.id, book])),
     places: new Map(),
@@ -55,6 +68,7 @@ export function newReader(email) {
     connections: [],
     hidden: new Set(),
     written: new Set(),
+    told: new Set(),
     story: false,
     plan: null,
     week: Array(7).fill(false),
@@ -63,6 +77,7 @@ export function newReader(email) {
       brief_at: "07:30",
       timezone: "Asia/Kolkata",
       daily_minutes: 15,
+      paused_until: null,
       telegram: { available: true, linked: false },
     },
   };

@@ -24,6 +24,7 @@ from pydantic import SecretStr
 
 from mitro.ai.prompts import MEMORY_ANSWER_PROMPT, NOTE_CHECK_PROMPT, OWN_WORDS_PROMPT, load
 from mitro.ai.sarvam import CallLog, SarvamClient
+from mitro.companion.telegram import Telegram
 from mitro.config import Settings
 from mitro.ingestion import build_book, parse_file
 from mitro.main import create_app
@@ -394,6 +395,14 @@ def reader(new_reader: Callable[[], Reader]) -> Reader:
 
 
 @pytest.fixture
+def book(reader: Reader) -> str:
+    """A book of the reader, read up to the torn letter in its second chapter."""
+    book_id = reader.import_story()
+    reader.read_to(book_id, "torn letter")
+    return book_id
+
+
+@pytest.fixture
 def shared_book(sql: Any, database_url: str) -> str:
     """A demonstration book: no owner, readable by everyone."""
     data = STORY.replace("Hampi", "Badami").encode()
@@ -415,4 +424,169 @@ def shared_book(sql: Any, database_url: str) -> str:
     return str(built.book["id"])
 
 
-__all__ = ["STORY", "CallLog", "FakeSarvam", "Reader", "make_token", "reply"]
+class FakeTelegram:
+    """Answers like the Bot API, and refuses what the real one refuses: a text, a caption or a
+    button that is too long, an empty text, and a button without exactly one action."""
+
+    def __init__(self) -> None:
+        self.sent: list[tuple[str, str]] = []  # What the reader sees: the method and the raw body.
+        self.calls: list[tuple[str, dict[str, Any]]] = []  # Every call, also "typing".
+        self.fail: httpx.Response | Exception | None = None
+        self.replies: dict[str, list[httpx.Response]] = {}  # One-time replies for a method.
+
+    def __call__(self, request: httpx.Request) -> httpx.Response:
+        method = request.url.path.rsplit("/", 1)[-1]
+        if request.method == "GET":
+            return httpx.Response(200, content=b"OggS-voice")
+        raw = request.content.decode("utf-8", "ignore")
+        body = json.loads(raw) if raw.startswith("{") else _form(raw)
+        self.calls.append((method, body))
+        if self.replies.get(method):
+            return self.replies[method].pop(0)
+        if method == "getFile":
+            return httpx.Response(200, json={"ok": True, "result": {"file_path": "voice/f.oga"}})
+        if method in ("sendChatAction", "answerCallbackQuery"):
+            return httpx.Response(200, json={"ok": True, "result": True})
+        if isinstance(self.fail, Exception):
+            raise self.fail
+        if self.fail:
+            return self.fail
+        text, most = (body["text"], 4096) if method == "sendMessage" else (body["caption"], 1024)
+        assert 0 < len(text) <= most
+        for (button,) in _rows(body):
+            assert len(button) == 2 and button["text"]
+            assert len(button.get("callback_data", "x").encode()) <= 64
+            assert button.get("url", "https://").startswith("https://")
+        self.sent.append((method, raw))
+        return httpx.Response(200, json={"ok": True, "result": {}})
+
+    @property
+    def text(self) -> str:
+        """The words of the last message."""
+        body = next(b for m, b in reversed(self.calls) if m in ("sendMessage", "sendVoice"))
+        return body.get("text") or body["caption"]
+
+    @property
+    def buttons(self) -> dict[str, str]:
+        """The buttons of the last message: their words, and the address or the command."""
+        body = next(b for m, b in reversed(self.calls) if m in ("sendMessage", "sendVoice"))
+        return {b["text"]: b.get("url") or b["callback_data"] for (b,) in _rows(body)}
+
+
+def _rows(body: dict[str, Any]) -> list[list[dict[str, str]]]:
+    return json.loads(body["reply_markup"])["inline_keyboard"] if "reply_markup" in body else []
+
+
+def _form(raw: str) -> dict[str, Any]:
+    fields = re.findall(r'name="(\w+)"\r\n(?:Content-Type: [^\r]*\r\n)?\r\n(.*?)\r\n--', raw, re.S)
+    return dict(fields)
+
+
+@pytest.fixture
+def telegram(reader: Reader, sql: Any) -> FakeTelegram:
+    # The schedule works for all readers. Those of an earlier test get no message in this one.
+    sql("update companion_settings set push_enabled = false")
+    sunday(sql, False)
+    fake = FakeTelegram()
+    settings = Settings(
+        _env_file=None,
+        supabase_url=SUPABASE,
+        telegram_bot_token=SecretStr("1:token"),
+        telegram_webhook_secret=SecretStr("hook"),
+        telegram_bot_name="mitro_bot",
+        cron_secret=SecretStr("cron"),
+    )
+    state = reader.client.app.state
+    http = httpx.AsyncClient(
+        transport=httpx.MockTransport(fake), base_url="https://api.telegram.org"
+    )
+    state.telegram, state.settings = Telegram(settings, http), settings
+    return fake
+
+
+def hook(reader: Reader, body: dict[str, Any]) -> int:
+    headers = {"x-telegram-bot-api-secret-token": "hook"}
+    return reader.client.post("/api/v1/telegram/webhook", json=body, headers=headers).status_code
+
+
+def update(reader: Reader, chat: int, number: int | None = None, **message: Any) -> int:
+    """The reader writes in the chat."""
+    message = {"chat": {"id": chat, "type": "private"}, **message}
+    return hook(reader, {"update_id": number or uuid.uuid4().int % 2**52, "message": message})
+
+
+def press(reader: Reader, chat: int, data: str) -> int:
+    """The reader presses a button under a message of the bot."""
+    under = {"message_id": 7, "date": 0, "chat": {"id": chat, "type": "private"}}
+    query = {"id": "press-1", "from": {"id": chat}, "message": under, "data": data}
+    return hook(reader, {"update_id": uuid.uuid4().int % 2**52, "callback_query": query})
+
+
+def link(reader: Reader, chat: int) -> str:
+    url = reader.ok("POST", "/companion/telegram/link")["url"]
+    code = url.split("start=")[1]
+    assert update(reader, chat, text=f"/start {code}") == 200
+    update(reader, chat, text="/yes")
+    return code
+
+
+def chat_id() -> int:
+    return uuid.uuid4().int % 2**40
+
+
+def run_tick(reader: Reader) -> dict[str, int]:
+    return reader.client.post(
+        "/api/v1/companion/tick", headers={"authorization": "Bearer cron"}
+    ).json()
+
+
+def morning(sql: Any, reader: Reader) -> None:
+    """The reader's hour is now, in a time zone where it is day."""
+    sql(
+        "update companion_settings set timezone = (select name from pg_timezone_names where"
+        " (now() at time zone name)::time between '09:00' and '20:00' and name like 'Etc/%%'"
+        " limit 1) where reader_id = %s", reader.id)  # fmt: skip
+    sql(
+        "update companion_settings set brief_at = date_trunc('minute', (now() at time zone"
+        " timezone) - interval '5 minutes')::time where reader_id = %s", reader.id)  # fmt: skip
+
+
+def due(sql: Any, reader: Reader) -> None:
+    """The reader's hour is now, and the last reading was yesterday."""
+    morning(sql, reader)
+    sql("update reading_progress set updated_at = now() - interval '1 day' where reader_id = %s",
+        reader.id)  # fmt: skip
+
+
+def sunday(sql: Any, today: bool) -> None:
+    """The tests must give the same result on each day of the week."""
+    sql(
+        "create or replace function app.ends_week(day date) returns boolean"
+        f" language sql immutable set search_path = '' as 'select {today}'"
+    )
+
+
+def next_day(sql: Any, reader: Reader, days: int = 1) -> None:
+    """Everything of this reader is some days older, and it is the hour of the message again."""
+    old = "make_interval(days => %s)"
+    for change in (
+        f"reading_progress set updated_at = updated_at - {old},"
+        f" completed_at = completed_at - {old}",
+        f"telegram_links set chosen_at = chosen_at - {old}",
+        f"reading_sessions set started_at = started_at - {old}, ended_at = ended_at - {old},"
+        f" last_activity_at = last_activity_at - {old}",
+        f"highlights set created_at = created_at - {old}",
+        f"briefing_scenes set claimed_at = claimed_at - {old}",
+        f"deliveries set created_at = created_at - {old}",
+        "companion_settings set paused_until = paused_until - %s",
+        *(
+            f"{table} set local_date = local_date {step}"
+            for table in ("briefings", "briefing_hides", "reading_plans", "deliveries")
+            for step in ("- 5000", "+ 5000 - %s")  # Or a day meets the row of the day before.
+        ),
+    ):
+        sql(f"update {change} where reader_id = %s", *[days] * change.count("%s"), reader.id)
+    morning(sql, reader)
+
+
+__all__ = ["STORY", "CallLog", "FakeSarvam", "FakeTelegram", "Reader", "make_token", "reply"]

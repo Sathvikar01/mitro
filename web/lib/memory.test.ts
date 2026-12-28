@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
 
-import { inUse, languageOf, notInUse, stillWaits } from "./memory";
+import { languageOf } from "./languages";
+import { inUse, notInUse, stillWaits } from "./memory";
 import type { Evidence, Memory } from "./types";
 
 const memory = (id: string, more: Partial<Memory>) =>

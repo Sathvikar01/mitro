@@ -103,7 +103,7 @@ export function BriefingView({
         {briefing.story === "available" && (
           <Button variant="outline" disabled={story === "writing"} onClick={addStory}>
             {story === "writing" && <LoadingIcon />}
-            {story === "writing" ? "Writing the story so far…" : "Add the story so far"}
+            {story === "writing" ? "Writing the last scene…" : "Add the last scene"}
           </Button>
         )}
         <p className="text-soft text-small">Written by AI. It can be wrong.</p>

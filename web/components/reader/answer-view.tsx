@@ -4,7 +4,7 @@ import Link from "next/link";
 
 import { VoicePlayer } from "@/components/voice/player";
 import { getAudio } from "@/lib/api";
-import { languageOf } from "@/lib/memory";
+import { languageOf } from "@/lib/languages";
 import { inMarks } from "@/lib/today";
 import type { AnswerKind, AnswerStatus, Citation, Language, UsedMemory } from "@/lib/types";
 

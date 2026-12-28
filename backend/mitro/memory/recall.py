@@ -14,6 +14,7 @@ from uuid import UUID
 from mitro.ai.retrieval import SearchQuery
 from mitro.ai.sarvam import CallLog, SarvamClient, SarvamError
 from mitro.db import Connection
+from mitro.languages import LANGUAGES, NAMES, nfc, rule
 from mitro.memory.gate import Kind, Memory
 
 MAX_PREFERENCES = 3
@@ -26,11 +27,7 @@ MAX_CANDIDATES = 6
 # with no large difference between the languages (docs/phase-6-1-1-report.md).
 MIN_SIMILARITY = 0.63
 
-LANGUAGE_MEMORY = {
-    "en": "Chose answers in English.",
-    "kn": "Chose answers in Kannada.",
-    "hi": "Chose answers in Hindi.",
-}
+LANGUAGE_MEMORY = {code: f"Chose answers in {spec.name}." for code, spec in LANGUAGES.items()}
 
 _STATED = """(m.kind = 'preference' or exists (select 1 from reader_events e
   where e.event_id = any(m.event_ids) and e.event_type = 'MEMORY_CORRECTED')) as stated,
@@ -53,7 +50,7 @@ class Recalled:
 # only to a question about the Mouse, like every other memory.
 _WISH = re.compile(
     r"\b(?:answer|expla\w+|example|sentence|spoil\w*|bullet|summar\w+|translat\w+|meaning|simple"
-    r"|simply|short|shorter|brief|briefly|detail\w*|compar\w+|kannada|hindi|english"
+    rf"|simply|short|shorter|brief|briefly|detail\w*|compar\w+|{NAMES}"
     r"|(?:tell|show|give|teach|remind|ask) me)s?\b"
     r"|ಉತ್ತರ|ವಿವರ|ಉದಾಹರಣೆ|ಅರ್ಥ|ಕನ್ನಡ|ಇಂಗ್ಲಿಷ್|ಸರಳ|ಚಿಕ್ಕ|ಸಂಕ್ಷಿಪ್ತ|ಹೇಳಿ|ಹೇಳು"
     r"|जवाब|उत्तर|समझा|उदाहरण|मतलब|अर्थ|हिंदी|हिन्दी|अंग्रे|सरल|आसान|छोटे|छोटा"
@@ -68,7 +65,8 @@ def is_wish(kind: str, text: str, typed: bool) -> bool:
 
 
 def asks_for_example(text: str) -> bool:
-    return bool(re.search(r"example|compar|ಉದಾಹರಣೆ|ಹೋಲಿ|उदाहरण|तुलना", text, re.IGNORECASE))
+    signs = rf"example|compar|ಉದಾಹರಣೆ|ಹೋಲಿ|उदाहरण|तुलना|{rule('example')}"
+    return bool(re.search(signs, nfc(text), re.IGNORECASE))
 
 
 async def embed_texts(sarvam: SarvamClient, log: CallLog, texts: list[str]) -> list[str | None]:

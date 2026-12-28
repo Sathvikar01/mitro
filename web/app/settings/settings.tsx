@@ -24,10 +24,14 @@ import { useAccount } from "@/lib/account";
 import { messageOf, send } from "@/lib/api";
 import { useStored } from "@/lib/stored";
 import { isRecovering, readerId, supabase } from "@/lib/supabase";
-import { isTelegramLink, sameZone, timezones, zoneName } from "@/lib/today";
+import { dayText, isTelegramLink, sameZone, timezones, zoneName } from "@/lib/today";
 import type { CompanionSettings, Profile } from "@/lib/types";
 
 const MINUTES = [5, 10, 15, 20, 30, 45, 60];
+/** `pause_days` 0 ends a pause. The server counts the days in the zone of the reader. */
+type Change = Partial<Omit<CompanionSettings, "telegram" | "paused_until">> & {
+  pause_days?: number;
+};
 /** The zone of a reader who never chose one. The server does not tell the two apart. */
 const SERVER_ZONE = "Asia/Kolkata";
 const NARROW = `${FIELD} h-12 max-w-xs px-3.5`;
@@ -146,7 +150,7 @@ function Companion() {
   const device = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const zone = data?.timezone;
 
-  async function save(change: Partial<Omit<CompanionSettings, "telegram">>) {
+  async function save(change: Change) {
     if (!data) return;
     try {
       await mutate(send<CompanionSettings>("PATCH", "/companion/settings", { body: change }), {
@@ -275,7 +279,7 @@ function Messages({
   onChange,
 }: {
   settings: CompanionSettings;
-  save: (change: { push_enabled: boolean }) => Promise<void>;
+  save: (change: Change) => Promise<void>;
   onChange: () => Promise<unknown>;
 }) {
   const [link, setLink] = useState<string | null>(null);
@@ -323,8 +327,20 @@ function Messages({
             checked={settings.push_enabled}
             onChange={(event) => save({ push_enabled: event.target.checked })}
           />
-          Send me the briefing on Telegram each day
+          Send me messages on Telegram, one a day at most
         </label>
+        {settings.push_enabled && (
+          <p>
+            {settings.paused_until && `No messages until ${dayText(settings.paused_until)}. `}
+            <button
+              type="button"
+              className="link tap text-left"
+              onClick={() => save({ pause_days: settings.paused_until ? 0 : 7 })}
+            >
+              {settings.paused_until ? "Start them again now" : "Pause them for a week"}
+            </button>
+          </p>
+        )}
         <Button variant="outline" disabled={busy} onClick={unlink}>
           Disconnect Telegram
         </Button>

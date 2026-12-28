@@ -35,6 +35,7 @@ from mitro.companion.settings import get_settings as companion_settings
 from mitro.companion.settings import local_day, lock_briefings, open_book
 from mitro.db import Connection, Database
 from mitro.errors import ApiError, not_found
+from mitro.languages import nfc, whole_words
 from mitro.memory.own_words import with_own_words
 from mitro.memory.pick import inert
 from mitro.memory.recall import LANGUAGE_MEMORY, is_wish
@@ -47,7 +48,6 @@ CLAIM_SECONDS = 150  # After this, the server that was writing is gone.
 AUDIO_CLAIM_SECONDS = 90
 WAIT_SECONDS, WAIT_STEP = 20.0, 0.5
 REST_DAYS = 7  # A memory or a question that was heard does not come back sooner.
-_SCENE_SIZE = {"en": "25 to 40 words", "kn": "15 to 26 words", "hi": "24 to 38 words"}
 
 
 @dataclass(frozen=True, slots=True)
@@ -126,19 +126,15 @@ async def make_briefing(
         return await _save(conn, await _need_day(conn, reader_id, day.book["id"]))
 
 
-async def _save(conn: Connection, day: Day) -> dict[str, Any]:
+async def facts_of(conn: Connection, day: Day) -> Facts:
+    """The place, the progress and the time of the reader. No scene and no memory."""
     book = day.book
-    passages = await _scene(conn, book["id"], day.place)
-    state = await _scene_state(conn, day, passages)
     where = await _where(conn, book["id"], book["current_seq"])
-    notes = await _memories(conn, day, passages)
-    scene = state["content"]
     plan = await get_plan(conn, day.reader, book["id"], day.date)
-    # After a jump the reader stands at another place than the last line that they read.
-    here = passages and book["current_seq"] == day.place
-    if not here:  # The title of a chapter that is not read can tell the story.
+    if book["current_seq"] != day.place:
+        # After a jump. The title of a chapter that is not read can tell the story.
         where = {**where, "chapter_title": f"Chapter {where['chapter']}"}
-    facts = Facts(
+    return Facts(
         title=book["title"],
         seq=book["current_seq"],
         furthest=book["furthest_seq"],
@@ -147,6 +143,19 @@ async def _save(conn: Connection, day: Day) -> dict[str, Any]:
         minutes=day.minutes,
         plan=plan,
         plan_left=await plan_left(conn, plan, book["current_seq"]) if plan else None,
+    )
+
+
+async def _save(conn: Connection, day: Day) -> dict[str, Any]:
+    book = day.book
+    passages = await _scene(conn, book["id"], day.place)
+    state = await _scene_state(conn, day, passages)
+    notes = await _memories(conn, day, passages)
+    scene = state["content"]
+    # After a jump the reader stands at another place than the last line that they read.
+    here = passages and book["current_seq"] == day.place
+    facts = replace(
+        await facts_of(conn, day),
         scene=scene,
         ask=scene is not None and not await _was_asked(conn, day, scene["question"]),
         line=line_at(passages[-1].seq, passages[-1].content) if here else None,
@@ -381,9 +390,10 @@ async def _where(conn: Connection, book_id: UUID, seq: int) -> dict[str, Any]:
             "select c.title as chapter_title, c.ordinal as chapter,"
             " (select count(*) from chapters where book_id = %(book)s)::int as chapters,"
             " (select count(*) from passages where book_id = %(book)s)::int as passages,"
-            " coalesce(sum(array_length(regexp_split_to_array("
-            " trim(p.content), '\\s+'), 1)) filter (where p.seq > %(seq)s), 0)::int as words_left"
-            " from chapters c join passages p on p.chapter_id = c.id"
+            " coalesce(sum(w.words), 0)::int as chapter_words,"
+            " coalesce(sum(w.words) filter (where p.seq > %(seq)s), 0)::int as words_left"
+            " from chapters c join passages p on p.chapter_id = c.id cross join lateral"
+            "  (select array_length(regexp_split_to_array(trim(p.content), '\\s+'), 1) as words) w"
             " where c.book_id = %(book)s and %(seq)s between c.first_seq and c.last_seq"
             " group by c.id",
             {"book": book_id, "seq": seq},
@@ -440,8 +450,8 @@ async def _write(
     passages: list[Passage],
 ) -> CheckedBrief | None:
     messages = [
-        {"role": "system", "content": brief_system_prompt(language, _SCENE_SIZE[language])},
-        {"role": "user", "content": _user_message(passages)},
+        {"role": "system", "content": brief_system_prompt(language)},
+        {"role": "user", "content": passages_message(passages)},
     ]
     for _ in range(2):
         try:
@@ -450,7 +460,11 @@ async def _write(
             return None  # The place and the time are still true, so the briefing is only shorter.
         try:
             checked = check_brief(raw, passages, language)
-            await _refuse_unread_names(db, reader_id, book, language, passages, checked)
+            written = [checked.scene, checked.question]
+            await refuse_unread_names(
+                db, reader_id, book["id"], book["furthest_seq"], language, passages, written,
+                checked.names,
+            )  # fmt: skip
             return checked
         except InvalidAnswer as problem:
             log.rows[-1].update(status="invalid_output", error_code="invalid_brief")
@@ -464,7 +478,7 @@ async def _write(
     return None
 
 
-def _user_message(passages: list[Passage]) -> str:
+def passages_message(passages: list[Passage]) -> str:
     """No note goes in here. With notes, a question once told the reader's idea as the story."""
     return "\n\n".join(
         f'<passage ref="P{i}">\n{inert(p.content)}\n</passage>'
@@ -496,6 +510,7 @@ _FIRST_PERSON = re.compile(
     r"\b(?:I|[Mm](?:e|y|ine|yself))\b"
     r"|(?:^|\s)(?:मैं|मैंने|मुझे|मुझसे|मुझको|मुझमें|मेरा|मेरी|मेरे)(?=[\s,.?!।]|$)"
     r"|(?:^|\s)(?:ನನ್ನ|ನನಗ|ನಾನ)"
+    rf"|{whole_words('first_person')}"
 )
 
 
@@ -504,8 +519,7 @@ def check_brief(raw: str, passages: list[Passage], language: str) -> CheckedBrie
     if not {"SCENE", "CITATIONS", "QUESTION"} <= sections.keys():
         raise InvalidAnswer("The reply did not follow the required layout.")
     sources = {f"P{i}": p.content for i, p in enumerate(passages, start=1)}
-    names = [n.strip(" .") for n in re.split(r"[,\n]", sections.get("NAMES", ""))]
-    names = [n for n in names if 1 < len(n) < 60]
+    names = names_in(sections)
     scene = check_prose(sections["SCENE"], language, 420, names)
     quotes = find_citations(sections["CITATIONS"], sources)
     if not quotes:
@@ -515,37 +529,46 @@ def check_brief(raw: str, passages: list[Passage], language: str) -> CheckedBrie
     question = check_prose(sections["QUESTION"], language, 200, names)
     if not question.endswith("?") or len(sentences(question)) != 1:
         raise InvalidAnswer("QUESTION must be one sentence that ends with a question mark.")
-    if _FIRST_PERSON.search(f"{scene} {question}"):
+    check_retelling(scene, names, question)
+    return CheckedBrief(scene, quotes, question, names)
+
+
+def names_in(sections: dict[str, str]) -> list[str]:
+    names = [n.strip(" .") for n in re.split(r"[,\n]", sections.get("NAMES", ""))]
+    return [n for n in names if 1 < len(n) < 60]
+
+
+def check_retelling(told: str, names: list[str], asked: str = "") -> None:
+    """Rules for a text that tells the story again, and for the question behind it."""
+    if _FIRST_PERSON.search(nfc(f"{told} {asked}")):
         raise InvalidAnswer(
             "You are not a person in the book. Do not write I, me or my in any language. Where the"
             " text says I, write the narrator; where it says my husband, the narrator's husband."
         )
-    if re.search(r"[\u0900-\u0963\u0C80-\u0CFF][A-Za-z]", f"{scene} {question}"):
+    if re.search(r"[\u0900-\u0963\u0971-\u0D7F][A-Za-z]", f"{told} {asked}"):
         raise InvalidAnswer("Do not mix two scripts in one word. Use another word for it.")
-    if names and not any(name in scene for name in names):
+    if names and not any(name in told for name in names):
         # A name in another script is often a different name: Bimala became "Bindali".
         raise InvalidAnswer("Write each name in English letters, as the passages spell it.")
-    return CheckedBrief(scene, quotes, question, names)
 
 
-async def _refuse_unread_names(
+async def refuse_unread_names(
     db: Database,
     reader_id: UUID,
-    book: dict[str, Any],
+    book_id: UUID,
+    limit_seq: int,
     language: str,
     passages: list[Passage],
-    checked: CheckedBrief,
+    written: list[str],
+    names: list[str],
 ) -> None:
-    written = [checked.scene, checked.question]
-    names = list(checked.names)
+    """A name that the book uses only after `limit_seq` comes from what the model remembers."""
     if language == "en":
-        names += [name for text in written for name in latin_names(text)]
+        names = names + [name for text in written for name in latin_names(text)]
     openers = re.findall(r"(?:^|[.!?] )([A-Z][a-z]+)", " ".join(written))
     known = " ".join(p.content for p in passages)
     async with db.reader_tx(reader_id) as conn:
-        leaked = await retrieval.leaked_names(
-            conn, book["id"], book["furthest_seq"], names, known, openers
-        )
+        leaked = await retrieval.leaked_names(conn, book_id, limit_seq, names, known, openers)
     if leaked:
         raise InvalidAnswer(
             "The reply used a name that the passages do not contain. Use only what they say."

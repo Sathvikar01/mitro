@@ -6,6 +6,7 @@ import re
 import unicodedata
 
 from mitro.ingestion.model import Block, IngestionError, Kind, ParsedBook, ParsedChapter
+from mitro.languages import LANGUAGES
 
 MAX_PASSAGE_CHARS = 1800
 
@@ -159,7 +160,7 @@ def _header_field(header: str, name: str) -> str | None:
 
 
 def _language(value: str | None) -> str:
-    names = {"english": "en", "kannada": "kn", "hindi": "hi"}
+    names = {spec.name.lower(): code for code, spec in LANGUAGES.items()}
     value = (value or "en").strip().lower()
     return names.get(value, value[:2])
 

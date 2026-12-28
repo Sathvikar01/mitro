@@ -14,6 +14,7 @@ from uuid import UUID
 from mitro.companion.settings import lock_briefings
 from mitro.db import Connection
 from mitro.errors import ApiError
+from mitro.languages import language_of, nfc, numbers, rule, texts, whole_words
 
 WORDS_PER_MINUTE = 180  # An unhurried pace for English prose, also for a second language.
 MAX_MINUTES = 180
@@ -27,8 +28,13 @@ _NUMBERS = {
     "hundred": 100,
     "ಐದು": 5, "ಹತ್ತು": 10, "ಹತ್ತೇ": 10, "ಹದಿನೈದು": 15, "ಇಪ್ಪತ್ತು": 20, "ಮೂವತ್ತು": 30, "ನಲವತ್ತು": 40,
     "पाँच": 5, "पांच": 5, "दस": 10, "पंद्रह": 15, "पन्द्रह": 15, "बीस": 20, "तीस": 30, "चालीस": 40,
+    # "One minute" is a way to say "wait".
+    **{word: value for word, value in numbers().items() if value >= 5},
 }  # fmt: skip
-_OTHERS = "|".join(word for word in _NUMBERS if not word.isascii())
+# The longest first: a number word can start with a shorter one.
+_OTHERS = "|".join(
+    sorted((re.escape(word) for word in _NUMBERS if not word.isascii()), key=len, reverse=True)
+)
 _WORD = (
     rf"(?:(?:(?:a|one) hundred(?: and)?[ -])?(?:(?:{'|'.join(TENS)})(?:[ -](?:{'|'.join(ONES)}))?"
     rf"|{'|'.join(_TEENS)}|{'|'.join(ONES)})|(?:a|one) hundred)\b"
@@ -38,13 +44,13 @@ _START = r"(?:^|(?<=[\s,(/~–—-]))"
 _NUMBER = rf"(?:\d{{1,3}}|{_WORD}|{_OTHERS})"
 _MINUTES = (
     rf"(?:{_NUMBER}(?:\s*(?:or|to|-|–|—)\s*|\s+))??(?P<minutes>{_NUMBER})\s*-?\s*"
-    r"(?:mins?\b|minutes?\b|nimisha|(?:ನಿಮಿಷ|ನಿಮ್ಷ|मिनट|मिनिट)[^\s.,!?;:।]*)"
+    rf"(?:mins?\b|minutes?\b|nimisha|(?:ನಿಮಿಷ|ನಿಮ್ಷ|मिनट|मिनिट|{rule('minute')})[^\s.,!?;:।]*)"
 )
 _HOURS = (
     rf"(?:(?P<hours>\d{{1,2}}(?:\.5)?|{_WORD}|an?)(?P<and_half> and a half)?\s*-?\s*"
-    r"(?:hours?|hrs?)\b(?P<half_more> and a half)?|(?P<one>ಒಂದು ಗಂಟೆ|एक घंट[ाे]))"
+    rf"(?:hours?|hrs?)\b(?P<half_more> and a half)?|(?P<one>ಒಂದು ಗಂಟೆ|एक घंट[ाे]|{rule('hour')}))"
 )
-_HALF_HOUR = r"(?P<half>half an hour|half hour|ಅರ್ಧ ಗಂಟೆ|ಅರ್ಧ ತಾಸು|आधा घंटा|आधे घंटे)"
+_HALF_HOUR = rf"(?P<half>half an hour|half hour|ಅರ್ಧ ಗಂಟೆ|ಅರ್ಧ ತಾಸು|आधा घंटा|आधे घंटे|{rule('half_hour')})"
 _TIME = re.compile(
     rf"{_START}(?:{_HALF_HOUR}|{_HOURS}(?:\s*(?:,|&|and\b|ಮತ್ತು|और)?\s*{_MINUTES})?"
     rf"|{_MINUTES.replace('?P<minutes>', '?P<only>')})",
@@ -69,7 +75,8 @@ _SMALL = frozenset(
     " ಸಾಕು ಕೊಡಿ ಹೌದು ಸರಿ"
     " आज अभी रात शाम सुबह मेरे मुझे मैं पास सिर्फ सिर्फ़ केवल बस ही करीब क़रीब लगभग है हैं समय टाइम वक्त वक़्त"
     " के की का लिए में से तक पढ़ने पढ़ पढ़ना पढ़ूँगा पढ़ूँगी पढ़ूंगा पढ़ूंगी सकता सकती हूँ हूं"
-    " कितना खाली फ्री हाँ हां ठीक".split()
+    " कितना खाली फ्री हाँ हां ठीक"
+    " फक्त आत्ता माझ्याकडे".split()  # Marathi, in the script of Hindi.
 )
 _AMOUNT = (
     r"(?:\s+(?:about|around|roughly|approximately|maybe|perhaps|like|only|just|another|nearly"
@@ -106,11 +113,15 @@ _NOT_FREE = re.compile(
     r"\s*(?:of (?!reading|time|free)|ago|late\b|early|away|behind)", re.IGNORECASE
 )
 _LONGEST = 25  # Words. A longer text is a thought.
+# The rules above know English, Kannada and Hindi. In the other languages, a short text or a word
+# for "me" or "today" says whose time it is.
+_STRICT = ("en", "kn", "hi")
+_OTHER_MY_TIME = re.compile(whole_words("my_time"))
 
 
 def minutes_in(text: str) -> int | None:
     """The time that the reader says they have, or None when the text is about something else."""
-    text = text.replace("’", "'")
+    text = nfc(text).replace("’", "'")
     match = _TIME.search(text)
     if match is None or not _is_mine(text[: match.start()], text[match.end() :]):
         return None
@@ -146,8 +157,12 @@ def _is_mine(before: str, after: str) -> bool:
     if re.match(r"\W*(?:(?:today|yesterday) )?(?:i|we)(?:'ve| have)?(?: just| already)? read\b",
                 before, re.IGNORECASE):  # fmt: skip
         return False  # "I read for ten minutes" tells what was.
-    if _only_small(f"{before} {after}"):
+    rest = f"{before} {after}"
+    if _only_small(rest):
         return True
+    # Hindi and Marathi share "आज", so the language decides before the words do.
+    if language_of(rest, "hi") not in _STRICT:
+        return len(rest.split()) <= 2 or _OTHER_MY_TIME.search(rest) is not None
     mine = _I_HAVE.search(before)
     if mine is None or re.search(r"[“”\"]", before) or _NOT_FREE.match(after):
         return False
@@ -228,20 +243,7 @@ async def get_plan(
     ).fetchone()
 
 
-_PLAN = {
-    "en": (
-        "{m} minutes is a good amount. Read about {w} words, up to the end of a chapter.",
-        "{m} minutes is a good amount. Read about {w} words. Your stop is marked in the book.",
-    ),
-    "kn": (
-        "{m} ನಿಮಿಷ ಸಾಕು. ಸುಮಾರು {w} ಪದಗಳನ್ನು, ಅಧ್ಯಾಯದ ಕೊನೆಯವರೆಗೆ ಓದಿ.",
-        "{m} ನಿಮಿಷ ಸಾಕು. ಸುಮಾರು {w} ಪದಗಳನ್ನು ಓದಿ. ಎಲ್ಲಿ ನಿಲ್ಲಬೇಕು ಎಂದು ಪುಸ್ತಕದಲ್ಲಿ ಗುರುತು ಇದೆ.",
-    ),
-    "hi": (
-        "{m} मिनट काफ़ी हैं। लगभग {w} शब्द, अध्याय के अंत तक पढ़िए।",
-        "{m} मिनट काफ़ी हैं। लगभग {w} शब्द पढ़िए। कहाँ रुकना है, यह किताब में दिखेगा।",
-    ),
-}
+_PLAN = texts("plan")
 
 
 async def plan_left(

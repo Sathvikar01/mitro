@@ -1,4 +1,4 @@
-export type Language = "en" | "kn" | "hi";
+export type Language = "en" | "kn" | "hi" | "te" | "ta" | "ml" | "mr" | "bn" | "gu" | "pa" | "or";
 export type Movement = "read" | "jump" | "marked_read";
 
 export type Profile = {
@@ -263,11 +263,25 @@ export type Today = {
   connections: Connection[];
 };
 
+/** The story up to the furthest page. `more`: some chapters are not written yet. */
+export type Recap = {
+  book_id: string;
+  book_title: string;
+  language: Language;
+  chapters: {
+    chapter: number;
+    title: string;
+    text: string;
+    quotes: { seq: number; quote: string }[];
+  }[];
+  more: boolean;
+};
+
 export type Reply =
+  | { kind: "recap"; text: string; recap: Recap }
   | { kind: "plan"; text: string; plan: Plan }
   | { kind: "answer"; text: string; answer: Answer }
-  | { kind: "noted"; text: string }
-  | { kind: "paused"; text: string };
+  | { kind: "noted" | "paused" | "quiet" | "resumed" | "help"; text: string };
 
 export type CompanionSettings = {
   push_enabled: boolean;
@@ -275,5 +289,7 @@ export type CompanionSettings = {
   timezone: string;
   daily_minutes: number;
   answer_language: Language;
+  /** The first day on which a message may come again, or null when there is no pause. */
+  paused_until: string | null;
   telegram: { available: boolean; linked: boolean };
 };

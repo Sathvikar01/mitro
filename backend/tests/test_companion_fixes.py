@@ -80,6 +80,12 @@ from mitro.config import Settings
         ("One hour later I understood the letter", None),
         ("ಮೀರಾ ಹತ್ತು ನಿಮಿಷ ಕಾದಳು", None),
         ("मुझे अच्छा लगा कि एलिस दस मिनट रुकी", None),
+        # Hindi and Marathi share "आज". Only in Marathi does it say whose time it is.
+        ("आज ऐलिस ने दस मिनट तक इंतज़ार किया और फिर चली गई", None),
+        ("आज की कहानी में खरगोश दस मिनट देर से आया", None),
+        ("आज माझ्याकडे फक्त दहा मिनिटे आहेत", 10),
+        ("फक्त दहा मिनिटे", 10),
+        ("ती दहा मिनिटे थांबली आणि मग निघून गेली", None),
     ],
 )
 def test_only_the_time_of_the_reader_makes_a_plan(text: str, minutes: int | None) -> None:

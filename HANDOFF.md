@@ -5,8 +5,8 @@ next. State on 2026-12-27, after phase 9 (the redesign).
 
 ## In one minute
 
-Mitro is a reading app. You read a book in English and ask about it in Kannada, Hindi or
-English, by voice or typing. The answer quotes the book and does not go past your page. Since phase
+Mitro is a reading app. You read a book in English and ask about it in English or in one of ten
+Indian languages, by voice or typing. The answer quotes the book and does not go past your page. Since phase
 2 it also remembers what you said about the book, uses it in later answers, and shows you why. Since
 phase 3 it starts the day with a short audio briefing, takes a spoken reply, and shows links between
 two books that you read.
@@ -27,6 +27,7 @@ two books that you read.
 | Phase 6.3: a briefing that brings the reader back | Done and live. [Report](docs/reports/phase-6-3/README.md) |
 | Phase 7: run control of answers | In `main`. [Report](docs/phase-7-report.md) |
 | Phase 9: new design | In `main`. [Design](docs/design/DESIGN.md), [audit and speed](docs/design/audit.md) |
+| Messages that bring a reader back, and the story so far | Built with a mocked bot and a mocked model. [Which message comes when](docs/architecture.md#the-companion) |
 | Largest open point | No real person has used the app in a complete, agreed session |
 
 **`main` is ahead of the live app.** A merge does not deploy. Before the next deployment, do the steps
@@ -116,7 +117,7 @@ Test accounts have the mark `is_synthetic`, and the checks delete them.
    ```
 
    For a change in the web app, start `bash web/e2e/mock/start.sh`. Then run
-   `node web/e2e/journeys.mjs http://127.0.0.1:3010`: 73 steps, about one minute, free. Run one browser
+   `node web/e2e/journeys.mjs http://127.0.0.1:3010`: 77 steps, about one minute, free. Run one browser
    suite at a time.
 
 4. Open a pull request. GitHub runs the same checks.
@@ -135,6 +136,18 @@ The reports say that phases 6.4 and 7 are not deployed. Phase 9 is not deployed.
 3. Test the preview on a real phone: sign-in, a question by voice, the briefing.
 4. Run `vercel deploy --prod`, only after the owner approves.
 5. Run the live checks. They cost money, so ask first.
+6. For Telegram, make a bot with BotFather, put `TELEGRAM_BOT_TOKEN` in `.env` and follow
+   `backend/scripts/setup_telegram.py`. A bot from before needs `start` again: it sends the menu of commands
+   and asks Telegram for the presses of buttons. Then link your own chat first, and look at one day of messages.
+7. Read some texts of "The story so far" in more than one language before readers see them. The prompt
+   `recap_v1.md` has not run against a live model.
+8. Ask one question by voice in each of the eight languages that are new since 2026-12-28, and listen
+   to the answer. None of them has run against the live services. See
+   [Limitations](docs/limitations.md#languages).
+
+To go back to code from before the eight languages, run
+`supabase/rollback/20261228090000_more_languages.sql` **before** the old code is live. The old code gives
+an error for a reader who has one of them.
 
 ## Open work
 
@@ -185,8 +198,9 @@ First deploy the new state, see above. The other steps need a person. The code i
 
 1. **Get real sessions.** Ask some people to read, and to agree in Settings. Then run
    `uv run python -m scripts.real_history` in `backend/`. [Steps](docs/plan.md#how-to-meet-the-last-criterion)
-2. **Let speakers of Kannada and Hindi review** answers, briefings and test questions. The cases with a
-   doubt are in [Limitations](docs/limitations.md#waiting-for-a-native-speaker).
+2. **Let speakers of each language review** the fixed sentences in `backend/mitro/languages/`, the
+   answers and the briefings. For Kannada and Hindi there are also test questions with a doubt, see
+   [Limitations](docs/limitations.md#waiting-for-a-native-speaker).
 3. **Replace the old Supabase keys** `anon` and `service_role`. [Steps](docs/key-rotation.md)
 4. **Telegram:** make a bot with @BotFather and run `scripts/setup_telegram.py`. The steps are at its top.
 5. **Password reset and address confirmation:** connect a mail service (SMTP) in Supabase.

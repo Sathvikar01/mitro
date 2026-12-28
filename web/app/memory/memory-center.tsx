@@ -15,15 +15,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { messageOf, send } from "@/lib/api";
 import { besideOf, focusOn } from "@/lib/focus";
-import {
-  byMonth,
-  inUse,
-  languageOf,
-  notInUse,
-  ownWords,
-  stillWaits,
-  whatYouDid,
-} from "@/lib/memory";
+import { languageOf } from "@/lib/languages";
+import { byMonth, inUse, notInUse, ownWords, stillWaits, whatYouDid } from "@/lib/memory";
 import type { Evidence, Memory } from "@/lib/types";
 
 const date = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "long", year: "numeric" });

@@ -5,6 +5,8 @@ from __future__ import annotations
 from functools import cache
 from pathlib import Path
 
+from mitro.languages import LANGUAGES, texts
+
 PROMPT_DIR = Path(__file__).resolve().parents[1] / "prompts"
 ANSWER_PROMPT = "answer_v1"
 # Only when the reader has a wish about the answers, or asks what they said before.
@@ -13,13 +15,9 @@ NOTE_CHECK_PROMPT = "note_check_v1"
 OWN_WORDS_PROMPT = "own_words_v1"
 DREAM_PROMPT = "dream_v2"
 BRIEF_PROMPT = "brief_v1"
+RECAP_PROMPT = "recap_v1"
 THEME_CHECK_PROMPT = "theme_check_v1"
 
-LANGUAGES = {
-    "en": ("English", "Latin"),
-    "kn": ("Kannada", "Kannada"),
-    "hi": ("Hindi", "Devanagari"),
-}
 
 TASKS = {
     "explain_selection": "answer the question about the selected words.",
@@ -50,7 +48,7 @@ def answer_system_prompt(
     route: str, language: str, prompt: str = ANSWER_PROMPT, example: bool = False
 ) -> str:
     """`example` means that a wish of the reader asks for an example or a comparison."""
-    name, script = LANGUAGES[language]
+    name, script = LANGUAGES[language].name, LANGUAGES[language].script
     task = TASKS[route].format(language=name)
     shape = SHAPES[route].format(language=name)
     if example and route != "translate_selection":
@@ -59,34 +57,33 @@ def answer_system_prompt(
 
 
 # In the language of the reply. With an English example the model often answered in English.
-_NARRATOR = {"en": "the narrator", "kn": "ನಿರೂಪಕರು", "hi": "कथावाचक"}
+_NARRATOR = texts("narrator")
 
-_BRIEF_EXAMPLE = {
-    "en": (
-        "Mira climbs to the lamp room and finds that the lamp has gone out. A lantern stands by the"
-        " gate, and nobody is near it.",
-        "Who left the lantern at the gate?",
-    ),
-    "kn": (
-        "Mira ದೀಪದ ಕೋಣೆಗೆ ಹತ್ತಿ ಹೋದಳು, ಆದರೆ ದೀಪ ಆರಿಹೋಗಿತ್ತು. ಗೇಟಿನ ಬಳಿ ಒಂದು ಲಾಟೀನು ಇತ್ತು, ಅದರ ಹತ್ತಿರ ಯಾರೂ ಇರಲಿಲ್ಲ.",
-        "ಗೇಟಿನ ಬಳಿ ಲಾಟೀನನ್ನು ಯಾರು ಇಟ್ಟರು?",
-    ),
-    "hi": (
-        "Mira दीपक वाले कमरे में चढ़ी, पर दीपक बुझ चुका था। फाटक के पास एक लालटेन रखी थी और"
-        " उसके पास कोई नहीं था।",
-        "फाटक के पास लालटेन किसने रखी?",
-    ),
-}
+_BRIEF_EXAMPLE = texts("brief_example")
 
 
-def brief_system_prompt(language: str, scene: str) -> str:
-    name, script = LANGUAGES[language]
+def brief_system_prompt(language: str) -> str:
+    spec = LANGUAGES[language]
     example_scene, example_question = _BRIEF_EXAMPLE[language]
     return load(BRIEF_PROMPT).format(
-        language=name,
-        script=script,
-        scene=scene,
+        language=spec.name,
+        script=spec.script,
+        scene=spec.scene_size,
         narrator=_NARRATOR[language],
         example_scene=example_scene,
         example_question=example_question,
+    )
+
+
+_RECAP_EXAMPLE = texts("recap_example")
+
+
+def recap_system_prompt(language: str) -> str:
+    spec = LANGUAGES[language]
+    return load(RECAP_PROMPT).format(
+        language=spec.name,
+        script=spec.script,
+        size=spec.recap_size,
+        narrator=_NARRATOR[language],
+        example=_RECAP_EXAMPLE[language],
     )
