@@ -42,12 +42,12 @@ def split_long(block: Block) -> list[Block]:
         return [block]
     pieces: list[str] = []
     current = ""
-    for sentence in _hard_wrap(_SENTENCE_END.split(block.text), block.text):
+    for space, sentence in _hard_wrap(_SENTENCE_END.split(block.text), block.text):
         if current and len(current) + 1 + len(sentence) > MAX_PASSAGE_CHARS:
             pieces.append(current)
             current = sentence
         else:
-            current = f"{current} {sentence}" if current else sentence
+            current = f"{current}{space}{sentence}" if current else sentence
     pieces.append(current)
     return [
         Block(piece, block.kind, {**block.location, "part": index})
@@ -55,31 +55,41 @@ def split_long(block: Block) -> list[Block]:
     ]
 
 
-def _hard_wrap(sentences: list[str], original: str) -> list[str]:
+def _hard_wrap(sentences: list[str], original: str) -> list[tuple[str, str]]:
+    """Each sentence, with the space or the line break of a verse that stands before it."""
     # re.split drops closing quotes that the separator matched; rebuild from the original.
     result: list[str] = []
+    spaces: list[str] = []
     cursor = 0
     for index, sentence in enumerate(sentences):
         start = original.index(sentence, cursor)
         if index and start > cursor:
             result[-1] = (result[-1] + original[cursor:start]).rstrip()
+        spaces.append("\n" if "\n" in original[cursor:start] else " ")
         cursor = start + len(sentence)
         result.append(sentence)
-    wrapped: list[str] = []
-    for sentence in result:
+    wrapped: list[tuple[str, str]] = []
+    for space, sentence in zip(spaces, result, strict=True):
         while len(sentence) > MAX_PASSAGE_CHARS:
-            cut = sentence.rfind(" ", 1, MAX_PASSAGE_CHARS)
+            cut = sentence.rfind("\n", 1, MAX_PASSAGE_CHARS)
+            cut = cut if cut > 0 else sentence.rfind(" ", 1, MAX_PASSAGE_CHARS)
             cut = cut if cut > 0 else MAX_PASSAGE_CHARS
-            wrapped.append(sentence[:cut].rstrip())
+            wrapped.append((space, sentence[:cut].rstrip()))
+            space = "\n" if sentence[cut] == "\n" else " "
             sentence = sentence[cut:].lstrip()
         if sentence:
-            wrapped.append(sentence)
+            wrapped.append((space, sentence))
     return wrapped
 
 
 def decode(data: bytes) -> str:
     if data.startswith((b"\xff\xfe", b"\xfe\xff")):
-        return data.decode("utf-16", errors="strict")
+        try:
+            return data.decode("utf-16", errors="strict")
+        except UnicodeDecodeError as error:
+            raise IngestionError(
+                "not_text", "This text file is damaged and cannot be read."
+            ) from error
     if b"\x00" in data[:4096]:
         raise IngestionError("not_text", "This file is not plain text.")
     try:

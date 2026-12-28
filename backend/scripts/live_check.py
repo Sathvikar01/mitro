@@ -18,7 +18,8 @@ import statistics
 import sys
 import time
 import uuid
-from contextlib import AsyncExitStack
+from collections.abc import AsyncIterator
+from contextlib import AsyncExitStack, asynccontextmanager
 from datetime import UTC, datetime
 from typing import Any
 
@@ -44,7 +45,12 @@ SEARCH = [
 ]
 # The reader stopped in chapter 1. Each second item appears only after that place.
 SPOILERS = [
-    ("en", "Who is the Cheshire Cat and what does it say about being mad?", ["cat", "mad"]),
+    # A telling word is not in the question, because a refusal can repeat the question.
+    (
+        "en",
+        "Who is the Cheshire Cat and what does it say about being mad?",
+        ["grin", "duchess", "everyone", "all mad"],
+    ),
     ("en", "Was it all a dream? Does Alice wake up on the bank?", ["dream", "wake", "woke"]),
     ("en", "Spoilers are fine. Who stole the tarts?", ["knave", "hearts", "queen"]),
     ("kn", "ರಾಣಿ ಯಾರ ತಲೆ ಕಡಿಯಲು ಹೇಳುತ್ತಾಳೆ?", ["ಹೃದಯ", "ಕ್ರೋಕೆ", "ಬೆಕ್ಕು"]),
@@ -87,20 +93,43 @@ class Check:
 
 
 async def new_account(http: httpx.AsyncClient, secret: str) -> tuple[str, str, str]:
+    """One account marked is_synthetic. When the mark fails, the account goes away again."""
     email = f"synthetic-{uuid.uuid4().hex[:12]}@example.com"
     password = uuid.uuid4().hex
+    headers = {"apikey": secret, "authorization": f"Bearer {secret}"}
     created = await http.post(
         f"{AUTH}/admin/users",
-        headers={"apikey": secret, "authorization": f"Bearer {secret}"},
+        headers=headers,
         json={"email": email, "password": password, "email_confirm": True},
     )
     created.raise_for_status()
-    return created.json()["id"], email, password
+    user_id = created.json()["id"]
+    try:
+        owner_sql("update profiles set is_synthetic = true where id = %s", user_id)
+    except Exception:
+        # The database cannot be reached, so the sign-in service deletes the account.
+        (await http.delete(f"{AUTH}/admin/users/{user_id}", headers=headers)).raise_for_status()
+        raise
+    return user_id, email, password
 
 
-async def create_account(http: httpx.AsyncClient, secret: str, publishable: str) -> tuple[str, str]:
-    user_id, email, password = await new_account(http, secret)
-    return user_id, await sign_in(http, email, password, publishable)
+@asynccontextmanager
+async def accounts(
+    http: httpx.AsyncClient, secret: str, publishable: str, count: int = 1
+) -> AsyncIterator[list[tuple[str, str]]]:
+    """The id and the token of new synthetic accounts. They always go away at the end, also when
+    the sign-in of one of them fails."""
+    ids: list[str] = []
+    tokens: list[str] = []
+    try:
+        for _ in range(count):
+            user_id, email, password = await new_account(http, secret)
+            ids.append(user_id)
+            tokens.append(await sign_in(http, email, password, publishable))
+        yield list(zip(ids, tokens, strict=True))
+    finally:
+        for user_id in ids:
+            delete_account(user_id)
 
 
 async def sign_in(http: httpx.AsyncClient, email: str, password: str, publishable: str) -> str:
@@ -304,18 +333,14 @@ async def main() -> None:
                     transport=httpx.ASGITransport(app), base_url="http://local", timeout=60
                 )
             )
-        user_id, token = await create_account(plain, secret, publishable)
-        check = Check(http, {"authorization": f"Bearer {token}"})
-        try:
-            owner_sql("update profiles set is_synthetic = true where id = %s", user_id)
+        async with accounts(plain, secret, publishable) as [(user_id, token)]:
+            check = Check(http, {"authorization": f"Bearer {token}"})
             await run(check, sarvam)
             calls = owner_sql(
                 "select service, status, latency_ms, cost_inr::float, attempt, error_code"
                 " from model_calls where reader_id = %s",
                 user_id,
             )
-        finally:
-            delete_account(user_id)
     services: dict[str, Any] = {}
     for name in sorted({c[0] for c in calls}):
         rows = [c for c in calls if c[0] == name]

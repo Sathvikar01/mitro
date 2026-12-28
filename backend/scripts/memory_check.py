@@ -23,7 +23,7 @@ from typing import Any
 import httpx
 
 from mitro.config import get_settings
-from scripts.live_check import ALICE_PLACE, ROOT, Check, create_account, delete_account, owner_sql
+from scripts.live_check import ALICE_PLACE, ROOT, Check, accounts, owner_sql
 
 TABLES = ("memories", "memory_notes", "memory_runs", "memory_checkpoints", "memory_proposals")
 
@@ -298,11 +298,9 @@ async def main() -> None:
                 transport=httpx.ASGITransport(app), base_url="http://local", timeout=60
             )
         http = await stack.enter_async_context(client)
-        accounts = [await create_account(plain, secret, publishable) for _ in range(2)]
-        ids = [user_id for user_id, _ in accounts]
-        checks = [Check(http, {"authorization": f"Bearer {token}"}) for _, token in accounts]
-        try:
-            owner_sql("update profiles set is_synthetic = true where id = any(%s::uuid[])", ids)
+        async with accounts(plain, secret, publishable, 2) as pair:
+            ids = [user_id for user_id, _ in pair]
+            checks = [Check(http, {"authorization": f"Bearer {token}"}) for _, token in pair]
             shelf = await checks[0].json("GET", "/books")
             alice = next(b for b in shelf if b["title"].startswith("Alice"))["id"]
             chapter = await checks[0].json("GET", f"/books/{alice}/chapters/1")
@@ -321,9 +319,6 @@ async def main() -> None:
                 " where reader_id = any(%s::uuid[]) group by 1, 2 order by 1, 2",
                 ids,
             )
-        finally:
-            for user_id in ids:
-                delete_account(user_id)
         left = sum(
             owner_sql(f"select count(*) from {table} where reader_id = any(%s::uuid[])", ids)[0][0]
             for table in (*TABLES, "reader_events", "model_calls")

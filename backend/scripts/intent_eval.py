@@ -35,7 +35,9 @@ async def run(histories: list[dict[str, Any]], sets: dict[str, Any]) -> list[dic
         with psycopg.connect(server, autocommit=True) as conn:
             conn.execute(f'create database "{database}"')
         url = psycopg.conninfo.make_conninfo(server, dbname=database)
-        world = lab.LabWorld(url, Settings(), name)
+        # One case asks many questions, and the limits of one reader would refuse the last ones.
+        settings = Settings(daily_call_limit=10_000, minute_call_limit=10_000)
+        world = lab.LabWorld(url, settings, name)
         try:
             await world.open()
             asked = await asyncio.gather(*(ask_all(world, c, sets[c["id"]]) for c in cases))

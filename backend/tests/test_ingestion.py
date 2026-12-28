@@ -111,6 +111,48 @@ def test_pdf_text_with_page_locations_and_without_page_numbers() -> None:
     assert '"page": 3' in built.chapters[1]["source_location"]
 
 
+def pdf(pages: list[list[str]]) -> bytes:
+    buffer = io.BytesIO()
+    page = canvas.Canvas(buffer, pagesize=A5)
+    for lines in pages:
+        for row, line in enumerate(lines):
+            page.drawString(40, 540 - 16 * row, line)
+        page.showPage()
+    page.save()
+    return buffer.getvalue()
+
+
+def pdf_page(number: int) -> list[str]:
+    """Its first and last lines have words that no other page has."""
+    own = chr(ord("a") + number) * 4
+    return [f"The {own} night was long, and lamp {i} was on the {own} wall." for i in range(8)]
+
+
+def test_pdf_with_short_chapters_keeps_its_numbered_headings() -> None:
+    pages = [
+        [f"Chapter {n // 2 + 1}", *pdf_page(n)] if n % 2 == 0 else pdf_page(n) for n in range(20)
+    ]
+    built = build(pdf(pages), "short.pdf")
+    assert [c["title"] for c in built.chapters] == [f"Chapter {n}" for n in range(1, 11)]
+
+
+@pytest.mark.parametrize("line", ["Chapter {chapter}", "Chapter {chapter} | {page}"])
+def test_pdf_running_chapter_header_opens_each_chapter_only_once(line: str) -> None:
+    pages = [
+        [line.format(chapter=n // 5 + 1, page=n + 1), *pdf_page(n), str(n + 1)] for n in range(20)
+    ]
+    built = build(pdf(pages), "running.pdf")
+    assert len(built.chapters) == 4
+    assert [p["kind"] for p in built.passages].count("heading") == 4
+    assert " ".join(p["content"] for p in built.passages).count("Chapter") == 4
+
+
+def test_pdf_header_with_one_number_is_not_a_chapter() -> None:
+    pages = [["Book 1 of the Lamp", *pdf_page(n)] for n in range(20)]
+    built = build(pdf(pages), "series.pdf")
+    assert [c["title"] for c in built.chapters] == ["Pages 1 to 15", "Pages 16 to 20"]
+
+
 def test_ids_are_stable_and_edition_is_separate_from_owner() -> None:
     one, two = uuid.uuid4(), uuid.uuid4()
     first, again, other = (build(STORY.encode(), "a.txt", o) for o in (one, one, two))
@@ -131,6 +173,20 @@ def test_long_paragraph_is_split_without_losing_text() -> None:
     assert '"part": 2' in built.passages[1]["source_location"]
 
 
+def test_long_verse_keeps_its_line_breaks() -> None:
+    poem = "\n".join(f"    The lamp of night {i} burns above the river." for i in range(100))
+    built = build(poem.encode(), "poem.txt")
+    assert len(built.passages) > 1
+    assert {p["kind"] for p in built.passages} == {"verse"}
+    assert max(len(p["content"]) for p in built.passages) <= MAX_PASSAGE_CHARS
+    lines = [line.strip() for line in poem.split("\n")]
+    assert "\n".join(p["content"] for p in built.passages).split("\n") == lines
+    # Lines that end no sentence are cut between lines too.
+    built = build(poem.replace(".", ",").encode(), "poem.txt")
+    lines = [line.replace(".", ",") for line in lines]
+    assert "\n".join(p["content"] for p in built.passages).split("\n") == lines
+
+
 def test_gutenberg_boilerplate_is_not_book_text() -> None:
     data = (
         "Title: Alice\nAuthor: Lewis Carroll\n\n"
@@ -149,6 +205,7 @@ def test_gutenberg_boilerplate_is_not_book_text() -> None:
         (b"%PDF-1.4 broken", "x.pdf", "bad_pdf"),
         (b"plain words", "x.epub", "wrong_type"),
         (b"\x00\x01\x02binary", "x.txt", "not_text"),
+        (b"\xff\xfea\x00b", "cut.txt", "not_text"),
         (b"   \n\n  ", "blank.txt", "no_text"),
     ],
 )
@@ -172,3 +229,20 @@ def test_drm_zip_bomb_and_xml_entities_are_refused() -> None:
     entity = '<!DOCTYPE x [<!ENTITY e SYSTEM "file:///etc/passwd">]>'
     evil = CONTAINER.replace('<?xml version="1.0"?>', f'<?xml version="1.0"?>{entity}')
     assert code_of(epub(**{"META-INF/container.xml": evil}), "x.epub") == "bad_epub"
+
+
+def test_damaged_epub_parts_are_refused() -> None:
+    data = bytearray(epub())
+    # The compressed data of container.xml, the first file, starts after its header and name.
+    data[30 + len("META-INF/container.xml")] = 0xFF
+    assert code_of(bytes(data), "x.epub") == "bad_epub"
+    for encoding in ("gb2312", "no-such-encoding"):
+        wrong = CONTAINER.replace('"1.0"?', f'"1.0" encoding="{encoding}"?')
+        assert code_of(epub(**{"META-INF/container.xml": wrong}), "x.epub") == "bad_epub"
+
+
+def test_epub_contents_entry_can_point_to_the_body() -> None:
+    nav = NAV.replace('"b.xhtml"', '"b.xhtml#three"')
+    page = PAGE_B.replace("<body>", '<body id="three">')
+    built = build(epub(**{"OEBPS/nav.xhtml": nav, "OEBPS/b.xhtml": page}), "x.epub")
+    assert [c["title"] for c in built.chapters] == ["One", "Two", "Three"]

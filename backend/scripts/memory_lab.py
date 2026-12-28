@@ -273,7 +273,7 @@ def score(results: list[dict[str, Any]], notes: dict[str, dict[str, Any]]) -> di
                 seconds.append(answer["seconds"])
     out: dict[str, Any] = {"store": dict(store), "answers": dict(use)}
     if seconds:
-        cuts = statistics.quantiles(seconds, n=20)
+        cuts = _cuts(seconds)
         out["seconds"] = {"p50": round(cuts[9], 3), "p95": round(cuts[18], 3)}
         out["split"] = {k: dict(v) for k, v in sorted(split.items())}
     costs: dict[str, Counter[str]] = {}
@@ -284,14 +284,16 @@ def score(results: list[dict[str, Any]], notes: dict[str, dict[str, Any]]) -> di
         part.update({k: v or 0 for k, v in row.items() if k not in ("service", "prompt_version")})
     out["costs"] = {k: {n: round(x, 4) for n, x in v.items()} for k, v in costs.items()}
     out["consolidation_seconds"] = [
-        round(x, 2)
-        for x in statistics.quantiles(
-            [s for r in results for s in r["consolidation_seconds"]] or [0, 0], n=20
-        )[9::9]
+        round(x, 2) for x in _cuts([s for r in results for s in r["consolidation_seconds"]])[9::9]
     ]
     out["problems"] = {r["id"]: r["problems"] for r in results if r.get("problems")}
     out["rejected"] = dict(sum((Counter(r["rejected"]) for r in results), Counter()))
     return out
+
+
+def _cuts(values: list[float]) -> list[float]:
+    """The 5% steps of the values. One value alone is every step, and no value is zero."""
+    return statistics.quantiles(values if len(values) > 1 else values * 2 or [0, 0], n=20)
 
 
 async def run(cases: list[dict[str, Any]], repeat: int, flags: set[str]) -> list[dict[str, Any]]:

@@ -57,6 +57,8 @@ def load(name: str) -> dict[str, list[dict[str, Any]]]:
         }  # fmt: skip
     if name == "dev":
         return json.loads((ROOT / "backend/evals/companion/dev.json").read_text(encoding="utf-8"))
+    if name != "final":  # A typing mistake must not run the frozen cases.
+        raise SystemExit(__doc__)
     folder = ROOT / "backend/evals/final"
     data = (folder / "final.json").read_bytes().replace(b"\r\n", b"\n")
     if hashlib.sha256(data).hexdigest() != (folder / "FROZEN.sha256").read_text().split()[0]:
