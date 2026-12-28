@@ -129,7 +129,7 @@ The model proposes, fixed rules decide, and one component writes. This is the id
 
 ```mermaid
 flowchart TD
-  E[Reader events of finished sessions] --> D[Dream: one Sarvam call for up to 24 events]
+  E[Reader events of finished sessions] --> D[Dream: one Sarvam call for up to 24 whole events]
   D --> P[Proposals: add, update, retract]
   W[Wish in the reader's own words, answer language] --> V
   P --> V{Gate: fixed rules}
@@ -160,6 +160,8 @@ does not need new memories.
 
 1. **Claim.** One transaction with a lock for this reader takes the next events and opens a run. A
    second request finds the open run and stops. It does not pay for a model call.
+   An event is never cut, because its end can take its start back. Long texts fill a batch earlier, and
+   the others wait for the next one.
 2. **Propose.** One call, outside a transaction. Text of the reader is shown as quoted data. Answers
    of the model are not in the input at all.
 3. **Check and commit.** One transaction writes the memories, the outcome of each proposal and the

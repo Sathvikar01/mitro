@@ -164,6 +164,57 @@ def test_the_model_sees_the_reader_and_the_book_but_never_an_answer(
     assert "SECRET" not in prompt and "Explain this" not in prompt
 
 
+def long_text(first: str, last: str, size: int) -> str:
+    """A text of this size that starts with one sentence and ends with the other."""
+    middle = "The steps were dark and wet that evening. " * 120
+    return f"{first} {middle[: size - len(first) - len(last) - 2]} {last}"
+
+
+@pytest.mark.parametrize("size", [699, 700, 701, 4000])
+@pytest.mark.parametrize(
+    ("first", "last"),
+    [
+        ("I trust the guide.", "I changed my mind. I distrust the guide."),
+        ("ನಾನು ಮಾರ್ಗದರ್ಶಿಯನ್ನು ನಂಬುತ್ತೇನೆ.", "ಈಗ ನಾನು ಅವನನ್ನು ನಂಬುವುದಿಲ್ಲ."),
+        ("मुझे गाइड पर भरोसा है।", "अब मुझे उस पर भरोसा नहीं है।"),
+    ],
+)
+def test_the_end_of_a_long_reflection_is_read(
+    reader: Reader, sarvam: FakeSarvam, book: str, size: int, first: str, last: str
+) -> None:
+    text = long_text(first, last, size)
+    assert len(text) == size
+    event = say(reader, text, None, book)
+    changed = "Does not trust the guide any more."
+    sarvam.chat = [block(changed, quote=last)]
+    assert catch_up(reader)["accepted"] == 1
+    # The model sees the whole text in one event, in order, and the end can be the evidence.
+    assert f">{' '.join(text.split())}</event>" in sarvam.prompts[-1]
+    (memory,) = memories(reader)
+    assert memory["text"] == changed
+    assert [e["event_id"] for e in memory["evidence"]] == [event]
+    assert catch_up(reader)["outcome"] == "idle"
+
+
+def test_long_reflections_are_read_in_more_than_one_batch(
+    reader: Reader, sarvam: FakeSarvam, book: str, sql: Any
+) -> None:
+    texts_ = [long_text(f"Thought {n} starts.", f"Thought {n} ends.", 4000) for n in range(6)]
+    for text in texts_:
+        say(reader, text, None, book)
+    # The second call fails: the events of the first one are read, and the others wait.
+    sarvam.chat = ["NONE", httpx.Response(400)]
+    assert catch_up(reader)["events"] == 4
+    read = "select event_id from memory_checkpoints where reader_id = %s"
+    assert len(sql(read, reader.id)) == 4
+    seen = sarvam.prompts[-2:]
+    assert ["Thought 3 ends." in seen[0], "Thought 4 starts." in seen[0]] == [True, False]
+    sarvam.chat = ["NONE"]
+    assert catch_up(reader)["events"] == 2
+    assert "Thought 3" not in sarvam.prompts[-1] and "Thought 5 ends." in sarvam.prompts[-1]
+    assert len(sql(read, reader.id)) == 6
+
+
 def test_a_bad_reply_is_corrected_once_and_then_tried_again_later(
     reader: Reader, sarvam: FakeSarvam, book: str, sql: Any
 ) -> None:

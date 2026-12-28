@@ -10,6 +10,7 @@ from __future__ import annotations
 import logging
 import re
 from dataclasses import dataclass, field, replace
+from itertools import accumulate
 from typing import Any, Literal
 from uuid import UUID
 
@@ -31,7 +32,8 @@ logger = logging.getLogger(__name__)
 BATCH_EVENTS = 24
 MAX_ROUNDS = 3  # Batches in one request. The next trigger continues.
 MAX_OUTPUT_TOKENS = 1200
-MAX_WORDS = 700  # Characters of one event in the prompt.
+# Characters of the reader in one prompt. An event is never cut: its end can take its start back.
+MAX_BATCH_CHARS = 16_000
 LEASE = "3 minutes"  # A run that is older was cut off, and another one may take over.
 MAX_FAILURES = 3  # After these, wait before the model is paid again.
 RETRY_AFTER = "6 hours"
@@ -149,7 +151,7 @@ async def _claim(
     rows = await (await conn.execute(_PENDING, {"reader": reader_id})).fetchall()
     if not rows:
         return "idle"
-    rows = [r for r in rows if r["book_id"] == rows[0]["book_id"]][:BATCH_EVENTS]
+    rows = _fitting([r for r in rows if r["book_id"] == rows[0]["book_id"]][:BATCH_EVENTS])
     await conn.execute(
         "update memory_runs set status = 'failed', error_code = 'cut_off', finished_at = now()"
         f" where reader_id = %s and status = 'running' and started_at < now() - interval '{LEASE}'",
@@ -197,6 +199,16 @@ async def _claim(
         languages=languages,
         memories={f"M{i}": m for i, m in enumerate(known, start=1)},
     )
+
+
+def _fitting(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The first events that fit in one prompt, at least one. The others wait for the next batch."""
+    sizes = accumulate(len(_evidence(row).words) for row in rows)
+    return [
+        row
+        for i, (row, size) in enumerate(zip(rows, sizes, strict=True))
+        if i == 0 or size <= MAX_BATCH_CHARS
+    ]
 
 
 def _evidence(row: dict[str, Any]) -> Evidence:
@@ -266,7 +278,7 @@ def user_message(batch: Batch) -> str:
         about = f"<about>{inert(event.book_words[:300])}</about>" if event.book_words else ""
         lines.append(
             f'<event id="{ref}" type="{_TYPE_NAMES[event.event_type]}">'
-            f"{inert(event.words[:MAX_WORDS])}{about}</event>"
+            f"{inert(event.words)}{about}</event>"
         )
     return "\n".join(lines)
 
