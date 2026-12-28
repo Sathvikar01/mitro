@@ -920,6 +920,11 @@ const groups = [
       );
       await page.getByLabel("Time to read each day").selectOption("5");
       await timed;
+      const paced = page.waitForResponse(
+        (r) => r.url().endsWith("/companion/settings") && r.request().method() === "PATCH",
+      );
+      await page.getByLabel("Your reading pace").selectOption({ label: "Slow, 90 words a minute" });
+      await paced;
       const research = page.getByRole("checkbox", { name: /reading history/ });
       const agreed = await research.isChecked();
       await research.click();
@@ -929,6 +934,7 @@ const groups = [
         (await page.getByLabel("Time to read each day").inputValue()) === "5",
         "the time was not kept",
       );
+      expect((await page.getByLabel("Your reading pace").inputValue()) === "90", "no slow pace");
       await research.and(page.locator(agreed ? ":not(:checked)" : ":checked")).waitFor();
       await page.locator("html.dark").waitFor();
       const answers = page.getByLabel("Mitro answers and briefs you in");

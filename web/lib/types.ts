@@ -297,6 +297,7 @@ export type CompanionSettings = {
   brief_at: string;
   timezone: string;
   daily_minutes: number;
+  words_per_minute: number;
   answer_language: Language;
   /** The first day on which a message may come again, or null when there is no pause. */
   paused_until: string | null;

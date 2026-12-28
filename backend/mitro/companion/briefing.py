@@ -68,6 +68,7 @@ class Day:
     language: str
     timezone: str
     minutes: int
+    pace: int  # Words in a minute.
 
     @property
     def place(self) -> int:
@@ -85,8 +86,8 @@ async def get_day(conn: Connection, reader_id: UUID, book_id: UUID | None) -> Da
     if book is None:
         return None
     zone = prefs["timezone"]
-    minutes = prefs["daily_minutes"]
-    return Day(reader_id, book, local_day(zone), prefs["answer_language"], zone, minutes)
+    time = prefs["daily_minutes"], prefs["words_per_minute"]
+    return Day(reader_id, book, local_day(zone), prefs["answer_language"], zone, *time)
 
 
 async def _need_day(conn: Connection, reader_id: UUID, book_id: UUID | None) -> Day:
@@ -141,8 +142,9 @@ async def facts_of(conn: Connection, day: Day) -> Facts:
         days_away=book["days_away"],
         **where,
         minutes=day.minutes,
+        pace=day.pace,
         plan=plan,
-        plan_left=await plan_left(conn, plan, book["current_seq"]) if plan else None,
+        plan_left=await plan_left(conn, plan, book["current_seq"], day.pace) if plan else None,
     )
 
 

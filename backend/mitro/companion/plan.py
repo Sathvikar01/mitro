@@ -16,7 +16,7 @@ from mitro.db import Connection
 from mitro.errors import ApiError
 from mitro.languages import language_of, nfc, numbers, rule, texts, whole_words
 
-WORDS_PER_MINUTE = 180  # An unhurried pace for English prose, also for a second language.
+WORDS_PER_MINUTE = 180  # For a reader who set no pace. Unhurried, for English prose.
 MAX_MINUTES = 180
 
 ONES = "one two three four five six seven eight nine".split()
@@ -176,8 +176,9 @@ def _only_small(text: str) -> bool:
 
 
 async def make_plan(
-    conn: Connection, reader_id: UUID, book_id: UUID, minutes: int, day: date
+    conn: Connection, reader_id: UUID, book_id: UUID, minutes: int, pace: int, day: date
 ) -> dict[str, Any]:
+    """`pace` is the words that the reader reads in a minute."""
     await lock_briefings(conn, reader_id)
     progress = await (
         await conn.execute(
@@ -198,7 +199,7 @@ async def make_plan(
             (book_id, start),
         )
     ).fetchall()
-    budget = minutes * WORDS_PER_MINUTE
+    budget = minutes * pace
     fits = [row for row in rows if row["words"] <= budget] or rows[:1]
     stop = fits[-1]
     # The end of a chapter is the best place to stop when it is about as far.
@@ -247,7 +248,7 @@ _PLAN = texts("plan")
 
 
 async def plan_left(
-    conn: Connection, plan: dict[str, Any], current_seq: int
+    conn: Connection, plan: dict[str, Any], current_seq: int, pace: int
 ) -> dict[str, int] | None:
     """The minutes and words that are left of a plan, when the reader has begun it."""
     if current_seq <= plan["from_seq"]:
@@ -260,7 +261,7 @@ async def plan_left(
         )
     ).fetchone()
     assert row is not None
-    return {"words": row["words"], "minutes": max(2, round(row["words"] / WORDS_PER_MINUTE))}
+    return {"words": row["words"], "minutes": max(2, round(row["words"] / pace))}
 
 
 def plan_text(plan: dict[str, Any], language: str) -> str:

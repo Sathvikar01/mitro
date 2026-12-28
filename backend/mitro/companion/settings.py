@@ -17,7 +17,8 @@ async def get_settings(conn: Connection, reader_id: UUID) -> dict[str, Any]:
             "select coalesce(s.push_enabled, false) as push_enabled,"
             " to_char(coalesce(s.brief_at, '08:00'::time), 'HH24:MI') as brief_at,"
             " coalesce(s.timezone, 'Asia/Kolkata') as timezone,"
-            " coalesce(s.daily_minutes, 15) as daily_minutes, p.answer_language,"
+            " coalesce(s.daily_minutes, 15) as daily_minutes,"
+            " coalesce(s.words_per_minute, 180) as words_per_minute, p.answer_language,"
             # The first day on which a message may come again. A pause that is over is no pause.
             " case when s.paused_until > (now() at time zone s.timezone)::date"
             "  then s.paused_until end as paused_until,"
@@ -48,7 +49,8 @@ async def update_settings(conn: Connection, reader_id: UUID, changes: dict[str, 
         return
     # The names come from the fields of a closed Pydantic model, never from the request.
     names = list(changes)
-    if "daily_minutes" in changes:
+    new_time = "daily_minutes" in changes or "words_per_minute" in changes
+    if new_time:
         await lock_briefings(conn, reader_id)
     await conn.execute(
         f"insert into companion_settings (reader_id, {', '.join(names)})"
@@ -56,8 +58,8 @@ async def update_settings(conn: Connection, reader_id: UUID, changes: dict[str, 
         f" {', '.join(f'{n} = excluded.{n}' for n in names)}, updated_at = now()",
         [reader_id, *changes.values()],
     )
-    if "daily_minutes" in changes:
-        # Today's plan inside the briefing counts with the old time. A new one costs nothing.
+    if new_time:
+        # Today's briefing counts with the old time or pace. A new one costs nothing.
         day = local_day((await get_settings(conn, reader_id))["timezone"])
         await conn.execute(
             "update briefings set stale = true where reader_id = %s and local_date = %s",

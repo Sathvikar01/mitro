@@ -47,6 +47,7 @@ class Facts:
     passages: int
     words_left: int  # In this chapter, after the place.
     minutes: int  # What the reader set for a day.
+    pace: int = WORDS_PER_MINUTE  # The words that the reader reads in a minute.
     plan: dict[str, Any] | None = None  # What the reader asked for today.
     scene: dict[str, Any] | None = None  # {scene, quotes, question}: checked by `check_brief`.
     ask: bool = True  # False when the reader heard this question on an earlier day.
@@ -155,7 +156,7 @@ def _time(facts: Facts, language: str) -> dict[str, Any]:
         text = plan_text({**facts.plan, **(facts.plan_left or {})}, language)
     else:
         minutes = facts.minutes
-        budget = minutes * WORDS_PER_MINUTE
+        budget = minutes * facts.pace
         last = facts.chapter == facts.chapters
         share = ""
         if left == 0 and not last:
@@ -167,9 +168,9 @@ def _time(facts: Facts, language: str) -> dict[str, Any]:
         elif last:
             way = "book"
         else:
-            way = "more" if budget - left >= 5 * WORDS_PER_MINUTE else "finish"
+            way = "more" if budget - left >= 5 * facts.pace else "finish"
         text = _PLAN[language][way].format(
-            k=max(2, round(left / WORDS_PER_MINUTE)), m=minutes, share=share
+            k=max(2, round(left / facts.pace)), m=minutes, share=share
         )
     asked = facts.plan is not None
     return _part("plan", text, {"minutes": minutes, "words_left": left, "asked": asked})

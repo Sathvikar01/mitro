@@ -154,7 +154,8 @@ async def reply(
             return await obey(conn, reader_id, way, text)
         if way == "plan":
             day = settings.local_day(prefs["timezone"])
-            plan = await make_plan(conn, reader_id, book_id, minutes_in(text) or 1, day)
+            pace = prefs["words_per_minute"]
+            plan = await make_plan(conn, reader_id, book_id, minutes_in(text) or 1, pace, day)
             return {"kind": way, "text": plan_text(plan, language), "plan": plan}
         if way == "noted":
             await events.record(

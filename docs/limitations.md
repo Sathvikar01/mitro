@@ -78,7 +78,8 @@ Telugu, Tamil, Malayalam, Marathi, Bengali, Gujarati, Punjabi and Odia are new s
 - The story part repeats when the reader opens the same place on a later day. The remark and the
   question change or rest.
 - The fixed Kannada and Hindi sentences of the briefing had no check by a native speaker.
-- A plan uses one reading speed for all readers, 180 words a minute. A slower reader gets too much.
+- A plan counts with the pace in Settings, 180 words a minute at first. The app does not measure the pace of a reader, so each time is
+  approximate. A plan that is made before a change of the pace keeps its stop.
 - The time zone is the one of Kolkata until the reader changes it. Settings offers the zone of the device
   one time in each browser. A reader who moves must change it there.
 - **Telegram is built and tested with a mocked bot. It has never sent a real message**, because there
