@@ -17,6 +17,7 @@ import useSWR from "swr";
 
 import { Changes } from "@/components/changes";
 import { ConfirmDelete } from "@/components/confirm-delete";
+import { ConnectMemory } from "@/components/connect-memory";
 import { CorrectMemory } from "@/components/correct-memory";
 import { DownIcon } from "@/components/icons";
 import { Loading, Problem } from "@/components/loading";
@@ -28,18 +29,22 @@ import { ApiError, messageOf } from "@/lib/api";
 import { bookNames } from "@/lib/books";
 import { besideOf, focusOn } from "@/lib/focus";
 import { languageOf } from "@/lib/languages";
+import { type Linked, linksOf, nameOf } from "@/lib/links";
 import { byMonth, foundIn, ownWords, readingOf, whereOf, whyClosed } from "@/lib/memory";
 import {
   correctMemory,
   deleteMemory,
+  hideHint,
+  linkMemories,
   pinMemories,
   restoreMemory,
   stopMemory,
   tellMitro,
+  unlinkMemories,
   widenMemory,
 } from "@/lib/memory-actions";
 import { canPin, MOST_PINS, moved, PIN_CHARACTERS, pinsOf, whyNoPin } from "@/lib/pins";
-import type { Edition, Memory, Scope } from "@/lib/types";
+import type { Edition, Memory, MemoryLink, Scope } from "@/lib/types";
 import { useLatestReading } from "@/lib/use-latest-reading";
 import { useMemories } from "@/lib/use-memories";
 
@@ -53,6 +58,7 @@ export function MemoryCenter({ about }: { about: string }) {
   const { data: editions, mutate: refreshBooks } = useSWR<Edition[]>("/memories/books");
   const [correcting, setCorrecting] = useState<Memory | null>(null);
   const [deleting, setDeleting] = useState<Memory | null>(null);
+  const [connecting, setConnecting] = useState<Memory | null>(null);
   const [book, setBook] = useState(about);
   const books = useMemo(() => bookNames(editions ?? []), [editions]);
   // A book can lose its last page here. Then the choice falls back to every book.
@@ -60,6 +66,8 @@ export function MemoryCenter({ about }: { about: string }) {
   const pages = useMemories({ part: "pages", book_id: chosen });
   const wishes = useMemories({ part: "wishes" });
   const closed = useMemories({ part: "closed" });
+  const pairs = useSWR<MemoryLink[]>("/memory-links");
+  const links = useMemo(() => linksOf(pairs.data ?? []), [pairs.data]);
   const linked = useLinkedMemory([pages.memories, wishes.memories, closed.memories]);
 
   const [wishBook, setWishBook] = useState("");
@@ -77,7 +85,7 @@ export function MemoryCenter({ about }: { about: string }) {
   useEffect(() => {
     refresh.current = async () => {
       const lists = [pages, wishes, closed, linked, ...(searching ? [found] : [])];
-      await Promise.all([refreshBooks(), ...lists.map((list) => list.refresh())]);
+      await Promise.all([refreshBooks(), pairs.mutate(), ...lists.map((list) => list.refresh())]);
     };
   });
 
@@ -125,6 +133,14 @@ export function MemoryCenter({ about }: { about: string }) {
       focusOn(beside);
   }
 
+  async function unlink({ link }: Linked, page: Memory) {
+    const { one, two, relation, name } = link;
+    const again = () =>
+      void change(() => linkMemories(one.id, two.id, relation, name), "The two pages are linked");
+    if (await change(() => unlinkMemories(link.id), "Removed the link. Both pages stay", again))
+      focusOn(document.getElementById(page.id));
+  }
+
   const pins = pinsOf(wishes.memories);
   const free = wishes.memories.filter(({ pin }) => pin === null);
   const order = (next: Memory[], done: string) => {
@@ -142,6 +158,11 @@ export function MemoryCenter({ about }: { about: string }) {
     },
     wanted: linked.id,
     books,
+    links,
+    onConnect: setConnecting,
+    onUnlink: (one: Linked, page: Memory) => void unlink(one, page),
+    // The other page can be about a book that is not on the page now.
+    onFollow: () => setBook(""),
     onCorrect: setCorrecting,
     onDelete: setDeleting,
     onStop: (memory: Memory) => void stop(memory),
@@ -169,6 +190,12 @@ export function MemoryCenter({ about }: { about: string }) {
             onSearch={setSearch}
             onBook={setBook}
           />
+          {pairs.error && !pairs.data && (
+            <Problem
+              message="Mitro could not open the links between your pages."
+              onRetry={() => void pairs.mutate()}
+            />
+          )}
           {searching ? (
             <Results found={found} query={query} row={row} />
           ) : (
@@ -282,6 +309,18 @@ export function MemoryCenter({ about }: { about: string }) {
           return made;
         }}
       />
+      <ConnectMemory
+        memory={connecting}
+        books={books}
+        links={links.get(connecting?.id ?? "") ?? []}
+        onClose={() => setConnecting(null)}
+        onSave={({ id }, relation, name) =>
+          change(() => linkMemories(connecting!.id, id, relation, name), "The two pages are linked")
+        }
+        onHide={({ id }) =>
+          change(() => hideHint(connecting!.id, id), "Mitro does not show this one again")
+        }
+      />
       <ConfirmDelete
         open={deleting !== null}
         title="Delete this page?"
@@ -379,9 +418,13 @@ function JournalPage({
   status,
   query,
   books,
+  links,
   wanted,
   small = false,
   onCorrect,
+  onConnect,
+  onUnlink,
+  onFollow,
   onStop,
   onRestore,
   onWiden,
@@ -395,9 +438,15 @@ function JournalPage({
   query?: string;
   /** The names of the books, in which two editions differ. */
   books: Map<string, string>;
+  links: Map<string, Linked[]>;
   wanted: string | null;
   small?: boolean;
   onCorrect: (memory: Memory) => void;
+  /** Link this page with another one. */
+  onConnect: (memory: Memory) => void;
+  onUnlink: (link: Linked, page: Memory) => void;
+  /** The reader goes to the page at the other end of a link. */
+  onFollow: () => void;
   onStop: (memory: Memory) => void;
   onRestore: (memory: Memory) => void;
   /** A wish for one book counts in every book from now on. */
@@ -464,6 +513,11 @@ function JournalPage({
               <Act label={`Correct: ${memory.text}`} onClick={() => onCorrect(memory)}>
                 Correct
               </Act>
+              {memory.kind !== "preference" && (
+                <Act label={`Link: ${memory.text}`} onClick={() => onConnect(memory)}>
+                  Link
+                </Act>
+              )}
               {canPin(memory) && (
                 <Act
                   label={`${memory.pin ? "Unpin" : "Pin"}: ${memory.text}`}
@@ -491,6 +545,29 @@ function JournalPage({
             Delete
           </Act>
         </div>
+        {!status && links.has(memory.id) && (
+          <ul aria-label="Linked pages" className="border-rule mt-2 space-y-4 border-l-2 pl-4">
+            {links.get(memory.id)!.map((one) => (
+              <li key={one.link.id} className="text-small">
+                <p className="font-medium break-words">{nameOf(one.link)}</p>
+                <p
+                  lang={languageOf(ownWords(one.other))}
+                  className="font-book mt-1 line-clamp-3 text-lg break-words"
+                >
+                  <a href={`#${one.other.id}`} className="link" onClick={onFollow}>
+                    {ownWords(one.other)}
+                  </a>
+                </p>
+                <p className="text-soft mt-1">
+                  {books.get(one.other.book_id ?? "") ?? one.other.book_title}
+                </p>
+                <Act label={`Remove link: ${one.other.text}`} onClick={() => onUnlink(one, memory)}>
+                  Remove link
+                </Act>
+              </li>
+            ))}
+          </ul>
+        )}
         <div id={why} hidden={!open}>
           <ul className="bg-wash rise mt-2 space-y-5 rounded-xl p-5">
             {memory.saved && (

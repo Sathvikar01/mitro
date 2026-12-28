@@ -35,6 +35,13 @@ function must(thing, name) {
   if (!thing) throw new Refused(404, "not_found", `This ${name} does not exist.`);
   return thing;
 }
+const isPage = (m) => m.status === "active" && m.kind !== "preference";
+const pageOf = (reader, id) =>
+  must(
+    reader.memories.find((m) => m.id === id && isPage(m)),
+    "page",
+  );
+const pairOf = (one, two) => [one, two].sort().join(" ");
 const bookOf = (reader, id) => must(reader.books.get(id), "book");
 function passageOf(book, id) {
   const chapter = book.chapters.find((c) => c.passages.some((p) => p.id === id));
@@ -499,6 +506,40 @@ const API = {
       reader.memories.find((m) => m.id === id),
       "memory",
     ),
+  "GET /memories/:id/near": (reader, { id }) => {
+    const page = pageOf(reader, id);
+    return reader.memories
+      .filter((m) => isPage(m) && m.book_id !== page.book_id)
+      .filter((m) => !reader.hints.has(pairOf(id, m.id)))
+      .filter((m) => !reader.links.some((l) => pairOf(l.one, l.two) === pairOf(id, m.id)))
+      .slice(0, 3);
+  },
+  "GET /memory-links": (reader) => {
+    const page = (id) => reader.memories.find((m) => m.id === id && isPage(m));
+    return reader.links
+      .map((link) => ({ ...link, one: page(link.one), two: page(link.two) }))
+      .filter(({ one, two }) => one && two);
+  },
+  "POST /memory-links": (reader, { body: { one, two, relation, name } }) => {
+    for (const id of [one, two]) pageOf(reader, id);
+    const old = reader.links.find((l) => pairOf(l.one, l.two) === pairOf(one, two));
+    const link = old ?? { id: randomUUID(), created_at: ago(0), one, two };
+    Object.assign(link, { relation, name });
+    if (!old) reader.links.unshift(link);
+    reader.hints.delete(pairOf(one, two));
+    return { id: link.id };
+  },
+  "PUT /memory-links/hidden": (reader, { body: { one, two } }) => {
+    reader.hints.add(pairOf(one, two));
+  },
+  "DELETE /memory-links/:id": (reader, { id }) => {
+    const link = must(
+      reader.links.find((l) => l.id === id),
+      "link",
+    );
+    reader.links = reader.links.filter((l) => l !== link);
+    reader.hints.add(pairOf(link.one, link.two));
+  },
   "GET /memories/:id/versions": (reader, { id }) => {
     let first = must(
       reader.memories.find((m) => m.id === id),
@@ -549,6 +590,8 @@ const API = {
       updated_at: ago(0),
       evidence: [corrected],
     });
+    for (const link of reader.links)
+      for (const end of ["one", "two"]) if (link[end] === id) link[end] = made;
     return { id: made };
   },
   "POST /memories/:id/every-book": (reader, { id }) => {

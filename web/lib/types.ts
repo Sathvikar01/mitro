@@ -212,6 +212,20 @@ export type Memory = {
   evidence: Evidence[];
 };
 
+/** How the reader says that two pages belong together. */
+export type Relation = "same" | "different" | "own";
+
+/** A link that the reader made between two pages of the journal. */
+export type MemoryLink = {
+  id: string;
+  relation: Relation;
+  /** The words of the reader for it, only for "own". */
+  name: string | null;
+  created_at: string;
+  one: Memory;
+  two: Memory;
+};
+
 /** One version of a memory, with only the words that are new in it. */
 export type Version = {
   id: string;

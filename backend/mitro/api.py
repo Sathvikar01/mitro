@@ -14,7 +14,7 @@ from mitro.auth import Reader
 from mitro.errors import ApiError
 from mitro.events import NO_NUL, IdempotencyKey, Text
 from mitro.languages import CODES, Language
-from mitro.memory import center, wishes, writer
+from mitro.memory import center, links, wishes, writer
 from mitro.memory.gate import Kind
 from mitro.paging import PAGE
 from mitro.reading import books, highlights, history, progress
@@ -112,6 +112,18 @@ class StatementBody(_Body):
     passage_id: UUID | None = None
     session_id: UUID | None = None
     idempotency_key: IdempotencyKey
+
+
+class TwoPages(_Body):
+    one: UUID
+    two: UUID
+
+
+class LinkBody(TwoPages):
+    relation: links.Relation
+    name: Annotated[
+        str | None, StringConstraints(strip_whitespace=True, max_length=60, pattern=NO_NUL)
+    ] = None
 
 
 class PinnedWishes(_Body):
@@ -465,6 +477,40 @@ async def list_memory_books(request: Request, reader: Reader) -> list[dict[str, 
 async def read_memory(request: Request, reader: Reader, memory_id: UUID) -> dict[str, Any]:
     async with request.app.state.db.reader_tx(reader) as conn:
         return await center.one_memory(conn, reader, memory_id)
+
+
+@router.get("/memories/{memory_id}/near")
+async def read_near_memories(
+    request: Request, reader: Reader, memory_id: UUID
+) -> list[dict[str, Any]]:
+    async with request.app.state.db.reader_tx(reader) as conn:
+        await center.one_memory(conn, reader, memory_id)
+        return await links.near(conn, reader, memory_id)
+
+
+@router.get("/memory-links")
+async def read_links(request: Request, reader: Reader) -> list[dict[str, Any]]:
+    async with request.app.state.db.reader_tx(reader) as conn:
+        return await links.all_links(conn, reader)
+
+
+@router.post("/memory-links", status_code=201)
+async def connect_memories(request: Request, reader: Reader, body: LinkBody) -> dict[str, Any]:
+    async with request.app.state.db.writer_tx(reader) as conn:
+        made = await links.connect(conn, reader, body.one, body.two, body.relation, body.name)
+        return {"id": made}
+
+
+@router.put("/memory-links/hidden", status_code=204)
+async def hide_link(request: Request, reader: Reader, body: TwoPages) -> None:
+    async with request.app.state.db.writer_tx(reader) as conn:
+        await links.hide(conn, reader, body.one, body.two)
+
+
+@router.delete("/memory-links/{link_id}", status_code=204)
+async def disconnect_memories(request: Request, reader: Reader, link_id: UUID) -> None:
+    async with request.app.state.db.writer_tx(reader) as conn:
+        await links.disconnect(conn, reader, link_id)
 
 
 @router.get("/memories/{memory_id}/versions")

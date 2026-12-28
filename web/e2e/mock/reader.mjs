@@ -66,6 +66,8 @@ export function newReader(email) {
     wishes: [], // Those for one session.
     sessions: [],
     memories: [],
+    links: [],
+    hints: new Set(), // The pairs that the reader does not want to see.
     connections: [],
     hidden: new Set(),
     written: new Set(),

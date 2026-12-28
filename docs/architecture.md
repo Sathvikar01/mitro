@@ -253,6 +253,12 @@ reader pins, moves or unpins: no run pins a wish, changes a pinned one or takes 
 priority and nothing more: the language, the exact quotes, the place in the book and "Read without
 memory" stay as they are.
 
+The reader can **link** two pages of the Journal and say how they belong together (`memory_links`). Mitro
+shows pages of other books that are close in meaning as a hint, with a limit that no set measured, and it
+never makes a link itself. The answers do not read the links, so the words of one book do not come into an
+answer about another one. A correction of the reader moves the link to the new version. A link is not shown
+while one of its pages is not in use, or while its evidence is after the furthest place in its book.
+
 1. **Candidates.** The database gives the wishes and the six notes that are closest to the question. Fixed
    rules decide what can be a candidate: active, of this reader, of this book, and not from a page after
    the reader's place. A note with a cosine below 0.63 is too far. This limit only removes notes. It is the

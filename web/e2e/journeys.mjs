@@ -1064,6 +1064,76 @@ const groups = [
     ["wide", WIDE],
     ["phone", PHONE],
   ].map(([screen, use]) =>
+    group(`linked pages ${screen}`, use, async ({ page, step }) => {
+      const dialog = page.getByRole("dialog", { name: "Link two pages" });
+      const hints = dialog.getByRole("region", { name: "Close in meaning" });
+      const linked = page.getByRole("list", { name: "Linked pages" });
+      const ARGUES = "The reader argues with themselves, like Alice, before a big meeting.";
+      const MIRROR = "The mirror reminds the reader of their grandmother's house.";
+      const start = button(page, `Link: ${ARGUES}`);
+      await step("Mitro shows a page of another book, but it links nothing itself", async () => {
+        await signIn(page, "reader", "/memory");
+        await start.click();
+        await hints.getByText("They are not linked until you do it").waitFor();
+        await fits(page, "the pages to choose");
+        await button(dialog, "Cancel").click();
+        await dialog.waitFor({ state: "hidden" });
+        expect((await linked.count()) === 0, "there is a link that nobody made");
+        const back = await start.evaluate((e) => e === document.activeElement);
+        expect(back, "the focus did not come back to the button");
+      });
+      await step("the reader finds the other page and names the link", async () => {
+        await start.click();
+        await dialog.getByLabel("Find the other page").fill("nothing like this");
+        await dialog.getByText("No other page has these words.").waitFor();
+        await dialog.getByLabel("Find the other page").fill("grandmother");
+        await dialog.getByRole("button", { name: /ಅಜ್ಜಿಯ/ }).click();
+        const save = button(dialog, "Link the pages");
+        expect(await save.isDisabled(), "a link without a name can be saved");
+        await dialog.getByRole("radio", { name: /^In my own words/ }).check();
+        expect(await save.isDisabled(), "a link with an empty name can be saved");
+        await dialog.getByLabel("Your words for it").fill("Someone who talks to a mirror");
+        await fits(page, "the name of the link");
+        await save.click();
+        await dialog.waitFor({ state: "hidden" });
+        await linked.nth(1).waitFor(); // Both pages show it.
+        await fits(page, "the linked pages");
+      });
+      await step("a link leads to the other page and to its place in the book", async () => {
+        const id = await start.evaluate((e) => e.closest("li").id);
+        const at = page.locator(`[id="${id}"]`);
+        await page
+          .getByLabel("Pages about")
+          .selectOption({ label: "Alice's Adventures in Wonderland" });
+        await button(page, `Link: ${MIRROR}`).waitFor({ state: "hidden" });
+        await at.getByRole("list", { name: "Linked pages" }).getByRole("link").click();
+        const other = page.locator("li.found");
+        await other.getByText("Someone who talks to a mirror").waitFor();
+        await other.locator('a[href*="?at="]').click();
+        await opened(page);
+        await page.goto("/memory");
+        await linked.nth(1).waitFor();
+      });
+      await step("a correction keeps the link, and removing it keeps both pages", async () => {
+        await button(page, `Correct: ${ARGUES}`).click();
+        await page.getByLabel(/^What Mitro/).fill("I talk to myself before a meeting.");
+        await button(page, "Save my version").click();
+        await page.getByText("Mitro now uses your version").waitFor();
+        await linked.nth(1).waitFor();
+        await button(page, `Remove link: ${MIRROR}`).click();
+        await page.getByText("Removed the link. Both pages stay").waitFor();
+        await linked.first().waitFor({ state: "detached" });
+        await button(page, `Link: ${MIRROR}`).waitFor();
+        await button(page, "Link: I talk to myself before a meeting.").click();
+        await dialog.getByRole("region", { name: "Your pages" }).getByText("ಅಜ್ಜಿಯ").waitFor();
+        expect((await hints.count()) === 0, "a pair that the reader unlinked is a hint again");
+      });
+    }),
+  ),
+  ...[
+    ["wide", WIDE],
+    ["phone", PHONE],
+  ].map(([screen, use]) =>
     group(`pinned wishes ${screen}`, use, async ({ page, problems, step }) => {
       const box = page.getByRole("region", { name: "Pinned" });
       const DAILY = "The reader wants short answers with examples from daily life.";

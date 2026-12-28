@@ -18,6 +18,7 @@ from mitro.memory.gate import Draft, Kind, Rejected, check_safe
 SCHEMA_VERSION = 1
 MAX_EVIDENCE = 40
 # The page shows the same limits before the reader pins a wish (web/lib/pins.ts).
+_HIDES = ("memory_link_hides", ", created_at")
 MAX_PINS = 3
 MAX_PIN_CHARS = 600
 
@@ -174,6 +175,7 @@ async def correct(
         )
     )
     await _keep_pin(conn, reader_id, old["id"], made, text)
+    await _keep_links(conn, reader_id, old["id"], made)
     return made
 
 
@@ -436,6 +438,22 @@ async def _keep_pin(conn: Connection, reader_id: UUID, old: UUID, new: UUID, tex
         "insert into memory_pins (memory_id, reader_id, place) values (%s, %s, %s)",
         (new, reader_id, row["place"]),
     )
+
+
+async def _keep_links(conn: Connection, reader_id: UUID, old: UUID, new: UUID) -> None:
+    """The reader corrected a page. What they linked it with stays linked, and hidden pairs hidden.
+
+    A version that a run of Mitro made gets no links: there the reader said something new.
+    """
+    for table, more in (("memory_links", ", id, relation, name, created_at"), _HIDES):
+        await conn.execute(
+            f"with gone as (delete from {table} where reader_id = %(reader)s"
+            f"  and %(old)s in (one, two) returning *), pair as (select g.*,"
+            "   case when g.one = %(old)s then g.two else g.one end as other from gone g)"
+            f" insert into {table} (reader_id, one, two{more})"
+            f" select reader_id, least(other, %(new)s), greatest(other, %(new)s){more} from pair",
+            {"reader": reader_id, "old": old, "new": new},
+        )
 
 
 async def pins_of(conn: Connection, reader_id: UUID) -> list[dict[str, Any]]:

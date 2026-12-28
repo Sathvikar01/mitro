@@ -433,7 +433,7 @@ async def list_memories(
     words: str = "",
     kind: Kind | None = None,
     in_use: bool | None = None,
-    memory_id: UUID | None = None,
+    memory_ids: list[UUID] | None = None,
     here: UUID | None = None,
     up_to_seq: int | None = None,
     before: str | None = None,
@@ -478,7 +478,7 @@ async def list_memories(
                   select s.event_id from memory_support s where s.memory_id = m.id)) as evidence
             from memories m left join books b on b.id = m.book_id
             where m.reader_id = %(reader)s
-              and (%(id)s::uuid is null or m.id = %(id)s)
+              and (%(ids)s::uuid[] is null or m.id = any(%(ids)s))
               and (%(book)s::uuid is null or m.book_id = %(book)s)
               and (%(part)s::text is null or %(part)s = case when m.status <> 'active' then 'closed'
                 when m.kind = 'preference' then 'wishes' else 'pages' end)
@@ -505,7 +505,7 @@ async def list_memories(
             """,
             {
                 "reader": reader_id,
-                "id": memory_id,
+                "ids": memory_ids,
                 "book": book_id,
                 "words": nfc(words.lower()).split(),
                 "kind": kind,
@@ -614,7 +614,7 @@ def _is_correction(version: dict[str, Any]) -> bool:
 
 async def one_memory(conn: Connection, reader_id: UUID, memory_id: UUID) -> dict[str, Any]:
     """A memory from a link. It can be older than the first page of the list, or closed."""
-    found = await list_memories(conn, reader_id, memory_id=memory_id)
+    found = await list_memories(conn, reader_id, memory_ids=[memory_id])
     if not found:
         raise not_found("This memory")
     return found[0]

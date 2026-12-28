@@ -1,5 +1,5 @@
 import { send } from "./api";
-import type { Memory, Scope } from "./types";
+import type { Memory, Relation, Scope } from "./types";
 
 /** What the reader can do with a memory, from the Journal and from an answer that used it. */
 export const correctMemory = async (id: string, text: string, key: string) =>
@@ -35,6 +35,17 @@ export const widenMemory = (id: string) => send("POST", `/memories/${id}/every-b
 /** The whole order of the pinned wishes. `before` is the order that the reader saw. */
 export const pinMemories = (ids: string[], before: string[]) =>
   send("PUT", "/memories/pins", { body: { memory_ids: ids, before } });
+
+/** Link two pages. The same pair again only changes how they belong together. */
+export const linkMemories = (one: string, two: string, relation: Relation, name: string | null) =>
+  send("POST", "/memory-links", { body: { one, two, relation, name } });
+
+/** Both pages stay. */
+export const unlinkMemories = (id: string) => send("DELETE", `/memory-links/${id}`);
+
+/** Do not show this pair as a hint again. */
+export const hideHint = (one: string, two: string) =>
+  send("PUT", "/memory-links/hidden", { body: { one, two } });
 
 export const stopMemory = (id: string) => send("POST", `/memories/${id}/retraction`);
 
