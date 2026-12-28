@@ -56,6 +56,8 @@ MAX_TEXT, MAX_CAPTION, MAX_BUTTON_BYTES = 4096, 1024, 64
 MAX_WAIT_SECONDS = 5  # A longer wait is for the next run of the schedule, not for this request.
 MAX_BOOKS, TITLE_CHARS = 8, 60  # What fits on the screen of a phone.
 TYPING_SECONDS = 4.5  # Telegram shows "typing" for five seconds.
+POLL_SECONDS = 10  # How long Telegram holds an empty answer. The HTTP client waits 20.
+UPDATE_KINDS = ["message", "callback_query"]  # The second one is a press of a button.
 _ID = r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}"
 _KEYS = UUID("5e5e1a7e-0000-4000-8000-0000000be11e")
 
@@ -87,8 +89,11 @@ class Telegram:
     def __init__(self, settings: Settings, http: httpx.AsyncClient | None = None) -> None:
         self.settings = settings
         self._token = settings.telegram_bot_token.get_secret_value()
+        # `retries` is only for a connection that did not open, so no message can go out twice.
         self.http = http or httpx.AsyncClient(
-            base_url="https://api.telegram.org", timeout=httpx.Timeout(20, connect=5)
+            base_url="https://api.telegram.org",
+            timeout=httpx.Timeout(20, connect=5),
+            transport=httpx.AsyncHTTPTransport(retries=2),
         )
 
     @property
@@ -158,9 +163,16 @@ class Telegram:
             with contextlib.suppress(asyncio.CancelledError):
                 await showing
 
+    async def updates(self, after: int, wait: int = POLL_SECONDS) -> list[dict[str, Any]]:
+        """New updates, for a computer that Telegram cannot call. It refuses this (http_409) while
+        a webhook is set. To ask for the updates after one number confirms that one."""
+        body = {"offset": after + 1, "timeout": wait, "allowed_updates": UPDATE_KINDS}
+        found = await self._call("getUpdates", body)
+        return found if isinstance(found, list) else []
+
     async def download(self, file_id: str) -> bytes:
         found = await self._call("getFile", {"file_id": file_id})
-        path = str(found.get("file_path") or "")
+        path = str(found.get("file_path") or "") if isinstance(found, dict) else ""
         if not re.fullmatch(r"[\w./-]{3,200}", path) or ".." in path:
             raise TelegramError("bad_file", sure=True)
         try:
@@ -173,21 +185,20 @@ class Telegram:
 
     async def _call(
         self, method: str, body: dict[str, Any], files: dict[str, Any] | None = None
-    ) -> dict[str, Any]:
+    ) -> Any:
         sent = {"data": body, "files": files} if files else {"json": body}
         waited = False
         while True:
             try:
                 response = await self.http.post(f"/bot{self._token}/{method}", **sent)
                 data = response.json()
-            except httpx.ConnectError:
+            except (httpx.ConnectError, httpx.ConnectTimeout):  # Nothing left this computer.
                 raise TelegramError("network", sure=True) from None
             except (httpx.HTTPError, ValueError):
                 # Telegram may have the message. To send it again could send it twice.
                 raise TelegramError("no_reply", sure=False) from None
             if response.is_success and data.get("ok"):
-                result = data.get("result")
-                return result if isinstance(result, dict) else {}
+                return data.get("result")
             wait = (data.get("parameters") or {}).get("retry_after")
             short = isinstance(wait, int) and 0 < wait <= MAX_WAIT_SECONDS
             if waited or response.status_code != 429 or not short:

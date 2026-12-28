@@ -74,6 +74,13 @@ the Supabase CLI and a Sarvam API key.
    cd web && pnpm install && pnpm dev               # http://localhost:3000
    ```
 
+4. Optional: the Telegram bot. The four values and the steps are at the top of
+   `backend/scripts/run_telegram.py`. It needs no public address:
+
+   ```bash
+   cd backend && uv run python -m scripts.run_telegram
+   ```
+
 ## Test
 
 | Command | What it checks |
