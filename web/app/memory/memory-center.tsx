@@ -622,7 +622,7 @@ function Act({
       type="button"
       aria-label={label}
       onClick={onClick}
-      className="text-soft hover:text-voice min-h-11 transition-colors"
+      className="text-soft hover:text-voice min-h-11 min-w-8 text-left transition-colors"
     >
       {children}
     </button>
