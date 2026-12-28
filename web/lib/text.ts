@@ -17,6 +17,13 @@ export function segments(content: string, marks: Mark[]): Segment[] {
   }));
 }
 
+/** The saved marks that share words with one mark, and this mark itself, in the order of the text. */
+export function sharing(marks: Mark[], one: Mark): Mark[] {
+  return marks
+    .filter((m) => !m.pending && m.start < one.end && one.start < m.end)
+    .sort((a, b) => a.start - b.start || b.end - a.end || a.id.localeCompare(b.id));
+}
+
 export const toMark = (h: Highlight): Mark => ({
   id: h.id,
   start: h.start_offset,

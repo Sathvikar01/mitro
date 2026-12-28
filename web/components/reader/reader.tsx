@@ -22,7 +22,7 @@ import { messageOf, send } from "@/lib/api";
 import { focusOn } from "@/lib/focus";
 import { languageOf } from "@/lib/languages";
 import { useMedia } from "@/lib/stored";
-import { type Mark, percentRead, toMark } from "@/lib/text";
+import { type Mark, percentRead, sharing, toMark } from "@/lib/text";
 import type {
   BookWithChapters,
   Chapter,
@@ -348,8 +348,10 @@ export function Reader({
       await setHighlights();
       // The reader can open something else while the note is saved. Close only this note.
       setPanel((now) => (now?.type === "note" && now.highlightId === highlight.id ? null : now));
+      return true;
     } catch (problem) {
       toast.error(`The note is not saved. ${messageOf(problem)}`);
+      return false;
     }
   }
 
@@ -430,6 +432,10 @@ export function Reader({
         <NoteEditor
           key={panel.key}
           highlight={highlight}
+          sharing={sharing(marks.get(highlight.passage_id) ?? [], toMark(highlight)).flatMap(
+            ({ id }) => highlights?.find((h) => h.id === id) ?? [],
+          )}
+          onPick={openMark}
           onSave={(note) => saveNote(highlight, note)}
           onDelete={() => deleteHighlight(highlight)}
           onClose={() => setPanel(null)}

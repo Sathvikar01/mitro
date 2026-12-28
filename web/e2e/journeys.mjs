@@ -855,6 +855,72 @@ const groups = [
       await fits(page);
     });
   }),
+  group("phone notes", PHONE, async ({ page, step }) => {
+    const [, , passage] = alice.chapters[0].passages;
+    const note = page.getByRole("textbox", { name: "Your note" });
+    const list = page.getByRole("navigation", { name: "Highlights that share these words" });
+    const listed = (words) => list.getByRole("button").filter({ hasText: words });
+    const mark = (count) =>
+      page.getByRole("button", { name: new RegExp(`${count} highlights share these words$`) });
+    await step("every note on the same words opens from one tap", async () => {
+      await signIn(page, "new", ALICE);
+      await opened(page);
+      await page.evaluate(
+        async ([book, passage_id]) => {
+          const token = JSON.parse(localStorage.getItem("sb-127-auth-token")).access_token;
+          const send = (method, path, body) =>
+            fetch(`/api/v1${path}`, {
+              method,
+              headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+              body: JSON.stringify(body),
+            });
+          // Two on the same words, one around them, and one that shares only a part.
+          for (const [text, start_offset, end_offset] of [
+            ["The first note.", 4, 20],
+            ["The second note.", 4, 20],
+            ["The note around.", 0, 40],
+            ["The note beside.", 12, 60],
+          ]) {
+            const id = crypto.randomUUID();
+            const place = { id, passage_id, start_offset, end_offset };
+            await send("POST", `/books/${book}/highlights`, place);
+            await send("PATCH", `/highlights/${id}`, { note: text });
+          }
+        },
+        [alice.id, passage.id],
+      );
+      await page.reload();
+      await opened(page);
+      await mark(4).first().tap();
+      await list.getByText("4 highlights share these words").waitFor();
+      for (const words of ["first note", "second note", "note around", "note beside"]) {
+        await listed(words).tap();
+        await page.waitForFunction(
+          (text) =>
+            document.querySelector('textarea[aria-label="Your note"]')?.value.includes(text),
+          words,
+        );
+      }
+      await fits(page);
+    });
+    await step("a change or a deletion of one leaves the others", async () => {
+      await listed("first note").tap();
+      await note.fill("The first note, changed.");
+      await listed("second note").tap(); // The new words are saved on the way.
+      await listed("The first note, changed.").waitFor();
+      await button(page, "Delete highlight").tap();
+      await page.getByRole("dialog").getByRole("button", { name: "Delete", exact: true }).tap();
+      await mark(3).first().focus();
+      await page.keyboard.press("Enter");
+      await list.getByText("3 highlights share these words").waitFor();
+      expect((await listed("second note").count()) === 0, "the deleted note is still there");
+      await listed("The first note, changed.").focus();
+      await page.keyboard.press("Enter");
+      await page.waitForFunction(
+        () => document.activeElement?.value === "The first note, changed.",
+      );
+    });
+  }),
   // Each width is its own reader, so that they run together.
   ...[320, 390, 820, 1440, 2560].map((width) =>
     group(
