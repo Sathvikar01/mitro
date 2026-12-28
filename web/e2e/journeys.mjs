@@ -828,6 +828,73 @@ const groups = [
       forget(problems, 404, "/memories/");
     });
   }),
+  group("book journal", WIDE, async ({ page, step }) => {
+    const open = page.getByRole("button", { name: "Journal of this book" });
+    const sheet = page.getByRole("dialog", { name: "Journal" });
+    await step(
+      "opens beside the page, and keeps the line, the words and the question",
+      async () => {
+        await signIn(page, "reader", ALICE);
+        await opened(page);
+        await button(page, "Ask").click();
+        const question = panelOf(page).getByRole("textbox", { name: "Your question" });
+        await question.fill("Is this the same rabbit?");
+        const words = await page.evaluate(() => {
+          const line = window.innerHeight * 0.4;
+          const box = [...document.querySelectorAll("p[data-passage]")];
+          const seen = box.find((p) => p.getBoundingClientRect().bottom > line);
+          return [...seen.childNodes].find((node) => node.data?.length > 30).data.slice(0, 30);
+        });
+        await select(page, words);
+        const now = () =>
+          page.evaluate(() => [Math.round(window.scrollY), document.getSelection().toString()]);
+        const before = await now();
+        expect(before[1].length > 20, "no words are selected");
+        await open.click();
+        await sheet.getByText("I argue with myself like Alice does").waitFor();
+        await sheet.getByText("Mitro understood: The reader argues with themselves").waitFor();
+        await sheet.getByRole("heading", { name: "Your notes" }).waitFor();
+        await sheet.getByText("The story starts here, with one odd detail.").last().waitFor();
+        expect((await sheet.getByText("ಕನ್ನಡಿ").count()) === 0, "a page about another book is here");
+        await button(sheet, "Every book").click();
+        await sheet.getByText("ಕನ್ನಡಿ").waitFor();
+        await page.keyboard.press("Escape");
+        await sheet.waitFor({ state: "detached" });
+        await open.and(page.locator(":focus")).waitFor();
+        expect(String(await now()) === String(before), `${await now()} was ${before}`);
+        expect(
+          (await question.inputValue()) === "Is this the same rabbit?",
+          "the question is gone",
+        );
+      },
+    );
+    await step("leads to the words in the book and back to the line", async () => {
+      const line = await page.evaluate(() => window.scrollY);
+      await open.click();
+      await sheet
+        .getByRole("listitem")
+        .filter({ hasText: "I argue with myself" })
+        .getByRole("button", { name: "The Pool of Tears" })
+        .click();
+      await sheet.waitFor({ state: "detached" });
+      await page.getByText("You ought to be ashamed of yourself").first().waitFor();
+      await button(page, "Go to your place").click();
+      await page.waitForFunction((y) => Math.abs(window.scrollY - y) < 120, line);
+    });
+    await step("is away when only the book is there, and opens the whole journal", async () => {
+      await button(page, "Only the book").click();
+      const away = page.locator('header[inert] [aria-label="Journal of this book"]');
+      await away.waitFor({ state: "attached" });
+      await button(page, "Show the tools again").click();
+      await open.click();
+      await sheet.getByRole("link", { name: "Correct or delete in the journal" }).click();
+      const about = page.getByRole("combobox", { name: "Pages about" });
+      await about.waitFor();
+      expect((await about.inputValue()) === ALICE.split("/").at(-1), "another book is chosen");
+      await page.getByText("I argue with myself like Alice does").first().waitFor();
+      expect((await page.getByText("ಕನ್ನಡಿ").count()) === 0, "a page about another book is here");
+    });
+  }),
   group("history", WIDE, async ({ page, step }) => {
     await step("filters and deletes one thing", async () => {
       await signIn(page, "reader", "/history");
@@ -992,6 +1059,19 @@ const groups = [
         .getByRole("button", { name: /Listen|Pause/ })
         .first()
         .waitFor();
+      await fits(page);
+    });
+  }),
+  group("phone journal", PHONE, async ({ page, step }) => {
+    await step("a new reader sees why the journal of the book is empty", async () => {
+      await signIn(page, "new", ALICE);
+      await opened(page);
+      await page.getByRole("button", { name: "Journal of this book" }).click();
+      const sheet = page.getByRole("dialog", { name: "Journal" });
+      await sheet.getByText("Nothing is here yet.").waitFor();
+      await fits(page);
+      await button(sheet, "Close").click();
+      await sheet.waitFor({ state: "detached" });
       await fits(page);
     });
   }),

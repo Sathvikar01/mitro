@@ -37,11 +37,12 @@ import { Find, NO_SEARCH, type Search } from "./find";
 const date = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "long", year: "numeric" });
 const short = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short" });
 
-export function MemoryCenter() {
+/** `about`: the id of the book from which the reader comes. */
+export function MemoryCenter({ about }: { about: string }) {
   const { data: editions, mutate: refreshBooks } = useSWR<Edition[]>("/memories/books");
   const [correcting, setCorrecting] = useState<Memory | null>(null);
   const [deleting, setDeleting] = useState<Memory | null>(null);
-  const [book, setBook] = useState("");
+  const [book, setBook] = useState(about);
   const books = useMemo(() => bookNames(editions ?? []), [editions]);
   // A book can lose its last page here. Then the choice falls back to every book.
   const chosen = books.has(book) ? book : "";

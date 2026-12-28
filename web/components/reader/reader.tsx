@@ -14,7 +14,7 @@ import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import useSWR, { useSWRConfig } from "swr";
 
-import { AskIcon, BackIcon, CloseIcon, DownIcon, FocusIcon } from "@/components/icons";
+import { AskIcon, BackIcon, CloseIcon, DownIcon, FocusIcon, JournalIcon } from "@/components/icons";
 import { Loading, Problem } from "@/components/loading";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
@@ -39,6 +39,7 @@ import { useReading } from "@/lib/use-reading";
 import { AnswerView } from "./answer-view";
 import { ChapterText } from "./chapter-text";
 import { Companion, type Preset } from "./companion";
+import { BookJournal } from "./book-journal";
 import { Contents } from "./contents";
 import { Margin, type Note } from "./margin";
 import { NoteEditor } from "./note-editor";
@@ -87,6 +88,7 @@ export function Reader({
   const [open, setOpen] = useState<{ panel: string; answer: string | null } | null>(null);
   const { cache, mutate: keep } = useSWRConfig();
   const [contentsOpen, setContentsOpen] = useState(false);
+  const [journalOpen, setJournalOpen] = useState(false);
   const text = useRef<HTMLDivElement>(null);
   const here = useRef<{ id: string; seq: number } | null>(null);
   const page = useReadingPage();
@@ -538,6 +540,15 @@ export function Reader({
         >
           <FocusIcon />
         </Button>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="text-current"
+          aria-label="Journal of this book"
+          onClick={() => setJournalOpen(true)}
+        >
+          <JournalIcon />
+        </Button>
         <TextSettings />
         <Button className="ml-1 hidden sm:inline-flex" onClick={askHere}>
           <AskIcon />
@@ -682,6 +693,19 @@ export function Reader({
         onOpenChange={setContentsOpen}
         onChapter={(next) => openChapter(next, "jump")}
         onPassage={(seq) => goTo(seq)}
+      />
+      <BookJournal
+        book={book}
+        side={tablet ? "right" : "bottom"}
+        open={journalOpen}
+        onOpenChange={setJournalOpen}
+        onPassage={(seq) => {
+          setJournalOpen(false);
+          if (!hasMargin) setPanel(null);
+          // The reader only looks at the passage, and can go back to the line of this moment.
+          setKept(kept ?? place.current_seq ?? target.seq);
+          goTo(seq);
+        }}
       />
 
       <AskPill hidden={focus} onClick={askHere} />
