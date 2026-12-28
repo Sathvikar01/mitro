@@ -573,7 +573,9 @@ const groups = [
     });
     await step("a wrong memory is corrected there", async () => {
       await briefing.getByRole("button", { name: "Correct this" }).click();
-      await page.getByLabel("Your version").fill("I argue only when I am tired.");
+      const version = page.getByLabel("What Mitro remembers");
+      expect(/argues with themselves/.test(await version.inputValue()), "the memory is not there");
+      await version.fill("I argue only when I am tired.");
       await button(page, "Save my version").click();
       await briefing.getByText("only when I am tired").waitFor();
     });
@@ -668,26 +670,62 @@ const groups = [
       await entry(/argue with myself/)
         .getByRole("button", { name: /^Correct/ })
         .click();
-      await page.getByRole("textbox", { name: "Your version" }).fill("I argue with my cat.");
-      await button(page, "Save my version").click();
-      await entry("I argue with my cat.").waitFor();
-      await page.locator("details summary").click();
+      // The saved sentence is there to change, apart from the words that it comes from.
+      const version = page.getByRole("textbox", { name: "What Mitro remembers" });
+      const saved = "The reader argues with themselves, like Alice, before a big meeting.";
+      expect((await version.inputValue()) === saved, "the saved memory is not in the field");
+      await page.getByRole("dialog").getByText("I argue with myself like Alice does").waitFor();
+      const save = button(page, "Save my version");
+      expect(await save.isDisabled(), "an unchanged version can be saved");
+
+      const mine = saved.replace("themselves", "their cat");
+      await version.fill(mine);
+      await button(page, "Cancel").click();
+      await button(page, "Keep editing").click();
+      await page.locator("#your-version:focus").waitFor();
+      await page.route("**/correction", (route) => route.fulfill({ status: 503, json: {} }), {
+        times: 1,
+      });
+      await save.click();
+      await page.locator("[data-sonner-toast]").first().waitFor();
+      expect((await version.inputValue()) === mine, "a failed save lost the changes");
+      forget(problems, 503, "/correction");
+      await save.click();
+      await page.locator("li:focus").filter({ hasText: "their cat" }).waitFor();
+
+      await entry(mine).getByRole("link", { name: "See the version before this one" }).click();
       await page.getByText("You corrected this").first().waitFor();
-      await entry("I argue with my cat.")
+      await entry(mine)
         .getByRole("button", { name: /^Stop using/ })
         .click();
       await page.getByText("You took this back").first().waitFor();
       await page
         .locator("details li")
-        .filter({ hasText: "my cat" })
+        .filter({ hasText: "their cat" })
         .getByRole("button", { name: /^Delete/ })
         .click();
       await button(page, "Delete page").click();
       await page.getByText("Deleted the page").waitFor();
-      expect(
-        (await page.getByText("I argue with my cat.").count()) === 0,
-        "the page is still there",
-      );
+      expect((await page.getByText(mine).count()) === 0, "the page is still there");
+    });
+    await step("a correction keeps Hindi and Kannada words", async () => {
+      let before = /odd detail/;
+      for (const words of ["सफ़ेद खरगोश कहानी की पहली अजीब बात थी।", "ಬಿಳಿ ಮೊಲ ಕಥೆಯ ಮೊದಲ ವಿಚಿತ್ರ ಸಂಗತಿ."]) {
+        await entry(before)
+          .getByRole("button", { name: /^Correct/ })
+          .click();
+        await page.getByLabel("What Mitro remembers").fill(words);
+        await button(page, "Save my version").click();
+        await entry(words).waitFor();
+        before = words;
+      }
+      await entry(before)
+        .getByRole("button", { name: /^Correct/ })
+        .click();
+      const version = page.getByLabel("What Mitro remembers");
+      expect((await version.inputValue()) === before, "the Kannada words are not in the field");
+      await page.keyboard.press("Escape");
+      await version.waitFor({ state: "detached" });
     });
     await step("says why the latest words still wait, and looks again", async () => {
       const answers = ["limited"];

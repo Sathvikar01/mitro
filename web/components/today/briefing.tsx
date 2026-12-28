@@ -8,9 +8,9 @@ import { CorrectMemory, correctMemory } from "@/components/correct-memory";
 import { LoadingIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { VoicePlayer } from "@/components/voice/player";
-import { getAudio, messageOf } from "@/lib/api";
+import { get, getAudio, messageOf } from "@/lib/api";
 import { inMarks, placeIn } from "@/lib/today";
-import type { Briefing, BriefingPart } from "@/lib/types";
+import type { Briefing, BriefingPart, Memory } from "@/lib/types";
 
 const PROOF = "link";
 
@@ -31,7 +31,7 @@ export function BriefingView({
   /** Something behind the briefing changed, so the server makes a new one. */
   onChanged: () => void;
 }) {
-  const [correcting, setCorrecting] = useState<{ id: string; said: string } | null>(null);
+  const [correcting, setCorrecting] = useState<Memory | null>(null);
   const [story, setStory] = useState<"idle" | "writing">("idle");
   const [problem, setProblem] = useState<string | null>(null);
 
@@ -48,16 +48,26 @@ export function BriefingView({
     setStory("idle");
   }
 
-  async function correct(text: string, key: string) {
+  /** The sentence here is new, so the reader has to see the memory behind it. */
+  async function open(memoryId: string) {
     try {
-      await correctMemory(correcting!.id, text, key);
+      setCorrecting(await get<Memory>(`/memories/${memoryId}`));
     } catch (error) {
       toast.error(messageOf(error));
-      return false;
+    }
+  }
+
+  async function correct(text: string, key: string) {
+    let made: string;
+    try {
+      made = await correctMemory(correcting!.id, text, key);
+    } catch (error) {
+      toast.error(messageOf(error));
+      return null;
     }
     toast("Mitro now uses your version");
     onChanged();
-    return true;
+    return made;
   }
 
   return (
@@ -91,11 +101,7 @@ export function BriefingView({
             >
               {part.text}
             </p>
-            <Proof
-              part={part}
-              bookId={briefing.book_id}
-              onCorrect={(id) => setCorrecting({ id, said: part.text })}
-            />
+            <Proof part={part} bookId={briefing.book_id} onCorrect={(id) => void open(id)} />
           </li>
         ))}
       </ul>
@@ -115,7 +121,7 @@ export function BriefingView({
       )}
       <CorrectMemory
         key={correcting?.id}
-        remembered={correcting?.said ?? null}
+        memory={correcting}
         onClose={() => setCorrecting(null)}
         onSave={correct}
       />

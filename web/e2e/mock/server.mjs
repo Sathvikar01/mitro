@@ -421,9 +421,10 @@ const API = {
       created_at: ago(0),
       words: body.text,
     };
+    const made = randomUUID();
     reader.memories.unshift({
       ...old,
-      id: randomUUID(),
+      id: made,
       text: body.text,
       status: "active",
       supersedes_id: id,
@@ -431,6 +432,7 @@ const API = {
       updated_at: ago(0),
       evidence: [corrected],
     });
+    return { id: made };
   },
   "POST /memories/:id/retraction": (reader, { id }) => {
     const memory = must(

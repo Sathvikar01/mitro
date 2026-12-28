@@ -214,11 +214,17 @@ export function MemoryCenter() {
 
       <CorrectMemory
         key={correcting?.id}
-        remembered={correcting?.text ?? null}
+        memory={correcting}
         onClose={() => setCorrecting(null)}
-        onSave={(text, key) =>
-          change(() => correctMemory(correcting!.id, text, key), "Mitro now uses your version")
-        }
+        onSave={async (text, key) => {
+          let made = "";
+          const saved = await change(async () => {
+            made = await correctMemory(correcting!.id, text, key);
+          }, "Mitro now uses your version");
+          if (!saved) return null;
+          window.location.replace(`#${made}`); // The new version opens, and comes into view.
+          return made;
+        }}
       />
       <ConfirmDelete
         open={deleting !== null}
@@ -361,6 +367,13 @@ function JournalPage({
             {memory.evidence.map((event) => (
               <Proof key={event.event_id} event={event} />
             ))}
+            {memory.supersedes_id && (
+              <li className="text-small">
+                <a href={`#${memory.supersedes_id}`} className="link">
+                  See the version before this one
+                </a>
+              </li>
+            )}
           </ul>
         </div>
       </div>

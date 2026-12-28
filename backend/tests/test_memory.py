@@ -738,6 +738,16 @@ def test_a_correction_replaces_the_memory_and_the_old_one_stays_away(
     assert texts(reader) == ["The lamp is a warning for me."]
 
 
+@pytest.mark.parametrize("words", ["दीया मेरे लिए एक वादा है।", "ದೀಪ ನನಗೆ ಒಂದು ಮಾತು."])
+def test_a_correction_keeps_the_script_of_the_reader(
+    reader: Reader, remembered: dict[str, Any], words: str
+) -> None:
+    made = correct(reader, remembered["id"], words).json()["id"]
+    (memory,) = memories(reader)
+    assert (memory["id"], memory["text"]) == (made, words)
+    assert (memory["supersedes_id"], memory["evidence"][0]["words"]) == (remembered["id"], words)
+
+
 def test_an_instruction_cannot_be_stored_as_a_correction(
     reader: Reader, remembered: dict[str, Any]
 ) -> None:
