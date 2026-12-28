@@ -19,9 +19,6 @@ import { messageOf, send } from "@/lib/api";
 import { placeIn, planText } from "@/lib/today";
 import type { Language, Reply } from "@/lib/types";
 
-/** The server cuts a longer question. The field stops typed words here, but not spoken ones. */
-const MAX_LENGTH = 600;
-
 /** One reply to the briefing: the time for today, a question, or a thought. It is not a chat. */
 export function ReplyToBriefing({
   bookId,
@@ -48,10 +45,6 @@ export function ReplyToBriefing({
     const words = text.trim();
     if (words.length < 2) {
       setProblem("Type or say something first.");
-      return;
-    }
-    if (words.length > MAX_LENGTH) {
-      setProblem(`This is longer than ${MAX_LENGTH} characters. Make it a little shorter.`);
       return;
     }
     if (last.current?.text !== words) last.current = { text: words, key: crypto.randomUUID() };
@@ -102,7 +95,7 @@ export function ReplyToBriefing({
                 ref={field}
                 value={text}
                 rows={3}
-                maxLength={MAX_LENGTH}
+                maxLength={600}
                 aria-describedby="reply-help"
                 placeholder="In Kannada, Hindi or English"
                 disabled={sending}
