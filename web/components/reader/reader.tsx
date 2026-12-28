@@ -59,16 +59,19 @@ const READ_LINE = 0.5; // The last passage that starts above this line is the cu
 export function Reader({
   book,
   at,
+  again,
   onReady,
 }: {
   book: BookWithChapters;
   at: number | null;
+  /** The reader starts a finished book from its first page. */
+  again: boolean;
   /** The first chapter, or the reason why it is not here, is on the page. */
   onReady: () => void;
 }) {
   const { sessionId, saving, place, moveTo } = useReading(book);
   const [target, setTarget] = useState<Target>({
-    seq: at ?? book.current_seq ?? 1,
+    seq: at ?? (again ? 1 : book.current_seq) ?? 1,
     flash: at !== null,
   });
   // The place to keep while the reader only looks at a quotation from a link.
@@ -142,6 +145,16 @@ export function Reader({
       });
     }
   }, [chapter, target]);
+
+  // A new start moves the place, and nothing else: the notes, the history and the end stay. Then the
+  // address is the one of the book, so that a reload does not start again.
+  const restart = useRef(again);
+  useEffect(() => {
+    if (!restart.current || !sessionId || !passages.length) return;
+    restart.current = false;
+    moveTo((here.current ?? passages[0]).id, "jump");
+    window.history.replaceState(null, "", window.location.pathname);
+  }, [sessionId, passages, moveTo]);
 
   // Save the place while the reader scrolls. Opening a page is not reading, so the scroll that
   // the app itself made does not count.

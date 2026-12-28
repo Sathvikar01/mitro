@@ -538,6 +538,29 @@ const groups = [
       await opened(page);
       await page.getByText("You have read the whole book.").waitFor();
     });
+    await step("a finished book starts again, or goes on where the reader was", async () => {
+      const again = page.getByRole("link", { name: "Read again from the start: A Long Walk" });
+      const back = page.getByRole("link", { name: "Go back to CHAPTER TWO: A Long Walk" });
+      await page.goto("/library");
+      await back.waitFor();
+      const restarted = saved(page);
+      await again.click();
+      await opened(page);
+      await page.getByRole("heading", { name: "CHAPTER ONE" }).waitFor();
+      const place = await (await restarted).json();
+      expect(place.current_seq === 1, "the place is not the first page");
+      expect(place.completed_at && place.furthest_seq > 150, "the end of the book is lost");
+      await page.waitForURL((url) => !url.search);
+      const jumped = saved(page);
+      await chapters(page, /CHAPTER TWO/);
+      await jumped;
+      await page.reload(); // This does not start the book a third time.
+      await page.getByText("Home.", { exact: true }).waitFor();
+      await page.goto("/library");
+      await back.click();
+      await opened(page);
+      await page.getByText("Home.", { exact: true }).waitFor();
+    });
   }),
   group("briefing", WIDE, async ({ page, step, problems }) => {
     const briefing = page.getByRole("region", { name: /^Your briefing/ });

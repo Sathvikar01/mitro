@@ -100,23 +100,36 @@ export function Library() {
 }
 
 function OnShelf({ book }: { book: Book }) {
-  const action = book.completed_at ? "Read again" : book.last_read_at ? "Continue" : "Start";
-  const place = book.completed_at
+  const finished = book.completed_at !== null;
+  const action = finished ? "Read again from the start" : book.last_read_at ? "Continue" : "Start";
+  const place = finished
     ? "Finished"
     : book.last_read_at
       ? `${percentRead(book.furthest_seq, book.passage_count)}% read, ${book.current_chapter_title}`
       : [book.author, `${book.chapter_count} chapters`].filter(Boolean).join(", ");
   return (
-    <Link
-      href={`/read/${book.id}`}
-      aria-label={`${action}: ${book.title}`}
-      className="opens block rounded-sm"
-    >
-      <Jacket book={book} />
-      <span lang={languageOf(book.title)} className="font-book mt-5 block text-lg leading-snug">
-        {book.title}
-      </span>
-      <span className="text-soft text-small mt-0.5 block">{place}</span>
-    </Link>
+    <>
+      <Link
+        href={`/read/${book.id}${finished ? "?from=start" : ""}`}
+        aria-label={`${action}: ${book.title}`}
+        className="opens block rounded-sm"
+      >
+        <Jacket book={book} />
+        <span lang={languageOf(book.title)} className="font-book mt-5 block text-lg leading-snug">
+          {book.title}
+        </span>
+        <span className="text-soft text-small mt-0.5 block">{place}</span>
+        {finished && <span className="text-small mt-1 block font-medium">{action}</span>}
+      </Link>
+      {finished && (book.current_seq ?? 1) > 1 && (
+        <Link
+          href={`/read/${book.id}`}
+          aria-label={`Go back to ${book.current_chapter_title}: ${book.title}`}
+          className="link text-small flex min-h-11 items-center"
+        >
+          Go back to {book.current_chapter_title}
+        </Link>
+      )}
+    </>
   );
 }
