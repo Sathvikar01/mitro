@@ -22,7 +22,16 @@ from fastapi.testclient import TestClient
 from psycopg.rows import dict_row
 from pydantic import SecretStr
 
-from mitro.ai.prompts import MEMORY_ANSWER_PROMPT, NOTE_CHECK_PROMPT, OWN_WORDS_PROMPT, load
+from mitro.ai.prompts import (
+    CLAIM_CHECK_PROMPT,
+    MEANING_CHECK_PROMPT,
+    MEMORY_ANSWER_PROMPT,
+    NOTE_CHECK_PROMPT,
+    OWN_WORDS_PROMPT,
+    REVIEW_PROMPT,
+    TAKE_BACK_PROMPT,
+    load,
+)
 from mitro.ai.sarvam import CallLog, SarvamClient
 from mitro.companion.telegram import Telegram
 from mitro.config import Settings
@@ -163,6 +172,15 @@ class FakeSarvam:
         self.check: str | httpx.Response | None = None
         # The reply of the router for questions about the reader. None: `mine`, YES to each note.
         self.own: str | httpx.Response | None = None
+        # The reply of the check of the sentences about a book. None: the passages show each one. A
+        # text: each sentence that has it is not shown.
+        self.claims: str | httpx.Response | None = None
+        # The reply of the check of new memories. None: each one says what the reader said, and an
+        # older one that a new version replaces does not.
+        self.back: str | None = None
+        self.meaning: str | httpx.Response | Callable[[str], str] | None = None
+        # The replies of the look back at older sessions, in order.
+        self.review: list[str | httpx.Response | Callable[[str], str]] = []
         self.fail: dict[str, httpx.Response | Exception] = {}
         self.transcript = "ಮೀರಾ ದೀಪವನ್ನು ಏಕೆ ತಂದಳು?"
         self.transcript_language = "kn-IN"
@@ -188,6 +206,24 @@ class FakeSarvam:
                 shown = re.findall(r'<note ref="(M\d+)"', body["messages"][1]["content"])
                 verdicts = "\n".join([MINE_REPLY, *(f"{ref} | a lamp | YES" for ref in shown)])
                 reply = verdicts if self.own is None else self.own
+            elif _is(body, CLAIM_CHECK_PROMPT):
+                parts = r'<sentence ref="(S\d+)">(.*?)</sentence>'
+                found = re.findall(parts, body["messages"][1]["content"], re.DOTALL)
+                hidden = self.claims if isinstance(self.claims, str) else None
+                verdicts = "\n".join(
+                    f"{ref} | a | b | {'NO' if hidden and hidden in text else 'TEXT'}"
+                    for ref, text in found
+                )
+                reply = self.claims if isinstance(self.claims, httpx.Response) else verdicts
+            elif _is(body, TAKE_BACK_PROMPT):
+                shown = re.findall(r'<item ref="(D\d+)">', body["messages"][1]["content"])
+                verdicts = "\n".join(f"{ref} | a | a | b | BACK" for ref in shown)
+                reply = verdicts if self.back is None else self.back
+            elif _is(body, MEANING_CHECK_PROMPT):
+                verdicts = _fair(body["messages"][1]["content"])
+                reply = verdicts if self.meaning is None else self.meaning
+            elif _is(body, REVIEW_PROMPT):
+                reply = self.review.pop(0)
             else:
                 reply = self.chat.pop(0)
             if isinstance(reply, httpx.Response):
@@ -225,7 +261,14 @@ class FakeSarvam:
     @property
     def prompts(self) -> list[str]:
         calls = self.calls("/v2/chat/completions")
-        others = (NOTE_CHECK_PROMPT, OWN_WORDS_PROMPT)
+        others = (
+            NOTE_CHECK_PROMPT,
+            OWN_WORDS_PROMPT,
+            MEANING_CHECK_PROMPT,
+            TAKE_BACK_PROMPT,
+            REVIEW_PROMPT,
+            CLAIM_CHECK_PROMPT,
+        )
         return [c["messages"][1]["content"] for c in calls if not any(_is(c, p) for p in others)]
 
     @property
@@ -234,9 +277,35 @@ class FakeSarvam:
         return [c["messages"][1]["content"] for c in calls if _is(c, NOTE_CHECK_PROMPT)]
 
     @property
+    def proofs(self) -> list[str]:
+        calls = self.calls("/v2/chat/completions")
+        return [c["messages"][1]["content"] for c in calls if _is(c, CLAIM_CHECK_PROMPT)]
+
+    @property
+    def meanings(self) -> list[str]:
+        calls = self.calls("/v2/chat/completions")
+        return [c["messages"][1]["content"] for c in calls if _is(c, MEANING_CHECK_PROMPT)]
+
+    @property
+    def reviews(self) -> list[str]:
+        calls = self.calls("/v2/chat/completions")
+        return [c["messages"][1]["content"] for c in calls if _is(c, REVIEW_PROMPT)]
+
+    @property
     def routed(self) -> list[str]:
         calls = self.calls("/v2/chat/completions")
         return [c["messages"][1]["content"] for c in calls if _is(c, OWN_WORDS_PROMPT)]
+
+
+def _fair(items: str) -> str:
+    older = {text.lower() for text in re.findall(r"<before>(.*?)</before>", items)}
+    lines = []
+    for ref, item in re.findall(r'<item ref="(D\d+)">(.*?)</item>', items, re.DOTALL):
+        said = re.search(r"<sentence>The reader (?:means: )?(.*?)</sentence>", item)
+        assert said is not None
+        replaced = "<before>" not in item and said[1].lower() in older
+        lines.append(f"{ref} | a | a | b | {'CHANGED' if replaced else 'FAIR'}")
+    return "\n".join(lines)
 
 
 def _is(body: dict[str, Any], prompt: str) -> bool:

@@ -105,6 +105,9 @@ Test accounts have the mark `is_synthetic`, and the checks delete them.
 
 `MEMORY_ENABLED=false` turns the memory off in answers.
 
+`MEMORY_REVIEW_ENABLED=true` starts paid work: when a reader comes back, one call compares the memories
+of earlier sessions. It is off by default. It only stores suggestions, and no page shows them yet.
+
 ## Change something
 
 1. Make a branch from `main`.

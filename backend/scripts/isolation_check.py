@@ -30,6 +30,9 @@ MEMORY_TABLES = (
     "memory_runs",
     "memory_checkpoints",
     "memory_proposals",
+    "memory_reviews",
+    "memory_suggestions",
+    "memory_suggestion_sources",
 )
 
 

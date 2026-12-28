@@ -37,6 +37,9 @@ class Settings(BaseSettings):
     demo_reserve_inr: float = Field(default=0, ge=0)
     # Off: nothing new is remembered, and answers do not use memories. The Memory page still works.
     memory_enabled: bool = True
+    # On: when a reader comes back, a paid call compares the memories of earlier sessions. It only
+    # writes suggestions, and no page shows them yet.
+    memory_review_enabled: bool = False
 
     app_url: str = "https://mitro-reads.vercel.app"
     # Work without a signed-in reader. Each part stays off while its secret is empty.

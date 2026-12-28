@@ -205,6 +205,7 @@ async def delete_history(conn: Connection, reader_id: UUID, book_id: UUID | None
         "chapter_recaps",
         "briefing_hides",
         "reading_plans",
+        "memory_reviews",
     ):
         await conn.execute(
             f"delete from {table} where reader_id = %s and (%s::uuid is null or book_id = %s)",

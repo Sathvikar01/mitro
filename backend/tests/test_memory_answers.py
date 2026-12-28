@@ -644,7 +644,7 @@ def test_only_a_chosen_note_costs_a_second_call(
     sarvam.requests.clear()
     sarvam.chat = [DARK]
     assert ask(reader, book)["memories"] == []
-    assert len(sarvam.calls("/v2/chat/completions")) == 1
+    assert len(sarvam.prompts) == 1
 
 
 def test_a_slow_check_does_not_hold_back_the_answer(

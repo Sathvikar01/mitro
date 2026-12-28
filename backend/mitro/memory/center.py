@@ -19,6 +19,7 @@ from mitro.memory.recall import (
     one_memory,
     versions_of,
 )
+from mitro.memory.review import review
 
 __all__ = [
     "Part",
@@ -27,6 +28,7 @@ __all__ = [
     "correct",
     "keep",
     "list_memories",
+    "look_back",
     "one_memory",
     "versions_of",
 ]
@@ -44,6 +46,14 @@ async def catch_up(db: Database, sarvam: SarvamClient, reader_id: UUID) -> Resul
         # The type only: a database error can repeat the words of the reader.
         logger.error("memory run stopped: %s", type(error).__name__)
         return Result("failed")
+
+
+async def look_back(db: Database, sarvam: SarvamClient, reader_id: UUID) -> None:
+    """Review the memories of earlier sessions. It runs after the reply, so nobody waits for it."""
+    try:
+        await review(db, sarvam, reader_id)
+    except Exception as error:
+        logger.error("memory review stopped: %s", type(error).__name__)
 
 
 async def correct(

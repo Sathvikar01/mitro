@@ -4,7 +4,8 @@
 
 - **Spoilers are possible.** The checks make them rare, see
   [Architecture](architecture.md#the-spoiler-boundary). The model knows famous books from its
-  training. A spoiler without a new name passes. For an answer that is not in English, the name check
+  training. A second call checks each sentence beside the passages. In 40 sealed cases, three runs each, it let 15 of
+  81 sentences without proof through, and it refused 8 of 291 good ones. For an answer that is not in English, the name check
   depends on the list of names that the model gives.
 - The reading limit is the furthest passage that was on the screen. The app cannot know that the
   reader read each line.
@@ -41,7 +42,10 @@ Telugu, Tamil, Malayalam, Marathi, Bengali, Gujarati, Punjabi and Odia are new s
 
 - Not everything is remembered: 165 of 170 expected facts in the sealed set of phase 6.1.1, 130 of 142 in the older one.
 - A memory can be wrong although its evidence is real. In phase 6.1.1 an AI judge found 9 of 169 sentences unsupported and 13 that say too
-  much. The Memory page shows the evidence and has a correction.
+  much. The Memory page shows the evidence and has a correction. Since then a second call compares each new
+  sentence with the words of the reader. In 60 sealed cases, three runs each, it let 13 of 96 wrong sentences in and
+  refused 22 of 84 fair ones. The cases are hard on purpose. It misses irony most. A refused sentence is lost for the
+  Journal, but the words stay in History and answer "what did I say".
 - **A stored memory is often not used**: a useful note was shown for 104 of 187 questions. A wrong one was shown for
   4 of 117 questions where none belongs. See the [phase 6.1.1 report](phase-6-1-1-report.md#targets).
 - When a note fits, one small chat call checks it. That is about 0.4 calls more for each question. They count for the limits of 30 calls a
@@ -63,6 +67,9 @@ Telugu, Tamil, Malayalam, Marathi, Bengali, Gujarati, Punjabi and Odia are new s
 - Memory reads only finished sessions. A thought from this session is used in the next one.
 - Until then, an older memory rests when a new statement shares its words. The two can agree. A statement that
   says the opposite in quite other words, or in another language, is not seen before the next run.
+- The look back at earlier sessions is off, and nobody sees its suggestions yet. It was measured with 20 invented cases by one
+  AI author, not with real readers. It compares a new memory only with the 3 closest ones. It runs after the reply, and it is not
+  proved that Vercel lets this work end each time: a run that is cut off is tried again later, and its call may be paid twice.
 - The patterns against judgements and orders are lists in English, Kannada and Hindi. New wordings can
   pass, and so can all wordings in the other languages.
 - Sarvam limits chat calls to about 60 a minute for the whole project. That is about 40 questions. Above this, consolidation
@@ -90,7 +97,8 @@ Telugu, Tamil, Malayalam, Marathi, Bengali, Gujarati, Punjabi and Odia are new s
   (away, week, end of a chapter, old highlight, finished book) exist only in Telegram.
 - **The story so far (`recap_v1.md`) has not run against a live model.** Its checks are tested with
   written replies. How good, how long and how expensive the texts are is not measured. A book with many
-  chapters needs several requests, and each part that is written costs one or two calls.
+  chapters needs several requests, and each part that is written costs two to four calls.
+  A part that the end of the request stops does not count as a failed try, so only the daily limits stop it.
 - The sentences of the messages, buttons and commands had no check by a native speaker in any Indian language.
 - "Not today", "pause for a week" and similar wishes are fixed patterns. A wording that they do not know
   is kept as a thought about the book. The reader can delete it on the History page.

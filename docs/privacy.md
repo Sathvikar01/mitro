@@ -14,6 +14,8 @@ What the app keeps about a reader, who can see it, and what a deletion does.
 | Telegram link | The number of the chat, and the book that the reader chose for it. Mitro uses it only after the reader confirms | The app |
 | `deliveries` | Day, state, time and kind of each message, and the id of the book or highlight that it was about. No text | The app |
 | `memory_runs`, `memory_proposals` | Counts, times and reason codes. No text of the reader | The reader |
+| `memory_reviews` | Which memories a look back has read, for each book: ids, counts, times, codes. No text of the reader | The reader |
+| `memory_suggestions` | A short sentence of the model about two or more memories, with the ids of the memories and the events. It can repeat the reader's words. No page shows it yet | The reader |
 | `model_calls` | Service, tokens, time, cost. No text of the reader | The reader |
 | Server logs | Codes and ids. No question, note or memory | The team |
 
@@ -22,7 +24,7 @@ Recordings are not stored.
 
 Sarvam receives the question, the passages, and the wishes of the reader. To choose a note, it receives
 the six memories that are closest to the question, with the words of the reader and of the book behind
-them. When the reader asks for their own words, a small call receives at most 8 of their earlier questions, notes, reflections and marked lines from this book. When there are more, their text also goes to the embedding model. For consolidation it receives the reader's own words of finished sessions. For a briefing it receives the passages
+them. When the reader asks for their own words, a small call receives at most 8 of their earlier questions, notes, reflections and marked lines from this book. When there are more, their text also goes to the embedding model. For consolidation it receives the reader's own words of finished sessions. When the owner turns on the look back at earlier sessions, it receives new memories, the ones closest to them and the reader's own words behind them. For a briefing it receives the passages
 near the reader's place. It reads the finished text aloud, and this text can hold one sentence of the
 reader. For the story so far it receives the passages that the reader has read, and nothing about the reader. For a link between books it receives passages that the reader has read in both books.
 
@@ -46,12 +48,12 @@ Telegram is off until the owner sets a bot token, and off for each reader until 
 | Action | Effect |
 | --- | --- |
 | Correct | The reader's version takes its place. The old version is closed and not used again |
-| Stop using | The memory stays on the page under "Set aside". Old events cannot bring it back |
+| Stop using | The memory stays on the page under "Set aside". Old events cannot bring it back. A suggestion about it does not count while it is set aside |
 | Save a copy | A zip file goes to the reader's own device. Mitro keeps no copy of it. A page that the reader deletes later stays in files that they saved before |
-| Delete | The memory, the version that Mitro put in its place a moment before, its earlier versions, the corrections with their words, and the notes in earlier answers that used it are deleted |
-| Delete the evidence in History | Each memory that depends on this event is deleted too |
+| Delete | The memory, the version that Mitro put in its place a moment before, its earlier versions, the corrections with their words, the notes in earlier answers that used it, and each suggestion about it are deleted |
+| Delete the evidence in History | Each memory that depends on this event is deleted too, and each suggestion that read its words |
 | Delete a memory with a removed connection | The note of the connection is deleted. The decision to remove it stays, without words of the reader |
-| Delete the history | Each memory that depends on it is deleted too. So are the story so far, the book of the chat, and what the sent messages were about |
+| Delete the history | Each memory that depends on it is deleted too. So are the suggestions, the story so far, the book of the chat, and what the sent messages were about |
 | Delete the account (by the team) | Every row is deleted |
 
 After "Delete", the reflections and questions that the memory came from stay in History, because

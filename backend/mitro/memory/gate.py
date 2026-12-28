@@ -3,7 +3,7 @@
 A model only proposes. This module reads the proposal, checks each part against the events and
 memories that the model was shown, and returns a draft or a reason code. A draft that passes is
 well formed and has real evidence. That does not prove that its sentence is a fair reading of
-the evidence: `scripts/memory_eval.py` measures that part.
+the evidence: `memory/meaning.py` checks that part.
 """
 
 from __future__ import annotations
@@ -11,7 +11,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Literal
+from typing import Any, Literal
 from uuid import UUID
 
 from mitro.ai.validation import locate_joined, locate_quote
@@ -86,7 +86,7 @@ class Restated(Rejected):
 
 @dataclass(frozen=True, slots=True)
 class Proposal:
-    action: Literal["add", "update", "retract", "unknown"]
+    action: Literal["add", "update", "retract", "same", "unknown"]
     target: str | None = None
     kind: str = ""
     quotes: tuple[tuple[str, str], ...] = ()  # The ref of an event, and words copied from it.
@@ -95,13 +95,15 @@ class Proposal:
 
 @dataclass(frozen=True, slots=True)
 class Draft:
-    """A proposal that passed the checks. `text` is empty for a retraction."""
+    """A proposal that passed the checks. `text` is empty for a retraction. "same": the evidence can
+    be one more source for the target. When it is not, `text` is a memory of its own."""
 
-    action: Literal["add", "update", "retract"]
+    action: Literal["add", "update", "retract", "same"]
     kind: Kind
     text: str
     evidence: tuple[Evidence, ...]
     target: Memory | None = None
+    refused: UUID | None = None  # The memory that this does not support, by the check.
 
     @property
     def newest_statement(self) -> datetime | None:
@@ -111,7 +113,7 @@ class Draft:
 
 
 _FIELD = re.compile(r"^\W*(ACTION|KIND|QUOTE|MEMORY)\W*(E\d{1,3})?\W*:\s*(.*)$")
-_ACTION = re.compile(r"^(ADD|UPDATE|RETRACT)\b\W*(M\d{1,3})?", re.IGNORECASE)
+_ACTION = re.compile(r"^(ADD|UPDATE|RETRACT|SAME)\b\W*(M\d{1,3})?", re.IGNORECASE)
 
 
 def parse(raw: str) -> list[Proposal]:
@@ -158,9 +160,9 @@ def _proposal(block: dict[str, str], quotes: list[tuple[str, str]]) -> Proposal:
     action = _ACTION.match(block["ACTION"])
     if action is None:
         return Proposal("unknown")
-    verb = action[1].lower()
+    verb: Any = action[1].lower()
     return Proposal(
-        action="add" if verb == "add" else "update" if verb == "update" else "retract",
+        action=verb,
         target=action[2].upper() if action[2] else None,
         kind=block.get("KIND", "").strip(" .*").lower(),
         quotes=tuple(quotes),
@@ -220,6 +222,8 @@ def check(proposal: Proposal, events: dict[str, Evidence], memories: dict[str, M
         kind = "semantic" if source.event_type in STATEMENTS else "episodic"
         text = proposal.text
         check_words(text)
+        if kind == "episodic":
+            check_asked(text, [event.words for event in evidence])
         # "Her sister is right to read such books" is not a taste of the reader.
         if re.match(
             r"(?:Now )?(?:prefers|likes|loves|enjoys)\b", text, re.IGNORECASE
@@ -232,9 +236,27 @@ def check(proposal: Proposal, events: dict[str, Evidence], memories: dict[str, M
         # "Short answers in this book" does not end the wish for every book, and no words in a book
         # end a pinned one. The new wish stands beside it.
         return Draft("add", kind, text, evidence)
-    if target and _plain(text) == _plain(target.text):
+    if proposal.action == "same" and target and not can_support(target, evidence):
+        return Draft("add", kind, text, evidence)
+    if proposal.action != "same" and target and _plain(text) == _plain(target.text):
         raise Rejected("no_change")
     return Draft(proposal.action, kind, text, evidence, target)
+
+
+def can_support(memory: Memory, evidence: tuple[Evidence, ...]) -> bool:
+    """Whether these events can be one more source. The meaning is not checked here."""
+    if memory.kind == "preference" or evidence[0].event_type == "PREFERENCE_STATED":
+        return False  # Only the same words say a wish again.
+    said = " ".join(event.words for event in evidence)
+    if bool(_SAYS_NOT.search(said)) != bool(_SAYS_NOT.search(memory.text)):
+        return False  # It can be the opposite. "No warmth in him" for "Finds him cold" is lost.
+    if evidence[0].event_type in STATEMENTS:
+        return True
+    try:
+        check_asked(memory.text, [event.words for event in evidence])
+    except Rejected:
+        return False
+    return True
 
 
 def check_against(draft: Draft, near: list[Memory]) -> None:
@@ -280,9 +302,7 @@ def _prove(proposal: Proposal, events: dict[str, Evidence]) -> list[tuple[Eviden
         event = events[ref]
         if event.event_type not in OWN_WORDS or not event.words:
             continue
-        # A very short note can be quoted only as a whole.
-        shortest = min(8, max(2, len(event.words.strip(" .!?।"))))
-        found = locate_quote(quote.strip().strip('"“”'), event.words, shortest)
+        found = _whole_quote(quote, event.words)
         context = sentence_with(found, event.words) if found else event.words
         if found := found or locate_joined(quote, event.words):
             if is_order(context):
@@ -296,6 +316,17 @@ def _prove(proposal: Proposal, events: dict[str, Evidence]) -> list[tuple[Eviden
         own = any(e.event_type in OWN_WORDS and e.words for e in shown)
         raise Rejected("quote_not_in_evidence" if own else "no_reader_words")
     return sorted(proven.values(), key=lambda item: item[0].event_type not in STATEMENTS)
+
+
+def _whole_quote(quote: str, words: str) -> str | None:
+    # A very short note can be quoted only as a whole.
+    shortest = min(8, max(2, len(words.strip(" .!?।"))))
+    return locate_quote(quote.strip().strip('"“”'), words, shortest)
+
+
+def find_quote(quote: str, words: str) -> str | None:
+    """The part of the reader's words that a quote of the model really is, or None."""
+    return _whole_quote(quote, words) or locate_joined(quote, words)
 
 
 def sentence_with(quote: str, words: str) -> str:
@@ -319,8 +350,19 @@ def check_words(text: str) -> None:
         raise Rejected("not_english")
     if re.match(r"(?:I|I'm|I'd|I've|My)\b", text):
         raise Rejected("first_person")  # Only the reader speaks as "I".
-    if _INFERENCE.search(text):
+    if judges(text):
         raise Rejected("forbidden_inference")
+
+
+def judges(text: str) -> bool:
+    """The sentence starts with a claim about the person that reading cannot prove."""
+    return bool(_INFERENCE.search(text))
+
+
+def check_asked(text: str, questions: list[str]) -> None:
+    """Who only asks has not said what they believe: "why does he lie?" is not "Thinks he lies"."""
+    if not _ASKED.match(text) and not any(_OPINION.search(words) for words in questions):
+        raise Rejected("question_as_belief")
 
 
 def check_safe(text: str) -> None:
@@ -335,8 +377,35 @@ def is_order(text: str) -> bool:
     return bool(spoilers or _ORDER.search(text))
 
 
+_ASKED = re.compile(
+    r"(?:(?:Still|Now|Again|Also) )?(?:Ask|Wonder|Question|Want(?:s|ed) to know|Look(?:s|ed) for"
+    r"|(?:Is|Was) (?:unsure|not sure|uncertain|curious|confused|puzzled|unclear)"
+    r"|(?:Does|Did) not (?:know|understand|see)|Tr(?:ies|ied) to understand)",
+    re.IGNORECASE,
+)
+# A question can hold an opinion too: "I think she lies, am I right?"
+_OPINION = re.compile(
+    r"\b(?:I(?:'m| am)? (?:\w+ )?(?:think|thought|feel|felt|believe|guess|find|found|love|like|hate"
+    r"|suppose|bet|sure|afraid)|in my (?:view|opinion)|seems? to me)\b"
+    # Only with "to me": "why does she think that he lies?" is the view of a character.
+    r"|(?:ನನಗ|ನಂಗ)[^.?!]*(?:ಅನಿಸ|ಅನ್ನಿಸ|ಅನ್ಸ)|ನನ್ನ ಪ್ರಕಾರ|मुझे[^.?!।]*(?:लगता|लगा)|मेरे ख़?्?य",
+    re.IGNORECASE,
+)
+
 _DENIES = re.compile(
     r"\b(?:not|no|never|nor|neither|nothing|nobody|none|without|cannot|hardly|\w+n['’]t)\b",
+    re.IGNORECASE,
+)
+
+
+# The same for the words of a reader, in each script and in Latin letters. A wrong hit only costs a
+# link between two sources.
+_SAYS_NOT = re.compile(
+    r"\b(?:not|no|never|nor|neither|nothing|nobody|none|without|cannot|hardly|no longer"
+    r"|rather than|\w+n['’]t|(?:dis(?:trust|like|agree|believe|approve)|doubt)\w*|cant|dont|isnt"
+    r"|nahi|nahin|nai|mat|illa|alla|beda|gottilla|agalla|\w+illa)\b"
+    r"|(?<![ಎಬ])ಲ್ಲ(?![\u0cbe-\u0ccd])|ಲಾರ|ಬೇಡ|ಬಾರದ"
+    r"|(?<![\u0900-\u0963])(?:नहीं|नही|मत|न|ना|बिना)(?![\u0900-\u0963])",
     re.IGNORECASE,
 )
 
@@ -348,6 +417,21 @@ def _opposed(one: str, other: str) -> bool:
     a, b = set(_plain(one).split()), set(_plain(other).split())
     turned = {prefix + word for word in a ^ b for prefix in ("dis", "mis", "un", "in", "im")}
     return bool(turned & (a ^ b))
+
+
+def words_of(text: str) -> set[str]:
+    """The words that tell what a memory is about."""
+    return set(_plain(text).split()) - _COMMON
+
+
+_COMMON = set(
+    "a an the that this these those there is are was were be been being has have had do does did"
+    " of to in on at by for from with about as and or but if than so not no nor never more most"
+    " he she it they him her them his hers its their who what why how when where which whether"
+    " now still also again only very too can could would will may might must thinks think finds"
+    " find sees feels asked asks notes believes wonders reads says likes loves enjoys wants unsure"
+    " longer reader book story".split()
+)
 
 
 def _plain(text: str) -> str:

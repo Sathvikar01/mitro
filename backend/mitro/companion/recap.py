@@ -17,12 +17,14 @@ from uuid import UUID
 
 from psycopg.types.json import Jsonb
 
+from mitro.ai import claims
 from mitro.ai.limits import enforce_limits
 from mitro.ai.prompts import RECAP_PROMPT, recap_system_prompt
 from mitro.ai.retrieval import Passage
 from mitro.ai.sarvam import (
     CHAT_INPUT_PER_TOKEN,
     CHAT_OUTPUT_PER_TOKEN,
+    MIN_SECONDS,
     CallLog,
     SarvamClient,
     SarvamError,
@@ -220,9 +222,10 @@ async def _claim(
     claims: list[_Claim] = []
     for part in parts:
         log = CallLog(ends_at=ends_at)
-        # Two tries, with about three characters for a token. The real cost is about a third.
+        # Two tries and their two checks, with about three characters for a token. The real cost is
+        # about a third.
         tokens_in, tokens_out = part.chars / 3 + 1200, MAX_OUTPUT_TOKENS
-        hold = 2 * (tokens_in * CHAT_INPUT_PER_TOKEN + tokens_out * CHAT_OUTPUT_PER_TOKEN)
+        hold = 4 * (tokens_in * CHAT_INPUT_PER_TOKEN + tokens_out * CHAT_OUTPUT_PER_TOKEN)
         try:
             async with db.reader_tx(work.reader) as conn:
                 row = await (
@@ -264,10 +267,11 @@ async def _write_part(
             content = await _write(db, sarvam, log, work, part)
     finally:
         async with db.reader_tx(work.reader) as conn:
-            called = bool(log.rows)
+            # A part that the end of the request stopped, before or in its turn, is no failed try.
+            tried = bool(log.rows) and log.seconds_left() >= MIN_SECONDS
             await log.save(conn, work.reader)
             mine = (*work.key(part), claimed_at)
-            if called:
+            if content or tried:
                 await conn.execute(
                     f"update chapter_recaps set state = %s, content = %s where {_KEY}"
                     " and state = 'writing' and claimed_at = %s",
@@ -277,7 +281,7 @@ async def _write_part(
                         *mine,
                     ),
                 )
-            else:  # The time of the request was over before its turn. That is not a failed try.
+            else:
                 await conn.execute(
                     f"delete from chapter_recaps where {_KEY} and state = 'writing'"
                     " and claimed_at = %s",
@@ -309,14 +313,19 @@ async def _write(
             )
         except SarvamError:
             return None
+        row = log.rows[-1]
         try:
             text, names, content = check_recap(raw, passages, work.language)
             await refuse_unread_names(
                 db, work.reader, work.book, part.last, work.language, passages, [text], names
             )
+            sources = [p.content for p in passages]
+            await claims.refuse_unproven(sarvam, log, "", text, sources)
             return content
+        except SarvamError:
+            return None  # Without its check, the part is not shown.
         except InvalidAnswer as problem:
-            log.rows[-1].update(status="invalid_output", error_code="invalid_recap")
+            row.update(status="invalid_output", error_code="invalid_recap")
             messages += [
                 {"role": "assistant", "content": raw[:2500] or "(empty)"},
                 {

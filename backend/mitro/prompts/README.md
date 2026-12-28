@@ -7,8 +7,13 @@
 | `answer_v4.md` | Replaces `answer_v2.md` since phase 2.1. The model never writes about the reader. | the same |
 | `dream_v1.md` | Propose memories after a session | the same |
 | `dream_v2.md` | Replaces `dream_v1.md` since phase 2.1 | the same |
+| `dream_v3.md` | Replaces `dream_v2.md`. A repeated thought names its memory and becomes one more source | the same |
 | `answer_v5.md` | Replaces `answer_v4.md` since phase 6.1.1. It answers from the passages first, and then says for each note whether it belongs to the question | the same |
 | `note_check_v1.md` | A second look at the notes that `answer_v5.md` chose | the same |
+| `claim_check_v1.md` | Is each sentence of an answer, a briefing or a recap shown by the passages? | the same |
+| `meaning_check_v1.md` | Compare each new memory with the whole words of the reader before it is saved | the same |
+| `take_back_check_v1.md` | Does the reader take this memory back, before a run takes it away? | the same |
+| `review_v1.md` | Suggest which memories of earlier sessions repeat, duplicate or contradict each other. Off by default | the same |
 | `brief_v1.md` | The scene and the question of a briefing | the same |
 | `recap_v1.md` | The story so far: one part of the book that the reader has read | the same |
 | `connect_v1.md` | Until phase 6.4: suggest one link between two books | the same |
@@ -37,4 +42,4 @@ experiment that was never released. `answer_v4.md` and `dream_v2.md` were tuned 
 and `dev.json`. `brief_v1.md`, `connect_v1.md` and `link_check_v1.md` were tuned only on
 `evals/companion`. `theme_check_v1.md` and `recap_v1.md` have not run against a live model yet. `answer_v5.md` and `note_check_v1.md` were tuned only on
 the development sets of `evals/memory/phase-6-1` and `evals/memory/phase-6-1-1`. `pick_v1.md` and `fits_v1.md` of phase
-6.1 were replaced before a release and are in the Git history. See `docs/experiments.md`.
+6.1 were replaced before a release and are in the Git history. `review_v1.md` was tuned only on `evals/checks/review_dev.json`. See `docs/experiments.md`.

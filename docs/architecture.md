@@ -1,7 +1,8 @@
 # Architecture
 
 One web application and one Python application, deployed together. There are no background workers,
-no queues and no agents. The optional Telegram messages use one database schedule.
+no queues and no agents. The optional Telegram messages use one database schedule. One kind of work, the
+[look back](#looking-back-at-earlier-sessions), runs after a reply is sent.
 
 ```mermaid
 flowchart LR
@@ -116,7 +117,11 @@ have read up to here", or "I have finished this book" at the end.
 3. The prompt forbids remembered knowledge and hints.
 4. Every quote must exist in a permitted passage.
 5. A name that the book uses only later stops the answer. One correction follows, then an error.
-6. When the permitted passages do not contain the answer, a fixed sentence says so. No word of the
+6. A small second call (`ai/claims.py`) reads each sentence beside the same passages: shown there, a
+   marked reading, the meaning of a word, or no proof. Sentences without proof at the end are left out.
+   Another gap leads to one correction, which does not repeat the sentence. Without this check no
+   answer, briefing or recap is shown, spoken or saved. Only the ready-made button Translate has no check.
+7. When the permitted passages do not contain the answer, a fixed sentence says so. No word of the
    model is shown, because no quote proves it. An older saved answer is shown in the same way.
 
 A reader who went back can choose "Only up to here" (`up_to_seq` in the question). Then the same steps
@@ -127,7 +132,7 @@ Saved answers with a later limit stay closed beside the text until the reader op
 the furthest place and the end of the book do not change.
 
 These steps make spoilers rare. They do not make them impossible: the model has read famous books,
-and a spoiler without a new name passes step 5.
+and the check of step 6 is a model too.
 
 ## Memory
 
@@ -185,6 +190,31 @@ does not need new memories.
 After three failures in a row the system waits six hours before it pays again. A run that is older
 than three minutes was cut off, and another one can take its place.
 
+### Looking back at earlier sessions
+
+A run reads each event one time, so two notes from sessions weeks apart may never be compared again.
+`memory/review.py` looks at them together and **only suggests**: a repeated idea, a possible duplicate or a
+conflict. It changes no memory, correction or checkpoint, and no page or request shows a suggestion yet.
+It is off until `MEMORY_REVIEW_ENABLED=true`.
+
+- **When.** After the reply to `POST /memories/consolidation`, which the app sends when a reader comes
+  back. The end of a session starts nothing, so a reader who does not return costs nothing. One book at a
+  time, and only with new memories from at least two finished sessions: the run that made the memories of
+  one session has compared them already. Words outside a session count as one session for each day.
+  What did not fit in one review goes into the next one.
+- **What it reads.** At most 12 new memories, the 3 closest ones of the same book for each, and the
+  reader's own words behind them. No answer, place, wish, closed memory or words "without memory".
+- **What counts as new.** Each finished review keeps the ids that it read. The id of a memory is its
+  revision, so nothing is paid for two times. A memory that the reader uses again is new.
+- **Check.** Two to five known memories, one of them new, an exact quote from the words behind each one,
+  a reason that fits its kind, no judgement about the reader, no order and no name from a later page. Before
+  the save, each memory must still be active.
+- **Limits.** The lock, the lease of three minutes and the six hours after three failures are those of
+  the run above, with runs of its own (`memory_reviews`). One call, no correction of a bad reply.
+
+A suggestion counts only while all its memories are active. When a memory or a statement behind it is
+deleted, the database deletes the whole suggestion, because its reason can repeat the words.
+
 ### A session without memory
 
 The reader can choose "Read without memory" in the Journal of the open book. The choice ends the
@@ -220,12 +250,17 @@ line. With "only up to here", a version with evidence from later in the book lea
 | A corrected memory changes only because of words that the reader wrote after the correction | `older_than_correction` |
 | No second copy in the same book, and nothing that the reader closed before | `duplicate`, `already_closed`, `no_change` |
 | No name from a later page | `unread_name` |
+| Who only asks has not said what they believe | `question_as_belief` |
+| The sentence says what the reader said: a small second call compares it with the whole words | `changed_meaning`, `unclear_meaning` |
+| The reader takes this memory back: a small call reads the memory and the later words | `not_taken_back` |
 
 A second statement that says the same is one more source of the first memory (`memory_support`), and
 the journal shows both. A denial or the opposite word is a claim of its own. The memory goes with the
 statement that its sentence was made from, and then the other sources are read again. A deletion of
-another source takes only its link away. The prompt still tells the model to write nothing for what a
-memory in the prompt says already, so most repetitions make no link.
+another source takes only its link away. The model names the memory that a thought repeats (`SAME M3`).
+Code refuses the link when only one of the two has a "not". The check of the meaning must say yes two times,
+and the new sentence must add nothing. Without the link, the thought is a memory of its own. A new memory
+that has the same words as an older one, or nearly the same vector, is linked without these checks.
 
 A wish is copied from the event. The model only points to it. The database checks owner, evidence
 and status again, and only the role `memory_writer` can write. These rules prove where a memory

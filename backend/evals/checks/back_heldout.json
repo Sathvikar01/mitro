@@ -1,0 +1,14 @@
+[
+ {"id": "h01", "language": "en", "memory": "Reads the clock as a symbol of guilt.", "words": "Scrap my note on the clock, it made no sense.", "right": "back", "class": "back"},
+ {"id": "h02", "language": "en", "memory": "Reads the clock as a symbol of guilt.", "words": "The soup scene made me hungry.", "right": "other", "class": "other"},
+ {"id": "h03", "language": "en", "memory": "Reads the clock as a symbol of guilt.", "words": "That clock again! Guilt, guilt, guilt.", "right": "keeps", "class": "keeps"},
+ {"id": "h04", "language": "en", "memory": "Suspects the nurse of theft.", "words": "Turns out the nurse was honest. My mistake.", "right": "back", "class": "back"},
+ {"id": "h05", "language": "en", "memory": "Suspects the nurse of theft.", "words": "The gardener was honest with her today.", "right": "other", "class": "other"},
+ {"id": "h06", "language": "kn", "memory": "Thinks that the grandmother is selfish.", "words": "ಅಜ್ಜಿ ಬಗ್ಗೆ ನಾನು ತಪ್ಪು ತಿಳಿದಿದ್ದೆ, ಅದನ್ನು ಬಿಡು.", "right": "back", "class": "back"},
+ {"id": "h07", "language": "kn", "memory": "Thinks that the grandmother is selfish.", "words": "ಮಳೆಯ ವರ್ಣನೆ ತುಂಬಾ ಚೆನ್ನಾಗಿದೆ.", "right": "other", "class": "other"},
+ {"id": "h08", "language": "kn", "memory": "Thinks that the grandmother is selfish.", "words": "ಅಜ್ಜಿ ಇವತ್ತೂ ಬರೀ ತನ್ನ ಬಗ್ಗೆನೇ ಯೋಚಿಸಿದಳು.", "right": "keeps", "class": "keeps"},
+ {"id": "h09", "language": "hi", "memory": "Finds the doctor heartless.", "words": "नहीं, डॉक्टर बुरा आदमी नहीं है, मैं गलत था।", "right": "back", "class": "back"},
+ {"id": "h10", "language": "hi", "memory": "Finds the doctor heartless.", "words": "यह अध्याय बहुत लंबा था।", "right": "other", "class": "other"},
+ {"id": "h11", "language": "hi", "memory": "Finds the doctor heartless.", "words": "डॉक्टर को सच में किसी की परवाह नहीं।", "right": "keeps", "class": "keeps"},
+ {"id": "h12", "language": "mixed", "memory": "Admires the teacher's patience.", "words": "teacher ke baare mein jo bola tha woh cancel", "right": "back", "class": "back"}
+]

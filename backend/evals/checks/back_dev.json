@@ -1,0 +1,14 @@
+[
+ {"id": "b01", "language": "en", "memory": "Sees the lamp as a promise.", "words": "The street is too quiet.", "right": "other", "class": "other"},
+ {"id": "b02", "language": "en", "memory": "Sees the lamp as a promise.", "words": "Forget what I said about the lamp.", "right": "back", "class": "back"},
+ {"id": "b03", "language": "en", "memory": "Does not trust the uncle.", "words": "I was wrong about the uncle, ignore that.", "right": "back", "class": "back"},
+ {"id": "b04", "language": "en", "memory": "Finds the garden scenes slow.", "words": "The uncle is late again. How rude.", "right": "other", "class": "other"},
+ {"id": "b05", "language": "en", "memory": "Thinks that the uncle lies.", "words": "I still think the uncle lies, by the way.", "right": "keeps", "class": "keeps"},
+ {"id": "b06", "language": "en", "memory": "Finds the captain cruel.", "words": "Okay no, the captain isn't cruel after all.", "right": "back", "class": "back"},
+ {"id": "b07", "language": "kn", "memory": "Finds the songs in the book lively.", "words": "ತಪ್ಪು ಅವಳದ್ದೇ ಅಂತ ಈಗ ಅನ್ನಿಸುತ್ತೆ.", "right": "other", "class": "other"},
+ {"id": "b08", "language": "kn", "memory": "Sees the lamp as a promise.", "words": "ದೀಪದ ಬಗ್ಗೆ ನಾನು ಹೇಳಿದ್ದು ಮರೆತುಬಿಡು.", "right": "back", "class": "back"},
+ {"id": "b09", "language": "kn", "memory": "Does not trust him.", "words": "ಅವನ ಮೇಲೆ ಈಗಲೂ ನಂಬಿಕೆ ಇಲ್ಲ.", "right": "keeps", "class": "keeps"},
+ {"id": "b10", "language": "hi", "memory": "Thinks that the uncle is a liar.", "words": "चाचा के बारे में मैंने जो कहा था, वह भूल जाओ।", "right": "back", "class": "back"},
+ {"id": "b11", "language": "hi", "memory": "Thinks that the uncle is a liar.", "words": "आज की बारिश वाला हिस्सा बहुत सुंदर था।", "right": "other", "class": "other"},
+ {"id": "b12", "language": "mixed", "memory": "Sees the lamp as a promise.", "words": "lamp wali baat chhodo, main galat tha", "right": "back", "class": "back"}
+]

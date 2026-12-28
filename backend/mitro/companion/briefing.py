@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import asyncio
 import re
+import time
 from dataclasses import dataclass, replace
 from datetime import date, datetime
 from typing import Any
@@ -17,7 +18,7 @@ from uuid import UUID
 
 from psycopg.types.json import Jsonb
 
-from mitro.ai import retrieval
+from mitro.ai import claims, retrieval
 from mitro.ai.limits import enforce_limits
 from mitro.ai.prompts import BRIEF_PROMPT, brief_system_prompt
 from mitro.ai.retrieval import Passage
@@ -46,6 +47,7 @@ MIN_SCENE_WORDS = 25  # Less than this is only a title page. There is nothing to
 MAX_EACH_DAY = 6  # Scenes for one reader in one day, with every new try.
 MAX_TRIES = 3  # For one place in one day.
 CLAIM_SECONDS = 150  # After this, the server that was writing is gone.
+WRITE_SECONDS = 100  # For all calls of one scene, so that they end before the claim does.
 AUDIO_CLAIM_SECONDS = 90
 WAIT_SECONDS, WAIT_STEP = 20.0, 0.5
 REST_DAYS = 7  # A memory or a question that was heard does not come back sooner.
@@ -287,7 +289,7 @@ async def _write_scene(
     db: Database, sarvam: SarvamClient, day: Day, passages: list[Passage]
 ) -> None:
     """Claim the place, then write. One request pays; another one waits for its result."""
-    log = CallLog()
+    log = CallLog(ends_at=time.monotonic() + WRITE_SECONDS)
     claim = await _claim(db, sarvam, day, passages, log)
     if claim is None:
         return await _wait(db, day)
@@ -469,6 +471,7 @@ async def _write(
             raw = await sarvam.chat(messages, log, prompt_version=BRIEF_PROMPT, max_tokens=700)
         except SarvamError:
             return None  # The place and the time are still true, so the briefing is only shorter.
+        row = log.rows[-1]
         try:
             checked = check_brief(raw, passages, language)
             written = [checked.scene, checked.question]
@@ -476,9 +479,13 @@ async def _write(
                 db, reader_id, book["id"], book["furthest_seq"], language, passages, written,
                 checked.names,
             )  # fmt: skip
+            sources = [p.content for p in passages]
+            await claims.refuse_unproven(sarvam, log, "", " ".join(written), sources)
             return checked
+        except SarvamError:
+            return None  # Without its check, the scene is not shown.
         except InvalidAnswer as problem:
-            log.rows[-1].update(status="invalid_output", error_code="invalid_brief")
+            row.update(status="invalid_output", error_code="invalid_brief")
             messages += [
                 {"role": "assistant", "content": raw[:2500] or "(empty)"},
                 {

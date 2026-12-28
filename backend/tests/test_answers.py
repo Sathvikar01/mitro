@@ -84,7 +84,7 @@ def test_kannada_question_about_a_selected_english_passage(
     assert citation["passage_id"] == passage["id"]
     assert citation["quote"] in passage["content"]
     # The selection goes straight to the model: one generation, no search, no translation.
-    assert [path for path, _ in sarvam.requests] == [CHAT]
+    assert [path for path, _ in sarvam.requests] == [CHAT, CHAT]  # The answer and its check.
     assert "<selected>\ncarried a brass lamp\n</selected>" in sarvam.prompts[0]
     question = events_of(sql, reader, "QUESTION_ASKED")[0]
     explanation = events_of(sql, reader, "EXPLANATION_GENERATED")[0]
@@ -563,7 +563,7 @@ def test_cost_latency_and_tokens_are_recorded(reader: Reader, sarvam: FakeSarvam
     assert float(row["cost_inr"]) == pytest.approx(0.015)
     assert row["prompt_version"] == "answer_v1"
     usage = {u["service"]: u for u in reader.ok("GET", "/usage")}
-    assert usage["chat"]["calls"] == 1
+    assert usage["chat"]["calls"] == 2  # The answer and its check.
 
 
 def test_minute_limit_protects_the_shared_credit(
@@ -641,9 +641,9 @@ def test_a_long_question_holds_what_its_translation_costs(
     other.read_to(book, "brass lamp")
     sql("delete from model_calls")
     sql("delete from paid_starts")
-    spent = sql(  # The limit of the day is 200, so 0.5 is left.
+    spent = sql(  # The limit of the day is 200, so 0.8 is left.
         "insert into model_calls (reader_id, request_id, service, model, status, latency_ms,"
-        " cost_inr) values (%s, gen_random_uuid(), 'tts', 'x', 'ok', 1, 199.5) returning id",
+        " cost_inr) values (%s, gen_random_uuid(), 'tts', 'x', 'ok', 1, 199.2) returning id",
         spender.id,
     )[0]["id"]
     sarvam.requests.clear()
