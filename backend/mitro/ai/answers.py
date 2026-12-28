@@ -311,12 +311,15 @@ async def _produce(
 
     query: SearchQuery | None = None
     if selected:
-        seqs = [p.seq for p, _ in selected]
+        picked_words: dict[int, str] = {}
+        for p, text in selected:
+            picked_words[p.seq] = "\n".join(filter(None, [picked_words.get(p.seq), text]))
+        seqs = list(picked_words)
         first, last = min(seqs), max(seqs)
         around = [*seqs, first - 1, first - 2, first - 3, last + 1]
         async with db.reader_tx(reader_id) as conn:
             passages = await retrieval.load(
-                conn, book_id, around, limit_seq=limit, always=frozenset(seqs)
+                conn, book_id, around, limit_seq=limit, selected=picked_words
             )
             use_memory = use_memory and await recall.has_any(conn, reader_id, book_id)
         if use_memory:

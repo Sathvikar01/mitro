@@ -109,7 +109,9 @@ sequenceDiagram
 the reader has read. A jump through the chapter list moves only the first one. The reader can say "I
 have read up to here".
 
-1. Retrieval uses only passages up to `furthest_seq`. Selected words are always allowed.
+1. Retrieval uses only passages up to `furthest_seq`. Selected words are always allowed. In a passage
+   after that place, the rest of the passage is not: the prompt, the quotes and the name check get
+   the selected words only.
 2. Fixed patterns in each language decline questions such as "how does it end" without a model.
 3. The prompt forbids remembered knowledge and hints.
 4. Every quote must exist in a permitted passage.

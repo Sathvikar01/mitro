@@ -203,6 +203,8 @@ def check_prose(text: str, language: str, most: int, names: Sequence[str] = ()) 
 
 def find_citations(block: str, sources: dict[str, str]) -> list[CitedQuote]:
     found: list[CitedQuote] = []
+    # Past the reader's place, a source is only the selected words. They can be one short word.
+    shortest = {ref: min(MIN_QUOTE_CHARS, len(_fold(s)[0].strip())) for ref, s in sources.items()}
     for line in block.splitlines():
         match = _CITATION.match(re.sub(r"<[^>]*>", " ", line).strip())
         if not match:
@@ -211,7 +213,8 @@ def find_citations(block: str, sources: dict[str, str]) -> list[CitedQuote]:
         for piece in sorted(re.split(r"\.{3}|…", match[2]), key=len, reverse=True):
             # The words decide. A real quote under a wrong or missing ref goes to its passage.
             order = sorted(sources, key=lambda ref: ref != named)
-            hit = next(((r, q) for r in order if (q := locate_quote(piece, sources[r]))), None)
+            hits = ((r, locate_quote(piece, sources[r], max(1, shortest[r]))) for r in order)
+            hit = next(((r, q) for r, q in hits if q), None)
             if hit:
                 cited = CitedQuote(*hit)
                 if cited not in found:

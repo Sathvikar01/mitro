@@ -142,6 +142,80 @@ def test_jumping_ahead_does_not_widen_the_context(reader: Reader, sarvam: FakeSa
     assert "grandfather" not in sarvam.prompts[0]
 
 
+AHEAD = STORY.replace("At the river gate", "She opened the door. At the river gate")
+
+
+@pytest.mark.parametrize("preset", [None, "explain", "translate"])
+def test_after_a_jump_only_the_selected_words_are_sent(
+    reader: Reader, sarvam: FakeSarvam, preset: str | None
+) -> None:
+    """The next sentence of the same passage gives the plot away."""
+    book = reader.import_story(AHEAD)
+    reader.read_to(book, "brass lamp")
+    ahead = next(p for p in reader.passages(book) if "She opened" in p["content"])
+    reader.move(book, ahead["id"], "jump")
+    body = {"selections": [select(ahead, "She opened the door.")], "preset": preset}
+    sarvam.chat = [cites("She opened the door", "ಅವಳು ಬಾಗಿಲು ತೆರೆದಳು.")]
+    answer = reader.ask(book, "ಇದರ ಅರ್ಥವೇನು?", idempotency_key="ahead-key-1", **body)
+    assert answer.json()["citations"][0]["quote"] == "She opened the door"
+    for word in ("Basava", "ferryman", "confessed", "grandfather"):
+        assert word not in sarvam.prompts[0]
+    assert reader.ok("GET", "/books")[0]["furthest_seq"] < ahead["seq"]
+
+    # A quotation from the hidden sentence, or a name in it, is refused as before.
+    hidden = reply("ಅವಳು ಬಾಗಿಲು ತೆರೆದಳು.", "P1 | the ferryman Basava confessed")
+    named = cites("She opened the door", "ಅವಳು ಬಾಗಿಲು ತೆರೆದಳು.", names="Basava")
+    sarvam.chat = [hidden, named]
+    assert reader.ask(book, "ಇದರ ಅರ್ಥವೇನು?", **body).status_code == 502
+    # The same request again gives the saved answer, also after more reading.
+    reader.move(book, ahead["id"], "marked_read")
+    again = reader.ask(book, "ಇದರ ಅರ್ಥವೇನು?", idempotency_key="ahead-key-1", **body)
+    assert again.json()["explanation_event_id"] == answer.json()["explanation_event_id"]
+
+
+def test_a_new_try_after_a_jump_still_hides_what_was_not_selected(
+    reader: Reader, sarvam: FakeSarvam
+) -> None:
+    book = reader.import_story(AHEAD)
+    reader.read_to(book, "brass lamp")
+    ahead = next(p for p in reader.passages(book) if "She opened" in p["content"])
+    body = {
+        "selections": [select(ahead, "She opened the door.")],
+        "idempotency_key": "ahead-key-2",
+    }
+    sarvam.fail = {CHAT: httpx.ReadTimeout("slow")}
+    assert reader.ask(book, "ಇದರ ಅರ್ಥವೇನು?", **body).status_code == 503
+    sarvam.fail = {}
+    reader.move(book, ahead["id"], "marked_read")
+    sarvam.chat = [cites("She opened the door", "ಅವಳು ಬಾಗಿಲು ತೆರೆದಳು.")]
+    assert reader.ask(book, "ಇದರ ಅರ್ಥವೇನು?", **body).status_code == 200
+    assert "Basava" not in sarvam.prompts[-1]
+
+
+def test_a_selection_across_the_limit_trims_only_the_part_ahead(
+    reader: Reader, sarvam: FakeSarvam
+) -> None:
+    book = reader.import_story(AHEAD)
+    reader.read_to(book, "three mangoes")
+    read = next(p for p in reader.passages(book) if "three mangoes" in p["content"])
+    ahead = next(p for p in reader.passages(book) if "She opened" in p["content"])
+    # Two parts of one passage, and one word that is shorter than a usual quotation.
+    picked = [
+        select(read, "before noon"),
+        select(ahead, "door"),
+        select(ahead, "river gate"),
+    ]
+    sarvam.chat = [reply("ಬಾಗಿಲು.", "P1 | nothing like this\nP9 | river gate")]
+    answer = reader.ask(book, "ಇದರ ಅರ್ಥವೇನು?", selections=picked)
+    assert answer.status_code == 200, answer.text
+    prompt = sarvam.prompts[0]
+    assert "The letter asked her to bring three mangoes" in prompt  # Read, so it stays whole.
+    assert ">\ndoor\nriver gate\n</passage>" in prompt
+    assert "She opened" not in prompt
+    sarvam.chat = [reply("ಬಾಗಿಲು.", "P1 | door")]
+    assert reader.ask(book, "ಇದರ ಅರ್ಥವೇನು?", selections=picked[1:2]).status_code == 200
+
+
 @pytest.mark.parametrize(
     ("question", "language"),
     [

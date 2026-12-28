@@ -10,7 +10,7 @@ from __future__ import annotations
 import re
 import unicodedata
 from collections import defaultdict
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from typing import Any
 from uuid import UUID
@@ -171,14 +171,16 @@ async def load(
     seqs: list[int],
     *,
     limit_seq: int,
-    always: frozenset[int] = frozenset(),
+    selected: Mapping[int, str] | None = None,
 ) -> list[Passage]:
     """Load passages by priority until the context is full, then return them in book order.
 
-    `always` holds passages that the reader selected. They are on the reader's screen, so they
-    are allowed even past the saved place. Nothing else is.
+    `selected` holds the words that the reader selected in a passage. They are allowed even past the
+    saved place, but nothing else is: such a passage comes back with those words only. So the
+    prompt, the quotations and the check of the names never see the sentence after them.
     """
-    allowed = [s for s in dict.fromkeys(seqs) if s in always or 1 <= s <= limit_seq]
+    selected = selected or {}
+    allowed = [s for s in dict.fromkeys(seqs) if s in selected or 1 <= s <= limit_seq]
     rows = await (
         await conn.execute(
             f"select {_COLUMNS} from passages p join chapters c on c.id = p.chapter_id"
@@ -187,6 +189,9 @@ async def load(
         )
     ).fetchall()
     by_seq = {row["seq"]: Passage(**row) for row in rows}
+    for seq in by_seq.keys() & selected.keys():
+        if seq > limit_seq:
+            by_seq[seq] = replace(by_seq[seq], content=selected[seq])
     chosen: list[Passage] = []
     used = 0
     for seq in allowed:
