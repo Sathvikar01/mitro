@@ -15,10 +15,11 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { send } from "@/lib/api";
 import { focusOn } from "@/lib/focus";
+import { briefingWords } from "@/lib/briefing-words";
 import { languageOf } from "@/lib/languages";
 import { ownWords } from "@/lib/memory";
 import { RetryKey } from "@/lib/retry-key";
-import type { Memory } from "@/lib/types";
+import type { Language, Memory } from "@/lib/types";
 
 /** The id of the version that takes its place. */
 export const correctMemory = async (id: string, text: string, key: string) =>
@@ -31,14 +32,18 @@ export const correctMemory = async (id: string, text: string, key: string) =>
 /** The reader changes what Mitro remembers. The words that it comes from stay as they are. */
 export function CorrectMemory({
   memory,
+  language = "en",
   onClose,
   onSave,
 }: {
   memory: Memory | null;
+  /** The language of the page that opens this. */
+  language?: Language;
   onClose: () => void;
   /** The id of the new version, or null when it was not saved. */
   onSave: (text: string, key: string) => Promise<string | null>;
 }) {
+  const words = briefingWords(language);
   const [text, setText] = useState(memory?.text ?? "");
   const [saving, setSaving] = useState(false);
   const [leaving, setLeaving] = useState(false);
@@ -60,6 +65,7 @@ export function CorrectMemory({
   return (
     <Dialog open={memory !== null} onOpenChange={(open) => !open && !saving && leave()}>
       <DialogContent
+        lang={language}
         // The button that opened this goes away with the old version. The new one takes the focus.
         finalFocus={() => {
           const version = document.getElementById(made.current ?? "");
@@ -69,22 +75,22 @@ export function CorrectMemory({
       >
         <form onSubmit={submit} className="contents">
           <DialogHeader>
-            <DialogTitle>Correct this memory</DialogTitle>
+            <DialogTitle>{words.fix}</DialogTitle>
             <DialogDescription>
-              Your version takes the place of this one. The older version stays in your journal,
-              under “Set aside”.
+              {words.about} <span lang="en">“Set aside”</span>
+              {words.end}
             </DialogDescription>
           </DialogHeader>
           {said !== memory?.text && (
             <div>
-              <p className="text-soft text-small">Your own words. They do not change.</p>
+              <p className="text-soft text-small">{words.said}</p>
               <p lang={languageOf(said!)} className="mt-1 max-h-40 overflow-y-auto break-words">
                 {said}
               </p>
             </div>
           )}
           <div>
-            <Label htmlFor="your-version">What Mitro remembers</Label>
+            <Label htmlFor="your-version">{words.remembers}</Label>
             <Textarea
               id="your-version"
               ref={editor}
@@ -92,8 +98,8 @@ export function CorrectMemory({
               rows={4}
               maxLength={400}
               autoFocus
-              lang={languageOf(text)}
-              placeholder="In any language, in your own words"
+              lang={text ? languageOf(text) : language}
+              placeholder={words.hint}
               onChange={(event) => {
                 setText(event.target.value);
                 setLeaving(false);
@@ -103,10 +109,10 @@ export function CorrectMemory({
           </div>
           {leaving ? (
             <div role="alert">
-              <p>Your changes are not saved.</p>
+              <p>{words.unsaved}</p>
               <DialogFooter className="mt-3">
                 <Button type="button" variant="outline" onClick={onClose}>
-                  Discard changes
+                  {words.discard}
                 </Button>
                 <Button
                   type="button"
@@ -115,17 +121,17 @@ export function CorrectMemory({
                     editor.current?.focus();
                   }}
                 >
-                  Keep editing
+                  {words.keep}
                 </Button>
               </DialogFooter>
             </div>
           ) : (
             <DialogFooter>
               <Button type="button" variant="outline" disabled={saving} onClick={leave}>
-                Cancel
+                {words.cancel}
               </Button>
               <Button type="submit" disabled={saving || !changed || text.trim().length < 3}>
-                Save my version
+                {words.save}
               </Button>
             </DialogFooter>
           )}

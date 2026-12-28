@@ -34,7 +34,8 @@ Telugu, Tamil, Malayalam, Marathi, Bengali, Gujarati, Punjabi and Odia are new s
   the script, so a Hindi answer for a Marathi reader passes.
 - Twelve more languages, such as Assamese and Urdu, are not in the list. Sarvam can write them down from
   speech, but has no Bulbul voice and no `mayura:v1` translation for them.
-- The menus and buttons of the web app are in English for all readers.
+- The menus and buttons of the web app are in English for all readers. Only the labels of the briefing are in its
+  language. No native speaker has read those labels, and no real screen reader has read them aloud.
 
 ## Memory
 

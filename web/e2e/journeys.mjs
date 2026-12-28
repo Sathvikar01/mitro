@@ -611,6 +611,98 @@ const groups = [
       forget(problems, 503, "/audio");
     });
   }),
+  ...Object.entries({
+    en: {
+      listen: "Listen",
+      position: "Place in the briefing",
+      correct: "Correct this",
+      remembers: "What Mitro remembers",
+      save: "Save my version",
+      scene: "Add the last scene",
+      failed: "Mitro took too long.",
+      hide: "Hide for today",
+      show: "Show it again",
+    },
+    kn: {
+      listen: "ಕೇಳಿ",
+      position: "ಸಾರಾಂಶದಲ್ಲಿ ಜಾಗ",
+      correct: "ಇದನ್ನು ಸರಿಪಡಿಸಿ",
+      remembers: "Mitro ನೆನಪಿಟ್ಟುಕೊಂಡದ್ದು",
+      save: "ನನ್ನ ಮಾತನ್ನು ಉಳಿಸಿ",
+      scene: "ಕೊನೆಯ ದೃಶ್ಯ ಸೇರಿಸಿ",
+      failed: "ಏನೋ ಸರಿಯಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+      hide: "ಇವತ್ತಿಗೆ ಮರೆಮಾಡಿ",
+      show: "ಮತ್ತೆ ತೋರಿಸಿ",
+    },
+    hi: {
+      listen: "सुनें",
+      position: "ब्रीफ़िंग में जगह",
+      correct: "इसे सुधारें",
+      remembers: "Mitro को क्या याद है",
+      save: "मेरी बात सेव करें",
+      scene: "पिछला दृश्य जोड़ें",
+      failed: "कुछ काम नहीं किया। फिर कोशिश करें।",
+      hide: "आज के लिए छिपाएँ",
+      show: "फिर से दिखाएँ",
+    },
+  }).map(([language, words]) =>
+    group(`briefing labels ${language}`, PHONE, async ({ page, step, problems }) => {
+      const briefing = page.locator(`section[aria-labelledby="briefing"][lang="${language}"]`);
+      await step("the briefing and its controls have one language", async () => {
+        await signIn(page, "reader", "/settings");
+        const answers = page.getByLabel("Mitro answers and briefs you in");
+        await answers.and(page.locator(":enabled")).waitFor();
+        if (language !== "en") {
+          await answers.selectOption(language);
+          await page.getByText("Saved", { exact: true }).waitFor();
+        }
+        await page.goto("/today");
+        await briefing.getByRole("button", { name: words.listen, exact: true }).waitFor();
+        await briefing.getByRole("slider", { name: words.position }).waitFor();
+        await fits(page, "the briefing");
+        const english = await briefing.evaluate((section) => {
+          const copy = section.cloneNode(true);
+          for (const part of copy.querySelectorAll('[lang="en"]')) part.remove();
+          return copy.innerText;
+        });
+        const other = english.replace(/Mitro|AI|Alice.s Adventures in Wonderland/g, "");
+        if (language !== "en")
+          expect(!/[a-z]{3}/i.test(other.replace(/“.*?”/g, "")), `English is left: ${english}`);
+      });
+      await step("a memory is corrected in it, and the reader's words stay", async () => {
+        await briefing.getByRole("button", { name: words.correct }).click();
+        const dialog = page.getByRole("dialog");
+        const version = dialog.getByLabel(words.remembers);
+        expect((await dialog.getAttribute("lang")) === language, "the dialog has another language");
+        await version.fill("I argue only when I am tired.");
+        await fits(page, "the correction");
+        await dialog.getByRole("button", { name: words.save }).click();
+        await briefing
+          .locator('[lang="en"]')
+          .filter({ hasText: /^I argue only when I am tired\.$/ })
+          .waitFor();
+      });
+      await step("a story part that fails says so in it", async () => {
+        await page.getByRole("button", { name: /^Briefing for The Home/ }).click();
+        const add = briefing.getByRole("button", { name: words.scene });
+        await add.waitFor();
+        const code = { code: "model_unavailable", message: "Mitro took too long." };
+        await page.route("**/companion/briefing", (route) =>
+          route.fulfill({ status: 503, json: { error: code } }),
+        );
+        await add.click();
+        await briefing.getByRole("alert").filter({ hasText: words.failed }).waitFor();
+        await page.unroute("**/companion/briefing");
+        forget(problems, 503, "/companion/briefing");
+        await fits(page, "the problem");
+      });
+      await step("hides and comes back with the same labels", async () => {
+        await briefing.getByRole("button", { name: words.hide }).click();
+        await page.getByRole("button", { name: words.show }).click();
+        await briefing.waitFor();
+      });
+    }),
+  ),
   group("story so far", WIDE, async ({ page, step }) => {
     const story = page.getByRole("region", { name: "The story so far" });
     await step("tells the newest chapter first, then the missing ones", async () => {

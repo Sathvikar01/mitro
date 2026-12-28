@@ -3,8 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 
 import { LoadingIcon, PauseIcon, PlayIcon } from "@/components/icons";
-import { ApiError, messageOf } from "@/lib/api";
+import { ApiError } from "@/lib/api";
+import { briefingWords, problemIn } from "@/lib/briefing-words";
 import { clock } from "@/lib/today";
+import type { Language } from "@/lib/types";
 
 import { BARS, Waterline } from "./waterline";
 
@@ -33,6 +35,7 @@ export function VoicePlayer({
   place = "Place in the sound",
   length: known = null,
   autoPlay = false,
+  language = "en",
   onGone,
   className = "",
 }: {
@@ -44,10 +47,13 @@ export function VoicePlayer({
   place?: string;
   length?: number | null;
   autoPlay?: boolean;
+  /** The language of the words around the sound, not of the sound. */
+  language?: Language;
   /** The server does not have this sound now. */
   onGone?: () => void;
   className?: string;
 }) {
+  const words = briefingWords(language);
   const [state, setState] = useState<"idle" | "loading" | "playing">("idle");
   const [at, setAt] = useState(0);
   const [length, setLength] = useState(known);
@@ -76,7 +82,7 @@ export function VoicePlayer({
         if (!here.current) return;
         setState("idle");
         if (onGone && error instanceof ApiError && error.status === 404) onGone();
-        else setProblem(messageOf(error));
+        else setProblem(problemIn(language, error));
         return;
       }
     }
@@ -102,9 +108,9 @@ export function VoicePlayer({
 
   const total = length ?? 0;
   const ready = total > 0 && state !== "loading" && (state === "playing" || at > 0);
-  const label = state === "loading" ? "Preparing audio…" : state === "playing" ? "Pause" : name;
+  const label = state === "loading" ? words.loading : state === "playing" ? words.pause : name;
   return (
-    <div className={className}>
+    <div lang={language} className={className}>
       <div className="flex items-center gap-4">
         <button
           type="button"
@@ -137,7 +143,7 @@ export function VoicePlayer({
             <input
               type="range"
               aria-label={place}
-              aria-valuetext={`${clock(at)} of ${clock(total)}`}
+              aria-valuetext={words.at(clock(at), clock(total))}
               min={0}
               max={total || 1}
               step={0.1}
@@ -156,7 +162,7 @@ export function VoicePlayer({
             {state === "loading" && label}
           </p>
           <p aria-hidden className="text-soft text-small mt-1 flex justify-between tabular-nums">
-            <span>{state === "playing" ? "Mitro speaks" : label}</span>
+            <span>{state === "playing" ? words.speaks : label}</span>
             {total > 0 && (
               <span>
                 {clock(at)} / {clock(total)}
@@ -167,7 +173,7 @@ export function VoicePlayer({
       </div>
       {problem && (
         <p role="alert" className="text-brick mt-3">
-          {problem} You can still read the text.
+          {problem} {words.readInstead}
         </p>
       )}
     </div>
