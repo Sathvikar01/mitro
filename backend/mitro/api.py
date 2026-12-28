@@ -226,9 +226,14 @@ async def update_position(
 
 
 @router.get("/books/{book_id}/highlights")
-async def list_highlights(request: Request, reader: Reader, book_id: UUID) -> list[dict[str, Any]]:
+async def list_highlights(
+    request: Request,
+    reader: Reader,
+    book_id: UUID,
+    chapter: Annotated[int | None, Query(ge=1)] = None,
+) -> list[dict[str, Any]]:
     async with request.app.state.db.reader_tx(reader) as conn:
-        return await highlights.list_highlights(conn, reader, book_id)
+        return await highlights.list_highlights(conn, reader, book_id, chapter)
 
 
 @router.get("/books/{book_id}/questions")

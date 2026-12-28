@@ -21,12 +21,21 @@ join books b on b.id = h.book_id
 """
 
 
-async def list_highlights(conn: Connection, reader_id: UUID, book_id: UUID) -> list[dict[str, Any]]:
+async def list_highlights(
+    conn: Connection, reader_id: UUID, book_id: UUID, chapter: int | None = None
+) -> list[dict[str, Any]]:
+    """Every highlight of one chapter. Without a chapter: the newest ones of the book."""
     return await (
         await conn.execute(
-            f"{_SHOWN} where h.reader_id = %s and h.book_id = %s"
-            " order by h.created_at desc, h.id desc limit 500",
-            (reader_id, book_id),
+            f"{_SHOWN} where h.reader_id = %(reader)s and h.book_id = %(book)s"
+            " and (%(chapter)s::int is null or c.ordinal = %(chapter)s)"
+            " order by h.created_at desc, h.id desc limit %(limit)s",
+            {
+                "reader": reader_id,
+                "book": book_id,
+                "chapter": chapter,
+                "limit": 500 if chapter is None else None,
+            },
         )
     ).fetchall()
 

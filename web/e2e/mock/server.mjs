@@ -281,8 +281,13 @@ const API = {
     reader.week[6] = true;
     return place;
   },
-  "GET /books/:id/highlights": (reader, { id }) =>
-    reader.highlights.filter((h) => h.book_id === id),
+  "GET /books/:id/highlights": (reader, { id, query }) => {
+    const chapter = Number(query.get("chapter"));
+    return reader.highlights.filter(
+      (h) =>
+        h.book_id === id && (!chapter || chapterAt(bookOf(reader, id), h.seq).ordinal === chapter),
+    );
+  },
   "POST /books/:id/highlights": (reader, { id, body }) => {
     const book = bookOf(reader, id);
     const passage = passageOf(book, body.passage_id);

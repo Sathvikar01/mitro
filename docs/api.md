@@ -38,7 +38,7 @@ highlight of another reader gives the same 404 as one that does not exist.
 | `POST /books/{id}/sessions` | Start a session. The browser makes `session_id` |
 | `POST /sessions/{id}/end` | End it |
 | `PUT /books/{id}/progress` | Save the place: `passage_id`, `movement`, `session_id`, `idempotency_key` |
-| `GET /books/{id}/highlights` | Highlights and notes |
+| `GET /books/{id}/highlights?chapter=` | Every highlight and note of one chapter. Without `chapter`: the newest 500 of the book |
 | `POST /books/{id}/highlights` | `id`, `passage_id`, `start_offset`, `end_offset`, `note` |
 | `PATCH /highlights/{id}`, `DELETE /highlights/{id}` | Change the note, or delete |
 

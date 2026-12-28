@@ -263,6 +263,26 @@ def test_every_entry_of_the_history_can_be_reached(reader: Reader, sql: Any) -> 
     assert every_entry(reader, "reflection") == []
 
 
+def test_an_old_highlight_stays_in_its_chapter_and_can_be_changed(reader: Reader, sql: Any) -> None:
+    book, other = reader.import_story(), reader.import_story(STORY.replace("parrot", "mynah"))
+    old_entries(reader, sql, book, "highlight", 1, "2026-01-01T10:00:00Z")
+    (oldest,) = reader.ok("GET", f"/books/{book}/highlights?chapter=1")
+    for id_ in (book, other):
+        old_entries(reader, sql, id_, "highlight", 501, "2026-06-01T10:00:00Z")
+    kept = reader.ok("GET", f"/books/{book}/highlights?chapter=1")
+    assert (len(kept), len({h["id"] for h in kept})) == (502, 502)
+    assert kept[-1]["id"] == oldest["id"]
+    assert {h["book_id"] for h in kept} == {book}
+    assert reader.ok("GET", f"/books/{book}/highlights?chapter=2") == []
+    for old in (kept[-1], kept[500]):
+        reader.ok("PATCH", f"/highlights/{old['id']}", json={"note": "Changed."})
+        now = reader.ok("GET", f"/books/{book}/highlights?chapter=1")
+        assert next(h for h in now if h["id"] == old["id"])["note"] == "Changed."
+        reader.ok("DELETE", f"/highlights/{old['id']}")
+    assert len(reader.ok("GET", f"/books/{book}/highlights?chapter=1")) == 500
+    assert oldest["id"] not in every_entry(reader, "highlight")
+
+
 def test_a_wrong_place_in_the_history_is_refused(reader: Reader) -> None:
     for before in ("x", "2026-12-24T05:00:00Z_x", "2026-12-24T05:00:00_" + str(uuid.uuid4())):
         response = reader.request("GET", f"/history?{urlencode({'before': before})}")

@@ -105,7 +105,7 @@ export function Reader({
     revalidateIfStale: false,
   });
   const { data: highlights, mutate: setHighlights } = useSWR<Highlight[]>(
-    `/books/${book.id}/highlights`,
+    `/books/${book.id}/highlights?chapter=${ordinal}`,
   );
   const { data: questions, mutate: refreshQuestions } = useSWR<PastQuestion[]>(
     `/books/${book.id}/questions?chapter=${ordinal}`,
