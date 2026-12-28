@@ -49,6 +49,7 @@ that fits.
 | `backend/` | FastAPI, Pydantic, psycopg. One modular application |
 | `supabase/` | Database migrations and project settings |
 | `demo-books/` | Two public domain books, ready to load |
+| `films/` | Two films about Mitro, made in code, and the reason for each scene |
 
 ## Run it on your computer
 

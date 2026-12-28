@@ -1,0 +1,10 @@
+{
+  "name": "mitro-films",
+  "private": true,
+  "type": "module",
+  "description": "Two films about Mitro, drawn frame by frame in code",
+  "dependencies": {
+    "@napi-rs/canvas": "^1.2.1",
+    "svg-path-properties": "^2.2.1"
+  }
+}
