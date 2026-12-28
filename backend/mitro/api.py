@@ -435,6 +435,12 @@ async def retract_memory(request: Request, reader: Reader, memory_id: UUID) -> N
         await writer.retract(conn, reader, memory_id)
 
 
+@router.post("/memories/{memory_id}/restoration", status_code=204)
+async def restore_memory(request: Request, reader: Reader, memory_id: UUID) -> None:
+    async with request.app.state.db.writer_tx(reader) as conn:
+        await writer.restore(conn, reader, memory_id)
+
+
 @router.delete("/memories/{memory_id}", status_code=204)
 async def delete_memory(
     request: Request, reader: Reader, memory_id: UUID, in_use: bool = False

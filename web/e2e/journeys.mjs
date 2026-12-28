@@ -699,6 +699,26 @@ const groups = [
         .getByRole("button", { name: /^Stop using/ })
         .click();
       await page.getByText("You took this back").first().waitFor();
+      await button(page, "Undo").click();
+      await page.getByText("You took this back").first().waitFor({ state: "detached" });
+      await entry(mine)
+        .getByRole("button", { name: /^Stop using/ })
+        .click();
+      const again = page.getByRole("button", { name: `Use again: ${mine}` });
+      await page.route("**/restoration", (route) => route.fulfill({ status: 503, json: {} }), {
+        times: 1,
+      });
+      await again.click();
+      await page.locator("[data-sonner-toast][data-type=error]").first().waitFor();
+      forget(problems, 503, "/restoration");
+      await page.getByText("You took this back").first().waitFor(); // Nothing changed.
+      await again.click();
+      await again.waitFor({ state: "detached" });
+      await page.locator("li:focus").filter({ hasText: "their cat" }).waitFor();
+      await entry(mine)
+        .getByRole("button", { name: /^Stop using/ })
+        .click();
+      await again.waitFor();
       await page
         .locator("details li")
         .filter({ hasText: "their cat" })

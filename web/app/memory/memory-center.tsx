@@ -65,11 +65,15 @@ export function MemoryCenter() {
     return <Problem message={messageOf(error)} onRetry={() => void refresh.current()} />;
   }
 
-  async function change(run: () => Promise<unknown>, done: string): Promise<boolean> {
+  async function change(
+    run: () => Promise<unknown>,
+    done: string,
+    undo?: () => void,
+  ): Promise<boolean> {
     try {
       await run();
       await refresh.current();
-      toast(done);
+      toast(done, undo && { action: { label: "Undo", onClick: undo }, duration: 10_000 });
       return true;
     } catch (problem) {
       toast.error(messageOf(problem));
@@ -87,16 +91,26 @@ export function MemoryCenter() {
       await latest.look();
     }, "Mitro has your words");
 
+  async function restore({ id }: Memory) {
+    const run = () => send("POST", `/memories/${id}/restoration`);
+    if (!(await change(run, "Mitro uses this again"))) return;
+    // The next frame has the page in its new list.
+    requestAnimationFrame(() => focusOn(document.getElementById(id)));
+  }
+  async function stop(memory: Memory) {
+    const beside = besideOf(memory.id);
+    const run = () => send("POST", `/memories/${memory.id}/retraction`);
+    if (await change(run, "Mitro does not use this now", () => void restore(memory)))
+      focusOn(beside);
+  }
+
   const row = {
     wanted: linked.id,
     books,
     onCorrect: setCorrecting,
     onDelete: setDeleting,
-    onStop: (memory: Memory) =>
-      void change(
-        () => send("POST", `/memories/${memory.id}/retraction`),
-        "Mitro does not use this now",
-      ),
+    onStop: (memory: Memory) => void stop(memory),
+    onRestore: (memory: Memory) => void restore(memory),
   };
   return (
     <>
@@ -196,6 +210,7 @@ export function MemoryCenter() {
           </summary>
           <p className="text-soft mt-2 max-w-[56ch] text-pretty">
             Answers do not use these. Mitro keeps them so that the old version does not come back.
+            You can use a page again that you took back.
           </p>
           <ul className="mt-8 max-w-[48rem] space-y-10">
             {closed.memories.map((memory) => (
@@ -289,6 +304,7 @@ function JournalPage({
   small = false,
   onCorrect,
   onStop,
+  onRestore,
   onDelete,
 }: {
   memory: Memory;
@@ -300,6 +316,7 @@ function JournalPage({
   small?: boolean;
   onCorrect: (memory: Memory) => void;
   onStop: (memory: Memory) => void;
+  onRestore: (memory: Memory) => void;
   onDelete: (memory: Memory) => void;
 }) {
   const [asked, setAsked] = useState<boolean | null>(null);
@@ -349,6 +366,11 @@ function JournalPage({
                 Stop using
               </Act>
             </>
+          )}
+          {memory.status === "retracted" && (
+            <Act label={`Use again: ${memory.text}`} onClick={() => onRestore(memory)}>
+              Use again
+            </Act>
           )}
           <Act label={`Delete: ${memory.text}`} onClick={() => onDelete(memory)}>
             Delete

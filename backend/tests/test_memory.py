@@ -662,6 +662,46 @@ def test_the_reader_wins_when_the_model_changed_the_memory_a_moment_ago(
         assert texts(reader) == []
 
 
+def test_a_withdrawn_memory_can_be_used_again(
+    reader: Reader, sarvam: FakeSarvam, book: str, remembered: dict[str, Any]
+) -> None:
+    path = f"/memories/{remembered['id']}"
+    reader.ok("POST", f"{path}/restoration")  # It is in use, so nothing changes.
+    for _ in range(2):  # An accidental tap, and the same one again.
+        reader.ok("POST", f"{path}/retraction")
+    assert texts(reader) == []
+    for _ in range(2):
+        reader.ok("POST", f"{path}/restoration")
+    (memory,) = memories(reader)
+    assert (memory["id"], memory["text"]) == (remembered["id"], remembered["text"])
+    assert memory["evidence"] == remembered["evidence"]
+
+    # The page can still show the version that the model replaced a moment ago.
+    say(reader, "The lamp feels like a warning now.", None, book)
+    sarvam.chat = [WARNING]
+    catch_up(reader)
+    reader.ok("POST", f"{path}/retraction")
+    reader.ok("POST", f"{path}/restoration")
+    assert texts(reader) == ["Sees the lamp as a warning."]
+
+
+def test_a_restore_keeps_a_newer_correction_and_brings_nothing_deleted_back(
+    reader: Reader, new_reader: Callable[[], Reader], remembered: dict[str, Any]
+) -> None:
+    made = correct(reader, remembered["id"], "The lamp is only a lamp.").json()["id"]
+    old = reader.request("POST", f"/memories/{remembered['id']}/restoration")
+    assert (old.status_code, old.json()["error"]["code"]) == (409, "memory_changed")
+    reader.ok("POST", f"/memories/{made}/retraction")
+    # The correction is withdrawn, and the version before it still stays closed.
+    old = reader.request("POST", f"/memories/{remembered['id']}/restoration")
+    assert (old.status_code, texts(reader)) == (409, [])
+    stranger = new_reader().request("POST", f"/memories/{made}/restoration")
+    assert stranger.status_code == 404
+    reader.ok("DELETE", f"/memories/{made}")
+    assert reader.request("POST", f"/memories/{made}/restoration").status_code == 404
+    assert memories(reader, None) == []
+
+
 def test_a_delete_reaches_the_version_that_the_model_put_in_its_place(
     reader: Reader, sarvam: FakeSarvam, book: str, remembered: dict[str, Any]
 ) -> None:
@@ -935,13 +975,13 @@ def test_the_database_refuses_every_unauthorized_write(
                 conn.execute("reset role")
                 kept = conn.execute("select event_ids from memories where id = %s", (memory,))
                 assert kept.fetchone() == ([foreign],)
-        # Events of the system are not evidence, and a closed memory stays closed.
+        # Events of the system are not evidence, and a replaced memory stays closed.
         with pytest.raises(invalid), conn.transaction(force_rollback=True):
             as_role(conn, "memory_writer", victim)
             conn.execute(INSERT, (victim, [system], None, None, "active"))
         with pytest.raises(invalid), conn.transaction(force_rollback=True):
             as_role(conn, "memory_writer", victim)
-            conn.execute("update memories set status = 'retracted'")
+            conn.execute("update memories set status = 'superseded'")
             conn.execute("update memories set status = 'active'")
     assert texts(reader) == ["Sees the lamp as a promise."]
     assert memories(stranger, None) == []

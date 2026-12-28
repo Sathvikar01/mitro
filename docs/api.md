@@ -93,6 +93,7 @@ means that the question was about the reader's own earlier words.
 | `POST /memories/consolidation` | Read finished sessions that are not read yet. A second call changes nothing |
 | `POST /memories/{id}/correction` | Replace a memory with the reader's version: `text`, `idempotency_key` |
 | `POST /memories/{id}/retraction` | Stop using a memory. It cannot come back from old events |
+| `POST /memories/{id}/restoration` | Use a withdrawn memory again. A replaced version gives `memory_changed` |
 | `DELETE /memories/{id}?in_use=` | Delete a memory, its earlier versions and their corrections. A newer version stays. With `in_use=true` the reader saw it in use, so a version that Mitro put in its place goes too |
 
 A new wish is a statement: `POST /statements` with `PREFERENCE_STATED`, `preference: "in_own_words"`.

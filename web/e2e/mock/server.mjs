@@ -441,6 +441,13 @@ const API = {
     );
     Object.assign(memory, { status: "retracted", updated_at: ago(0) });
   },
+  "POST /memories/:id/restoration": (reader, { id }) => {
+    const memory = must(
+      reader.memories.find((m) => m.id === id),
+      "memory",
+    );
+    Object.assign(memory, { status: "active", updated_at: ago(0) });
+  },
   "DELETE /memories/:id": (reader, { id }) => {
     for (let next = id; next;) {
       const gone = reader.memories.find((m) => m.id === next);

@@ -146,6 +146,21 @@ async def retract(conn: Connection, reader_id: UUID, memory_id: UUID) -> None:
     await _or_conflict(_close(conn, reader_id, memory_id, "retracted"))
 
 
+async def restore(conn: Connection, reader_id: UUID, memory_id: UUID) -> None:
+    """Use a withdrawn memory again. A version that a newer one replaced stays closed."""
+    await lock(conn, reader_id)
+    memory_id = await _newest(conn, reader_id, memory_id, "retracted")
+    if (await _get(conn, reader_id, memory_id))["status"] == "active":
+        return
+    result = await conn.execute(
+        "update memories set status = 'active', updated_at = clock_timestamp()"
+        " where id = %s and reader_id = %s and status = 'retracted'",
+        (memory_id, reader_id),
+    )
+    if result.rowcount != 1:
+        raise _changed()
+
+
 async def forget(
     conn: Connection, reader_id: UUID, memory_id: UUID, *, in_use: bool = False
 ) -> None:
@@ -211,7 +226,9 @@ async def _close(conn: Connection, reader_id: UUID, memory_id: UUID, status: str
         raise Rejected("stale_revision")
 
 
-async def _newest(conn: Connection, reader_id: UUID, memory_id: UUID) -> UUID:
+async def _newest(
+    conn: Connection, reader_id: UUID, memory_id: UUID, status: str = "active"
+) -> UUID:
     """The version in use, when the model replaced this one while the reader looked at it.
 
     A version that the reader wrote, for example in another window, ends the search. Then the
@@ -226,8 +243,8 @@ async def _newest(conn: Connection, reader_id: UUID, memory_id: UUID) -> UUID:
             "  join versions v on m.supersedes_id = v.id where m.reader_id = %s"
             "    and not exists (select 1 from reader_events e where e.event_id = any(m.event_ids)"
             "      and e.event_id <> all(v.event_ids) and e.event_type = 'MEMORY_CORRECTED')"
-            ") select id from versions where status = 'active'",
-            (memory_id, reader_id, reader_id),
+            ") select id from versions where status = %s",
+            (memory_id, reader_id, reader_id, status),
         )
     ).fetchone()
     return row["id"] if row else memory_id
