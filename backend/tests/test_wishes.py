@@ -251,7 +251,7 @@ def test_the_narrowest_wish_about_examples_decides(
     sarvam.chat = [DARK]
     ask(reader, book)
     asks = "the example or comparison that the <wish> asks for"
-    assert asks in sarvam.calls(CHAT)[-1]["messages"][0]["content"]
+    assert asks in sarvam.calls(CHAT)[-2]["messages"][0]["content"]  # The last one is the check.
     tell(reader, sarvam, "No examples in this book.", "book", book)
     sarvam.chat = [DARK]
     ask(reader, book)

@@ -10,9 +10,10 @@ from __future__ import annotations
 import re
 from collections.abc import Sequence
 
-from mitro.ai.prompts import CLAIM_CHECK_PROMPT, load
+from mitro.ai.prompts import CLAIM_CHECK_PROMPT
 from mitro.ai.sarvam import CallLog, SarvamClient
 from mitro.ai.validation import InvalidAnswer
+from mitro.ai.verdicts import ask
 
 MAX_OUTPUT_TOKENS = 1200
 # It does not repeat the sentence: the correction must not teach an ending to the model.
@@ -21,8 +22,6 @@ UNPROVEN = (
     " question that they do not show. Tell only what the passages show. When they do not answer the"
     " question, say shortly what they do tell."
 )
-# The model sometimes copies the letter of the example.
-_LINE = re.compile(r"^\W*[SX](\d{1,2})\b.*\b(TEXT|WORD|NONE|VIEW|NO)\W*$", re.MULTILINE)
 _END = re.compile(r"(?<![\s.]\w)(?<!\bMr)(?<!\bMrs)(?<!\bDr)(?<!\bSt)[.!?।]+[\"”’')]*\s+|\n+")
 
 
@@ -40,25 +39,23 @@ async def unproven(
     parts: Sequence[str],
     passages: Sequence[str],
 ) -> set[int]:
-    """The places of the sentences without proof. A sentence without a verdict has none."""
+    """The places of the sentences without proof. Two different verdicts are no proof."""
     if not parts:
         return set()
     lines = [f'<passage ref="P{i}">\n{_inert(p)}\n</passage>' for i, p in enumerate(passages, 1)]
     lines.append(f"<question>\n{_inert(question)}\n</question>")
     lines += [f'<sentence ref="S{i}">{_inert(s)}</sentence>' for i, s in enumerate(parts, 1)]
-    reply = await sarvam.chat(
-        [
-            {"role": "system", "content": load(CLAIM_CHECK_PROMPT)},
-            {"role": "user", "content": "\n\n".join(lines)},
-        ],
+    verdicts = await ask(
+        sarvam,
         log,
-        prompt_version=CLAIM_CHECK_PROMPT,
+        prompt=CLAIM_CHECK_PROMPT,
+        items="\n\n".join(lines),
+        letter="S",
+        count=len(parts),
+        words=("TEXT", "WORD", "NONE", "VIEW", "NO"),
         max_tokens=MAX_OUTPUT_TOKENS,
     )
-    said: dict[int, str] = {}
-    for number, verdict in _LINE.findall(reply):
-        said.setdefault(int(number) - 1, verdict)  # A line after the last one can be the example.
-    return {i for i in range(len(parts)) if said.get(i, "NO") == "NO"}
+    return {i for i, verdict in enumerate(verdicts) if verdict in ("NO", None)}
 
 
 async def refuse_unproven(

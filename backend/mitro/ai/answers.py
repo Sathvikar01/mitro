@@ -616,7 +616,8 @@ async def _generate(
                         "Use only what the passages say.",
                         "unread_name",
                     )
-            if route != "translate_selection":
+            # The ready-made button only translates. A typed question can ask for more in one go.
+            if question.preset != "translate":
                 checked = await _proven(sarvam, log, asked, checked, passages, attempt == budget)
             return checked, attempt
         except InvalidAnswer as problem:
