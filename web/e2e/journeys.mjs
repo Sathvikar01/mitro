@@ -39,6 +39,9 @@ const forget = (problems, status, where) => {
   problems.splice(0, problems.length, ...problems.filter((line) => !expected(line)));
 };
 
+const forgetOffline = (problems) =>
+  problems.splice(0, problems.length, ...problems.filter((line) => !line.includes("ERR_FAILED")));
+
 const group = (name, options, run) => name.includes(only) && (() => walk(name, options, run));
 async function walk(name, options, run) {
   const context = await browser.newContext({ baseURL: site, ...options });
@@ -344,7 +347,7 @@ const groups = [
       await panel.getByRole("heading", { name: "From the book" }).waitFor();
     });
   }),
-  group("place", WIDE, async ({ page, step }) => {
+  group("place", WIDE, async ({ page, step, problems }) => {
     // The words at the reading line of the app, and how far they are from it later, in pixels.
     const look = () =>
       page.evaluate(() => {
@@ -385,6 +388,40 @@ const groups = [
         .first()
         .click();
       await page.locator("[data-passage].found").waitFor();
+    });
+    await step("a search that fails says so, and the keyboard tries again", async () => {
+      await page.getByRole("button", { name: /^Chapters and search/ }).click();
+      const drawer = page.getByRole("dialog");
+      const words = page.getByRole("searchbox");
+      const says = (text) => drawer.getByRole("status").filter({ hasText: text }).waitFor();
+      const hits = drawer.getByRole("listitem");
+      await words.fill("rabbit");
+      await says(/places? in the part you read/);
+      expect((await hits.count()) > 0, "no place was found");
+      await page.route("**/search?q=hole", (route) => route.abort());
+      await words.fill("hole");
+      await says("The search did not work.");
+      expect((await hits.count()) === 0, "the places of other words are still there");
+      await page.unroute("**/search?q=hole");
+      let answer;
+      await page.route("**/search?q=hole", async (route) => {
+        await new Promise((done) => (answer = done));
+        await route.continue();
+      });
+      await words.press("Tab");
+      await page.keyboard.press("Enter");
+      await says("Searching…");
+      answer();
+      await says(/places? in the part you read/);
+      expect((await words.inputValue()) === "hole", "the words are lost");
+      expect(
+        await words.evaluate((field) => field === document.activeElement),
+        "the keyboard lost its place",
+      );
+      await page.unroute("**/search?q=hole");
+      await page.keyboard.press("Escape");
+      await drawer.waitFor({ state: "detached" });
+      forgetOffline(problems);
     });
     await step("text size, page colour and the book alone keep the line", async () => {
       await page.mouse.move(500, 500);
