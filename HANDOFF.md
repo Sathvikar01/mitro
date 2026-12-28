@@ -30,8 +30,8 @@ two books that you read.
 | Messages that bring a reader back, and the story so far | Built with a mocked bot and a mocked model. [Which message comes when](docs/architecture.md#the-companion) |
 | Largest open point | No real person has used the app in a complete, agreed session |
 
-**`main` is ahead of the live app.** A merge does not deploy. Before the next deployment, do the steps
-in [Deploy the new state](#deploy-the-new-state).
+**A merge to `main` changes the live app.** Vercel deploys each new commit on `main`. Before you merge, do
+the steps in [Before a merge](#before-a-merge).
 
 ## Try it first
 
@@ -121,27 +121,32 @@ Test accounts have the mark `is_synthetic`, and the checks delete them.
    suite at a time.
 
 4. Open a pull request. GitHub runs the same checks.
-5. When the database changes, add a new migration and run `supabase db push` **before** the deployment.
-6. Deploy with `vercel deploy --prod`. A merge does not deploy by itself.
+5. When the database changes, add a new migration. Write it so that the live code works with it, and run
+   `supabase db push` **before** the merge.
+6. Merge only after the owner approves. The merge deploys the live app.
 7. Run the live checks from `backend/`, for example
    `uv run python -m scripts.memory_check https://mitro-reads.vercel.app`. All of them are in the
    [README](README.md#test).
 
-## Deploy the new state
+## Before a merge
 
-The reports say that phases 6.4 and 7 are not deployed. Phase 9 is not deployed. Do these steps in order:
+A merge to `main` deploys the live app. Do these steps in order:
 
-1. Run `supabase migration list` and compare it with `supabase/migrations/`. Then run `supabase db push`.
+1. In the branch, run `supabase migration list` and compare it with `supabase/migrations/`. Then run
+   `supabase db push`. If the new code is live first, the parts that need the new tables fail.
 2. Make a preview with `vercel deploy`. First check which database and keys the preview uses.
 3. Test the preview on a real phone: sign-in, a question by voice, the briefing.
-4. Run `vercel deploy --prod`, only after the owner approves.
+4. Merge, only after the owner approves. Then make sure that Vercel shows a completed deployment.
 5. Run the live checks. They cost money, so ask first.
-6. For Telegram, make a bot with BotFather, put `TELEGRAM_BOT_TOKEN` in `.env` and follow
+
+These steps are still open for the state that is live now:
+
+1. For Telegram, make a bot with BotFather, put `TELEGRAM_BOT_TOKEN` in `.env` and follow
    `backend/scripts/setup_telegram.py`. A bot from before needs `start` again: it sends the menu of commands
    and asks Telegram for the presses of buttons. Then link your own chat first, and look at one day of messages.
-7. Read some texts of "The story so far" in more than one language before readers see them. The prompt
+2. Read some texts of "The story so far" in more than one language before readers see them. The prompt
    `recap_v1.md` has not run against a live model.
-8. Ask one question by voice in each of the eight languages that are new since 2026-12-28, and listen
+3. Ask one question by voice in each of the eight languages that are new since 2026-12-28, and listen
    to the answer. None of them has run against the live services. See
    [Limitations](docs/limitations.md#languages).
 
