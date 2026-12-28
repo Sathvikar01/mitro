@@ -25,6 +25,7 @@ import { Older } from "@/components/older";
 import { Proof } from "@/components/proof";
 import { Tell } from "@/components/tell";
 import { Button } from "@/components/ui/button";
+import { Choice } from "@/components/ui/choice";
 import { ApiError, messageOf } from "@/lib/api";
 import { bookNames } from "@/lib/books";
 import { besideOf, focusOn } from "@/lib/focus";
@@ -48,7 +49,7 @@ import type { Edition, Memory, MemoryLink, Scope } from "@/lib/types";
 import { useLatestReading } from "@/lib/use-latest-reading";
 import { useMemories } from "@/lib/use-memories";
 
-import { Choice, Find, NO_SEARCH, type Search } from "./find";
+import { Find, NO_SEARCH, type Search } from "./find";
 import { SaveCopy } from "./save-copy";
 
 const date = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "long", year: "numeric" });

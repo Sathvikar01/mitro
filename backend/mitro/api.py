@@ -9,7 +9,7 @@ from fastapi import APIRouter, File, Form, Query, Request, Response, UploadFile
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 from mitro import events
-from mitro.ai import answers, speech
+from mitro.ai import answers, compare, speech
 from mitro.auth import Reader
 from mitro.companion import settings as companion
 from mitro.errors import ApiError
@@ -131,6 +131,12 @@ class ArchiveBody(_Body):
     book_ids: Annotated[list[UUID], Field(max_length=1000)]
     without_book: bool = False
     up_to: archive.UpTo = "read"
+
+
+class ComparisonBody(_Body):
+    question: QuestionText
+    with_book: UUID
+    up_to_seq: Annotated[int, Field(ge=1)] | None = None
 
 
 class PinnedWishes(_Body):
@@ -351,6 +357,14 @@ async def ask(
         key=body.idempotency_key,
     )
     return await answers.answer_question(state.db, state.sarvam, reader, book_id, question)
+
+
+@router.post("/books/{book_id}/comparison")
+async def compare_books(
+    request: Request, reader: Reader, book_id: UUID, body: ComparisonBody
+) -> dict[str, Any]:
+    state = request.app.state
+    return await compare.compare(state.db, state.sarvam, reader, book_id, **body.model_dump())
 
 
 @router.post("/books/{book_id}/transcriptions")

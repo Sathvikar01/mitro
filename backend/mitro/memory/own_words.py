@@ -81,10 +81,11 @@ async def saved(
     reader_id: UUID,
     book_id: UUID,
     query: SearchQuery,
-    before: UUID,
+    before: UUID | None,
     asked: str = "",
     limit_seq: int | None = None,
     when: When = EVERYWHERE,
+    only_book: bool = False,
 ) -> list[dict[str, Any]]:
     """What the reader said, asked or marked in this book, also when no memory was made of it.
 
@@ -92,7 +93,8 @@ async def saved(
     cannot spoil the book. But when the reader chose an earlier limit, the words that they said
     after they had read on stay out.
 
-    `when` removes every other day or session before anything is ranked.
+    `when` removes every other day or session before anything is ranked. `only_book` leaves out what
+    the reader said outside of any book.
     """
     if when.nowhere:
         return []
@@ -108,7 +110,8 @@ async def saved(
     rows = await (
         await conn.execute(
             f"with found as ({_SAVED.format(more=more)} where {_ALLOWED}"
-            "  and (e.book_id = %(book)s or e.book_id is null) and e.event_id <> %(before)s"
+            "  and (e.book_id = %(book)s or (e.book_id is null and not %(only_book)s))"
+            "  and (%(before)s::uuid is null or e.event_id <> %(before)s)"
             f"  and (%(limit)s::int is null or coalesce({recall.REACH}, 0) <= %(limit)s)"
             "  and (%(start)s::timestamptz is null or e.created_at >= %(start)s)"
             "  and (%(end)s::timestamptz is null or e.created_at < %(end)s)"
@@ -137,6 +140,7 @@ async def saved(
                 "reader": reader_id,
                 "book": book_id,
                 "before": before,
+                "only_book": only_book,
                 "limit": limit_seq,
                 "vector": near,
                 "half": MAX_READ // 2,
@@ -293,15 +297,17 @@ async def notes_of(
     return [*(await recall.notes_of(conn, reader_id, answer_id)), *own.get(answer_id, [])]
 
 
-def say(words: str, event_type: str, language: str, about: str | None = None) -> str:
+def say(
+    words: str, event_type: str, language: str, about: str | None = None, most: int = MAX_CHARS
+) -> str:
     """`about` is the passage text that the reader had selected."""
-    words = _cut(words, MAX_CHARS)
+    words = cut(words, most)
     kind = {"QUESTION_ASKED": "asked", "PASSAGE_HIGHLIGHTED": "marked"}.get(event_type, "noted")
     said = _FRAMES[kind][language].format(words=words)
-    return f"{said} (“{_cut(about, 60)}”)" if about and len(words) <= VAGUE else said
+    return f"{said} (“{cut(about, 60)}”)" if about and len(words) <= VAGUE else said
 
 
-def _cut(text: str, most: int) -> str:
+def cut(text: str, most: int) -> str:
     text = " ".join(text.split()).strip('"“” ')
     if len(text) > most:
         text = text[:most].rsplit(" ", 1)[0].rstrip(",;:") + "…"

@@ -21,6 +21,7 @@ import { RetryKey } from "@/lib/retry-key";
 import type { Answer, Citation, Language, PickedText, Profile } from "@/lib/types";
 
 import { AnswerView } from "./answer-view";
+import { CompareBooks } from "./compare-books";
 
 export type Preset = "explain" | "translate";
 
@@ -47,7 +48,7 @@ type Props = {
   reach: Reach;
   /** The answer in the panel, or null when the reader starts another question. */
   onAnswer: (explanationId: string | null) => void;
-  onCitation: (citation: Citation) => void;
+  onCitation: (citation: Pick<Citation, "seq">) => void;
   onClose: () => void;
 };
 
@@ -251,6 +252,15 @@ export function Companion(props: Props) {
             </>
           )}
         </form>
+      )}
+      {/* Outside of the form: its own question must not ask this one. */}
+      {stage === "compose" && !preset && !speaking && (
+        <CompareBooks
+          bookId={bookId}
+          upTo={reach.only && reach.seq < reach.furthest ? reach.seq : null}
+          question={text}
+          onPlace={(seq) => onCitation({ seq })}
+        />
       )}
 
       <div aria-live="polite">

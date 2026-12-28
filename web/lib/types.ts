@@ -81,7 +81,20 @@ export type AnswerKind = "explanation" | "translation";
 export type UsedMemory = { text: string; note: string | null } & (
   | { memory_id: string; kind: MemoryKind }
   | ({ memory_id: null; kind: "own_words" } & Omit<Evidence, "words">)
+  // In a comparison, words of the reader can have a memory that they can change.
+  | ({ memory_id: string; kind: "own_words" } & Omit<Evidence, "words">)
 );
+
+/** One of the two books in a comparison. */
+export type ComparedBook = {
+  book_id: string;
+  book_title: string;
+  /** Nothing after this passage was looked at. */
+  up_to_seq: number;
+  places: { passage_id: string; seq: number; chapter_title: string; text: string }[];
+  /** Null when Mitro may not look at the words of the reader. */
+  words: UsedMemory[] | null;
+};
 
 export type Answer = {
   question_event_id: string;

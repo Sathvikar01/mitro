@@ -1658,6 +1658,56 @@ const groups = [
     ["wide", WIDE],
     ["phone", PHONE],
   ].map(([screen, use]) =>
+    group(`comparison ${screen}`, use, async ({ page, step }) => {
+      const dialog = page.getByRole("dialog", { name: "Compare with another book" });
+      const alice = dialog.getByRole("region", { name: "Alice's Adventures in Wonderland" });
+      const home = dialog.getByRole("region", { name: "The Home and the World" });
+      await step("the reader compares two books from the open one", async () => {
+        await signIn(page, "reader", ALICE);
+        await opened(page);
+        if (use === PHONE) {
+          await page.evaluate(() => window.scrollBy(0, -60)); // The button comes with the way back.
+          await button(page, "Ask").click();
+        } else await page.getByRole("banner").getByRole("button", { name: "Ask" }).click();
+        await panelOf(page).getByRole("textbox", { name: "Your question" }).fill("a mirror");
+        await button(panelOf(page), "Compare with another book").click();
+        const words = dialog.getByLabel("What do you want to compare?");
+        expect((await words.inputValue()) === "a mirror", "the typed words are lost");
+        await dialog.getByLabel("The other book").selectOption({ label: "The Home and the World" });
+        await button(dialog, "Compare").click();
+        await home.getByText("It made me angry with my mirror.").first().waitFor();
+        await home.getByText("ನನ್ನ ಅಜ್ಜಿಯ").waitFor();
+        await alice.getByText("No place that you have read here shares a word").waitFor();
+        await alice.getByRole("button", { name: /I argue with myself/ }).waitFor();
+        expect((await alice.getByText("mirror").count()) === 0, "the books are mixed");
+        await fits(page, "the comparison");
+      });
+      await step("a note can be corrected from the comparison", async () => {
+        await alice.getByRole("button", { name: /I argue with myself/ }).click();
+        await button(page, "Correct this").click();
+        await page.getByLabel("What Mitro remembers").fill("I talk to myself before a meeting.");
+        await button(page, "Save my version").click();
+        await alice.getByText("You corrected this.").waitFor();
+        await button(dialog, "Compare").click();
+        await alice.getByRole("button", { name: /I talk to myself before a meeting/ }).waitFor();
+        await dialog.getByLabel("What do you want to compare?").fill("the rabbit");
+        await button(dialog, "Compare").click();
+        await home.getByText("No place that you have read here shares a word").waitFor();
+      });
+      await step("a place leads into its book", async () => {
+        await alice
+          .getByRole("button", { name: /Down the Rabbit/ })
+          .first()
+          .click();
+        await dialog.waitFor({ state: "hidden" });
+        await page.locator("[data-passage]", { hasText: "White Rabbit" }).first().waitFor();
+      });
+    }),
+  ),
+  ...[
+    ["wide", WIDE],
+    ["phone", PHONE],
+  ].map(([screen, use]) =>
     group(`only up to here ${screen}`, use, async ({ page, step }) => {
       const panel = panelOf(page);
       const here = panel.getByRole("radio", { name: /^Only up to/ });

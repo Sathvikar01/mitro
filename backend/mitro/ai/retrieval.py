@@ -22,6 +22,7 @@ from mitro.db import Connection
 MAX_CONTEXT_CHARS = 9000
 TOP_PASSAGES = 7
 WINDOW = 2  # Neighbours on each side.
+MOST_PLACES = 2  # Of each book in a comparison.
 RECENT = (
     60  # The last passages with text, when a search finds nothing. `MAX_CONTEXT_CHARS` cuts them.
 )
@@ -163,6 +164,31 @@ async def search(
         recent = await (await conn.execute(_RECENT, {**params, "most": RECENT})).fetchall()
         wanted = [row["seq"] for row in recent]
     return await load(conn, book_id, wanted, limit_seq=limit_seq)
+
+
+async def places(
+    conn: Connection, book_id: UUID, limit_seq: int, english: str, vector: list[float] | None
+) -> list[Passage]:
+    """The few passages that share a word with the question, best first, without their neighbours.
+
+    The meaning only helps to rank them. It always finds something, so alone it proves nothing.
+    """
+    params: dict[str, Any] = {"book": book_id, "limit": limit_seq, "query": english}
+    lexical = [r["seq"] for r in await (await conn.execute(_LEXICAL, params)).fetchall()]
+    if not lexical:
+        return []
+    near: list[int] = []
+    if vector:
+        params["vector"] = "[" + ",".join(f"{x:.6f}" for x in vector) + "]"
+        near = [r["seq"] for r in await (await conn.execute(_SEMANTIC, params)).fetchall()]
+
+    def score(seq: int) -> float:
+        ranks = [ranking.index(seq) for ranking in (lexical, near) if seq in ranking]
+        return sum(1 / (_RANK_CONSTANT + rank) for rank in ranks)
+
+    best = sorted(lexical, key=lambda seq: -score(seq))[:MOST_PLACES]
+    found = {p.seq: p for p in await load(conn, book_id, best, limit_seq=limit_seq)}
+    return [found[seq] for seq in best if seq in found]
 
 
 async def load(

@@ -123,10 +123,12 @@ async def judge(
     selected: str,
     saved: list[dict[str, Any]],
     first: bool = False,
+    always: bool = False,
 ) -> Judged | None:
     """What the question asks for, and the saved words that answer it. None: no usable reply.
 
     `first`: the question asks for the first time, so the oldest words that fit are the answer.
+    `always`: the reader wants their words also when the question itself is about the book.
     """
     parts = [f"<question>\n{inert(question)}\n</question>"]
     if selected:
@@ -143,7 +145,7 @@ async def judge(
     if not any(questions):
         return None
     kind = asks_for(questions, question)
-    if kind == "book":
+    if kind == "book" and not always:
         return Judged(kind)
     parts_of = {
         name.upper(): value.strip()

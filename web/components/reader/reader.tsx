@@ -307,7 +307,7 @@ export function Reader({
     }
   }
 
-  const goToCitation = (citation: Citation) => {
+  const goToCitation = (citation: Pick<Citation, "seq">) => {
     if (!hasMargin) setPanel(null);
     goTo(citation.seq);
   };

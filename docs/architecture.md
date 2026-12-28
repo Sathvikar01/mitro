@@ -259,6 +259,14 @@ never makes a link itself. The answers do not read the links, so the words of on
 answer about another one. A correction of the reader moves the link to the new version. A link is not shown
 while one of its pages is not in use, or while its evidence is after the furthest place in its book.
 
+The reader can **compare** the open book with another one that they have opened (`ai/compare.py`). Only
+this request looks into a second book: an ordinary answer stays in its own. Each book is searched alone,
+and its own limit removes the later pages before anything is ranked. A place must share a word with the
+question, because a search by meaning always finds something. The prompt that finds the reader's own words
+for an answer (`own_words_v1`) does the same here, one time for each book that has such words. No set
+measured it for questions about two books. The page shows the places and the words apart, says when a book
+has none, and writes no text of its own.
+
 The reader can save **a copy of the Journal** as a zip file with Markdown files (`archive.py`): a short
 index, a folder for each book and a file for each page, with the links between linked pages. The words of
 the reader stand apart from the sentence of Mitro. The file names have a hash of the first version of a page

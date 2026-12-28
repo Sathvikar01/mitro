@@ -379,6 +379,50 @@ const API = {
     await slow(MODEL);
     return answer(reader, bookOf(reader, id), body, quiet);
   },
+  "POST /books/:id/comparison": (reader, { id, body, quiet }) => {
+    const asked = body.question.toLowerCase().match(/\p{L}{5,}/gu) ?? [];
+    const about = (text) => asked.some((word) => text.toLowerCase().includes(word));
+    const side = (book, limit) => {
+      const passages = book.chapters.flatMap((c) =>
+        c.passages.map((p) => ({ ...p, chapter_title: c.title })),
+      );
+      return {
+        book_id: book.id,
+        book_title: book.title,
+        up_to_seq: limit,
+        places: passages
+          .filter((p) => p.kind === "text" && p.seq <= limit && about(p.content))
+          .slice(0, 2)
+          .map(({ id, seq, chapter_title, content }) => ({
+            passage_id: id,
+            seq,
+            chapter_title,
+            text: content,
+          })),
+        words: quiet
+          ? null
+          : reader.memories
+              .filter((m) => isPage(m) && m.book_id === book.id)
+              .flatMap((m) => m.evidence.map((event) => ({ ...event, memory_id: m.id })))
+              .filter((event) => event.words && event.seq <= limit)
+              .map(({ words, ...event }) => ({
+                ...event,
+                kind: "own_words",
+                text: words,
+                note: `You noted: “${words}”`,
+              })),
+      };
+    };
+    const read = reader.places.get(id)?.furthest_seq ?? 0;
+    const other = reader.places.get(body.with_book)?.furthest_seq ?? 0;
+    return {
+      question: body.question,
+      sides: [
+        side(bookOf(reader, id), Math.min(read, body.up_to_seq ?? read)),
+        side(bookOf(reader, body.with_book), other),
+      ],
+    };
+  },
   "POST /explanations/:id/audio": async () => {
     await slow(MODEL / 2);
     return SOUND;

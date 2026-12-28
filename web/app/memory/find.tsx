@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
-import { FIELD, Input } from "@/components/ui/input";
+import { Choice } from "@/components/ui/choice";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { cn } from "@/lib/utils";
 
 /** What the reader looks for. An empty value is no filter. */
 export type Search = { words: string; kind: string; in_use: string };
@@ -84,35 +84,5 @@ export function Find({
         )}
       </div>
     </search>
-  );
-}
-
-export function Choice({
-  id,
-  label,
-  value,
-  options,
-  onChange,
-}: {
-  id?: string;
-  label?: string;
-  value: string;
-  options: string[][];
-  onChange: (value: string) => void;
-}) {
-  return (
-    <select
-      id={id}
-      aria-label={label}
-      className={cn(FIELD, "h-11 w-auto max-w-full px-3 sm:max-w-[20rem]")}
-      value={value}
-      onChange={(event) => onChange(event.target.value)}
-    >
-      {options.map(([key, name]) => (
-        <option key={key} value={key}>
-          {name}
-        </option>
-      ))}
-    </select>
   );
 }

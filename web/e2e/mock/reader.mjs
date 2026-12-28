@@ -102,7 +102,11 @@ function seed(reader) {
     });
   };
   place(ALICE, "Alice took up the fan", { last_read_at: ago(1, 2) });
-  place(HOME, "The sky which gives light is blue", { last_read_at: ago(3) });
+  // The reader went back here after the reflection about the mirror.
+  place(HOME, "The sky which gives light is blue", {
+    furthest_seq: find(HOME, "It made me angry with my mirror.").seq,
+    last_read_at: ago(3),
+  });
   place(LAMP, "She went down them slowly", { completed_at: ago(12), last_read_at: ago(12) });
 
   const highlight = (book, quote, note, created_at) => {

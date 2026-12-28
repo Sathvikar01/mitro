@@ -39,10 +39,13 @@ const idOf = (used: UsedMemory) => used.memory_id ?? used.event_id;
 export function FromMemory({
   memories,
   language,
+  title,
   onChanged,
 }: {
   memories: UsedMemory[];
   language: Language;
+  /** The heading, when it is not an answer that used them. */
+  title?: string;
   /** Other answers on the page can show the same memory. */
   onChanged?: () => void;
 }) {
@@ -90,14 +93,15 @@ export function FromMemory({
   return (
     <div className="mt-6">
       <h3 className="text-soft text-small">
-        {notes.length > 0 ? "From your earlier reading" : "The way you asked for"}
+        {title ?? (notes.length > 0 ? "From your earlier reading" : "The way you asked for")}
       </h3>
       <ul ref={list} className="mt-1 space-y-2">
         {[...notes, ...wishes].map((used) => {
           const id = idOf(used);
           const change = changed.get(id);
           return (
-            <li key={id}>
+            // Two notes of the reader can stand behind one memory.
+            <li key={used.kind === "own_words" ? used.event_id : id}>
               {change ? (
                 <p data-used={id} className="text-soft outline-none">
                   {change.what === "corrected" && (
@@ -131,7 +135,7 @@ export function FromMemory({
                   {used.note ?? `You asked: ${used.text}`}
                 </button>
               )}
-              {used.memory_id === null && !change && (
+              {used.kind === "own_words" && !change && (
                 <p className="text-soft text-small">
                   {[
                     new Date(used.created_at).toLocaleDateString("en-IN", {
