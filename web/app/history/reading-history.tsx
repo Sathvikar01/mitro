@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import useSWR from "swr";
+import useSWRInfinite from "swr/infinite";
 
 import { ConfirmDelete } from "@/components/confirm-delete";
 import { TrashIcon } from "@/components/icons";
@@ -12,7 +12,7 @@ import { FromMemory } from "@/components/reader/answer-view";
 import { Button } from "@/components/ui/button";
 import { messageOf, send } from "@/lib/api";
 import { besideOf, focusOn } from "@/lib/focus";
-import { byDay, type Entry, journal, lasted } from "@/lib/journal";
+import { byDay, type Entry, historyPath, journal, lasted } from "@/lib/journal";
 import { languageOf } from "@/lib/languages";
 import type { History } from "@/lib/types";
 
@@ -35,12 +35,24 @@ const NAMES: Record<Entry["type"], string> = {
 const time = new Intl.DateTimeFormat("en-IN", { hour: "numeric", minute: "2-digit" });
 
 export function ReadingHistory() {
-  const { data: history, error, mutate } = useSWR<History>("/history");
   const [only, setOnly] = useState<Entry["type"] | "all">("all");
+  const {
+    data: pages,
+    error,
+    size,
+    setSize,
+    isValidating,
+    mutate,
+  } = useSWRInfinite<History>(
+    (_, previous: History | null) =>
+      previous && !previous.next ? null : historyPath(only, { before: previous?.next ?? "" }),
+    // An entry can be deleted on another page of the app. Then no part of the list is old.
+    { revalidateAll: true },
+  );
   const [deleting, setDeleting] = useState<Entry | null>(null);
-  const days = useMemo(() => byDay(history ? journal(history, only) : []), [history, only]);
-  if (error && !history) return <Problem message={messageOf(error)} onRetry={() => mutate()} />;
-  if (!history) return <Loading label="Opening your history" />;
+  const days = useMemo(() => byDay(journal(pages ?? [])), [pages]);
+  const older = Boolean(pages?.at(-1)?.next);
+  const waiting = isValidating && size > (pages?.length ?? 0);
 
   async function remove(entry: Entry) {
     setDeleting(null);
@@ -79,9 +91,15 @@ export function ReadingHistory() {
         ))}
       </fieldset>
 
-      {days.length === 0 && (
+      {!pages &&
+        (error ? (
+          <Problem message={messageOf(error)} onRetry={() => mutate()} />
+        ) : (
+          <Loading label="Opening your history" />
+        ))}
+      {pages && days.length === 0 && !older && (
         <p className="mt-12">
-          Nothing here yet.{" "}
+          {only === "all" ? "Nothing here yet." : `No ${NAMES[only]}s yet.`}{" "}
           <Link href="/library" className="link">
             Open a book
           </Link>{" "}
@@ -123,6 +141,18 @@ export function ReadingHistory() {
           </ul>
         </section>
       ))}
+      {older && (
+        <div className="mt-14">
+          <Button variant="outline" disabled={waiting} onClick={() => void setSize(size + 1)}>
+            {waiting ? "Opening older entries…" : "Show older entries"}
+          </Button>
+          {error && !waiting && (
+            <p role="alert" className="mt-3">
+              {messageOf(error)}
+            </p>
+          )}
+        </div>
+      )}
 
       <p className="text-soft mt-20">
         You can delete all history, or stop its use for research, in{" "}

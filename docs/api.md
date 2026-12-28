@@ -100,7 +100,8 @@ A memory of another reader gives 404. A memory that changed in the meantime give
 
 | Request | Purpose |
 | --- | --- |
-| `GET /history` | Events of all books, newest first |
+| `GET /history?type=&before=&limit=` | One page of the entries of all books, newest first: at most 100. `type` is `session`, `question`, `reflection`, `wish`, `highlight` or `note` (what the reader wrote), and it applies before the page is cut. `next` is the `before` of the next page, or null |
+| `GET /books/{id}/questions?chapter=` | Every answered question whose first quote is in this chapter |
 | `POST /statements` | Record a reflection or a preference in the reader's own words |
 | `DELETE /events/{id}` | Delete one event and every memory that depends on it |
 | `DELETE /history?book_id=` | Delete the history and the memories that depend on it |

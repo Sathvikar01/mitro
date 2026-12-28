@@ -592,6 +592,36 @@ const groups = [
       await page.getByText("Deleted the reflection").waitFor();
       expect((await all.count()) === count - 1, "the reflection is still there");
     });
+    await step("reaches a reflection behind 100 newer requests", async () => {
+      const words = "The oldest thought of this test.";
+      await page.evaluate(async (first) => {
+        const token = JSON.parse(localStorage.getItem("sb-127-auth-token")).access_token;
+        const save = (statement) =>
+          fetch("/api/v1/statements", {
+            method: "POST",
+            headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+            body: JSON.stringify({ statement, idempotency_key: crypto.randomUUID() }),
+          });
+        await save({ event_type: "REFLECTION_RECORDED", text: first });
+        await new Promise((done) => setTimeout(done, 5)); // The mock counts in milliseconds.
+        for (let n = 0; n < 100; n++)
+          await save({
+            event_type: "PREFERENCE_STATED",
+            preference: "in_own_words",
+            value: `Request ${n}`,
+          });
+      }, words);
+      await page.reload();
+      await page.getByText("Request 99").waitFor();
+      expect((await page.getByText(words).count()) === 0, "the first page has more than 100");
+      await button(page, "Show older entries").click();
+      await page.getByText(words).waitFor();
+      await page.getByText("Reflections", { exact: true }).click();
+      await page.getByText("Request 99").waitFor({ state: "detached" });
+      await page.getByRole("button", { name: `Delete the reflection: ${words}` }).click();
+      await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
+      await page.getByText(words).waitFor({ state: "detached" });
+    });
   }),
   group("visit", WIDE, async ({ page, step }) => {
     const furthest = () =>

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { type FormEvent, useEffect, useId, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-import useSWR, { useSWRConfig } from "swr";
+import useSWR from "swr";
 
 import { ConfirmDelete } from "@/components/confirm-delete";
 import { CorrectMemory, correctMemory } from "@/components/correct-memory";
@@ -24,7 +24,6 @@ const short = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short" 
 
 export function MemoryCenter() {
   const { data: memories, error, mutate } = useSWR<Memory[]>("/memories");
-  const { mutate: refresh } = useSWRConfig();
   const [checking, setChecking] = useState<"yes" | "no" | "failed">("yes");
   const [correcting, setCorrecting] = useState<Memory | null>(null);
   const [deleting, setDeleting] = useState<Memory | null>(null);
@@ -62,7 +61,6 @@ export function MemoryCenter() {
     try {
       await run();
       await mutate();
-      void refresh("/history");
       toast(done);
       return true;
     } catch (problem) {

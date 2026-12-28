@@ -153,6 +153,8 @@ export type History = {
   reflections: Statement[];
   preferences: Statement[];
   highlights: Highlight[];
+  /** The start of the next page. Null when nothing is older. */
+  next: string | null;
 };
 
 export type MemoryKind = "episodic" | "semantic" | "preference";

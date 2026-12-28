@@ -7,20 +7,32 @@ export type Entry =
   | { type: "wish"; id: string; at: string; item: Statement }
   | { type: "highlight"; id: string; at: string; item: Highlight };
 
+/** "note" is what the reader wrote: the reflections, and the highlights with a note. */
+type Kind = Entry["type"] | "note" | "all";
+
+/** The address of one page of the history. The server applies the filter before it cuts the list. */
+export function historyPath(only: Kind, { before = "", limit = 0 } = {}): string {
+  const query = new URLSearchParams();
+  if (only !== "all") query.set("type", only);
+  if (before) query.set("before", before);
+  if (limit) query.set("limit", String(limit));
+  return query.size > 0 ? `/history?${query}` : "/history";
+}
+
 /** One list, newest first, of what was really recorded. Nothing is inferred or filled in. */
-export function journal(history: History, only: Entry["type"] | "all"): Entry[] {
+export function journal(pages: History[]): Entry[] {
+  return pages.flatMap(entriesOf);
+}
+
+function entriesOf(history: History): Entry[] {
   const entries: Entry[] = [
     ...history.sessions.map((item) => entry("session", item.id, item.started_at, item)),
     ...history.questions.map((item) => entry("question", item.event_id, item.created_at, item)),
     ...history.reflections.map((item) => entry("reflection", item.event_id, item.created_at, item)),
-    ...history.preferences
-      .filter((item) => item.payload.preference === "in_own_words")
-      .map((item) => entry("wish", item.event_id, item.created_at, item)),
+    ...history.preferences.map((item) => entry("wish", item.event_id, item.created_at, item)),
     ...history.highlights.map((item) => entry("highlight", item.id, item.created_at, item)),
   ];
-  return entries
-    .filter((e) => only === "all" || e.type === only)
-    .sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+  return entries.sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
 }
 
 function entry(type: Entry["type"], id: string, at: string, item: unknown): Entry {

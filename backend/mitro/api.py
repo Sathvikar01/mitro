@@ -15,6 +15,7 @@ from mitro.errors import ApiError
 from mitro.events import NO_NUL, IdempotencyKey, Text
 from mitro.languages import CODES, Language
 from mitro.memory import center, writer
+from mitro.paging import PAGE
 from mitro.reading import books, highlights, history, progress
 
 router = APIRouter(prefix="/api/v1")
@@ -22,6 +23,10 @@ router = APIRouter(prefix="/api/v1")
 QuestionText = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=2, max_length=600, pattern=NO_NUL)
 ]
+
+
+# The start of a page in a long list: the time and the id of the last row before it.
+Mark = Annotated[str, Query(max_length=100, pattern=NO_NUL)]
 
 
 class _Body(BaseModel):
@@ -226,6 +231,14 @@ async def list_highlights(request: Request, reader: Reader, book_id: UUID) -> li
         return await highlights.list_highlights(conn, reader, book_id)
 
 
+@router.get("/books/{book_id}/questions")
+async def list_questions(
+    request: Request, reader: Reader, book_id: UUID, chapter: Annotated[int, Query(ge=1)]
+) -> list[dict[str, Any]]:
+    async with request.app.state.db.reader_tx(reader) as conn:
+        return await history.questions_of_chapter(conn, reader, book_id, chapter)
+
+
 @router.post("/books/{book_id}/highlights", status_code=201)
 async def create_highlight(
     request: Request, reader: Reader, book_id: UUID, body: HighlightCreate
@@ -342,9 +355,15 @@ async def state_something(request: Request, reader: Reader, body: StatementBody)
 
 
 @router.get("/history")
-async def read_history(request: Request, reader: Reader) -> dict[str, Any]:
+async def read_history(
+    request: Request,
+    reader: Reader,
+    type: history.EntryType | None = None,
+    before: Mark | None = None,
+    limit: Annotated[int, Query(ge=1, le=PAGE)] = PAGE,
+) -> dict[str, Any]:
     async with request.app.state.db.reader_tx(reader) as conn:
-        return await history.get_history(conn, reader)
+        return await history.get_history(conn, reader, type, before, limit)
 
 
 @router.delete("/history", status_code=204)

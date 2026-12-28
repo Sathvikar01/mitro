@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { mutate } from "swr";
 
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -30,7 +29,6 @@ export function Reflection(props: { bookId: string; passageId: string; sessionId
         },
       });
       setState("saved");
-      void mutate("/history");
     } catch (error) {
       setProblem(messageOf(error));
       setState("writing");

@@ -184,8 +184,7 @@ function state(reader, { statement, book_id, passage_id }) {
     payload,
   };
   if (payload.preference === "answer_language") {
-    reader.language = payload.value;
-    reader.preferences.unshift(made);
+    reader.language = payload.value; // The history does not show this choice.
     return made;
   }
   (book ? reader.reflections : reader.preferences).unshift(made);
@@ -323,13 +322,43 @@ const API = {
     await slow(MODEL / 2);
     return SOUND;
   },
-  "GET /history": ({ sessions, questions, reflections, preferences, highlights }) => ({
-    sessions,
-    questions,
-    reflections,
-    preferences,
-    highlights,
-  }),
+  "GET /history": (reader, { query }) => {
+    const only = query.get("type");
+    const wanted = (type, item) =>
+      !only || type === only || (only === "note" && (type === "reflection" || item.note));
+    const lists = {
+      sessions: ["session", "started_at"],
+      questions: ["question", "created_at"],
+      reflections: ["reflection", "created_at"],
+      preferences: ["wish", "created_at"],
+      highlights: ["highlight", "created_at"],
+    };
+    const all = Object.entries(lists)
+      .flatMap(([list, [type, time]]) =>
+        reader[list]
+          .filter((item) => wanted(type, item))
+          .map((item) => ({ list, item, mark: `${item[time]}_${item.id ?? item.event_id}` })),
+      )
+      .sort((a, b) => (a.mark < b.mark ? 1 : -1));
+    const rest = all.filter(({ mark }) => mark < (query.get("before") ?? "~"));
+    const page = rest.slice(0, Number(query.get("limit") ?? 100));
+    return {
+      ...Object.fromEntries(
+        Object.keys(lists).map((name) => [
+          name,
+          page.filter(({ list }) => list === name).map(({ item }) => item),
+        ]),
+      ),
+      next: rest.length > page.length ? page.at(-1).mark : null,
+    };
+  },
+  "GET /books/:id/questions": (reader, { id, query }) => {
+    const chapter = bookOf(reader, id).chapters.find(
+      (c) => c.ordinal === Number(query.get("chapter")),
+    );
+    const here = new Set(chapter?.passages.map((p) => p.id));
+    return reader.questions.filter((q) => here.has(q.explanation?.citations[0]?.passage_id));
+  },
   "DELETE /history": (reader) => {
     for (const name of ["sessions", "questions", "reflections", "preferences", "highlights"])
       reader[name] = [];

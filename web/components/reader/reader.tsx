@@ -29,7 +29,6 @@ import type {
   ChapterRef,
   Citation,
   Highlight,
-  History,
   PastQuestion,
   PickedText,
   Today,
@@ -108,7 +107,9 @@ export function Reader({
   const { data: highlights, mutate: setHighlights } = useSWR<Highlight[]>(
     `/books/${book.id}/highlights`,
   );
-  const { data: history, mutate: refreshHistory } = useSWR<History>("/history");
+  const { data: questions, mutate: refreshQuestions } = useSWR<PastQuestion[]>(
+    `/books/${book.id}/questions?chapter=${ordinal}`,
+  );
   // The plan is an extra. Without it, the page is complete.
   const { data: today } = useSWR<Today>(todayPath(book.id), { shouldRetryOnError: false });
   const stopAfter = today?.plan?.book_id === book.id ? today.plan.to_seq : null;
@@ -308,7 +309,6 @@ export function Reader({
       return [];
     } finally {
       void setHighlights();
-      void refreshHistory();
     }
   }
 
@@ -346,7 +346,6 @@ export function Reader({
     try {
       await send("PATCH", `/highlights/${highlight.id}`, { body: { note, session_id: sessionId } });
       await setHighlights();
-      void refreshHistory();
       // The reader can open something else while the note is saved. Close only this note.
       setPanel((now) => (now?.type === "note" && now.highlightId === highlight.id ? null : now));
     } catch (problem) {
@@ -363,7 +362,6 @@ export function Reader({
       toast.error(messageOf(problem));
     }
     await setHighlights();
-    void refreshHistory();
   }
 
   const marks = useMemo(() => {
@@ -385,16 +383,13 @@ export function Reader({
   }, [highlights, panel]);
 
   const past = useMemo(() => {
-    const inChapter = new Set(passages.map((p) => p.id));
     const map = new Map<string, PastQuestion[]>();
-    for (const item of history?.questions ?? []) {
+    for (const item of questions ?? []) {
       const anchor = item.explanation?.citations[0]?.passage_id;
-      if (item.book_id === book.id && anchor && inChapter.has(anchor)) {
-        map.set(anchor, [...(map.get(anchor) ?? []), item]);
-      }
+      if (anchor) map.set(anchor, [...(map.get(anchor) ?? []), item]);
     }
     return map;
-  }, [history, passages, book.id]);
+  }, [questions]);
   const asked = useMemo(() => new Map([...past].map(([id, items]) => [id, items.length])), [past]);
 
   const openMark = useCallback(
@@ -651,7 +646,7 @@ export function Reader({
             }
             onAnswer={(answer) => {
               setOpen({ panel: panel.key, answer });
-              if (answer) void refreshHistory();
+              if (answer) void refreshQuestions();
             }}
             onCitation={goToCitation}
             onClose={() => setPanel(null)}

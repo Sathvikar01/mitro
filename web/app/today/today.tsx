@@ -17,7 +17,7 @@ import { Waterline } from "@/components/voice/waterline";
 import { Water } from "@/components/water";
 import { COLUMN } from "@/lib/column";
 import { ApiError, messageOf, send } from "@/lib/api";
-import { journal } from "@/lib/journal";
+import { historyPath, journal } from "@/lib/journal";
 import { languageOf } from "@/lib/languages";
 import { percentRead, wordsAt } from "@/lib/text";
 import { placeIn, planText, todayPath } from "@/lib/today";
@@ -359,24 +359,22 @@ type LastNote = {
 
 /** The newest words of the reader: a note or a reflection, with the place it belongs to. */
 function LastNotes() {
-  const { data: history } = useSWR<History>("/history");
+  const { data: history } = useSWR<History>(historyPath("note", { limit: 3 }));
   const notes = useMemo(
     () =>
-      (history ? journal(history, "all") : [])
-        .flatMap((entry): LastNote[] => {
-          if (entry.type === "highlight" && entry.item.note) {
-            const { id, note, quote, book_id, seq, book_title } = entry.item;
-            return [{ id, words: note, quote, book: book_title, to: placeIn(book_id, seq) }];
-          }
-          if (entry.type === "reflection" && entry.item.payload.text) {
-            const { event_id, payload, book_title } = entry.item;
-            return [
-              { id: event_id, words: payload.text!, quote: null, book: book_title, to: "/history" },
-            ];
-          }
-          return [];
-        })
-        .slice(0, 3),
+      (history ? journal([history]) : []).flatMap((entry): LastNote[] => {
+        if (entry.type === "highlight" && entry.item.note) {
+          const { id, note, quote, book_id, seq, book_title } = entry.item;
+          return [{ id, words: note, quote, book: book_title, to: placeIn(book_id, seq) }];
+        }
+        if (entry.type === "reflection" && entry.item.payload.text) {
+          const { event_id, payload, book_title } = entry.item;
+          return [
+            { id: event_id, words: payload.text!, quote: null, book: book_title, to: "/history" },
+          ];
+        }
+        return [];
+      }),
     [history],
   );
   if (notes.length === 0) return null;

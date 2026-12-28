@@ -183,6 +183,20 @@ def test_a_missing_answer_tells_nothing_of_the_plot(
     assert {again["answer"], entry["answer"], spoken} == {NOT_IN_TEXT_ANSWER[language]}
 
 
+def test_a_question_stands_beside_the_chapter_of_its_first_quote(
+    reader: Reader, sarvam: FakeSarvam
+) -> None:
+    book, other = reader.import_story(), reader.import_story(STORY.replace("parrot", "mynah"))
+    for id_ in (book, other):
+        reader.read_to(id_, "brass lamp")
+        sarvam.chat = [cites("the evening power cut had made the steps dark")]
+        assert reader.ask(id_, QUESTION).is_success
+    (kept,) = reader.ok("GET", f"/books/{book}/questions?chapter=1")
+    assert (kept["book_id"], kept["question"]["question"]) == (book, QUESTION)
+    assert kept["explanation"]["citations"][0]["passage_id"]
+    assert reader.ok("GET", f"/books/{book}/questions?chapter=2") == []
+
+
 @pytest.mark.parametrize("preset", [None, "explain", "translate"])
 def test_after_a_jump_only_the_selected_words_are_sent(
     reader: Reader, sarvam: FakeSarvam, preset: str | None
