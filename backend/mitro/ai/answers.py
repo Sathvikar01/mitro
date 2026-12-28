@@ -32,6 +32,7 @@ from mitro.ai.validation import (
     FROM_MEMORY_ANSWER,
     NOTHING_KEPT_ANSWER,
     NOTHING_READ_ANSWER,
+    WHICH_DAY_ANSWER,
     CheckedAnswer,
     InvalidAnswer,
     check_answer,
@@ -40,10 +41,11 @@ from mitro.ai.validation import (
     repeats_memory,
     saved_answer,
 )
+from mitro.companion import settings as companion
 from mitro.db import Connection, Database
 from mitro.errors import ApiError, not_found
 from mitro.languages import texts
-from mitro.memory import intent, own_words, recall, writer
+from mitro.memory import intent, own_words, recall, when, writer
 from mitro.memory.intent import Judged
 from mitro.memory.pick import by_refs, check, inert, note_blocks
 from mitro.memory.recall import Recalled, asks_for_example
@@ -192,7 +194,7 @@ async def answer_question(
     outcome = "failed"
     try:
         produced = await _produce(
-            db, sarvam, log, trace, reader_id, book_id, event["event_id"], question, selected,
+            db, sarvam, log, trace, reader_id, book_id, event, question, selected,
             limit, finished, only_here, not event["without_memory"],
         )  # fmt: skip
         outcome = produced.checked.status
@@ -258,7 +260,7 @@ async def _produce(
     trace: Trace,
     reader_id: UUID,
     book_id: UUID,
-    question_id: UUID,
+    event: dict[str, Any],
     question: Question,
     selected: list[tuple[Passage, str]],
     limit: int,
@@ -286,14 +288,31 @@ async def _produce(
         trace.steps.append("look_back")
         query = await ready.alone()
         async with db.reader_tx(reader_id) as conn:
+            zone = companion.zone((await companion.get_settings(conn, reader_id))["timezone"])
+            today = event["created_at"].astimezone(zone).date()
+            # The reader's own time words come before those of the translation.
+            text, english = when.named(question.text, today), when.named(query.english, today)
+            named = text.what or english.what
+            place = own_words.EVERYWHERE
+            if named == "ambiguous":
+                if intent.asks_for([query.english], question.text) == "mine":
+                    trace.asks = "mine"
+                    return Judged("mine", unclear=True)
+            elif named == "session":
+                place = await when.last_session(conn, reader_id, book_id, question.session_id, zone)
+            elif named:
+                place = when.between(named, zone)
+            about = f"{text.rest} {english.rest}"
+            place = replace(place, first=when.asks_first(about))
             saved = await own_words.saved(
-                conn, reader_id, book_id, query, question_id, question.text,
-                limit if only_here else None,
+                conn, reader_id, book_id, query, event["event_id"], text.rest,
+                limit if only_here else None, place,
             )  # fmt: skip
         places = {p.id for p, _ in selected}
-        saved = await own_words.closest(sarvam, log, saved, query, places)
-        asked = _with_english(question.text, query.english)
-        judging = intent.judge(sarvam, log, asked, words, saved)
+        first = about if place.first else ""
+        saved = await own_words.closest(sarvam, log, saved, query, places, first)
+        asked = _with_english(text.rest, english.rest)
+        judging = intent.judge(sarvam, log, asked, words, saved, place.first)
         judged = await _within(judging, OWN_WORDS_SECONDS)
         if judged is None:
             # "I thought she slept, right?" is only about the book, also without the call.
@@ -303,15 +322,21 @@ async def _produce(
             # "Nothing is kept" would be false here.
             raise ApiError(503, "answer_unavailable", UNAVAILABLE)
         trace.asks = judged.asks
-        return replace(judged, chosen=judged.chosen[-MAX_OWN_WORDS:])
+        return replace(judged, chosen=judged.chosen[-MAX_OWN_WORDS:], days=place.label)
+
+    def nothing(judged: Judged) -> str:
+        """The days stand there, so the reader sees that no other day took their place."""
+        days = f" ({judged.days})" if judged.days else ""
+        return NOTHING_KEPT_ANSWER[language] + days
 
     def only_own(judged: Judged, attempts: int = 0) -> Produced:
         own = [row["event_id"] for row in judged.chosen]
-        checked = (
-            CheckedAnswer("from_memory", FROM_MEMORY_ANSWER[language])
-            if own
-            else CheckedAnswer("not_in_text", NOTHING_KEPT_ANSWER[language])
-        )
+        if judged.unclear:
+            checked = CheckedAnswer("not_in_text", WHICH_DAY_ANSWER[language])
+        elif own:
+            checked = CheckedAnswer("from_memory", FROM_MEMORY_ANSWER[language])
+        else:
+            checked = CheckedAnswer("not_in_text", nothing(judged))
         return Produced(checked, attempts=attempts, prompt=OWN_WORDS_PROMPT, own=own)
 
     looked = await look_back() if signs else None
@@ -439,8 +464,8 @@ async def _produce(
         own = []
     elif own and checked.status == "not_in_text":
         checked = CheckedAnswer("from_memory", FROM_MEMORY_ANSWER[language])
-    elif both and not own and checked.status == "answered":
-        checked = replace(checked, answer=f"{checked.answer}\n\n{NOTHING_KEPT_ANSWER[language]}")
+    elif looked and both and not own and checked.status == "answered":
+        checked = replace(checked, answer=f"{checked.answer}\n\n{nothing(looked)}")
     elif not both and shown and (fitting := by_refs(checked.fitting or [], candidates)):
         trace.steps.append("note_check")
         one = check(sarvam, log, asked, words, checked, fitting[:1])

@@ -8,6 +8,8 @@ TEXT = {
     "not_in_text": "ଆପଣ ପଢ଼ିଥିବା ପୃଷ୍ଠାଗୁଡ଼ିକରେ ଏହା ନାହିଁ।",
     "nothing_kept": "ଏହା ବିଷୟରେ ଆପଣଙ୍କ ପୂର୍ବ ପଢ଼ାରୁ ମୋ ପାଖରେ କିଛି ନାହିଁ।",
     "from_memory": "ଆପଣଙ୍କ ପୂର୍ବ ପଢ଼ାରୁ ମୋର ଏହା ମନେ ଅଛି।",
+    # memory/when.py: the question names a time that can be many days
+    "which_day": "ଆପଣ କେଉଁ ଦିନ କଥା ପଚାରୁଛନ୍ତି? ଏପରି ଲେଖନ୍ତୁ: “ଗତକାଲି”, “ଗତ ରବିବାର” କିମ୍ବା “ମାର୍ଚ୍ଚ 12”।",
     # ai/prompts.py: the model sees these as examples
     "narrator": "କଥାବାଚକ",
     "brief_example": (

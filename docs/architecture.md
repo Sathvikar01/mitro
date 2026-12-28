@@ -308,6 +308,13 @@ again without any note. The code shows the exact words that the reader once wrot
 | Both | The answer from the book, with the quotations next to it |
 | Book | The normal answer |
 
+A question can name a time: "yesterday", "last Sunday", "24 December", "in my last session". Plain rules
+(`memory/when.py`) read it in the reader's time zone, from the moment when the reader spoke and not from the run of
+Mitro. The search then looks only there, before anything is ranked, and the answer names the days when it finds
+nothing: no other day takes their place. The time words are cut out before the small call, so "last Sunday" does not
+become "the last note". A time that can be many days ("a few days ago", "on Sunday" on a Sunday, "3/4") gives a question
+back, without a paid call. "When did I first ...?" also looks at the oldest words that name the thing.
+
 When nothing fits, a fixed sentence says so. When the small call fails, the app gives an error for a question about own
 words, and the normal answer for a question that is only about the book. The answer event keeps only the ids of the quoted
 events. So words that the reader deletes or corrects later also leave the old answers.

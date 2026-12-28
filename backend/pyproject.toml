@@ -45,6 +45,7 @@ ignore = ["B008", "S101", "SIM905", "RUF001", "RUF002", "RUF003", "S608"]
 [tool.ruff.lint.per-file-ignores]
 # One sentence on one line, so that a speaker can read the file from top to bottom.
 "mitro/languages/*.py" = ["E501"]
+"mitro/memory/when.py" = ["E501"]
 "tests/**" = ["S101", "S105", "S106", "S311"]
 "tests/test_languages.py" = ["E501"]
 "scripts/**" = ["S101", "S603", "S607"]

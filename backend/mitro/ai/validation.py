@@ -63,6 +63,7 @@ _FOLD = str.maketrans({"“": '"', "”": '"', "„": '"', "‘": "'", "’": "'
 
 NOTHING_READ_ANSWER = texts("nothing_read")
 NOTHING_KEPT_ANSWER = texts("nothing_kept")
+WHICH_DAY_ANSWER = texts("which_day")
 FROM_MEMORY_ANSWER = texts("from_memory")
 NOT_IN_TEXT_ANSWER = texts("not_in_text")
 
@@ -149,8 +150,9 @@ def check_answer(
 def saved_answer(payload: dict[str, Any]) -> str:
     """The text of a saved answer. An older "not in the text" still holds the words of the model."""
     language, answer = payload["answer_language"], payload["answer"]
-    fixed = (NOT_IN_TEXT_ANSWER, NOTHING_KEPT_ANSWER, NOTHING_READ_ANSWER)
-    if payload["status"] == "not_in_text" and answer not in [text[language] for text in fixed]:
+    fixed = (NOT_IN_TEXT_ANSWER, NOTHING_KEPT_ANSWER, NOTHING_READ_ANSWER, WHICH_DAY_ANSWER)
+    plain = re.sub(r" \([\d. –]+\)$", "", answer)  # The days that the question named.
+    if payload["status"] == "not_in_text" and plain not in [text[language] for text in fixed]:
         return NOT_IN_TEXT_ANSWER[language]
     return answer
 

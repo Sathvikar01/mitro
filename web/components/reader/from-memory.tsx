@@ -137,6 +137,7 @@ export function FromMemory({
                     new Date(used.created_at).toLocaleDateString("en-IN", {
                       day: "numeric",
                       month: "long",
+                      year: "numeric",
                     }),
                     used.chapter_title,
                   ]

@@ -8,6 +8,8 @@ TEXT = {
     "not_in_text": "आपने जो पन्ने पढ़े हैं, उनमें यह बात नहीं है।",
     "nothing_kept": "इसके बारे में आपकी पिछली पढ़ाई से मेरे पास कुछ नहीं है।",
     "from_memory": "आपकी पिछली पढ़ाई से मुझे यह याद है।",
+    # memory/when.py: the question names a time that can be many days
+    "which_day": "आप किस दिन की बात कर रहे हैं? जैसे लिखिए: “कल”, “पिछले रविवार” या “12 मार्च”।",
     # ai/prompts.py: the model sees these as examples
     "narrator": "कथावाचक",
     "brief_example": (

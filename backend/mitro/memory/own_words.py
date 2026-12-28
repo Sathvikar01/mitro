@@ -19,13 +19,16 @@ from mitro.db import Connection
 from mitro.languages import texts
 from mitro.memory import recall
 from mitro.memory.intent import asks_for
+from mitro.memory.when import When
 
 MAX_CHARS = 150
 MAX_SAVED = 8  # The saved words that one call judges.
 MAX_READ = 60  # The newest and the closest ones, from which those are taken.
+MAX_FIRST = 3  # The oldest ones that name the thing, for "when did I first ...?".
 MAX_NAMED = 15  # Older ones that share a word with the question. They can have no memory.
 VAGUE = 40  # "What does this mean?" says little without the words that the reader selected.
 
+EVERYWHERE = When()
 _COMMON = frozenset(
     "about what when where which that this said asked think thought wrote noted before earlier have"
     " with from does tell remind maine kaha tha naanu nanna bagge baare".split()
@@ -81,13 +84,18 @@ async def saved(
     before: UUID,
     asked: str = "",
     limit_seq: int | None = None,
+    when: When = EVERYWHERE,
 ) -> list[dict[str, Any]]:
     """What the reader said, asked or marked in this book, also when no memory was made of it.
 
     `before` is the question of now. The place of the reader does not matter: their own words
     cannot spoil the book. But when the reader chose an earlier limit, the words that they said
     after they had read on stay out.
+
+    `when` removes every other day or session before anything is ranked.
     """
+    if when.nowhere:
+        return []
     near = (
         "[" + ",".join(f"{x:.6f}" for x in query.english_vector) + "]"
         if (query.english_vector)
@@ -102,6 +110,9 @@ async def saved(
             f"with found as ({_SAVED.format(more=more)} where {_ALLOWED}"
             "  and (e.book_id = %(book)s or e.book_id is null) and e.event_id <> %(before)s"
             f"  and (%(limit)s::int is null or coalesce({recall.REACH}, 0) <= %(limit)s)"
+            "  and (%(start)s::timestamptz is null or e.created_at >= %(start)s)"
+            "  and (%(end)s::timestamptz is null or e.created_at < %(end)s)"
+            "  and (%(session)s::uuid is null or e.session_id = %(session)s)"
             # A note on marked words has two events. The one with the note has both texts.
             "  and not (e.event_type = 'PASSAGE_HIGHLIGHTED' and exists (select 1"
             "    from reader_events a where a.reader_id = e.reader_id"
@@ -118,7 +129,10 @@ async def saved(
             " union (select * from found order by created_at limit 1)"  # "My first question".
             " union (select * from found where lower(words) like any(%(named)s)"
             "  order by (select count(*) from unnest(%(named)s::text[]) as t"
-            "    where lower(words) like t) desc, created_at desc limit %(most)s)",
+            "    where lower(words) like t) desc, created_at desc limit %(most)s)"
+            # "When did I first write about him?" needs the oldest ones that name him.
+            " union (select * from found where %(first)s and lower(words) like any(%(named)s)"
+            "  order by created_at limit %(oldest)s)",
             {
                 "reader": reader_id,
                 "book": book_id,
@@ -129,13 +143,18 @@ async def saved(
                 "look_back": OWN_WORDS_PROMPT,
                 "named": _named(f"{asked} {query.english}"),
                 "most": MAX_NAMED,
+                "start": when.start,
+                "end": when.end,
+                "session": when.session,
+                "first": when.first,
+                "oldest": MAX_FIRST,
             },
         )
     ).fetchall()
-    # The same words said twice are shown once, as they were said last.
+    # The same words said twice are shown once, as they were said last, or first when that is asked.
     last = {
         " ".join(r["words"].lower().split()): r
-        for r in sorted(rows, key=lambda r: r["created_at"])
+        for r in sorted(rows, key=lambda r: r["created_at"], reverse=when.first)
         if r["words"]
     }
     return [
@@ -158,8 +177,12 @@ async def closest(
     rows: list[dict[str, Any]],
     query: SearchQuery,
     selected: set[UUID],
+    first: str = "",
 ) -> list[dict[str, Any]]:
-    """The few that fit the question best, in order of time. The newest one is always there."""
+    """The few that fit the question best, in order of time. The newest one is always there.
+
+    `first` is a question for the first time. Then the oldest ones that name its thing stay too.
+    """
     rows = sorted(rows, key=lambda r: r["created_at"])
     if len(rows) <= MAX_SAVED:
         return rows
@@ -175,8 +198,11 @@ async def closest(
     def score(i: int) -> float:
         own = max((_cosine(v, vectors[i]) for v in asked), default=0.0) if vectors else 0.0
         near = 0.2 if rows[i]["passage_id"] in selected else 0.0
-        return max(own, rows[i]["closeness"] or 0.0) + near
+        return max(own, rows[i]["closeness"] or 0.0) + near + (2 if i in early else 0)
 
+    names = [name.strip("%") for name in _named(first)]
+    early = [i for i, row in enumerate(rows) if any(n in row["words"].lower() for n in names)]
+    early = early[:MAX_FIRST]
     order = sorted(range(len(rows)), key=lambda i: (score(i), i), reverse=True)
     kept = [i for i in order if i not in (0, len(rows) - 1)][: MAX_SAVED - 2]
     return [rows[i] for i in sorted([0, *kept, len(rows) - 1])]
