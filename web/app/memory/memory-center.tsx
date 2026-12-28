@@ -91,6 +91,16 @@ export function MemoryCenter({ about }: { about: string }) {
     };
   });
 
+  // A page that the reader uses again takes the focus when it stands in its new list.
+  const restored = useRef("");
+  useEffect(() => {
+    const id = restored.current;
+    const entry = id && document.getElementById(id);
+    if (!entry || closed.memories?.some((memory) => memory.id === id)) return;
+    restored.current = "";
+    focusOn(entry);
+  });
+
   const latest = useLatestReading(refresh);
   const reading = readingOf(latest.outcome);
 
@@ -124,9 +134,8 @@ export function MemoryCenter({ about }: { about: string }) {
     }, "Mitro has your words");
 
   async function restore({ id }: Memory) {
-    if (!(await change(() => restoreMemory(id), "Mitro uses this again"))) return;
-    // The next frame has the page in its new list.
-    requestAnimationFrame(() => focusOn(document.getElementById(id)));
+    restored.current = id;
+    if (!(await change(() => restoreMemory(id), "Mitro uses this again"))) restored.current = "";
   }
   async function stop(memory: Memory) {
     const beside = besideOf(memory.id);

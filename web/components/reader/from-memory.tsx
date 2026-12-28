@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import useSWR, { useSWRConfig } from "swr";
 
@@ -54,6 +54,14 @@ export function FromMemory({
   // The server leaves a memory out of the answer after a change. The reader still sees what it was.
   const [changes, setChanges] = useState<Change[]>([]);
   const list = useRef<HTMLUListElement>(null);
+  // The entry keeps the focus, also when its link became a sentence. The sentence must stand there
+  // first: on a busy device that takes more than one frame.
+  const back = useRef("");
+  useEffect(() => {
+    if (!back.current) return;
+    focusOn(list.current?.querySelector<HTMLElement>(`[data-used="${back.current}"]`));
+    back.current = "";
+  }, [changes]);
   const changed = new Map(changes.map((change) => [idOf(change.used), change]));
   const all = [
     ...memories,
@@ -67,15 +75,10 @@ export function FromMemory({
     void mutate((key) => typeof key === "string" && OLD.test(key));
     onChanged?.();
   }
-  /** The entry keeps the focus, also when its link became a sentence. */
-  const back = (id: string) =>
-    requestAnimationFrame(() =>
-      focusOn(list.current?.querySelector<HTMLElement>(`[data-used="${id}"]`)),
-    );
   function done(change: Change) {
     setChanges((now) => [...now.filter((c) => idOf(c.used) !== idOf(change.used)), change]);
     setOpen(null);
-    back(idOf(change.used));
+    back.current = idOf(change.used);
     refresh();
   }
   async function undo(used: UsedMemory) {
@@ -86,7 +89,7 @@ export function FromMemory({
       return;
     }
     setChanges((now) => now.filter((change) => change.used !== used));
-    back(idOf(used));
+    back.current = idOf(used);
     refresh();
   }
 
