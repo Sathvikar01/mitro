@@ -36,7 +36,10 @@ const expect = (condition, message) => {
 /** The browser itself reports a request that a step makes fail. Every other problem stays. */
 const forget = (problems, status, where) => {
   const expected = (line) => line.includes(`status of ${status} `) && line.includes(where);
-  problems.splice(0, problems.length, ...problems.filter((line) => !expected(line)));
+  const others = problems.filter((line) => !expected(line));
+  // A busy browser reports the answer some time after the page has shown it.
+  if (others.length === problems.length) problems.late.push(expected);
+  problems.splice(0, problems.length, ...others);
 };
 
 const forgetOffline = (problems) =>
@@ -48,6 +51,7 @@ async function walk(name, options, run) {
   const page = await context.newPage();
   page.setDefaultTimeout(15_000);
   const problems = [];
+  problems.late = []; // Expected ones that did not come yet. Each takes away one message.
   page.on("pageerror", (error) => problems.push(String(error)));
   page.on("console", (message) => {
     if (message.type() === "error") problems.push(`${message.text()} ${message.location().url}`);
@@ -67,9 +71,13 @@ async function walk(name, options, run) {
     }
   };
   await run({ page, context, step, problems });
-  await step("no errors in the browser console", () =>
-    expect(problems.length === 0, problems.slice(0, 4).join("\n")),
-  );
+  await step("no errors in the browser console", () => {
+    for (const expected of problems.late) {
+      const at = problems.findIndex(expected);
+      if (at >= 0) problems.splice(at, 1);
+    }
+    expect(problems.length === 0, problems.slice(0, 4).join("\n"));
+  });
   await context.close();
 }
 

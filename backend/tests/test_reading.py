@@ -71,7 +71,7 @@ def test_the_reader_can_finish_a_long_book_after_a_jump(reader: Reader) -> None:
     assert reader.move(book, last["id"], "marked_read")["completed_at"] is not None
     # The end, the date and the shelf stay when the book is opened again.
     reader.open(book)
-    (kept,) = reader.ok("GET", "/books")
+    [kept] = [b for b in reader.ok("GET", "/books") if b["id"] == book]
     assert (kept["current_seq"], kept["furthest_seq"]) == (last["seq"], last["seq"])
     assert kept["completed_at"] is not None
 
