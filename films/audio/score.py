@@ -360,9 +360,9 @@ def film_two():
         say(thud(88 - 8 * i, 0.5, 0.5), V["d3"] + 2.5 + i * 0.55, 0.6, wet=0.3), say(wrong(0.25), V["d3"] + 2.5 + i * 0.55, 0.3)
     # The check.
     scene(68.0, 74.7, [gm, bb], 0.75, [0, None, 2, None], per=5, gain=0.5, bright=560)
-    say(wrong(0.8), V["e1"] + 3.2, 0.8, wet=0.3)
+    say(wrong(0.5), V["e1"] + 3.72, 0.45, wet=0.2)
     for i in range(9):
-        say(tick(rng.uniform(900, 3500), 0.08), V["e1"] + 2.95 + i * 0.05, 0.4, pan=rng.uniform(-0.7, 0.7), wet=0.3)
+        say(tick(rng.uniform(900, 3500), 0.08), V["e1"] + 2.9 + i * 0.04, 0.14, pan=rng.uniform(-0.7, 0.7), wet=0.3)
     for i in range(18):
         ok = i < 13
         say(glass(hz("D4"), 0.6) if ok else tick(480, 0.09), V["e1"] + 4.05 + i * 0.045, 0.22 if ok else 0.5, pan=-0.6 + i * 0.06)

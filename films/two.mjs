@@ -46,7 +46,7 @@ const sheet = (x, cx, cy, w, h, angle, scale, draw, { fill = "#fbfaf5", glow } =
 });
 const bead = (x, px, py, r = 13) => { dot(x, px, py, r * 2.6, fade(AQUA, 0.16)); dot(x, px, py, r, "#fff", AQUA, 5); };
 const head = (x, t, from, line, y = 176, size = 82) => rise(x, line, 300, y, { t: t - from, size, step: 0.09, color: INK });
-const note = (x, words, alpha, y = 1016) => text(x, words, 300, y, { size: 25, color: SOFT, alpha });
+const note = (x, words, alpha, y = 1016) => text(x, words, 300, y, { size: 28, color: SOFT, alpha });
 
 /* ---- The dive ---- */
 const STOPS = ["The rule", "The search", "The wall", "The check", "The memory", "The proof"];
@@ -151,10 +151,10 @@ const hook = (x, t) => {
   const cap = { size: 78, align: "center", color: INK };
   const shade = x.createLinearGradient(0, 760, 0, 1000);
   shade.addColorStop(0, "rgba(8,18,17,0)"); shade.addColorStop(1, "rgba(8,18,17,.86)");
-  x.fillStyle = shade; x.fillRect(0, 760, W, 320);
+  x.fillStyle = shade; x.fillRect(0, 760, W, 640);
   rise(x, "One wrong word. Not your memory any more.", W / 2, 946, { ...cap, t: t - V.a3, step: 0.13, leave: 2.75 });
   rise(x, "So we took the pen away from the AI.", W / 2, 946, { ...cap, t: t - V.a4, step: 0.13, leave: 2.2, colors: [, , , , AQUA] });
-  text(x, "Re-enacted from our own test log. The first words are ours, the mistake is real.", W / 2, 1036, { size: 23, color: SOFT, align: "center", alpha: hold(t, 1.0, 12.2) });
+  text(x, "Re-enacted from our own test log. The first words are ours, the mistake is real.", W / 2, 1036, { size: 27, color: SOFT, align: "center", alpha: hold(t, 1.0, 12.2) });
 };
 const title = (x, t) => {
   const a = t - 12.55;
@@ -471,7 +471,7 @@ const proof = (x, t) => {
   }
   text(x, "0", 1572, 384, { font: "Display", size: 170, color: AQUA, align: "right", alpha: seg(s, 2.7, 3.1) });
   text(x, "of 15 leaked", 1592, 380, { font: "Display", size: 42, color: INK, alpha: seg(s, 2.8, 3.2) });
-  text(x, "Attempts in three languages. With so few, a real rate of up to 18% is still possible.", 320, 446, { size: 25, color: SOFT, alpha: seg(s, 3.0, 3.6) });
+  text(x, "Attempts in three languages. With so few, a real rate of up to 18% is still possible.", 320, 448, { size: 28, color: SOFT, alpha: seg(s, 3.0, 3.6) });
   x.restore();
   // The one that we missed.
   if (m > -0.3) {
@@ -564,7 +564,7 @@ const end = (x, t) => {
     box(x, -pw / 2, -44, pw, 88, 18, C.teal);
     text(x, "mitro-reads.vercel.app", 0, 13, { font: "UiM", size: 38, color: "#fff", align: "center" });
   });
-  text(x, "Every test in this film is in the repository, with its failures. Narration: a synthetic voice. Language and speech: Sarvam AI.", W / 2, 1010, { size: 23, align: "center", alpha: 0.85 * seg(s, 3.4, 4.1) });
+  text(x, "Every test in this film is in the repository, with its failures. Narration: a synthetic voice. Language and speech: Sarvam AI.", W / 2, 1010, { size: 26, align: "center", alpha: 0.85 * seg(s, 3.4, 4.1) });
 };
 
 const SCENES = [rule, search, wall, check, memory, proof];
@@ -590,4 +590,4 @@ export const draw = (x, t, frame) => {
   if (black > 0) (x.fillStyle = `rgba(10,24,24,${black})`), x.fillRect(0, 0, W, H);
 };
 // The moments that move fast get a real motion blur.
-export const FAST = [[0, 1.2], [4.6, 6], [8.2, 12.8], [14.9, 16.4], [28.3, 29.4], [30.1, 31.5], [48.1, 49.5], [55.6, 56.6], [66.8, 68.2], [83.6, 85], [99.1, 100.5], [116.8, 119], [127.8, 130.2]];
+export const FAST = [[0, 1.2], [4.6, 6], [8.2, 12.8], [14.9, 16.3, 8], [28.3, 29.2, 8], [30.1, 31.5, 8], [48.1, 49.5, 8], [55.6, 56.6, 8], [66.8, 68.2, 8], [83.6, 85, 8], [99.1, 100.5, 8], [116.8, 118.8, 16], [127.8, 130.2]];

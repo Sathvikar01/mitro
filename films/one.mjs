@@ -561,7 +561,7 @@ const busy = (x, t) => {
     row(V.g3, "Where you stopped", ["You stopped in the chapter “The Pool of Tears”."], 546);
     row(V.g4, "What happened there", ["Alice cries until there is a pool around her."], 684);
     row(V.g5, "What you said yourself", ["“I argue with myself like Alice does,", "most of all before a big meeting.”"], 822, true);
-    text(x, "An example reader. Their history is scripted.", 800, 1022, { size: 22, color: C.teal, alpha: 0.8 * seg(t, 55.6, 56.2) });
+    text(x, "An example reader. Their history is scripted.", 800, 1024, { size: 27, color: C.teal, alpha: 0.9 * seg(t, 55.6, 56.2) });
   });
 };
 
@@ -659,7 +659,7 @@ const close = (x, t) => {
     box(x, -w / 2, -44, w, 88, 18, C.teal);
     text(x, "mitro-reads.vercel.app", 0, 13, { font: "UiM", size: 38, color: "#fff", align: "center" });
   });
-  text(x, "Mitro can be wrong, so its answers show the words they come from. Narration: a synthetic voice. Language and speech: Sarvam AI.", W / 2, 1010, { size: 23, align: "center", alpha: 0.85 * seg(t, 72.4, 73.2) });
+  text(x, "Mitro can be wrong, so its answers show the words they come from. Narration: a synthetic voice. Language and speech: Sarvam AI.", W / 2, 1010, { size: 26, align: "center", alpha: 0.85 * seg(t, 72.4, 73.2) });
 };
 
 const SCENES = [[0, 4.7, shelf], [4.7, 10.55, open], [10.55, 16.6, twoLanguages], [16.6, 29.6, ask], [29.6, 35.0, source], [35.0, 44.35, pages], [44.35, 57.6, busy], [57.6, 64.5, ten], [64.5, 99, close]];

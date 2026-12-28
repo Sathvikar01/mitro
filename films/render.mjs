@@ -22,7 +22,7 @@ if (part) {
   const [a, b] = [0, 1].map(() => createCanvas(W, H));
   const [xa, xb] = [a, b].map((c) => c.getContext("2d"));
   const enc = run("ffmpeg", ["-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgba", "-s", `${W}x${H}`, "-r", FPS, "-i", "-",
-    "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", "fast", "-crf", "21", "-threads", "1", "-g", "120",
+    "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", "fast", "-crf", "22", "-threads", "1", "-g", "120",
     "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", out].map(String), "pipe");
   for (let f = from; f < to; f++) {
     const t = f / FPS;
