@@ -210,6 +210,17 @@ def test_a_wish_for_a_book_cannot_take_back_the_one_for_every_book(
     assert reasons(sql, reader) == ["other_scope"]
 
 
+def test_a_new_wish_can_end_an_older_one_with_the_same_words(
+    reader: Reader, sarvam: FakeSarvam, book: str
+) -> None:
+    tell(reader, sarvam, SHORT)
+    now = "I prefer long answers now, not short ones."
+    new = block(now, kind="preference", quote=now).removesuffix("END")
+    sarvam.chat = [new + block(action="RETRACT M1", quote=now)]
+    read_session(reader, book, now)
+    assert texts(reader) == [now]
+
+
 def test_a_waiting_wish_for_a_book_does_not_silence_the_one_for_every_book(
     reader: Reader, sarvam: FakeSarvam, book: str, shared_book: str
 ) -> None:

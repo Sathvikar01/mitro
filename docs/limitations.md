@@ -97,7 +97,8 @@ Telugu, Tamil, Malayalam, Marathi, Bengali, Gujarati, Punjabi and Odia are new s
   (away, week, end of a chapter, old highlight, finished book) exist only in Telegram.
 - **The story so far (`recap_v1.md`) has not run against a live model.** Its checks are tested with
   written replies. How good, how long and how expensive the texts are is not measured. A book with many
-  chapters needs several requests, and each part that is written costs one or two calls.
+  chapters needs several requests, and each part that is written costs two to four calls.
+  A part that the end of the request stops does not count as a failed try, so only the daily limits stop it.
 - The sentences of the messages, buttons and commands had no check by a native speaker in any Indian language.
 - "Not today", "pause for a week" and similar wishes are fixed patterns. A wording that they do not know
   is kept as a thought about the book. The reader can delete it on the History page.
