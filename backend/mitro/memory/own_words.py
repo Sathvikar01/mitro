@@ -16,6 +16,7 @@ from mitro.ai.prompts import OWN_WORDS_PROMPT
 from mitro.ai.retrieval import SearchQuery
 from mitro.ai.sarvam import CallLog, SarvamClient, SarvamError
 from mitro.db import Connection
+from mitro.languages import texts
 from mitro.memory import recall
 from mitro.memory.intent import asks_for
 
@@ -29,23 +30,7 @@ _COMMON = frozenset(
     "about what when where which that this said asked think thought wrote noted before earlier have"
     " with from does tell remind maine kaha tha naanu nanna bagge baare".split()
 )
-_FRAMES = {
-    "asked": {
-        "en": "You asked: “{words}”",
-        "kn": "ನೀವು ಕೇಳಿದ ಪ್ರಶ್ನೆ: “{words}”",
-        "hi": "आपका सवाल था: “{words}”",
-    },
-    "noted": {
-        "en": "You noted: “{words}”",
-        "kn": "ನೀವು ಬರೆದ ಮಾತು: “{words}”",
-        "hi": "आपने लिखा था: “{words}”",
-    },
-    "marked": {
-        "en": "You marked: “{words}”",
-        "kn": "ನೀವು ಗುರುತಿಸಿದ ಸಾಲು: “{words}”",
-        "hi": "आपने यह पंक्ति चुनी थी: “{words}”",
-    },
-}
+_FRAMES = {kind: texts(f"own.{kind}") for kind in ("asked", "noted", "marked")}
 
 # The reader's own events that may be shown. An event stays hidden when the reader or a later
 # statement took its memory back, when the reader corrected that memory, and when the reader deleted

@@ -42,6 +42,7 @@ from mitro.companion.briefing import (
 from mitro.companion.settings import get_settings, open_book
 from mitro.db import Connection, Database
 from mitro.errors import ApiError
+from mitro.languages import texts
 from mitro.reading.books import get_book
 
 PART_CHARS = 24_000  # About 6,000 tokens. A longer chapter is told in pieces, and never cut.
@@ -50,23 +51,10 @@ NEW_PARTS = 8  # For one request. The rest waits for the next one.
 PARALLEL = 4  # Sarvam allows about 60 calls a minute for the whole project.
 REQUEST_SECONDS = 50  # Telegram and the browser wait for the reply.
 MAX_CHARS, MAX_OUTPUT_TOKENS = 700, 700
-_SIZE = {"en": "30 to 60 words", "kn": "20 to 40 words", "hi": "30 to 60 words"}
 
-_TITLE = {
-    "en": "The story so far in {title}",
-    "kn": "{title}: ಇಲ್ಲಿಯವರೆಗಿನ ಕಥೆ",
-    "hi": "{title}: अब तक की कहानी",
-}
-_MORE = {
-    "en": "Some chapters are not written yet. Send /recap again in a minute.",
-    "kn": "ಕೆಲವು ಅಧ್ಯಾಯಗಳು ಇನ್ನೂ ಸಿದ್ಧವಾಗಿಲ್ಲ. ಒಂದು ನಿಮಿಷದ ನಂತರ ಮತ್ತೆ /recap ಕಳುಹಿಸಿ.",
-    "hi": "कुछ अध्याय अभी तैयार नहीं हैं। एक मिनट बाद /recap फिर से भेजें।",
-}
-_BY_AI = {
-    "en": "Written by AI. It can be wrong.",
-    "kn": "ಇದನ್ನು AI ಬರೆದಿದೆ. ತಪ್ಪು ಇರಬಹುದು.",
-    "hi": "यह AI ने लिखा है। इसमें गलती हो सकती है।",
-}
+_TITLE = texts("recap.title")
+_MORE = texts("recap.more")
+_BY_AI = texts("recap.by_ai")
 
 
 @dataclass(slots=True)
@@ -309,7 +297,7 @@ async def _write(
             )
         ).fetchall()
     passages = [Passage(r["id"], r["seq"], r["content"], r["kind"], part.title) for r in rows]
-    system = recap_system_prompt(work.language, _SIZE[work.language])
+    system = recap_system_prompt(work.language)
     messages = [
         {"role": "system", "content": system},
         {"role": "user", "content": passages_message(passages)},

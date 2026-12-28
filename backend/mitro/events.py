@@ -15,10 +15,10 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints, TypeAdapte
 
 from mitro.db import Connection
 from mitro.errors import ApiError
+from mitro.languages import Language
 
 SCHEMA_VERSION = 1
 
-Language = Literal["en", "kn", "hi"]
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=4000)]
 IdempotencyKey = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9:_\-.]{8,200}$")]
 

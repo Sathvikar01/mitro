@@ -14,6 +14,7 @@ from uuid import UUID
 from mitro.companion.settings import lock_briefings
 from mitro.db import Connection
 from mitro.errors import ApiError
+from mitro.languages import nfc, numbers, rule, texts, whole_words
 
 WORDS_PER_MINUTE = 180  # An unhurried pace for English prose, also for a second language.
 MAX_MINUTES = 180
@@ -23,24 +24,31 @@ _NUMBERS = {
     "thirty": 30, "forty": 40, "forty five": 45, "forty-five": 45, "sixty": 60,
     "ಐದು": 5, "ಹತ್ತು": 10, "ಹತ್ತೇ": 10, "ಹದಿನೈದು": 15, "ಇಪ್ಪತ್ತು": 20, "ಮೂವತ್ತು": 30, "ನಲವತ್ತು": 40,
     "पाँच": 5, "पांच": 5, "दस": 10, "पंद्रह": 15, "पन्द्रह": 15, "बीस": 20, "तीस": 30, "चालीस": 40,
+    # "One minute" is a way to say "wait".
+    **{word: value for word, value in numbers().items() if value >= 5},
 }  # fmt: skip
 _WORDS = "|".join(sorted(map(re.escape, _NUMBERS), key=len, reverse=True))
 _MINUTES = re.compile(
-    rf"(?<!\w)(\d{{1,3}}|{_WORDS})\s*[- ]?\s*(?:mins?\b|minutes?\b|nimisha|ನಿಮಿಷ|ನಿಮ್ಷ|मिनट|मिनिट)",
+    rf"(?<!\w)(\d{{1,3}}|{_WORDS})\s*[- ]?\s*(?:mins?\b|minutes?\b|nimisha|ನಿಮಿಷ|ನಿಮ್ಷ|मिनट|मिनिट"
+    rf"|{rule('minute')})",
     re.IGNORECASE,
 )
-_HALF_HOUR = re.compile(r"half an hour|half hour|ಅರ್ಧ ಗಂಟೆ|ಅರ್ಧ ತಾಸು|आधा घंटा|आधे घंटे", re.IGNORECASE)
-_HOUR = re.compile(r"\b(?:an|one|1) hour\b|ಒಂದು ಗಂಟೆ|एक घंटा|एक घंटे", re.IGNORECASE)
+_HALF_HOUR = re.compile(
+    rf"half an hour|half hour|ಅರ್ಧ ಗಂಟೆ|ಅರ್ಧ ತಾಸು|आधा घंटा|आधे घंटे|{rule('half_hour')}", re.IGNORECASE
+)
+_HOUR = re.compile(rf"\b(?:an|one|1) hour\b|ಒಂದು ಗಂಟೆ|एक घंटा|एक घंटे|{rule('hour')}", re.IGNORECASE)
 # "Alice waits ten minutes" is a thought about the book. A plan speaks about the reader's time.
 _MY_TIME = re.compile(
     r"\b(?:i|i've|i'm|my|me|we|only|just|today|tonight|now|free|got|spare)\b"
-    r"|ನನ್ನ|ನನಗೆ|ಇವತ್ತು|ಇಂದು|ಈಗ|ಮಾತ್ರ|ಅಷ್ಟೇ|ಇದೆ|मेरे|मुझे|आज|अभी|सिर्फ|केवल|बस|ही",
+    r"|ನನ್ನ|ನನಗೆ|ಇವತ್ತು|ಇಂದು|ಈಗ|ಮಾತ್ರ|ಅಷ್ಟೇ|ಇದೆ|मेरे|मुझे|आज|अभी|सिर्फ|केवल|बस|ही"
+    rf"|{whole_words('my_time')}",
     re.IGNORECASE,
 )
 
 
 def minutes_in(text: str) -> int | None:
     """The time that the reader says they have, or None when the text is about something else."""
+    text = nfc(text)
     if len(text.split()) > 4 and not _MY_TIME.search(text):
         return None
     if match := _MINUTES.search(text):
@@ -122,20 +130,7 @@ async def get_plan(
     ).fetchone()
 
 
-_PLAN = {
-    "en": (
-        "{m} minutes is a good amount. Read about {w} words, up to the end of a chapter.",
-        "{m} minutes is a good amount. Read about {w} words. Your stop is marked in the book.",
-    ),
-    "kn": (
-        "{m} ನಿಮಿಷ ಸಾಕು. ಸುಮಾರು {w} ಪದಗಳನ್ನು, ಅಧ್ಯಾಯದ ಕೊನೆಯವರೆಗೆ ಓದಿ.",
-        "{m} ನಿಮಿಷ ಸಾಕು. ಸುಮಾರು {w} ಪದಗಳನ್ನು ಓದಿ. ಎಲ್ಲಿ ನಿಲ್ಲಬೇಕು ಎಂದು ಪುಸ್ತಕದಲ್ಲಿ ಗುರುತು ಇದೆ.",
-    ),
-    "hi": (
-        "{m} मिनट काफ़ी हैं। लगभग {w} शब्द, अध्याय के अंत तक पढ़िए।",
-        "{m} मिनट काफ़ी हैं। लगभग {w} शब्द पढ़िए। कहाँ रुकना है, यह किताब में दिखेगा।",
-    ),
-}
+_PLAN = texts("plan")
 
 
 async def plan_left(

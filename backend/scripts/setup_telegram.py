@@ -21,6 +21,7 @@ import httpx
 import psycopg
 
 from mitro.companion.replies import COMMANDS
+from mitro.languages import CODES
 
 ROOT = Path(__file__).resolve().parents[2]
 ENV = ROOT / ".env"
@@ -69,7 +70,7 @@ def main(action: str, url: str) -> None:
         allowed_updates=["message", "callback_query"],  # The second one is a press of a button.
         drop_pending_updates=True,
     )
-    for language in ("en", "kn", "hi"):
+    for language in CODES:
         menu = [{"command": name, "description": w[language]} for name, w in COMMANDS.items()]
         # Without a language, the menu is for every reader who has another one.
         only = {} if language == "en" else {"language_code": language}

@@ -29,6 +29,7 @@ from test_companion import brief, send
 from mitro.companion.replies import CHAT_ONLY, COMMANDS, choose_way
 from mitro.companion.telegram import Telegram, TelegramError, split_text
 from mitro.config import Settings
+from mitro.languages import CODES
 
 
 def refusal(status: int, words: str = "no", **more: Any) -> httpx.Response:
@@ -140,7 +141,7 @@ def test_a_text_that_stopped_half_way_is_not_sent_again() -> None:
 def test_the_menu_obeys_the_rules_of_telegram_and_each_command_works() -> None:
     for name, words in COMMANDS.items():
         assert re.fullmatch(r"[a-z0-9_]{1,32}", name)
-        assert set(words) == {"en", "kn", "hi"}
+        assert tuple(words) == CODES
         assert all(1 <= len(text) <= 256 for text in words.values())
         assert name in ("help", *CHAT_ONLY) or choose_way(f"/{name}") != "help"
 

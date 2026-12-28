@@ -46,6 +46,7 @@ from mitro.companion.plan import minutes_in
 from mitro.companion.replies import choose_way
 from mitro.companion.themes import THEMES, in_words, sentences_with
 from mitro.config import Settings
+from mitro.languages import CODES
 
 SAVED = json.loads((ROOT / "docs/reports/final-eval.json").read_text(encoding="utf-8"))["outputs"][
     "briefings"
@@ -603,7 +604,7 @@ def test_the_plan_fits_the_time(words: int, minutes: int, chapter: int, says: st
     assert build(facts, "en")[0][-1]["text"].endswith(says)
 
 
-@pytest.mark.parametrize("language", ["en", "kn", "hi"])
+@pytest.mark.parametrize("language", CODES)
 def test_a_long_briefing_is_cut_in_order_and_never_too_long(language: str) -> None:
     long = "Meera carried the lamp up the steps of the temple before the evening rain came. "
     quotes = [{"seq": 1, "quote": "a"}, {"seq": 2, "quote": "b"}]
@@ -626,7 +627,7 @@ def test_a_short_title_does_not_end_a_sentence() -> None:
     assert parts[1]["text"] == "Mr. Darcy refuses to dance with Elizabeth."
 
 
-@pytest.mark.parametrize("language", ["en", "kn", "hi"])
+@pytest.mark.parametrize("language", CODES)
 def test_a_scene_that_cannot_be_cut_gives_its_place_to_the_line(language: str) -> None:
     scene = {"scene": "word " * 83 + "end.", "quotes": [], "question": "Who " + "x" * 190 + "?"}
     line = {"seq": 40, "quote": "The lamp was still warm when Meera came back to the temple steps."}

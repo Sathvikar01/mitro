@@ -17,6 +17,7 @@ from conftest import STORY, FakeSarvam, Reader, reply
 from mitro.ai import answers, retrieval
 from mitro.ai.sarvam import CallLog, SarvamClient, SarvamError
 from mitro.config import Settings
+from mitro.languages import CODES
 
 KANNADA = "ವಿದ್ಯುತ್ ಹೋದ ಕಾರಣ ಮೆಟ್ಟಿಲುಗಳು ಕತ್ತಲಾಗಿದ್ದವು, ಆದ್ದರಿಂದ ಮೀರಾ ದೀಪವನ್ನು ತಂದಳು."
 QUESTION = "ಮೀರಾ ದೀಪವನ್ನು ಏಕೆ ತಂದಳು?"
@@ -533,7 +534,7 @@ def test_a_ready_answer_is_free_also_when_the_money_of_the_day_is_gone(
         sql("delete from model_calls where id = %s", spent)
 
 
-@pytest.mark.parametrize("language", ["en", "kn", "hi"])
+@pytest.mark.parametrize("language", CODES)
 def test_a_book_without_read_text_gets_a_ready_answer(
     reader: Reader, sarvam: FakeSarvam, sql: Any, language: str
 ) -> None:

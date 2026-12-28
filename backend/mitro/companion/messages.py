@@ -14,90 +14,33 @@ from mitro.companion.briefing import Day, facts_of
 from mitro.companion.plan import WORDS_PER_MINUTE
 from mitro.companion.settings import get_settings, week
 from mitro.db import Connection
+from mitro.languages import texts
 
 # The words of a button, and what it opens (an address) or sends (a command).
 Button = tuple[str, str]
 
 LAST_STEP = "14"
 
-_BUTTONS = {
-    "open": {"en": "Continue reading", "kn": "ಓದು ಮುಂದುವರಿಸಿ", "hi": "पढ़ना जारी रखें"},
-    "start": {"en": "Start reading", "kn": "ಓದು ಶುರು ಮಾಡಿ", "hi": "पढ़ना शुरू करें"},
-    "story": {"en": "Story so far", "kn": "ಇಲ್ಲಿಯವರೆಗಿನ ಕಥೆ", "hi": "अब तक की कहानी"},
-    "page": {"en": "Open that page", "kn": "ಆ ಪುಟ ತೆರೆಯಿರಿ", "hi": "वह पन्ना खोलें"},
-    "pause": {"en": "Pause for a week", "kn": "ಒಂದು ವಾರ ವಿರಾಮ", "hi": "एक हफ़्ते का विराम"},
-}
+_BUTTONS = {name: texts(f"button.{name}") for name in ("open", "start", "story", "page", "pause")}
 # The number stands there once, as a fact. There is no blame, and no question why.
-_AWAY = {
-    "en": "It has been {days} days since your last reading. {place}",
-    "kn": "ನೀವು ಕೊನೆಯದಾಗಿ ಓದಿ {days} ದಿನಗಳಾಗಿವೆ. {place}",
-    "hi": "आपको पिछली बार पढ़े हुए {days} दिन हो गए हैं। {place}",
-}
-_LAST = {
-    "en": "This is my last message until you read again. Your place is kept.",
-    "kn": "ನೀವು ಮತ್ತೆ ಓದುವವರೆಗೆ ಇದು ನನ್ನ ಕೊನೆಯ ಸಂದೇಶ. ನೀವು ನಿಲ್ಲಿಸಿದ ಜಾಗ ಹಾಗೆಯೇ ಇರುತ್ತದೆ.",
-    "hi": "जब तक आप फिर से नहीं पढ़ते, यह मेरा आख़िरी संदेश है। आपकी जगह सुरक्षित है।",
-}
+_AWAY = texts("away")
+_LAST = texts("last")
 # Only what the sessions show. A week with little reading gets the same words as a full one.
-_WEEK = {
-    "en": "You read on {days} of the last 7 days.",
-    "kn": "ಕಳೆದ 7 ದಿನಗಳಲ್ಲಿ ನೀವು {days} ದಿನ ಓದಿದ್ದೀರಿ.",
-    "hi": "पिछले 7 दिनों में आपने {days} दिन पढ़ा।",
-}
-_MINUTES = {
-    "en": " That is about {minutes} minutes in all.",
-    "kn": " ಒಟ್ಟು ಸುಮಾರು {minutes} ನಿಮಿಷ.",
-    "hi": " कुल मिलाकर लगभग {minutes} मिनट।",
-}
-_MARKED = {
-    "en": "The last line that you marked, in {title}: {quote}",
-    "kn": "ನೀವು ಕೊನೆಯದಾಗಿ ಗುರುತಿಸಿದ ಸಾಲು, {title} ಪುಸ್ತಕದಲ್ಲಿ: {quote}",
-    "hi": "{title} में आपने सबसे बाद में यह पंक्ति चुनी: {quote}",
-}
+_WEEK = texts("week")
+_MINUTES = texts("minutes")
+_MARKED = texts("marked")
 
-_ALMOST = {
-    "en": "You are about {minutes} minutes from the end of {chapter}, in {title}.",
-    "kn": "{title} ಪುಸ್ತಕದಲ್ಲಿ {chapter} ಅಧ್ಯಾಯ ಮುಗಿಯಲು ಸುಮಾರು {minutes} ನಿಮಿಷ ಉಳಿದಿದೆ.",
-    "hi": "{title} में {chapter} अध्याय पूरा होने में लगभग {minutes} मिनट बाकी हैं।",
-}
-_ALMOST_ALL = {
-    "en": "You are about {minutes} minutes from the end of {title}. This is the last chapter.",
-    "kn": "{title} ಪುಸ್ತಕ ಮುಗಿಯಲು ಸುಮಾರು {minutes} ನಿಮಿಷ ಉಳಿದಿದೆ. ಇದು ಕೊನೆಯ ಅಧ್ಯಾಯ.",
-    "hi": "{title} पूरी होने में लगभग {minutes} मिनट बाकी हैं। यह आख़िरी अध्याय है।",
-}
+_ALMOST = texts("almost")
+_ALMOST_ALL = texts("almost_all")
 ALMOST_WORDS = 10 * WORDS_PER_MINUTE
 SHORT_CHAPTER = 5 * WORDS_PER_MINUTE  # The end of such a chapter is always near. That is no news.
 ALMOST_REST = 3  # Days between two such messages.
-_THEN = {
-    "en": "{weeks} weeks ago you marked this in {title}:\n{quote}",
-    "kn": "{weeks} ವಾರಗಳ ಹಿಂದೆ ನೀವು {title} ಪುಸ್ತಕದಲ್ಲಿ ಇದನ್ನು ಗುರುತಿಸಿದ್ದೀರಿ:\n{quote}",
-    "hi": "{weeks} हफ़्ते पहले आपने {title} में यह चुना था:\n{quote}",
-}
-_NOTE = {
-    "en": "Your note: {note}",
-    "kn": "ನಿಮ್ಮ ಟಿಪ್ಪಣಿ: {note}",
-    "hi": "आपका नोट: {note}",
-}
+_THEN = texts("then")
+_NOTE = texts("note")
 HIGHLIGHT_REST = 7
 NOTE_CHARS = 600
-_FINISHED = {
-    "en": "You finished {title}. If you want to keep a last thought about it, write it or say it"
-    " here.",
-    "kn": "ನೀವು {title} ಓದಿ ಮುಗಿಸಿದ್ದೀರಿ. ಅದರ ಬಗ್ಗೆ ಕೊನೆಯ ಮಾತು ಏನಾದರೂ ಇದ್ದರೆ, ಇಲ್ಲಿ ಬರೆಯಿರಿ ಅಥವಾ ಹೇಳಿ.",
-    "hi": "आपने {title} पूरी पढ़ ली। उसके बारे में कोई आख़िरी बात रखनी हो, तो यहाँ लिखिए या बोलिए।",
-}
-_NEXT = {
-    "open": {
-        "en": "{title} is still open, at your place.",
-        "kn": "{title} ಪುಸ್ತಕ ನೀವು ನಿಲ್ಲಿಸಿದ ಜಾಗದಲ್ಲೇ ಇದೆ.",
-        "hi": "{title} वहीं है, जहाँ आप रुके थे।",
-    },
-    "new": {
-        "en": "{title} is in your library. You have not started it.",
-        "kn": "{title} ನಿಮ್ಮ ಲೈಬ್ರರಿಯಲ್ಲಿದೆ. ಅದನ್ನು ನೀವು ಇನ್ನೂ ಶುರು ಮಾಡಿಲ್ಲ.",
-        "hi": "{title} आपकी लाइब्रेरी में है। उसे आपने अभी शुरू नहीं किया है।",
-    },
-}
+_FINISHED = texts("finished")
+_NEXT = {way: texts(f"next.{way}") for way in ("open", "new")}
 
 
 @dataclass(frozen=True, slots=True)
