@@ -226,8 +226,9 @@ line. With "only up to here", a version with evidence from later in the book lea
 A second statement that says the same is one more source of the first memory (`memory_support`), and
 the journal shows both. A denial or the opposite word is a claim of its own. The memory goes with the
 statement that its sentence was made from, and then the other sources are read again. A deletion of
-another source takes only its link away. The prompt still tells the model to write nothing for what a
-memory in the prompt says already, so most repetitions make no link.
+another source takes only its link away. The model names the memory that a thought repeats (`SAME M3`).
+Code refuses the link when only one of the two has a "not", and the check of the meaning must say yes two
+times. Without the link, the thought is a memory of its own.
 
 A wish is copied from the event. The model only points to it. The database checks owner, evidence
 and status again, and only the role `memory_writer` can write. These rules prove where a memory

@@ -121,7 +121,8 @@ async def _round(db: Database, sarvam: SarvamClient, reader_id: UUID) -> Result:
         proposals = await _propose(sarvam, log, batch)
         drafts, rejected = _screen(proposals, batch)
         drafts = await _only_fair(sarvam, log, batch, drafts, rejected)
-        vectors = await embed_texts(sarvam, log, [draft.text for _, draft in drafts])
+        new = [draft.text if draft.action != "same" else "" for _, draft in drafts]
+        vectors = await embed_texts(sarvam, log, new)
         async with db.writer_tx(reader_id) as conn:
             result = await _commit(conn, reader_id, batch, drafts, vectors, rejected)
         # Counts and reason codes only: no words of the reader go to the operational log.
@@ -335,13 +336,14 @@ def _screen(
             if number >= gate.MAX_PROPOSALS:
                 raise Rejected("too_many")
             draft = gate.check(proposal, batch.events, batch.memories)
-            if draft.target:
+            if draft.target and draft.action != "same":
                 if draft.target.id in closing:
                     raise Rejected("stale_revision")
                 closing.add(draft.target.id)
             drafts.append((proposal, draft))
         except Rejected as problem:
             rejected.append((proposal, problem.reason))
+    drafts = _one_target(drafts, rejected)
     # A typed preference is remembered in the reader's exact words, also when the model skipped
     # it. The model only decides whether it replaces an older one.
     used = {
@@ -362,6 +364,25 @@ def _screen(
     return drafts, rejected
 
 
+def _one_target(
+    drafts: list[tuple[Proposal, Draft]], rejected: list[tuple[Proposal, str]]
+) -> list[tuple[Proposal, Draft]]:
+    """A thought replaces one memory: the one with the most of its words. The model sometimes
+    replaced a memory about something else with it too."""
+    best: dict[str, tuple[int, int]] = {}
+    for i, (_, draft) in enumerate(drafts):
+        if draft.action == "update" and draft.target:
+            near = len(gate.words_of(draft.text) & gate.words_of(draft.target.text))
+            best[draft.text] = max(best.get(draft.text, (-1, 0)), (near, -i))
+    kept = []
+    for i, (proposal, draft) in enumerate(drafts):
+        if draft.action == "update" and best[draft.text][1] != -i:
+            rejected.append((proposal, "duplicate"))
+        else:
+            kept.append((proposal, draft))
+    return kept
+
+
 async def _only_fair(
     sarvam: SarvamClient,
     log: CallLog,
@@ -371,26 +392,47 @@ async def _only_fair(
 ) -> list[tuple[Proposal, Draft]]:
     """Leave out each sentence of the model that does not say what the reader said.
 
-    The exact words of the reader need no check. When the service fails here, the run fails and
-    comes again: a sentence is never saved without its check.
+    The model often writes a new version when the reader only said the same again. So the check
+    reads the older sentence too. When it still says what the reader says now, the words are one
+    more source for it. The exact words of the reader need no check. When the service fails here,
+    the run fails and comes again: a sentence is never saved without its check.
     """
-    written = [
-        i for i, (_, d) in enumerate(drafts) if d.action != "retract" and d.kind != "preference"
-    ]
-    claims = [
-        meaning.Claim(
-            draft.text,
-            [(e.words, e.book_words) for e in draft.evidence],
-            draft.target.text if draft.target else None,
-        )
-        for _, draft in (drafts[i] for i in written)
-    ]
-    verdicts = dict(zip(written, await meaning.check(sarvam, log, claims), strict=True))
-    for i, verdict in verdicts.items():
-        if verdict != "fair":
-            reason = "changed_meaning" if verdict == "changed" else "unclear_meaning"
-            rejected.append((drafts[i][0], reason))
-    return [one for i, one in enumerate(drafts) if verdicts.get(i, "fair") == "fair"]
+    claims: list[meaning.Claim] = []
+    asked: dict[int, tuple[int, int | None]] = {}  # The claims of each draft: its own, the older.
+    for i, (_, draft) in enumerate(drafts):
+        if draft.action == "retract" or draft.kind == "preference":
+            continue
+        sources = [(e.words, e.book_words) for e in draft.evidence]
+        target, older = draft.target, None
+        if target:
+            if gate.can_support(target, draft.evidence):
+                older = len(claims)
+                claims.append(meaning.Claim(target.text, sources, own=target.stated))
+            before = target.text if draft.action == "update" else None
+            claim = meaning.Claim(draft.text, sources, before)
+        else:
+            claim = meaning.Claim(draft.text, sources)
+        asked[i] = (len(claims), older)
+        claims.append(claim)
+    verdicts = await meaning.check(sarvam, log, claims)
+    # One verdict took a few reversals for a repetition. So a link needs a second one, alone.
+    links = [n for _, n in asked.values() if n is not None and verdicts[n] == "fair"]
+    again = await meaning.check(sarvam, log, [claims[n] for n in links])
+    for n, verdict in zip(links, again, strict=True):
+        verdicts[n] = verdict
+    fair = []
+    for i, (proposal, draft) in enumerate(drafts):
+        own, older = asked.get(i, (None, None))
+        if older is not None and verdicts[older] == "fair":
+            fair.append((proposal, replace(draft, action="same")))
+        elif own is None or verdicts[own] == "fair":
+            if draft.action == "same":  # A thought of its own after all.
+                draft = replace(draft, action="add", target=None)
+            fair.append((proposal, draft))
+        else:
+            changed = verdicts[own] == "changed"
+            rejected.append((proposal, "changed_meaning" if changed else "unclear_meaning"))
+    return fair
 
 
 async def _commit(
@@ -415,6 +457,11 @@ async def _commit(
     supplied: dict[str, list[str]] = {}  # The memories that each event is behind.
     for (proposal, draft), vector in zip(drafts, vectors, strict=True):
         try:
+            if draft.action == "same":
+                assert draft.target is not None
+                if not await writer.in_use(conn, reader_id, draft.target.id):
+                    raise Rejected("stale_revision")
+                raise gate.Restated(draft.target)
             if draft.action != "retract":
                 near = await nearest(conn, reader_id, batch.book_id, draft.text, vector)
                 gate.check_against(draft, near)
@@ -453,7 +500,8 @@ async def _commit(
             (
                 reader_id,
                 batch.run_id,
-                proposal.action,
+                # The table counts a repeated thought with the new ones, as before `dream_v3`.
+                "add" if proposal.action == "same" else proposal.action,
                 proposal.kind if proposal.kind in gate.KINDS else None,
                 "rejected" if reason else "accepted",
                 reason,

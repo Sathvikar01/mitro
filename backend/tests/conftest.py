@@ -169,7 +169,8 @@ class FakeSarvam:
         self.check: str | httpx.Response | None = None
         # The reply of the router for questions about the reader. None: `mine`, YES to each note.
         self.own: str | httpx.Response | None = None
-        # The reply of the check of new memories. None: each one says what the reader said.
+        # The reply of the check of new memories. None: each one says what the reader said, and an
+        # older one that a new version replaces does not.
         self.meaning: str | httpx.Response | None = None
         self.fail: dict[str, httpx.Response | Exception] = {}
         self.transcript = "ಮೀರಾ ದೀಪವನ್ನು ಏಕೆ ತಂದಳು?"
@@ -197,8 +198,7 @@ class FakeSarvam:
                 verdicts = "\n".join([MINE_REPLY, *(f"{ref} | a lamp | YES" for ref in shown)])
                 reply = verdicts if self.own is None else self.own
             elif _is(body, MEANING_CHECK_PROMPT):
-                shown = re.findall(r'<item ref="(D\d+)"', body["messages"][1]["content"])
-                verdicts = "\n".join(f"{ref} | a | a | nothing | FAIR" for ref in shown)
+                verdicts = _fair(body["messages"][1]["content"])
                 reply = verdicts if self.meaning is None else self.meaning
             else:
                 reply = self.chat.pop(0)
@@ -254,6 +254,17 @@ class FakeSarvam:
     def routed(self) -> list[str]:
         calls = self.calls("/v2/chat/completions")
         return [c["messages"][1]["content"] for c in calls if _is(c, OWN_WORDS_PROMPT)]
+
+
+def _fair(items: str) -> str:
+    older = {text.lower() for text in re.findall(r"<before>(.*?)</before>", items)}
+    lines = []
+    for ref, item in re.findall(r'<item ref="(D\d+)">(.*?)</item>', items, re.DOTALL):
+        said = re.search(r"<sentence>The reader (?:means: )?(.*?)</sentence>", item)
+        assert said is not None
+        replaced = "<before>" not in item and said[1].lower() in older
+        lines.append(f"{ref} | a | a | b | {'CHANGED' if replaced else 'FAIR'}")
+    return "\n".join(lines)
 
 
 def _is(body: dict[str, Any], prompt: str) -> bool:

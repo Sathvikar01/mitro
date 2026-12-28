@@ -122,6 +122,14 @@ async def support(
     return result.rowcount
 
 
+async def in_use(conn: Connection, reader_id: UUID, memory_id: UUID) -> bool:
+    row = await conn.execute(
+        "select 1 from memories where id = %s and reader_id = %s and status = 'active'",
+        (memory_id, reader_id),
+    )
+    return await row.fetchone() is not None
+
+
 async def _sources(conn: Connection, reader_id: UUID, memory_id: UUID) -> list[UUID]:
     row = await (
         await conn.execute(

@@ -1,7 +1,9 @@
-"""The two checks of what a model wrote, with live Sarvam. It needs no database.
+"""The checks of what a model wrote, with live Sarvam. It needs no database.
 
     python -m scripts.checks_eval meaning dev out.json       # is a memory what the reader said?
     python -m scripts.checks_eval meaning sealed out.json 3  # once, after the last change
+    python -m scripts.checks_eval repeat dev out.json        # does a thought find its memory?
+    python -m scripts.checks_eval repeat heldout out.json 3
 
 The last number says how often each case runs. It needs SARVAM_API_KEY. Run one live script at a
 time, because all of them share one limit.
@@ -17,12 +19,14 @@ import statistics
 import sys
 import time
 from collections import Counter
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
+from uuid import uuid4
 
 from mitro.ai.sarvam import CallLog, SarvamClient, SarvamError
 from mitro.config import ROOT, Settings
-from mitro.memory import gate, meaning
+from mitro.memory import dream, gate, meaning
 
 FOLDER = ROOT / "backend/evals/checks"
 PACE = 1.4  # Seconds between two calls. The provider allows about 60 in a minute.
@@ -67,13 +71,63 @@ def score_meaning(rows: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
-# How many cases stand in one call: a session gives about three sentences.
-RUN = {"meaning": (run_meaning, score_meaning, 3)}
+# The memories that stand next to the one of the case.
+OTHERS = ("Asked what the word 'heirloom' means here.", "Finds the descriptions of food lively.")
+TYPES = {
+    "question": "QUESTION_ASKED",
+    "reflection": "REFLECTION_RECORDED",
+    "note": "ANNOTATION_CREATED",
+}
+
+
+async def run_repeat(
+    sarvam: SarvamClient, log: CallLog, cases: list[dict[str, Any]]
+) -> list[dict[str, Any]]:
+    """The prompt of the consolidation, the gate and the check. Only the database is not there."""
+    [case] = cases
+    now = datetime.now(UTC)
+    said = gate.Evidence(uuid4(), TYPES[case["type"]], case["words"], "", now)
+    memories = {
+        f"M{i}": gate.Memory(uuid4(), "semantic", text, "active", [uuid4()], now)
+        for i, text in enumerate((OTHERS[0], case["memory"], OTHERS[1]), start=1)
+    }
+    batch = dream.Batch(uuid4(), None, "A novel", {"E1": said}, [], memories)
+    drafts, rejected = dream._screen(await dream._propose(sarvam, log, batch), batch)
+    drafts = await dream._only_fair(sarvam, log, batch, drafts, rejected)
+    found = [d.action if d.target in (None, memories["M2"]) else "wrong_memory" for _, d in drafts]
+    support = "same" in found
+    return [
+        {
+            "said": found or [reason for _, reason in rejected] or ["nothing"],
+            "wrong": support != (case["right"] == "same") or "wrong_memory" in found,
+        }
+    ]
+
+
+def score_repeat(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """`dream_v2` wrote nothing for a repeated thought, so it had no second source."""
+    again = [r for r in rows if r["right"] == "same"]
+    other = [r for r in rows if r["right"] != "same"]
+    return {
+        "repeated_thoughts_linked": f"{sum(not r['wrong'] for r in again)}/{len(again)}",
+        "wrongly_linked": f"{sum(r['wrong'] for r in other)}/{len(other)}",
+        "other_thoughts_kept": f"{sum(bool({'add', 'update'} & {*r['said']}) for r in other)}"
+        f"/{len(other)}",
+        "wrong": dict(Counter(f"{r['right']}:{r['class']}" for r in rows if r["wrong"])),
+    }
+
+
+# How many cases stand in one call, for a session gives about three sentences, and how many calls
+# one group makes.
+RUN = {
+    "meaning": (run_meaning, score_meaning, 3, 1),
+    "repeat": (run_repeat, score_repeat, 1, 2),
+}
 
 
 async def main(kind: str, name: str, out: Path, repeat: int) -> None:
     cases = load(kind, name)
-    run, score, together = RUN[kind]
+    run, score, together, calls = RUN[kind]
     sarvam = SarvamClient(Settings())
     began = time.monotonic()
     mixer = random.Random(1)  # noqa: S311
@@ -83,7 +137,7 @@ async def main(kind: str, name: str, out: Path, repeat: int) -> None:
         groups += [cases[i : i + together] for i in range(0, len(cases), together)]
 
     async def one(place: int, group: list[dict[str, Any]]) -> dict[str, Any]:
-        await asyncio.sleep(max(0.0, began + place * PACE - time.monotonic()))
+        await asyncio.sleep(max(0.0, began + place * calls * PACE - time.monotonic()))
         log, started = CallLog(), time.monotonic()
         try:
             results = await run(sarvam, log, group)
@@ -116,7 +170,7 @@ if __name__ == "__main__":
     if (
         len(sys.argv) not in (4, 5)
         or sys.argv[1] not in RUN
-        or sys.argv[2] not in ("dev", "sealed")
+        or sys.argv[2] not in ("dev", "sealed", "heldout")
     ):
         raise SystemExit(__doc__)
     asyncio.run(main(sys.argv[1], sys.argv[2], Path(sys.argv[3]), int([*sys.argv, "1"][4])))

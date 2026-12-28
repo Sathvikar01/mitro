@@ -11,7 +11,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Literal
+from typing import Any, Literal
 from uuid import UUID
 
 from mitro.ai.validation import locate_joined, locate_quote
@@ -86,7 +86,7 @@ class Restated(Rejected):
 
 @dataclass(frozen=True, slots=True)
 class Proposal:
-    action: Literal["add", "update", "retract", "unknown"]
+    action: Literal["add", "update", "retract", "same", "unknown"]
     target: str | None = None
     kind: str = ""
     quotes: tuple[tuple[str, str], ...] = ()  # The ref of an event, and words copied from it.
@@ -95,9 +95,10 @@ class Proposal:
 
 @dataclass(frozen=True, slots=True)
 class Draft:
-    """A proposal that passed the checks. `text` is empty for a retraction."""
+    """A proposal that passed the checks. `text` is empty for a retraction. "same": the evidence can
+    be one more source for the target. When it is not, `text` is a memory of its own."""
 
-    action: Literal["add", "update", "retract"]
+    action: Literal["add", "update", "retract", "same"]
     kind: Kind
     text: str
     evidence: tuple[Evidence, ...]
@@ -111,7 +112,7 @@ class Draft:
 
 
 _FIELD = re.compile(r"^\W*(ACTION|KIND|QUOTE|MEMORY)\W*(E\d{1,3})?\W*:\s*(.*)$")
-_ACTION = re.compile(r"^(ADD|UPDATE|RETRACT)\b\W*(M\d{1,3})?", re.IGNORECASE)
+_ACTION = re.compile(r"^(ADD|UPDATE|RETRACT|SAME)\b\W*(M\d{1,3})?", re.IGNORECASE)
 
 
 def parse(raw: str) -> list[Proposal]:
@@ -158,9 +159,9 @@ def _proposal(block: dict[str, str], quotes: list[tuple[str, str]]) -> Proposal:
     action = _ACTION.match(block["ACTION"])
     if action is None:
         return Proposal("unknown")
-    verb = action[1].lower()
+    verb: Any = action[1].lower()
     return Proposal(
-        action="add" if verb == "add" else "update" if verb == "update" else "retract",
+        action=verb,
         target=action[2].upper() if action[2] else None,
         kind=block.get("KIND", "").strip(" .*").lower(),
         quotes=tuple(quotes),
@@ -234,9 +235,27 @@ def check(proposal: Proposal, events: dict[str, Evidence], memories: dict[str, M
         # "Short answers in this book" does not end the wish for every book, and no words in a book
         # end a pinned one. The new wish stands beside it.
         return Draft("add", kind, text, evidence)
-    if target and _plain(text) == _plain(target.text):
+    if proposal.action == "same" and target and not can_support(target, evidence):
+        return Draft("add", kind, text, evidence)
+    if proposal.action != "same" and target and _plain(text) == _plain(target.text):
         raise Rejected("no_change")
     return Draft(proposal.action, kind, text, evidence, target)
+
+
+def can_support(memory: Memory, evidence: tuple[Evidence, ...]) -> bool:
+    """Whether these events can be one more source. The meaning is not checked here."""
+    if memory.kind == "preference" or evidence[0].event_type == "PREFERENCE_STATED":
+        return False  # Only the same words say a wish again.
+    said = " ".join(event.words for event in evidence)
+    if bool(_SAYS_NOT.search(said)) != bool(_SAYS_NOT.search(memory.text)):
+        return False  # It can be the opposite. "No warmth in him" for "Finds him cold" is lost.
+    if evidence[0].event_type in STATEMENTS:
+        return True
+    try:
+        check_asked(memory.text, [event.words for event in evidence])
+    except Rejected:
+        return False
+    return True
 
 
 def check_against(draft: Draft, near: list[Memory]) -> None:
@@ -363,6 +382,17 @@ _DENIES = re.compile(
 )
 
 
+# The same for the words of a reader, in each script and in Latin letters. A wrong hit only costs a
+# link between two sources.
+_SAYS_NOT = re.compile(
+    r"\b(?:not|no|never|nor|neither|nothing|nobody|none|without|cannot|hardly|no longer"
+    r"|rather than|\w+n['’]t|(?:dis(?:trust|like|agree|believe|approve)|doubt)\w*|cant|dont|isnt"
+    r"|nahi|nahin|nai|mat|illa|alla|beda|gottilla|agalla|\w+illa)\b"
+    r"|(?:ಿಲ್ಲ|ಇಲ್ಲ|ಅಲ್ಲ|ಡಲ್ಲ|ರಲ್ಲ|ಗಲ್ಲ|ಬೇಡ|ಬಾರದ)(?![ಿಾ])|(?<!\S)(?:नहीं|नही|मत|न|बिना)(?!\S)",
+    re.IGNORECASE,
+)
+
+
 def _opposed(one: str, other: str) -> bool:
     """Only one of two sentences denies something: "trusts" and "does not trust" or "distrusts"."""
     if bool(_DENIES.search(one)) != bool(_DENIES.search(other)):
@@ -370,6 +400,10 @@ def _opposed(one: str, other: str) -> bool:
     a, b = set(_plain(one).split()), set(_plain(other).split())
     turned = {prefix + word for word in a ^ b for prefix in ("dis", "mis", "un", "in", "im")}
     return bool(turned & (a ^ b))
+
+
+def words_of(text: str) -> set[str]:
+    return set(_plain(text).split())
 
 
 def _plain(text: str) -> str:

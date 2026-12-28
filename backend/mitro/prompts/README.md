@@ -7,6 +7,7 @@
 | `answer_v4.md` | Replaces `answer_v2.md` since phase 2.1. The model never writes about the reader. | the same |
 | `dream_v1.md` | Propose memories after a session | the same |
 | `dream_v2.md` | Replaces `dream_v1.md` since phase 2.1 | the same |
+| `dream_v3.md` | Replaces `dream_v2.md`. A repeated thought names its memory and becomes one more source | the same |
 | `answer_v5.md` | Replaces `answer_v4.md` since phase 6.1.1. It answers from the passages first, and then says for each note whether it belongs to the question | the same |
 | `note_check_v1.md` | A second look at the notes that `answer_v5.md` chose | the same |
 | `meaning_check_v1.md` | Compare each new memory with the whole words of the reader before it is saved | the same |

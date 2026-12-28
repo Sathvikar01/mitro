@@ -7,7 +7,16 @@ from typing import Any
 import httpx
 import pytest
 from conftest import FakeSarvam, Reader
-from test_memory import PROMISE, block, catch_up, prefer, read_session, reasons, texts
+from test_memory import (
+    PROMISE,
+    block,
+    catch_up,
+    memories,
+    prefer,
+    read_session,
+    reasons,
+    texts,
+)
 
 from mitro.memory import gate
 
@@ -88,3 +97,91 @@ def test_a_question_is_not_a_belief(text: str, question: str, fair: bool) -> Non
     else:
         with pytest.raises(gate.Rejected, match="question_as_belief"):
             gate.check_asked(text, [question])
+
+
+LATER = "The lamp still keeps its word to me."
+SAME = block("Finds that the lamp keeps its word.", action="SAME M1", quote=LATER.strip("."))
+
+
+@pytest.fixture
+def remembered(reader: Reader, sarvam: FakeSarvam, book: str) -> dict[str, Any]:
+    sarvam.chat = [block()]
+    read_session(reader, book, PROMISE)
+    return memories(reader)[0]
+
+
+def test_a_repeated_thought_is_one_more_source(
+    reader: Reader, sarvam: FakeSarvam, book: str, remembered: dict[str, Any]
+) -> None:
+    sarvam.chat = [SAME]
+    read_session(reader, book, LATER)
+    (one,) = memories(reader, None)
+    assert (one["id"], one["text"]) == (remembered["id"], remembered["text"])
+    assert [e["words"] for e in one["evidence"]] == [PROMISE, LATER]
+    # The new words are compared with the sentence of the memory, two times.
+    assert len(sarvam.meanings) == 3
+    assert all("<sentence>The reader sees the lamp as a promise." in m for m in sarvam.meanings)
+    assert sarvam.meanings[2].count(LATER) == 1
+    catch_up(reader)
+    assert len(memories(reader)[0]["evidence"]) == 2  # Nothing is counted again.
+
+
+def test_a_new_version_that_says_nothing_new_is_one_more_source(
+    reader: Reader, sarvam: FakeSarvam, book: str, remembered: dict[str, Any]
+) -> None:
+    sarvam.chat = [
+        block("Thinks the lamp keeps a promise.", action="UPDATE M1", quote=LATER.strip("."))
+    ]
+    sarvam.meaning = "D1 | a | a | nothing | FAIR\nD2 | a | a | nothing | FAIR"
+    read_session(reader, book, LATER)
+    (one,) = memories(reader, None)
+    assert (one["id"], len(one["evidence"])) == (remembered["id"], 2)
+
+
+@pytest.mark.usefixtures("remembered")
+def test_a_reversal_is_never_a_source(
+    reader: Reader, sarvam: FakeSarvam, book: str, sql: Any
+) -> None:
+    # Only one of the two has a "not", so this needs no model. It is a thought of its own.
+    words = "The lamp keeps no promise at all."
+    sarvam.chat = [block("Sees no promise in the lamp.", action="SAME M1", quote=words)]
+    read_session(reader, book, words)
+    assert {m["text"]: len(m["evidence"]) for m in memories(reader)} == {
+        "Sees the lamp as a promise.": 1,
+        "Sees no promise in the lamp.": 1,
+    }
+    assert len(sarvam.meanings) == 2
+    # Without a "not", the check sees it. Then the new version stands in place of the older one.
+    words = "Now the lamp is a plain threat."
+    sarvam.chat = [block("Sees the lamp as a threat.", action="UPDATE M2", quote=words)]
+    sarvam.meaning = "D1 | a threat | a promise | opposite | CHANGED\nD2 | a | a | nothing | FAIR"
+    read_session(reader, book, words)
+    assert sorted(texts(reader)) == ["Sees no promise in the lamp.", "Sees the lamp as a threat."]
+    assert reasons(sql, reader) == []
+
+
+@pytest.mark.usefixtures("remembered")
+def test_a_question_does_not_support_a_belief(
+    reader: Reader, sarvam: FakeSarvam, book: str, sql: Any
+) -> None:
+    sarvam.chat = ["STATUS: not_in_text\nANSWER:\nThe passages do not say it.\nEND"]
+    reader.ask(book, "Is the lamp a promise to her?", answer_language="en")
+    quote = "Is the lamp a promise to her"
+    sarvam.chat = [block("Asked if the lamp is a promise.", action="SAME M1", quote=quote)]
+    catch_up(reader)
+    assert [len(m["evidence"]) for m in memories(reader)] == [1, 1]
+    assert reasons(sql, reader) == []
+
+
+@pytest.mark.usefixtures("remembered")
+def test_a_new_view_replaces_only_the_memory_that_it_is_about(
+    reader: Reader, sarvam: FakeSarvam, book: str, sql: Any
+) -> None:
+    sarvam.chat = [block("Finds the street too quiet.", quote="The street is too quiet")]
+    read_session(reader, book, "The street is too quiet.")
+    words = "Now the lamp is a plain threat."
+    both = [block("Sees the lamp as a threat.", action=f"UPDATE M{i}", quote=words) for i in (1, 2)]
+    sarvam.chat = ["\n".join(both).replace("\nEND", "", 1)]
+    read_session(reader, book, words)
+    assert sorted(texts(reader)) == ["Finds the street too quiet.", "Sees the lamp as a threat."]
+    assert reasons(sql, reader) == ["duplicate"]

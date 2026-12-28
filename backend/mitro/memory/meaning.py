@@ -16,7 +16,7 @@ from mitro.ai.prompts import MEANING_CHECK_PROMPT, load
 from mitro.ai.sarvam import CallLog, SarvamClient
 
 Verdict = Literal["fair", "changed", "unclear"]
-MAX_OUTPUT_TOKENS = 600  # For eight sentences.
+MAX_OUTPUT_TOKENS = 1200  # For sixteen sentences: eight new ones, and those they replace.
 MAX_WORDS = 2000  # Of one event.
 _LINE = re.compile(r"^\W*D(\d{1,2})\b.*\b(FAIR|CHANGED|UNCLEAR)\W*$", re.MULTILINE)
 
@@ -26,6 +26,7 @@ class Claim:
     text: str
     sources: Sequence[tuple[str, str]]  # The words of the reader, and the words of the book there.
     before: str | None = None  # The memory that the sentence replaces.
+    own: bool = False  # The reader wrote the sentence, as "I".
 
 
 async def check(sarvam: SarvamClient, log: CallLog, claims: Sequence[Claim]) -> list[Verdict]:
@@ -62,7 +63,8 @@ def _item(number: int, claim: Claim) -> str:
         lines.append(f"<before>{_inert(claim.before)}</before>")
     # A memory has no subject. With "Hates the sea" the model does not see who hates it.
     said = _inert(claim.text)
-    lines.append(f"<sentence>The reader {said[:1].lower()}{said[1:]}</sentence>")
+    said = f"means: {said}" if claim.own else f"{said[:1].lower()}{said[1:]}"
+    lines.append(f"<sentence>The reader {said}</sentence>")
     return "\n".join([*lines, "</item>"])
 
 
