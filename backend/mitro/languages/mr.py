@@ -127,4 +127,6 @@ RULES = {
     r"|(?:पुढच्या|पुढील) प्रकरणा",
     "translate": r"भाषांतर",
     "example": r"उदाहरण",
+    # memory/fresh.py: the reader takes an earlier view back
+    "takes_back": r"चुकीच|चूक (?:होत|झाल)|(?:मत|विचार) बदल|आता (?:\S+ ){0,4}नाही",
 }

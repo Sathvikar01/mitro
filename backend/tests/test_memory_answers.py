@@ -711,6 +711,119 @@ def test_a_note_without_a_vector_is_found_by_its_words(
     assert sarvam.prompts[-1].count("<note ") == 6
 
 
+SAFE = "I think that the brass lamp keeps Meera safe in the old temple."
+SAFE_NOTE = "Thinks that the brass lamp keeps Meera safe in the old temple."
+
+
+@pytest.fixture
+def safe(reader: Reader, sarvam: FakeSarvam, book: str) -> dict[str, Any]:
+    return remember(reader, sarvam, book, SAFE, SAFE_NOTE)
+
+
+def is_offered(reader: Reader, sarvam: FakeSarvam, book: str) -> bool:
+    """Whether the next answer can use the memory about the lamp."""
+    before = len(sarvam.prompts)
+    sarvam.chat, sarvam.pick = [DARK], "NONE"
+    ask(reader, book)
+    return any("<note " in prompt and SAFE in prompt for prompt in sarvam.prompts[before:])
+
+
+@pytest.mark.parametrize(
+    "words",
+    [
+        "The brass lamp does not keep Meera safe.",
+        "I was wrong about the lamp.",
+        "It is cold tonight. I no longer believe in that lamp!",
+    ],
+)
+@pytest.mark.parametrize("waits", ["open session", "failed run", "daily limit"])
+def test_an_old_memory_rests_while_a_newer_statement_waits(
+    reader: Reader, sarvam: FakeSarvam, book: str, safe: Any, words: str, waits: str, sql: Any
+) -> None:
+    assert is_offered(reader, sarvam, book)
+    session = reader.open(book)
+    say(reader, words, session, book)
+    if waits != "open session":
+        reader.ok("POST", f"/sessions/{session}/end")
+        sarvam.fail["/v2/chat/completions"] = httpx.Response(500)
+        reader.ok("POST", "/memories/consolidation")
+        del sarvam.fail["/v2/chat/completions"]
+    if waits == "daily limit":
+        sql(
+            "insert into memory_runs (reader_id, status, started_at, finished_at)"
+            " select %s, 'failed', now(), now() from generate_series(1, 3)",
+            reader.id,
+        )
+    assert not is_offered(reader, sarvam, book)
+    # The journal still has it, and nothing was written.
+    assert [m["status"] for m in memories(reader, None)] == ["active"]
+
+
+def test_the_accepted_version_is_used_after_the_run(
+    reader: Reader, sarvam: FakeSarvam, book: str, safe: Any
+) -> None:
+    against = "The brass lamp does not keep Meera safe in the old temple."
+    say(reader, against, None, book)
+    assert not is_offered(reader, sarvam, book)
+    now = "Now thinks that the brass lamp does not keep Meera safe in the old temple."
+    sarvam.chat = [block(now, action="UPDATE M1", quote=against)]
+    assert reader.ok("POST", "/memories/consolidation")["accepted"] == 1
+    before = len(sarvam.prompts)
+    assert not is_offered(reader, sarvam, book)
+    assert any("<note " in p and against in p for p in sarvam.prompts[before:])
+
+
+def test_a_withdrawn_statement_lets_the_memory_work_again(
+    reader: Reader, sarvam: FakeSarvam, book: str, safe: Any, sql: Any
+) -> None:
+    event = say(reader, "I was wrong about the lamp.", None, book)
+    assert not is_offered(reader, sarvam, book)
+    sql("delete from reader_events where event_id = %s", event)
+    assert is_offered(reader, sarvam, book)
+
+
+def test_words_about_something_else_do_not_stop_a_memory(
+    reader: Reader, sarvam: FakeSarvam, book: str, safe: Any
+) -> None:
+    session = reader.open(book)
+    say(reader, "The parrot is funny. Meera should feed it.", session, book)
+    say(reader, "I was wrong about the parrot.", session, book)
+    say(reader, "This chapter is not interesting.", session, book)
+    # Another book, and a question.
+    other = reader.import_story(STORY.replace("parrot", "mynah"))
+    say(reader, "The brass lamp does not keep Meera safe.", None, other)
+    sarvam.chat = [DARK]
+    ask(reader, book, "Does the brass lamp not keep Meera safe in the old temple?")
+    assert is_offered(reader, sarvam, book)
+
+
+def test_a_correction_wins_against_what_the_reader_said_before_it(
+    reader: Reader, sarvam: FakeSarvam, book: str, safe: Any
+) -> None:
+    session = reader.open(book)
+    say(reader, "The brass lamp does not keep Meera safe in the old temple.", session, book)
+    mine = "The brass lamp in the old temple is what keeps Meera safe."
+    assert correct(reader, safe["id"], mine).is_success
+    before = len(sarvam.prompts)
+    is_offered(reader, sarvam, book)
+    assert any("<note " in p and mine in p for p in sarvam.prompts[before:])
+
+
+def test_a_statement_in_an_indian_language_is_compared_with_the_words_behind_the_memory(
+    reader: Reader, sarvam: FakeSarvam, book: str, sql: Any
+) -> None:
+    words = "ಹಿತ್ತಾಳೆ ದೀಪ ಮೀರಾಳನ್ನು ಕಾಪಾಡುತ್ತದೆ."
+    remember(reader, sarvam, book, words, SAFE_NOTE)
+    sarvam.chat, sarvam.pick = [DARK], "NONE"
+    ask(reader, book)
+    assert any("<note " in p and words in p for p in sarvam.prompts)
+    say(reader, "ಮೀರಾಳ ಬಗ್ಗೆ ತಪ್ಪಾಗಿ ತಿಳಿದಿದ್ದೆ.", None, book)
+    before = len(sarvam.prompts)
+    sarvam.chat, sarvam.pick = [DARK], "NONE"
+    ask(reader, book)
+    assert not any("<note " in p for p in sarvam.prompts[before:])
+
+
 def many_notes(sql: Any, reader: Reader, event: str, book: str, vector: list[float]) -> None:
     """500 notes as close to the question as they can be, all newer than the others."""
     sql(
@@ -830,6 +943,31 @@ def test_memories_stay_with_their_book_and_place(
     assert ahead["content"] not in sarvam.prompts[-1]  # The page itself stays closed.
 
 
+def was_read(sql: Any, reader: Reader) -> None:
+    """Mark each statement as read, for memories that a test writes into the table itself."""
+    sql(
+        "insert into memory_checkpoints (event_id, reader_id) select event_id, reader_id"
+        " from reader_events where reader_id = %s on conflict do nothing",
+        reader.id,
+    )
+
+
+def test_a_thought_about_the_story_does_not_stop_a_wish(
+    reader: Reader, sarvam: FakeSarvam, book: str
+) -> None:
+    prefer(reader, "Explain each lamp with an example.")
+    sarvam.chat = ["NONE"]
+    reader.ok("POST", "/memories/consolidation")
+    for words, offered in (
+        ("This lamp is an example of old work.", True),
+        ("No longer explain a lamp to me.", False),
+    ):
+        say(reader, words, None, book)
+        sarvam.chat = [DARK]
+        ask(reader, book)
+        assert ("<wish>" in sarvam.prompts[-1]) is offered
+
+
 def test_the_context_has_a_strict_budget(
     reader: Reader, sarvam: FakeSarvam, book: str, sql: Any
 ) -> None:
@@ -844,6 +982,7 @@ def test_the_context_has_a_strict_budget(
                 " values (%s, %s, %s, array[%s::uuid], %s)",
                 reader.id, kind, text, event, None if kind == "preference" else book,
             )  # fmt: skip
+    was_read(sql, reader)
     refs = " ".join(f"M{n}" for n in range(1, 13))
     sarvam.chat, sarvam.pick = [DARK, KEPT], refs
     assert len([m for m in ask(reader, book)["memories"] if m["note"]]) == 1

@@ -240,6 +240,24 @@ def test_deleted_history_takes_the_briefing_along(
     assert sql("select 1 from briefings where reader_id = %s", reader.id) == []
 
 
+def test_a_briefing_leaves_out_a_memory_that_a_newer_statement_can_change(
+    reader: Reader, sarvam: FakeSarvam, book: str, sql: Any
+) -> None:
+    remember(reader, sarvam, book, "The lamp feels like a promise.", "Sees the lamp as a promise.")
+    sarvam.chat = [brief()]
+    assert "memory" in kinds(make(reader))
+    before = paid(sarvam)
+    session = reader.open(book)
+    statement = {"event_type": "REFLECTION_RECORDED", "text": "I was wrong about the lamp."}
+    body = {"statement": statement, "session_id": session, "book_id": book}
+    said = reader.ok("POST", "/statements", json={**body, "idempotency_key": uuid.uuid4().hex})
+    assert reader.ok("GET", "/companion/today")["briefing"] is None
+    assert "memory" not in kinds(make(reader)) and paid(sarvam) == before
+    sql("delete from reader_events where event_id = %s", said["event_id"])
+    sql("delete from briefings where reader_id = %s", reader.id)
+    assert "memory" in kinds(make(reader)) and paid(sarvam) == before
+
+
 def test_a_memory_that_closes_during_the_writing_is_not_saved(
     reader: Reader, sarvam: FakeSarvam, book: str, sql: Any
 ) -> None:

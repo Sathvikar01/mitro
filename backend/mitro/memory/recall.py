@@ -17,6 +17,7 @@ from mitro.ai.sarvam import CallLog, SarvamClient, SarvamError
 from mitro.db import Connection
 from mitro.errors import not_found
 from mitro.languages import LANGUAGES, NAMES, nfc, rule
+from mitro.memory.fresh import resting
 from mitro.memory.gate import Kind, Memory
 from mitro.paging import PAGE, after
 
@@ -295,6 +296,8 @@ async def recall(
             },
         )
     ).fetchall()
+    rest = await resting(conn, reader_id, [r["id"] for r in rows])
+    rows = [r for r in rows if r["id"] not in rest]
     found = [
         Recalled(r["id"], r["kind"], r["text"], is_wish(r["kind"], r["text"], r["typed"]))
         for r in rows

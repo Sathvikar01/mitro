@@ -215,6 +215,8 @@ memories there are three steps (`memory/recall.py`, then `memory/pick.py`):
    same for each language, because the English text of the question is compared with the English text of the note.
    A second search finds a note that has no vector, for example a correction that was saved while the
    vectors were not available: it must share two words with the question. Each search has its own limit.
+   A note rests while a newer statement about the same thing waits for the next run
+   (`memory/fresh.py`). Only the words are compared, so this costs no call.
 2. **Verdict.** The answer call (`answer_v5`) writes the answer from the passages first. Then it writes one
    line for each note: what the note is about, what the question is about, and YES or NO. The call reads
    the passages, so it knows that two descriptions are of the same scene. This costs no extra call.

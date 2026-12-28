@@ -125,4 +125,6 @@ RULES = {
     r"|ପରବର୍ତ୍ତୀ ଅଧ୍ୟାୟ",
     "translate": r"ଅନୁବାଦ|ଭାଷାନ୍ତର",
     "example": r"ଉଦାହରଣ|ତୁଳନା",
+    # memory/fresh.py: the reader takes an earlier view back
+    "takes_back": r"ଭୁଲ (?:ଥିଲ|ଭାବ|ବୁଝ)|(?:ମତ|ମନ) ବଦଳ|ଏବେ ଆଉ",
 }

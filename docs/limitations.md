@@ -60,6 +60,8 @@ Telugu, Tamil, Malayalam, Marathi, Bengali, Gujarati, Punjabi and Odia are new s
 - A reminder is the reader's exact words. When the reader was wrong about the book, the reminder is wrong too. It
   is marked as the reader's words.
 - Memory reads only finished sessions. A thought from this session is used in the next one.
+- Until then, an older memory rests when a new statement shares its words. The two can agree. A statement that
+  says the opposite in quite other words, or in another language, is not seen before the next run.
 - The patterns against judgements and orders are lists in English, Kannada and Hindi. New wordings can
   pass, and so can all wordings in the other languages.
 - Sarvam limits chat calls to about 60 a minute for the whole project. That is about 40 questions. Above this, consolidation

@@ -125,4 +125,6 @@ RULES = {
     r"|(?:આગલા|આગળના|પછીના) પ્રકરણ",
     "translate": r"અનુવાદ|ભાષાંતર",
     "example": r"ઉદાહરણ|દાખલો|સરખામણી",
+    # memory/fresh.py: the reader takes an earlier view back
+    "takes_back": r"ખોટ(?:ો|ી|ું) હત|(?:મત|વિચાર|મન) બદલ|હવે (?:\S+ ){0,4}નથી",
 }

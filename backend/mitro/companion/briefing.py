@@ -36,6 +36,7 @@ from mitro.companion.settings import local_day, lock_briefings, open_book
 from mitro.db import Connection, Database
 from mitro.errors import ApiError, not_found
 from mitro.languages import nfc, whole_words
+from mitro.memory.fresh import resting
 from mitro.memory.own_words import with_own_words
 from mitro.memory.pick import inert
 from mitro.memory.recall import LANGUAGE_MEMORY, is_wish
@@ -195,7 +196,7 @@ async def find_briefing(conn: Connection, day: Day) -> dict[str, Any] | None:
     found = await (
         await conn.execute(
             "select f.id, f.book_id, b.title as book_title, f.language, f.current_seq,"
-            " f.created_at, f.audio_seconds::float as audio_seconds, f.parts"
+            " f.created_at, f.audio_seconds::float as audio_seconds, f.parts, f.memory_id"
             " from briefings f join books b on b.id = f.book_id"
             " where f.reader_id = %s and f.book_id = %s and f.local_date = %s"
             " and f.current_seq = %s and f.language = %s"
@@ -208,6 +209,9 @@ async def find_briefing(conn: Connection, day: Day) -> dict[str, Any] | None:
         )
     ).fetchone()  # fmt: skip
     if found is None:
+        return None
+    # A newer statement can say the opposite. The next briefing leaves the memory out.
+    if (memory := found.pop("memory_id")) and await resting(conn, day.reader, [memory]):
         return None
     if any(p["kind"] == "scene" for p in found["parts"]):
         return {**found, "story": "ready"}
@@ -438,7 +442,12 @@ async def _memories(conn: Connection, day: Day, passages: list[Passage]) -> list
             },
         )
     ).fetchall()
-    notes = [row for row in rows if not is_wish(row["kind"], row["text"], False)]
+    rest = await resting(conn, day.reader, [row["id"] for row in rows])
+    notes = [
+        row
+        for row in rows
+        if row["id"] not in rest and not is_wish(row["kind"], row["text"], False)
+    ]
     return await with_own_words(conn, day.reader, notes, day.language)
 
 
