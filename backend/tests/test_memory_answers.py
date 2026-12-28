@@ -337,6 +337,40 @@ def test_a_preference_shapes_every_answer_and_is_shown(
     assert [(m["text"], m["note"]) for m in answer["memories"]] == [(wish, None)]
 
 
+def test_a_typed_wish_stays_a_wish_after_each_correction(
+    reader: Reader, sarvam: FakeSarvam, book: str, shared_book: str, sql: Any
+) -> None:
+    prefer(reader, "Use a numbered list.")
+    sarvam.chat = ["NONE"]
+    reader.ok("POST", "/memories/consolidation")
+    reader.read_to(shared_book, "brass lamp")
+    first = memories(reader)[0]["id"]
+    second = correct(reader, first, "Use a table.").json()["id"]
+    third = correct(reader, second, "Like a teacher, but funny.").json()["id"]
+    # The versions before it can go, and the event of the first wish too.
+    reader.ok("DELETE", f"/memories/{second}")
+    assert [m["id"] for m in memories(reader, None)] == [third]
+    for id_, question in ((book, QUESTION), (shared_book, "Which bird spoke?")):
+        sarvam.chat = [reply("Not here.", status="not_in_text")] * 2
+        ask(reader, id_, question)
+        assert "Like a teacher, but funny." in sarvam.prompts[-1].split("<wish>")[1]
+        assert "a table" not in sarvam.prompts[-1] and "numbered" not in sarvam.prompts[-1]
+    reader.ok("POST", f"/memories/{third}/retraction")
+    sarvam.chat = [DARK]
+    ask(reader, book)
+    assert "<wish>" not in sarvam.prompts[-1]
+
+
+def test_a_corrected_taste_is_not_a_wish(reader: Reader, sarvam: FakeSarvam, book: str) -> None:
+    """The correction says what the reader likes. It was never a wish about the answers."""
+    taste = "I like the parrot on the wall most."
+    kept = remember(reader, sarvam, book, taste, taste, kind="preference")
+    assert correct(reader, kept["id"], "I like the brass lamp most.").is_success
+    sarvam.chat = [DARK]
+    ask(reader, book)
+    assert "<wish>" not in sarvam.prompts[-1]
+
+
 def test_a_typed_taste_answers_a_question_about_the_past(
     reader: Reader, sarvam: FakeSarvam, book: str
 ) -> None:

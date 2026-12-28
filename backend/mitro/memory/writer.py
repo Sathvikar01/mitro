@@ -42,18 +42,23 @@ async def add(
     row = await (
         await conn.execute(
             "insert into memories (reader_id, kind, text, event_ids, book_id, supersedes_id,"
-            " schema_version, embedding) values (%s, %s, %s, %s, %s, %s, %s,"
-            " %s::extensions.vector) returning id",
-            (
-                reader_id,
-                kind,
-                text,
-                list(dict.fromkeys(event_ids)),
-                book_id,
-                supersedes,
-                SCHEMA_VERSION,
-                vector,
-            ),
+            " schema_version, embedding, typed) values (%(reader)s, %(kind)s, %(text)s, %(events)s,"
+            " %(book)s, %(older)s, %(schema)s, %(vector)s::extensions.vector,"
+            # A wish that the reader typed is a wish in each later version too.
+            " exists (select 1 from reader_events e where e.reader_id = %(reader)s"
+            "   and e.event_id = any(%(events)s) and e.event_type = 'PREFERENCE_STATED')"
+            " or exists (select 1 from memories o where o.id = %(older)s"
+            "   and o.reader_id = %(reader)s and o.typed)) returning id",
+            {
+                "reader": reader_id,
+                "kind": kind,
+                "text": text,
+                "events": list(dict.fromkeys(event_ids)),
+                "book": book_id,
+                "older": supersedes,
+                "schema": SCHEMA_VERSION,
+                "vector": vector,
+            },
         )
     ).fetchone()
     assert row is not None

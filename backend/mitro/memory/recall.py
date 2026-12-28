@@ -60,7 +60,7 @@ _WISH = re.compile(
 
 
 def is_wish(kind: str, text: str, typed: bool) -> bool:
-    """`typed` means that the reader wrote it in the field for wishes."""
+    """`typed` means that the reader wrote it, or an older version, in the field for wishes."""
     return kind == "preference" and (typed or bool(_WISH.search(text)))
 
 
@@ -144,10 +144,7 @@ async def recall(
     rows = await (
         await conn.execute(
             """
-            select m.id, m.kind, m.text,
-              exists (select 1 from reader_events e where e.event_id = any(m.event_ids)
-                and e.event_type = 'PREFERENCE_STATED') as typed,
-              m.embedding is null as bare, w.shared,
+            select m.id, m.kind, m.text, m.typed, m.embedding is null as bare, w.shared,
               1 - (m.embedding operator(extensions.<=>) %(vector)s::extensions.vector) as similarity
             from memories m cross join lateral (
               select cardinality(array(
