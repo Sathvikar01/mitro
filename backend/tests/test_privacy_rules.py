@@ -191,6 +191,7 @@ OWNED = (
     "memory_reviews",
     "memory_suggestions",
     "memory_suggestion_sources",
+    "memory_moments",
     "reader_events",
 )
 

@@ -16,6 +16,7 @@ from mitro.companion.telegram import Telegram
 from mitro.config import Settings, get_settings
 from mitro.db import Database
 from mitro.errors import install_error_handlers
+from mitro.memory.routes import router as memory_router
 
 if sys.platform == "win32":  # psycopg needs a selector loop on Windows (local development).
     asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
@@ -55,6 +56,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     install_error_handlers(app)
     app.include_router(router)
     app.include_router(companion_router)
+    app.include_router(memory_router)
     return app
 
 
