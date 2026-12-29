@@ -20,6 +20,7 @@ async def get_settings(conn: Connection, reader_id: UUID) -> dict[str, Any]:
             " coalesce(s.daily_minutes, 15) as daily_minutes,"
             " coalesce(s.words_per_minute, 180) as words_per_minute, p.answer_language,"
             " coalesce(s.dreams_enabled, true) as dreams_enabled,"
+            " coalesce(s.yearly_books, 0) as yearly_books,"
             # The first day on which a message may come again. A pause that is over is no pause.
             " case when s.paused_until > (now() at time zone s.timezone)::date"
             "  then s.paused_until end as paused_until,"

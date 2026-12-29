@@ -195,9 +195,10 @@ const groups = [
     });
     for (const [where, call] of [
       ["/today", "**/companion/today*"],
+      ["/today", "**/companion/habits"],
       ["/library", "**/books"],
     ])
-      await step(`${where} comes as a whole, behind the loading screen`, async () => {
+      await step(`${where} waits for ${call} behind the loading screen`, async () => {
         let release;
         const held = new Promise((done) => (release = done));
         await page.route(call, async (route) => {

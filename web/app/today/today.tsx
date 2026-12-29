@@ -15,6 +15,7 @@ import { BriefingView } from "@/components/today/briefing";
 import { ReplyToBriefing } from "@/components/today/reply";
 import { Sessions } from "@/components/today/sessions";
 import { StorySoFar } from "@/components/today/story";
+import { Habits } from "@/components/today/habits";
 import { Week } from "@/components/today/week";
 import { buttonVariants } from "@/components/ui/button";
 import { Refusal } from "@/components/ui/refusal";
@@ -117,6 +118,8 @@ function Day({
     shouldRetryOnError: false,
   });
   const { data: me } = useSWR<Profile>("/me");
+  // Asked for here, beside the plan. The panel that shows it comes only after the plan.
+  useSWR("/companion/habits", { shouldRetryOnError: false });
   // Counts what the reader changed here, so that the same place gets a new briefing.
   const [changes, setChanges] = useState(0);
   const [whole, setWhole] = useState<string | null>(null); // The briefing that shows every part.
@@ -281,6 +284,7 @@ function Day({
           aria-label={t.yours}
           className="divide-rule min-w-0 divide-y *:py-4 *:first:pt-0"
         >
+          <Habits />
           {today && <Week week={today.week} />}
           <Noticed />
           {others.length > 0 && <AlsoOpen books={others} />}

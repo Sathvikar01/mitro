@@ -124,6 +124,7 @@ export function newReader(email, { id = randomUUID(), guest = false, seeded } = 
       brief_at: "07:30",
       timezone: "Asia/Kolkata",
       daily_minutes: 15,
+      yearly_books: 12,
       words_per_minute: 180,
       paused_until: null,
       dreams_enabled: true,

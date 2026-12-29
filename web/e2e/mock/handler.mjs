@@ -744,6 +744,22 @@ const API = {
       connections: reader.connections,
     };
   },
+  "GET /companion/habits": () => ({
+    today: new Date().toISOString().slice(0, 10),
+    streak: {
+      current: 4,
+      longest: 9,
+      read_today: false,
+      at_risk: true,
+      freezes: 1,
+      freezes_most: 2,
+      freeze_every: 7,
+      frozen: [],
+    },
+    goal: { minutes: 6, goal: 15 },
+    year: { year: new Date().getFullYear(), finished: 1, goal: 12 },
+    milestones: [{ kind: "streak", count: 7, now: 4, reached_on: null }],
+  }),
   "POST /companion/briefing": async (reader, { body }) => {
     await slow(MODEL);
     const book = bookOf(reader, body.book_id);

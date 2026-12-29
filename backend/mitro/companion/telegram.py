@@ -38,6 +38,7 @@ from mitro.companion.briefing import (
     speak_briefing,
     spoken_text,
 )
+from mitro.companion.habits import streak_warning
 from mitro.companion.messages import Button, open_button, story_button, write_message
 from mitro.companion.replies import ORDERS, choose_way, obey, reply
 from mitro.config import Settings
@@ -467,11 +468,13 @@ async def _deliver(
             if day and await is_hidden(conn, day):
                 return "skipped", "hidden"
             message = await write_message(conn, reader, day, due["kind"], due["about"], app_url)
+            # A streak that ends tonight is said under any message of the day.
+            warning = await streak_warning(conn, reader)
         if message:
             due.update(kind=message.kind, about=message.about, book=message.book)
             if await stopped():
                 return "skipped", "stopped"
-            await telegram.send_text(chat, message.text, message.buttons)
+            await telegram.send_text(chat, message.text + warning, message.buttons)
             return "sent", None
         if due["kind"] != "briefing" or day is None:
             return "skipped", "changed"
@@ -481,7 +484,7 @@ async def _deliver(
             open_button(app_url, briefing["language"], briefing["book_id"]),
             story_button(briefing["language"], briefing["book_id"]),
         ]
-        text = spoken_text(briefing["parts"])
+        text = spoken_text(briefing["parts"]) + warning
         audio: bytes | None = None
         with contextlib.suppress(ApiError):
             audio = await speak_briefing(db, sarvam, reader, briefing["id"])

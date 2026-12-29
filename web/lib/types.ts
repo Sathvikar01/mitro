@@ -399,10 +399,41 @@ export type CompanionSettings = {
   timezone: string;
   daily_minutes: number;
   words_per_minute: number;
+  /** Books to finish in this calendar year. 0 is no goal. */
+  yearly_books: number;
   answer_language: Language;
   /** The first day on which a message may come again, or null when there is no pause. */
   paused_until: string | null;
   /** Mitro looks for connections in the notes of the reader after they leave. */
   dreams_enabled: boolean;
   telegram: { available: boolean; linked: boolean };
+};
+
+export type Milestone = {
+  kind: "streak" | "books" | "hours";
+  count: number;
+  /** How far the reader is, at most `count`. */
+  now: number;
+  /** The local day on which it was reached, or null. */
+  reached_on: string | null;
+};
+
+/** `GET /companion/habits`: counted again from the sessions at each request. */
+export type Habits = {
+  today: string;
+  streak: {
+    current: number;
+    longest: number;
+    read_today: boolean;
+    /** The streak ends at midnight unless the reader reads, or a freeze covers the day. */
+    at_risk: boolean;
+    freezes: number;
+    freezes_most: number;
+    freeze_every: number;
+    /** Days of the last week that a freeze covered. */
+    frozen: string[];
+  };
+  goal: { minutes: number; goal: number };
+  year: { year: number; finished: number; goal: number };
+  milestones: Milestone[];
 };

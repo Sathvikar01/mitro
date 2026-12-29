@@ -14,7 +14,16 @@ from fastapi import APIRouter, Header, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from mitro.auth import Reader, need_account
-from mitro.companion import briefing, connections, plan, recap, replies, settings, telegram
+from mitro.companion import (
+    briefing,
+    connections,
+    habits,
+    plan,
+    recap,
+    replies,
+    settings,
+    telegram,
+)
 from mitro.companion.pause import MAX_DAYS
 from mitro.errors import ApiError
 from mitro.events import NO_NUL, IdempotencyKey
@@ -47,6 +56,7 @@ class SettingsUpdate(BaseModel):
     timezone: Annotated[str, StringConstraints(max_length=60)] | None = None
     daily_minutes: int | None = Field(default=None, ge=5, le=180)
     words_per_minute: int | None = Field(default=None, ge=60, le=400)
+    yearly_books: int | None = Field(default=None, ge=0, le=366)  # 0 is no goal.
     answer_language: Language | None = None
     dreams_enabled: bool | None = None  # Off: no reading of the words while the reader is away.
     pause_days: int | None = Field(default=None, ge=0, le=MAX_DAYS)  # 0 ends the pause.
@@ -85,6 +95,13 @@ async def today(request: Request, reader: Reader, book_id: UUID | None = None) -
             "week": await settings.week(conn, reader, prefs["timezone"]),
             "connections": await connections.list_connections(conn, reader, 1),
         }
+
+
+@router.get("/companion/habits")
+async def read_habits(request: Request, reader: Reader) -> dict[str, Any]:
+    """Streak, freezes, the goals of the day and the year, and milestones."""
+    async with request.app.state.db.reader_tx(reader) as conn:
+        return await habits.habits(conn, reader)
 
 
 @router.post("/companion/briefing")
