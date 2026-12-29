@@ -20,7 +20,7 @@ TAKE_BACK_PROMPT = "take_back_check_v1"
 RELATION_PROMPT = "relation_check_v1"
 REVIEW_PROMPT = "review_v1"
 BRIEF_PROMPT = "brief_v1"
-RECAP_PROMPT = "recap_v1"
+RECAP_PROMPT = "recap_v2"
 THEME_CHECK_PROMPT = "theme_check_v1"
 
 

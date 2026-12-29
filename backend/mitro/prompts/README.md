@@ -16,7 +16,7 @@
 | `relation_check_v1.md` | What do later words do to an older memory: replace, refine, repeat, nothing? Off by default (`memory_relation_check_enabled`) | the same |
 | `review_v1.md` | Suggest which memories of earlier sessions repeat, duplicate or contradict each other. Off by default | the same |
 | `brief_v1.md` | The scene and the question of a briefing | the same |
-| `recap_v1.md` | The story so far: one part of the book that the reader has read | the same |
+| `recap_v2.md` | The story so far: one part of the book that the reader has read | the same |
 | `connect_v1.md` | Until phase 6.4: suggest one link between two books | the same |
 | `link_check_v1.md` | Until phase 6.4: check that both passages show the link | the same |
 | `theme_check_v1.md` | Replaces the two above since phase 6.4. It answers one question about each passage alone and writes nothing that is shown | the same |
@@ -41,6 +41,7 @@
 `evals/memory/dev.json`. The 30 frozen scenarios were run after the last change. `answer_v3.md` was an
 experiment that was never released. `answer_v4.md` and `dream_v2.md` were tuned only on `interference.json`
 and `dev.json`. `brief_v1.md`, `connect_v1.md` and `link_check_v1.md` were tuned only on
-`evals/companion`. `theme_check_v1.md` and `recap_v1.md` have not run against a live model yet. `answer_v5.md` and `note_check_v1.md` were tuned only on
+`evals/companion`. `theme_check_v1.md` has not run against a live model yet. `recap_v2.md` asks for three events, because
+most replies to `recap_v1.md` were too long and the check refused them. `answer_v5.md` and `note_check_v1.md` were tuned only on
 the development sets of `evals/memory/phase-6-1` and `evals/memory/phase-6-1-1`. `pick_v1.md` and `fits_v1.md` of phase
 6.1 were replaced before a release and are in the Git history. `review_v1.md` was tuned only on `evals/checks/review_dev.json`. See `docs/experiments.md`.

@@ -147,7 +147,7 @@ These steps are still open for the state that is live now:
    `backend/scripts/setup_telegram.py`. A bot from before needs `start` again: it sends the menu of commands
    and asks Telegram for the presses of buttons. Then link your own chat first, and look at one day of messages.
 2. Read some texts of "The story so far" in more than one language before readers see them. The prompt
-   `recap_v1.md` has not run against a live model.
+   `recap_v2.md` passed the layout check for six chapters of "Alice" in English, Hindi and Kannada.
 3. Ask one question by voice in each of the eight languages that are new since 2026-12-28, and listen
    to the answer. Each one had only one live question, outside the app. See
    [Limitations](docs/limitations.md#languages).

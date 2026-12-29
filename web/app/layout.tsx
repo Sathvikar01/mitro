@@ -5,11 +5,12 @@ import {
   Anek_Gujarati,
   Anek_Gurmukhi,
   Anek_Kannada,
-  Anek_Latin,
   Anek_Malayalam,
   Anek_Odia,
   Anek_Tamil,
   Anek_Telugu,
+  Eczar,
+  Mukta,
   Newsreader,
   Noto_Serif_Gujarati,
   Noto_Serif_Malayalam,
@@ -26,9 +27,14 @@ import { Providers } from "@/components/providers";
 
 import "./globals.css";
 
-// Anek is one family for ten Indian scripts and Latin, so a line with two scripts has one voice.
-// Mitro speaks in Anek, and a book speaks in Newsreader.
-const ui = Anek_Latin({ variable: "--font-ui", subsets: ["latin"], axes: ["wdth"] });
+// Eczar gives the titles their voice, Mukta carries the controls and the text of Mitro, and a book
+// speaks in Newsreader. The ten Indian scripts are in Anek, from the makers of Mukta.
+const title = Eczar({ variable: "--font-title", subsets: ["latin"] });
+const ui = Mukta({
+  variable: "--font-ui",
+  weight: ["400", "500", "600", "700"],
+  subsets: ["latin"],
+});
 const serif = Newsreader({
   variable: "--font-serif",
   subsets: ["latin"],
@@ -157,6 +163,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const fonts = [
+    title,
     ui,
     serif,
     uiKannada,
