@@ -46,7 +46,8 @@ MAX_SOURCES = 3  # Statements for each memory, the newest first.
 MAX_CHARS = 9000  # Of all memories and statements together. A statement is never cut.
 MAX_SUGGESTIONS = 5
 MAX_TOGETHER = 5  # Memories in one suggestion.
-MAX_OUTPUT_TOKENS = 800
+MAX_PAIRS = 16
+MAX_OUTPUT_TOKENS = 1400  # With one line for each pair.
 
 # How the reason starts. The model sometimes explained a conflict and called it a duplicate.
 STARTS: dict[str, str] = {
@@ -112,6 +113,8 @@ class Batch:
     pages: dict[str, Page]
     read: list[UUID]  # The new memories that were shown together with those closest to them.
     across: bool = False  # The memories of different books. Then there is no `book_id`.
+    # What the model must compare. Without them it often said NONE and passed over a close pair.
+    pairs: Sequence[tuple[str, str]] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -311,7 +314,17 @@ def _choose(book_id: UUID | None, title: str, rows: list[dict[str, Any]]) -> Bat
     if len(chosen) < 2:
         return None
     refs = {f"M{i}": page for i, page in enumerate(chosen.values(), start=1)}
-    return Batch(None, book_id, title, refs, read, across=book_id is None)
+    names = {page.id: ref for ref, page in refs.items()}
+    near = {row["id"]: row["near"] for row in rows if row["id"] in read}
+    pairs = dict.fromkeys(  # First the closest one of each new memory, then the second one.
+        tuple(sorted((names[one], names[ids[place]]), key=lambda ref: int(ref[1:])))
+        for place in range(NEAREST)
+        for one, ids in near.items()
+        if place < len(ids) and ids[place] in names
+    )
+    return Batch(
+        None, book_id, title, refs, read, book_id is None, [(a, b) for a, b in pairs][:MAX_PAIRS]
+    )
 
 
 async def propose(sarvam: SarvamClient, log: CallLog, batch: Batch) -> list[Suggestion]:
@@ -352,6 +365,7 @@ def user_message(batch: Batch) -> str:
             for s in page.sources
         ]
         lines.append("</memory>")
+    lines.append(f"<pairs>{', '.join(' '.join(pair) for pair in batch.pairs)}</pairs>")
     return "\n".join(lines)
 
 

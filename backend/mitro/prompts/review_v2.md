@@ -38,7 +38,17 @@ Rules, in order of importance:
    reader. Never say why the reader thinks something. Write about the notes and the books only, and do not
    use what you know about a book.
 
-Reply with blocks in this layout and no other text. This example is about other books:
+<pairs> names the notes that can be close to each other. First write one line for each of these pairs, all of
+them and in order: PAIR, the two ids, what happens to someone in both or what is thought in both ("nothing" is
+the usual answer), and the kind or NO. Do not copy the words there. Leave the names of people and books out:
+who it happens to, and why, can be different. Then write a block for each kind that you found. Pairs with the
+same shared idea go into one block.
+
+Reply with these lines and the blocks in this layout, and no other text. This example is about other books:
+PAIR M1 M4 | someone speaks without words, through a closed object | REPEAT
+PAIR M1 M6 | nothing: a silence, and a long storm | NO
+PAIR M2 M7 | the ferry is late | DUPLICATE
+
 SUGGEST: DUPLICATE M2 M7
 QUOTE M2: the ferry never comes on time
 QUOTE M7: that ferry is late again, as always
@@ -60,4 +70,4 @@ END
   original language and script. Do not translate them, and never copy from <note>.
 - REASON: one sentence in English, at most 25 words. Start with "Both" or "All", and for a CONFLICT with
   "The earlier note". Write no ids and no "I".
-- When no notes belong together, reply with only: NONE
+- When no notes belong together, write NONE after the lines of the pairs.

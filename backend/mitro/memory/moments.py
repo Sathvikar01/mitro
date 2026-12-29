@@ -49,8 +49,7 @@ MAX_NEAR = 12  # The closest ones, before the rules that need more than one quer
 MAX_CHARS = 9000  # Of the passages in one call. The newest ones go first.
 MAX_OUTPUT_TOKENS = 300
 SECONDS = 4.0
-# The model often copies the whole long sentence of an old book. It is still exact, so it may stay.
-MIN_WORDS, MAX_WORDS, MAX_QUOTE = 4, 50, 400
+MIN_WORDS, MAX_WORDS, MAX_QUOTE = 4, 25, 400
 # "I wonder if she ever will." is a question without its mark. The note of the memory says so.
 WONDERS = re.compile(r"(?:Asks|Asked|Wonders|Wondered|Wants to know)\b")
 
@@ -378,16 +377,26 @@ async def _ask(sarvam: SarvamClient, log: CallLog, look: Look) -> Found | None:
     notes = [
         Recalled(n.memory_id, "episodic", n.words, words=n.words, about=n.about) for n in look.notes
     ]
-    reply = await sarvam.chat(
-        [
-            {"role": "system", "content": load(MOMENT_PROMPT)},
-            {"role": "user", "content": "\n\n".join([*shown, note_blocks(notes)])},
-        ],
-        log,
-        prompt_version=MOMENT_PROMPT,
-        max_tokens=MAX_OUTPUT_TOKENS,
-    )
-    return read_reply(reply, look.passages, look.notes)
+    found: Found | None = None
+    # Most looks end after one call. A moment needs the same verdict two times: a wrong one is worse
+    # than none, and in the live runs a wrong one did not come back.
+    for _ in range(2):
+        reply = await sarvam.chat(
+            [
+                {"role": "system", "content": load(MOMENT_PROMPT)},
+                {"role": "user", "content": "\n\n".join([*shown, note_blocks(notes)])},
+            ],
+            log,
+            prompt_version=MOMENT_PROMPT,
+            max_tokens=MAX_OUTPUT_TOKENS,
+        )
+        again = read_reply(reply, look.passages, look.notes)
+        if again is None or (
+            found and (found.note, found.relation) != (again.note, again.relation)
+        ):
+            return None
+        found = found or again
+    return found
 
 
 _VERDICT = re.compile(r"^\W*(M\d{1,2})\b.*\b(ANSWERS|ECHOES|AGAINST)\W*$", re.MULTILINE)
@@ -402,7 +411,7 @@ def read_reply(
     The words must stand in one passage that was new to the reader after they had this thought.
     """
     verdicts, quotes = _VERDICT.findall(reply), _QUOTE.findall(reply)
-    if len(verdicts) != 1 or len(quotes) != 1:
+    if len(verdicts) != 1:
         return None
     ref, relation = verdicts[0][0], verdicts[0][1].lower()
     note = {f"M{i}": note for i, note in enumerate(notes, start=1)}.get(ref)
@@ -413,10 +422,34 @@ def read_reply(
         return None
     if relation == "against" and note.asked:
         return None
-    for passage in passages:
-        if passage["seq"] <= note.after_seq:
-            continue
-        quote = locate_quote(quotes[0], passage["content"])
-        if quote and MIN_WORDS <= len(quote.split()) <= MAX_WORDS and len(quote) <= MAX_QUOTE:
-            return Found(note, relation, passage["id"], quote)
+    for said in quotes:
+        for passage in passages:
+            if passage["seq"] <= note.after_seq:
+                continue
+            quote = exact(said, passage["content"], note.words)
+            if quote and len(quote) <= MAX_QUOTE:
+                return Found(note, relation, passage["id"], quote)
     return None
+
+
+def exact(said: str, text: str, words: str) -> str:
+    """The words of the book in this quote, or "". The model often copies a whole long sentence, or
+    joins two parts and leaves out what stands between them. Then the whole clauses count that do
+    stand in the text: those with the most words of the note, and of those the last ones."""
+    known = set(re.findall(r"\w{4,}", words.lower()))
+    if (whole := locate_quote(said, text)) and MIN_WORDS <= len(whole.split()) <= MAX_WORDS:
+        return whole
+    ends = [0, *(m.end() for m in re.finditer(r"[.;:!?—]+[”’\"')]*\s*", said)), len(said)]
+    parts = [
+        found
+        for i, start in enumerate(ends)
+        for end in ends[i + 1 :]
+        if MIN_WORDS <= len(said[start:end].split()) <= MAX_WORDS
+        and (found := locate_quote(said[start:end].strip(), text))
+    ]
+    # `max` gives the first of the best ones, so the list is read from its end.
+    return max(
+        reversed(parts),
+        key=lambda part: len(known & set(re.findall(r"\w{4,}", part.lower()))),
+        default="",
+    )

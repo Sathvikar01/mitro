@@ -24,6 +24,7 @@ from fastapi.testclient import TestClient
 from psycopg.rows import dict_row
 from pydantic import SecretStr
 
+from mitro.ai.sarvam import SarvamClient
 from mitro.config import ROOT, Settings
 from mitro.ingestion import build_book, parse_file
 from mitro.main import create_app
@@ -236,9 +237,16 @@ class Demo:
         self.story.append({"insights": insights})
         threads = [i for i in insights if i["kind"] == "thread"]
         words = [[p["words"] for p in i["pages"]] for i in threads]
+        # The later words can also become a new version of the same memory. It then holds both.
+        held = self.sql(
+            "select m.text from memories m where m.reader_id = %s and m.status = 'active' and 2 ="
+            " (select count(*) from reader_events e where e.event_id = any(m.event_ids)"
+            " and e.payload ->> 'text' in (%s, %s))", self.reader, SELF, AGAIN,
+        )  # fmt: skip
         self.check(
-            "links two visits of one book", any(SELF in w and AGAIN in w for w in words), words
-        )
+            "joins two visits of one book", held or any(SELF in w and AGAIN in w for w in words),
+            {"threads": words, "one_memory": [r["text"] for r in held]},
+        )  # fmt: skip
         self.check(
             "links two books", any(i["across_books"] for i in threads),
             [i["reason"] for i in threads if i["across_books"]],
@@ -280,6 +288,15 @@ def main(out: str) -> None:
         supabase_url="https://none.invalid", cron_secret=SecretStr("cron"),
                         telegram_bot_token=SecretStr(""), minute_call_limit=1000,
                         daily_spend_limit_inr=6)  # fmt: skip
+    replies: list[dict[str, str]] = []
+    chat = SarvamClient.chat
+
+    async def recorded(self: SarvamClient, messages: Any, log: Any, **more: Any) -> str:
+        reply = await chat(self, messages, log, **more)
+        replies.append({"prompt": more["prompt_version"], "reply": reply})
+        return reply
+
+    SarvamClient.chat = recorded  # type: ignore[method-assign]
     demo = Demo(url, settings)
     demo.fill(Path(out).resolve().parent)
     app = create_app(settings)
@@ -300,7 +317,7 @@ def main(out: str) -> None:
                             " sum(cost_inr)::float as inr,"
                             " count(*) filter (where status <> 'ok')::int as failed"
                             " from model_calls group by 1 order by 1")  # fmt: skip
-            result = {"checks": demo.checks, "story": demo.story, "cost": cost,
+            result = {"checks": demo.checks, "story": demo.story, "cost": cost, "replies": replies,
                       "seconds": round(time.perf_counter() - started, 1)}  # fmt: skip
             Path(out).write_text(
                 json.dumps(result, indent=1, ensure_ascii=False, default=str), "utf-8"

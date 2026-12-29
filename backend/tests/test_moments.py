@@ -86,10 +86,11 @@ def test_a_later_page_answers_a_question(
     assert (found["page"]["memory_id"], found["page"]["words"]) == (asked, WHO)
     # The same place again gives the same moment, and nothing is paid.
     assert moment(reader, book, LAST, here) == found
-    assert len(sarvam.looks) == 1 and looks(sql, reader) == [(LAST, "answers")]
+    assert len(sarvam.looks) == 2  # A moment needs the same verdict two times.
+    assert looks(sql, reader) == [(LAST, "answers")]
     paid = sql("select prompt_version from model_calls where reader_id = %s and service = 'chat'",
                reader.id)  # fmt: skip
-    assert [row["prompt_version"] for row in paid] == ["moment_v1"]
+    assert [row["prompt_version"] for row in paid] == ["moment_v1"] * 2
 
 
 @pytest.mark.parametrize(
@@ -105,7 +106,35 @@ def test_a_question_does_not_need_its_mark(
     remember(sql, reader, book, words, text=text)
     sarvam.moment = verdict(words)
     assert (moment(reader, book, LAST, go(reader, book, LAST)) is not None) == shown
-    assert len(sarvam.looks) == 1
+    assert len(sarvam.looks) == (2 if shown else 1)
+
+
+def test_a_verdict_that_does_not_come_back_is_no_moment(
+    reader: Reader, sarvam: FakeSarvam, book: str, asked: str, here: str, sql: Any
+) -> None:
+    said = iter([verdict(WHO), lambda prompt: "M1 | a | b | NO"])
+    sarvam.moment = lambda prompt: next(said)(prompt)
+    assert moment(reader, book, LAST, here) is None
+    assert len(sarvam.looks) == 2 and looks(sql, reader) == [(LAST, None)]
+
+
+def test_a_long_exact_quote_keeps_the_clauses_that_belong_to_the_note() -> None:
+    long = (
+        "Then she went to work nibbling at the mushroom (she had kept a piece of it in her pocket)"
+        " till she was about a foot high: then she walked down the little passage: and then—she"
+        " found herself at last in the beautiful garden, among the bright flower-beds."
+    )
+    note = "Alice wants to get into the garden. I wonder if she ever will."
+    short = moments.exact(long, long, note)
+    assert short in long and "beautiful garden" in short and len(short.split()) <= 25
+    assert moments.exact("word " * 30, "word " * 40, "word") == ""  # No clause is short enough.
+
+
+def test_a_quote_joined_from_two_parts_keeps_the_part_that_is_in_the_book() -> None:
+    text = "It’s all her fancy, that: they never executes nobody, you know. We shall go. Come on!"
+    said = "they never executes nobody, you know. Come on!"
+    assert moments.exact(said, text, "She will kill somebody.").startswith("they never executes")
+    assert moments.exact("she kills them all, you know. Come on!", text, "She kills.") == ""
 
 
 def test_the_call_has_only_what_was_read_and_the_own_words(
@@ -220,7 +249,7 @@ def test_a_dismissed_thought_does_not_come_back(
         " created_at = now() - interval '40 days' where reader_id = %s",
         reader.id,
     )
-    assert moment(reader, book, LAST, here) is None and len(sarvam.looks) == 1
+    assert moment(reader, book, LAST, here) is None and len(sarvam.looks) == 2
 
 
 def test_a_shown_thought_rests_for_two_weeks(
@@ -313,7 +342,7 @@ def test_two_requests_at_once_pay_once(
     sarvam.moment = slow
     with ThreadPoolExecutor(2) as pool:
         both = list(pool.map(lambda _: moment(reader, book, LAST, here), range(2)))
-    assert any(both) and len(sarvam.looks) == 1 and len(looks(sql, reader)) == 1
+    assert any(both) and len(sarvam.looks) == 2 and len(looks(sql, reader)) == 1
 
 
 def test_a_thought_deleted_during_the_call_is_not_shown(
