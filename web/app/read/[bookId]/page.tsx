@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Reading" };
 
 export default async function ReadPage({ params, searchParams }: PageProps<"/read/[bookId]">) {
   const { bookId } = await params;
-  const { at, from } = await searchParams;
+  const { at, from, first } = await searchParams;
   const seq = Number(at);
   return (
     <RequireReader>
@@ -15,6 +15,7 @@ export default async function ReadPage({ params, searchParams }: PageProps<"/rea
         bookId={bookId}
         at={Number.isInteger(seq) && seq > 0 ? seq : null}
         again={from === "start"}
+        first={first === "1"}
       />
     </RequireReader>
   );

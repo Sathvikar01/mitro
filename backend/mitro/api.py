@@ -10,12 +10,12 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_vali
 
 from mitro import events
 from mitro.ai import answers, compare, speech
-from mitro.auth import Reader
+from mitro.auth import Reader, need_account
 from mitro.companion import settings as companion
 from mitro.errors import ApiError
 from mitro.events import NO_NUL, IdempotencyKey, Text
 from mitro.languages import CODES, Language
-from mitro.memory import archive, center, links, wishes, writer
+from mitro.memory import archive, center, links, sample, wishes, writer
 from mitro.memory.gate import Kind
 from mitro.paging import PAGE
 from mitro.reading import books, highlights, history, progress
@@ -164,7 +164,9 @@ async def health(request: Request) -> dict[str, str]:
 async def read_me(request: Request, reader: Reader) -> dict[str, Any]:
     async with request.app.state.db.reader_tx(reader) as conn:
         row = await (
-            await conn.execute("select * from profiles where id = %s", (reader,))
+            await conn.execute(
+                "select *, app.is_guest() as is_guest from profiles where id = %s", (reader,)
+            )
         ).fetchone()
     if row is None:
         raise ApiError(403, "no_profile", "This account has no reader profile.")
@@ -188,6 +190,20 @@ async def update_me(request: Request, reader: Reader, body: ProfileUpdate) -> di
     return await read_me(request, reader)
 
 
+@router.delete("/me", status_code=204)
+async def delete_me(request: Request, reader: Reader) -> None:
+    """Delete the account, the books that the reader added, and everything else about them."""
+    async with request.app.state.db.reader_tx(reader) as conn:
+        await conn.execute("select app.delete_reader()")
+
+
+@router.post("/sample", status_code=204)
+async def fill_sample(request: Request, reader: Reader) -> None:
+    """Give an empty guest account a scripted history. No model is called."""
+    async with request.app.state.db.writer_tx(reader) as conn:
+        await sample.fill(conn, reader)
+
+
 @router.get("/books")
 async def list_books(request: Request, reader: Reader) -> list[dict[str, Any]]:
     async with request.app.state.db.reader_tx(reader) as conn:
@@ -198,6 +214,8 @@ async def list_books(request: Request, reader: Reader) -> list[dict[str, Any]]:
 async def import_book(
     request: Request, response: Response, reader: Reader, file: Annotated[UploadFile, File()]
 ) -> dict[str, Any]:
+    async with request.app.state.db.reader_tx(reader) as conn:
+        await need_account(conn, "Create a free account to add your own books.")
     limit = request.app.state.settings.max_upload_bytes
     data = await file.read(limit + 1)
     if len(data) > limit:

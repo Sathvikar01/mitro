@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 
-import { JournalTabs } from "@/components/journal-tabs";
-import { PageHead } from "@/components/page-head";
+import { JournalHead } from "@/components/journal-tabs";
 import { RequireReader } from "@/components/require-reader";
 import { Page } from "@/components/site-header";
 import { COLUMN } from "@/lib/column";
@@ -13,14 +12,9 @@ export const metadata: Metadata = { title: "Connections" };
 export default function ConnectionsPage() {
   return (
     <Page>
-      <PageHead title="Journal" />
-      <JournalTabs />
+      <JournalHead part="connections" />
       <div className={`${COLUMN} pt-6 md:pt-8`}>
         <RequireReader form="list">
-          <h2 className="sr-only">Connections</h2>
-          <p className="text-soft max-w-[65ch] text-pretty">
-            Passages from two of your books that Mitro thinks belong together. It can be wrong.
-          </p>
           <Connections />
         </RequireReader>
       </div>

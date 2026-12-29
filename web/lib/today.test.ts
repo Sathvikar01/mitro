@@ -1,6 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
+import type { BriefingPart } from "./types";
 import {
+  bestParts,
   clock,
   dayText,
   inMarks,
@@ -8,12 +10,15 @@ import {
   lastDays,
   placeIn,
   planText,
-  timezones,
-  weekText,
   sameZone,
   todayPath,
   visitEnds,
+  zoneList,
+  zoneName,
 } from "./today";
+
+// The words come with the account of the reader, which these functions never ask for.
+vi.mock("./supabase", () => ({ supabase: {} }));
 
 const plan = {
   book_id: "b",
@@ -46,29 +51,64 @@ describe("week", () => {
     expect(days).toHaveLength(7);
     expect([days[0], days[6]]).toEqual(["Saturday", "Friday"]);
   });
-  it("says what happened and nothing more", () => {
-    const week = (read: number, minutes: number) =>
-      weekText({ days: Array.from({ length: 7 }, (_, i) => i < read), minutes });
-    expect(week(0, 0)).toBe("No reading in the last 7 days.");
-    expect(week(4, 38)).toBe("You read on 4 of the last 7 days, 38 minutes in all.");
-    expect(week(1, 1)).toBe("You read on 1 of the last 7 days, 1 minute in all.");
-    expect(week(1, 0)).toBe("You read on 1 of the last 7 days.");
+  it("names the days in the language of the reader", () => {
+    const friday = new Date(2026, 11, 25);
+    expect(lastDays(1, friday, "hi")).toEqual(["शुक्रवार"]);
+    expect(lastDays(2, friday, "en", "narrow")).toEqual(["T", "F"]);
   });
 });
 
 it("names where a plan ends", () => {
   expect(planText(plan)).toBe("10 minutes, to the end of A Caucus-Race");
   expect(planText({ ...plan, ends_chapter: false })).toBe("10 minutes, to a stop in A Caucus-Race");
+  // The page already shows the title of the open chapter.
+  expect(planText({ ...plan, minutes: 1 }, "en", "A Caucus-Race")).toBe(
+    "1 minute, to the end of this chapter",
+  );
+  expect(planText(plan, "kn")).toMatch(/^10 ನಿಮಿಷ, .*: A Caucus-Race$/);
 });
 
 it("links to a place in a book", () => {
   expect([placeIn("b"), placeIn("b", 12)]).toEqual(["/read/b", "/read/b?at=12"]);
 });
 
-it("keeps the zone in use in the list", () => {
-  const zones = timezones(["Asia/Kolkata", "Asia/Kolkata"]);
-  expect(zones.filter((zone) => zone === "Asia/Kolkata")).toHaveLength(1);
-  expect(zones).toEqual([...zones].sort());
+describe("bestParts", () => {
+  const part = (kind: BriefingPart["kind"]) => ({ kind, text: kind }) as BriefingPart;
+  const kinds = (...all: BriefingPart["kind"][]) => {
+    const { best, rest } = bestParts(all.map(part));
+    return [best, rest].map((parts) => parts.map(({ kind }) => kind));
+  };
+
+  it("leaves out the place, which the page says already", () => {
+    expect(kinds("place", "memory", "plan")).toEqual([["memory", "plan"], []]);
+    expect(kinds("place")).toEqual([["place"], []]);
+  });
+  it("shows the best two in their own order, and keeps the rest", () => {
+    expect(kinds("place", "line", "memory", "progress", "plan")).toEqual([
+      ["memory", "plan"],
+      ["line", "progress"],
+    ]);
+  });
+  it("does not hide one part alone", () => {
+    expect(kinds("place", "scene", "memory", "progress")).toEqual([
+      ["scene", "memory", "progress"],
+      [],
+    ]);
+  });
+});
+
+describe("time zones", () => {
+  it("names the place first, with its name of today", () => {
+    expect(zoneName("Asia/Calcutta")).toBe("Kolkata (Asia)");
+    expect(zoneName("America/Argentina/Buenos_Aires")).toBe("Buenos Aires, Argentina (America)");
+    expect(zoneName("UTC")).toBe("UTC");
+  });
+  it("starts with the device and the zone in use, and has each place once", () => {
+    const names = zoneList("Europe/Paris", "Asia/Kolkata").map(({ label }) => label);
+    expect(names.slice(0, 2)).toEqual(["Paris (Europe)", "Kolkata (Asia)"]);
+    expect(new Set(names).size).toBe(names.length);
+    expect(names.slice(2)).toEqual([...names.slice(2)].sort((a, b) => a.localeCompare(b)));
+  });
 });
 
 it("follows only links to Telegram", () => {

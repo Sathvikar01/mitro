@@ -35,7 +35,7 @@ the steps in [Before a merge](#before-a-merge).
 
 ## Try it first
 
-1. Open the live app and make an account.
+1. Open the live app and start to read. You need no account. To add your own book, make one.
 2. Open *Alice's Adventures in Wonderland*. Read a little, then select words and choose **Ask**.
 3. At the end of the chapter, write a thought in "What stays with you".
 4. Leave the book, then open **Journal**. Your thought is there. Choose **Source and changes**.
@@ -78,7 +78,7 @@ the password `long-enough`.
 | `web/app/today/`, `web/app/library/` | The home page after sign-in, and the shelf with the import |
 | `web/app/memory/` | The Memory page |
 | `web/app/globals.css` | The colours, type sizes and motion of the design |
-| `web/e2e/mock/` | A mocked API and sign-in service, for browser tests and pictures |
+| `web/e2e/mock/` | A mocked API and sign-in service, for browser tests and pictures. `handler.mjs` is the service, `server.mjs` starts it on your computer |
 | `supabase/migrations/` | The database, with row level security |
 
 The path of a memory:
@@ -136,10 +136,17 @@ A merge to `main` deploys the live app. Do these steps in order:
 
 1. In the branch, run `supabase migration list` and compare it with `supabase/migrations/`. Then run
    `supabase db push`. If the new code is live first, the parts that need the new tables fail.
+   When `supabase/config.toml` changed, run `supabase config push` after that, and read the difference
+   that it shows before you agree.
 2. Make a preview with `vercel deploy`. First check which database and keys the preview uses.
 3. Test the preview on a real phone: sign-in, a question by voice, the briefing.
 4. Merge, only after the owner approves. Then make sure that Vercel shows a completed deployment.
 5. Run the live checks. They cost money, so ask first.
+
+For the guests (`20261229150000_guests.sql`), the order is: `supabase db push`, then
+`supabase config push` (it turns on the anonymous sign-in), then the merge. The old code refuses a guest,
+so nobody can use one before the merge. To go back, turn off the anonymous sign-in, deploy the old code,
+and then run `supabase/rollback/20261229150000_guests.sql`.
 
 These steps are still open for the state that is live now:
 

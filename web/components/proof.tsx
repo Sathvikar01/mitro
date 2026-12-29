@@ -28,7 +28,7 @@ export function Proof({ event, onPlace }: { event: Evidence; onPlace?: () => voi
         <p className="text-small mt-2">
           <Link
             href={`/read/${event.book_id}${event.seq ? `?at=${event.seq}` : ""}`}
-            className="link"
+            className="link tap"
             onClick={onPlace}
           >
             {place}

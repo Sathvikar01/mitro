@@ -1,5 +1,6 @@
-import { FIELD } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+
+import { Select } from "./select";
 
 /** One value out of a list, in the form that each device has for it. */
 export function Choice({
@@ -8,18 +9,20 @@ export function Choice({
   value,
   options,
   onChange,
+  className,
 }: {
   id?: string;
   label?: string;
   value: string;
   options: string[][];
   onChange: (value: string) => void;
+  className?: string;
 }) {
   return (
-    <select
+    <Select
       id={id}
       aria-label={label}
-      className={cn(FIELD, "h-11 w-auto max-w-full px-3 sm:max-w-[20rem]")}
+      className={cn("w-auto max-w-full sm:max-w-[20rem]", className)}
       value={value}
       onChange={(event) => onChange(event.target.value)}
     >
@@ -28,6 +31,6 @@ export function Choice({
           {name}
         </option>
       ))}
-    </select>
+    </Select>
   );
 }

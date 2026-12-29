@@ -123,7 +123,15 @@ Telugu, Tamil, Malayalam, Marathi, Bengali, Gujarati, Punjabi and Odia are new s
 
 - E-mail addresses are not confirmed and a forgotten password cannot be reset, because the project
   has no mail service of its own. The owner must connect one (SMTP) in Supabase first.
-- A reader can delete books, single events and the history, but not the account.
+- A guest has the key only in the browser. Without an email there is no way back after a sign-out.
+- All guests share ₹40 a day. A few visitors with many guest accounts can use it, and then no guest can
+  ask until the next day. Full readers are not affected. Supabase allows 30 new guests an hour for each
+  IP address, and there is no CAPTCHA.
+- The limit of 15 for a guest counts model calls, not questions. The scene of the briefing counts too.
+- The sample has no link between two books, because a model must write one.
+- The cleanup of old guests needs the schedule (`POST /companion/tick`). Without it, guests stay.
+- Everyone who knows the password of the public demo account can delete that account.
+  `scripts.demo_history` makes it again.
 - Questions, selected text and recordings go to Sarvam. Recordings are not stored by the app.
 
 ## Waiting for a native speaker

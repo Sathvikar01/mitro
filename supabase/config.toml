@@ -13,8 +13,14 @@ enabled = false
 site_url = "https://mitro-reads.vercel.app"
 additional_redirect_urls = ["http://localhost:3000/**"]
 enable_signup = true
-enable_anonymous_sign_ins = false
+# A visitor can read and ask before making an account. The API limits what guests cost: see
+# GUEST_DAILY_CALL_LIMIT and GUEST_DAILY_SPEND_LIMIT_INR in backend/mitro/config.py.
+enable_anonymous_sign_ins = true
 minimum_password_length = 8
+
+[auth.rate_limit]
+# New guests in one hour from one IP address. A class or an office shares one address.
+anonymous_users = 30
 
 [auth.email]
 enable_signup = true

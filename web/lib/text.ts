@@ -38,6 +38,109 @@ export function trimmed(content: string, start: number, end: number): [number, n
   return start < end ? [start, end] : null;
 }
 
+/** A run of letters or signs. In a script of India the vowel signs and joiners belong to the letter. */
+type Piece = { start: number; end: number; word: boolean };
+const LETTERS =
+  /[\p{L}\p{M}\p{N}\u00ad\u200c\u200d]+(?:['’][\p{L}\p{M}\p{N}\u00ad\u200c\u200d]+)*/gu;
+/** "rabbit-hole" is one word. Two hyphens in a row are a dash. */
+const HYPHEN = /[-\u2010\u2011]/;
+
+const splitter =
+  typeof Intl !== "undefined" && "Segmenter" in Intl
+    ? new Intl.Segmenter("en", { granularity: "word" })
+    : null;
+
+function piecesOf(content: string, words: Intl.Segmenter | null): (at: number) => Piece {
+  if (!words) {
+    const runs = [...content.matchAll(LETTERS)];
+    return (at) => {
+      const run = runs.find((r) => r.index <= at && at < r.index + r[0].length);
+      if (run) return { start: run.index, end: run.index + run[0].length, word: true };
+      return { start: at, end: at + 1, word: false };
+    };
+  }
+  const all = words.segment(content);
+  return (at) => {
+    const { index, segment, isWordLike } = all.containing(at)!;
+    // Some old files print italics as "_never_". The lines are not a part of the word.
+    const before = /^_*/.exec(segment)![0].length;
+    const after = isWordLike ? /_*$/.exec(segment)![0].length : 0;
+    return {
+      start: index + (isWordLike ? before : 0),
+      end: index + segment.length - after,
+      word: Boolean(isWordLike),
+    };
+  };
+}
+
+/**
+ * Move both ends out to the edges of their words. A finger or a mouse often stops inside a word, and
+ * "gl" for "gloves" is a wrong question and a wrong highlight.
+ */
+export function wholeWords(
+  content: string,
+  start: number,
+  end: number,
+  words: Intl.Segmenter | null = splitter,
+): [number, number] {
+  const pieceAt = piecesOf(content, words);
+  const wordAt = (at: number): Piece => {
+    let piece = pieceAt(at);
+    if (!piece.word && HYPHEN.test(content[at]) && at > 0 && at + 1 < content.length) {
+      const before = pieceAt(at - 1);
+      if (before.word && pieceAt(at + 1).word) piece = before;
+    }
+    if (!piece.word) return piece;
+    let { start, end } = piece;
+    while (start > 1 && HYPHEN.test(content[start - 1]) && pieceAt(start - 2).word)
+      start = pieceAt(start - 2).start;
+    while (end + 1 < content.length && HYPHEN.test(content[end]) && pieceAt(end + 1).word)
+      end = pieceAt(end + 1).end;
+    return { start, end, word: true };
+  };
+  return [Math.min(start, wordAt(start).start), Math.max(end, wordAt(end - 1).end)];
+}
+
+const SHORT = 40;
+const LONG = 160;
+
+/** A sentence near a place that is good for a first question: one thought, and not too long. */
+export function firstSentence(
+  passages: Passage[],
+  from: number,
+): { id: string; start: number; end: number } | null {
+  const passage = passages.find(
+    (p) => p.seq >= from && p.kind === "text" && p.content.length >= SHORT,
+  );
+  if (!passage) return null;
+  const { id, content } = passage;
+  const ends = [...content.matchAll(/[.!?।]["”’)]*(?=\s|$)/g)].map((m) => m.index + m[0].length);
+  let end = ends.find((at) => at >= SHORT) ?? content.length;
+  if (end > LONG) {
+    // An old sentence can fill the page. Then its first thought is enough.
+    const start = content.slice(0, LONG);
+    const pause = [...start.matchAll(/[,;:](?=\s)|--|—/g)].map((m) => m.index);
+    end = pause.findLast((at) => at >= SHORT) ?? start.lastIndexOf(" ");
+    if (end < 1) end = LONG;
+  }
+  const kept = trimmed(content, 0, end);
+  return kept && { id, start: kept[0], end: kept[1] };
+}
+
+/** The place of these letters on the page. The text of a passage can stand in many parts. */
+export function rangeOf(element: HTMLElement, start: number, end: number): Range {
+  const range = document.createRange();
+  const parts = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+  let before = 0;
+  for (let part = parts.nextNode() as Text | null; part; part = parts.nextNode() as Text | null) {
+    const after = before + part.length;
+    if (before <= start && start < after) range.setStart(part, start - before);
+    if (before < end && end <= after) range.setEnd(part, end - before);
+    before = after;
+  }
+  return range;
+}
+
 /** The words at a place. A heading or a break has none, so the text after it speaks for it. */
 export function wordsAt(passages: Passage[], id: string | null): string | undefined {
   const at = passages.findIndex((p) => p.id === id);
@@ -48,7 +151,7 @@ export function wordsAt(passages: Passage[], id: string | null): string | undefi
 const MAX_SELECTIONS = 6;
 
 /**
- * Turn the browser selection into offsets inside each passage. JavaScript string lengths are
+ * Turn the browser selection into offsets inside each passage, with full words. JavaScript string lengths are
  * UTF-16, the same unit that the server uses.
  */
 export function pickedText(
@@ -68,8 +171,9 @@ export function pickedText(
     const end = element.contains(range.endContainer)
       ? offsetIn(element, range.endContainer, range.endOffset)
       : passage.content.length;
-    const kept = trimmed(passage.content, start, end);
-    if (!kept) continue;
+    const inside = trimmed(passage.content, start, end);
+    if (!inside) continue;
+    const kept = wholeWords(passage.content, ...inside);
     selections.push({ passage_id: passage.id, start_offset: kept[0], end_offset: kept[1] });
     quotes.push(passage.content.slice(...kept));
   }

@@ -89,11 +89,14 @@ const LANGUAGE = {
   odia: "or",
 };
 
-export function newReader(email) {
+/** `seeded`: with a history. Without it, the name in the email decides. */
+export function newReader(email, { id = randomUUID(), guest = false, seeded } = {}) {
   const kind = email.split("@")[0].split("+")[0];
   const reader = {
-    id: randomUUID(),
+    id,
     email,
+    guest,
+    seeded: false,
     language: LANGUAGE[kind] ?? "en",
     consent: null,
     books: new Map([ALICE, HOME].map((book) => [book.id, book])),
@@ -124,12 +127,13 @@ export function newReader(email) {
       telegram: { available: true, linked: false },
     },
   };
-  if (kind !== "new") seed(reader);
+  if (seeded ?? (!guest && kind !== "new")) seed(reader);
   if (email === "reader@example.test") reader.books.set(FERRY.id, FERRY);
   return reader;
 }
 
-function seed(reader) {
+export function seed(reader) {
+  reader.seeded = true;
   reader.books.set(LAMP.id, LAMP);
   reader.week = [true, false, true, true, false, true, false];
   const place = (book, words, more) => {

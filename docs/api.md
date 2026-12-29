@@ -7,7 +7,9 @@ Base path: `/api/v1`. The interactive description is at `/api/v1/docs`, the Open
 `/api/v1/openapi.json`.
 
 Every request except `GET /health` needs `Authorization: Bearer <Supabase access token>`. The API
-takes the reader from the token and never from the request.
+takes the reader from the token and never from the request. A token from Supabase anonymous sign-in is
+enough: that reader is a **guest**. The API asks the database if a reader is a guest, not the token,
+because a token can be an hour older than the change to a full account.
 
 Errors have one form: `{"error": {"code": "not_found", "message": "..."}}`. A book, passage or
 highlight of another reader gives the same 404 as one that does not exist.
@@ -17,7 +19,9 @@ highlight of another reader gives the same 404 as one that does not exist.
 | Request | Purpose |
 | --- | --- |
 | `GET /health` | State of the service |
-| `GET /me`, `PATCH /me` | Name, and consent to use the reading history |
+| `GET /me`, `PATCH /me` | Name, and consent to use the reading history. `GET` also has `is_guest` |
+| `DELETE /me` | 204. Deletes the account, its imported books and everything about the reader, in one transaction. Later requests with the same token get 403 `no_profile` |
+| `POST /sample` | 204. Fills an empty guest account with a scripted history in the two public books. No model runs. 403 `guests_only` for a full account, 409 `not_empty` when there is a history, 503 `no_sample` when the two books are not in the database |
 | `GET /usage` | Calls, cost and latency of this reader for each service |
 
 ## Books
@@ -25,7 +29,7 @@ highlight of another reader gives the same 404 as one that does not exist.
 | Request | Purpose |
 | --- | --- |
 | `GET /books` | Shared books and own books, with the place in each |
-| `POST /books` | Import. Multipart field `file`: EPUB, PDF or text, 4 MB at most. Returns `{book, created}` |
+| `POST /books` | Import. Multipart field `file`: EPUB, PDF or text, 4 MB at most. Returns `{book, created}`. 403 `account_needed` for a guest |
 | `GET /books/{id}` | Book, chapters and place |
 | `DELETE /books/{id}` | Delete an own book |
 | `GET /books/{id}/chapters/{number}` | Passages of a chapter |
@@ -80,6 +84,11 @@ Limits: 30 model calls a minute and 400 a day for each reader, and ₹200 a day 
 A request first holds the most that it usually costs, under one lock for the project, and the real
 cost then replaces the hold. So requests at the same moment cannot pass the limit together. A hold
 ends after three minutes when the server stopped.
+
+A guest has 15 model calls in 24 hours (`GUEST_DAILY_CALL_LIMIT`), and all guests together have ₹40
+(`GUEST_DAILY_SPEND_LIMIT_INR`). After that a paid request gives 429 `guest_limit`. The cost of a guest
+stays in this sum when the account is deleted or becomes a full account. A question needs about three
+or four calls, so 15 calls are about four questions.
 
 An answer has `memories`: each one with `memory_id`, `kind`, `text` and `note`. The note is the sentence
 about the reader. It is `null` when a wish only changed the form of the answer. Status `from_memory`

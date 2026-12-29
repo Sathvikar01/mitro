@@ -2,50 +2,46 @@
 
 import { useState } from "react";
 
-import { CheckIcon } from "@/components/icons";
-import { lastDays, weekText } from "@/lib/today";
+import { lastDays, minutesText } from "@/lib/today";
 import type { Today } from "@/lib/types";
+import { fill, useWords } from "@/lib/words";
+import { TODAY } from "@/lib/words/pages";
 
 /** The last seven days as they were. There is no streak to keep. */
 export function Week({ week }: { week: Today["week"] }) {
   const [now] = useState(() => new Date());
-  const names = lastDays(week.days.length, now);
+  const { t, lang } = useWords(TODAY);
+  const names = lastDays(week.days.length, now, lang);
+  const letters = lastDays(week.days.length, now, lang, "narrow");
+  const read = week.days.filter(Boolean).length;
   return (
-    <section aria-labelledby="week">
-      <h2 id="week" className="display text-[1.55rem] leading-tight">
-        Reading activity
-      </h2>
-      <p className="sr-only">{weekText(week)}</p>
-      <ol className="mt-5 flex max-w-88 justify-between gap-1">
+    <section
+      lang={lang}
+      aria-labelledby="week"
+      className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2"
+    >
+      <div>
+        <h2 id="week" className="font-medium">
+          {t.activity}
+        </h2>
+        <p className="text-soft text-sm">
+          {fill(t.days, { count: read, all: week.days.length })}
+          {week.minutes > 0 && `, ${minutesText(week.minutes, lang)}`}
+        </p>
+      </div>
+      <ol className="flex gap-0.5 sm:gap-1">
         {week.days.map((read, index) => (
-          <li key={index} className="text-soft text-center text-xs">
-            <span aria-hidden>{names[index].slice(0, 3)}</span>
-            <span
-              aria-hidden
-              className={`mx-auto mt-2 grid size-7 place-items-center rounded-full ${read ? "bg-teal text-on-teal" : "bg-paper border-rule border"}`}
-            >
-              {read ? (
-                <CheckIcon className="size-4" strokeWidth={2.4} />
-              ) : (
-                <span className="bg-field size-1 rounded-full" />
-              )}
-            </span>
+          <li
+            key={index}
+            className={`grid size-6 place-items-center rounded-full text-xs sm:size-7 ${read ? "bg-teal text-on-teal font-medium" : "border-rule text-soft border"}`}
+          >
+            <span aria-hidden>{letters[index]}</span>
             <span className="sr-only">
-              {names[index]}: {read ? "you read" : "no reading"}
+              {names[index]}: {read ? t.didRead : t.noRead}
             </span>
           </li>
         ))}
       </ol>
-      <p aria-hidden className="text-soft mt-4 text-sm">
-        <strong className="text-ink font-semibold">
-          {week.days.filter(Boolean).length} of {week.days.length} days
-        </strong>{" "}
-        {week.minutes > 0 && (
-          <>
-            and <strong className="text-ink font-semibold">{week.minutes} minutes</strong>
-          </>
-        )}
-      </p>
     </section>
   );
 }

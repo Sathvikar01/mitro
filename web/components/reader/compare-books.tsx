@@ -20,8 +20,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { messageOf, send } from "@/lib/api";
 import { bookNames } from "@/lib/books";
 import type { Book, ComparedBook, Edition } from "@/lib/types";
+import { useWords } from "@/lib/words";
+import { READER } from "@/lib/words/reader";
 
+import { AccountLink } from "./account-link";
 import { FromMemory } from "./from-memory";
+import { needsAccount } from "./limit";
 
 type Props = {
   bookId: string;
@@ -36,6 +40,7 @@ type Props = {
 /** The way to compare with another book. Only a reader with another open book sees it. */
 export function CompareBooks(props: Props) {
   const { data: books } = useSWR<(Book & Edition)[]>("/books");
+  const { t, lang } = useWords(READER);
   const [open, setOpen] = useState(false);
   // Books with one title have more in the name, also the open book.
   const names = useMemo(() => bookNames(books ?? []), [books]);
@@ -46,8 +51,13 @@ export function CompareBooks(props: Props) {
   const { onPlace, ...rest } = props;
   return (
     <>
-      <Button variant="ghost" className="mt-3 w-full" onClick={() => setOpen(true)}>
-        Compare with another book
+      <Button
+        variant="ghost"
+        lang={lang}
+        className="mt-3 h-auto min-h-11 w-full py-2 whitespace-normal"
+        onClick={() => setOpen(true)}
+      >
+        {t.compare}
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="w-[min(56rem,calc(100vw-2rem))]">
@@ -83,6 +93,7 @@ function Comparison({
   const [other, setOther] = useState(others.length === 1 ? others[0][0] : "");
   const [looking, setLooking] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  const [limited, setLimited] = useState(false);
   const [found, setFound] = useState<{ sides: ComparedBook[]; upTo: number | null } | null>(null);
 
   async function submit(event: FormEvent) {
@@ -99,6 +110,7 @@ function Comparison({
       setFound({ sides, upTo });
     } catch (error) {
       setProblem(messageOf(error));
+      setLimited(needsAccount(error));
     }
     setLooking(false);
   }
@@ -145,6 +157,7 @@ function Comparison({
       </form>
       <div aria-live="polite">
         {problem && <p role="alert">{problem}</p>}
+        {problem && limited && <AccountLink />}
         {found && (
           <div className="grid gap-x-10 gap-y-10 sm:grid-cols-2">
             {found.sides.map((side) => {

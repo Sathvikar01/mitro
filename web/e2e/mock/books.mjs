@@ -1,13 +1,10 @@
 // Reads the two public-domain demo books into the shape that the API returns, so that the mocked
 // provider shows real pages. It needs no package: an EPUB is a zip, and Node has inflate.
-import { readFileSync } from "node:fs";
-import path from "node:path";
 import { inflateRawSync } from "node:zlib";
 
-const folder = path.resolve(import.meta.dirname, "../../../demo-books");
+import { readFile } from "./files.mjs";
 
-function unzip(file) {
-  const zip = readFileSync(file);
+function unzip(zip) {
   const files = new Map();
   let end = zip.length - 22;
   while (zip.readUInt32LE(end) !== 0x06054b50) end--;
@@ -39,7 +36,7 @@ const plain = (html) =>
 
 function alice() {
   const chapters = [];
-  const files = unzip(path.join(folder, "alices-adventures-in-wonderland.epub"));
+  const files = unzip(readFile("demo-books/alices-adventures-in-wonderland.epub"));
   const pages = [...files]
     .filter(([name]) => /\.x?html?$/.test(name))
     .sort(([a], [b]) => a.localeCompare(b, "en", { numeric: true }));
@@ -59,7 +56,7 @@ function alice() {
 }
 
 function home() {
-  const text = readFileSync(path.join(folder, "the-home-and-the-world.txt"), "utf8");
+  const text = readFile("demo-books/the-home-and-the-world.txt").toString("utf8");
   const chapters = [];
   for (const block of text.split(/\r?\n\s*\r?\n/)) {
     const words = block.replace(/\s+/g, " ").trim();

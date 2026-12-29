@@ -15,10 +15,12 @@ export function BookPage({
   bookId,
   at,
   again,
+  first,
 }: {
   bookId: string;
   at: number | null;
   again: boolean;
+  first: boolean;
 }) {
   const [visit] = useState(() => crypto.randomUUID());
   // A new key for each visit: the saved place must come from the server, not from a cache.
@@ -57,7 +59,7 @@ export function BookPage({
           <Loading label="Opening the book" form="page" />
         </div>
       )}
-      {data && <Reader book={data} at={at} again={again} onReady={ready} />}
+      {data && <Reader book={data} at={at} again={again} first={first} onReady={ready} />}
     </>
   );
 }

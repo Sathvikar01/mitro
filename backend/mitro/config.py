@@ -30,6 +30,9 @@ class Settings(BaseSettings):
     # Each reader's paid calls in 24 hours. It protects the shared Sarvam credit.
     daily_call_limit: int = 400
     minute_call_limit: int = 30
+    # A visitor without an account. A new guest is free to make, so all guests share a limit too.
+    guest_daily_call_limit: int = 15
+    guest_daily_spend_limit_inr: float = 40
     # All readers together, in 24 hours.
     daily_spend_limit_inr: float = 200
     # A part of that sum that only one demo account can use. Off while there is no account.

@@ -1,14 +1,21 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 
 import { LoadingIcon, PauseIcon, PlayIcon } from "@/components/icons";
-import { ApiError } from "@/lib/api";
+import { needsAccount } from "@/components/reader/limit";
+import { ApiError, messageOf } from "@/lib/api";
 import { briefingWords, problemIn } from "@/lib/briefing-words";
 import { clock } from "@/lib/today";
 import type { Language } from "@/lib/types";
 
 import { BARS, Waterline } from "./waterline";
+
+// The first page of the site has this player too. It must not load the words of the reader.
+const AccountLink = dynamic(() =>
+  import("@/components/reader/account-link").then((file) => file.AccountLink),
+);
 
 /** The loudness of the sound, in as many parts as the line has bars. */
 async function peaksOf(audio: Blob): Promise<number[] | null> {
@@ -59,6 +66,7 @@ export function VoicePlayer({
   const [length, setLength] = useState(known);
   const [peaks, setPeaks] = useState<number[] | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  const [limited, setLimited] = useState(false);
   const player = useRef<HTMLAudioElement | null>(null);
   const here = useRef(true);
 
@@ -82,7 +90,10 @@ export function VoicePlayer({
         if (!here.current) return;
         setState("idle");
         if (onGone && error instanceof ApiError && error.status === 404) onGone();
-        else setProblem(problemIn(language, error));
+        else {
+          setLimited(needsAccount(error));
+          setProblem(needsAccount(error) ? messageOf(error) : problemIn(language, error));
+        }
         return;
       }
     }
@@ -175,9 +186,12 @@ export function VoicePlayer({
         </div>
       </div>
       {problem && (
-        <p role="alert" className="text-brick wet:text-current mt-3">
-          {problem} {words.readInstead}
-        </p>
+        <div role="alert" className="text-brick wet:text-current mt-3">
+          <p>
+            {problem} {!limited && words.readInstead}
+          </p>
+          {limited && <AccountLink className="mt-3" />}
+        </div>
       )}
     </div>
   );

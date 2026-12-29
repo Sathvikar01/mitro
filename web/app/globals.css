@@ -522,8 +522,9 @@
   .jacket-ribbon {
     position: absolute;
     top: -1.5cqw;
-    right: 11cqw;
-    width: 6cqw;
+    /* In the margin of the cover: the title and the author end to the left of it. */
+    right: 2.5cqw;
+    width: 5.5cqw;
     height: calc(6% + var(--read) * 0.94);
     background: var(--ribbon);
     clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 3cqw), 0 100%);
@@ -636,4 +637,9 @@
   .coming {
     animation: none !important;
   }
+}
+
+/* The first setup is one path. The four places come when the first book is open. */
+body:has(.setup) nav[aria-label="Main"] {
+  display: none;
 }

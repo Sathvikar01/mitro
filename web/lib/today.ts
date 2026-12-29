@@ -1,4 +1,6 @@
-import type { Plan, Today } from "./types";
+import type { BriefingPart, Language, Plan } from "./types";
+import { fill, wordsIn } from "./words";
+import { SHARED, TODAY } from "./words/pages";
 
 export const placeIn = (bookId: string, seq?: number) =>
   `/read/${bookId}${seq ? `?at=${seq}` : ""}`;
@@ -36,9 +38,43 @@ export function clock(seconds: number | null | undefined): string {
   return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
 }
 
+// The parts of the briefing, the most useful first: what happened, what you said, what you do now.
+const WORTH: BriefingPart["kind"][] = [
+  "scene",
+  "memory",
+  "plan",
+  "question",
+  "line",
+  "progress",
+  "time",
+  "place",
+];
+
+/**
+ * The parts to show at once, and the rest. The top of the page already says the place, so that
+ * part only stays when there is nothing else. One part alone is not worth a "Show more".
+ */
+export function bestParts(parts: BriefingPart[]): { best: BriefingPart[]; rest: BriefingPart[] } {
+  const news = parts.filter((part) => part.kind !== "place");
+  if (news.length <= 3) return { best: news.length ? news : parts, rest: [] };
+  const first = [...news].sort((a, b) => WORTH.indexOf(a.kind) - WORTH.indexOf(b.kind)).slice(0, 2);
+  return {
+    best: news.filter((part) => first.includes(part)),
+    rest: news.filter((part) => !first.includes(part)),
+  };
+}
+
+/** The dates of India in this language. */
+export const localeOf = (language: Language) => [`${language}-IN`, "en-IN"];
+
 /** Names of the last days, oldest first, so that the last one is `today`. */
-export function lastDays(count: number, today: Date): string[] {
-  const name = new Intl.DateTimeFormat("en-IN", { weekday: "long" });
+export function lastDays(
+  count: number,
+  today: Date,
+  language: Language = "en",
+  weekday: "long" | "narrow" = "long",
+): string[] {
+  const name = new Intl.DateTimeFormat(localeOf(language), { weekday });
   return Array.from({ length: count }, (_, index) =>
     name.format(
       new Date(today.getFullYear(), today.getMonth(), today.getDate() - (count - 1 - index), 12),
@@ -56,32 +92,53 @@ export function dayText(day: string): string {
   }).format(new Date(`${day}T00:00:00Z`));
 }
 
-const minutesText = (minutes: number) => `${minutes} ${minutes === 1 ? "minute" : "minutes"}`;
-
-/** Only what happened. A week without reading is not a failure, so nothing here asks for more. */
-export function weekText({ days, minutes }: Today["week"]): string {
-  const read = days.filter(Boolean).length;
-  if (read === 0) return "No reading in the last 7 days.";
-  const on = `You read on ${read} of the last ${days.length} days`;
-  return minutes > 0 ? `${on}, ${minutesText(minutes)} in all.` : `${on}.`;
+export function minutesText(minutes: number, language: Language = "en"): string {
+  const { t } = wordsIn(SHARED, language);
+  return minutes === 1 ? t.minute : fill(t.minutes, { count: minutes });
 }
 
-export function planText(plan: Plan): string {
-  const end = plan.ends_chapter ? "the end of" : "a stop in";
-  return `${minutesText(plan.minutes)}, to ${end} ${plan.chapter_title}`;
+/** `here` is the title of the open chapter: the page already says it, so the plan does not. */
+export function planText(plan: Plan, language: Language = "en", here?: string | null): string {
+  const { t } = wordsIn(TODAY, language);
+  const same = plan.chapter_title === here;
+  const end = plan.ends_chapter ? (same ? t.endHere : t.planEnd) : same ? t.stopHere : t.planStop;
+  return fill(end, {
+    time: minutesText(plan.minutes, language),
+    chapter: plan.chapter_title,
+  });
 }
 
-/** All zones of this browser, and always the ones in use, which it may write in another way. */
-export function timezones(inUse: string[]): string[] {
-  const all =
-    typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("timeZone") : [];
-  return [...new Set([...all, ...inUse])].sort();
-}
+// Many browsers still give the old name of a place.
+const RENAMED: Record<string, string> = {
+  Calcutta: "Kolkata",
+  Katmandu: "Kathmandu",
+  Rangoon: "Yangon",
+  Saigon: "Ho Chi Minh",
+  Kiev: "Kyiv",
+};
 
-/** "Asia/Kolkata" is "Kolkata, Asia": the reader looks for the place first. */
+/** "Asia/Calcutta" is "Kolkata (Asia)": the reader looks for the place first. */
 export function zoneName(zone: string): string {
   const [area, ...place] = zone.replaceAll("_", " ").split("/");
-  return place.length ? `${place.reverse().join(", ")}, ${area}` : area;
+  if (!place.length) return area;
+  return `${place
+    .map((name) => RENAMED[name] ?? name)
+    .reverse()
+    .join(", ")} (${area})`;
+}
+
+export type Zone = { value: string; label: string };
+
+/** All zones of this browser by name. The one of this device and the one in use come first. */
+export function zoneList(device: string, inUse: string): Zone[] {
+  const all =
+    typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("timeZone") : [];
+  const named = (value: string): Zone => ({ value, label: zoneName(value) });
+  const rest = all.map(named).sort((a, b) => a.label.localeCompare(b.label));
+  const list = new Map<string, Zone>();
+  for (const zone of [named(device), named(inUse), ...rest])
+    if (!list.has(zone.label)) list.set(zone.label, zone);
+  return [...list.values()];
 }
 
 const canonical = (zone: string) => {

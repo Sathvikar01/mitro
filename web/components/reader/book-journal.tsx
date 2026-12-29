@@ -15,6 +15,7 @@ import { type Limit, ownWords } from "@/lib/memory";
 import type { Book, Highlight, Memory } from "@/lib/types";
 import { useMemories } from "@/lib/use-memories";
 
+import { Disclosure } from "./disclosure";
 import { WishesHere } from "./wishes-here";
 
 type Props = {
@@ -65,8 +66,7 @@ function Session({ quiet, onQuiet }: Pick<Props, "quiet" | "onQuiet">) {
           ? "Answers use the book and none of your earlier words. Mitro does not learn from what you ask, mark or write now, also not later. This holds for this book until you change it or close this tab."
           : "Answers can use what you wrote before, and Mitro can learn from this session."}
       </p>
-      <details className="mt-1">
-        <summary className="link tap my-2 w-fit cursor-pointer">What stays</summary>
+      <Disclosure label="What stays" className="mt-1">
         <ul className="list-disc space-y-1 pb-2 pl-5 text-pretty">
           <li>Your place in the book is saved in both cases.</li>
           <li>
@@ -75,7 +75,7 @@ function Session({ quiet, onQuiet }: Pick<Props, "quiet" | "onQuiet">) {
           <li>What Mitro remembers already does not change.</li>
           <li>The research choice in Settings is something else. It does not change either.</li>
         </ul>
-      </details>
+      </Disclosure>
       <Button variant="outline" className="mt-2" onClick={() => onQuiet(!quiet)}>
         {quiet ? "Read with memory again" : "Read without memory"}
       </Button>
@@ -209,10 +209,13 @@ function Remembered({
         </Link>
       )}
       {memory.supersedes_id && (
-        <details className="mt-2" onToggle={(event) => setOpen(event.currentTarget.open)}>
-          <summary className="link tap text-small w-fit cursor-pointer">How this changed</summary>
+        <Disclosure
+          label="How this changed"
+          className="[&>summary]:text-small mt-1"
+          onToggle={(event) => setOpen(event.currentTarget.open)}
+        >
           <div className="mt-3">{open && <Changes memory={memory} limit={limit} />}</div>
-        </details>
+        </Disclosure>
       )}
     </li>
   );

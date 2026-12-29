@@ -7,6 +7,7 @@ import useSWR, { useSWRConfig } from "swr";
 
 import { DownIcon, ExplainIcon } from "@/components/icons";
 import { Jacket } from "@/components/jacket";
+import { KeepGuest } from "@/components/keep-guest";
 import { Loading, Problem } from "@/components/loading";
 import { PageHead } from "@/components/page-head";
 import { SiteHeader } from "@/components/site-header";
@@ -14,7 +15,8 @@ import { BriefingView } from "@/components/today/briefing";
 import { ReplyToBriefing } from "@/components/today/reply";
 import { StorySoFar } from "@/components/today/story";
 import { Week } from "@/components/today/week";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
+import { Refusal } from "@/components/ui/refusal";
 import { VoicePlayer } from "@/components/voice/player";
 import { Waterline } from "@/components/voice/waterline";
 import { Water } from "@/components/water";
@@ -24,9 +26,12 @@ import { briefingWords, problemIn } from "@/lib/briefing-words";
 import { historyPath, journal } from "@/lib/journal";
 import { languageOf } from "@/lib/languages";
 import { percentRead } from "@/lib/text";
-import { placeIn, planText, todayPath } from "@/lib/today";
+import { bestParts, placeIn, planText, todayPath } from "@/lib/today";
 import type { Book, Briefing, Chapter, History, Profile, Today as Day } from "@/lib/types";
 import { getWithPlace } from "@/lib/unsaved";
+import { fill, useWords } from "@/lib/words";
+import { NAV } from "@/lib/words/nav";
+import { SHARED, TODAY } from "@/lib/words/pages";
 
 import { Welcome } from "./welcome";
 
@@ -43,6 +48,7 @@ export function Today() {
   } = useSWR<Book[]>("/books", getWithPlace, {
     dedupingInterval: 0, // A short visit to a book already changes its place.
   });
+  const { t, lang } = useWords(TODAY);
   const [chosen, setChosen] = useState<string | null>(null);
 
   if (error && !books)
@@ -54,7 +60,9 @@ export function Today() {
   if (!books)
     return (
       <Frame>
-        <Loading label="Opening your books" form="list" />
+        <div lang={lang}>
+          <Loading label={t.opening} form="list" />
+        </div>
       </Frame>
     );
 
@@ -94,6 +102,7 @@ function Day({
   others: Book[];
   onChoose: (book: Book) => void;
 }) {
+  const { t, lang } = useWords(TODAY);
   const path = todayPath(open?.id);
   const { mutate: mutateAny } = useSWRConfig();
   const {
@@ -155,7 +164,7 @@ function Day({
   const nothingToSay = writing.error instanceof ApiError && writing.error.status === 409;
   const problem = error ?? (wanted && !nothingToSay ? writing.error : null);
   const says = (kind: Briefing["parts"][number]["kind"]) =>
-    briefing?.parts.some((part) => part.kind === kind);
+    briefing !== null && bestParts(briefing.parts).best.some((part) => part.kind === kind);
   return (
     <>
       {open ? (
@@ -163,7 +172,11 @@ function Day({
           book={open}
           others={others}
           onChoose={onChoose}
-          plan={mine?.plan && !says("plan") ? planText(mine.plan) : null}
+          plan={
+            mine?.plan && !says("plan")
+              ? planText(mine.plan, lang, open.current_chapter_title)
+              : null
+          }
         >
           {briefing && (
             <VoicePlayer
@@ -180,18 +193,23 @@ function Day({
       ) : (
         <>
           <SiteHeader />
-          <PageHead title="All books finished">
-            <Link href="/library" className="link tap">
-              Pick your next book
-            </Link>
-          </PageHead>
+          <div lang={lang}>
+            <PageHead title={t.allDone}>
+              <Link href="/library" className="link tap">
+                {t.nextBook}
+              </Link>
+            </PageHead>
+          </div>
         </>
       )}
+      <div className={COLUMN}>
+        <KeepGuest className="mt-5" />
+      </div>
 
       <div
-        className={`${COLUMN} mt-8 grid items-start gap-9 md:mt-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-12`}
+        className={`${COLUMN} mt-5 grid items-start gap-4 md:mt-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-12`}
       >
-        <div className="min-w-0 space-y-8">
+        <div className="min-w-0 space-y-4 md:space-y-6">
           {briefing && (
             <BriefingView
               key={briefing.id}
@@ -202,7 +220,7 @@ function Day({
             />
           )}
           {mine?.hidden && (
-            <p lang={language} className="text-soft pt-14">
+            <p lang={language} className="text-soft py-2">
               {words.hidden}{" "}
               <button
                 id="show-briefing"
@@ -216,16 +234,17 @@ function Day({
           )}
           <div role="status">
             {writing.isValidating && !briefing && (
-              <div lang={language} className="max-w-[38rem] pt-16">
+              <div lang={language} className="max-w-[38rem] py-2">
                 <p className="display text-title">{words.preparing}</p>
-                <Waterline className="mt-6" line={{ mode: "thinking" }} />
+                <Waterline className="mt-4" line={{ mode: "thinking" }} />
                 <p className="text-soft mt-4">{words.startNow}</p>
               </div>
             )}
           </div>
           {problem && !briefing && !mine?.hidden && !writing.isValidating && (
-            <p lang={language} className="text-soft pt-14">
-              {words.none} {problemIn(language, problem)}{" "}
+            <div lang={language} className="text-soft py-2">
+              <p>{words.none}</p>
+              <Refusal error={problem} />
               <button
                 type="button"
                 className="link tap"
@@ -233,24 +252,27 @@ function Day({
               >
                 {words.again}
               </button>
-            </p>
+            </div>
           )}
-          {open && today && <StorySoFar key={`story ${open.id}`} bookId={open.id} />}
           {open && today && (
-            <ReplyToBriefing
-              key={open.id}
-              bookId={open.id}
-              language={me?.answer_language}
-              onPlan={changed}
-            />
+            <div className="divide-rule border-rule divide-y border-y">
+              <StorySoFar key={`story ${open.id}`} bookId={open.id} />
+              <ReplyToBriefing
+                key={open.id}
+                bookId={open.id}
+                language={me?.answer_language}
+                onPlan={changed}
+              />
+            </div>
           )}
         </div>
         <aside
-          aria-label="Your reading"
-          className="divide-rule min-w-0 divide-y *:py-7 *:first:pt-0"
+          lang={lang}
+          aria-label={t.yours}
+          className="divide-rule min-w-0 divide-y *:py-4 *:first:pt-0"
         >
           {today && <Week week={today.week} />}
-          {others.length > 0 && <AlsoOpen books={others} onChoose={onChoose} />}
+          {others.length > 0 && <AlsoOpen books={others} />}
           {today && !says("memory") && <LastNote />}
         </aside>
       </div>
@@ -271,17 +293,20 @@ function OpenBook({
   plan: string | null;
   children: ReactNode;
 }) {
+  const { t, lang } = useWords(TODAY);
+  const { t: shared } = useWords(SHARED);
+  const { t: nav } = useWords(NAV);
   useSWR<Chapter>(`/books/${book.id}/chapters/${book.current_chapter}`);
   const percent = percentRead(book.furthest_seq, book.passage_count);
   return (
-    <div className="on-water">
+    <div lang={lang} className="on-water">
       <Water />
       <SiteHeader water />
-      <h1 className="sr-only">Today</h1>
+      <h1 className="sr-only">{nav.today}</h1>
       <section
         key={book.id}
         aria-labelledby="open-book"
-        className={`${COLUMN} grid grid-cols-[minmax(0,1fr)_5.5rem] items-center gap-x-5 gap-y-6 pt-5 pb-9 sm:grid-cols-[minmax(0,1fr)_8rem] md:gap-x-12 md:pt-9 md:pb-14 lg:grid-cols-[minmax(0,1fr)_11rem] lg:gap-x-16`}
+        className={`${COLUMN} grid grid-cols-[minmax(0,1fr)_5.5rem] items-center gap-x-5 gap-y-5 pt-3 pb-6 sm:grid-cols-[minmax(0,1fr)_8rem] md:gap-x-12 md:pt-9 md:pb-14 lg:grid-cols-[minmax(0,1fr)_11rem] lg:gap-x-16`}
       >
         <div className="min-w-0 md:self-end">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
@@ -289,11 +314,11 @@ function OpenBook({
               {book.title}
             </p>
             {others.length > 0 && (
-              <label className="relative -ml-1 inline-flex min-h-10 items-center gap-1 rounded-md px-1 text-sm underline underline-offset-4 hover:bg-current/5 has-focus-visible:outline-2">
-                Switch book <DownIcon className="size-4" />
+              <label className="relative -ml-1 inline-flex min-h-11 items-center gap-1 rounded-md px-1 text-sm underline underline-offset-4 hover:bg-current/5 has-focus-visible:outline-2">
+                {t.switchBook} <DownIcon className="size-4" />
                 <select
                   className="text-ink absolute inset-0 w-full cursor-pointer text-base opacity-0"
-                  aria-label="Switch book"
+                  aria-label={t.switchBook}
                   value={book.id}
                   onChange={(event) => {
                     const next = others.find((other) => other.id === event.target.value);
@@ -316,9 +341,9 @@ function OpenBook({
           >
             {book.current_chapter_title ?? book.title}
           </h2>
-          <div className="text-small mt-5 flex max-w-[27rem] flex-wrap items-center gap-x-4 gap-y-2">
+          <div className="text-small mt-4 flex max-w-[27rem] flex-wrap items-center gap-x-4 gap-y-2">
             <span>
-              Chapter {book.current_chapter} of {book.chapter_count}
+              {fill(t.chapterOf, { now: book.current_chapter ?? 1, all: book.chapter_count })}
             </span>
             <span
               aria-hidden
@@ -329,9 +354,9 @@ function OpenBook({
                 style={{ width: `${percent}%` }}
               />
             </span>
-            <span className="font-medium">{percent}% read</span>
+            <span className="font-medium">{fill(shared.percentRead, { percent })}</span>
           </div>
-          {plan && <p className="mt-2 break-words">Today’s plan: {plan}</p>}
+          {plan && <p className="mt-2 break-words">{fill(t.plan, { plan })}</p>}
         </div>
         <Link
           href={placeIn(book.id)}
@@ -343,12 +368,12 @@ function OpenBook({
             <Jacket book={book} />
           </span>
         </Link>
-        <div className="grid min-w-0 items-center gap-x-8 gap-y-4 max-sm:col-span-2 md:self-start lg:grid-cols-[max-content_minmax(0,22rem)]">
+        <div className="grid min-w-0 items-center gap-x-8 gap-y-3 max-sm:col-span-2 md:self-start lg:grid-cols-[max-content_minmax(0,22rem)]">
           <Link
             href={placeIn(book.id)}
             className={buttonVariants({ size: "lg", className: "gap-3" })}
           >
-            <ExplainIcon /> Continue reading
+            <ExplainIcon /> {t.continue}
           </Link>
           {children}
         </div>
@@ -357,45 +382,47 @@ function OpenBook({
   );
 }
 
-function AlsoOpen({ books, onChoose }: { books: Book[]; onChoose: (book: Book) => void }) {
+/** The other open books. "Switch book" at the top has the briefing of each one. */
+function AlsoOpen({ books }: { books: Book[] }) {
+  const { t } = useWords(TODAY);
+  const { t: shared } = useWords(SHARED);
   return (
     <section>
-      <h2 className="display text-[1.55rem] leading-tight">Also reading</h2>
-      <ul className="mt-5 space-y-6">
-        {books.map((book) => (
-          <li key={book.id} className="flex items-start gap-5">
-            <Link href={placeIn(book.id)} tabIndex={-1} aria-hidden className="opens w-17 shrink-0">
-              <Jacket book={book} />
-            </Link>
-            <div className="min-w-0">
-              <h3
-                lang={languageOf(book.title)}
-                className="font-book text-xl leading-snug break-words"
-              >
-                <Link
-                  href={placeIn(book.id)}
-                  aria-label={`Continue: ${book.title}`}
-                  className="hover:underline"
+      <h2 className="font-medium">{t.also}</h2>
+      <ul className="mt-1">
+        {books.slice(0, 2).map((book) => (
+          <li key={book.id}>
+            <Link
+              href={placeIn(book.id)}
+              aria-label={fill(t.continueBook, { title: book.title })}
+              className="opens group flex items-center gap-4 py-2"
+            >
+              <span aria-hidden className="w-10 shrink-0">
+                <Jacket book={book} />
+              </span>
+              <span className="min-w-0">
+                <span
+                  lang={languageOf(book.title)}
+                  className="font-book text-lead line-clamp-2 leading-snug break-words group-hover:underline"
                 >
                   {book.title}
-                </Link>
-              </h3>
-              <p className="text-soft mt-1 text-sm">
-                Chapter {book.current_chapter}, {percentRead(book.furthest_seq, book.passage_count)}
-                % read
-              </p>
-              <Button
-                variant="ghost"
-                className="text-voice -ml-3 px-3 text-sm"
-                aria-label={`Briefing for ${book.title}`}
-                onClick={() => onChoose(book)}
-              >
-                View briefing
-              </Button>
-            </div>
+                </span>
+                <span className="text-soft block text-sm">
+                  {fill(shared.chapterRead, {
+                    now: book.current_chapter ?? 1,
+                    percent: percentRead(book.furthest_seq, book.passage_count),
+                  })}
+                </span>
+              </span>
+            </Link>
           </li>
         ))}
       </ul>
+      {books.length > 2 && (
+        <Link href="/library" className="link text-small inline-flex min-h-11 items-center">
+          {t.allBooks}
+        </Link>
+      )}
     </section>
   );
 }
@@ -404,6 +431,7 @@ type Words = { words: string; quote: string | null; book?: string | null; to: st
 
 /** The newest words of the reader: a note or a reflection, with the place it belongs to. */
 function LastNote() {
+  const { t } = useWords(TODAY);
   const { data: history } = useSWR<History>(historyPath("note", { limit: 1 }));
   const last = useMemo(
     () =>
@@ -423,24 +451,28 @@ function LastNote() {
   if (!last) return null;
   return (
     <section>
-      <h2 className="display text-[1.55rem] leading-tight">In your words</h2>
+      <h2 className="font-medium">{t.inWords}</h2>
       <p
         lang={languageOf(last.words)}
-        className="font-book text-lead mt-3 line-clamp-6 text-pretty break-words"
+        className="font-book text-lead mt-1 line-clamp-3 text-pretty break-words"
       >
         {last.words}
       </p>
       {last.quote && (
-        <p lang="en" className="font-book mt-3 line-clamp-2">
+        <p lang="en" className="font-book mt-1 line-clamp-1">
           <mark className="mark">{last.quote}</mark>
         </p>
       )}
-      <p className="text-small mt-3 flex flex-wrap gap-x-6 gap-y-3">
-        <Link href={last.to} className="link tap">
-          {last.book ?? "See it in History"}
+      <p className="text-small flex flex-wrap gap-x-6">
+        <Link
+          href={last.to}
+          lang={last.book ? languageOf(last.book) : undefined}
+          className="link inline-flex min-h-11 items-center"
+        >
+          {last.book ?? t.seeHistory}
         </Link>
-        <Link href="/memory" className="link tap">
-          Open your journal
+        <Link href="/memory" className="link inline-flex min-h-11 items-center">
+          {t.openJournal}
         </Link>
       </p>
     </section>

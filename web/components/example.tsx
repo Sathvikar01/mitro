@@ -8,6 +8,7 @@ import { Logo } from "@/components/brand";
 import { VoicePlayer } from "@/components/voice/player";
 import { LANGUAGES } from "@/lib/languages";
 import type { Language } from "@/lib/types";
+import { rememberLanguage } from "@/lib/words";
 
 /** Only the letters of the ten names, from the Anek fonts (OFL). The full fonts have 700 KB. */
 const names = localFont({ src: "./language-names.woff2", weight: "500" });
@@ -73,7 +74,13 @@ async function voice(language: Language) {
 export function Example() {
   const sample = useRef<HTMLDivElement>(null);
   return (
-    <Tabs.Root ref={sample} defaultValue="kn" className="scroll-my-4">
+    <Tabs.Root
+      ref={sample}
+      defaultValue="kn"
+      // The setup starts with the language that the visitor looked at here.
+      onValueChange={(language) => rememberLanguage(language as Language)}
+      className="scroll-my-4"
+    >
       <Tabs.List
         aria-label="Language of the question"
         className={`${names.className} mx-1 grid grid-cols-5 gap-1 sm:mx-4 lg:grid-cols-10`}
@@ -139,6 +146,9 @@ export function Example() {
           })}
         </figcaption>
       </figure>
+      <p className="text-small mt-4 sm:px-4">
+        Real answers from Mitro, in its own voice. English works too, as the eleventh language.
+      </p>
     </Tabs.Root>
   );
 }

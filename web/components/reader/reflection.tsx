@@ -7,6 +7,11 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { messageOf, send } from "@/lib/api";
 import { RetryKey } from "@/lib/retry-key";
+import { useWords } from "@/lib/words";
+import { READER } from "@/lib/words/reader";
+
+import { AccountLink } from "./account-link";
+import { needsAccount } from "./limit";
 
 /** The reader's own words. They are stored as the reader's statement, never as Mitro's. */
 export function Reflection(props: {
@@ -19,8 +24,9 @@ export function Reflection(props: {
   const [text, setText] = useState("");
   const [state, setState] = useState<"writing" | "saving" | "saved">("writing");
   const [event, setEvent] = useState("");
-  const [problem, setProblem] = useState<string | null>(null);
+  const [problem, setProblem] = useState<{ why: string; account: boolean } | null>(null);
   const keys = useRef(new RetryKey());
+  const { t, lang } = useWords(READER);
 
   async function save() {
     setState("saving");
@@ -39,7 +45,7 @@ export function Reflection(props: {
       setEvent(event_id);
       setState("saved");
     } catch (error) {
-      setProblem(messageOf(error));
+      setProblem({ why: messageOf(error), account: needsAccount(error) });
       setState("writing");
     }
   }
@@ -47,8 +53,8 @@ export function Reflection(props: {
   if (state === "saved") {
     return (
       <div className="rise">
-        <p role="status" className="text-lead mb-4">
-          Your reflection is saved. You can find it in History.
+        <p role="status" lang={lang} className="text-lead mb-4">
+          {t.reflectionSaved}
         </p>
         {props.keepFor && (
           <KeepWords source={{ event_id: event }} words={text} {...props.keepFor} />
@@ -63,30 +69,32 @@ export function Reflection(props: {
         void save();
       }}
     >
-      <label htmlFor="reflection" className="display text-title block">
-        What stays with you from this chapter?
+      <label htmlFor="reflection" lang={lang} className="display text-title block">
+        {t.reflect}
       </label>
       <Textarea
         id="reflection"
         value={text}
         rows={3}
         maxLength={4000}
-        placeholder="In any language, in your own words"
+        placeholder={t.reflectHolder}
         onChange={(event) => setText(event.target.value)}
         className="mt-5"
       />
       {problem && (
-        <p role="alert" className="text-brick mt-2">
-          {problem}
-        </p>
+        <div role="alert" className="text-brick mt-2">
+          <p>{problem.why}</p>
+          {problem.account && <AccountLink className="mt-3" />}
+        </div>
       )}
       <Button
         type="submit"
         variant="outline"
+        lang={lang}
         className="mt-3"
         disabled={!text.trim() || state === "saving"}
       >
-        Save reflection
+        {t.saveReflection}
       </Button>
     </form>
   );

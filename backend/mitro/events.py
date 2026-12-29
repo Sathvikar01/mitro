@@ -8,6 +8,7 @@ cannot store model output as something the reader said.
 from __future__ import annotations
 
 from contextvars import ContextVar
+from datetime import datetime
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
@@ -208,11 +209,13 @@ async def record(
     passage_id: UUID | None = None,
     session_id: UUID | None = None,
     keep_first: bool = False,
+    at: datetime | None = None,
 ) -> tuple[dict[str, Any], bool]:
     """Append one event. Return (event, created).
 
     The same key with the same content returns the first event. The same key with different
     content is a client defect and is refused, so a retry can never replace history.
+    `at` is only for the scripted sample, which tells of earlier days.
     `keep_first` is for model output, where two runs of one request differ by nature.
     A session that the reader deleted, or that is not theirs, is left out: the words still count.
 
@@ -224,11 +227,12 @@ async def record(
     row = await (
         await conn.execute(
             "insert into reader_events (reader_id, book_id, passage_id, session_id, event_type,"
-            " author, payload, schema_version, idempotency_key, without_memory)"
+            " author, payload, schema_version, idempotency_key, without_memory, created_at)"
             " values (%s, %s, %s, (select s.id from reading_sessions s where s.id = %s"
             "  and s.reader_id = %s and (%s::uuid is null or s.book_id = %s) for key share),"
             "  %s, %s, %s, %s, %s, %s and (%s or exists (select 1 from reading_sessions s"
-            "   where s.id = %s and s.reader_id = %s and s.without_memory)))"
+            "   where s.id = %s and s.reader_id = %s and s.without_memory)),"
+            "  coalesce(%s::timestamptz, now()))"
             " on conflict (reader_id, idempotency_key) do nothing returning *",
             (
                 reader_id,
@@ -247,6 +251,7 @@ async def record(
                 without_memory.get(),
                 session_id,
                 reader_id,
+                at,
             ),
         )
     ).fetchone()

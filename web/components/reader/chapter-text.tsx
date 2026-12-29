@@ -1,6 +1,6 @@
 "use client";
 
-import { memo } from "react";
+import { memo, type ReactNode } from "react";
 
 import { AskIcon } from "@/components/icons";
 import { type Mark, segments, sharing } from "@/lib/text";
@@ -14,6 +14,9 @@ type Props = {
   openedAt: number | null;
   /** The last passage of today's plan. */
   stopAfter: number | null;
+  /** The guide of the first visit, and the passage that it stands above. */
+  guide: ReactNode;
+  guideAt: string | null;
   onMark: (id: string) => void;
   onAsked: (passageId: string) => void;
 };
@@ -25,6 +28,8 @@ export const ChapterText = memo(function ChapterText({
   asked,
   openedAt,
   stopAfter,
+  guide,
+  guideAt,
   onMark,
   onAsked,
 }: Props) {
@@ -44,6 +49,7 @@ export const ChapterText = memo(function ChapterText({
             <path d="M1 2a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4z" />
           </svg>
         )}
+        {passage.id === guideAt && guide}
         <PassageText
           passage={passage}
           marks={marks.get(passage.id) ?? []}

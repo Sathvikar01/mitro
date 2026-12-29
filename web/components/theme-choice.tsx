@@ -5,12 +5,14 @@ import type { MouseEvent } from "react";
 import { flushSync } from "react-dom";
 
 import { SegmentedChoice } from "@/components/ui/segmented-choice";
+import { useWords } from "@/lib/words";
+import { SETTINGS } from "@/lib/words/pages";
 
 const LIGHTS = [
-  { id: "light", name: "Light", paper: "#ffffff" },
-  { id: "sepia", name: "Sepia", paper: "#efe0c2" },
-  { id: "dark", name: "Dark", paper: "#162626" },
-];
+  { id: "light", paper: "#ffffff" },
+  { id: "sepia", paper: "#efe0c2" },
+  { id: "dark", paper: "#162626" },
+] as const;
 
 /** The new light spreads over the page from the place that was pressed. */
 function useLight() {
@@ -32,12 +34,13 @@ function useLight() {
 
 export function ThemeChoice({ row = false }: { row?: boolean }) {
   const { theme, change } = useLight();
+  const { t, lang } = useWords(SETTINGS);
   return (
-    <div>
+    <div lang={lang}>
       <SegmentedChoice
         name="theme"
         row={row}
-        legend="Page colour"
+        legend={t.colour}
         value={theme}
         onChoose={change}
         options={LIGHTS.map((light) => ({
@@ -49,7 +52,7 @@ export function ThemeChoice({ row = false }: { row?: boolean }) {
                 className="border-field size-4 shrink-0 rounded-full border max-[24rem]:hidden"
                 style={{ background: light.paper }}
               />
-              {light.name}
+              {t[light.id]}
             </>
           ),
         }))}
@@ -65,7 +68,7 @@ export function ThemeChoice({ row = false }: { row?: boolean }) {
           onChange={() => undefined}
           onClick={(event) => change("system", event)}
         />
-        Same as this device
+        {t.device}
       </label>
     </div>
   );

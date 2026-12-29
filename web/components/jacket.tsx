@@ -78,11 +78,17 @@ const plain = (title: string) => title.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]
 export function Jacket({
   book,
   moves = true,
+  preload = false,
+  sizes = "(min-width: 40rem) 16rem, 48vw",
   className = "",
 }: {
   book: Pick<Book, "id" | "title" | "author" | "furthest_seq" | "passage_count">;
   /** One jacket of a book on a page can move to the next page. A second one must not. */
   moves?: boolean;
+  /** For a cover in the first view of a public page only. */
+  preload?: boolean;
+  /** How wide the jacket is, so that a small one does not load a large picture. */
+  sizes?: string;
   className?: string;
 }) {
   const title = plain(book.title);
@@ -104,24 +110,29 @@ export function Jacket({
     >
       <span className="jacket-pages" />
       <span className="jacket-cover">
-        {cover ? (
-          <Image src={cover} alt="" fill loading="eager" unoptimized />
-        ) : (
-          <>
-            <svg viewBox="0 0 100 150" className="jacket-rings">
-              <Drawing number={number} />
-            </svg>
-            <span
-              lang={languageOf(book.title)}
-              className="font-book relative line-clamp-5 pr-[8cqw] font-medium text-balance break-words"
-              style={{ fontSize: `${size}cqw`, lineHeight: 1.08, letterSpacing: "-0.02em" }}
-            >
-              {book.title}
-            </span>
-            <span className="relative mt-auto line-clamp-2 text-[6.2cqw] leading-tight">
-              {book.author}
-            </span>
-          </>
+        <svg viewBox="0 0 100 150" className="jacket-rings">
+          <Drawing number={number} />
+        </svg>
+        <span
+          lang={languageOf(book.title)}
+          className="font-book relative line-clamp-5 pr-[8cqw] font-medium text-balance break-words"
+          style={{ fontSize: `${size}cqw`, lineHeight: 1.08, letterSpacing: "-0.02em" }}
+        >
+          {book.title}
+        </span>
+        <span className="relative mt-auto line-clamp-2 text-[6.2cqw] leading-tight">
+          {book.author}
+        </span>
+        {/* The picture lies on the drawn cover, so the title is there until the picture comes. */}
+        {cover && (
+          <Image
+            src={cover}
+            alt=""
+            fill
+            sizes={sizes}
+            preload={preload}
+            loading={preload ? undefined : "eager"}
+          />
         )}
       </span>
       {read > 0 && (
