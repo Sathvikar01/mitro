@@ -1,0 +1,66 @@
+name: Alerts
+
+# Looks at the live app and keeps one open issue while something is wrong. GitHub sends an email to the
+# person in the repository variable ALERT_ASSIGNEE. The issue is public, so it holds only codes.
+on:
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+concurrency:
+  group: alerts
+
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      APP: https://mitro-reads.vercel.app
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      ASSIGNEE: ${{ vars.ALERT_ASSIGNEE }}
+      TITLE: "Alert: the live app has a problem"
+    steps:
+      - name: Look at the live app
+        run: |
+          # Three attempts, so one lost connection is no alert.
+          get() { curl -sS --fail --max-time 20 --retry 2 --retry-delay 10 --retry-all-errors "$1"; }
+          problems=()
+          get "$APP/" > /dev/null || problems+=(site_down)
+          if get "$APP/api/v1/health" > /dev/null; then
+            # An answer that is not the expected list is a problem too, never "all is well".
+            if codes=$(get "$APP/api/v1/status" | jq -er '.problems | map(tostring) | join(" ")'); then
+              read -ra more <<< "$codes"
+              problems+=("${more[@]}")
+            else
+              problems+=(status_unreadable)
+            fi
+          else
+            problems+=(api_down)
+          fi
+          echo "PROBLEMS=${problems[*]}" >> "$GITHUB_ENV"
+          echo "Problems: ${problems[*]:-none}"
+
+      - name: Open, update or close the issue
+        run: |
+          open=$(gh issue list --state open --author "app/github-actions" --limit 100 --json number,title,body \
+            --jq "[.[] | select(.title == env.TITLE)][0] // empty")
+          number=$(jq -r '.number // empty' <<< "${open:-null}")
+          if [ -z "$PROBLEMS" ]; then
+            if [ -n "$number" ]; then
+              gh issue close "$number" --comment "The last look found no problem."
+            fi
+            exit 0
+          fi
+          body="Problems now: \`$PROBLEMS\`
+
+          What each code means and what to do: [HANDOFF.md](https://github.com/$GH_REPO/blob/main/HANDOFF.md#alerts)."
+          if [ -z "$number" ]; then
+            gh issue create --title "$TITLE" --body "$body" ${ASSIGNEE:+--assignee "$ASSIGNEE"}
+          elif [[ "$(jq -r .body <<< "$open")" != *"now: \`$PROBLEMS\`"* ]]; then
+            gh issue edit "$number" --body "$body"
+            gh issue comment "$number" --body "The problems changed: \`$PROBLEMS\`"
+          fi

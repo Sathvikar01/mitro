@@ -6,7 +6,7 @@ The daily briefing, plans, Telegram and links between books are in the
 Base path: `/api/v1`. The interactive description is at `/api/v1/docs`, the OpenAPI file at
 `/api/v1/openapi.json`.
 
-Every request except `GET /health` needs `Authorization: Bearer <Supabase access token>`. The API
+Every request except `GET /health` and `GET /status` needs `Authorization: Bearer <Supabase access token>`. The API
 takes the reader from the token and never from the request. A token from Supabase anonymous sign-in is
 enough: that reader is a **guest**. The API asks the database if a reader is a guest, not the token,
 because a token can be an hour older than the change to a full account.
@@ -19,6 +19,7 @@ highlight of another reader gives the same 404 as one that does not exist.
 | Request | Purpose |
 | --- | --- |
 | `GET /health` | State of the service |
+| `GET /status` | Codes of the problems of the last hour, for the alerts: `server_errors`, `ai_no_credit`, `ai_failing`, `ai_daily_limit_near`. Public, with no data about readers |
 | `GET /me`, `PATCH /me` | Name, and consent to use the reading history. `GET` also has `is_guest` |
 | `DELETE /me` | 204. Deletes the account, its imported books and everything about the reader, in one transaction. Later requests with the same token get 403 `no_profile` |
 | `POST /sample` | 204. Fills an empty guest account with a scripted history in the two public books. No model runs. 403 `guests_only` for a full account, 409 `not_empty` when there is a history, 503 `no_sample` when the two books are not in the database |

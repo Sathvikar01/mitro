@@ -10,6 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_vali
 
 from mitro import events
 from mitro.ai import answers, compare, speech, word
+from mitro.alerts import live_problems
 from mitro.auth import Reader, need_account
 from mitro.companion import settings as companion
 from mitro.errors import ApiError
@@ -162,6 +163,12 @@ async def health(request: Request) -> dict[str, str]:
     async with request.app.state.db.pool.connection() as conn:
         await conn.execute("select 1")
     return {"status": "ok"}
+
+
+@router.get("/status")
+async def live_status(request: Request) -> dict[str, list[str]]:
+    state = request.app.state
+    return {"problems": await live_problems(state.db, state.settings.daily_spend_limit_inr)}
 
 
 @router.get("/me")

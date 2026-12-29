@@ -4,6 +4,8 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
+from mitro.alerts import record_server_error
+
 
 class ApiError(Exception):
     """An expected failure. `code` is for the client, `message` is for the reader."""
@@ -41,3 +43,12 @@ def install_error_handlers(app: FastAPI) -> None:
             },
             422,
         )
+
+    # Starlette raises the error again after this answer, so the log of Vercel keeps the traceback.
+    @app.exception_handler(Exception)
+    async def _broken(request: Request, error: Exception) -> JSONResponse:
+        # The pattern of the route, never the path: a path can hold the id of a reader's book.
+        route = getattr(request.scope.get("route"), "path", "unknown")
+        await record_server_error(request.app.state.db, f"{request.method} {route}", error)
+        message = "Something went wrong. Try again."
+        return JSONResponse({"error": {"code": "server_error", "message": message}}, 500)

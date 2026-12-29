@@ -321,6 +321,8 @@ def test_each_function_with_the_rights_of_the_owner_is_known(sql: Any) -> None:
         "app.telegram_reader(bigint)": bot,
         "app.telegram_seen(bigint)": bot,
         "app.claim_dreams(integer)": bot,
+        "app.live_problems()": bot,
+        "app.record_server_error(text,text)": bot,
         "app.telegram_stop(bigint)": bot,
     }
 
