@@ -609,7 +609,7 @@ def test_the_migration_can_be_undone_and_applied_again(database_url: str) -> Non
     def read(folder: str, name: str) -> str:
         return (ROOT / "supabase" / folder / name).read_text(encoding="utf-8")
 
-    name, later = "20261228230000_memory_reviews.sql", "20261229150000_living_memory.sql"
+    name, later = "20261228230000_memory_reviews.sql", "20261229145000_living_memory.sql"
     undo, apply = read("rollback", name), read("migrations", name)
 
     def schema() -> set[tuple[str, str, str]]:

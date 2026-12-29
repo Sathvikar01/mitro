@@ -44,3 +44,22 @@ change of view) and `thread: {id, reason, pages: Page[]} | null` (other places o
 question, when the reader rests there for 1.5 seconds and the place is saved. A jump, or more than 24
 passages at once, is not reading. A moment is a note in the margin. On a phone it is a small sign beside
 the passage that opens a sheet, so the text never moves. It is off without memory and in focus mode.
+
+## What the live runs showed (29 December 2026)
+
+`backend/scripts/living_demo.py` reads two books in five visits through the real API and the real model. It has
+ten checks. Three runs in a row gave 27 of 30, and 9 of 10 in each run. One run costs about INR 0.10.
+
+- No moment came where nothing belonged, and the visit without memory left nothing, in all three runs.
+- Dreams ran alone after a visit that the reader only closed, and the garden came back at its door, in all three.
+- The three misses were three different checks: one link in one book, one link between two books, one moment. In
+  each one Mitro said nothing. It said nothing wrong.
+- `shared_check_v1` gave the right verdict for 9 cases, 3 times each. Six of the cases were false links.
+
+Limits:
+
+- These are two books and one invented reader. A real reader can show other mistakes.
+- The model is not the same each time. A close pair that gets NO is not compared again until one of its notes
+  changes or a new note is close to it.
+- `meaning_check_v1` sometimes refuses a correct note, and then that thought is not kept. This protects the
+  memory from wrong notes, so living memory does not change it.

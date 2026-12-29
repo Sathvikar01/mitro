@@ -1,4 +1,4 @@
--- Undo 20261229150000_living_memory.sql. Turn the schedule off first: the newer code asks for these.
+-- Undo 20261229145000_living_memory.sql. Turn the schedule off first: the newer code asks for these.
 -- The reviews across books go, together with their suggestions. The answers of the reader to a
 -- suggestion ("not right") are lost.
 drop function app.claim_dreams(integer);
@@ -29,4 +29,4 @@ drop policy write_memory_reviews on public.memory_reviews;
 create policy write_memory_reviews on public.memory_reviews for insert to memory_writer
   with check (reader_id = (select auth.uid()) and app.can_read_book(book_id));
 alter table public.memory_reviews alter column book_id set not null;
-delete from supabase_migrations.schema_migrations where version = '20261229150000';
+delete from supabase_migrations.schema_migrations where version = '20261229145000';
