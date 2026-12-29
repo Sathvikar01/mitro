@@ -8,7 +8,7 @@ the reader. Only a clear yes lets a sentence in. The words of the reader stay in
 from __future__ import annotations
 
 import re
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Literal
 
@@ -17,7 +17,8 @@ from mitro.ai.sarvam import CallLog, SarvamClient
 from mitro.ai.verdicts import ask
 
 Verdict = Literal["fair", "changed", "unclear"]
-MAX_OUTPUT_TOKENS = 1200  # For sixteen sentences: eight new ones, and those they replace.
+MAX_OUTPUT_TOKENS = 1200  # For the items of one call.
+MAX_ITEMS = 16  # In one call: eight new sentences, and those they replace. More take another call.
 MAX_WORDS = 4000  # Of one event, which is all: its end can take its start back.
 
 
@@ -31,18 +32,8 @@ class Claim:
 
 async def check(sarvam: SarvamClient, log: CallLog, claims: Sequence[Claim]) -> list[Verdict]:
     """One verdict for each sentence. Two different ones count as unclear."""
-    if not claims:
-        return []
-    verdicts = await ask(
-        sarvam,
-        log,
-        prompt=MEANING_CHECK_PROMPT,
-        items="\n\n".join(map(_item, range(1, 99), claims)),
-        letter="D",
-        count=len(claims),
-        words=("FAIR", "CHANGED", "UNCLEAR"),
-        max_tokens=MAX_OUTPUT_TOKENS,
-    )
+    words = ("FAIR", "CHANGED", "UNCLEAR")
+    verdicts = await _ask(sarvam, log, MEANING_CHECK_PROMPT, _item, claims, words)
     said: dict[str | None, Verdict] = {"FAIR": "fair", "CHANGED": "changed"}
     return [said.get(verdict, "unclear") for verdict in verdicts]
 
@@ -51,24 +42,41 @@ async def taken_back(
     sarvam: SarvamClient, log: CallLog, asked: Sequence[tuple[str, str]]
 ) -> list[bool]:
     """For each memory and later words: whether the words take it back. Only a clear yes counts."""
-    if not asked:
-        return []
-    items = [
+    verdicts = await _ask(sarvam, log, TAKE_BACK_PROMPT, _back, asked, ("BACK", "KEEPS", "OTHER"))
+    return [verdict == "BACK" for verdict in verdicts]
+
+
+def _back(number: int, asked: tuple[str, str]) -> str:
+    memory, words = asked
+    return (
         f'<item ref="D{number}">\n<note>The reader: {_inert(memory)}</note>\n'
         f"<words>{_inert(words[:MAX_WORDS])}</words>\n</item>"
-        for number, (memory, words) in enumerate(asked, start=1)
-    ]
-    verdicts = await ask(
-        sarvam,
-        log,
-        prompt=TAKE_BACK_PROMPT,
-        items="\n\n".join(items),
-        letter="D",
-        count=len(asked),
-        words=("BACK", "KEEPS", "OTHER"),
-        max_tokens=MAX_OUTPUT_TOKENS,
     )
-    return [verdict == "BACK" for verdict in verdicts]
+
+
+async def _ask[T](
+    sarvam: SarvamClient,
+    log: CallLog,
+    prompt: str,
+    show: Callable[[int, T], str],
+    things: Sequence[T],
+    words: Sequence[str],
+) -> list[str | None]:
+    """The verdicts in order. A long list goes in parts, so that no reply is cut off."""
+    verdicts: list[str | None] = []
+    for start in range(0, len(things), MAX_ITEMS):
+        part = things[start : start + MAX_ITEMS]
+        verdicts += await ask(
+            sarvam,
+            log,
+            prompt=prompt,
+            items="\n\n".join(show(i, one) for i, one in enumerate(part, start=1)),
+            letter="D",
+            count=len(part),
+            words=words,
+            max_tokens=MAX_OUTPUT_TOKENS,
+        )
+    return verdicts
 
 
 Relation = Literal["replaces", "refines", "repeats", "unrelated", "unclear"]
@@ -89,18 +97,8 @@ async def relations(sarvam: SarvamClient, log: CallLog, pairs: Sequence[Pair]) -
     It knows nothing about books, so that another assistant can ask it too. Time is not its part:
     the code compares the dates before and after it.
     """
-    if not pairs:
-        return []
-    verdicts = await ask(
-        sarvam,
-        log,
-        prompt=RELATION_PROMPT,
-        items="\n\n".join(map(_pair, range(1, 99), pairs)),
-        letter="D",
-        count=len(pairs),
-        words=("REPLACES", "REFINES", "REPEATS", "UNRELATED", "UNCLEAR"),
-        max_tokens=MAX_OUTPUT_TOKENS,
-    )
+    words = ("REPLACES", "REFINES", "REPEATS", "UNRELATED", "UNCLEAR")
+    verdicts = await _ask(sarvam, log, RELATION_PROMPT, _pair, pairs, words)
     said: dict[str | None, Relation] = {
         "REPLACES": "replaces",
         "REFINES": "refines",

@@ -25,7 +25,6 @@ KINDS: tuple[Kind, ...] = ("episodic", "semantic", "preference")
 STATEMENTS = frozenset(("REFLECTION_RECORDED", "ANNOTATION_CREATED", "PREFERENCE_STATED"))
 OWN_WORDS = STATEMENTS | {"QUESTION_ASKED"}
 
-MAX_PROPOSALS = 8
 MAX_TEXT = 240
 MAX_PREFERENCE = 400
 # Measured with embeddinggemma-2 on 21 sentence pairs: the same claim in other words gives 0.937
@@ -113,6 +112,8 @@ class Draft:
     # Only for a draft that closes its target: the words are about the same thing, as far as code
     # can see. `dream.py` uses it when no model is asked about it.
     related: bool = True
+    # The exact words of the reader behind it, for each event. None are named for a whole event.
+    quotes: tuple[tuple[UUID, str], ...] = ()
 
     @property
     def newest_statement(self) -> datetime | None:
@@ -212,6 +213,7 @@ def check(proposal: Proposal, events: dict[str, Evidence], memories: dict[str, M
             target = None
     source, quote = proven[0]
     evidence = tuple(event for event, _ in proven)
+    quotes = tuple((event.event_id, found) for event, found in proven)
 
     kind: str = proposal.kind or (target.kind if target else "")
     # The model often copies the type of the event. The event itself decides the kind below.
@@ -227,7 +229,7 @@ def check(proposal: Proposal, events: dict[str, Evidence], memories: dict[str, M
             raise Rejected("other_scope")
         if source.event_type == "PREFERENCE_STATED" and target.kind != "preference":
             raise Rejected("other_kind")
-        draft = Draft("retract", target.kind, "", evidence, target)
+        draft = Draft("retract", target.kind, "", evidence, target, quotes=quotes)
         if _is_older(draft):
             raise Rejected("older_statement")
         return replace(draft, related=is_about(target, proven, "", memories))
@@ -243,7 +245,7 @@ def check(proposal: Proposal, events: dict[str, Evidence], memories: dict[str, M
         raise Rejected("not_a_statement")
     text = sentence_with(quote, source.words)
     if kind == "preference" and (source.event_type == "PREFERENCE_STATED" or _PREFERS.search(text)):
-        evidence = (source,)
+        evidence, quotes = (source,), quotes[:1]
     else:
         # The event decides, because the model often put a thought about a scene under the episodes:
         # a statement without a wish or a taste is a thought, and a question alone is an episode.
@@ -263,12 +265,12 @@ def check(proposal: Proposal, events: dict[str, Evidence], memories: dict[str, M
     if kind == "preference" and target and (target.pinned or target.is_other_scope(source)):
         # "Short answers in this book" does not end the wish for every book, and no words in a book
         # end a pinned one. The new wish stands beside it.
-        return Draft("add", kind, text, evidence)
+        return Draft("add", kind, text, evidence, quotes=quotes)
     if proposal.action == "same" and target and not can_support(target, evidence):
-        return Draft("add", kind, text, evidence)
+        return Draft("add", kind, text, evidence, quotes=quotes)
     if proposal.action != "same" and target and _plain(text) == _plain(target.text):
         raise Rejected("no_change")
-    draft = Draft(proposal.action, kind, text, evidence, target)
+    draft = Draft(proposal.action, kind, text, evidence, target, quotes=quotes)
     if not draft.closes:
         return draft
     assert target is not None

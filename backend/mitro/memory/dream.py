@@ -3,6 +3,10 @@
 One run reads one batch of events of one book. The model is called once, outside a transaction.
 Then one transaction checks every proposal, writes what passes, records each outcome and marks
 the events as read. If anything fails, nothing is marked, and the next trigger tries again.
+
+An event that cannot be read is not lost and does not stop the others. Each failure that comes from
+the words counts in `memory_waiting`, and the next batch is smaller. After three of them the event
+stands there as exhausted. An event is marked as read only when all its proposals are decided.
 """
 
 from __future__ import annotations
@@ -40,12 +44,27 @@ logger = logging.getLogger(__name__)
 
 BATCH_EVENTS = 24
 MAX_ROUNDS = 3  # Batches in one request. The next trigger continues.
+# A batch with an event that failed before is smaller, so that one event cannot hold the others.
+BATCH_AFTER = (BATCH_EVENTS, 6, 1)  # By the failures of an event. After these it is exhausted.
 MAX_OUTPUT_TOKENS = 1200
+MAX_LONG_OUTPUT_TOKENS = 3600  # One time, when the reply was cut off.
 # Characters of the reader in one prompt. An event is never cut: its end can take its start back.
 MAX_BATCH_CHARS = 16_000
 LEASE = "3 minutes"  # A run that is older was cut off, and another one may take over.
 MAX_FAILURES = 3  # After these, wait before the model is paid again.
 RETRY_AFTER = "6 hours"
+# Failures that the words can cause, so the same batch would fail again. All others are failures of
+# the service, and they never use up the tries of an event.
+_BY_WORDS = {
+    "bad_layout",
+    "cut_reply",
+    "no_verdict",
+    "http_400",
+    "http_413",
+    "http_422",
+    "invalid_request_error",
+    "unprocessable_entity_error",
+}
 
 Outcome = Literal["done", "idle", "busy", "waiting", "limited", "failed"]
 
@@ -60,8 +79,10 @@ select e.event_id, e.event_type, e.book_id, e.payload, e.created_at, b.title as 
     where n.reader_id = e.reader_id and n.event_type = 'ANNOTATION_CREATED'
       and n.author = 'reader' and not n.without_memory
       and n.payload ->> 'highlight_id' = e.payload ->> 'highlight_id'
-      and (n.created_at, n.event_id) > (e.created_at, e.event_id)) as rewritten
+      and (n.created_at, n.event_id) > (e.created_at, e.event_id)) as rewritten,
+  coalesce(w.attempts, 0) as attempts
 from reader_events e
+left join memory_waiting w on w.event_id = e.event_id
 left join books b on b.id = e.book_id
 left join highlights h on h.id::text = e.payload ->> 'highlight_id'
 left join reading_sessions s on s.id = e.session_id
@@ -72,6 +93,7 @@ where e.reader_id = %(reader)s and e.author = 'reader'
   and e.payload ->> 'scope' is distinct from 'session'
   and (e.session_id is null or s.ended_at is not null)
   and not exists (select 1 from memory_checkpoints c where c.event_id = e.event_id)
+  and w.exhausted is not true
 order by e.created_at, e.event_id
 """
 
@@ -88,6 +110,11 @@ class Batch:
     # Older texts of a note that the reader wrote again. No memory is made from them, but History
     # and the look back still find them. They are marked as read together with the others.
     rewritten: list[Evidence] = field(default_factory=list)
+
+    @property
+    def event_ids(self) -> list[UUID]:
+        read = [e.event_id for e in [*self.events.values(), *self.rewritten]]
+        return read + [event_id for event_id, _ in self.languages]
 
 
 @dataclass(slots=True)
@@ -129,6 +156,8 @@ async def _round(db: Database, sarvam: SarvamClient, reader_id: UUID) -> Result:
         return Result(batch)
 
     error_code = "internal"
+    words_failed: str | None = None
+    proposals: list[Proposal] = []
     try:
         await _find_targets(db, sarvam, log, reader_id, batch)
         proposals = await _propose(sarvam, log, batch)
@@ -162,19 +191,32 @@ async def _round(db: Database, sarvam: SarvamClient, reader_id: UUID) -> Result:
         return result
     except SarvamError as error:
         error_code = f"{error.service}_unavailable"
+        words_failed = error.code if error.code in _BY_WORDS else None
     except gate.BadLayout:
-        error_code = "bad_layout"
+        error_code = words_failed = "bad_layout"
     except psycopg.Error as error:
         # For example, the reader deleted an event in this moment. The next run reads the rest.
         error_code = f"db_{error.sqlstate or 'error'}"
+        if (error.sqlstate or "")[:2] in ("22", "23"):  # The database refuses this content.
+            words_failed = error_code.lower()
     finally:
         async with db.writer_tx(reader_id) as conn:
+            await writer.lock(conn, reader_id)
             await log.save(conn, reader_id)
-            await conn.execute(
+            ended = await conn.execute(
                 "update memory_runs set status = 'failed', error_code = %s,"
                 " finished_at = clock_timestamp() where id = %s and status = 'running'",
                 (error_code, batch.run_id),
             )
+            if ended.rowcount:  # Otherwise it is done, or another run has the events now.
+                await _record(
+                    conn,
+                    reader_id,
+                    batch,
+                    [(p, "unresolved", "run_failed", None) for p in proposals],
+                )
+                if words_failed:
+                    await _wait(conn, reader_id, batch, batch.event_ids, words_failed)
     logger.warning("memory run %s failed: %s", batch.run_id, error_code)
     return Result("failed")
 
@@ -277,10 +319,11 @@ async def _find_targets(
 def _fitting(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """The first events that fit in one prompt, at least one. The others wait for the next batch."""
     sizes = accumulate(len(_evidence(row).words) for row in rows)
+    most = accumulate((BATCH_AFTER[row["attempts"]] for row in rows), min)
     return [
         row
-        for i, (row, size) in enumerate(zip(rows, sizes, strict=True))
-        if i == 0 or size <= MAX_BATCH_CHARS
+        for i, (row, size, events) in enumerate(zip(rows, sizes, most, strict=True))
+        if i == 0 or (size <= MAX_BATCH_CHARS and i < events)
     ]
 
 
@@ -307,32 +350,36 @@ def _evidence(row: dict[str, Any]) -> Evidence:
 
 
 async def _propose(sarvam: SarvamClient, log: CallLog, batch: Batch) -> list[Proposal]:
-    """One call. A reply that cannot be read gets one correction, like an answer."""
+    """One call. A reply that cannot be read gets one correction, like an answer. One that was cut
+    off is asked for again with more room: the ideas after the cut are not known."""
     if not any(e.words for e in batch.events.values()):
         return []  # Highlights alone need no memory, and no model.
     messages = [
         {"role": "system", "content": load(DREAM_PROMPT)},
         {"role": "user", "content": user_message(batch)},
     ]
-    raw = await sarvam.chat(
-        messages, log, prompt_version=DREAM_PROMPT, max_tokens=MAX_OUTPUT_TOKENS
-    )
-    try:
-        return gate.parse(raw)
-    except gate.BadLayout as problem:
-        log.rows[-1].update(status="invalid_output", error_code="bad_layout")
-        messages += [
-            {"role": "assistant", "content": raw[:3000] or "(empty)"},
-            {"role": "user", "content": f"{problem} Write the full reply again."},
-        ]
-    raw = await sarvam.chat(
-        messages, log, prompt_version=DREAM_PROMPT, max_tokens=MAX_OUTPUT_TOKENS
-    )
-    try:
-        return gate.parse(raw)
-    except gate.BadLayout:
-        log.rows[-1].update(status="invalid_output", error_code="bad_layout")
-        raise
+    room, corrected = MAX_OUTPUT_TOKENS, False
+    while True:
+        try:
+            raw = await sarvam.chat(
+                messages, log, prompt_version=DREAM_PROMPT, max_tokens=room, whole=True
+            )
+        except SarvamError as error:
+            if error.code != "cut_reply" or room == MAX_LONG_OUTPUT_TOKENS:
+                raise
+            room = MAX_LONG_OUTPUT_TOKENS
+            continue
+        try:
+            return gate.parse(raw)
+        except gate.BadLayout as problem:
+            log.rows[-1].update(status="invalid_output", error_code="bad_layout")
+            if corrected:
+                raise
+            corrected = True
+            messages += [
+                {"role": "assistant", "content": raw[:3000] or "(empty)"},
+                {"role": "user", "content": f"{problem} Write the full reply again."},
+            ]
 
 
 _TYPE_NAMES = {
@@ -372,10 +419,8 @@ def _screen(
     drafts: list[tuple[Proposal, Draft]] = []
     rejected: list[tuple[Proposal, str]] = []
     outdated: set[UUID] = set()
-    for number, proposal in enumerate(proposals):
+    for proposal in proposals:
         try:
-            if number >= gate.MAX_PROPOSALS:
-                raise Rejected("too_many")
             drafts.append((proposal, gate.check(proposal, batch.events, batch.memories)))
         except Rejected as problem:
             rejected.append((proposal, problem.reason))
@@ -406,7 +451,8 @@ def _exact(ref: str, event: Evidence) -> tuple[Proposal, Draft]:
     """A typed wish in the words of the reader."""
     text = " ".join(event.words.split())[: gate.MAX_PREFERENCE]
     exact = Proposal("add", kind="preference", quotes=((ref, text),), text=text)
-    return exact, Draft("add", "preference", text, (event,))
+    quote = event.words.strip()[: gate.MAX_PREFERENCE]
+    return exact, Draft("add", "preference", text, (event,), quotes=((event.event_id, quote),))
 
 
 def _one_target(
@@ -626,43 +672,36 @@ async def _commit(
     if run is None or run["status"] != "running":
         return Result("busy")  # The lease ran out, and another run has these events now.
 
-    outcomes = [(p, reason, None) for p, reason in rejected]
-    supplied: dict[str, list[str]] = {}  # The memories that each event is behind.
-    for (proposal, draft), vector in zip(drafts, vectors, strict=True):
+    # The reader can change a memory during the calls. Then the words that were compared with it
+    # are read again, together with what is there now. All proposals from these words wait, so that
+    # nothing is written two times.
+    waiting: set[UUID] = set()
+    while True:
+        supplied: dict[str, list[str]] = {}  # The memories that each event is behind.
+        ready = [_events_of(draft).isdisjoint(waiting) for _, draft in drafts]
         try:
-            try:
-                memory_id = await _write(conn, reader_id, batch, draft, vector)
-                closed = None
-            except gate.Restated as again:
-                memory_id = again.memory.id
-                closed = await _link(conn, reader_id, draft, again, supplied)
-            outcomes.append((proposal, None, memory_id))
-            for event in draft.evidence:
-                names = supplied.setdefault(str(event.event_id), [])
-                names += [str(id_) for id_ in (memory_id, closed) if id_]
-        except Rejected as problem:
-            outcomes.append((proposal, problem.reason, None))
-    accepted = sum(reason is None for _, reason, _ in outcomes)
+            async with conn.transaction():
+                written = await _write_all(conn, reader_id, batch, drafts, vectors, ready, supplied)
+            break
+        except _Stale as late:
+            waiting |= late.events
+            while more := {
+                event
+                for _, draft in drafts
+                if not (_events_of(draft) <= waiting or _events_of(draft).isdisjoint(waiting))
+                for event in _events_of(draft) - waiting
+            }:
+                waiting |= more
+    outcomes: list[_Decided] = [(p, "rejected", reason, None) for p, reason in rejected]
+    outcomes += written
+    accepted = sum(outcome == "accepted" for _, outcome, _, _ in outcomes)
     if batch.languages:
         accepted += await _remember_language(conn, reader_id, *batch.languages[-1])
 
-    for proposal, reason, memory_id in outcomes:
-        await conn.execute(
-            "insert into memory_proposals (reader_id, run_id, action, kind, outcome, reason,"
-            " memory_id) values (%s, %s, %s, %s, %s, %s, %s)",
-            (
-                reader_id,
-                batch.run_id,
-                # The table counts a repeated thought with the new ones, as before `dream_v3`.
-                "add" if proposal.action == "same" else proposal.action,
-                proposal.kind if proposal.kind in gate.KINDS else None,
-                "rejected" if reason else "accepted",
-                reason,
-                memory_id,
-            ),
-        )
-    read = [e.event_id for e in [*batch.events.values(), *batch.rewritten]]
-    read += [e for e, _ in batch.languages]
+    await _record(conn, reader_id, batch, outcomes)
+    if waiting:
+        await _wait(conn, reader_id, batch, list(waiting), "stale_revision")
+    read = [event_id for event_id in batch.event_ids if event_id not in waiting]
     await conn.execute(
         "insert into memory_checkpoints (event_id, reader_id, run_id, memory_ids, source_embedding)"
         " select e.event_id, e.reader_id, %s, array(select jsonb_array_elements_text("
@@ -677,13 +716,100 @@ async def _commit(
             read,
         ),
     )
-    reasons = [reason for _, reason, _ in outcomes if reason]
+    reasons = [reason for _, outcome, reason, _ in outcomes if outcome == "rejected" and reason]
     await conn.execute(
         "update memory_runs set status = 'done', accepted = %s, rejected = %s,"
         " finished_at = clock_timestamp() where id = %s",
         (accepted, len(reasons), batch.run_id),
     )
     return Result("done", len(read), accepted, len(reasons), reasons)
+
+
+# A proposal, its outcome, the reason when it is not accepted, and its memory.
+_Decided = tuple[
+    Proposal, Literal["accepted", "rejected", "deferred", "unresolved"], str | None, UUID | None
+]
+
+
+class _Stale(Exception):
+    """A memory changed after these events were compared with it."""
+
+    def __init__(self, events: set[UUID]) -> None:
+        super().__init__("stale_revision")
+        self.events = events
+
+
+def _events_of(draft: Draft) -> set[UUID]:
+    return {event.event_id for event in draft.evidence}
+
+
+async def _write_all(
+    conn: Connection,
+    reader_id: UUID,
+    batch: Batch,
+    drafts: list[tuple[Proposal, Draft]],
+    vectors: list[str | None],
+    ready: list[bool],
+    supplied: dict[str, list[str]],
+) -> list[_Decided]:
+    decided: list[_Decided] = []
+    for (proposal, draft), vector, now in zip(drafts, vectors, ready, strict=True):
+        if not now:
+            decided.append((proposal, "deferred", "stale_revision", None))
+            continue
+        try:
+            try:
+                memory_id = await _write(conn, reader_id, batch, draft, vector)
+                closed = None
+            except gate.Restated as again:
+                memory_id = again.memory.id
+                closed = await _link(conn, reader_id, draft, again, supplied)
+            decided.append((proposal, "accepted", None, memory_id))
+            for event in draft.evidence:
+                names = supplied.setdefault(str(event.event_id), [])
+                names += [str(id_) for id_ in (memory_id, closed) if id_]
+        except Rejected as problem:
+            if problem.reason == "stale_revision":
+                raise _Stale(_events_of(draft)) from problem
+            decided.append((proposal, "rejected", problem.reason, None))
+    return decided
+
+
+async def _record(
+    conn: Connection, reader_id: UUID, batch: Batch, outcomes: list[_Decided]
+) -> None:
+    """What became of each proposal: codes only, and no words."""
+    for proposal, outcome, reason, memory_id in outcomes:
+        await conn.execute(
+            "insert into memory_proposals (reader_id, run_id, action, kind, outcome, reason,"
+            " memory_id) values (%s, %s, %s, %s, %s, %s, %s)",
+            (
+                reader_id,
+                batch.run_id,
+                # The table counts a repeated thought with the new ones, as before `dream_v3`.
+                "add" if proposal.action == "same" else proposal.action,
+                proposal.kind if proposal.kind in gate.KINDS else None,
+                outcome,
+                reason,
+                memory_id,
+            ),
+        )
+
+
+async def _wait(
+    conn: Connection, reader_id: UUID, batch: Batch, event_ids: list[UUID], reason: str
+) -> None:
+    """Count one more try for events that stay unread. The caller holds the lock of the reader, so
+    a deletion of the events waits, and one that is gone gets no row."""
+    await conn.execute(
+        "insert into memory_waiting as w (event_id, reader_id, run_id, reason)"
+        " select e.event_id, e.reader_id, %s, %s from reader_events e"
+        " where e.reader_id = %s and e.event_id = any(%s) and not e.without_memory"
+        " and not exists (select 1 from memory_checkpoints c where c.event_id = e.event_id)"
+        " on conflict (event_id) do update set attempts = least(w.attempts + 1, 3),"
+        " run_id = excluded.run_id, reason = excluded.reason, updated_at = clock_timestamp()",
+        (batch.run_id, reason, reader_id, event_ids),
+    )
 
 
 async def _write(
