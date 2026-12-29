@@ -7,7 +7,7 @@ import json
 import threading
 import uuid
 from collections.abc import Callable
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -385,6 +385,9 @@ def test_simultaneous_triggers_pay_once_and_no_answer_waits(
         try:
             triggers = [pool.submit(catch_up, reader) for _ in range(4)]
             assert started.wait(10)
+            # A trigger that starts after the question would read it, and pay for a run of its own.
+            others = as_completed(triggers, timeout=10)
+            assert {next(others).result()["outcome"] for _ in range(3)} <= {"idle", "busy", "done"}
             sarvam.chat = ["STATUS: not_in_text\nANSWER:\nThe passages do not say it.\nEND"]
             answer = pool.submit(reader.ask, book, "Who built it?", answer_language="en")
             assert answer.result(10).is_success and not held.is_set()
