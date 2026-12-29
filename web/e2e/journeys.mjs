@@ -286,8 +286,15 @@ const groups = [
           await route.continue();
         };
         await page.route(/\.js(\?|$)/, late);
+        const sample = page.waitForRequest("**/api/v1/sample").catch(() => null);
+        await page.route("**/api/v1/sample", late);
         await page.goto("/sign-in", { waitUntil: "commit" });
         await press();
+        if (name === "Try the sample") {
+          await sample; // The visitor is a guest now, and the copy is not ready.
+          await page.waitForTimeout(500);
+          expect(await button(page, "Try the sample").isVisible(), "the button left too early");
+        }
         await page.waitForURL("**/today");
         await page.unrouteAll({ behavior: "ignoreErrors" });
       });
