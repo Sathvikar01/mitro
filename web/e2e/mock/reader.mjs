@@ -108,6 +108,8 @@ export function newReader(email) {
     links: [],
     hints: new Set(), // The pairs that the reader does not want to see.
     connections: [],
+    insights: [],
+    moments: [], // They wait for the page that they belong to.
     hidden: new Set(),
     written: new Set(),
     told: new Set(),
@@ -121,6 +123,7 @@ export function newReader(email) {
       daily_minutes: 15,
       words_per_minute: 180,
       paused_until: null,
+      dreams_enabled: true,
       telegram: { available: true, linked: false },
     },
   };
@@ -320,6 +323,81 @@ function seed(reader) {
   session(ALICE, 1, 20, 41, 22, 1, 1);
   session(HOME, 3, 1, 5, 14, 0, 1);
   session(ALICE, 4, 1, 20, 17, 1, 1);
+
+  // What Mitro noticed between the thoughts. The words are here only: no page of the journal has them.
+  const thought = (book, quote, words, said_at) => {
+    const passage = find(book, quote);
+    return {
+      memory_id: randomUUID(),
+      text: `The reader said: ${words}`,
+      words,
+      said_at,
+      book_id: book.id,
+      book_title: book.title,
+      seq: passage.seq,
+      chapter_title: passage.chapter.title,
+    };
+  };
+  const { created_at } = argues.evidence[0];
+  const arguing = {
+    ...thought(
+      ALICE,
+      "You ought to be ashamed of yourself",
+      "She scolds herself as I do.",
+      created_at,
+    ),
+    memory_id: argues.id,
+  };
+  const lamps = thought(
+    LAMP,
+    "Nobody asked him why",
+    "He keeps his own count and tells nobody. I do that too.",
+    ago(13),
+  );
+  const alone = thought(
+    HOME,
+    "It made me angry with my mirror.",
+    "Being alone with a mirror is still a kind of company.",
+    ago(3),
+  );
+  const strange = thought(
+    ALICE,
+    "suddenly a White Rabbit with pink eyes ran close by her",
+    "Alice is careless. She follows a rabbit and does not think once.",
+    ago(4),
+  );
+  const brave = thought(
+    ALICE,
+    "Curiouser and curiouser!",
+    "She is not careless. She wants to know, and that is brave.",
+    ago(1),
+  );
+  const insight = (kind, reason, created_at, pages) =>
+    reader.insights.push({
+      id: randomUUID(),
+      kind,
+      reason,
+      across_books: new Set(pages.map((page) => page.book_id)).size > 1,
+      created_at,
+      seen: false,
+      pages,
+    });
+  insight("change", "First you called Alice careless, and later brave.", ago(1), [strange, brave]);
+  insight(
+    "thread",
+    "In each of these, a person keeps company with their own thoughts.",
+    ago(1, 1),
+    [lamps, alone, arguing],
+  );
+  insight("thread", "Both times you write about a person who counts in secret.", ago(12), [
+    lamps,
+    strange,
+  ]);
+  reader.moments.push(
+    { relation: "echoes", page: lamps },
+    { relation: "against", page: strange },
+    { relation: "answers", page: { ...alone, words: "Who is she when nobody looks at her?" } },
+  );
 
   const side = (book, quote) => {
     const passage = find(book, quote);

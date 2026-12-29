@@ -26,6 +26,7 @@ __all__ = [
     "books_with_pages",
     "catch_up",
     "correct",
+    "dream",
     "keep",
     "list_memories",
     "look_back",
@@ -36,6 +37,7 @@ __all__ = [
 logger = logging.getLogger(__name__)
 
 MAX_KEPT = 600  # The database allows no longer memory.
+MAX_REVIEWS = 3  # Of single books, in one look back. The next one continues.
 
 
 async def catch_up(db: Database, sarvam: SarvamClient, reader_id: UUID) -> Result:
@@ -49,11 +51,24 @@ async def catch_up(db: Database, sarvam: SarvamClient, reader_id: UUID) -> Resul
 
 
 async def look_back(db: Database, sarvam: SarvamClient, reader_id: UUID) -> None:
-    """Review the memories of earlier sessions. It runs after the reply, so nobody waits for it."""
+    """Review the memories of earlier sessions: each book first, and then once across the books. It
+    runs after the reply or from the schedule, so nobody waits for it."""
     try:
-        await review(db, sarvam, reader_id)
+        for _ in range(MAX_REVIEWS):
+            outcome = await review(db, sarvam, reader_id)
+            if outcome != "done":
+                break
+        if outcome in ("done", "idle"):
+            await review(db, sarvam, reader_id, across=True)
     except Exception as error:
         logger.error("memory review stopped: %s", type(error).__name__)
+
+
+async def dream(db: Database, sarvam: SarvamClient, reader_id: UUID) -> None:
+    """All that memory does by itself: read the new words, then compare what they became."""
+    result = await catch_up(db, sarvam, reader_id)
+    if result.outcome in ("done", "idle"):  # While words still wait, a look back is too early.
+        await look_back(db, sarvam, reader_id)
 
 
 async def correct(

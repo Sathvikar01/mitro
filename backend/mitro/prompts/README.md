@@ -14,7 +14,10 @@
 | `meaning_check_v1.md` | Compare each new memory with the whole words of the reader before it is saved | the same |
 | `take_back_check_v1.md` | Does the reader take this memory back, before a run takes it away? | the same |
 | `relation_check_v1.md` | What do later words do to an older memory: replace, refine, repeat, nothing? Off by default (`memory_relation_check_enabled`) | the same |
-| `review_v1.md` | Suggest which memories of earlier sessions repeat, duplicate or contradict each other. Off by default | the same |
+| `review_v1.md` | Suggest which memories of earlier sessions repeat, duplicate or contradict each other | the same |
+| `review_v2.md` | Replaces `review_v1.md`. Also across books, and a contradiction is a change of view. It judges each close pair that the code names | the same |
+| `shared_check_v1.md` | Does each note alone say what the reason of a link says that all share? | the same |
+| `moment_v1.md` | Does one earlier note of the reader belong to the page that they have just reached? It gives a relation and a quote, and nothing that it writes is shown | the same |
 | `brief_v1.md` | The scene and the question of a briefing | the same |
 | `recap_v2.md` | The story so far: one part of the book that the reader has read | the same |
 | `connect_v1.md` | Until phase 6.4: suggest one link between two books | the same |

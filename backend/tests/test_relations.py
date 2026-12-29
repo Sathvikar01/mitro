@@ -565,7 +565,8 @@ def test_each_verdict_for_a_new_version(
     assert "<note>The person sees the lamp as a promise.</note>" in asked
     assert f"<words>{THREAT}</words>" in asked
     # The proposal, the relation, and the meaning of a new sentence. A repetition has none.
-    assert len(sarvam.calls(CHAT)) - before == (2 if verdict == "REPEATS" else 3)
+    calls = len(sarvam.calls(CHAT)) - before - len(sarvam.reviews)  # The look back comes after it.
+    assert calls == (2 if verdict == "REPEATS" else 3)
 
 
 @pytest.mark.usefixtures("relation_check")

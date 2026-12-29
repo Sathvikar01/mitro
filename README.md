@@ -98,5 +98,5 @@ The live scripts make a synthetic account, mark it as synthetic, and delete it a
 Vercel deploys each new commit on `main`: a merge changes the live app. `vercel deploy --prod` does the
 same by hand. Both build the two parts as one Vercel project with Services (Beta), see `vercel.json`. Run
 `supabase db push` **before** the merge when there is a new migration.
-For Telegram, follow the four steps at the top of `backend/scripts/setup_telegram.py`: the token, `secrets`, a deployment, `start`. The project needs `SARVAM_API_KEY`, `DATABASE_URL`, `SUPABASE_URL`,
+For Telegram, follow the four steps at the top of `backend/scripts/setup_telegram.py`: the token, `secrets`, a deployment, `start`. The same script installs only the schedule, without a bot. The project needs `SARVAM_API_KEY`, `DATABASE_URL`, `SUPABASE_URL`,
 `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.

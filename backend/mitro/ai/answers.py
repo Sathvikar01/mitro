@@ -46,7 +46,7 @@ from mitro.companion import settings as companion
 from mitro.db import Connection, Database
 from mitro.errors import ApiError, not_found
 from mitro.languages import texts
-from mitro.memory import intent, own_words, recall, when, writer
+from mitro.memory import insights, intent, own_words, recall, when, writer
 from mitro.memory.intent import Judged
 from mitro.memory.pick import by_refs, check, inert, note_blocks
 from mitro.memory.recall import Recalled, asks_for_example
@@ -310,6 +310,8 @@ async def _produce(
                 limit if only_here else None, place,
                 source_index=sarvam.settings.memory_source_index_enabled,
             )  # fmt: skip
+            newer = await insights.newer(conn, reader_id, book_id, limit, only_here)
+        kept = saved
         places = {p.id for p, _ in selected}
         first = about if place.first else ""
         saved = await own_words.closest(sarvam, log, saved, query, places, first, asked=text.rest)
@@ -324,6 +326,8 @@ async def _produce(
             # "Nothing is kept" would be false here.
             raise ApiError(503, "answer_unavailable", UNAVAILABLE)
         trace.asks = judged.asks
+        time_words = f"{question.text} {query.english}"
+        judged = replace(judged, chosen=own_words.of_time(time_words, judged.chosen, kept, newer))
         return replace(judged, chosen=judged.limited(asked, MAX_OWN_WORDS), days=place.label)
 
     def nothing(judged: Judged) -> str:

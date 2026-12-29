@@ -20,9 +20,9 @@ from mitro.ai.retrieval import SearchQuery
 from mitro.ai.sarvam import CallLog, SarvamClient, SarvamError
 from mitro.db import Connection
 from mitro.languages import texts
-from mitro.memory import recall
+from mitro.memory import insights, recall
 from mitro.memory.intent import asks_for
-from mitro.memory.when import When, asks_change
+from mitro.memory.when import When, asks_change, asks_first
 
 MAX_CHARS = 150
 MAX_SAVED = 8  # The saved words that one call judges.
@@ -364,6 +364,46 @@ async def closest(
     return [rows[i] for i in sorted(keep)]
 
 
+_NOW = re.compile(
+    r"\b(?:now|nowadays|these days|currently|at present|at the moment)\b"
+    r"|\bdo i (?:\w+ )?(?:think|feel|believe|see)\b|(?<!\w)अब(?!\w)|इस समय|ಈಗ",
+    re.IGNORECASE,
+)
+
+
+def of_time(
+    asked: str,
+    chosen: list[dict[str, Any]],
+    saved: list[dict[str, Any]],
+    newer: dict[UUID, UUID],
+) -> list[dict[str, Any]]:
+    """Only the present view for "what do I think now?", and only the first one for "at first?".
+
+    `newer` has the view that took the place of each older one. The words on the other side of the
+    change come from `saved`, so they passed the same rules. A comparison keeps both sides, and so
+    does a question that names no time.
+    """
+    if asks_change(asked) or not newer:
+        return chosen
+    if _EARLY.search(asked) or asks_first(asked):
+        other: dict[UUID, set[UUID]] = {}
+        for old, new in newer.items():
+            other.setdefault(new, set()).add(old)
+    elif _NOW.search(asked):
+        other = {old: {new} for old, new in newer.items()}
+    else:
+        return chosen
+    result: dict[UUID, dict[str, Any]] = {}
+    for row in chosen:
+        topics = row["topics"] or []
+        wanted = set().union(*(other[t] for t in topics if t in other))
+        left = not topics or any(t not in other for t in topics)
+        # Without the words of the other side, these are the best that there are.
+        for one in (not left and [r for r in saved if wanted & set(r["topics"] or ())]) or [row]:
+            result[one["event_id"]] = one
+    return sorted(result.values(), key=lambda r: r["created_at"])
+
+
 def _cosine(a: list[float], b: list[float]) -> float:
     size = math.hypot(*a) * math.hypot(*b)
     return sum(x * y for x, y in zip(a, b, strict=True)) / size if size else 0.0
@@ -447,7 +487,9 @@ async def notes_of(
 ) -> list[dict[str, Any]]:
     """What stands next to one answer: the memories behind it, and the reader's own words."""
     own = await shown(conn, reader_id, {answer_id: payload})
-    return [*(await recall.notes_of(conn, reader_id, answer_id)), *own.get(answer_id, [])]
+    notes = [*(await recall.notes_of(conn, reader_id, answer_id)), *own.get(answer_id, [])]
+    await insights.attach(conn, reader_id, {answer_id: notes})
+    return notes
 
 
 def say(

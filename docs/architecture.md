@@ -1,8 +1,8 @@
 # Architecture
 
 One web application and one Python application, deployed together. There are no background workers,
-no queues and no agents. The optional Telegram messages use one database schedule. One kind of work, the
-[look back](#looking-back-at-earlier-sessions), runs after a reply is sent.
+no queues and no agents. One database schedule calls the API for the Telegram messages and for the words of
+readers who left. One kind of work, the [look back](#looking-back-at-earlier-sessions), can run after a reply.
 
 ```mermaid
 flowchart LR
@@ -94,7 +94,7 @@ sequenceDiagram
 | Tagged text and a parser, no JSON mode | JSON modes broke Kannada in tests, see [audit](audit.md) |
 | Word search and embeddings together | Each one alone found fewer passages. Kannada words never match English text |
 | Fixed rules choose the route | One generation for an ordinary question. No model decides what runs next |
-| Consolidation in a request, no scheduled job | One start per session is enough, and there is no worker to run or watch |
+| Consolidation in a request, also in that of the schedule | One start per session is enough, and there is no worker to run or watch |
 | One table `memories` with closed versions | A correction points to the version before it. A closed row stops old evidence from bringing the claim back |
 | Table `paid_starts` with a hold for each request | The cost is known only after the call. Without a hold, requests at the same moment all pass the daily limit |
 | 75 s for one question, in the one client that calls Sarvam | The web page stops to wait at 90 s. A call after that costs money for nobody |
@@ -171,9 +171,17 @@ knowledge, a personality, a habit or a sensitive attribute.
 
 ### When it runs
 
-The browser asks for it when a session starts and when the Memory page opens. It reads events of
-closed sessions, and wishes at once. No scheduled job is needed: a reader who does not come back
-does not need new memories.
+It reads events of closed sessions, and wishes at once. Three things start it:
+
+- the end of a session;
+- the browser, when a session starts and when the Memory page opens;
+- the schedule, for readers who left without an end of the session (`memory/schedule.py`).
+
+`POST /companion/tick` sends the messages first. Then it asks `app.claim_dreams` for one reader after the
+other: no reading for 20 minutes, words or memories that are new, `dreams_enabled` not turned off, and one
+turn in six hours. It closes the open session at its last activity, reads the words and looks back. One call
+takes at most 5 readers and 120 seconds, and starts no reader with less than 40 seconds left. A failure of
+one reader does not stop the others. It works without Telegram: `python -m scripts.setup_telegram schedule`.
 
 1. **Claim.** One transaction with a lock for this reader takes the next events and opens a run. A
    second request finds the open run and stops. It does not pay for a model call.
@@ -193,24 +201,39 @@ than three minutes was cut off, and another one can take its place.
 ### Looking back at earlier sessions
 
 A run reads each event one time, so two notes from sessions weeks apart may never be compared again.
-`memory/review.py` looks at them together and **only suggests**: a repeated idea, a possible duplicate or a
-conflict. It changes no memory, correction or checkpoint, and no page or request shows a suggestion yet.
-It is off until `MEMORY_REVIEW_ENABLED=true`.
+`memory/review.py` looks at them together and **only suggests**. It never changes a memory, a correction or
+a checkpoint. `MEMORY_REVIEW_ENABLED=false` turns it off. There are three kinds of suggestion:
 
-- **When.** After the reply to `POST /memories/consolidation`, which the app sends when a reader comes
-  back. The end of a session starts nothing, so a reader who does not return costs nothing. One book at a
-  time, and only with new memories from at least two finished sessions: the run that made the memories of
-  one session has compared them already. Words outside a session count as one session for each day.
+- `repeat`: one idea of the reader comes back in different places. It is the only kind across books.
+- `conflict`: a change of view. It has two statements, and all words of one are older than all words of the
+  other. The older one is the past. A question is not a view. "A, then B, then A again" is refused.
+- `duplicate`: the same thought two times. Both stay as they are.
+
+How it works:
+
+- **When.** After each reading of new words: after the reply to the end of a session or to
+  `POST /memories/consolidation`, and from the schedule. At most 3 single books, then once across the books.
+  While words still wait, it is too early.
+- **One book.** Only with new memories from at least two finished sessions: the run that made the memories
+  of one session has compared them already. Words outside a session count as one session for each day.
   What did not fit in one review goes into the next one.
-- **What it reads.** At most 12 new memories, the 3 closest ones of the same book for each, and the
-  reader's own words behind them. No answer, place, wish, closed memory or words "without memory".
+- **Across books.** One new memory is enough, when another book has one too. Such a review has no
+  `memory_reviews.book_id`. What it has read is counted apart from the reviews of one book.
+- **What it reads.** At most 12 new memories, the 3 closest ones for each (of the same book, or of other
+  books), and the reader's own words behind them. No answer, place, wish, closed memory, words "without
+  memory" or thought about a page that is not read yet.
 - **What counts as new.** Each finished review keeps the ids that it read. The id of a memory is its
   revision, so nothing is paid for two times. A memory that the reader uses again is new.
-- **Check.** Two to five known memories, one of them new, an exact quote from the words behind each one,
-  a reason that fits its kind, no judgement about the reader, no order and no name from a later page. Before
-  the save, each memory must still be active.
+- **Check by rules.** Two to five known memories, one of them new, an exact quote from the words behind each
+  one, a reason that fits its kind, no judgement about the reader, no order and no name from a later page of
+  each book. Before the save, each memory must still be active.
+- **Check of the reason.** A second call compares the reason with the words behind it: each note alone
+  for a shared idea (`meaning.shared`), and both together for a change of view (`meaning.check`).
+  Without a clear yes, the reason code is `unsupported`. When the call fails, nothing is saved.
+- **Dismissed.** When the reader says that a suggestion is not right, no later one can hold two of its
+  memories.
 - **Limits.** The lock, the lease of three minutes and the six hours after three failures are those of
-  the run above, with runs of its own (`memory_reviews`). One call, no correction of a bad reply.
+  the run above, with runs of its own (`memory_reviews`). No correction of a bad reply.
 
 A suggestion counts only while all its memories are active. When a memory or a statement behind it is
 deleted, the database deletes the whole suggestion, because its reason can repeat the words.
@@ -314,11 +337,44 @@ memory" stay as they are.
 
 The reader can **link** two pages of the Journal and say how they belong together (`memory_links`). Mitro
 shows pages of other books that are close in meaning as a hint, with a limit that no set measured, and it
-never makes a link itself. The answers do not read the links, so the words of one book do not come into an
+never makes one of these links itself. The answers do not read them, so the words of one book do not come into an
 answer about another one. A correction of the reader moves the link to the new version. A link is not shown
 while one of its pages is not in use, or while its evidence is after the furthest place in its book. When
 a run of Mitro changes a page, because the reader said something new, the link stays with the old version
 and is not shown. The reader can link the new version again.
+
+What Mitro itself noticed between memories is something else (`memory/insights.py`, and
+[living memory](living-memory.md)). An answer uses it in two ways, without a call:
+
+- **What counts now.** When a change of view joins two memories, the older one is no candidate. The newer
+  one takes its place, also when only the older one is close to the question. Of the same thought said
+  twice, only the last one is a candidate. A newer view about another book, or about a page after the
+  limit of the question, changes nothing. "What do I think of him now?" and "What did I think at first?" use
+  the same links to show the right side (`own_words.of_time`). A comparison shows both.
+- **What stands beside it.** A note next to an answer has `earlier`, the view before the change, and
+  `thread`, other places of the same idea, also in other books. Both are computed when the answer is
+  read and never go into the call. So old answers get them too, and lose them after a dismissal or a deletion.
+  When the reader asked with "only up to here", words from after that place stay away, also later in History.
+
+A change does not count any more when the reader says the older view again after it.
+
+### Moments: a thought comes back while reading
+
+When the reader reaches a page, `memory/moments.py` looks for an earlier thought that belongs there: the
+page **answers** a question of the reader, **echoes** what they noticed (also in another book), or speaks
+**against** what they thought.
+
+The first steps are free. The session uses memory, the page is not after the furthest place, no look was
+within 8 passages, and the session has had fewer than 4 looks and 2 moments. Then the memories closest to
+the last 6 passages are candidates, at most 4. A thought comes back only for passages that the reader had not
+read when they had it, and not from the same chapter of the same session. Older views, dismissed thoughts and
+those shown in the last 14 days stay out. Without a candidate there is no call.
+
+One small call (`moment_v1`) then gives a relation for at most one note and copies 4 to 25 words of the
+book. Code finds these words in a passage, or there is no moment. Only a question can get an answer. No
+sentence of the model is shown or saved. The look is written before the call, so two requests for one place
+pay once, and it goes when the service fails or needs more than 4 seconds. The reader never sees an error.
+No set has measured the prompt or these limits yet.
 
 The reader can **compare** the open book with another one that they have opened (`ai/compare.py`). Only
 this request looks into a second book: an ordinary answer stays in its own. Each book is searched alone,

@@ -8,7 +8,7 @@ from uuid import UUID
 from mitro.ai.validation import saved_answer
 from mitro.db import Connection
 from mitro.errors import not_found
-from mitro.memory import own_words, writer
+from mitro.memory import insights, own_words, writer
 from mitro.paging import PAGE, after, mark
 from mitro.reading.highlights import highlights_of
 
@@ -151,6 +151,8 @@ async def _questions(conn: Connection, reader_id: UUID, ids: list[UUID]) -> list
         if q["explanation"]:
             q["explanation"]["answer"] = saved_answer(q["explanation"])
         q["memories"] += own.get(q["explanation_event_id"], [])
+    answered = {q["explanation_event_id"]: q["memories"] for q in questions if q["explanation"]}
+    await insights.attach(conn, reader_id, answered)
     return questions
 
 
@@ -208,6 +210,7 @@ async def delete_history(conn: Connection, reader_id: UUID, book_id: UUID | None
         "briefing_hides",
         "reading_plans",
         "memory_reviews",
+        "memory_moments",
     ):
         await conn.execute(
             f"delete from {table} where reader_id = %s and (%s::uuid is null or book_id = %s)",

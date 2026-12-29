@@ -191,6 +191,7 @@ OWNED = (
     "memory_reviews",
     "memory_suggestions",
     "memory_suggestion_sources",
+    "memory_moments",
     "reader_events",
 )
 
@@ -314,12 +315,14 @@ def test_each_function_with_the_rights_of_the_owner_is_known(sql: Any) -> None:
         "app.telegram_open(text,bigint)": bot,
         "app.telegram_reader(bigint)": bot,
         "app.telegram_seen(bigint)": bot,
+        "app.claim_dreams(integer)": bot,
         "app.telegram_stop(bigint)": bot,
     }
 
 
-def test_nothing_dreams_without_a_request_of_the_reader() -> None:
-    """No reader agreed to work in the background. A new caller needs that agreement first."""
+def test_only_the_schedule_dreams_without_a_request_of_the_reader() -> None:
+    """The database chooses the readers for it, and leaves out who turned it off. A new caller needs
+    the same rule first."""
     package = Path(ROOT / "backend/mitro")
     code = {
         str(path.relative_to(package)).replace("\\", "/"): path.read_text(encoding="utf-8")
@@ -331,5 +334,7 @@ def test_nothing_dreams_without_a_request_of_the_reader() -> None:
 
     assert callers(r"(?<!def )\bconsolidate\(") == {"memory/center.py"}
     assert callers(r"\bcenter\.(catch_up|look_back)\b") == {"api.py"}
+    assert callers(r"\bcenter\.dream\b") == callers(r"claim_dreams\(") == {"memory/schedule.py"}
+    assert callers(r"(?<!def )\bdream_for_absent\(") == {"companion/routes.py"}
     # The writer role is what a run needs, and the work of the bot never takes it.
     assert not {name for name in callers(r"\bwriter_tx\(") if name.startswith("companion/")}

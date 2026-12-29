@@ -21,11 +21,12 @@ import { Water } from "@/components/water";
 import { ApiError, getAudio, messageOf, send } from "@/lib/api";
 import { COLUMN } from "@/lib/column";
 import { briefingWords, problemIn } from "@/lib/briefing-words";
+import { newestUnseen, TITLES } from "@/lib/insights";
 import { historyPath, journal } from "@/lib/journal";
 import { languageOf } from "@/lib/languages";
 import { percentRead } from "@/lib/text";
 import { placeIn, planText, todayPath } from "@/lib/today";
-import type { Book, Briefing, Chapter, History, Profile, Today as Day } from "@/lib/types";
+import type { Book, Briefing, Chapter, History, Insight, Profile, Today as Day } from "@/lib/types";
 import { getWithPlace } from "@/lib/unsaved";
 
 import { Welcome } from "./welcome";
@@ -250,6 +251,7 @@ function Day({
           className="divide-rule min-w-0 divide-y *:py-7 *:first:pt-0"
         >
           {today && <Week week={today.week} />}
+          <Noticed />
           {others.length > 0 && <AlsoOpen books={others} onChoose={onChoose} />}
           {today && !says("memory") && <LastNote />}
         </aside>
@@ -396,6 +398,30 @@ function AlsoOpen({ books, onChoose }: { books: Book[]; onChoose: (book: Book) =
           </li>
         ))}
       </ul>
+    </section>
+  );
+}
+
+/** The newest thing that Mitro noticed, until the reader has seen it in the journal. */
+function Noticed() {
+  const { data } = useSWR<Insight[]>("/insights", { shouldRetryOnError: false });
+  const insight = newestUnseen(data);
+  const last = insight?.pages.at(-1);
+  if (!insight || !last) return null;
+  return (
+    <section>
+      <h2 className="display text-[1.55rem] leading-tight">{TITLES[insight.kind]}</h2>
+      <p
+        lang={languageOf(last.words)}
+        className="font-book text-lead mt-3 line-clamp-4 text-pretty break-words"
+      >
+        {last.words}
+      </p>
+      <p className="text-small mt-3">
+        <Link href="/memory" className="link tap">
+          See what Mitro noticed
+        </Link>
+      </p>
     </section>
   );
 }
