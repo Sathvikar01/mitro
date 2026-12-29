@@ -49,7 +49,10 @@ MAX_NEAR = 12  # The closest ones, before the rules that need more than one quer
 MAX_CHARS = 9000  # Of the passages in one call. The newest ones go first.
 MAX_OUTPUT_TOKENS = 300
 SECONDS = 4.0
-MIN_WORDS, MAX_WORDS, MAX_QUOTE = 4, 25, 400
+# The model often copies the whole long sentence of an old book. It is still exact, so it may stay.
+MIN_WORDS, MAX_WORDS, MAX_QUOTE = 4, 50, 400
+# "I wonder if she ever will." is a question without its mark. The note of the memory says so.
+WONDERS = re.compile(r"(?:Asks|Asked|Wonders|Wondered|Wants to know)\b")
 
 
 @dataclass(frozen=True, slots=True)
@@ -229,7 +232,7 @@ async def _notes(
     rows = await (
         await conn.execute(
             f"""
-            select m.id, w.reach as after_seq
+            select m.id, m.text, w.reach as after_seq
             from memories m cross join lateral (
               select max(coalesce({REACH}, 0)) as reach,
                 bool_and(p.id is not null and p.chapter_id <> here.chapter_id) filter (
@@ -275,7 +278,7 @@ async def _notes(
             row["id"],
             own["words"],
             own["about"],
-            own["event_type"] == "QUESTION_ASKED",
+            own["event_type"] == "QUESTION_ASKED" or bool(WONDERS.match(row["text"])),
             row["after_seq"],
         )
         for row in rows

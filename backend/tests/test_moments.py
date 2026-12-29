@@ -92,6 +92,22 @@ def test_a_later_page_answers_a_question(
     assert [row["prompt_version"] for row in paid] == ["moment_v1"]
 
 
+@pytest.mark.parametrize(
+    ("text", "shown"),
+    [("Wonders who wrote the torn letter to Meera.", True),
+     ("Thinks the torn letter to Meera is sad.", False)],
+)  # fmt: skip
+def test_a_question_does_not_need_its_mark(
+    reader: Reader, sarvam: FakeSarvam, book: str, sql: Any, text: str, shown: bool
+) -> None:
+    """Found in the first live run: "I wonder if she ever will." had its answer, and it was lost."""
+    words = "The torn letter to Meera. I wonder who wrote it."
+    remember(sql, reader, book, words, text=text)
+    sarvam.moment = verdict(words)
+    assert (moment(reader, book, LAST, go(reader, book, LAST)) is not None) == shown
+    assert len(sarvam.looks) == 1
+
+
 def test_the_call_has_only_what_was_read_and_the_own_words(
     reader: Reader, sarvam: FakeSarvam, book: str, asked: str
 ) -> None:
