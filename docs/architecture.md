@@ -314,11 +314,44 @@ memory" stay as they are.
 
 The reader can **link** two pages of the Journal and say how they belong together (`memory_links`). Mitro
 shows pages of other books that are close in meaning as a hint, with a limit that no set measured, and it
-never makes a link itself. The answers do not read the links, so the words of one book do not come into an
+never makes one of these links itself. The answers do not read them, so the words of one book do not come into an
 answer about another one. A correction of the reader moves the link to the new version. A link is not shown
 while one of its pages is not in use, or while its evidence is after the furthest place in its book. When
 a run of Mitro changes a page, because the reader said something new, the link stays with the old version
 and is not shown. The reader can link the new version again.
+
+What Mitro itself noticed between memories is something else (`memory/insights.py`, and
+[living memory](living-memory.md)). An answer uses it in two ways, without a call:
+
+- **What counts now.** When a change of view joins two memories, the older one is no candidate. The newer
+  one takes its place, also when only the older one is close to the question. Of the same thought said
+  twice, only the last one is a candidate. A newer view about another book, or about a page after the
+  limit of the question, changes nothing. "What do I think of him now?" and "What did I think at first?" use
+  the same links to show the right side (`own_words.of_time`). A comparison shows both.
+- **What stands beside it.** A note next to an answer has `earlier`, the view before the change, and
+  `thread`, other places of the same idea, also in other books. Both are computed when the answer is
+  read and never go into the call. So old answers get them too, and lose them after a dismissal or a deletion.
+  When the reader asked with "only up to here", words from after that place stay away, also later in History.
+
+A change does not count any more when the reader says the older view again after it.
+
+### Moments: a thought comes back while reading
+
+When the reader reaches a page, `memory/moments.py` looks for an earlier thought that belongs there: the
+page **answers** a question of the reader, **echoes** what they noticed (also in another book), or speaks
+**against** what they thought.
+
+The first steps are free. The session uses memory, the page is not after the furthest place, no look was
+within 8 passages, and the session has had fewer than 4 looks and 2 moments. Then the memories closest to
+the last 6 passages are candidates, at most 4. A thought comes back only for passages that the reader had not
+read when they had it, and not from the same chapter of the same session. Older views, dismissed thoughts and
+those shown in the last 14 days stay out. Without a candidate there is no call.
+
+One small call (`moment_v1`) then gives a relation for at most one note and copies 4 to 25 words of the
+book. Code finds these words in a passage, or there is no moment. Only a question can get an answer. No
+sentence of the model is shown or saved. The look is written before the call, so two requests for one place
+pay once, and it goes when the service fails or needs more than 4 seconds. The reader never sees an error.
+No set has measured the prompt or these limits yet.
 
 The reader can **compare** the open book with another one that they have opened (`ai/compare.py`). Only
 this request looks into a second book: an ordinary answer stays in its own. Each book is searched alone,

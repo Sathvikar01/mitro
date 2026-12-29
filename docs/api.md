@@ -83,7 +83,9 @@ ends after three minutes when the server stopped.
 
 An answer has `memories`: each one with `memory_id`, `kind`, `text` and `note`. The note is the sentence
 about the reader. It is `null` when a wish only changed the form of the answer. Status `from_memory`
-means that the question was about the reader's own earlier words.
+means that the question was about the reader's own earlier words. Each one also has `earlier` (what the
+reader thought before a change of view, or null) and `thread` (`id`, `reason` and the `pages` of the same
+idea in other places, or null). They are computed at each request ([living memory](living-memory.md)).
 
 ## Memory
 
@@ -104,6 +106,11 @@ means that the question was about the reader's own earlier words.
 | `POST /memory-links` | Link `one` and `two`: `relation` is `same`, `different` or `own`, and `own` needs a `name` of at most 60 characters. The same pair again changes the relation. 409 when a page changed in the meantime |
 | `PUT /memory-links/hidden` | Do not show the pair `one` and `two` as a hint again |
 | `DELETE /memory-links/{id}` | Remove a link. Both pages stay, and the pair does not come back as a hint |
+| `GET /insights` | What Mitro noticed: a `thread` (the same idea again) or a `change` of view, at most the 20 newest. Only while all its memories are in use and all words behind them are on pages that were reached. The [contract](living-memory.md#api) has the fields. `seq` and `chapter_title` of a page are null when the words have no place in a book |
+| `POST /insights/seen` | The reader has seen these `ids` |
+| `POST /insights/{id}/dismissal` | It is not right. It never comes back |
+| `POST /books/{id}/moments` | An earlier thought that belongs to the place `seq`, in the session `session_id`: `{"moment": null}` for most places, and also when a limit is reached or a service failed. The same place gives the same moment again without a second payment |
+| `POST /moments/{id}/dismissal` | This thought does not come back beside a page |
 | `POST /memories/{id}/every-book` | Let a wish for one book count in every book |
 | `POST /memories/{id}/restoration` | Use a withdrawn memory again. A replaced version gives `memory_changed` |
 | `DELETE /memories/{id}?in_use=` | Delete a memory, its earlier versions and their corrections. A newer version stays. With `in_use=true` the reader saw it in use, so a version that Mitro put in its place goes too |
