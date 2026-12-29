@@ -79,6 +79,7 @@ Another size fails in the database. Another model of 768 dimensions is accepted:
 - Minimum of different pairs, with zero errors: 59 for 5%, 299 for 1%. Minimum of same pairs: 20 (a choice).
 - The pairs must be independent and like real use. Ten pairs from one memory are not ten pairs. Code cannot check this.
 - No record for a space and purpose: `is_match` is false. The words still work.
+- `is_match` also uses a record with the origin `measured` or `chosen`. The origin only informs: 0.72 has no data behind it. Allow only `calibrated` records for a new space.
 - By this rule 0.935 has no valid bound: 21 pairs are too few for a 5% limit.
 - 0.63 is a filter that keeps useful notes. A false-match limit is the wrong goal for it. **Open:** a second function with a minimum share of kept notes, when labelled data exist.
 - The ranking weights in `own_words.py:296-313` are also tuned to one space. A record for a threshold does not cover them; measure them again for a new space.
@@ -110,7 +111,7 @@ Books need this too: `briefing.py` compares passages with memories, and one quer
 
 ### Steps
 
-1. Add the tables. Register the old space (`sarvam.MEASURED_SPACE`) and the new one.
+1. Add the tables. Register the old space (`sarvam_embedding.MEASURED_SPACE`) and the new one.
 2. Deploy code that writes the old column **and** the old space in the side table. Reads do not change.
 3. Copy the old columns to the side table with SQL. **Assumption:** all old rows are from `embeddinggemma-2`. No row proves it; check the deployment history first.
 4. Write the new space too. Run the fill for it.
@@ -156,7 +157,7 @@ Not now. One reader has few vectors, and an exact search after a filter on the r
 
 - `20261229120000_memory_closing.sql` replaces `app.check_memory()` and its list of mutable columns. A later migration must start from that version. Side tables need no change of it.
 - It adds `closed_event_ids`. `clear_source_vectors` looks at `event_ids` and `memory_ids` only. Decide if the words that closed a memory must also lose their vector when the memory is forgotten.
-- Thresholds and null handling in `gate.py` can still change. Then update `sarvam.MEASURED`; a test compares it with `gate.SAME_CLAIM` and `links.NEAR`.
+- Thresholds and null handling in `gate.py` can still change. Then update `sarvam_embedding.MEASURED`; a test compares it with `gate.SAME_CLAIM` and `links.NEAR`.
 
 ## 5. Adapters
 

@@ -125,17 +125,6 @@ A void set can become regression data. It gives no confirmatory claim.
 
 ## Alignment with Phase 1
 
-Source: `docs/memory-phase-1/contract.md`, commit `5a0f693`, looked at 2026-12-29 12:12 IST. The measurement agent had **no file** there, committed
-or not: `backend/evals/memory/relations/`, `backend/scripts/memory_ops.py`, `backend/tests/integrity_lab.py` and `measurement.md` are only planned.
-
-| State | Items |
-|---|---|
-| Aligned | `already_closed`, `stale_revision`, `older_than_correction`, `older_statement` (R3, also strict: the same time is refused), `other_kind` (R2, only in work here). Private events (R9). An older version opens again after a deletion (R11, scenario `source_deleted`) |
-| Differs | Five verdicts (R7) here become `closes`: `REPLACES` is yes; `REFINES` is open, see below; `REPEATS` and `UNRELATED` are no; `UNCLEAR` is unknown |
-| Differs | With the relation flag off, Phase 1 closes after a topic test in code (R5). `contract.check` refuses without a verdict. The topic test must give the "yes", or the contract is stricter |
-| Differs | `not_closing` here is `not_related` or `unclear_relation` there. `not_fair` is `changed_meaning` or `unclear_meaning` in `memory/dream.py:480-481` |
-| Differs | `REFINES` makes a new version there. Here two open memories are right too, and the present scenarios expect them. The matching rule accepts both |
-| Not there | Manifest and its field names, relation set, dream harness, spans, outcome of each candidate, `too_much_evidence` here |
-
+At `5a0f693` the measurement agent of Phase 1 had no file. The points to compare are in [phase-1-checklist.md](phase-1-checklist.md), mainly I5 and I18.
 When Phase 1 writes its manifest, its names win where the meaning is the same. The existing scorer `backend/scripts/recall_score.py` has `eligible`,
 `excluded`, `wins`, `losses` and `interval_pp`; keep these names for the paired summary.

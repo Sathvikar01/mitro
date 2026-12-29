@@ -64,7 +64,7 @@ def test_a_status_has_one_meaning(delays, status: int, code: str, tries: int) ->
 
 @pytest.mark.parametrize(
     ("header", "delay"),
-    [("2", 2.0), ("0", 0.2), ("600", 3.0), ("nan", 0.8), ("Wed, 21 Oct 2026 07:28:00 GMT", 0.8)],
+    [("2", 2.0), ("0", 0.2), ("nan", 0.8), ("Wed, 21 Oct 2026 07:28:00 GMT", 0.8)],
 )
 def test_retry_after_is_kept_within_limits(delays, header: str, delay: float) -> None:
     run(lambda request: httpx.Response(429, headers={"retry-after": header}))
@@ -115,3 +115,33 @@ def test_an_attempt_keeps_the_names_and_the_time() -> None:
     assert (attempt.provider, attempt.model, attempt.prompt_id) == ("some", "m", "p")
     assert attempt.status == "ok" and attempt.code is None and attempt.latency_ms >= 0
     assert attempt.cost is None and attempt.usage.input_tokens is None
+
+
+def test_a_longer_wait_than_ours_ends_the_call(delays) -> None:
+    error, calls = run(lambda request: httpx.Response(429, headers={"retry-after": "60"}))
+    assert error.code == "rate_limited" and error.retryable
+    assert len(calls.attempts) == 1 and delays == []
+
+
+def test_the_wait_after_a_network_error_is_short(delays) -> None:
+    def broken(request: httpx.Request) -> httpx.Response:
+        raise httpx.ConnectError("no route")
+
+    run(broken)
+    assert delays == [0.4]
+
+
+def test_the_latency_is_in_milliseconds() -> None:
+    async def answer(request: httpx.Request) -> httpx.Response:
+        await asyncio.sleep(0.1)
+        return httpx.Response(200, json={})
+
+    _, calls = run(answer)
+    assert 80 <= calls.attempts[0].latency_ms < 5000
+
+
+@pytest.mark.parametrize(("status", "code"), [(200, "bad_response"), (400, "rejected")])
+def test_a_very_deep_reply_is_an_ordinary_error(status: int, code: str) -> None:
+    error, calls = run(lambda request: httpx.Response(status, text="[" * 200_000))
+    assert isinstance(error, ProviderError) and error.code == code
+    assert [a.code for a in calls.attempts] == [code]

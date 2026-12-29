@@ -16,7 +16,6 @@ from mitro.providers.base import Attempt, Calls, Cost, ProviderError, Usage, mal
 # Two stored texts, such as two memories, are both "document": each is embedded once, when it is
 # saved, and is compared with questions and with other texts. So there is no third role.
 Role = Literal["document", "query"]
-Purpose = Literal["same_claim", "min_similarity", "link"]
 
 NORM_TOLERANCE = 1e-3  # Six decimals or 32-bit numbers change the length by much less than this.
 MIN_SAME_PAIRS = 20  # A choice, not a measurement. With fewer, `found` says almost nothing.
@@ -215,7 +214,7 @@ class Calibration:
     """A threshold as data about a space. A score that is equal or higher is a match."""
 
     space_id: str
-    purpose: Purpose
+    purpose: str  # The name of the use, from the caller.
     value: float
     day: date
     # "calibrated": by `calibrate`. "measured": on data, without a bound. "chosen": without data.
@@ -232,7 +231,7 @@ class Calibration:
 
 def calibrate(
     space: Space,
-    purpose: Purpose,
+    purpose: str,
     pairs: Iterable[Pair],
     *,
     max_false_rate: float,
@@ -281,14 +280,14 @@ def calibrate(
 
 
 def calibration_for(
-    records: Iterable[Calibration], space: Space, purpose: Purpose
+    records: Iterable[Calibration], space: Space, purpose: str
 ) -> Calibration | None:
     """The newest record for exactly this space and purpose. No other number takes its place."""
     fitting = [r for r in records if r.space_id == space.id and r.purpose == purpose]
     return max(fitting, key=lambda r: (r.day, r.value), default=None)
 
 
-def is_match(a: Vector, b: Vector, purpose: Purpose, records: Iterable[Calibration]) -> bool:
+def is_match(a: Vector, b: Vector, purpose: str, records: Iterable[Calibration]) -> bool:
     """Without a calibration nothing matches by meaning. The caller still has the words."""
     score = similarity(a, b)
     record = calibration_for(records, a.space, purpose)

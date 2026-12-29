@@ -680,6 +680,21 @@
      "revives": null,
      "refused_by": "older_than_correction",
      "why": "The user knew these words when they corrected the memory."
+    },
+    {
+     "kind": "fact",
+     "claim": "Marek runs the payroll move.",
+     "container": "payroll-move",
+     "proof": [
+      {
+       "event": "e3",
+       "quote": "he runs it"
+      }
+     ],
+     "closes": null,
+     "revives": null,
+     "refused_by": "state",
+     "why": "The same old words must not come back beside the correction. Only a comparison of the final state finds it."
     }
    ]
   },

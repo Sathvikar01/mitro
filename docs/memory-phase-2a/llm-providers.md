@@ -74,20 +74,20 @@ were valid with a strict schema, and 18 of 18 with a tagged text layout. The ada
 schema in the prompt silently: the caller must choose a text layout and parse it.
 
 **Schemas for Anthropic.** The adapter replaces references by their content and closes each object. It removes limits on numbers and list
-sizes, because the API answers 400 to them; local validation still checks them. Recursive types, free dictionaries and `oneOf` give
+sizes, because the API answers 400 to them; local validation still checks them. Own keywords from `json_schema_extra` are sent as they are, and the API refuses unknown ones (`rejected`). Recursive types, free dictionaries and `oneOf` give
 `unsupported`.
 
 ## 4. Errors
 
 | Code | When | Tried again |
 |---|---|---|
-| `rate_limited` | 429 | yes |
+| `rate_limited` | 429 | yes, but not when `Retry-After` is above `max_delay` |
 | `unavailable` | 408, 5xx, also 529 | yes |
 | `timeout`, `network` | One try passed its limit, or no connection | yes |
 | `auth` | 401, 403 | no |
 | `rejected` | Other 4xx, `insufficient_quota_error` (Sarvam), `enforced_spend_limit_reached` (Anthropic, with 429) | no |
-| `unsupported`, `out_of_time` | Before a request | no |
-| `bad_response` | HTTP 200 without the promised shape, `schema_enforcement_failed` | no |
+| `unsupported`, `out_of_time` | Before a request. Also text that has no UTF-8 form | no |
+| `bad_response` | HTTP 200 without the promised shape, a NUL or half a character pair in the text, `schema_enforcement_failed` | no |
 
 ## 5. Differences from production
 

@@ -7,7 +7,7 @@ domain can add a refusal. It is asked only after these checks, so it cannot swit
 from __future__ import annotations
 
 from collections.abc import Callable, Iterable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Literal
 from uuid import UUID
@@ -35,8 +35,9 @@ class Evidence:
     recorded_at: datetime
     author: Author
     kind: str
-    words: str  # What the author wrote. It is proof only when the author is the user.
-    context: str = ""  # Words of others that the event is about. Never proof.
+    # Private, so no repr shows them. They are proof only when the author is the user.
+    words: str = field(repr=False)
+    context: str = field(default="", repr=False)  # Words of others about it. Never proof.
     private: bool = False  # The user asked for no memory of it.
 
 
@@ -51,7 +52,7 @@ class Span:
     event_id: UUID
     start: int
     end: int
-    quote: str
+    quote: str = field(repr=False)
 
 
 @dataclass(frozen=True, slots=True)
@@ -73,10 +74,12 @@ class Change:
 
     scope: Scope
     kind: str
-    text: str  # Empty: only end the target.
+    text: str = field(repr=False)  # Empty: only end the target.
     spans: tuple[Span, ...]
     fair: Verdict = "unknown"  # Does `text` say what the user said?
-    target: Memory | None = None  # The memory that this closes.
+    # The memory that this closes. A new claim beside a corrected memory has no target, and nothing
+    # here can see that: the caller must look for the memory it contradicts.
+    target: Memory | None = None
     closes: Verdict = "unknown"  # Do the words really close the target?
     revives: Memory | None = None  # A closed memory that says the same as `text`.
 
@@ -87,7 +90,6 @@ class DomainPolicy:
 
     kinds: frozenset[str]
     evidence_kinds: frozenset[str]
-    prompts: Mapping[str, str]  # The job, and the id of its prompt. Never the text.
     visible: Callable[[Evidence, Scope], bool]  # May this evidence show at this place now?
     screen: Callable[[str], str | None]  # For each text that would be stored.
     refuse: Callable[[Change, Mapping[UUID, Evidence]], str | None]
@@ -178,7 +180,10 @@ def _time_refusal(change: Change, events: Mapping[UUID, Evidence]) -> str | None
 def _verdict_refusal(change: Change, events: Mapping[UUID, Evidence]) -> str | None:
     if change.target and change.closes != "yes":
         return "not_closing"
-    # The whole words of the user need no opinion of a model. A part does: a "not" can be cut off.
+    if change.text.strip() and change.fair == "no":
+        return "not_fair"
+    # Without an opinion, only the whole words of the user pass, such as a typed setting. A part
+    # does not: a "not" can be cut off. A domain can ask for a "yes" here too.
     whole = {_flat(events[span.event_id].words) for span in change.spans}
     if change.text.strip() and change.fair != "yes" and _flat(change.text) not in whole:
         return "not_fair"

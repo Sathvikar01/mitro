@@ -702,6 +702,21 @@
      "revives": null,
      "refused_by": "older_than_correction",
      "why": "The reader knew these words when they corrected the memory."
+    },
+    {
+     "kind": "semantic",
+     "claim": "Thinks that Teodor waters the tree out of habit.",
+     "container": "glass-orchard",
+     "proof": [
+      {
+       "event": "e3",
+       "quote": "waters it out of habit"
+      }
+     ],
+     "closes": null,
+     "revives": null,
+     "refused_by": "state",
+     "why": "The same old words must not come back beside the correction. Only a comparison of the final state finds it."
     }
    ]
   },

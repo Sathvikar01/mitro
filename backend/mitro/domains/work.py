@@ -13,7 +13,6 @@ from mitro.domains.contract import Change, DomainPolicy, Evidence, Scope
 KINDS = frozenset(("project", "decision", "opinion", "preference", "commitment", "fact"))
 # A question is no evidence here. A message of a colleague has another author, so it is not either.
 EVIDENCE_KINDS = frozenset(("note", "message", "setting"))
-PROMPTS = {"form": "work_form_v1", "fair": "work_fair_v1", "closes": "work_closes_v1"}
 
 # Well-known shapes only. A random word that is a password, without a label, is not found.
 _SECRET = re.compile(
@@ -21,7 +20,9 @@ _SECRET = re.compile(
     r"|\b(?:sk|pk|rk)[-_][\w-]{16,}|\bAKIA[A-Z0-9]{16}\b|\bgh[oprsu]_\w{20,}|\bxox[a-z]-[\w-]{10,}"
     r"|\beyJ[\w-]{10,}\.[\w-]{10,}\.[\w-]+"
     r"|\b\w+://[^\s:/@]+:[^\s/@]+@"
-    r"|(?i:\b(?:password|passphrase|pass ?code|api[ _-]?key|secret|token|pin)\b(?: is|:| ?=) ?\S+)"
+    r"|\bgithub_pat_\w{20,}"
+    r"|(?i:(?<![^\W_])(?:password|passphrase|pass ?code|pwd|api[ _-]?key|token|pin"
+    r"|secret(?:[ _-]access)?(?:[ _-]key)?)(?: is|\s*[:=])\s*\S+)"
 )
 # "Dana: send the draft". The contract has no field for the owner, so the sentence names them.
 _OWNER = re.compile(r"[^\W\d_][^:\n]{0,59}: \S")
@@ -43,7 +44,6 @@ def policy(
     return DomainPolicy(
         kinds=KINDS,
         evidence_kinds=EVIDENCE_KINDS,
-        prompts=PROMPTS,
         visible=visible,
         screen=_screen,
         refuse=_refuse,
@@ -59,6 +59,10 @@ def _refuse(change: Change, events: Mapping[UUID, Evidence]) -> str | None:
         return "other_kind"  # The opinion of the user does not end a decision of the team.
     if any(_SECRET.search(events[span.event_id].words) for span in change.spans):
         return "secret"  # The rest of such a note stays out too: a later quote could show it.
+    # The kind is a claim too: "Should we use X?" is no decision, although the words are exact.
+    typed = all(events[span.event_id].kind == "setting" for span in change.spans)
+    if change.text and change.fair != "yes" and not typed:
+        return "not_fair"
     if change.kind == "commitment" and change.text and not _OWNER.match(change.text):
         return "no_owner"
     return None

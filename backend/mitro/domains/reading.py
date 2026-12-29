@@ -9,11 +9,8 @@ from __future__ import annotations
 from collections.abc import Mapping
 from uuid import UUID
 
-from mitro.ai.prompts import DREAM_PROMPT, MEANING_CHECK_PROMPT, TAKE_BACK_PROMPT
-from mitro.domains.contract import Change, DomainPolicy, Evidence, Scope
+from mitro.domains.contract import Change, DomainPolicy, Evidence, Scope, Span
 from mitro.memory import gate
-
-PROMPTS = {"form": DREAM_PROMPT, "fair": MEANING_CHECK_PROMPT, "closes": TAKE_BACK_PROMPT}
 
 
 def policy(reach: Mapping[UUID, int], furthest: Mapping[UUID, int | None]) -> DomainPolicy:
@@ -33,7 +30,6 @@ def policy(reach: Mapping[UUID, int], furthest: Mapping[UUID, int | None]) -> Do
     return DomainPolicy(
         kinds=frozenset(gate.KINDS),
         evidence_kinds=gate.OWN_WORDS,
-        prompts=PROMPTS,
         visible=visible,
         screen=_screen,
         refuse=_refuse,
@@ -47,7 +43,7 @@ def _screen(text: str) -> str | None:
 def _refuse(change: Change, events: Mapping[UUID, Evidence]) -> str | None:
     sources = [events[span.event_id] for span in change.spans]
     for span, source in zip(change.spans, sources, strict=True):
-        if gate.is_order(gate.sentence_with(span.quote, source.words)):
+        if gate.is_order(_sentence(span, source.words)):
             return "instruction"  # The quote alone can hide that the sentence is an order.
     stated = any(source.kind in gate.STATEMENTS for source in sources)
     if not stated and (not change.text or change.kind == "preference"):
@@ -63,3 +59,11 @@ def _refuse(change: Change, events: Mapping[UUID, Evidence]) -> str | None:
     except gate.Rejected as problem:
         return problem.reason
     return None
+
+
+def _sentence(span: Span, words: str) -> str:
+    """`gate.sentence_with` takes the first copy of a quote, so earlier copies are changed first."""
+    other = "-" if span.quote[0] == "_" else "_"
+    while (first := words.find(span.quote)) < span.start:
+        words = f"{words[:first]}{other}{words[first + 1 :]}"
+    return gate.sentence_with(span.quote, words)

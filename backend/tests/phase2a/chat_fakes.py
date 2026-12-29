@@ -79,7 +79,7 @@ class Wire:
 
     def model(self, server: Server, **options: Any) -> SarvamChat | AnthropicChat:
         http = self.client("https://model.test", SecretStr(KEY), httpx.MockTransport(server))
-        options.setdefault("capabilities", Capabilities(self.structured, None, 2000))
+        options.setdefault("capabilities", Capabilities(self.structured, 2000))
         options.setdefault("limits", Limits(seconds=5))
         return self.adapter(http, "asked-model", **options)
 

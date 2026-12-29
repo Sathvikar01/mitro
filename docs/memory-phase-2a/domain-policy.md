@@ -60,10 +60,10 @@ Classes: **U** universal semantics in reading words. **P** domain policy. **A** 
 |---|---|---|
 | `Scope`, `Evidence`, `Span` | yes | `Evidence` gets `author` and `private`; without them two checks are not possible |
 | `Memory`, `Change` | new | The checks need the time, correction and closing of the target |
-| `DomainPolicy.kinds`, `.prompts`, `.screen`, `.visible` | yes | `visible` is a function on evidence, not SQL. See "Limits" |
+| `DomainPolicy.kinds`, `.screen`, `.visible` | yes | `visible` is a function on evidence, not SQL. See "Limits" |
 | `DomainPolicy.evidence_kinds`, `.refuse` | new | One set and one extra refusal |
 | `EvidenceSource`, `Visibility.sql`, `Budget` | dropped | No user and no test now |
-| `PromptRef` | an id | The hash belongs to the result manifest |
+| `prompts`, `PromptRef` | dropped | No check uses them. They return when an engine loads prompts |
 
 Checks in `contract.check`, in this order. Only `not_closing` and `not_fair` depend on a model.
 
@@ -76,7 +76,7 @@ Checks in `contract.check`, in this order. Only `not_closing` and `not_fair` dep
 | `bad_time` | `said_at` after `recorded_at` would win against every later correction. **Added by this phase** |
 | `not_the_user`, `quote_not_in_evidence` | The span is in words of the user. Context is never proof |
 | `stale_revision`, `older_than_correction`, `older_statement`, `already_closed` | Only newer words close a memory or bring one back |
-| `not_closing`, `not_fair` | Anything else than a clear "yes" of the model refuses. Exact and whole words of the user need no `fair` |
+| `not_closing`, `not_fair` | Only a clear "yes" closes. A "no" on the text always refuses. Without an opinion, only exact and whole words of the user pass; work allows that only for a typed setting |
 | `bad_kind`, `bad_event_kind`, then `screen`, then `refuse` | The domain. It is asked last, so it can only add |
 
 **Every** span must be newer than the target. Otherwise an old statement passes with the time of a new remark. The caller removes older
@@ -93,7 +93,7 @@ sees: Kannada and Hindi letters can have more than one. Do not normalise the wor
 2. `gate.check_words`: split length and first person (engine) from language and claims about the person (policy).
 3. `gate._PREFERS` and the rule at `gate.py:228-231` are not in `reading.py`. The contract also does not change a kind, as
    `gate.py:206-222` does. A wrong kind must be repaired before the check.
-4. `gate.sentence_with` finds the first copy of a quote. With spans it must use the offsets.
+4. `gate.sentence_with` finds the first copy of a quote. With spans it must use the offsets. `reading.py` works around it; production has the fault.
 5. The visibility rule: one SQL fragment for each domain, in place of the copies above.
 
 ## Limits
@@ -101,7 +101,9 @@ sees: Kannada and Hindi letters can have more than one. Do not normalise the wor
 - `visible` runs on rows that are already loaded. A filter after `limit` loses results, so a store needs the same rule in SQL. A
   conformance test must compare the two.
 - `reading.visible` hides an event without a known place. Production counts it as place 0 (`own_words.py:154`, `archive.py:47`).
+- A new memory without a target has no time check. Old words can come back **beside** a corrected memory. The caller must find the memory that
+  they contradict and give it as target. The scenario `correction` has this as a forbidden state.
 - `revives` works only when the caller finds the closed twin. The contract cannot see that one is missing.
 - The secret patterns of `work.py` find known shapes and labels. A password without a label passes. "The secret is patience" is refused.
 - The owner of a commitment and the end of a fact are not fields. Work puts the owner in the text and gets the end from the application.
-- The prompt ids of work have no files. No model has run in this domain, so this proves the shape of the contract, not its quality.
+- Work has no prompts. No model has run in this domain, so this proves the shape of the contract, not its quality.

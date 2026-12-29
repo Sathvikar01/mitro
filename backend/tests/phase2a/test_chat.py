@@ -8,7 +8,7 @@ import logging
 import time
 import traceback
 from decimal import Decimal
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
 import httpx
 import pytest
@@ -19,7 +19,7 @@ from mitro.ai.sarvam import CallLog, SarvamClient
 from mitro.config import Settings
 from mitro.providers import base
 from mitro.providers.base import Calls, Limits, ProviderError, Usage
-from mitro.providers.chat import Capabilities, ChatPrices, Message, Reply
+from mitro.providers.chat import Capabilities, ChatPrices, Message, Reply, cost_of
 
 SARVAM, ANTHROPIC = WIRES
 
@@ -440,3 +440,57 @@ def test_a_type_that_anthropic_cannot_take_is_not_sent(output: type[BaseModel]) 
     server = Server([ANTHROPIC.reply("{}")])
     assert fail(ANTHROPIC.model(server), output=output).code == "unsupported"
     assert server.requests == []
+
+
+class Choice(BaseModel):
+    one: Annotated[Red | Blue, Field(discriminator="name")]
+
+
+class Red(BaseModel):
+    name: Literal["red"]
+
+
+class Blue(BaseModel):
+    name: Literal["blue"]
+
+
+class Outer(BaseModel):
+    maybe: Red | None = None
+
+
+def test_anthropic_refuses_one_of_and_closes_an_optional_object() -> None:
+    server = Server([ANTHROPIC.reply("{}")])
+    assert fail(ANTHROPIC.model(server), output=Choice).code == "unsupported"
+    assert server.requests == []
+    ask(ANTHROPIC.model(server), output=Outer)
+    parts = server.body()["output_config"]["format"]["schema"]["properties"]["maybe"]["anyOf"]
+    assert [part.get("additionalProperties") for part in parts] == [False, None]
+
+
+def test_more_cached_than_input_has_no_cost() -> None:
+    prices = ChatPrices("INR", Decimal(1), Decimal(1), Decimal(1))
+    assert cost_of(prices, Usage(10, 11, 1)) is None
+    assert cost_of(prices, Usage(10, 10, 1)) is not None
+
+
+def test_text_that_cannot_be_sent_is_not_sent(wire: Wire) -> None:
+    server, calls = Server([]), Calls()
+    messages = [{"role": "user", "content": f"{SECRET} \ud800"}]
+    assert fail(wire.model(server), calls, messages=messages).code == "unsupported"
+    assert server.requests == [] and calls.attempts == []
+
+
+@pytest.mark.parametrize("bad", ["\x00", "\ud800"])
+def test_text_that_cannot_be_stored_is_no_reply(wire: Wire, bad: str) -> None:
+    # `content=` with ASCII escapes: the character arrives as a real provider could send it.
+    body = json.dumps(wire.reply(f"yes{bad}"))
+    assert fail(wire.model(Server([httpx.Response(200, content=body)]))).code == "bad_response"
+
+
+def test_a_nul_inside_of_structured_output_is_no_reply() -> None:
+    server = Server([ANTHROPIC.reply('{"first": {"minimum": 1, "note": "a\\u0000"}, "rest": []}')])
+    assert fail(ANTHROPIC.model(server), output=Items).code == "bad_response"
+
+
+def test_a_reply_does_not_show_its_text(wire: Wire) -> None:
+    assert SECRET not in repr(ask(wire.model(Server([wire.reply(SECRET)]))))

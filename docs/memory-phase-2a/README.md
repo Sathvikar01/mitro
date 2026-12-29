@@ -31,7 +31,7 @@ not import the new packages (`tests/phase2a/test_boundaries.py` proves it).
 |---|---|---|
 | D1 | Chat and embedding adapters were built in two ways | One way: the caller makes the client with `client(base_url, key)`; the adapter gets client, model or space, prices, limits. Sarvam's client and error rules are in one module |
 | D2 | One contract for chat and embeddings, or two? | Two. No embedding service of Anthropic exists, so one object for both would force a pair of providers |
-| D3 | Where does a verdict of a model become a decision? | Only in `Change.fair` and `Change.closes`. Anything but a complete, clear reply is `unknown`, and `unknown` refuses |
+| D3 | Where does a verdict of a model become a decision? | Only in `Change.fair` and `Change.closes`. Anything but a complete, clear reply is `unknown`. `unknown` never closes a memory. For a new memory it refuses too, except for the exact and whole words of the user; work allows that only for a typed setting |
 | D4 | Can a similarity close a memory? | No. `Change` has no field for a score. A threshold can only find candidates |
 | D5 | Capabilities | Data on the model object. An unsupported request fails before it is sent. No emulation, no fallback |
 | D6 | Cost | An amount with a currency, or `None` for unknown. Never added across currencies, never 0 for unknown |
@@ -42,7 +42,7 @@ not import the new packages (`tests/phase2a/test_boundaries.py` proves it).
 
 1. An adapter gives a complete result or a `ProviderError`. There is no partial result.
 2. The caller maps an error, a cut reply, a refusal or an unclear reply to `unknown`.
-3. `contract.check` refuses `unknown`. It uses no model and no network.
+3. `contract.check` closes nothing on `unknown`, and stores no sentence of a model (D3). It uses no model and no network.
 4. The policy of a domain is asked last, so it can add a refusal and cannot remove one.
 
 `test_boundaries.py` runs this chain for both chat adapters with 8 kinds of failure, and for both embedders. Step 2 is a function in the

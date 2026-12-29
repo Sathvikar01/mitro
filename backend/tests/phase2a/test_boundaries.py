@@ -12,13 +12,13 @@ from uuid import UUID
 
 import httpx
 import pytest
+from chat_fakes import WIRES, Server, Wire
 from pydantic import BaseModel, SecretStr
 
 import mitro
 from mitro.domains import contract, reading, work
 from mitro.providers import base, chat, embedding, sarvam, sarvam_embedding, voyage_embedding
 from mitro.providers.base import Calls, Limits, ProviderError
-from tests.phase2a.chat_fakes import WIRES, Server, Wire
 
 ROOT = Path(mitro.__file__).parent
 NEUTRAL = (base, chat, embedding, contract)
@@ -54,7 +54,8 @@ def test_the_safety_checks_need_no_model() -> None:
     assert imports(Path(contract.__file__)) <= {
         "__future__", "__future__.annotations", "collections.abc", "collections.abc.Callable",
         "collections.abc.Iterable", "collections.abc.Mapping", "dataclasses",
-        "dataclasses.dataclass", "datetime", "datetime.datetime", "typing", "typing.Literal",
+        "dataclasses.dataclass", "dataclasses.field",
+        "datetime", "datetime.datetime", "typing", "typing.Literal",
         "uuid", "uuid.UUID",
     }  # fmt: skip
 
@@ -99,6 +100,7 @@ def refusal(closes: contract.Verdict) -> str | None:
         "opinion",
         words,
         (contract.Span(NEW_EVENT, 0, len(words), words),),
+        fair="yes",
         target=target,
         closes=closes,
     )

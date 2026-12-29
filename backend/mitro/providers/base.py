@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import time
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
@@ -112,6 +113,8 @@ class HttpProvider:
         *,
         prompt_id: str | None = None,
     ) -> tuple[dict[str, Any], Attempt]:
+        if not _can_send(body):
+            raise ProviderError(self.name, operation, "unsupported")
         for number in range(1, self.limits.attempts + 1):
             left = calls.seconds_left()
             if left < MIN_SECONDS:
@@ -139,7 +142,7 @@ class HttpProvider:
                 code = "timeout"
             except httpx.HTTPError:
                 code = "network"
-            except ValueError:
+            except (ValueError, RecursionError):  # A very deep reply is not a ValueError.
                 code = "bad_response"
             except asyncio.CancelledError:
                 attempt.status = "cancelled"
@@ -151,6 +154,7 @@ class HttpProvider:
             delay = _delay(response, self.limits.max_delay)
             if (
                 code not in _RETRYABLE
+                or delay is None
                 or number == self.limits.attempts
                 or calls.seconds_left() < delay + MIN_SECONDS
             ):
@@ -161,7 +165,7 @@ class HttpProvider:
     def _code(self, response: httpx.Response) -> ErrorCode:
         try:
             body = response.json()
-        except ValueError:
+        except (ValueError, RecursionError):
             body = None
         status = response.status_code
         if own := self.classify(status, body):
@@ -187,9 +191,24 @@ def tokens(value: Any) -> int | None:
     return value if good else None
 
 
-def _delay(response: httpx.Response | None, most: float) -> float:
+def _can_send(body: Mapping[str, Any]) -> bool:
+    """False for half of a character pair, which has no UTF-8 form. No try is recorded for it."""
     try:
-        wait = float(response.headers.get("retry-after", "")) if response is not None else 0.4
+        json.dumps(body, ensure_ascii=False, allow_nan=False).encode()
+    except (ValueError, RecursionError):
+        return False
+    return True
+
+
+def _delay(response: httpx.Response | None, most: float) -> float | None:
+    """None: the provider asks for more time than we have. An earlier try would only be refused."""
+    asked = response.headers.get("retry-after") if response is not None else None
+    if asked is None:
+        return min(0.4 if response is None else 0.8, most)
+    try:
+        wait = float(asked)
     except ValueError:
-        wait = 0.8
-    return min(max(wait, 0.2), most) if wait == wait else 0.8
+        return min(0.8, most)
+    if wait != wait:
+        return min(0.8, most)
+    return max(wait, 0.2) if wait <= most else None

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from contextlib import suppress
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from decimal import Decimal
 from typing import Any, Literal, Protocol, TypedDict
 
@@ -30,7 +30,6 @@ class Capabilities:
     """Facts about one model, from configuration. None: not known, so nothing is checked."""
 
     structured_output: bool = False  # The provider itself holds the reply to a schema.
-    context_tokens: int | None = None  # For information. Only the provider can count tokens.
     max_output_tokens: int | None = None
 
 
@@ -46,9 +45,11 @@ class ChatPrices:
 
 @dataclass(frozen=True, slots=True)
 class Reply[T: BaseModel]:
-    text: str  # Empty only when the reply was cut or refused.
+    # Not in the repr: a reply can repeat private words.
+    text: str = field(repr=False)  # Empty only when the reply was cut or refused.
     finish: Finish
-    data: T | None  # Set exactly when a schema was asked for and the reply is complete.
+    # Set exactly when a schema was asked for and the reply is complete.
+    data: T | None = field(repr=False)
     model: str | None  # As the provider reports it. It can differ from the requested name.
     usage: Usage
     cost: Cost | None  # None: unknown. Never read it as free.
@@ -104,6 +105,8 @@ def finished[T: BaseModel](
     """For an adapter, after it set the usage and cost of the attempt: check and wrap the reply."""
     if not text.strip() and finish not in ("cut", "refused"):
         raise malformed(attempt.provider, attempt)
+    if not _can_store(text) or (output is not None and "\\u0000" in text):
+        raise malformed(attempt.provider, attempt)
     data: T | None = None
     if output is not None and finish == "complete":
         # The error of pydantic quotes the reply, so ours starts outside of this block.
@@ -113,6 +116,11 @@ def finished[T: BaseModel](
             raise malformed(attempt.provider, attempt)
     name = model if isinstance(model, str) and model else None
     return Reply(text, finish, data, name, attempt.usage, attempt.cost)
+
+
+def _can_store(text: str) -> bool:
+    """False for a NUL, which PostgreSQL refuses, and for half of a character pair."""
+    return "\x00" not in text and not any("\ud800" <= c <= "\udfff" for c in text)
 
 
 def cost_of(prices: ChatPrices | None, usage: Usage) -> Cost | None:
