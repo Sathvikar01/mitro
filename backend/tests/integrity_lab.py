@@ -321,6 +321,9 @@ select count(*)::int as cited, count(*) filter (where e.event_id is null
   or e.reader_id <> c.reader_id or e.without_memory)::int as bad
 from cited c left join reader_events e on e.event_id = c.event_id
 """
+_DECIDED = """
+select action, reason from memory_proposals where reader_id = %s order by created_at
+"""
 _READ = """
 select c.event_id::text, c.run_id::text, (select count(*)::int from memory_proposals p
   where p.run_id = c.run_id and p.outcome = 'rejected') as refused
@@ -413,6 +416,7 @@ def score(sql: Sql, reader_id: Any, history: History, played: Mapping[str, Any])
         "refused_with_record": refused,
         "outcomes": list(played["outcomes"]),
         "shown": [[row["status"], row["text"]] for row in rows],
+        "decided": [[p["action"], p["reason"]] for p in sql(_DECIDED, reader_id)],
     }
 
 
