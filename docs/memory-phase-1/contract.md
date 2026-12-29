@@ -50,6 +50,8 @@ After the merge the primary agent adds quote positions, the state of each candid
 | R17 | An event is tried 3 times at most when its words can cause the failure. A failure of the service counts no try. An exhausted event stays on record and never looks read |
 | R18 | A retry reads the events again from the database, so deleted and private words cannot return with it |
 | R19 | Only a statement that is itself about the target closes it (`Draft.closing`), and only its time counts for R3. A question, or another remark in the same proposal, gives no time and no authority. When the reader's words name something else, a shared word that only the model wrote does not count |
+| R20 | A model's sentence can stand for the reader's words only when these are in another script or language, or name nothing ("It is a threat") |
+| R21 | The checkpoint of each choice of the answer language names the memory of the last choice. So a deletion gives an older choice back, and "Forget", "Stop" and a correction end them all |
 
 ## Quality
 

@@ -693,7 +693,10 @@ async def _commit(
     outcomes += written
     accepted = sum(outcome == "accepted" for _, outcome, _, _ in outcomes)
     if batch.languages:
-        accepted += await _remember_language(conn, reader_id, batch.languages[-1])
+        chosen, new = await _remember_language(conn, reader_id, batch.languages)
+        accepted += new
+        if chosen:
+            supplied |= {str(e.event_id): [str(chosen)] for e in batch.languages}
 
     await _record(conn, reader_id, batch, outcomes)
     if waiting:
@@ -890,20 +893,17 @@ async def _check_names(conn: Connection, reader_id: UUID, batch: Batch, draft: D
         raise Rejected("unread_name")
 
 
-async def _remember_language(conn: Connection, reader_id: UUID, choice: Evidence) -> int:
-    """The language switch is a fact and needs no model. The last choice replaces the older one."""
+async def _remember_language(
+    conn: Connection, reader_id: UUID, choices: list[Evidence]
+) -> tuple[UUID | None, bool]:
+    """The language switch is a fact and needs no model. The last choice replaces the older one.
+
+    Return the memory that holds the last choice, and whether it is new. The checkpoint of each
+    choice names it. So an older choice is read again when the evidence of the last one is deleted,
+    and is not when the reader forgets, stops or corrects the memory.
+    """
+    choice = choices[-1]
     text = LANGUAGE_MEMORY.get(choice.words)
-    newer = await conn.execute(
-        # A choice in a session is read when the session ends, so a newer one can be read before.
-        # When the newer one is deleted, the database gives this one back to be read again.
-        "select 1 from reader_events e join reader_events n on n.reader_id = e.reader_id"
-        " and n.event_type = 'PREFERENCE_STATED' and n.created_at > e.created_at"
-        " and n.payload ->> 'preference' = 'answer_language' and not n.without_memory"
-        " where e.reader_id = %s and e.event_id = %s limit 1",
-        (reader_id, choice.event_id),
-    )
-    if await newer.fetchone():
-        return 0
     current = await (
         await conn.execute(
             "select id, text from memories where reader_id = %s and status = 'active'"
@@ -911,9 +911,19 @@ async def _remember_language(conn: Connection, reader_id: UUID, choice: Evidence
             (reader_id, list(LANGUAGE_MEMORY.values())),
         )
     ).fetchone()
-    if text is None or (current and current["text"] == text):
-        return 0
-    await writer.add(
+    known = current["id"] if current else None
+    newer = await conn.execute(
+        # A choice in a session is read when the session ends, so a newer one can be read before.
+        "select 1 from reader_events e join reader_events n on n.reader_id = e.reader_id"
+        " and n.event_type = 'PREFERENCE_STATED' and n.created_at > e.created_at"
+        " and n.payload ->> 'preference' = 'answer_language'"
+        " join memory_checkpoints c on c.event_id = n.event_id"
+        " where e.reader_id = %s and e.event_id = %s and not n.without_memory limit 1",
+        (reader_id, choice.event_id),
+    )
+    if await newer.fetchone() or text is None or (current and current["text"] == text):
+        return known, False
+    made = await writer.add(
         conn,
         reader_id,
         kind="preference",
@@ -921,7 +931,7 @@ async def _remember_language(conn: Connection, reader_id: UUID, choice: Evidence
         event_ids=[choice.event_id],
         book_id=None,
         vector=None,
-        supersedes=current["id"] if current else None,
+        supersedes=known,
         closing=(choice,),
     )
-    return 1
+    return made, True

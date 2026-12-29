@@ -313,6 +313,7 @@ def _with_closing(
         event
         for event, quote in proven
         if event.event_type in STATEMENTS
+        and event in draft.evidence
         and is_about(draft.target, [(event, quote)], draft.text, memories)
     )
     return replace(draft, closing=closing, related=bool(closing))
@@ -406,7 +407,8 @@ def is_about(
     own, about = topic(said, wish=wish, typed=typed), topic(target.text, wish=wish)
     if _share(own, about):
         return True
-    written, other_script = topic(text, wish=wish), bool(own) and not _same_script(own, about)
+    written = topic(text, wish=wish)
+    other_script = bool(own) and (not _same_script(own, about) or bool(_ROMANISED.search(said)))
     if target.stated:
         # The reader wrote or corrected the target, so their own words must name the thing. Only
         # when they use another script does the English sentence stand for them.
@@ -417,13 +419,13 @@ def is_about(
         return other_script
     # "It is a threat" names nothing, so the sentence of the model stands for it. Words that name
     # something else count alone: the model must not put the lamp into a sentence about the street.
+    nameless = not any(topic(name) for name in _DEFINITE.findall(said))
     if _share(written, about):
-        return other_script or not own or bool(_POINTS_BACK.match(said))
+        return other_script or not own or (nameless and bool(_POINTS_BACK.match(said)))
     # "It is a threat after all" does not name what it is about. The choice of the model stands when
-    # the reader says that a view changed and no other memory is a better fit. With "I was wrong
-    # about the street" and no memory about the street, this can still close a wrong one.
+    # the reader says that a view changed and no other memory is a better fit.
     changed = TAKES_BACK.search(nfc(said)) or _AFTER_ALL.search(said)
-    return bool(changed and re.match(r"now\b", text, re.IGNORECASE)) and not any(
+    return bool(nameless and changed and re.match(r"now\b", text, re.IGNORECASE)) and not any(
         _share(own | written, topic(m.text))
         for m in memories.values()
         if m.id != target.id and m.kind != "preference" and m.status == "active"
@@ -486,6 +488,18 @@ def _in_context(quote: str, words: str) -> str:
 
 
 _WORD = r"[a-z\u00df-\u024f]{3,}|[\u0900-\u0963\u0966-\u0dff]{3,}"
+# "The street", "this street", "my street": the words name a thing of their own.
+_DEFINITE = re.compile(
+    r"\b(?:the|this|that|these|those|my|his|her|its|our|your|their|about|of)(?=\s+([a-z\u00df-\u024f]+))",
+    re.IGNORECASE,
+)
+# Hindi, Kannada and Tamil in Latin letters. English words cannot be compared with them.
+_ROMANISED = re.compile(
+    r"\b(?:hai|hain|mujhe|mujhko|nahi|nahin|lagta|lagti|lagte|raha|rahi|kyunki|lekin|bahut|wala|wali"
+    r"|nanage|nanna|nanu|naanu|illa|alla|tumba|beku|beda|enakku|ennakku|enaku|illai|irukku|romba"
+    r"|ennoda|venum|vendam)\b",
+    re.IGNORECASE,
+)
 _AFTER_ALL = re.compile(r"\bafter all\b", re.IGNORECASE)
 _POINTS_BACK = re.compile(
     r"\W*(?:(?:now|and|but|so|no|yes)\W+)?(?:it|this|that|these|those|he|she|they)\b", re.IGNORECASE

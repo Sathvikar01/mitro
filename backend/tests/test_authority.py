@@ -18,6 +18,7 @@ from tests.test_memory import (
     catch_up,
     correct,
     memories,
+    prefer,
     read_session,
     say,
     texts,
@@ -60,15 +61,71 @@ def test_a_newer_remark_lends_no_time_to_older_words(
     assert texts(reader) == [KEPT]
 
 
+@pytest.mark.parametrize(
+    ("words", "made_up"),
+    [
+        (QUIET, "Finds the street near the lamp too quiet."),
+        ("This street is too quiet for me.", "Finds the street near the lamp too quiet."),
+        ("It is too quiet on the street.", "Finds the street near the lamp too quiet."),
+        ("I was wrong about the street. It is too quiet after all.", "Now finds it too quiet."),
+    ],
+)
 def test_the_model_cannot_name_the_memory_for_the_reader(
+    reader: Reader, sarvam: FakeSarvam, book: str, words: str, made_up: str
+) -> None:
+    sarvam.chat = [block()]
+    read_session(reader, book, PROMISE)
+    sarvam.chat = [update(made_up, words)]
+    read_session(reader, book, words)
+    assert set(texts(reader)) == {KEPT, made_up}
+
+
+@pytest.mark.parametrize(
+    "words", ["Ab diya mujhe khatra lagta hai.", "It is a threat to me now.", "ದೀಪ ನನಗೆ ಬೆದರಿಕೆ."]
+)
+def test_the_sentence_of_the_model_counts_when_the_words_cannot_be_compared(
+    reader: Reader, sarvam: FakeSarvam, book: str, words: str
+) -> None:
+    sarvam.chat = [block()]
+    read_session(reader, book, PROMISE)
+    sarvam.chat = [update(SEES_THREAT, words)]
+    read_session(reader, book, words)
+    assert texts(reader) == [SEES_THREAT]
+
+
+def test_a_remark_in_the_evidence_does_not_make_a_memory_newer(
     reader: Reader, sarvam: FakeSarvam, book: str
 ) -> None:
     sarvam.chat = [block()]
     read_session(reader, book, PROMISE)
-    made_up = "Finds the street near the lamp too quiet."
-    sarvam.chat = [update(made_up, QUIET)]
-    read_session(reader, book, QUIET)
-    assert set(texts(reader)) == {KEPT, made_up}
+    say(reader, THREAT, None, book)
+    session = reader.open(book)
+    again = "The lamp is a promise again."
+    say(reader, again, session, book)
+    say(reader, QUIET, None, book)
+    sarvam.chat = [with_quote(update(SEES_THREAT, "The lamp is a threat"), QUIET)]
+    catch_up(reader)
+    assert texts(reader) == [SEES_THREAT]
+    sarvam.chat = [update("Now sees the lamp as a promise.", again)]
+    reader.ok("POST", f"/sessions/{session}/end")
+    assert texts(reader) == ["Now sees the lamp as a promise."]
+
+
+def test_a_wish_closes_only_with_its_own_words(reader: Reader, sarvam: FakeSarvam) -> None:
+    short, examples, long = (
+        "Please keep your answers short.",
+        "Please include examples.",
+        "Please keep your answers long.",
+    )
+    prefer(reader, short)
+    sarvam.chat = ["NONE"]
+    catch_up(reader)
+    prefer(reader, examples)
+    prefer(reader, long)
+    reply = block(examples, action="UPDATE M1", kind="preference", quote=examples)
+    sarvam.chat = [with_quote(reply, long)]
+    catch_up(reader)
+    assert {short, examples} <= set(texts(reader, None))
 
 
 def test_a_reply_that_ends_twice_loses_no_proposal(
@@ -141,21 +198,39 @@ def test_an_older_language_of_an_open_session_comes_back_too(reader: Reader, boo
     assert texts(reader, None) == [HINDI]
 
 
-@pytest.mark.parametrize("ended", ["corrected", "stopped"])
-def test_no_language_comes_back_when_the_reader_ended_the_last_one(
-    reader: Reader, ended: str
-) -> None:
+def test_the_same_language_twice_survives_one_deletion(reader: Reader) -> None:
+    first = language(reader, "hi")
+    catch_up(reader)
     language(reader, "hi")
-    second = language(reader, "kn")
+    catch_up(reader)
+    reader.ok("DELETE", f"/events/{first}")
+    catch_up(reader)
+    assert texts(reader, None) == [HINDI]
+
+
+@pytest.mark.parametrize("apart", [False, True])
+@pytest.mark.parametrize("ended", ["corrected", "stopped", "forgotten"])
+@pytest.mark.parametrize("choices", [("hi", "kn"), ("hi", "hi"), ("hi", "kn", "hi")])
+def test_no_language_comes_back_when_the_reader_ended_the_last_one(
+    reader: Reader, ended: str, choices: tuple[str, ...], apart: bool
+) -> None:
+    events = []
+    for value in choices:
+        events.append(language(reader, value))
+        if apart:
+            catch_up(reader)
     catch_up(reader)
     (memory,) = memories(reader)
     if ended == "corrected":
         assert correct(reader, memory["id"], "Please answer in Tamil.").is_success
-    else:
+    elif ended == "stopped":
         assert reader.request("POST", f"/memories/{memory['id']}/retraction").is_success
-    reader.ok("DELETE", f"/events/{second}")
-    catch_up(reader)
-    assert HINDI not in texts(reader)
+    else:
+        assert reader.request("DELETE", f"/memories/{memory['id']}").is_success
+    for event in reversed(events[1:]):
+        reader.ok("DELETE", f"/events/{event}")
+        catch_up(reader)
+        assert not {HINDI, KANNADA} & set(texts(reader))
 
 
 def test_a_private_language_choice_hides_no_other_choice(

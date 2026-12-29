@@ -42,9 +42,13 @@ _STATED = """(m.kind = 'preference' or m.typed or exists (select 1 from reader_e
   where e.event_id = any(m.event_ids) and e.event_type = 'MEMORY_CORRECTED')) as stated,
   (select max(e.created_at) from reader_events e
   where e.event_id = any(m.event_ids) and e.event_type = 'MEMORY_CORRECTED') as corrected_at,
-  (select max(e.created_at) from reader_events e where e.reader_id = m.reader_id
-    and (e.event_id = any(m.event_ids) or exists (select 1 from memory_support s
-      where s.memory_id = m.id and s.event_id = e.event_id))) as said_at,
+  greatest((select max(e.created_at) from memory_support s join reader_events e
+      on e.event_id = s.event_id where s.memory_id = m.id),
+    -- Another remark can stand in the evidence. The words that closed the older version count.
+    coalesce((select p.closed_said_at from memories p
+        where p.id = m.supersedes_id and p.closed_by = 'run'),
+      (select max(e.created_at) from reader_events e where e.reader_id = m.reader_id
+        and e.event_id = any(m.event_ids)))) as said_at,
   m.closed_by, m.closed_said_at"""
 
 
