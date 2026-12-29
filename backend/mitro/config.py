@@ -42,6 +42,10 @@ class Settings(BaseSettings):
     # On: when a reader comes back, a paid call compares the memories of earlier sessions. It only
     # writes suggestions, and no page shows them yet.
     memory_review_enabled: bool = False
+    # A separate model question before a run closes a memory: does the new statement really replace
+    # it? Off until a live measurement shows that it refuses no true change. The rules in code hold
+    # in both cases.
+    memory_relation_check_enabled: bool = False
 
     app_url: str = "https://mitro-reads.vercel.app"
     # Work without a signed-in reader. Each part stays off while its secret is empty.

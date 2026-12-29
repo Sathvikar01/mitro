@@ -66,6 +66,10 @@ def pair(new_reader: Callable[[], Reader], sarvam: Any) -> dict[str, Any]:
     two = {"one": pages[0], "two": pages[1]}
     link = owner.ok("POST", "/memory-links", json={**two, "relation": "same"})["id"]
     owner.ok("PUT", "/memory-links/hidden", json={"one": pages[0], "two": pages[2]})
+    said = {"event_type": "REFLECTION_RECORDED", "text": "The gate is open."}
+    owner.ok("POST", "/statements", json={"statement": said, "idempotency_key": uuid.uuid4().hex})
+    sarvam.chat = ["what?", "what?"]  # The statement waits after a reply that cannot be read.
+    owner.ok("POST", "/memories/consolidation")
     return {
         "owner": owner,
         "stranger": stranger,
@@ -166,6 +170,8 @@ TABLES = {
     "memories": "reader_id",
     "memory_notes": "reader_id",
     "memory_support": "reader_id",
+    "memory_spans": "reader_id",
+    "memory_waiting": "reader_id",
     "memory_pins": "reader_id",
     "memory_links": "reader_id",
     "memory_link_hides": "reader_id",

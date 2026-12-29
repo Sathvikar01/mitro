@@ -8,6 +8,8 @@ What the app keeps about a reader, who can see it, and what a deletion does.
 | --- | --- | --- |
 | Events | Questions, highlights, notes, reflections, wishes, corrections, times | The reader |
 | Memories | Short sentences made from these events, with the ids of the events | The reader |
+| `memory_spans` | The exact words of the reader behind a memory, and their place in the event. They go with the event or the memory | The app |
+| `memory_waiting` | The id of an event that Mitro could not read yet, how often it tried, and the reason as a code. No text | The app |
 | Briefings, plans, links between books | The words, the passages they come from, and the audio of the briefing | The reader |
 | The story so far | A short text for each chapter that the reader read and asked about, with the passages it comes from. No word about the reader | The reader |
 | Companion settings | Time zone, time of the message, minutes a day, permission for messages, the end of a pause | The reader |
@@ -51,7 +53,7 @@ Telegram is off until the owner sets a bot token, and off for each reader until 
 | Stop using | The memory stays on the page under "Set aside". Old events cannot bring it back. A suggestion about it does not count while it is set aside |
 | Save a copy | A zip file goes to the reader's own device. Mitro keeps no copy of it. A page that the reader deletes later stays in files that they saved before |
 | Delete | The memory, the version that Mitro put in its place a moment before, its earlier versions, the corrections with their words, the notes in earlier answers that used it, and each suggestion about it are deleted |
-| Delete the evidence in History | Each memory that depends on this event is deleted too, and each suggestion that read its words |
+| Delete the evidence in History | Each memory that depends on this event is deleted too, and each suggestion that read its words. An older view that only these words closed is in use again. The other words behind a deleted memory are read again, so a memory from them alone can come back |
 | Delete a memory with a removed connection | The note of the connection is deleted. The decision to remove it stays, without words of the reader |
 | Delete the history | Each memory that depends on it is deleted too. So are the suggestions, the story so far, the book of the chat, and what the sent messages were about |
 | Delete the account (by the team) | Every row is deleted |
@@ -62,8 +64,8 @@ from them. To remove these words too, delete them in History.
 
 To delete an old version under "Set aside" does not touch a newer one that is in use.
 
-A closed claim can become active again in one case: the reader says it again in new words after the
-memory was closed.
+A claim that the reader closed can become active again in one case: the reader says it again in new
+words after that. A claim that Mitro closed also comes back when the words that closed it are deleted.
 
 A text of an earlier **answer** is not changed by a deletion. An answer can contain a wish only as its
 form ("short"), and the check stops an answer that repeats a memory outside a note.

@@ -25,7 +25,9 @@ from conftest import (
 )
 from test_companion import brief, send
 
+from mitro.ai.retrieval import Passage
 from mitro.ai.sarvam import CallLog
+from mitro.ai.validation import InvalidAnswer
 from mitro.companion import recap
 from mitro.companion.replies import choose_way
 from mitro.config import Settings
@@ -55,6 +57,14 @@ def ask(reader: Reader, book: str | None = None) -> Any:
 
 def chats(sarvam: FakeSarvam) -> int:
     return len(sarvam.prompts)
+
+
+def test_a_long_text_is_refused_with_its_number_of_sentences() -> None:
+    passage = Passage(uuid.uuid4(), 1, "Meera carried a brass lamp to the river.", "text", "One")
+    with pytest.raises(InvalidAnswer, match="SUMMARY has 6 sentences"):
+        recap.check_recap(told("Meera carried a lamp. " * 6), [passage], "en")
+    text, _, _ = recap.check_recap(told("Meera carried a lamp. " * 3), [passage], "en")
+    assert text.count(".") == 3
 
 
 def test_each_read_chapter_is_told_once_and_nothing_after_the_place(
