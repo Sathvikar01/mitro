@@ -149,9 +149,12 @@ def parse(raw: str) -> list[Proposal]:
     blocks: list[dict[str, str]] = []
     quotes: list[list[tuple[str, str]]] = []
     field: str | None = None
+    ended: int | None = None  # How many blocks stand before the first END.
     for line in raw.strip().splitlines():
         if re.fullmatch(r"\W*END\W*", line):
-            field = None  # The model sometimes ends each block. What follows can be one more.
+            # The model sometimes ends each block. What follows can be one more, but a bare ACTION
+            # after the end is only a stump.
+            field, ended = None, len(blocks) if ended is None else ended
             continue
         if match := _FIELD.match(line):
             field = match[1]
@@ -180,8 +183,9 @@ def parse(raw: str) -> list[Proposal]:
         raise BadLayout("The reply did not follow the required layout.")
     return [
         _proposal(block, own)
-        for block, own in zip(blocks, quotes, strict=True)
+        for i, (block, own) in enumerate(zip(blocks, quotes, strict=True))
         if block["ACTION"].strip(" .*").upper() != "NONE"
+        and (ended is None or i < ended or own or "MEMORY" in block)
     ]
 
 
