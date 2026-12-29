@@ -105,6 +105,7 @@ idea in other places, or null). They are computed at each request ([living memor
 | `GET /memories?part=&book_id=&q=&kind=&in_use=&before=&limit=` | One page of the memories, newest first, with status, book, versions and the events that prove them: at most 100. `part` is `pages` (the journal), `wishes` or `closed`. Each word of `q` stands in the memory, in the reader's words behind it, or in the words of the book. For the next page, `before` is `<updated_at>_<id>` of the last memory. `corrected` says that the reader wrote the version after it |
 | `GET /memories/{id}` | One memory, for a link. 404 when it was deleted |
 | `GET /memories/books` | The books with an active memory: `id`, `title`, `author`, `edition_label`, `created_at` |
+| `POST /memories` | Keep the reader's own words as a memory: `event_id` of a reflection, or `highlight_id` of a note. No model runs. The same words again give the same memory |
 | `POST /memories/consolidation` | Read finished sessions that are not read yet. A second call changes nothing. After the reply, a [look back](architecture.md#looking-back-at-earlier-sessions) can start |
 | `POST /memories/{id}/correction` | Replace a memory with the reader's version: `text`, `idempotency_key` |
 | `POST /memories/{id}/retraction` | Stop using a memory. It cannot come back from old events |

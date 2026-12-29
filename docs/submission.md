@@ -19,7 +19,7 @@ Read on 2026-12-25 from https://www.sarvam.ai/year-end-hackathon and its registr
 ## Decisions for the owner
 
 1. Read #rules on Discord. Confirm the track, the form and the time.
-2. The repository is public since 2026-12-26: https://github.com/Sathvikar01/mitro. A scan of all
+2. The repository is public since 2026-12-26: https://github.com/anantamlab/mitro. A scan of all
    branches, pull requests and CI logs found no key. The old Supabase keys must still be replaced
    ([key rotation](key-rotation.md)).
 3. Record a video with [the walkthrough](demo.md).
@@ -44,7 +44,7 @@ Read on 2026-12-25 from https://www.sarvam.ai/year-end-hackathon and its registr
 
 | Product | Use |
 | --- | --- |
-| `sarvam-105b-conversations` | Answers with citations, briefings, memory proposals, links between books |
+| `sarvam-105b-conversations` | Answers with citations, meanings of words, briefings, memory proposals, links between books |
 | `saaras:v4` | Voice questions and voice replies |
 | `bulbul:v4-flash` | Spoken answers and the daily briefing |
 | `mayura:v1` | Turns a question in an Indian language into an English search |

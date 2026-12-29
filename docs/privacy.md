@@ -12,15 +12,19 @@ What the app keeps about a reader, who can see it, and what a deletion does.
 | `memory_waiting` | The id of an event that Mitro could not read yet, how often it tried, and the reason as a code. No text | The app |
 | Briefings, plans, links between books | The words, the passages they come from, and the audio of the briefing | The reader |
 | The story so far | A short text for each chapter that the reader read and asked about, with the passages it comes from. No word about the reader | The reader |
-| Companion settings | Time zone, time of the message, minutes a day, permission for messages, the end of a pause, and if Mitro may read while the reader is away | The reader |
+| Companion settings | Time zone, time of the message, minutes a day, books for the year, permission for messages, the end of a pause, and if Mitro may read while the reader is away | The reader |
 | Telegram link | The number of the chat, and the book that the reader chose for it. Mitro uses it only after the reader confirms | The app |
 | `deliveries` | Day, state, time and kind of each message, and the id of the book or highlight that it was about. No text | The app |
 | `memory_runs`, `memory_proposals` | Counts, times and reason codes. No text of the reader | The reader |
 | `memory_reviews` | Which memories a look back has read, for each book and across books: ids, counts, times, codes. No text of the reader | The reader |
 | `dream_turns` | When the schedule last read the words of a reader. No text | The app |
 | `memory_suggestions` | A short sentence of the model about two or more memories, with the ids of the memories and the events. It can repeat the reader's words. No page shows it yet | The reader |
+| `server_errors` | The pattern of a route, the class of the error and the time, for 14 days. Nothing about the reader | The team |
 | `model_calls` | Service, tokens, time, cost. No text of the reader | The reader |
 | Server logs | Codes and ids. No question, note or memory | The team |
+
+The streak, the goals and the milestones have no table. The app counts them from the reading times each time.
+For the meaning of a word, Sarvam receives the word and its passage. Mitro does not keep the word.
 
 Row level security applies to each table. The team can use a history only when the reader agrees in Settings.
 Recordings are not stored.
