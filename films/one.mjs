@@ -651,7 +651,7 @@ const close = (x, t) => {
     if (full > 0) at(x, full, () => logo(x, LOGO.x, LOGO.y, LOGO.h, C.teal, "#f7f8f5", 0.72 + 0.28 * seg(t, 69.9, 71.0, E.spring)));
   }
   rise(x, "Mitro", W / 2, 600, { t: t - 70.35, font: "DisplayM", size: 150, align: "center" });
-  rise(x, "Read in English. Ask in Kannada, Hindi or English.", W / 2, 706, { t: t - 70.95, size: 58, step: 0.07, align: "center" });
+  rise(x, "Read in English. Ask in English or ten Indian languages.", W / 2, 706, { t: t - 70.95, size: 58, step: 0.07, align: "center" });
   const pill = seg(t, 71.9, 72.5, E.back);
   if (pill > 0) move(x, W / 2, 824, pill, 0, () => {
     const w = width("mitro-reads.vercel.app", "UiM", 38) + 96;

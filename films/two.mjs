@@ -556,7 +556,7 @@ const end = (x, t) => {
   for (const side of [-1, 1]) thread(x, morph(straight(W / 2 - w / 2, 842, W / 2 + w / 2, 842), leafLine(side), p, { lag: 0.6, swell: 60 }), { color: mix(AQUA, C.teal, dawn), w: 7, alpha: 1 - full });
   if (full > 0) at(x, full, () => logo(x, LOGO.x, LOGO.y, LOGO.h, C.teal, "#f7f8f5", 0.72 + 0.28 * seg(s, 1.6, 2.7, E.spring)));
   rise(x, "Mitro", W / 2, 600, { t: s - 1.9, font: "DisplayM", size: 150, align: "center" });
-  rise(x, "Read in English. Ask in Kannada, Hindi or English.", W / 2, 706, { t: s - 2.3, size: 58, step: 0.06, align: "center" });
+  rise(x, "Read in English. Ask in English or ten Indian languages.", W / 2, 706, { t: s - 2.3, size: 58, step: 0.06, align: "center" });
   const pill = seg(s, 3.0, 3.6, E.back);
   if (pill > 0) move(x, W / 2, 824, pill, 0, () => {
     const pw = width("mitro-reads.vercel.app", "UiM", 38) + 96;
