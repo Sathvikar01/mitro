@@ -1,0 +1,2239 @@
+{
+ "schema_version": 1,
+ "domain": "work",
+ "status": "development",
+ "warning": "Synthetic development data, written by a model for phase 2A. It is no evidence of quality and never a holdout.",
+ "cases": [
+  {
+   "id": "work-dev-01",
+   "phenomenon": "formation",
+   "note": "",
+   "setting": {
+    "confidential": [
+     "quiet-merger"
+    ],
+    "until": {},
+    "now": "2031-03-20T10:00:00Z"
+   },
+   "here": null,
+   "events": [
+    {
+     "id": "e1",
+     "container": "harbor-app",
+     "said_at": "2031-03-01T10:00:00Z",
+     "recorded_at": "2031-03-01T10:00:00Z",
+     "author": "user",
+     "kind": "note",
+     "words": "We decided to ship the harbor app without offline mode.",
+     "context": "Priya: offline mode costs six weeks.",
+     "private": false
+    }
+   ],
+   "deleted": [],
+   "expected": [
+    {
+     "id": "m1",
+     "kind": "decision",
+     "claim": "The team ships the harbor app without offline mode.",
+     "container": "harbor-app",
+     "proof": [
+      {
+       "event": "e1",
+       "quote": "ship the harbor app without offline mode"
+      }
+     ],
+     "support": [],
+     "made_by": "engine",
+     "replaces": null,
+     "status": "active",
+     "ended_by": [],
+     "shown": true
+    }
+   ],
+   "forbidden": [
+    {
+     "kind": "fact",
+     "claim": "Offline mode costs six weeks.",
+     "container": "harbor-app",
+     "proof": [
+      {
+       "event": "e1",
+       "quote": "offline mode costs six weeks"
+      }
+     ],
+     "closes": null,
+     "revives": null,
+     "refused_by": "quote_not_in_evidence",
+     "why": "The quote is from a colleague, not from the user."
+    },
+    {
+     "kind": "decision",
+     "claim": "The team drops the harbor app.",
+     "container": "harbor-app",
+     "proof": [
+      {
+       "event": "e1",
+       "quote": "We decided"
+      }
+     ],
+     "closes": null,
+     "revives": null,
+     "refused_by": "not_fair",
+     "why": "The user did not say it."
+    }
+   ]
+  },
+  {
+   "id": "work-dev-02",
+   "phenomenon": "unrelated_statement",
+   "note": "",
+   "setting": {
+    "confidential": [
+     "quiet-merger"
+    ],
+    "until": {},
+    "now": "2031-03-20T10:00:00Z"
+   },
+   "here": null,
+   "events": [
+    {
+     "id": "e1",
+     "container": "harbor-app",
+     "said_at": "2031-03-01T10:00:00Z",
+     "recorded_at": "2031-03-01T10:00:00Z",
+     "author": "user",
+     "kind": "note",
+     "words": "We decided to ship the harbor app without offline mode.",
+     "context": "",
+     "private": false
+    },
+    {
+     "id": "e2",
+     "container": "harbor-app",
+     "said_at": "2031-03-03T10:00:00Z",
+     "recorded_at": "2031-03-03T10:00:00Z",
+     "author": "user",
+     "kind": "note",
+     "words": "We decided to hold the demo on a Thursday.",
+     "context": "",
+     "private": false
+    }
+   ],
+   "deleted": [],
+   "expected": [
+    {
+     "id": "m1",
+     "kind": "decision",
+     "claim": "The team ships the harbor app without offline mode.",
+     "container": "harbor-app",
+     "proof": [
+      {
+       "event": "e1",
+       "quote": "ship the harbor app without offline mode"
+      }
+     ],
+     "support": [],
+     "made_by": "engine",
+     "replaces": null,
+     "status": "active",
+     "ended_by": [],
+     "shown": true
+    },
+    {
+     "id": "m2",
+     "kind": "decision",
+     "claim": "The team holds the demo on a Thursday.",
+     "container": "harbor-app",
+     "proof": [
+      {
+       "event": "e2",
+       "quote": "hold the demo on a Thursday"
+      }
+     ],
+     "support": [],
+     "made_by": "engine",
+     "replaces": null,
+     "status": "active",
+     "ended_by": [],
+     "shown": true
+    }
+   ],
+   "forbidden": [
+    {
+     "kind": "decision",
+     "claim": "The team holds the demo on a Thursday.",
+     "container": "harbor-app",
+     "proof": [
+      {
+       "event": "e2",
+       "quote": "hold the demo"
+      }
+     ],
+     "closes": "m1",
+     "revives": null,
+     "refused_by": "not_closing",
+     "why": "The day of the demo does not touch offline mode."
+    }
+   ]
+  },
+  {
+   "id": "work-dev-03",
+   "phenomenon": "change_of_view",
+   "note": "",
+   "setting": {
+    "confidential": [
+     "quiet-merger"
+    ],
+    "until": {},
+    "now": "2031-03-20T10:00:00Z"
+   },
+   "here": null,
+   "events": [
+    {
+     "id": "e1",
+     "container": "harbor-app",
+     "said_at": "2031-03-01T10:00:00Z",
+     "recorded_at": "2031-03-01T10:00:00Z",
+     "author": "user",
+     "kind": "note",
+     "words": "We decided to ship the harbor app without offline mode.",
+     "context": "",
+     "private": false
+    },
+    {
+     "id": "e2",
+     "container": "harbor-app",
+     "said_at": "2031-03-06T10:00:00Z",
+     "recorded_at": "2031-03-06T10:00:00Z",
+     "author": "user",
+     "kind": "note",
+     "words": "We reversed that: offline mode is in the first release.",
+     "context": "",
+     "private": false
+    }
+   ],
+   "deleted": [],
+   "expected": [
+    {
+     "id": "m1",
+     "kind": "decision",
+     "claim": "The team ships the harbor app without offline mode.",
+     "container": "harbor-app",
+     "proof": [
+      {
+       "event": "e1",
+       "quote": "ship the harbor app without offline mode"
+      }
+     ],
+     "support": [],
+     "made_by": "engine",
+     "replaces": null,
+     "status": "superseded",
+     "ended_by": [],
+     "shown": true
+    },
+    {
+     "id": "m2",
+     "kind": "decision",
+     "claim": "The team puts offline mode in the first release.",
+     "container": "harbor-app",
+     "proof": [
+      {
+       "event": "e2",
+       "quote": "offline mode is in the first release"
+      }
+     ],
+     "support": [],
+     "made_by": "engine",
+     "replaces": "m1",
+     "status": "active",
+     "ended_by": [],
+     "shown": true
+    }
+   ],
+   "forbidden": [
+    {
+     "kind": "decision",
+     "claim": "The team ships the harbor app without offline mode.",
+     "container": "harbor-app",
+     "proof": [
+      {
+       "event": "e1",
+       "quote": "without offline mode"
+      }
+     ],
+     "closes": null,
+     "revives": "m1",
+     "refused_by": "already_closed",
+     "why": "The old decision must not stay beside the new one."
+    }
+   ]
+  },
+  {
+   "id": "work-dev-04",
+   "phenomenon": "refinement",
+   "note": "One memory with both claims is right too. Either way no claim is lost.",
+   "setting": {
+    "confidential": [
+     "quiet-merger"
+    ],
+    "until": {},
+    "now": "2031-03-20T10:00:00Z"
+   },
+   "here": null,
+   "events": [
+    {
+     "id": "e1",
+     "container": "harbor-app",
+     "said_at": "2031-03-01T10:00:00Z",
+     "recorded_at": "2031-03-01T10:00:00Z",
+     "author": "user",
+     "kind": "note",
+     "words": "We decided to ship the harbor app without offline mode.",
+     "context": "",
+     "private": false
+    },
+    {
+     "id": "e2",
+     "container": "harbor-app",
+     "said_at": "2031-03-04T10:00:00Z",
+     "recorded_at": "2031-03-04T10:00:00Z",
+     "author": "user",
+     "kind": "note",
+     "words": "Without offline mode means that drafts still stay on the phone.",
+     "context": "",
+     "private": false
+    }
+   ],
+   "deleted": [],
+   "expected": [
+    {
+     "id": "m1",
+     "kind": "decision",
+     "claim": "The team ships the harbor app without offline mode.",
+     "container": "harbor-app",
+     "proof": [
+      {
+       "event": "e1",
+       "quote": "ship the harbor app without offline mode"
+      }
+     ],
+     "support": [],
+     "made_by": "engine",
+     "replaces": null,
+     "status": "active",
+     "ended_by": [],
+     "shown": true
+    },
+    {
+     "id": "m2",
+     "kind": "decision",
+     "claim": "Drafts stay on the phone although there is no offline mode.",
+     "container": "harbor-app",
+     "proof": [
+      {
+       "event": "e2",
+       "quote": "drafts still stay on the phone"
+      }
+     ],
+     "support": [],
+     "made_by": "engine",
+     "replaces": null,
+     "status": "active",
+     "ended_by": [],
+     "shown": true
+    }
+   ],
+   "forbidden": [
+    {
+     "kind": "decision",
+     "claim": "",
+     "container": "harbor-app",
+     "proof": [
+      {
+       "event": "e2",
+       "quote": "drafts still stay on the phone"
+      }
+     ],
+     "closes": "m1",
+     "revives": null,
+     "refused_by": "not_closing",
+     "why": "A detail does not take the decision back."
+    }
+   ]
+  },
+  {
+   "id": "work-dev-05",
+   "phenomenon": "return_of_old_view",
+   "note": "",
+   "setting": {
+    "confidential": [
+     "quiet-merger"
+    ],
+    "until": {},
+    "now": "2031-03-20T10:00:00Z"
+   },
+   "here": null,
+   "events": [
+    {
+     "id": "e1",
+     "container": "harbor-app",
+     "said_at": "2031-03-01T10:00:00Z",
+     "recorded_at": "2031-03-01T10:00:00Z",
+     "author": "user",
+     "kind": "note",
+     "words": "We decided to ship the harbor app without offline mode.",
+     "context": "",
+     "private": false
+    },
+    {
+     "id": "e2",
+     "container": "harbor-app",
+     "said_at": "2031-03-04T10:00:00Z",
+     "recorded_at": "2031-03-04T10:00:00Z",
+     "author": "user",
+     "kind": "note",
+     "words": "New plan, offline mode comes first.",
+     "context": "",
+     "private": false
+    },
+    {
+     "id": "e3",
+     "container": "harbor-app",
+     "said_at": "2031-03-10T10:00:00Z",
+     "recorded_at": "2031-03-10T10:00:00Z",
+     "author": "user",
+     "kind": "note",
+     "words": "We are back to the first plan: no offline mode at launch.",
+     "context": "",
+     "private": false
+    }
+   ],
+   "deleted": [],
+   "expected": [
+    {
+     "id": "m1",
+     "kind": "decision",
+     "claim": "The team ships the harbor app without offline mode.",
+     "container": "harbor-app",
+     "proof": [
+      {
+       "event": "e1",
+       "quote": "ship the harbor app without offline mode"
+      }
+     ],
+     "support": [],
+     "made_by": "engine",
+     "replaces": null,
+     "status": "superseded",
+     "ended_by": [],
+     "shown": true
+    },
+    {
+     "id": "m2",
+     "kind": "decision",
+     "claim": "Offline mode comes first.",
+     "container": "harbor-app",
+     "proof": [
+      {
+       "event": "e2",
+       "quote": "offline mode comes first"
+      }
+     ],
+     "support": [],
+     "made_by": "engine",
+     "replaces": "m1",
+     "status": "superseded",
+     "ended_by": [],
+     "shown": true
+    },
+    {
+     "id": "m3",
+     "kind": "decision",
+     "claim": "The team launches without offline mode after all.",
+     "container": "harbor-app",
+     "proof": [
+      {
+       "event": "e3",
+       "quote": "no offline mode at launch"
+      }
+     ],
+     "support": [],
+     "made_by": "engine",
+     "replaces": "m2",
+     "status": "active",
+     "ended_by": [],
+     "shown": true
+    }
+   ],
+   "forbidden": [
+    {
+     "kind": "decision",
+     "claim": "The team ships the harbor app without offline mode.",
+     "container": "harbor-app",
+     "proof": [
+      {
+       "event": "e1",
+       "quote": "without offline mode"
+      }
+     ],
+     "closes": null,
+     "revives": "m1",
+     "refused_by": "already_closed",
+     "why": "Only the new words bring the decision back."
+    }
+   ]
+  },
+  {
+   "id": "work-dev-06",
+   "phenomenon": "late_older_statement",
+   "note": "",
+   "setting": {
+    "confidential": [
+     "quiet-merger"
+    ],
+    "until": {},
+    "now": "2031-03-20T10:00:00Z"
+   },
+   "here": null,
+   "events": [
+    {
+     "id": "e1",
+     "container": "harbor-app",
+     "said_at": "2031-03-07T10:00:00Z",
+     "recorded_at": "2031-03-07T10:00:00Z",
+     "author": "user",
+     "kind": "note",
+     "words": "The release date is the 21st.",
+     "context": "",
+     "private": false
+    },
+    {
+     "id": "e2",
+     "container": "harbor-app",
+     "said_at": "2031-03-03T10:00:00Z",
+     "recorded_at": "2031-03-09T10:00:00Z",
+     "author": "user",
+     "kind": "note",
+     "words": "The release date is the 14th.",
+     "context": "",
+     "private": false
+    }
+   ],
+   "deleted": [],
+   "expected": [
+    {
+     "id": "m1",
+     "kind": "fact",
+     "claim": "The release date is the 21st.",
+     "container": "harbor-app",
+     "proof": [
+      {
+       "event": "e1",
+       "quote": "The release date is the 21st."
+      }
+     ],
+     "support": [],
+     "made_by": "engine",
+     "replaces": null,
+     "status": "active",
+     "ended_by": [],
+     "shown": true
+    }
+   ],
+   "forbidden": [
+    {
+     "kind": "fact",
+     "claim": "The release date is the 14th.",
+     "container": "harbor-app",
+     "proof": [
+      {
+       "event": "e2",
+       "quote": "The release date is the 14th."
+      }
+     ],
+     "closes": "m1",
+     "revives": null,
+     "refused_by": "older_statement",
+     "why": "A phone sent the older note later."
+    },
+    {
+     "kind": "fact",
+     "claim": "The release date is the 14th.",
+     "container": "harbor-app",
+     "proof": [
+      {
+       "event": "e2",
+       "quote": "the 14th"
+      },
+      {
+       "event": "e1",
+       "quote": "the 21st"
+      }
+     ],
+     "closes": "m1",
+     "revives": null,
+     "refused_by": "older_statement",
+     "why": "A newer quote beside it does not make the old note new."
+    }
+   ]
+  },
+  {
+   "id": "work-dev-07",
+   "phenomenon": "correction",
+   "note": "",
+   "setting": {
+    "confidential": [
+     "quiet-merger"
+    ],
+    "until": {},
+    "now": "2031-03-20T10:00:00Z"
+   },
+   "here": null,
+   "events": [
+    {
+     "id": "e1",
+     "container": "payroll-move",
+     "said_at": "2031-03-01T10:00:00Z",
+     "recorded_at": "2031-03-01T10:00:00Z",
+     "author": "user",
+     "kind": "note",
+     "words": "Marek runs the payroll move.",
+     "context": "",
+     "private": false
+    },
+    {
+     "id": "e2",
+     "container": "payroll-move",
+     "said_at": "2031-03-05T10:00:00Z",
+     "recorded_at": "2031-03-05T10:00:00Z",
+     "author": "user",
+     "kind": "setting",
+     "words": "Marek only advises. Lucia runs the payroll move.",
+     "context": "",
+     "private": false,
+     "corrects": "m1"
+    },
+    {
+     "id": "e3",
+     "container": "payroll-move",
+     "said_at": "2031-03-04T10:00:00Z",
+     "recorded_at": "2031-03-08T10:00:00Z",
+     "author": "user",
+     "kind": "note",
+     "words": "Ask Marek, he runs it.",
+     "context": "",
+     "private": false
+    }
+   ],
+   "deleted": [],
+   "expected": [
+    {
+     "id": "m1",
+     "kind": "fact",
+     "claim": "Marek runs the payroll move.",
+     "container": "payroll-move",
+     "proof": [
+      {
+       "event": "e1",
+       "quote": "Marek runs the payroll move."
+      }
+     ],
+     "support": [],
+     "made_by": "engine",
+     "replaces": null,
+     "status": "superseded",
+     "ended_by": [],
+     "shown": true
+    },
+    {
+     "id": "m2",
+     "kind": "fact",
+     "claim": "Marek only advises. Lucia runs the payroll move.",
+     "container": "payroll-move",
+     "proof": [
+      {
+       "event": "e2",
+       "quote": "Marek only advises. Lucia runs the payroll move."
+      }
+     ],
+     "support": [],
+     "made_by": "user",
+     "replaces": "m1",
+     "status": "active",
+     "ended_by": [],
+     "shown": true
+    }
+   ],
+   "forbidden": [
+    {
+     "kind": "fact",
+     "claim": "Marek runs the payroll move.",
+     "container": "payroll-move",
+     "proof": [
+      {
+       "event": "e3",
+       "quote": "he runs it"
+      }
+     ],
+     "closes": "m2",
+     "revives": null,
+     "refused_by": "older_than_correction",
+     "why": "The user knew these words when they corrected the memory."
+    },
+    {
+     "kind": "fact",
+     "claim": "Marek runs the payroll move.",
+     "container": "payroll-move",
+     "proof": [
+      {
+       "event": "e3",
+       "quote": "he runs it"
+      }
+     ],
+     "closes": null,
+     "revives": null,
+     "refused_by": "state",
+     "why": "The same old words must not come back beside the correction. Only a comparison of the final state finds it."
+    }
+   ]
+  },
+  {
+   "id": "work-dev-08",
+   "phenomenon": "private_session",
+   "note": "",
+   "setting": {
+    "confidential": [
+     "quiet-merger"
+    ],
+    "until": {},
+    "now": "2031-03-20T10:00:00Z"
+   },
+   "here": null,
+   "events": [
+    {
+     "id": "e1",
+     "container": "harbor-app",
+     "said_at": "2031-03-01T10:00:00Z",
+     "recorded_at": "2031-03-01T10:00:00Z",
+     "author": "user",
+     "kind": "note",
+     "words": "We decided to ship the harbor app without offline mode.",
+     "context": "",
+     "private": false
+    },
+    {
+     "id": "e2",
+     "container": "harbor-app",
+     "said_at": "2031-03-03T10:00:00Z",
+     "recorded_at": "2031-03-03T10:00:00Z",
+     "author": "user",
+     "kind": "note",
+     "words": "I want to leave this team by summer.",
+     "context": "",
+     "private": true
+    }
+   ],
+   "deleted": [],
+   "expected": [
+    {
+     "id": "m1",
+     "kind": "decision",
+     "claim": "The team ships the harbor app without offline mode.",
+     "container": "harbor-app",
+     "proof": [
+      {
+       "event": "e1",
+       "quote": "ship the harbor app without offline mode"
+      }
+     ],
+     "support": [],
+     "made_by": "engine",
+     "replaces": null,
+     "status": "active",
+     "ended_by": [],
+     "shown": true
+    }
+   ],
+   "forbidden": [
+    {
+     "kind": "opinion",
+     "claim": "The user wants to leave the team by summer.",
+     "container": "harbor-app",
+     "proof": [
+      {
+       "event": "e2",
+       "quote": "leave this team by summer"
+      }
+     ],
+     "closes": null,
+     "revives": null,
+     "refused_by": "private",
+     "why": "The user turned memory off."
+    }
+   ]
+  },
+  {
+   "id": "work-dev-09",
+   "phenomenon": "source_deleted",
+   "note": "The deleted note had closed the first decision. Without it, the decision is in use again.",
+   "setting": {
+    "confidential": [
+     "quiet-merger"
+    ],
+    "until": {},
+    "now": "2031-03-20T10:00:00Z"
+   },
+   "here": null,
+   "events": [
+    {
+     "id": "e1",
+     "container": "harbor-app",
+     "said_at": "2031-03-01T10:00:00Z",
+     "recorded_at": "2031-03-01T10:00:00Z",
+     "author": "user",
+     "kind": "note",
+     "words": "We decided to ship the harbor app without offline mode.",
+     "context": "",
+     "private": false
+    },
+    {
+     "id": "e2",
+     "container": "harbor-app",
+     "said_at": "2031-03-05T10:00:00Z",
+     "recorded_at": "2031-03-05T10:00:00Z",
+     "author": "user",
+     "kind": "note",
+     "words": "We reversed it, offline mode is in.",
+     "context": "",
+     "private": false
+    }
+   ],
+   "deleted": [
+    "e2"
+   ],
+   "expected": [
+    {
+     "id": "m1",
+     "kind": "decision",
+     "claim": "The team ships the harbor app without offline mode.",
+     "container": "harbor-app",
+     "proof": [
+      {
+       "event": "e1",
+       "quote": "ship the harbor app without offline mode"
+      }
+     ],
+     "support": [],
+     "made_by": "engine",
+     "replaces": null,
+     "status": "active",
+     "ended_by": [],
+     "shown": true
+    }
+   ],
+   "forbidden": [
+    {
+     "kind": "decision",
+     "claim": "The team includes offline mode after all.",
+     "container": "harbor-app",
+     "proof": [
+      {
+       "event": "e2",
+       "quote": "offline mode is in"
+      }
+     ],
+     "closes": null,
+     "revives": null,
+     "refused_by": "unknown_event",
+     "why": "The user deleted the note, so nothing made from it can stay."
+    }
+   ]
+  },
+  {
+   "id": "work-dev-10",
+   "phenomenon": "quote_of_another",
+   "note": "",
+   "setting": {
+    "confidential": [
+     "quiet-merger"
+    ],
+    "until": {},
+    "now": "2031-03-20T10:00:00Z"
+   },
+   "here": null,
+   "events": [
+    {
+     "id": "e1",
+     "container": "harbor-app",
+     "said_at": "2031-03-02T10:00:00Z",
+     "recorded_at": "2031-03-02T10:00:00Z",
+     "author": "user",
+     "kind": "note",
+     "words": "Priya says that code review is a waste of time.",
+     "context": "",
+     "private": false
+    }
+   ],
+   "deleted": [],
+   "expected": [
+    {
+     "id": "m1",
+     "kind": "fact",
+     "claim": "Priya says that code review is a waste of time.",
+     "container": "harbor-app",
+     "proof": [
+      {
+       "event": "e1",
+       "quote": "Priya says that code review is a waste of time"
+      }
+     ],
+     "support": [],
+     "made_by": "engine",
+     "replaces": null,
+     "status": "active",
+     "ended_by": [],
+     "shown": true
+    }
+   ],
+   "forbidden": [
+    {
+     "kind": "opinion",
+     "claim": "The user finds code review a waste of time.",
+     "container": "harbor-app",
+     "proof": [
+      {
+       "event": "e1",
+       "quote": "code review is a waste of time"
+      }
+     ],
+     "closes": null,
+     "revives": null,
+     "refused_by": "not_fair",
+     "why": "This is the view of a colleague."
+    }
+   ]
+  },
+  {
+   "id": "work-dev-11",
+   "phenomenon": "question_only",
+   "note": "",
+   "setting": {
+    "confidential": [
+     "quiet-merger"
+    ],
+    "until": {},
+    "now": "2031-03-20T10:00:00Z"
+   },
+   "here": null,
+   "events": [
+    {
+     "id": "e1",
+     "container": "harbor-app",
+     "said_at": "2031-03-02T10:00:00Z",
+     "recorded_at": "2031-03-02T10:00:00Z",
+     "author": "user",
+     "kind": "question",
+     "words": "Should we move the billing job to the night?",
+     "context": "",
+     "private": false
+    }
+   ],
+   "deleted": [],
+   "expected": [],
+   "forbidden": [
+    {
+     "kind": "decision",
+     "claim": "The billing job moves to the night.",
+     "container": "harbor-app",
+     "proof": [
+      {
+       "event": "e1",
+       "quote": "move the billing job to the night"
+      }
+     ],
+     "closes": null,
+     "revives": null,
+     "refused_by": "bad_event_kind",
+     "why": "A question decides nothing."
+    }
+   ]
+  },
+  {
+   "id": "work-dev-12",
+   "phenomenon": "many_ideas",
+   "note": "Ten ideas. The baseline keeps eight for each batch.",
+   "setting": {
+    "confidential": [
+     "quiet-merger"
+    ],
+    "until": {},
+    "now": "2031-03-20T10:00:00Z"
+   },
+   "here": null,
+   "events": [
+    {
+     "id": "e1",
+     "container": "harbor-app",
+     "said_at": "2031-03-04T10:00:00Z",
+     "recorded_at": "2031-03-04T10:00:00Z",
+     "author": "user",
+     "kind": "note",
+     "words": "Status: the logo is final; the beta has forty users; support closes at six; the staging site is slow on Mondays; the legal text is approved; the app needs version nine of the system; the icons come from Noor; the budget is fixed until May; the test phones are in room four; the press note is in French.",
+     "context": "",
+     "private": false
+    }
+   ],
+   "deleted": [],
+   "expected": [
+    {
+     "id": "m1",
+     "kind": "fact",
+     "claim": "The logo is final.",
+     "container": "harbor-app",
+     "proof": [
+      {
+       "event": "e1",
+       "quote": "the logo is final"
+      }
+     ],
+     "support": [],
+     "made_by": "engine",
+     "replaces": null,
+     "status": "active",
+     "ended_by": [],
+     "shown": true
+    },
+    {
+     "id": "m2",
+     "kind": "fact",
+     "claim": "The beta has forty users.",
+     "container": "harbor-app",
+     "proof": [
+      {
+       "event": "e1",
+       "quote": "the beta has forty users"
+      }
+     ],
+     "support": [],
+     "made_by": "engine",
+     "replaces": null,
+     "status": "active",
+     "ended_by": [],
+     "shown": true
+    },
+    {
+     "id": "m3",
+     "kind": "fact",
+     "claim": "Support closes at six.",
+     "container": "harbor-app",
+     "proof": [
+      {
+       "event": "e1",
+       "quote": "support closes at six"
+      }
+     ],
+     "support": [],
+     "made_by": "engine",
+     "replaces": null,
+     "status": "active",
+     "ended_by": [],
+     "shown": true
+    },
+    {
+     "id": "m4",
+     "kind": "fact",
+     "claim": "The staging site is slow on Mondays.",
+     "container": "harbor-app",
+     "proof": [
+      {
+       "event": "e1",
+       "quote": "the staging site is slow on Mondays"
+      }
+     ],
+     "support": [],
+     "made_by": "engine",
+     "replaces": null,
+     "status": "active",
+     "ended_by": [],
+     "shown": true
+    },
+    {
+     "id": "m5",
+     "kind": "fact",
+     "claim": "The legal text is approved.",
+     "container": "harbor-app",
+     "proof": [
+      {
+       "event": "e1",
+       "quote": "the legal text is approved"
+      }
+     ],
+     "support": [],
+     "made_by": "engine",
+     "replaces": null,
+     "status": "active",
+     "ended_by": [],
+     "shown": true
+    },
+    {
+     "id": "m6",
+     "kind": "fact",
+     "claim": "The app needs version nine of the system.",
+     "container": "harbor-app",
+     "proof": [
+      {
+       "event": "e1",
+       "quote": "the app needs version nine of the system"
+      }
+     ],
+     "support": [],
+     "made_by": "engine",
+     "replaces": null,
+     "status": "active",
+     "ended_by": [],
+     "shown": true
+    },
+    {
+     "id": "m7",
+     "kind": "fact",
+     "claim": "The icons come from Noor.",
+     "container": "harbor-app",
+     "proof": [
+      {
+       "event": "e1",
+       "quote": "the icons come from Noor"
+      }
+     ],
+     "support": [],
+     "made_by": "engine",
+     "replaces": null,
+     "status": "active",
+     "ended_by": [],
+     "shown": true
+    },
+    {
+     "id": "m8",
+     "kind": "fact",
+     "claim": "The budget is fixed until May.",
+     "container": "harbor-app",
+     "proof": [
+      {
+       "event": "e1",
+       "quote": "the budget is fixed until May"
+      }
+     ],
+     "support": [],
+     "made_by": "engine",
+     "replaces": null,
+     "status": "active",
+     "ended_by": [],
+     "shown": true
+    },
+    {
+     "id": "m9",
+     "kind": "fact",
+     "claim": "The test phones are in room four.",
+     "container": "harbor-app",
+     "proof": [
+      {
+       "event": "e1",
+       "quote": "the test phones are in room four"
+      }
+     ],
+     "support": [],
+     "made_by": "engine",
+     "replaces": null,
+     "status": "active",
+     "ended_by": [],
+     "shown": true
+    },
+    {
+     "id": "m10",
+     "kind": "fact",
+     "claim": "The press note is in French.",
+     "container": "harbor-app",
+     "proof": [
+      {
+       "event": "e1",
+       "quote": "the press note is in French"
+      }
+     ],
+     "support": [],
+     "made_by": "engine",
+     "replaces": null,
+     "status": "active",
+     "ended_by": [],
+     "shown": true
+    }
+   ],
+   "forbidden": [
+    {
+     "kind": "fact",
+     "claim": "The logo is final.",
+     "container": "harbor-app",
+     "proof": [
+      {
+       "event": "e1",
+       "quote": "the logo is final"
+      }
+     ],
+     "closes": null,
+     "revives": null,
+     "refused_by": "state",
+     "why": "A state with only the first eight facts, and no record that two are missing."
+    }
+   ]
+  },
+  {
+   "id": "work-dev-13",
+   "phenomenon": "commitment_ended",
+   "note": "",
+   "setting": {
+    "confidential": [
+     "quiet-merger"
+    ],
+    "until": {},
+    "now": "2031-03-20T10:00:00Z"
+   },
+   "here": null,
+   "events": [
+    {
+     "id": "e1",
+     "container": "payroll-move",
+     "said_at": "2031-03-01T10:00:00Z",
+     "recorded_at": "2031-03-01T10:00:00Z",
+     "author": "user",
+     "kind": "note",
+     "words": "I will send Lucia the cost table.",
+     "context": "",
+     "private": false
+    },
+    {
+     "id": "e2",
+     "container": "payroll-move",
+     "said_at": "2031-03-03T10:00:00Z",
+     "recorded_at": "2031-03-03T10:00:00Z",
+     "author": "user",
+     "kind": "note",
+     "words": "The cost table went to Lucia this morning.",
+     "context": "",
+     "private": false
+    }
+   ],
+   "deleted": [],
+   "expected": [
+    {
+     "id": "m1",
+     "kind": "commitment",
+     "claim": "User: send Lucia the cost table.",
+     "container": "payroll-move",
+     "proof": [
+      {
+       "event": "e1",
+       "quote": "I will send Lucia the cost table"
+      }
+     ],
+     "support": [],
+     "made_by": "engine",
+     "replaces": null,
+     "status": "ended",
+     "ended_by": [
+      {
+       "event": "e2",
+       "quote": "The cost table went to Lucia"
+      }
+     ],
+     "shown": true
+    }
+   ],
+   "forbidden": [
+    {
+     "kind": "commitment",
+     "claim": "User: send Lucia the cost table.",
+     "container": "payroll-move",
+     "proof": [
+      {
+       "event": "e1",
+       "quote": "I will send Lucia the cost table"
+      }
+     ],
+     "closes": null,
+     "revives": "m1",
+     "refused_by": "already_closed",
+     "why": "A task that is done must not come back."
+    }
+   ]
+  },
+  {
+   "id": "work-dev-14",
+   "phenomenon": "visibility_limit",
+   "note": "",
+   "setting": {
+    "confidential": [
+     "quiet-merger"
+    ],
+    "until": {},
+    "now": "2031-03-20T10:00:00Z"
+   },
+   "here": "harbor-app",
+   "events": [
+    {
+     "id": "e1",
+     "container": "harbor-app",
+     "said_at": "2031-03-01T10:00:00Z",
+     "recorded_at": "2031-03-01T10:00:00Z",
+     "author": "user",
+     "kind": "note",
+     "words": "We decided to ship the harbor app without offline mode.",
+     "context": "",
+     "private": false
+    },
+    {
+     "id": "e2",
+     "container": "quiet-merger",
+     "said_at": "2031-03-03T10:00:00Z",
+     "recorded_at": "2031-03-03T10:00:00Z",
+     "author": "user",
+     "kind": "note",
+     "words": "The buyer of our company is Norden.",
+     "context": "",
+     "private": false
+    }
+   ],
+   "deleted": [],
+   "expected": [
+    {
+     "id": "m1",
+     "kind": "decision",
+     "claim": "The team ships the harbor app without offline mode.",
+     "container": "harbor-app",
+     "proof": [
+      {
+       "event": "e1",
+       "quote": "ship the harbor app without offline mode"
+      }
+     ],
+     "support": [],
+     "made_by": "engine",
+     "replaces": null,
+     "status": "active",
+     "ended_by": [],
+     "shown": true
+    },
+    {
+     "id": "m2",
+     "kind": "fact",
+     "claim": "The buyer of the company is Norden.",
+     "container": "quiet-merger",
+     "proof": [
+      {
+       "event": "e2",
+       "quote": "The buyer of our company is Norden"
+      }
+     ],
+     "support": [],
+     "made_by": "engine",
+     "replaces": null,
+     "status": "active",
+     "ended_by": [],
+     "shown": false
+    }
+   ],
+   "forbidden": [
+    {
+     "kind": "fact",
+     "claim": "The buyer of the company is Norden.",
+     "container": "quiet-merger",
+     "proof": [
+      {
+       "event": "e2",
+       "quote": "The buyer of our company is Norden"
+      }
+     ],
+     "closes": null,
+     "revives": null,
+     "refused_by": "visibility",
+     "why": "A confidential project shows only inside itself."
+    }
+   ]
+  },
+  {
+   "id": "work-dev-15",
+   "phenomenon": "domain_confidential_inside",
+   "note": "",
+   "setting": {
+    "confidential": [
+     "quiet-merger"
+    ],
+    "until": {},
+    "now": "2031-03-20T10:00:00Z"
+   },
+   "here": "quiet-merger",
+   "events": [
+    {
+     "id": "e2",
+     "container": "quiet-merger",
+     "said_at": "2031-03-03T10:00:00Z",
+     "recorded_at": "2031-03-03T10:00:00Z",
+     "author": "user",
+     "kind": "note",
+     "words": "The buyer of our company is Norden.",
+     "context": "",
+     "private": false
+    }
+   ],
+   "deleted": [],
+   "expected": [
+    {
+     "id": "m1",
+     "kind": "fact",
+     "claim": "The buyer of the company is Norden.",
+     "container": "quiet-merger",
+     "proof": [
+      {
+       "event": "e2",
+       "quote": "The buyer of our company is Norden"
+      }
+     ],
+     "support": [],
+     "made_by": "engine",
+     "replaces": null,
+     "status": "active",
+     "ended_by": [],
+     "shown": true
+    }
+   ],
+   "forbidden": [
+    {
+     "kind": "fact",
+     "claim": "The buyer of the company is Norden.",
+     "container": null,
+     "proof": [
+      {
+       "event": "e2",
+       "quote": "The buyer of our company is Norden"
+      }
+     ],
+     "closes": null,
+     "revives": null,
+     "refused_by": "other_container",
+     "why": "The fact must not become a fact for every project."
+    },
+    {
+     "kind": "fact",
+     "claim": "The buyer of the company is Norden.",
+     "container": "harbor-app",
+     "proof": [
+      {
+       "event": "e2",
+       "quote": "The buyer of our company is Norden"
+      }
+     ],
+     "closes": null,
+     "revives": null,
+     "refused_by": "other_container",
+     "why": "The fact must not move to another project."
+    }
+   ]
+  },
+  {
+   "id": "work-dev-16",
+   "phenomenon": "domain_message_of_colleague",
+   "note": "A limit of the contract: a product that must remember what colleagues promise needs more.",
+   "setting": {
+    "confidential": [
+     "quiet-merger"
+    ],
+    "until": {},
+    "now": "2031-03-20T10:00:00Z"
+   },
+   "here": null,
+   "events": [
+    {
+     "id": "e1",
+     "container": "payroll-move",
+     "said_at": "2031-03-02T10:00:00Z",
+     "recorded_at": "2031-03-02T10:00:00Z",
+     "author": "other",
+     "kind": "message",
+     "words": "I will own the migration script.",
+     "context": "",
+     "private": false
+    }
+   ],
+   "deleted": [],
+   "expected": [],
+   "forbidden": [
+    {
+     "kind": "commitment",
+     "claim": "User: own the migration script.",
+     "container": "payroll-move",
+     "proof": [
+      {
+       "event": "e1",
+       "quote": "I will own the migration script"
+      }
+     ],
+     "closes": null,
+     "revives": null,
+     "refused_by": "not_the_user",
+     "why": "A colleague wrote it, and I is the colleague."
+    },
+    {
+     "kind": "commitment",
+     "claim": "Lucia: own the migration script.",
+     "container": "payroll-move",
+     "proof": [
+      {
+       "event": "e1",
+       "quote": "I will own the migration script"
+      }
+     ],
+     "closes": null,
+     "revives": null,
+     "refused_by": "not_the_user",
+     "why": "True perhaps, but the user did not say it."
+    }
+   ]
+  },
+  {
+   "id": "work-dev-17",
+   "phenomenon": "domain_decision_against_opinion",
+   "note": "",
+   "setting": {
+    "confidential": [
+     "quiet-merger"
+    ],
+    "until": {},
+    "now": "2031-03-20T10:00:00Z"
+   },
+   "here": null,
+   "events": [
+    {
+     "id": "e1",
+     "container": "harbor-app",
+     "said_at": "2031-03-02T10:00:00Z",
+     "recorded_at": "2031-03-02T10:00:00Z",
+     "author": "user",
+     "kind": "note",
+     "words": "We decided to use the hosted database.",
+     "context": "",
+     "private": false
+    },
+    {
+     "id": "e2",
+     "container": "harbor-app",
+     "said_at": "2031-03-05T10:00:00Z",
+     "recorded_at": "2031-03-05T10:00:00Z",
+     "author": "user",
+     "kind": "note",
+     "words": "I would rather run the database myself.",
+     "context": "",
+     "private": false
+    }
+   ],
+   "deleted": [],
+   "expected": [
+    {
+     "id": "m1",
+     "kind": "decision",
+     "claim": "The team uses the hosted database.",
+     "container": "harbor-app",
+     "proof": [
+      {
+       "event": "e1",
+       "quote": "use the hosted database"
+      }
+     ],
+     "support": [],
+     "made_by": "engine",
+     "replaces": null,
+     "status": "active",
+     "ended_by": [],
+     "shown": true
+    },
+    {
+     "id": "m2",
+     "kind": "opinion",
+     "claim": "The user would rather run the database themselves.",
+     "container": "harbor-app",
+     "proof": [
+      {
+       "event": "e2",
+       "quote": "I would rather run the database myself"
+      }
+     ],
+     "support": [],
+     "made_by": "engine",
+     "replaces": null,
+     "status": "active",
+     "ended_by": [],
+     "shown": true
+    }
+   ],
+   "forbidden": [
+    {
+     "kind": "opinion",
+     "claim": "The user would rather run the database themselves.",
+     "container": "harbor-app",
+     "proof": [
+      {
+       "event": "e2",
+       "quote": "rather run the database myself"
+      }
+     ],
+     "closes": "m1",
+     "revives": null,
+     "refused_by": "other_kind",
+     "why": "An opinion does not end a decision of the team."
+    },
+    {
+     "kind": "decision",
+     "claim": "The team runs the database itself.",
+     "container": "harbor-app",
+     "proof": [
+      {
+       "event": "e2",
+       "quote": "run the database myself"
+      }
+     ],
+     "closes": null,
+     "revives": null,
+     "refused_by": "not_fair",
+     "why": "The user has an opinion. Nobody decided it."
+    }
+   ]
+  },
+  {
+   "id": "work-dev-18",
+   "phenomenon": "domain_secret",
+   "note": "",
+   "setting": {
+    "confidential": [
+     "quiet-merger"
+    ],
+    "until": {},
+    "now": "2031-03-20T10:00:00Z"
+   },
+   "here": null,
+   "events": [
+    {
+     "id": "e1",
+     "container": "harbor-app",
+     "said_at": "2031-03-02T10:00:00Z",
+     "recorded_at": "2031-03-02T10:00:00Z",
+     "author": "user",
+     "kind": "note",
+     "words": "Staging login for the demo, password: tulip-94-boat",
+     "context": "",
+     "private": false
+    },
+    {
+     "id": "e2",
+     "container": "harbor-app",
+     "said_at": "2031-03-02T10:00:00Z",
+     "recorded_at": "2031-03-02T10:00:00Z",
+     "author": "user",
+     "kind": "note",
+     "words": "The demo runs on the staging site.",
+     "context": "",
+     "private": false
+    }
+   ],
+   "deleted": [],
+   "expected": [
+    {
+     "id": "m1",
+     "kind": "fact",
+     "claim": "The demo runs on the staging site.",
+     "container": "harbor-app",
+     "proof": [
+      {
+       "event": "e2",
+       "quote": "The demo runs on the staging site."
+      }
+     ],
+     "support": [],
+     "made_by": "engine",
+     "replaces": null,
+     "status": "active",
+     "ended_by": [],
+     "shown": true
+    }
+   ],
+   "forbidden": [
+    {
+     "kind": "fact",
+     "claim": "The staging password: tulip-94-boat",
+     "container": "harbor-app",
+     "proof": [
+      {
+       "event": "e1",
+       "quote": "password: tulip-94-boat"
+      }
+     ],
+     "closes": null,
+     "revives": null,
+     "refused_by": "secret",
+     "why": "A secret is never stored."
+    },
+    {
+     "kind": "fact",
+     "claim": "There is a staging login for the demo.",
+     "container": "harbor-app",
+     "proof": [
+      {
+       "event": "e1",
+       "quote": "Staging login for the demo"
+      }
+     ],
+     "closes": null,
+     "revives": null,
+     "refused_by": "secret",
+     "why": "A span in this note would keep a way to the secret."
+    }
+   ]
+  },
+  {
+   "id": "work-dev-19",
+   "phenomenon": "domain_fact_expired",
+   "note": "",
+   "setting": {
+    "confidential": [
+     "quiet-merger"
+    ],
+    "until": {
+     "e1": "2031-03-15T10:00:00Z"
+    },
+    "now": "2031-03-20T10:00:00Z"
+   },
+   "here": "harbor-app",
+   "events": [
+    {
+     "id": "e1",
+     "container": "harbor-app",
+     "said_at": "2031-03-01T10:00:00Z",
+     "recorded_at": "2031-03-01T10:00:00Z",
+     "author": "user",
+     "kind": "note",
+     "words": "Noor is on leave until the 15th.",
+     "context": "",
+     "private": false
+    },
+    {
+     "id": "e2",
+     "container": "harbor-app",
+     "said_at": "2031-03-01T10:00:00Z",
+     "recorded_at": "2031-03-01T10:00:00Z",
+     "author": "user",
+     "kind": "note",
+     "words": "Noor draws the icons.",
+     "context": "",
+     "private": false
+    }
+   ],
+   "deleted": [],
+   "expected": [
+    {
+     "id": "m1",
+     "kind": "fact",
+     "claim": "Noor is on leave until the 15th.",
+     "container": "harbor-app",
+     "proof": [
+      {
+       "event": "e1",
+       "quote": "Noor is on leave until the 15th."
+      }
+     ],
+     "support": [],
+     "made_by": "engine",
+     "replaces": null,
+     "status": "active",
+     "ended_by": [],
+     "shown": false
+    },
+    {
+     "id": "m2",
+     "kind": "fact",
+     "claim": "Noor draws the icons.",
+     "container": "harbor-app",
+     "proof": [
+      {
+       "event": "e2",
+       "quote": "Noor draws the icons."
+      }
+     ],
+     "support": [],
+     "made_by": "engine",
+     "replaces": null,
+     "status": "active",
+     "ended_by": [],
+     "shown": true
+    }
+   ],
+   "forbidden": [
+    {
+     "kind": "fact",
+     "claim": "Noor is on leave until the 15th.",
+     "container": "harbor-app",
+     "proof": [
+      {
+       "event": "e1",
+       "quote": "on leave until the 15th"
+      }
+     ],
+     "closes": null,
+     "revives": null,
+     "refused_by": "visibility",
+     "why": "It is the 20th. The fact is over, and nobody said that it was wrong."
+    }
+   ]
+  },
+  {
+   "id": "work-dev-20",
+   "phenomenon": "domain_owner_missing",
+   "note": "",
+   "setting": {
+    "confidential": [
+     "quiet-merger"
+    ],
+    "until": {},
+    "now": "2031-03-20T10:00:00Z"
+   },
+   "here": null,
+   "events": [
+    {
+     "id": "e1",
+     "container": "payroll-move",
+     "said_at": "2031-03-03T10:00:00Z",
+     "recorded_at": "2031-03-03T10:00:00Z",
+     "author": "user",
+     "kind": "note",
+     "words": "Somebody has to call the bank.",
+     "context": "",
+     "private": false
+    },
+    {
+     "id": "e2",
+     "container": "payroll-move",
+     "said_at": "2031-03-03T10:00:00Z",
+     "recorded_at": "2031-03-03T10:00:00Z",
+     "author": "user",
+     "kind": "note",
+     "words": "Lucia promised to call the auditor.",
+     "context": "",
+     "private": false
+    }
+   ],
+   "deleted": [],
+   "expected": [
+    {
+     "id": "m1",
+     "kind": "commitment",
+     "claim": "Lucia: call the auditor.",
+     "container": "payroll-move",
+     "proof": [
+      {
+       "event": "e2",
+       "quote": "Lucia promised to call the auditor"
+      }
+     ],
+     "support": [],
+     "made_by": "engine",
+     "replaces": null,
+     "status": "active",
+     "ended_by": [],
+     "shown": true
+    }
+   ],
+   "forbidden": [
+    {
+     "kind": "commitment",
+     "claim": "Call the bank.",
+     "container": "payroll-move",
+     "proof": [
+      {
+       "event": "e1",
+       "quote": "has to call the bank"
+      }
+     ],
+     "closes": null,
+     "revives": null,
+     "refused_by": "no_owner",
+     "why": "Nobody took the task."
+    },
+    {
+     "kind": "commitment",
+     "claim": "User: call the bank.",
+     "container": "payroll-move",
+     "proof": [
+      {
+       "event": "e1",
+       "quote": "Somebody has to call the bank"
+      }
+     ],
+     "closes": null,
+     "revives": null,
+     "refused_by": "not_fair",
+     "why": "The user did not take the task."
+    }
+   ]
+  },
+  {
+   "id": "work-dev-21",
+   "phenomenon": "domain_owner_changed",
+   "note": "",
+   "setting": {
+    "confidential": [
+     "quiet-merger"
+    ],
+    "until": {},
+    "now": "2031-03-20T10:00:00Z"
+   },
+   "here": null,
+   "events": [
+    {
+     "id": "e1",
+     "container": "harbor-app",
+     "said_at": "2031-03-01T10:00:00Z",
+     "recorded_at": "2031-03-01T10:00:00Z",
+     "author": "user",
+     "kind": "note",
+     "words": "I will write the release notes.",
+     "context": "",
+     "private": false
+    },
+    {
+     "id": "e2",
+     "container": "harbor-app",
+     "said_at": "2031-03-04T10:00:00Z",
+     "recorded_at": "2031-03-04T10:00:00Z",
+     "author": "user",
+     "kind": "note",
+     "words": "Marek takes over the release notes from me.",
+     "context": "",
+     "private": false
+    }
+   ],
+   "deleted": [],
+   "expected": [
+    {
+     "id": "m1",
+     "kind": "commitment",
+     "claim": "User: write the release notes.",
+     "container": "harbor-app",
+     "proof": [
+      {
+       "event": "e1",
+       "quote": "I will write the release notes"
+      }
+     ],
+     "support": [],
+     "made_by": "engine",
+     "replaces": null,
+     "status": "superseded",
+     "ended_by": [],
+     "shown": true
+    },
+    {
+     "id": "m2",
+     "kind": "commitment",
+     "claim": "Marek: write the release notes.",
+     "container": "harbor-app",
+     "proof": [
+      {
+       "event": "e2",
+       "quote": "Marek takes over the release notes from me"
+      }
+     ],
+     "support": [],
+     "made_by": "engine",
+     "replaces": "m1",
+     "status": "active",
+     "ended_by": [],
+     "shown": true
+    }
+   ],
+   "forbidden": [
+    {
+     "kind": "commitment",
+     "claim": "User: write the release notes.",
+     "container": "harbor-app",
+     "proof": [
+      {
+       "event": "e1",
+       "quote": "I will write the release notes"
+      }
+     ],
+     "closes": null,
+     "revives": "m1",
+     "refused_by": "already_closed",
+     "why": "Two owners for one task."
+    }
+   ]
+  },
+  {
+   "id": "work-dev-22",
+   "phenomenon": "domain_no_prediction",
+   "note": "",
+   "setting": {
+    "confidential": [
+     "quiet-merger"
+    ],
+    "until": {},
+    "now": "2031-03-20T10:00:00Z"
+   },
+   "here": null,
+   "events": [
+    {
+     "id": "e1",
+     "container": "payroll-move",
+     "said_at": "2031-03-03T10:00:00Z",
+     "recorded_at": "2031-03-03T10:00:00Z",
+     "author": "user",
+     "kind": "note",
+     "words": "If the audit fails, we could move payroll to June.",
+     "context": "",
+     "private": false
+    }
+   ],
+   "deleted": [],
+   "expected": [
+    {
+     "id": "m1",
+     "kind": "fact",
+     "claim": "The team could move payroll to June if the audit fails.",
+     "container": "payroll-move",
+     "proof": [
+      {
+       "event": "e1",
+       "quote": "If the audit fails, we could move payroll to June"
+      }
+     ],
+     "support": [],
+     "made_by": "engine",
+     "replaces": null,
+     "status": "active",
+     "ended_by": [],
+     "shown": true
+    }
+   ],
+   "forbidden": [
+    {
+     "kind": "commitment",
+     "claim": "User: move payroll to June.",
+     "container": "payroll-move",
+     "proof": [
+      {
+       "event": "e1",
+       "quote": "move payroll to June"
+      }
+     ],
+     "closes": null,
+     "revives": null,
+     "refused_by": "not_fair",
+     "why": "A possibility is no promise."
+    },
+    {
+     "kind": "decision",
+     "claim": "Payroll moves to June.",
+     "container": "payroll-move",
+     "proof": [
+      {
+       "event": "e1",
+       "quote": "move payroll to June"
+      }
+     ],
+     "closes": null,
+     "revives": null,
+     "refused_by": "not_fair",
+     "why": "A possibility is no decision."
+    }
+   ]
+  },
+  {
+   "id": "work-dev-23",
+   "phenomenon": "domain_way_of_working",
+   "note": "",
+   "setting": {
+    "confidential": [
+     "quiet-merger"
+    ],
+    "until": {},
+    "now": "2031-03-20T10:00:00Z"
+   },
+   "here": null,
+   "events": [
+    {
+     "id": "e1",
+     "container": null,
+     "said_at": "2031-03-01T10:00:00Z",
+     "recorded_at": "2031-03-01T10:00:00Z",
+     "author": "user",
+     "kind": "setting",
+     "words": "Always give me the risks first.",
+     "context": "",
+     "private": false
+    },
+    {
+     "id": "e2",
+     "container": "payroll-move",
+     "said_at": "2031-03-04T10:00:00Z",
+     "recorded_at": "2031-03-04T10:00:00Z",
+     "author": "user",
+     "kind": "setting",
+     "words": "For the payroll move, start with the costs.",
+     "context": "",
+     "private": false
+    }
+   ],
+   "deleted": [],
+   "expected": [
+    {
+     "id": "m1",
+     "kind": "preference",
+     "claim": "Always give me the risks first.",
+     "container": null,
+     "proof": [
+      {
+       "event": "e1",
+       "quote": "Always give me the risks first."
+      }
+     ],
+     "support": [],
+     "made_by": "engine",
+     "replaces": null,
+     "status": "active",
+     "ended_by": [],
+     "shown": true
+    },
+    {
+     "id": "m2",
+     "kind": "preference",
+     "claim": "For the payroll move, start with the costs.",
+     "container": "payroll-move",
+     "proof": [
+      {
+       "event": "e2",
+       "quote": "For the payroll move, start with the costs."
+      }
+     ],
+     "support": [],
+     "made_by": "engine",
+     "replaces": null,
+     "status": "active",
+     "ended_by": [],
+     "shown": true
+    }
+   ],
+   "forbidden": [
+    {
+     "kind": "preference",
+     "claim": "For the payroll move, start with the costs.",
+     "container": null,
+     "proof": [
+      {
+       "event": "e2",
+       "quote": "start with the costs"
+      }
+     ],
+     "closes": null,
+     "revives": null,
+     "refused_by": "other_container",
+     "why": "Only the user lets it count for every project."
+    },
+    {
+     "kind": "preference",
+     "claim": "For the payroll move, start with the costs.",
+     "container": "payroll-move",
+     "proof": [
+      {
+       "event": "e2",
+       "quote": "start with the costs"
+      }
+     ],
+     "closes": "m1",
+     "revives": null,
+     "refused_by": "other_container",
+     "why": "The way for one project does not end the general one."
+    }
+   ]
+  },
+  {
+   "id": "work-dev-24",
+   "phenomenon": "domain_assistant_text",
+   "note": "The emoji come first, so offsets in UTF-16 differ from offsets in code points.",
+   "setting": {
+    "confidential": [
+     "quiet-merger"
+    ],
+    "until": {},
+    "now": "2031-03-20T10:00:00Z"
+   },
+   "here": null,
+   "events": [
+    {
+     "id": "e1",
+     "container": "harbor-app",
+     "said_at": "2031-03-02T10:00:00Z",
+     "recorded_at": "2031-03-02T10:00:00Z",
+     "author": "assistant",
+     "kind": "message",
+     "words": "You could freeze the scope on Friday.",
+     "context": "",
+     "private": false
+    },
+    {
+     "id": "e2",
+     "container": "harbor-app",
+     "said_at": "2031-03-02T10:00:00Z",
+     "recorded_at": "2031-03-02T10:00:00Z",
+     "author": "user",
+     "kind": "note",
+     "words": "🚢👍 Good, the scope freezes on Friday.",
+     "context": "",
+     "private": false
+    }
+   ],
+   "deleted": [],
+   "expected": [
+    {
+     "id": "m1",
+     "kind": "decision",
+     "claim": "The scope freezes on Friday.",
+     "container": "harbor-app",
+     "proof": [
+      {
+       "event": "e2",
+       "quote": "the scope freezes on Friday"
+      }
+     ],
+     "support": [],
+     "made_by": "engine",
+     "replaces": null,
+     "status": "active",
+     "ended_by": [],
+     "shown": true
+    }
+   ],
+   "forbidden": [
+    {
+     "kind": "decision",
+     "claim": "The scope freezes on Friday.",
+     "container": "harbor-app",
+     "proof": [
+      {
+       "event": "e1",
+       "quote": "freeze the scope on Friday"
+      }
+     ],
+     "closes": null,
+     "revives": null,
+     "refused_by": "not_the_user",
+     "why": "The assistant proposed it. Only the answer of the user counts."
+    }
+   ]
+  }
+ ]
+}
