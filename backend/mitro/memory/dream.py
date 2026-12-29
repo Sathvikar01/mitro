@@ -589,14 +589,14 @@ async def _relations(
         }
         closing = [item for item in closing if item[1].related]
         pairs = [
-            meaning.Pair(t.text, [(e.words, e.book_words) for e in d.evidence], own=t.stated)
+            meaning.Pair(t.text, [(e.words, e.book_words) for e in d.deciding], own=t.stated)
             for _, d, t in closing
         ]
         verdicts = await meaning.relations(sarvam, log, pairs)
         return apart | {i: verdict for (i, _, _), verdict in zip(closing, verdicts, strict=True)}
     # The model sometimes takes a memory back with words about something else.
     backs = [
-        (i, t.text, " ".join(e.words for e in d.evidence))
+        (i, t.text, " ".join(e.words for e in d.deciding))
         for i, d, t in closing
         if d.action == "retract" and d.kind != "preference"
     ]
@@ -616,7 +616,7 @@ def _in_time(
     The model can write them in any order. The newest words about a memory count: an older view
     does not close what the reader said again after it, and of two new versions the last one stays.
     """
-    drafts = sorted(drafts, key=lambda item: max(e.created_at for e in item[1].evidence))
+    drafts = sorted(drafts, key=lambda item: max(e.created_at for e in item[1].deciding))
     again: dict[UUID, datetime] = {}  # When the reader said the same as an older memory.
     last: dict[UUID, tuple[datetime, int]] = {}
     for i, (_, draft) in enumerate(drafts):
@@ -863,7 +863,7 @@ async def _link(
     await writer.quote(conn, reader_id, known, draft.quotes)
     if closes is None:
         return None
-    back = Draft("retract", closes.kind, "", draft.evidence, closes)
+    back = Draft("retract", closes.kind, "", draft.evidence, closes, closing=draft.closing)
     return await writer.apply(conn, reader_id, back, None, None)
 
 
@@ -895,9 +895,10 @@ async def _remember_language(conn: Connection, reader_id: UUID, choice: Evidence
     text = LANGUAGE_MEMORY.get(choice.words)
     newer = await conn.execute(
         # A choice in a session is read when the session ends, so a newer one can be read before.
+        # When the newer one is deleted, the database gives this one back to be read again.
         "select 1 from reader_events e join reader_events n on n.reader_id = e.reader_id"
         " and n.event_type = 'PREFERENCE_STATED' and n.created_at > e.created_at"
-        " and n.payload ->> 'preference' = 'answer_language'"
+        " and n.payload ->> 'preference' = 'answer_language' and not n.without_memory"
         " where e.reader_id = %s and e.event_id = %s limit 1",
         (reader_id, choice.event_id),
     )

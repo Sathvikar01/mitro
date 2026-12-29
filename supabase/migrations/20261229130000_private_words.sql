@@ -53,6 +53,7 @@ create or replace function app.refuse_private_words() returns trigger
 language plpgsql security definer set search_path = '' as $$
 declare
   added uuid[];
+  moved boolean := false;  -- To another statement or reader. Then all of it counts as new.
 begin
   if tg_table_name = 'memories' then
     perform app.refuse_words(new.reader_id, new.event_ids);
@@ -61,7 +62,10 @@ begin
   if tg_table_name = 'memory_checkpoints' then
     added := new.memory_ids;
     if tg_op = 'UPDATE' then
-      added := array(select unnest(new.memory_ids) except select unnest(old.memory_ids));
+      moved := (new.event_id, new.reader_id) is distinct from (old.event_id, old.reader_id);
+      if not moved then
+        added := array(select unnest(new.memory_ids) except select unnest(old.memory_ids));
+      end if;
     end if;
     if exists (select 1 from public.memories m
       where m.id = any (added) and m.reader_id <> new.reader_id) then
@@ -69,7 +73,7 @@ begin
     end if;
     -- A checkpoint may say that private words were passed over. It may name nothing made from them.
     if cardinality(added) > 0 or (new.source_embedding is not null
-      and (tg_op = 'INSERT' or old.source_embedding is null)) then
+      and (tg_op = 'INSERT' or moved or old.source_embedding is null)) then
       perform app.refuse_words(new.reader_id, array[new.event_id]);
     end if;
     return new;

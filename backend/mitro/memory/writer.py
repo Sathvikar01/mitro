@@ -131,7 +131,7 @@ async def apply(
     """Write one draft that passed the gate. Return the id of the memory that it made or closed."""
     if draft.action == "retract":
         assert draft.target is not None
-        await _close(conn, reader_id, draft.target.id, "retracted", draft.evidence)
+        await _close(conn, reader_id, draft.target.id, "retracted", draft.deciding)
         return draft.target.id
     # A new version keeps the older evidence, also when the two contradict each other.
     older = await _sources(conn, reader_id, draft.target.id) if draft.target else []
@@ -145,7 +145,7 @@ async def apply(
         book_id=draft.evidence[0].counts_in if draft.kind == "preference" else book_id,
         vector=vector,
         supersedes=draft.target.id if draft.target else None,
-        closing=draft.evidence,
+        closing=draft.deciding,
         quotes=draft.quotes,
     )
 

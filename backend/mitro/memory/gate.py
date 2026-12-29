@@ -114,11 +114,18 @@ class Draft:
     related: bool = True
     # The exact words of the reader behind it, for each event. None are named for a whole event.
     quotes: tuple[tuple[UUID, str], ...] = ()
+    # The statements that are about the target. Only they can close it, and their time counts. A
+    # question or another remark beside them cannot.
+    closing: tuple[Evidence, ...] = ()
+
+    @property
+    def deciding(self) -> tuple[Evidence, ...]:
+        return self.closing or self.evidence
 
     @property
     def newest_statement(self) -> datetime | None:
         return max(
-            (e.created_at for e in self.evidence if e.event_type in STATEMENTS), default=None
+            (e.created_at for e in self.deciding if e.event_type in STATEMENTS), default=None
         )
 
     @property
@@ -128,7 +135,9 @@ class Draft:
     def beside(self) -> Draft:
         """The same thought as a memory of its own. The target stays, and gets no support by it."""
         assert self.target is not None
-        return replace(self, action="add", target=None, refused=self.target.id, related=True)
+        return replace(
+            self, action="add", target=None, refused=self.target.id, related=True, closing=()
+        )
 
 
 _FIELD = re.compile(r"^\W*(ACTION|KIND|QUOTE|MEMORY)\W*(E\d{1,3})?\W*:\s*(.*)$")
@@ -142,7 +151,8 @@ def parse(raw: str) -> list[Proposal]:
     field: str | None = None
     for line in raw.strip().splitlines():
         if re.fullmatch(r"\W*END\W*", line):
-            break
+            field = None  # The model sometimes ends each block. What follows can be one more.
+            continue
         if match := _FIELD.match(line):
             field = match[1]
             if field == "ACTION":
@@ -230,9 +240,10 @@ def check(proposal: Proposal, events: dict[str, Evidence], memories: dict[str, M
         if source.event_type == "PREFERENCE_STATED" and target.kind != "preference":
             raise Rejected("other_kind")
         draft = Draft("retract", target.kind, "", evidence, target, quotes=quotes)
+        draft = _with_closing(draft, proven, memories)
         if _is_older(draft):
             raise Rejected("older_statement")
-        return replace(draft, related=is_about(target, proven, "", memories))
+        return draft
     if kind not in KINDS:
         raise Rejected("bad_kind")
     if source.event_type == "PREFERENCE_STATED":
@@ -280,13 +291,27 @@ def check(proposal: Proposal, events: dict[str, Evidence], memories: dict[str, M
         return draft.beside()  # Words in one book do not take a thought away from all others.
     if draft.newest_statement is None:
         return draft.beside()  # Who asks has not said that the older view is gone.
-    related = is_about(target, proven, text, memories)
+    draft = _with_closing(draft, proven, memories)
     if _is_older(draft):
         # A run can read older words later. They cannot undo what the reader said after them.
-        if related:
+        if draft.related:
             raise Rejected("older_statement")
         return draft.beside()
-    return replace(draft, related=related)
+    return draft
+
+
+def _with_closing(
+    draft: Draft, proven: list[tuple[Evidence, str]], memories: dict[str, Memory]
+) -> Draft:
+    """Find the statements that are about the target, one by one."""
+    assert draft.target is not None
+    closing = tuple(
+        event
+        for event, quote in proven
+        if event.event_type in STATEMENTS
+        and is_about(draft.target, [(event, quote)], draft.text, memories)
+    )
+    return replace(draft, closing=closing, related=bool(closing))
 
 
 def _is_older(draft: Draft) -> bool:
@@ -386,8 +411,10 @@ def is_about(
         # Words in Kannada cannot be compared with an English memory. The take-back question
         # decides then. It is asked for each memory that the model wrote.
         return other_script
+    # "It is a threat" names nothing, so the sentence of the model stands for it. Words that name
+    # something else count alone: the model must not put the lamp into a sentence about the street.
     if _share(written, about):
-        return True
+        return other_script or not own or bool(_POINTS_BACK.match(said))
     # "It is a threat after all" does not name what it is about. The choice of the model stands when
     # the reader says that a view changed and no other memory is a better fit. With "I was wrong
     # about the street" and no memory about the street, this can still close a wrong one.

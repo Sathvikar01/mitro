@@ -21,11 +21,15 @@ create or replace function app.check_waiting_words() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
   perform app.refuse_words(new.reader_id, array[new.event_id]);
+  if exists (select 1 from public.memory_runs r
+    where r.id = new.run_id and r.reader_id <> new.reader_id) then
+    raise exception 'this run is not of this reader' using errcode = 'insufficient_privilege';
+  end if;
   return new;
 end;
 $$;
 drop trigger if exists memory_waiting_words on public.memory_waiting;
-create trigger memory_waiting_words before insert or update of event_id, reader_id
+create trigger memory_waiting_words before insert or update of event_id, reader_id, run_id
   on public.memory_waiting for each row execute function app.check_waiting_words();
 
 -- A checkpoint says that the statement is finished, whoever writes it: a run, or the reader who

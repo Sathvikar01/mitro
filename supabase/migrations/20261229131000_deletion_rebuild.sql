@@ -6,6 +6,7 @@
 -- stopped or corrected never comes back this way. Rows that were closed before
 -- 20261229120000 do not say who closed them, so they stay closed.
 -- The code before it works with it. It is safe to run it again.
+-- A question can stand beside the words that closed a memory, but it never closes one alone.
 
 -- final: no run reads this event again, also not when a memory that came from it is gone.
 alter table public.memory_checkpoints add column if not exists final boolean not null default false;
@@ -157,6 +158,23 @@ declare
   ended uuid[];
 begin
   select array_agg(g.event_id) into said from gone g;
+  -- Of the choices of the answer language only the newest makes a memory. When it goes, the one
+  -- before it is read again, but not when the reader ended the memory of the deleted one.
+  delete from public.memory_checkpoints c using (
+    select distinct on (g.reader_id) e.event_id, e.created_at, g.event_id as later
+    from gone g join public.reader_events e on e.reader_id = g.reader_id
+    where g.event_type = 'PREFERENCE_STATED' and g.payload ->> 'preference' = 'answer_language'
+      and not g.without_memory and e.event_type = g.event_type and not e.without_memory
+      and e.payload ->> 'preference' = 'answer_language' and e.created_at < g.created_at
+    order by g.reader_id, e.created_at desc, g.created_at desc) before
+  where c.event_id = before.event_id and not c.final
+    and not exists (select 1 from public.reader_events n join public.reader_events e
+      on e.event_id = before.event_id and n.reader_id = e.reader_id
+      where n.event_type = 'PREFERENCE_STATED' and not n.without_memory
+        and n.payload ->> 'preference' = 'answer_language' and n.created_at > e.created_at)
+    and not exists (select 1 from public.memories m where m.event_ids @> array[before.event_id])
+    and cardinality(app.ended_by_reader(array[before.later])) = 0;
+
   select array_agg(d.id) into dead from (
     select m.id from public.memories m where m.event_ids && said order by m.id for update) d;
   if said is null or (dead is null and not exists (select 1 from public.memories m
@@ -177,7 +195,9 @@ begin
       case when m.status = 'active' then 'live'
         when m.closed_by is distinct from 'run' then 'over'
         when exists (select 1 from public.reader_events e
-            where e.event_id = any (m.closed_event_ids))
+            where e.event_id = any (m.closed_event_ids)
+              and e.event_type in ('REFLECTION_RECORDED', 'ANNOTATION_CREATED',
+                'PREFERENCE_STATED'))
           and (m.status = 'retracted'
             or exists (select 1 from public.memories n where n.supersedes_id = m.id)) then 'held'
         when exists (select 1 from public.memories n where n.supersedes_id = m.id)
@@ -244,7 +264,8 @@ begin
   where m.status <> 'active' and m.closed_by = 'run'
     and (m.closed_event_ids && said or m.id = any (roots))
     and not exists (select 1 from public.reader_events e
-      where e.event_id = any (m.closed_event_ids))
+      where e.event_id = any (m.closed_event_ids)
+        and e.event_type in ('REFLECTION_RECORDED', 'ANNOTATION_CREATED', 'PREFERENCE_STATED'))
     and not exists (select 1 from public.memories n where n.supersedes_id = m.id)
     and not exists (select 1 from public.memories o where o.reader_id = m.reader_id
       and o.status = 'active' and o.kind = m.kind and lower(o.text) = lower(m.text)
