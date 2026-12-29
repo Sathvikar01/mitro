@@ -6,6 +6,12 @@
     4. python -m scripts.setup_telegram start      # the webhook, the menu, a call every 15 minutes
        python -m scripts.setup_telegram stop       # takes both away again
 
+The same call lets Mitro read the words of readers who left. Without a bot, install only the call:
+
+    python -m scripts.setup_telegram schedule-secret   # stores CRON_SECRET, then deploy
+    python -m scripts.setup_telegram schedule          # the call every 15 minutes
+    python -m scripts.setup_telegram unschedule        # takes it away again
+
 To try the bot on your own computer, without Vercel: scripts/run_telegram.py.
 
 No secret is printed. A reader still gets a message only after they linked their own chat.
@@ -34,12 +40,21 @@ select net.http_post(
   url := '{url}/api/v1/companion/tick',
   headers := jsonb_build_object('authorization', 'Bearer ' ||
     (select decrypted_secret from vault.decrypted_secrets where name = 'companion_cron')),
-  timeout_milliseconds := 60000)
+  timeout_milliseconds := 150000)
 """
 
 
 def main(action: str, url: str) -> None:
     env = dict(line.split("=", 1) for line in ENV.read_text().splitlines() if "=" in line)
+    if action == "schedule-secret":
+        _store({"CRON_SECRET": secrets.token_urlsafe(32)})
+        print("Stored. Deploy now, then run: schedule")
+        return
+    if action in ("schedule", "unschedule"):
+        with psycopg.connect(env["ADMIN_DATABASE_URL"], autocommit=True) as conn:
+            schedule(conn, env, url) if action == "schedule" else unschedule(conn)
+        print("Done.")
+        return
     bot = httpx.Client(base_url=f"https://api.telegram.org/bot{env['TELEGRAM_BOT_TOKEN']}")
     if action == "secrets":
         name = _call(bot, "getMe")["username"]
@@ -48,23 +63,17 @@ def main(action: str, url: str) -> None:
             "TELEGRAM_WEBHOOK_SECRET": secrets.token_urlsafe(32),
             "CRON_SECRET": secrets.token_urlsafe(32),
         }
-        kept = [x for x in ENV.read_text().splitlines() if x.split("=", 1)[0] not in new]
-        ENV.write_text("\n".join([*kept, *(f"{k}={v}" for k, v in new.items())]) + "\n")
-        for key, value in {"TELEGRAM_BOT_TOKEN": env["TELEGRAM_BOT_TOKEN"], **new}.items():
-            _to_vercel(key, value)
+        _store(new)
+        _to_vercel("TELEGRAM_BOT_TOKEN", env["TELEGRAM_BOT_TOKEN"])
         print(f"Stored for the bot {name}. Deploy now, then run: start")
         return
     with psycopg.connect(env["ADMIN_DATABASE_URL"], autocommit=True) as conn:
         if action == "stop":
-            conn.execute("select cron.unschedule(jobid) from cron.job where jobname = %s", (JOB,))
+            unschedule(conn)
             _call(bot, "deleteWebhook")
-            print("Stopped. No message is sent any more.")
+            print("Stopped. No message is sent, and no words are read while a reader is away.")
             return
-        conn.execute("create extension if not exists pg_cron")
-        conn.execute("create extension if not exists pg_net")
-        conn.execute("delete from vault.secrets where name = 'companion_cron'")
-        conn.execute("select vault.create_secret(%s, 'companion_cron')", (env["CRON_SECRET"],))
-        conn.execute("select cron.schedule(%s, '*/15 * * * *', %s)", (JOB, CALL.format(url=url)))
+        schedule(conn, env, url)
     _call(
         bot,
         "setWebhook",
@@ -75,6 +84,25 @@ def main(action: str, url: str) -> None:
     )
     send_menu(bot)
     print("Started. Link your own chat in Settings to try it.")
+
+
+def schedule(conn: psycopg.Connection, env: dict[str, str], url: str) -> None:
+    conn.execute("create extension if not exists pg_cron")
+    conn.execute("create extension if not exists pg_net")
+    conn.execute("delete from vault.secrets where name = 'companion_cron'")
+    conn.execute("select vault.create_secret(%s, 'companion_cron')", (env["CRON_SECRET"],))
+    conn.execute("select cron.schedule(%s, '*/15 * * * *', %s)", (JOB, CALL.format(url=url)))
+
+
+def unschedule(conn: psycopg.Connection) -> None:
+    conn.execute("select cron.unschedule(jobid) from cron.job where jobname = %s", (JOB,))
+
+
+def _store(new: dict[str, str]) -> None:
+    kept = [x for x in ENV.read_text().splitlines() if x.split("=", 1)[0] not in new]
+    ENV.write_text("\n".join([*kept, *(f"{k}={v}" for k, v in new.items())]) + "\n")
+    for key, value in new.items():
+        _to_vercel(key, value)
 
 
 def send_menu(bot: httpx.Client) -> None:
@@ -108,6 +136,7 @@ def _to_vercel(key: str, value: str) -> None:
 
 
 if __name__ == "__main__":
-    if len(sys.argv) < 2 or sys.argv[1] not in ("secrets", "start", "stop"):
+    actions = ("secrets", "start", "stop", "schedule-secret", "schedule", "unschedule")
+    if len(sys.argv) < 2 or sys.argv[1] not in actions:
         raise SystemExit(__doc__)
     main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else "https://mitro-reads.vercel.app")

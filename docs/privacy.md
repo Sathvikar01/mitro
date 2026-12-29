@@ -12,11 +12,12 @@ What the app keeps about a reader, who can see it, and what a deletion does.
 | `memory_waiting` | The id of an event that Mitro could not read yet, how often it tried, and the reason as a code. No text | The app |
 | Briefings, plans, links between books | The words, the passages they come from, and the audio of the briefing | The reader |
 | The story so far | A short text for each chapter that the reader read and asked about, with the passages it comes from. No word about the reader | The reader |
-| Companion settings | Time zone, time of the message, minutes a day, permission for messages, the end of a pause | The reader |
+| Companion settings | Time zone, time of the message, minutes a day, permission for messages, the end of a pause, and if Mitro may read while the reader is away | The reader |
 | Telegram link | The number of the chat, and the book that the reader chose for it. Mitro uses it only after the reader confirms | The app |
 | `deliveries` | Day, state, time and kind of each message, and the id of the book or highlight that it was about. No text | The app |
 | `memory_runs`, `memory_proposals` | Counts, times and reason codes. No text of the reader | The reader |
-| `memory_reviews` | Which memories a look back has read, for each book: ids, counts, times, codes. No text of the reader | The reader |
+| `memory_reviews` | Which memories a look back has read, for each book and across books: ids, counts, times, codes. No text of the reader | The reader |
+| `dream_turns` | When the schedule last read the words of a reader. No text | The app |
 | `memory_suggestions` | A short sentence of the model about two or more memories, with the ids of the memories and the events. It can repeat the reader's words. No page shows it yet | The reader |
 | `model_calls` | Service, tokens, time, cost. No text of the reader | The reader |
 | Server logs | Codes and ids. No question, note or memory | The team |
@@ -29,6 +30,18 @@ the six memories that are closest to the question, with the words of the reader 
 them. When the reader asks for their own words, a small call receives at most 8 of their earlier questions, notes, reflections and marked lines from this book. When there are more, their text also goes to the embedding model. For consolidation it receives the reader's own words of finished sessions. When the owner turns on the look back at earlier sessions, it receives new memories, the ones closest to them and the reader's own words behind them. For a briefing it receives the passages
 near the reader's place. It reads the finished text aloud, and this text can hold one sentence of the
 reader. For the story so far it receives the passages that the reader has read, and nothing about the reader. For a link between books it receives passages that the reader has read in both books.
+
+## Reading while the reader is away
+
+After a session, Mitro reads the reader's own words, makes memories from them, and looks for links between
+the memories, also between books. This also happens when the reader closed the app: a schedule starts it 20
+minutes after the last reading or later. It sends the words to the same language model as a question does.
+It never reads words that were written "without memory".
+
+The setting "read while I am away" (`dreams_enabled`) is on at first. When the reader turns it off, Mitro
+reads the words only while the reader uses the app. Words "without memory" need no setting.
+
+A link never changes a memory. When the reader deletes a memory or a statement behind it, the link goes too.
 
 ## Telegram
 

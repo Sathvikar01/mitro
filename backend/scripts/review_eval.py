@@ -111,7 +111,9 @@ async def main(name: str, out: Path, repeat: int) -> None:
             row: dict[str, Any] = {"id": case["id"], "class": case["class"]}
             try:
                 proposals = await review.propose(sarvam, log, batch)
+                row["tokens"] = [log.rows[-1].get(f"{way}_tokens") for way in ("input", "output")]
                 kept, rejected = review.screen(proposals, batch)
+                kept = await review.only_fair(sarvam, log, batch, kept, rejected)
                 row |= score(case, kept)
                 row["rejected"] = rejected
                 row["said"] = [[p.kind, *p.refs, p.reason, *(q for _, q in p.quotes)]
@@ -119,7 +121,6 @@ async def main(name: str, out: Path, repeat: int) -> None:
             except (SarvamError, BadLayout) as error:
                 row["error"] = str(error)
             row["seconds"] = sum(r["latency_ms"] for r in log.rows) / 1000
-            row["tokens"] = [log.rows[-1].get("input_tokens"), log.rows[-1].get("output_tokens")]
             row["inr"] = log.cost_inr
             spent += log.cost_inr
             rows.append(row)

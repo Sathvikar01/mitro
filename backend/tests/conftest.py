@@ -12,6 +12,7 @@ from collections.abc import Callable, Iterator
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
+from unittest import mock
 
 import httpx
 import jwt
@@ -34,6 +35,7 @@ from mitro.ai.prompts import (
     load,
 )
 from mitro.ai.sarvam import CallLog, SarvamClient
+from mitro.companion import routes
 from mitro.companion.telegram import Telegram
 from mitro.config import Settings
 from mitro.ingestion import build_book, parse_file
@@ -182,7 +184,7 @@ class FakeSarvam:
         # The reply of the check before a run closes a memory, when its flag is on. None: REPLACES.
         self.relation: str | httpx.Response | Callable[[str], str] | None = None
         self.meaning: str | httpx.Response | Callable[[str], str] | None = None
-        # The replies of the look back at older sessions, in order.
+        # The replies of the look back at older sessions, in order. After the last one: NONE.
         self.review: list[str | httpx.Response | Callable[[str], str]] = []
         self.fail: dict[str, httpx.Response | Exception] = {}
         self.transcript = "ಮೀರಾ ದೀಪವನ್ನು ಏಕೆ ತಂದಳು?"
@@ -230,7 +232,7 @@ class FakeSarvam:
                 verdicts = _fair(body["messages"][1]["content"])
                 reply = verdicts if self.meaning is None else self.meaning
             elif _is(body, REVIEW_PROMPT):
-                reply = self.review.pop(0)
+                reply = self.review.pop(0) if self.review else "NONE"
             else:
                 reply = self.chat.pop(0)
             if isinstance(reply, httpx.Response):
@@ -627,9 +629,14 @@ def chat_id() -> int:
 
 
 def run_tick(reader: Reader) -> dict[str, int]:
-    return reader.client.post(
-        "/api/v1/companion/tick", headers={"authorization": "Bearer cron"}
-    ).json()
+    """The messages of one call from the schedule. test_dreaming.py looks at its dreams."""
+    # The clock of these tests moves by days, so their readers would all have left.
+    with mock.patch.object(routes, "dream_for_absent", mock.AsyncMock(return_value=0)):
+        counts = reader.client.post(
+            "/api/v1/companion/tick", headers={"authorization": "Bearer cron"}
+        ).json()
+    del counts["dreams"]
+    return counts
 
 
 def morning(sql: Any, reader: Reader) -> None:

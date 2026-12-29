@@ -8,12 +8,14 @@ import threading
 import uuid
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
-from datetime import UTC, datetime
+from dataclasses import replace
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import httpx
 import psycopg
 import pytest
+import test_memory
 from conftest import ROOT, FakeSarvam, Reader
 from fastapi.testclient import TestClient
 from test_memory import (
@@ -26,7 +28,6 @@ from test_memory import (
     correct,
     memories,
     prefer,
-    read_session,
     say,
     texts,
 )
@@ -53,7 +54,8 @@ def suggest(
     return write
 
 
-BOTH = suggest("The lamp feels like a promise", "the lamp is a plain threat")
+QUOTES = ("The lamp feels like a promise", "the lamp is a plain threat")
+BOTH = suggest(*QUOTES)
 
 
 @pytest.fixture
@@ -68,6 +70,15 @@ def turned_on(app_client: TestClient) -> Any:
     return settings
 
 
+def read_session(reader: Reader, book: str, *reflections: str) -> list[str]:
+    """One finished session without the look back at its end, so that a test can start it itself."""
+    settings = reader.client.app.state.sarvam.settings  # type: ignore[attr-defined]
+    was, settings.memory_review_enabled = settings.memory_review_enabled, False
+    events = test_memory.read_session(reader, book, *reflections)
+    settings.memory_review_enabled = was
+    return events
+
+
 @pytest.fixture
 def two_sessions(reader: Reader, sarvam: FakeSarvam, book: str) -> list[dict[str, Any]]:
     """Two memories from two finished sessions, that no review has read."""
@@ -75,7 +86,7 @@ def two_sessions(reader: Reader, sarvam: FakeSarvam, book: str) -> list[dict[str
     read_session(reader, book, PROMISE)
     read_session(reader, book, THREAT)
     both = memories(reader)
-    assert len(both) == 2 and sarvam.reviews == []  # The end of a session is not a return.
+    assert len(both) == 2 and sarvam.reviews == []
     return both
 
 
@@ -119,10 +130,11 @@ def everything(sql: Any, reader: Reader) -> dict[str, str]:
 def test_two_sessions_give_a_suggestion_and_change_nothing(
     reader: Reader, sarvam: FakeSarvam, two_sessions: list[dict[str, Any]], sql: Any
 ) -> None:
-    correct(reader, two_sessions[1]["id"], "The lamp feels like a promise of my own.")
+    threat = next(m for m in two_sessions if "threat" in m["text"])
+    correct(reader, threat["id"], "The lamp is a plain threat to me.")
     before = everything(sql, reader)
     assert "MEMORY_CORRECTED" in before["reader_events"] and before["memory_checkpoints"]
-    sarvam.review = [suggest("a promise of my own", "the lamp is a plain threat")]
+    sarvam.review = [suggest("The lamp feels like a promise", "is a plain threat to me")]
     assert catch_up(reader)["outcome"] == "idle"
     assert everything(sql, reader) == before
 
@@ -134,10 +146,10 @@ def test_two_sessions_give_a_suggestion_and_change_nothing(
     assert {str(s["event_id"]) for s in sources} == evidence
     (run,) = rows(sql, reader, "memory_reviews")
     assert (run["status"], run["shown"], run["suggested"], run["rejected"]) == ("done", 2, 1, 0)
-    # One call more, and its cost is in the log.
+    # One call for it, with its cost in the log. The check of the reason is another one.
     paid = sql(
         "select service, status, cost_inr from model_calls where reader_id = %s"
-        " and prompt_version = 'review_v1'",
+        " and prompt_version = 'review_v2'",
         reader.id,
     )
     assert [(p["service"], p["status"], p["cost_inr"] > 0) for p in paid] == [("chat", "ok", True)]
@@ -251,7 +263,10 @@ def test_only_the_own_words_of_open_memories_are_shown(
     read_session(reader, shared_book, "The lamp of Badami is a toy.")
     prefer(reader, "Short answers, please.")
     catch_up(reader)
-    (prompt,) = sarvam.reviews
+    prompt, across = sarvam.reviews
+    assert "Badami" in across and 'book="' in across and 'book="' not in prompt
+    for words in ("parrot", "ferryman", "Short answers", "The steps were dark."):
+        assert words not in across, words
     for words in (PROMISE, THREAT):
         assert words in prompt
     for words in ("parrot", "ferryman", "Badami", "Short answers", "The steps were dark."):
@@ -293,10 +308,11 @@ def test_a_switch_turns_it_off(
     assert sarvam.reviews == [] and runs(sql, reader) == []
 
 
-def test_it_is_off_until_the_owner_turns_it_on() -> None:
+def test_it_is_on_and_the_unmeasured_check_is_off() -> None:
     from mitro.config import Settings
 
-    assert Settings(_env_file=None).memory_review_enabled is False
+    settings = Settings(_env_file=None)
+    assert settings.memory_review_enabled and not settings.memory_relation_check_enabled
 
 
 def test_it_waits_while_new_words_are_not_read(
@@ -456,8 +472,7 @@ def test_a_memory_that_the_reader_uses_again_is_new_but_its_pair_is_not_saved_tw
     for memory in suggested:
         reader.ok("POST", f"/memories/{memory['id']}/restoration")
     # The same pair under another name is the same pair.
-    quotes = ("The lamp feels like a promise", "the lamp is a plain threat")
-    sarvam.review = [suggest(*quotes, kind="REPEAT", reason="Both see a sign in the lamp.")]
+    sarvam.review = [suggest(*QUOTES, kind="REPEAT", reason="Both see a sign in the lamp.")]
     catch_up(reader)
     assert len(sarvam.reviews) == 2
     assert [s["kind"] for s in rows(sql, reader, "memory_suggestions")] == ["conflict"]
@@ -491,7 +506,8 @@ def test_a_later_source_takes_the_suggestion_too_when_its_memory_stays(
     """The model read the later words, so the reason can repeat them."""
     sarvam.chat = [block()]
     (later,) = read_session(reader, book, AGAIN)
-    sarvam.review = [BOTH]
+    # Not a change of view: the reader said the older thought again after the newer one.
+    sarvam.review = [suggest(*QUOTES, kind="REPEAT", reason="Both see a sign in the lamp.")]
     catch_up(reader)
     assert AGAIN in sarvam.reviews[0]
     assert len(rows(sql, reader, "memory_suggestions")) == 1
@@ -580,7 +596,8 @@ union all select 'policy', tablename || '.' || policyname,
 union all select 'table', oid::regclass::text, concat_ws('|', relacl::text, relrowsecurity::text)
   from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r'
 union all select 'column right', attrelid::regclass || '.' || attname, attacl::text
-  from pg_attribute where attacl is not null and attrelid::regclass::text like '%memor%'
+  from pg_attribute where attacl is not null and not attisdropped
+    and attrelid::regclass::text like '%memor%'
 union all select 'trigger', tgrelid::regclass || '.' || tgname, pg_get_triggerdef(oid)
   from pg_trigger where not tgisinternal
 union all select 'function', oid::regprocedure::text, prosrc || coalesce(proacl::text, '')
@@ -589,9 +606,11 @@ union all select 'function', oid::regprocedure::text, prosrc || coalesce(proacl:
 
 
 def test_the_migration_can_be_undone_and_applied_again(database_url: str) -> None:
-    name = "20261228230000_memory_reviews.sql"
-    undo = (ROOT / "supabase/rollback" / name).read_text(encoding="utf-8")
-    apply = (ROOT / "supabase/migrations" / name).read_text(encoding="utf-8")
+    def read(folder: str, name: str) -> str:
+        return (ROOT / "supabase" / folder / name).read_text(encoding="utf-8")
+
+    name, later = "20261228230000_memory_reviews.sql", "20261229150000_living_memory.sql"
+    undo, apply = read("rollback", name), read("migrations", name)
 
     def schema() -> set[tuple[str, str, str]]:
         return set(conn.execute(SCHEMA).fetchall())  # type: ignore[arg-type]
@@ -600,6 +619,9 @@ def test_the_migration_can_be_undone_and_applied_again(database_url: str) -> Non
         conn.execute("create schema if not exists supabase_migrations")
         conn.execute("create table supabase_migrations.schema_migrations (version text)")
         conn.execute("insert into supabase_migrations.schema_migrations values ('20261228230000')")
+        whole = schema()
+        # The later one changes the same tables, so it goes first and comes back last.
+        conn.execute(read("rollback", later))
         before = schema()
         conn.execute(undo)
         without = schema()
@@ -609,12 +631,16 @@ def test_the_migration_can_be_undone_and_applied_again(database_url: str) -> Non
         assert left == []
         conn.execute(apply)
         assert schema() == before
+        conn.execute(read("migrations", later))
+        assert schema() == whole
 
 
 # The rules for one suggestion -------------------------------------------------------------------
 
 
-def pages(*words: str, changed: tuple[bool, ...] = (True, False)) -> review.Batch:
+def pages(
+    *words: str, changed: tuple[bool, ...] = (True, False), kind: str = "REFLECTION_RECORDED"
+) -> review.Batch:
     words = words or (PROMISE, THREAT)
     words = (*words, *([THREAT] * (2 - len(words))))
     made = {
@@ -622,7 +648,7 @@ def pages(*words: str, changed: tuple[bool, ...] = (True, False)) -> review.Batc
             uuid.uuid4(),
             "Thinks something about the lamp.",
             new,
-            [review.Source(uuid.uuid4(), "REFLECTION_RECORDED", said, datetime.now(UTC))],
+            [review.Source(uuid.uuid4(), kind, said, datetime.now(UTC) + timedelta(days=i))],
         )
         for i, (said, new) in enumerate(zip(words, changed, strict=False), start=1)
     }
@@ -662,6 +688,18 @@ def test_a_bad_suggestion_is_refused(change: dict[str, Any], reason: str) -> Non
     fields = {"kind": GOOD.kind, "refs": GOOD.refs, "quotes": GOOD.quotes, "reason": GOOD.reason}
     with pytest.raises(Rejected, match=f"^{reason}$"):
         review.check(review.Suggestion(**{**fields, **change}), pages().pages)
+
+
+def test_a_change_of_view_has_one_past_and_one_present() -> None:
+    with pytest.raises(Rejected, match="only_asked"):
+        review.check(GOOD, pages(kind="QUESTION_ASKED").pages)
+    both = pages().pages
+    again = review.Source(
+        uuid.uuid4(), "REFLECTION_RECORDED", AGAIN, datetime.now(UTC) + timedelta(days=9)
+    )
+    both["M1"] = replace(both["M1"], sources=[again, *both["M1"].sources])
+    with pytest.raises(Rejected, match="no_order"):
+        review.check(GOOD, both)
 
 
 def test_a_pair_without_a_new_memory_is_refused() -> None:
