@@ -11,7 +11,8 @@ almost the same script into the private account of that visitor. It makes no mod
 words of the script, its two answers were recorded from Mitro, and it has no link between books. The
 script is in `backend/mitro/memory/sample.py`.
 
-The steps below are for the shared account, with a history that the models worked on.
+The steps below are for the shared account, with a history that the models worked on. Without its password, use **Try the
+sample**: only step 9 is not possible there.
 
 ## Prepare
 
@@ -30,7 +31,7 @@ this one account, so run it with `--reset` before you show it. Each reader has `
 
 | Step | Do | Say |
 | --- | --- | --- |
-| 1 | On the sign-in page, press **Try demo**. **Today** opens with the briefing | "Mitro starts the conversation. It knows where I stopped" |
+| 1 | Sign in to the shared account. **Today** opens with the briefing, the streak and the goals | "Mitro starts the conversation. It knows where I stopped" |
 | 2 | Press **Listen to your briefing** (about 30 seconds) | "A Sarvam voice. Each sentence shows its source: the book, or my own words" |
 | 3 | Click a quotation of the briefing | "It opens the exact passage" |
 | 4 | Press **Speak** and say: "I only have ten minutes today" | "The plan ends at a real paragraph, and the book shows a line there" |

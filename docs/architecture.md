@@ -1,7 +1,7 @@
 # Architecture
 
 One web application and one Python application, deployed together. There are no background workers,
-no queues and no agents. One database schedule calls the API for the Telegram messages and for the words of
+no queues and no agents. One database schedule calls the API every 15 minutes for the Telegram messages and for the words of
 readers who left. One kind of work, the [look back](#looking-back-at-earlier-sessions), can run after a reply.
 
 ```mermaid
@@ -587,11 +587,36 @@ To add a language, add a file with the same keys, a line in the registry, a line
 font and a migration. `tests/test_languages.py` fails when a sentence, a rule or a code is missing.
 Mitro uses the code `or` for Odia, and sends `od-IN` to Sarvam.
 
+## Operation
+
+**Headers** (`web/next.config.ts`). Each page has a content policy: scripts, requests and forms of other sites
+do not work, and no site can show Mitro in a frame. The pages are static, so a nonce is not possible and the
+policy allows inline scripts. `web/e2e/policy.mjs` tests it in a browser.
+
+**Alerts** (`backend/mitro/alerts.py`). A crash writes the pattern of the route and the class of the error to
+`server_errors`, for 14 days and at most 200 in one hour. `GET /status` makes a list of codes from this table and
+from `model_calls`. The list is public, so it has no route, no number and nothing about a reader.
+`.github/workflows/alerts.yml` reads it about every 15 minutes. It keeps one issue open while something is wrong.
+
+```mermaid
+flowchart LR
+  Crash[A request crashes] --> Table[(server_errors)]
+  Calls[(model_calls)] --> Status[GET /status: codes only]
+  Table --> Status
+  Look[GitHub Actions, about every 15 minutes] --> Status
+  Look -->|something is wrong| Open[One open issue, with an email]
+  Look -->|all is well| Close[The issue closes]
+```
+
 ## Interface
 
 The margin leads. A page has two columns (`web/lib/column.ts`): the words at the left, and their source
 and tools at the right. On a phone, the right part stands below the words. In the reader, answers and
 notes stand beside their passage, or in a sheet on a phone.
+
+A selection of one to three words also has **Meaning**: a small card with the word in the reader's language
+(`POST /books/{id}/words`). The logo stands on the screen until a page has its data, and then the whole page
+shows. The light theme is the default, also on a device with a dark setting.
 
 Each colour has one job. The book is dark ink, Mitro is peacock blue, and aqua belongs to the reader:
 their place, their marks and the thing that they chose. Water is only on the landing page, on the

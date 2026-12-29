@@ -37,8 +37,10 @@ Telugu, Tamil, Malayalam, Marathi, Bengali, Gujarati, Punjabi and Odia are new s
   the script, so a Hindi answer for a Marathi reader passes.
 - Twelve more languages, such as Assamese and Urdu, are not in the list. Sarvam can write them down from
   speech, but has no Bulbul voice and no `mayura:v1` translation for them.
-- The menus and buttons of the web app are in English for all readers. Only the labels of the briefing are in its
-  language. No native speaker has read those labels, and no real screen reader has read them aloud.
+- The menus and buttons follow the language of the reader, but some labels are still in English, for example "Your note"
+  in the reader. An AI wrote the labels. No native speaker has read them, and no real screen reader has read them aloud.
+- The meaning of a word was tested with 20 live cases in five languages. The other languages, and the sound of the
+  spoken word, were not tested.
 
 ## Memory
 
@@ -98,7 +100,8 @@ Telugu, Tamil, Malayalam, Marathi, Bengali, Gujarati, Punjabi and Odia are new s
   one time in each browser. A reader who moves must change it there.
 - **Telegram ran on one computer only, not in the live app.** On 2026-12-28 the real bot linked a chat
   and answered text, Kannada and one voice file, and sent one briefing with sound. The account was a test
-  account. Nobody recorded a voice note in Telegram. The live app has no bot token, and no schedule runs.
+  account. Nobody recorded a voice note in Telegram. The live app has no bot token. Its schedule runs, but only for
+  the words of readers who left.
   The same briefing and replies work in the app. The short messages (away, week, end of a chapter, old
   highlight, finished book) exist only in Telegram, and no real one was sent.
 - **The story so far (`recap_v2.md`) ran against a live model for one book only**, on 2026-12-29: six
@@ -124,11 +127,13 @@ Telugu, Tamil, Malayalam, Marathi, Bengali, Gujarati, Punjabi and Odia are new s
 - E-mail addresses are not confirmed and a forgotten password cannot be reset, because the project
   has no mail service of its own. The owner must connect one (SMTP) in Supabase first.
 - A guest has the key only in the browser. Without an email there is no way back after a sign-out.
-- All guests share ₹40 a day. A few visitors with many guest accounts can use it, and then no guest can
+- All guests share one sum a day, ₹40 when the owner sets no other value. A few visitors with many guest accounts can use it, and then no guest can
   ask until the next day. Full readers are not affected. Supabase allows 30 new guests an hour for each
   IP address, and there is no CAPTCHA.
-- The limit of 15 for a guest counts model calls, not questions. The scene of the briefing counts too.
+- The limit of 30 for a guest counts model calls, not questions. The scene of the briefing counts too.
 - The sample has no link between two books, because a model must write one.
+- The streak and the goals count time with the book open. The app cannot know that the reader read. The streak warning
+  shows only on Today, because the live app has no Telegram bot.
 - The cleanup of old guests needs the schedule (`POST /companion/tick`). Without it, guests stay.
 - Everyone who knows the password of the public demo account can delete that account.
   `scripts.demo_history` makes it again.
@@ -149,6 +154,9 @@ They are in `backend/evals/final/final.json`. The outputs are in `docs/reports/f
 
 - The Supabase project is on the free tier. It can stop after a week without use.
 - Vercel Services is in Beta. Preview deployments have no secrets and cannot answer.
+- The alerts do not see errors in the browser, or errors that background work catches and only logs. GitHub can start the
+  check late, and stops it after 60 days without a commit.
+- The content policy allows inline scripts, because the pages are static.
 - Cost is computed from list prices, and is not an invoice. For speech to text it uses the length
   that the browser reports. The chat price is not certain, see [Audit](audit.md#2-sarvam-services).
 - The app needs a connection to open a chapter and to ask. A place that cannot be saved stays on the
