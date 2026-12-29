@@ -418,16 +418,34 @@ async def only_fair(
     rejected: list[str],
 ) -> list[Suggestion]:
     """A quote can be real and the reason still wrong. So a second call compares each reason with
-    all the words behind its memories. Without a clear yes, the suggestion is not saved."""
-    claims = []
-    for one in kept:
-        sources = [s for ref in one.refs for s in batch.pages[ref].sources]
-        words = [(s.words, "") for s in sorted(sources, key=lambda s: s.created_at)]
-        # The check reads "The reader ...", and a reason starts with "Both" or "The earlier note".
-        claims.append(meaning.Claim(f"Wrote these notes at different times. {one.reason}", words))
-    verdicts = await meaning.check(sarvam, log, claims)
-    rejected += ["unsupported" for verdict in verdicts if verdict != "fair"]
-    return [one for one, verdict in zip(kept, verdicts, strict=True) if verdict == "fair"]
+    the words behind its memories. Without a clear yes, the suggestion is not saved.
+
+    What notes share must stand in each of them alone. A change is a story of both together."""
+    joined = [one for one in kept if one.kind != "conflict"]
+    changes = [one for one in kept if one.kind == "conflict"]
+    fair: list[Suggestion] = []
+    if joined:
+        asked = []
+        for one in joined:
+            pages = [batch.pages[ref] for ref in one.refs]
+            notes = [
+                (p.book_title or batch.book_title, [s.words for s in p.sources]) for p in pages
+            ]
+            asked.append(meaning.Joined(one.reason, notes))
+        said = await meaning.shared(sarvam, log, asked)
+        fair += [one for one, yes in zip(joined, said, strict=True) if yes]
+    if changes:
+        claims = []
+        for one in changes:
+            sources = [s for ref in one.refs for s in batch.pages[ref].sources]
+            words = [(s.words, "") for s in sorted(sources, key=lambda s: s.created_at)]
+            # The check reads "The reader ...", and a reason starts with "The earlier note".
+            told = f"Wrote these notes at different times. {one.reason}"
+            claims.append(meaning.Claim(told, words))
+        verdicts = await meaning.check(sarvam, log, claims)
+        fair += [one for one, v in zip(changes, verdicts, strict=True) if v == "fair"]
+    rejected += ["unsupported"] * (len(kept) - len(fair))
+    return [one for one in kept if one in fair]
 
 
 def check(one: Suggestion, pages: dict[str, Page], *, across: bool = False) -> None:

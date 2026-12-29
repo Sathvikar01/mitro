@@ -32,6 +32,7 @@ from mitro.ai.prompts import (
     OWN_WORDS_PROMPT,
     RELATION_PROMPT,
     REVIEW_PROMPT,
+    SHARED_CHECK_PROMPT,
     TAKE_BACK_PROMPT,
     load,
 )
@@ -185,6 +186,8 @@ class FakeSarvam:
         # The reply of the check before a run closes a memory, when its flag is on. None: REPLACES.
         self.relation: str | httpx.Response | Callable[[str], str] | None = None
         self.meaning: str | httpx.Response | Callable[[str], str] | None = None
+        # The check of a reason that joins notes. None: SHARED.
+        self.shared: str | httpx.Response | Callable[[str], str] | None = None
         # The replies of the look back at older sessions, in order. After the last one: NONE.
         self.review: list[str | httpx.Response | Callable[[str], str]] = []
         # The reply of the look at a page that the reader has just reached.
@@ -234,6 +237,10 @@ class FakeSarvam:
             elif _is(body, MEANING_CHECK_PROMPT):
                 verdicts = _fair(body["messages"][1]["content"])
                 reply = verdicts if self.meaning is None else self.meaning
+            elif _is(body, SHARED_CHECK_PROMPT):
+                refs = re.findall(r'<item ref="(D\d+)">', body["messages"][1]["content"])
+                fair = "\n".join(f"{ref} | a | nothing | SHARED" for ref in refs)
+                reply = fair if self.shared is None else self.shared
             elif _is(body, REVIEW_PROMPT):
                 reply = self.review.pop(0) if self.review else "NONE"
             elif _is(body, MOMENT_PROMPT):
@@ -284,6 +291,7 @@ class FakeSarvam:
             REVIEW_PROMPT,
             CLAIM_CHECK_PROMPT,
             MOMENT_PROMPT,
+            SHARED_CHECK_PROMPT,
         )
         return [c["messages"][1]["content"] for c in calls if not any(_is(c, p) for p in others)]
 
@@ -301,6 +309,11 @@ class FakeSarvam:
     def meanings(self) -> list[str]:
         calls = self.calls("/v2/chat/completions")
         return [c["messages"][1]["content"] for c in calls if _is(c, MEANING_CHECK_PROMPT)]
+
+    @property
+    def joined(self) -> list[str]:
+        calls = self.calls("/v2/chat/completions")
+        return [c["messages"][1]["content"] for c in calls if _is(c, SHARED_CHECK_PROMPT)]
 
     @property
     def relations(self) -> list[str]:

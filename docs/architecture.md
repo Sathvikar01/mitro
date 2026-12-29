@@ -227,7 +227,8 @@ How it works:
 - **Check by rules.** Two to five known memories, one of them new, an exact quote from the words behind each
   one, a reason that fits its kind, no judgement about the reader, no order and no name from a later page of
   each book. Before the save, each memory must still be active.
-- **Check of the reason.** A second call (`meaning.check`) compares the reason with all the words behind it.
+- **Check of the reason.** A second call compares the reason with the words behind it: each note alone
+  for a shared idea (`meaning.shared`), and both together for a change of view (`meaning.check`).
   Without a clear yes, the reason code is `unsupported`. When the call fails, nothing is saved.
 - **Dismissed.** When the reader says that a suggestion is not right, no later one can hold two of its
   memories.

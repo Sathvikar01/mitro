@@ -12,7 +12,12 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Literal
 
-from mitro.ai.prompts import MEANING_CHECK_PROMPT, RELATION_PROMPT, TAKE_BACK_PROMPT
+from mitro.ai.prompts import (
+    MEANING_CHECK_PROMPT,
+    RELATION_PROMPT,
+    SHARED_CHECK_PROMPT,
+    TAKE_BACK_PROMPT,
+)
 from mitro.ai.sarvam import CallLog, SarvamClient
 from mitro.ai.verdicts import ask
 
@@ -77,6 +82,33 @@ async def _ask[T](
             max_tokens=MAX_OUTPUT_TOKENS,
         )
     return verdicts
+
+
+@dataclass(frozen=True, slots=True)
+class Joined:
+    """A reason that joins several notes: for each note its book and its words."""
+
+    reason: str
+    notes: Sequence[tuple[str, Sequence[str]]]
+
+
+async def shared(sarvam: SarvamClient, log: CallLog, asked: Sequence[Joined]) -> list[bool]:
+    """Whether each note alone says what the reason says that all share. Only a clear yes counts.
+
+    `check` cannot answer this. It reads all words as one text, so a sentence about two people is
+    about "another person" for it, and it refused true links in the first live run.
+    """
+    verdicts = await _ask(sarvam, log, SHARED_CHECK_PROMPT, _joined, asked, ("SHARED", "NOT"))
+    return [verdict == "SHARED" for verdict in verdicts]
+
+
+def _joined(number: int, asked: Joined) -> str:
+    lines = [f'<item ref="D{number}">']
+    for place, (book, words) in enumerate(asked.notes, start=1):
+        lines.append(f'<note ref="N{place}" book="{_inert(book)}">')
+        lines += [f"<words>{_inert(text[:MAX_WORDS])}</words>" for text in words]
+        lines.append("</note>")
+    return "\n".join([*lines, f"<reason>{_inert(asked.reason)}</reason>", "</item>"])
 
 
 Relation = Literal["replaces", "refines", "repeats", "unrelated", "unclear"]

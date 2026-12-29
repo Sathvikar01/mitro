@@ -281,9 +281,10 @@ def test_a_reason_that_the_words_do_not_show_is_refused(
     reader: Reader, sarvam: FakeSarvam, sql: Any
 ) -> None:
     sarvam.review = [THREAD]
-    sarvam.meaning = "D1 | a | b | adds a reason | CHANGED"
+    sarvam.shared = "D1 | a | adds a reason | NOT"
     catch_up(reader)
-    asked = sarvam.meanings[-1]
+    (asked,) = sarvam.joined
+    assert asked.count("<note ref=") == 2  # Each note stands alone.
     assert PROMISE in asked and SEA in asked and "Both read a thing" in asked
     (run,) = rows(sql, reader, "memory_reviews")
     assert (run["status"], run["suggested"], run["rejected"]) == ("done", 0, 1)
@@ -295,11 +296,11 @@ def test_without_the_check_nothing_is_saved_and_a_later_visit_tries_again(
     reader: Reader, sarvam: FakeSarvam, sql: Any
 ) -> None:
     sarvam.review = [THREAD, THREAD]
-    sarvam.meaning = httpx.Response(401, json={})
+    sarvam.shared = httpx.Response(401, json={})
     catch_up(reader)
     assert [run["status"] for run in rows(sql, reader, "memory_reviews")] == ["failed"]
     assert links(sql, reader) == []
-    sarvam.meaning = None
+    sarvam.shared = None
     catch_up(reader)
     assert len(links(sql, reader)) == 1
 

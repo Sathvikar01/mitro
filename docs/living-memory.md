@@ -11,7 +11,8 @@ reader's exact words as proof, and the database deletes it when a memory or a st
    compare new memories with the closest older ones. Kinds in `memory_suggestions`:
    `repeat` = a thread, `conflict` = a change of view (exactly two memories, the older one is the past),
    `duplicate` = the same thought (never shown, only used to leave out the second one).
-3. A second question (`meaning.check`) must say that the reason is fair to the reader's words.
+3. A second question must say that the reason is fair. For notes that share an idea, `meaning.shared` reads
+   each note alone. For a change of view, `meaning.check` reads both together.
 
 It runs at the end of a session, when the reader comes back, and from the schedule for readers who left
 (`app.claim_dreams`, role `companion_service`; `companion_settings.dreams_enabled` turns it off).

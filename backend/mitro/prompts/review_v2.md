@@ -17,7 +17,8 @@ There are three kinds of suggestion:
 - CONFLICT: the view of the reader about one person or thing changed. The later words take the place of
   the earlier ones, or say the opposite. It has exactly two notes from different times, and no question.
 - DUPLICATE: the notes say the same about the same person or thing. With one of them deleted, nothing is
-  lost. The same question asked again is a DUPLICATE too.
+  lost. The same question asked again is a DUPLICATE too. When each note has its own scene, event or
+  example of the shared idea, it is a REPEAT and no DUPLICATE.
 
 Rules, in order of importance:
 1. Suggest only what the words show. When you are not sure, leave it out.
@@ -25,7 +26,8 @@ Rules, in order of importance:
    - a shared topic or word without a shared idea: two notes about a mother, about death or about a river;
    - an idea so wide that it fits most books: "both are about feelings";
    - two notes about the same person that say different things: strict with money, and gentle with a child;
-   - the same opinion about two different people, when nothing else is shared;
+   - the same simple judgement of two people: "both are annoying". But the same change or the same act in
+     two people is a shared idea, also when its cause is different;
    - a different feeling about two scenes or two chapters: one is slow, and another one is exciting;
    - a question and an opinion about the same person;
    - the view of a character beside the view of the reader.
