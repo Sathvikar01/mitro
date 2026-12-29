@@ -11,6 +11,7 @@ import json
 import logging
 import re
 from dataclasses import dataclass, field, replace
+from datetime import datetime
 from itertools import accumulate
 from typing import Any, Literal
 from uuid import UUID
@@ -52,7 +53,14 @@ Outcome = Literal["done", "idle", "busy", "waiting", "limited", "failed"]
 # reader's words. Answers of the model are never read here.
 _PENDING = """
 select e.event_id, e.event_type, e.book_id, e.payload, e.created_at, b.title as book_title,
-  h.quote as noted
+  h.quote as noted,
+  -- The reader wrote the note on a highlight again. Only its last text is what they say now. A
+  -- text that was written without memory is not read, so it does not count as the last one.
+  e.event_type = 'ANNOTATION_CREATED' and exists (select 1 from reader_events n
+    where n.reader_id = e.reader_id and n.event_type = 'ANNOTATION_CREATED'
+      and n.author = 'reader' and not n.without_memory
+      and n.payload ->> 'highlight_id' = e.payload ->> 'highlight_id'
+      and (n.created_at, n.event_id) > (e.created_at, e.event_id)) as rewritten
 from reader_events e
 left join books b on b.id = e.book_id
 left join highlights h on h.id::text = e.payload ->> 'highlight_id'
@@ -77,6 +85,9 @@ class Batch:
     languages: list[tuple[UUID, str]]  # Choices of the answer language, oldest first.
     memories: dict[str, Memory]
     sources: dict[UUID, str | None] = field(default_factory=dict)
+    # Older texts of a note that the reader wrote again. No memory is made from them, but History
+    # and the look back still find them. They are marked as read together with the others.
+    rewritten: list[Evidence] = field(default_factory=list)
 
 
 @dataclass(slots=True)
@@ -128,7 +139,7 @@ async def _round(db: Database, sarvam: SarvamClient, reader_id: UUID) -> Result:
         # Reuse the target search where possible, otherwise share the draft call.
         missing = [
             e
-            for e in batch.events.values()
+            for e in [*batch.events.values(), *batch.rewritten]
             if sarvam.settings.memory_source_index_enabled
             and e.words
             and e.event_id not in batch.sources
@@ -202,7 +213,12 @@ async def _claim(
     events = {
         f"E{i}": _evidence(row)
         for i, row in enumerate(
-            (r for r in rows if r["payload"].get("preference") != "answer_language"), start=1
+            (
+                r
+                for r in rows
+                if r["payload"].get("preference") != "answer_language" and not r["rewritten"]
+            ),
+            start=1,
         )
     }
     run = await (
@@ -223,6 +239,7 @@ async def _claim(
         events=events,
         languages=languages,
         memories={},
+        rewritten=[_evidence(row) for row in rows if row["rewritten"]],
     )
 
 
@@ -354,23 +371,21 @@ def _screen(
 ) -> tuple[list[tuple[Proposal, Draft]], list[tuple[Proposal, str]]]:
     drafts: list[tuple[Proposal, Draft]] = []
     rejected: list[tuple[Proposal, str]] = []
-    closing: set[UUID] = set()
+    outdated: set[UUID] = set()
     for number, proposal in enumerate(proposals):
         try:
             if number >= gate.MAX_PROPOSALS:
                 raise Rejected("too_many")
-            draft = gate.check(proposal, batch.events, batch.memories)
-            if draft.target and draft.action != "same":
-                if draft.target.id in closing:
-                    raise Rejected("stale_revision")
-                closing.add(draft.target.id)
-            drafts.append((proposal, draft))
+            drafts.append((proposal, gate.check(proposal, batch.events, batch.memories)))
         except Rejected as problem:
             rejected.append((proposal, problem.reason))
+            if problem.reason == "older_statement":
+                outdated |= {batch.events[ref].event_id for ref, _ in proposal.quotes}
     drafts = _one_target(drafts, rejected)
     # A typed preference is remembered in the reader's exact words, also when the model skipped
-    # it. The model only decides whether it replaces an older one.
-    used = {
+    # it. The model only decides whether it replaces an older one. A wish that is older than the
+    # one it would replace does not come back beside it.
+    used = outdated | {
         e.event_id
         for _, draft in drafts
         if draft.kind == "preference" or draft.action == "retract"
@@ -378,14 +393,20 @@ def _screen(
     }
     for ref, event in batch.events.items():
         if event.event_type == "PREFERENCE_STATED" and event.event_id not in used:
-            text = " ".join(event.words.split())[: gate.MAX_PREFERENCE]
-            exact = Proposal("add", kind="preference", quotes=((ref, text),), text=text)
+            exact, draft = _exact(ref, event)
             try:
-                gate.check_safe(text)
-                drafts.append((exact, Draft("add", "preference", text, (event,))))
+                gate.check_safe(draft.text)
+                drafts.append((exact, draft))
             except Rejected as problem:
                 rejected.append((exact, problem.reason))
     return drafts, rejected
+
+
+def _exact(ref: str, event: Evidence) -> tuple[Proposal, Draft]:
+    """A typed wish in the words of the reader."""
+    text = " ".join(event.words.split())[: gate.MAX_PREFERENCE]
+    exact = Proposal("add", kind="preference", quotes=((ref, text),), text=text)
+    return exact, Draft("add", "preference", text, (event,))
 
 
 def _one_target(
@@ -396,14 +417,14 @@ def _one_target(
     # A new view that the gate refused is a view all the same. A new wish can end an older one.
     views = {p.quotes for p, _ in [*drafts, *rejected] if p.action != "retract"}
     views -= {p.quotes for p, d in drafts if (d.action, d.kind) == ("retract", "preference")}
-    best: dict[str, tuple[int, int]] = {}
+    best: dict[str, tuple[bool, int, int]] = {}
     for i, (_, draft) in enumerate(drafts):
         if draft.action == "update" and draft.target:
             near = len(gate.words_of(draft.text) & gate.words_of(draft.target.text))
-            best[draft.text] = max(best.get(draft.text, (-1, 0)), (near, -i))
+            best[draft.text] = max(best.get(draft.text, (False, -1, 0)), (draft.related, near, -i))
     kept = []
     for i, (proposal, draft) in enumerate(drafts):
-        if draft.action == "update" and best[draft.text][1] != -i:
+        if draft.action == "update" and best[draft.text][2] != -i:
             rejected.append((proposal, "duplicate"))
         elif draft.action == "retract" and proposal.quotes in views:
             rejected.append((proposal, "not_taken_back"))
@@ -421,21 +442,25 @@ async def _only_fair(
 ) -> list[tuple[Proposal, Draft]]:
     """Leave out each sentence of the model that does not say what the reader said.
 
-    The model often writes a new version when the reader only said the same again. So the check
-    reads the older sentence too. When it still says what the reader says now, and the new sentence
-    adds nothing to it, the words are one more source for it. The exact words of the reader need no
-    check. When the service fails here, the run fails and comes again: a sentence is never saved
-    without its check.
+    First `_only_related` decides which memories a draft may close. The model often writes a new
+    version when the reader only said the same again. So the check reads the older sentence too.
+    When it still says what the reader says now, and the new sentence adds nothing to it, the words
+    are one more source for it. The exact words of the reader need no check. When the service fails
+    here, the run fails and comes again: a sentence is never saved without its check.
     """
+    drafts = await _only_related(sarvam, log, batch, drafts, rejected)
+    asked_relation = sarvam.settings.memory_relation_check_enabled
     claims: list[meaning.Claim] = []
     asked: dict[int, tuple[int, int | None]] = {}  # The claims of each draft: its own, the older.
     for i, (_, draft) in enumerate(drafts):
-        if draft.action == "retract" or draft.kind == "preference":
+        # A repetition that the relation check found has no sentence of its own.
+        if draft.action == "retract" or draft.kind == "preference" or not draft.text:
             continue
         sources = [(e.words, e.book_words) for e in draft.evidence]
         target, older = draft.target, None
         if target:
-            if gate.can_support(target, draft.evidence):
+            known = draft.closes and asked_relation  # Then this question has its answer already.
+            if not known and gate.can_support(target, draft.evidence):
                 older = len(claims)
                 claims.append(meaning.Claim(target.text, sources, own=target.stated))
             before = target.text if draft.action == "update" else None
@@ -455,31 +480,132 @@ async def _only_fair(
     for place, (_, n) in enumerate(links):
         if again[2 * place : 2 * place + 2] != ["fair", "fair"]:
             verdicts[n] = "changed"
-    # The model sometimes takes a memory back with words about something else.
-    backs = [
-        (i, draft.target.text, " ".join(e.words for e in draft.evidence))
-        for i, (_, draft) in enumerate(drafts)
-        if draft.action == "retract" and draft.kind != "preference" and draft.target
-    ]
-    answers = await meaning.taken_back(sarvam, log, [(text, words) for _, text, words in backs])
-    kept = {i for (i, _, _), back in zip(backs, answers, strict=True) if not back}
     fair = []
     for i, (proposal, draft) in enumerate(drafts):
-        if i in kept:
-            rejected.append((proposal, "not_taken_back"))
-            continue
         own, older = asked.get(i, (None, None))
         if older is not None and verdicts[older] == "fair":
             fair.append((proposal, replace(draft, action="same")))
         elif own is None or verdicts[own] == "fair":
-            if draft.action == "same":  # A thought of its own after all.
-                refused = draft.target.id if draft.target else None
-                draft = replace(draft, action="add", target=None, refused=refused)
+            if draft.action == "same" and draft.text:  # A thought of its own after all.
+                draft = draft.beside()
             fair.append((proposal, draft))
         else:
             changed = verdicts[own] == "changed"
             rejected.append((proposal, "changed_meaning" if changed else "unclear_meaning"))
-    return fair
+    return _in_time(fair, rejected)
+
+
+async def _only_related(
+    sarvam: SarvamClient,
+    log: CallLog,
+    batch: Batch,
+    drafts: list[tuple[Proposal, Draft]],
+    rejected: list[tuple[Proposal, str]],
+) -> list[tuple[Proposal, Draft]]:
+    """A draft closes its target only when the new words do that to it. Otherwise nothing closes:
+    a new view stands beside the older one, and a retraction is refused."""
+    said = await _relations(sarvam, log, drafts)
+    refs = {event.event_id: ref for ref, event in batch.events.items()}
+    kept = []
+    for i, (proposal, draft) in enumerate(drafts):
+        verdict = said.get(i)
+        if verdict is None or verdict == "replaces":
+            kept.append((proposal, draft))
+        elif draft.action == "retract":
+            rejected.append((proposal, _NOT_CLOSED[verdict]))
+            source = draft.evidence[0]
+            if source.event_type == "PREFERENCE_STATED" and not gate.is_order(source.words):
+                kept.append(_exact(refs[source.event_id], source))  # A typed wish always counts.
+        elif verdict == "refines":
+            kept.append((proposal, draft))
+        elif (
+            verdict == "repeats" and draft.target and gate.deny_alike(draft.target, draft.evidence)
+        ):
+            kept.append((proposal, replace(draft, action="same", text="")))
+        else:  # Also a "repetition" where only one of the two has a "not".
+            kept.append((proposal, draft.beside()))
+    return kept
+
+
+_NOT_CLOSED = {
+    "refines": "not_taken_back",
+    "repeats": "not_taken_back",
+    "unrelated": "not_related",
+    "unclear": "unclear_relation",
+}
+
+
+async def _relations(
+    sarvam: SarvamClient, log: CallLog, drafts: list[tuple[Proposal, Draft]]
+) -> dict[int, meaning.Relation]:
+    """What the new words do to the target of each draft that would close it.
+
+    With the flag, one question for all of them. Without it, the words that both have decide
+    (`gate.is_about`), and a model is asked only if the reader takes a thought back.
+    """
+    closing = [(i, d, d.target) for i, (_, d) in enumerate(drafts) if d.closes and d.target]
+    if sarvam.settings.memory_relation_check_enabled:
+        pairs = [
+            meaning.Pair(t.text, [(e.words, e.book_words) for e in d.evidence], own=t.stated)
+            for _, d, t in closing
+        ]
+        verdicts = await meaning.relations(sarvam, log, pairs)
+        return {i: verdict for (i, _, _), verdict in zip(closing, verdicts, strict=True)}
+    # The model sometimes takes a memory back with words about something else.
+    backs = [
+        (i, t.text, " ".join(e.words for e in d.evidence))
+        for i, d, t in closing
+        if d.action == "retract" and d.kind != "preference"
+    ]
+    answers = await meaning.taken_back(sarvam, log, [(text, words) for _, text, words in backs])
+    kept = {i for (i, _, _), back in zip(backs, answers, strict=True) if not back}
+    return {
+        i: "repeats" if i in kept else "replaces" if d.related else "unrelated"
+        for i, d, _ in closing
+    }
+
+
+def _in_time(
+    drafts: list[tuple[Proposal, Draft]], rejected: list[tuple[Proposal, str]]
+) -> list[tuple[Proposal, Draft]]:
+    """Put the drafts in the order in which the reader spoke, with one closing for each memory.
+
+    The model can write them in any order. The newest words about a memory count: an older view
+    does not close what the reader said again after it, and of two new versions the last one stays.
+    """
+    drafts = sorted(drafts, key=lambda item: max(e.created_at for e in item[1].evidence))
+    again: dict[UUID, datetime] = {}  # When the reader said the same as an older memory.
+    last: dict[UUID, tuple[datetime, int]] = {}
+    for i, (_, draft) in enumerate(drafts):
+        if draft.target and (newest := draft.newest_statement):
+            if draft.closes:
+                known = last.get(draft.target.id)
+                if known is None or newest > known[0]:
+                    last[draft.target.id] = (newest, i)
+            else:
+                again[draft.target.id] = max(newest, again.get(draft.target.id, newest))
+    for _, draft in drafts:  # The model can also repeat an older memory as a new one.
+        for target in (d.target for _, d in drafts if d.closes and d.target):
+            newest = draft.newest_statement
+            if draft.action == "add" and newest and gate.same_words(draft.text, target.text):
+                again[target.id] = max(newest, again.get(target.id, newest))
+    kept = []
+    for i, (proposal, draft) in enumerate(drafts):
+        if draft.closes and draft.target and (newest := draft.newest_statement):
+            time, winner = last[draft.target.id]
+            repeated = again.get(draft.target.id)
+            reason = None
+            if repeated and newest <= repeated:
+                reason = "older_statement"
+            elif i != winner and newest == time and draft.action == "update":
+                draft = draft.beside()  # Two new thoughts in one text. Neither is the older one.
+            elif i != winner:
+                reason = "stale_revision"
+            if reason:
+                rejected.append((proposal, reason))
+                continue
+        kept.append((proposal, draft))
+    return kept
 
 
 async def _commit(
@@ -504,39 +630,16 @@ async def _commit(
     supplied: dict[str, list[str]] = {}  # The memories that each event is behind.
     for (proposal, draft), vector in zip(drafts, vectors, strict=True):
         try:
-            if draft.action == "same":
-                assert draft.target is not None
-                if not await writer.in_use(conn, reader_id, draft.target.id):
-                    raise Rejected("stale_revision")
-                raise gate.Restated(draft.target)
-            if draft.action != "retract":
-                near = await nearest(conn, reader_id, batch.book_id, draft.text, vector)
-                gate.check_against(draft, near)
-                await _check_names(conn, reader_id, batch, draft)
             try:
-                memory_id = await writer.apply(conn, reader_id, draft, batch.book_id, vector)
-            except Rejected:
-                # The reader changed the older memory during the call. A typed wish still counts.
-                if draft.action != "update" or not _is_typed(draft):
-                    raise
-                draft = replace(draft, action="add", target=None)
-                near = await nearest(conn, reader_id, batch.book_id, draft.text, vector)
-                gate.check_against(draft, near)
-                memory_id = await writer.apply(conn, reader_id, draft, batch.book_id, vector)
+                memory_id = await _write(conn, reader_id, batch, draft, vector)
+                closed = None
+            except gate.Restated as again:
+                memory_id = again.memory.id
+                closed = await _link(conn, reader_id, draft, again, supplied)
             outcomes.append((proposal, None, memory_id))
             for event in draft.evidence:
-                supplied.setdefault(str(event.event_id), []).append(str(memory_id))
-        except gate.Restated as again:
-            if again.memory.id == draft.refused:  # Near vectors do not outvote the check.
-                outcomes.append((proposal, again.reason, None))
-                continue
-            # One memory, and one more source. A deletion of the memory reaches this source too.
-            sources = [e.event_id for e in draft.evidence]
-            known = again.memory.id
-            linked = await writer.support(conn, reader_id, known, sources)
-            outcomes.append((proposal, *((None, known) if linked else (again.reason, None))))
-            for source in sources:
-                supplied.setdefault(str(source), []).append(str(known))
+                names = supplied.setdefault(str(event.event_id), [])
+                names += [str(id_) for id_ in (memory_id, closed) if id_]
         except Rejected as problem:
             outcomes.append((proposal, problem.reason, None))
     accepted = sum(reason is None for _, reason, _ in outcomes)
@@ -558,7 +661,8 @@ async def _commit(
                 memory_id,
             ),
         )
-    read = [e.event_id for e in batch.events.values()] + [e for e, _ in batch.languages]
+    read = [e.event_id for e in [*batch.events.values(), *batch.rewritten]]
+    read += [e for e, _ in batch.languages]
     await conn.execute(
         "insert into memory_checkpoints (event_id, reader_id, run_id, memory_ids, source_embedding)"
         " select e.event_id, e.reader_id, %s, array(select jsonb_array_elements_text("
@@ -580,6 +684,59 @@ async def _commit(
         (accepted, len(reasons), batch.run_id),
     )
     return Result("done", len(read), accepted, len(reasons), reasons)
+
+
+async def _write(
+    conn: Connection, reader_id: UUID, batch: Batch, draft: Draft, vector: str | None
+) -> UUID:
+    """Write one draft. `Restated`: a memory in use has the claim already."""
+    if draft.action == "same":
+        assert draft.target is not None
+        if not await writer.in_use(conn, reader_id, draft.target.id):
+            raise Rejected("stale_revision")
+        raise gate.Restated(draft.target)
+    if draft.action != "retract":
+        near = await nearest(conn, reader_id, batch.book_id, draft.text, vector)
+        gate.check_against(draft, near)
+        await _check_names(conn, reader_id, batch, draft)
+    try:
+        return await writer.apply(conn, reader_id, draft, batch.book_id, vector)
+    except Rejected:
+        # The reader changed the older memory during the call. A typed wish still counts.
+        if draft.action != "update" or not _is_typed(draft):
+            raise
+        draft = replace(draft, action="add", target=None)
+        near = await nearest(conn, reader_id, batch.book_id, draft.text, vector)
+        gate.check_against(draft, near)
+        return await writer.apply(conn, reader_id, draft, batch.book_id, vector)
+
+
+async def _link(
+    conn: Connection,
+    reader_id: UUID,
+    draft: Draft,
+    again: gate.Restated,
+    supplied: dict[str, list[str]],
+) -> UUID | None:
+    """One memory, and one more source. A deletion of the memory reaches this source too.
+
+    When the words also gave up another view, that one closes, and its id is returned.
+    """
+    known = again.memory.id
+    if known == draft.refused:  # Near vectors do not outvote the check.
+        raise again
+    closes = draft.target if draft.closes else None
+    if closes and not await writer.in_use(conn, reader_id, closes.id):
+        raise Rejected("stale_revision")
+    sources = [e.event_id for e in draft.evidence]
+    if not await writer.support(conn, reader_id, known, sources):
+        for source in sources:
+            supplied.setdefault(str(source), []).append(str(known))
+        raise again  # It is full. Without its source, the change is not made.
+    if closes is None:
+        return None
+    back = Draft("retract", closes.kind, "", draft.evidence, closes)
+    return await writer.apply(conn, reader_id, back, None, None)
 
 
 def _is_typed(draft: Draft) -> bool:

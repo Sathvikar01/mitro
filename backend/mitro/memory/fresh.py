@@ -29,7 +29,7 @@ _EMPTY = frozenset(
     " word thing way time peopl one two realli still also even much mani like want get got go make"
     " made mean interest good bad now never ever alway mayb wrong chang mind longer anymor".split()
 )
-_TAKES_BACK = re.compile(
+TAKES_BACK = re.compile(
     r"\b(?:was|were|am) (?:\w+ )?(?:wrong|mistaken)\b|\bchang(?:ed|ing) my mind\b|\bno longer\b"
     r"|(?:\bnot|n['’]t)\b[^.!?]{0,60}\bany ?more\b|\btake (?:it|that|this) back\b"
     r"|ತಪ್ಪಾಗಿ|ತಪ್ಪು (?:ತಿಳಿ|ಭಾವಿ|ಅಂದು)|(?:ಅಭಿಪ್ರಾಯ|ಮನಸ್ಸು|ಮನಸು) ಬದಲ|ಈಗ (?:\S+ ){0,4}\S*(?:ಿಲ್ಲ|ಇಲ್ಲ|ಅಲ್ಲ)"
@@ -78,7 +78,7 @@ async def resting(conn: Connection, reader_id: UUID, memory_ids: list[UUID]) -> 
     for m in known:
         about = set().union(*(stems[t] for t in texts[m["id"]]))
         for row, said in zip(waiting, sentences, strict=True):
-            takes_back = bool(_TAKES_BACK.search(nfc(row["words"])))
+            takes_back = bool(TAKES_BACK.search(nfc(row["words"])))
             # A thought about the story does not change a wish about the answers.
             speaks = m["kind"] != "preference" or row["event_type"] == "PREFERENCE_STATED"
             if (

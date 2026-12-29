@@ -9,13 +9,14 @@ the evidence: `memory/meaning.py` checks that part.
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 from typing import Any, Literal
 from uuid import UUID
 
 from mitro.ai.validation import locate_joined, locate_quote
-from mitro.languages import NAMES
+from mitro.languages import NAMES, nfc
+from mitro.memory.fresh import TAKES_BACK
 
 Kind = Literal["episodic", "semantic", "preference"]
 KINDS: tuple[Kind, ...] = ("episodic", "semantic", "preference")
@@ -109,12 +110,24 @@ class Draft:
     evidence: tuple[Evidence, ...]
     target: Memory | None = None
     refused: UUID | None = None  # The memory that this does not support, by the check.
+    # Only for a draft that closes its target: the words are about the same thing, as far as code
+    # can see. `dream.py` uses it when no model is asked about it.
+    related: bool = True
 
     @property
     def newest_statement(self) -> datetime | None:
         return max(
             (e.created_at for e in self.evidence if e.event_type in STATEMENTS), default=None
         )
+
+    @property
+    def closes(self) -> bool:
+        return self.target is not None and self.action in ("update", "retract")
+
+    def beside(self) -> Draft:
+        """The same thought as a memory of its own. The target stays, and gets no support by it."""
+        assert self.target is not None
+        return replace(self, action="add", target=None, refused=self.target.id, related=True)
 
 
 _FIELD = re.compile(r"^\W*(ACTION|KIND|QUOTE|MEMORY)\W*(E\d{1,3})?\W*:\s*(.*)$")
@@ -189,9 +202,14 @@ def check(proposal: Proposal, events: dict[str, Evidence], memories: dict[str, M
     proven = _prove(proposal, events)
     if target and (corrected := target.corrected_at):
         # The reader knew their older words when they corrected this memory.
-        proven = [item for item in proven if item[0].created_at > corrected]
-        if not proven:
+        newer = [item for item in proven if item[0].created_at > corrected]
+        if newer:
+            proven = newer
+        elif proposal.action != "update" or is_about(target, proven, proposal.text, memories):
             raise Rejected("older_than_correction")
+        else:  # The model named the wrong memory. The thought is still one of its own.
+            proposal = replace(proposal, action="add", kind=proposal.kind or target.kind)
+            target = None
     source, quote = proven[0]
     evidence = tuple(event for event, _ in proven)
 
@@ -207,7 +225,12 @@ def check(proposal: Proposal, events: dict[str, Evidence], memories: dict[str, M
             raise Rejected("pinned")
         if source.event_type == "PREFERENCE_STATED" and target.is_other_scope(source):
             raise Rejected("other_scope")
-        return Draft("retract", target.kind, "", evidence, target)
+        if source.event_type == "PREFERENCE_STATED" and target.kind != "preference":
+            raise Rejected("other_kind")
+        draft = Draft("retract", target.kind, "", evidence, target)
+        if _is_older(draft):
+            raise Rejected("older_statement")
+        return replace(draft, related=is_about(target, proven, "", memories))
     if kind not in KINDS:
         raise Rejected("bad_kind")
     if source.event_type == "PREFERENCE_STATED":
@@ -245,15 +268,40 @@ def check(proposal: Proposal, events: dict[str, Evidence], memories: dict[str, M
         return Draft("add", kind, text, evidence)
     if proposal.action != "same" and target and _plain(text) == _plain(target.text):
         raise Rejected("no_change")
-    return Draft(proposal.action, kind, text, evidence, target)
+    draft = Draft(proposal.action, kind, text, evidence, target)
+    if not draft.closes:
+        return draft
+    assert target is not None
+    if (kind == "preference") != (target.kind == "preference"):
+        return draft.beside()  # A wish about the answers does not end a thought, or the reverse.
+    if kind != "preference" and target.book_id is None and source.counts_in is not None:
+        return draft.beside()  # Words in one book do not take a thought away from all others.
+    if draft.newest_statement is None:
+        return draft.beside()  # Who asks has not said that the older view is gone.
+    related = is_about(target, proven, text, memories)
+    if _is_older(draft):
+        # A run can read older words later. They cannot undo what the reader said after them.
+        if related:
+            raise Rejected("older_statement")
+        return draft.beside()
+    return replace(draft, related=related)
+
+
+def _is_older(draft: Draft) -> bool:
+    """The target was said after the words that would close it, or together with them."""
+    said, newest = draft.target and draft.target.said_at, draft.newest_statement
+    return said is not None and (newest is None or newest <= said)
+
+
+def same_words(one: str, other: str) -> bool:
+    return _plain(one) == _plain(other)
 
 
 def can_support(memory: Memory, evidence: tuple[Evidence, ...]) -> bool:
     """Whether these events can be one more source. The meaning is not checked here."""
     if memory.kind == "preference" or evidence[0].event_type == "PREFERENCE_STATED":
         return False  # Only the same words say a wish again.
-    said = " ".join(event.words for event in evidence)
-    if bool(_SAYS_NOT.search(said)) != bool(_SAYS_NOT.search(memory.text)):
+    if not deny_alike(memory, evidence):
         return False  # It can be the opposite. "No warmth in him" for "Finds him cold" is lost.
     if evidence[0].event_type in STATEMENTS:
         return True
@@ -262,6 +310,12 @@ def can_support(memory: Memory, evidence: tuple[Evidence, ...]) -> bool:
     except Rejected:
         return False
     return True
+
+
+def deny_alike(memory: Memory, evidence: tuple[Evidence, ...]) -> bool:
+    """The memory and the words both have a "not", or both have none."""
+    said = " ".join(event.words for event in evidence)
+    return bool(_SAYS_NOT.search(said)) == bool(_SAYS_NOT.search(memory.text))
 
 
 def check_against(draft: Draft, near: list[Memory]) -> None:
@@ -281,15 +335,174 @@ def check_against(draft: Draft, near: list[Memory]) -> None:
         ):
             continue
         if memory.status == "active":
+            if memory.id == draft.refused and not same:
+                continue  # The words are not a source for it, so the thought is one of its own.
             # A wish keeps the exact words of the reader, so only the same words say it again.
             alike = memory.kind == draft.kind and (same or draft.kind != "preference")
-            if draft.action == "add" and alike:
+            if alike and (same or draft.action == "add"):
                 raise Restated(memory)
+            if draft.action == "update" and not same:
+                # Near vectors can hide another claim ("Mira envies Clara"). The new version stands,
+                # so that the view that the reader gave up does not stay in use.
+                continue
             raise Rejected("duplicate")
-        # It was replaced or taken back. Only newer words of the reader can bring it back.
+        # It was replaced or taken back. Only newer words of the reader can bring it back: newer
+        # than the words that closed it, or than the moment when the reader closed it. A run reads
+        # words later than the reader wrote them, so its own time says nothing.
+        by_run = memory.closed_by == "run" and memory.closed_said_at
         newest = draft.newest_statement
-        if newest is None or newest <= memory.updated_at:
+        if newest is None or newest <= (by_run or memory.updated_at):
             raise Rejected("already_closed")
+
+
+# What a sentence is about -----------------------------------------------------------------------
+
+
+def is_about(
+    target: Memory, proven: list[tuple[Evidence, str]], text: str, memories: dict[str, Memory]
+) -> bool:
+    """Whether new words are about the same thing as a memory, by the words that both have.
+
+    `text` is the sentence that the model made from them, or nothing for a retraction. When this is
+    not sure it says no, and both views stay. A missed change can be made later, by the reader or by
+    the next statement. It is not a proof: "Meera is brave" and "Meera's brother is cold" share a
+    name, so a wrong target with a word in common still passes. The question in
+    `prompts/relation_check_v1.md` is for that.
+    """
+    wish = target.kind == "preference"
+    typed = proven[0][0].event_type == "PREFERENCE_STATED"
+    said = " ".join(_in_context(quote, event.words) for event, quote in proven)
+    own, about = topic(said, wish=wish, typed=typed), topic(target.text, wish=wish)
+    if _share(own, about):
+        return True
+    written, other_script = topic(text, wish=wish), bool(own) and not _same_script(own, about)
+    if target.stated:
+        # The reader wrote or corrected the target, so their own words must name the thing. Only
+        # when they use another script does the English sentence stand for them.
+        return other_script and _share(written, about)
+    if not text:
+        # Words in Kannada cannot be compared with an English memory. The take-back question
+        # decides then. It is asked for each memory that the model wrote.
+        return other_script
+    if _share(written, about):
+        return True
+    # "It is a threat after all" does not name what it is about. The choice of the model stands when
+    # the reader says that a view changed and no other memory is a better fit. With "I was wrong
+    # about the street" and no memory about the street, this can still close a wrong one.
+    changed = TAKES_BACK.search(nfc(said)) or _AFTER_ALL.search(said)
+    return bool(changed and re.match(r"now\b", text, re.IGNORECASE)) and not any(
+        _share(own | written, topic(m.text))
+        for m in memories.values()
+        if m.id != target.id and m.kind != "preference" and m.status == "active"
+    )
+
+
+def topic(text: str, *, wish: bool = False, typed: bool = False) -> set[str]:
+    """The words that name what a text is about, without their usual endings.
+
+    `wish`: compare it as a wish about the answers. Every such wish has the word "answers", so that
+    word says nothing. "Long answers" and "short answers" are about one thing, the length. `typed`:
+    it comes from the field for wishes, so it is about the answers also without that word.
+    """
+    words = {_stem(w) for w in re.findall(_WORD, nfc(text).casefold())}
+    if wish:
+        if typed or words & _REPLIES:
+            forms = {"#length": _LENGTH, "#language": _LANGUAGES}
+            words |= {name for name, form in forms.items() if words & form}
+        words -= _REPLIES
+    return {w for w in words if w not in _EMPTY and w not in _LENGTH}
+
+
+def _stem(word: str) -> str:
+    if not word.isascii():
+        return word
+    word = re.sub(r"(?<=\w{3})(?:ings?|ies|ied|ed|es|(?<!s)s|ly)$", "", word)
+    word = re.sub(r"(?<=\w{3})[ey]$", "", word)
+    return re.sub(r"(?<=\w\w)([a-z])\1$", r"\1", word)
+
+
+def _share(one: set[str], other: set[str]) -> bool:
+    return any(_alike(a, b) for a in one for b in other)
+
+
+def _alike(a: str, b: str) -> bool:
+    """Indian words change at their end, so a common start is enough: ದೀಪ and ದೀಪದ."""
+    if a == b:
+        return True
+    short, long = sorted((a, b), key=len)
+    return short[0] > "\u08ff" and (
+        long.startswith(short) or (len(short) >= 4 and short[:4] == long[:4])
+    )
+
+
+def _same_script(one: set[str], other: set[str]) -> bool:
+    return bool({ord(w[0]) >> 7 for w in one} & {ord(w[0]) >> 7 for w in other})
+
+
+def _in_context(quote: str, words: str) -> str:
+    """The sentence of a quote. "Forget it" and "It is a threat" need the sentence before too."""
+    start = words.find(quote)
+    if start < 0:  # The quote skipped some words.
+        return words
+    sentence = sentence_with(quote, words)
+    if topic(sentence) and not _POINTS_BACK.match(sentence):
+        return sentence
+    begin = max((m.end() for m in _SENTENCE_END.finditer(words, 0, start)), default=0)
+    before = [part for part in _SENTENCE_END.split(words[:begin]) if part.strip()]
+    return " ".join([*before[-1:], sentence])
+
+
+_WORD = r"[a-z\u00df-\u024f]{3,}|[\u0900-\u0963\u0966-\u0dff]{3,}"
+_AFTER_ALL = re.compile(r"\bafter all\b", re.IGNORECASE)
+_POINTS_BACK = re.compile(
+    r"\W*(?:(?:now|and|but|so|no|yes)\W+)?(?:it|this|that|these|those|he|she|they)\b", re.IGNORECASE
+)
+
+
+def _stems(words: str) -> frozenset[str]:
+    return frozenset(map(_stem, words.split()))
+
+
+# Words of a view, of a change of view, of praise, and of reading. They are in sentences about
+# everything. The words in Hindi and Kannada are the usual ones of a note in the first person.
+_EMPTY = _stems(
+    "the that this these those there are was were been being has have had having does did done"
+    " don isn aren wasn weren doesn didn won wouldn couldn shouldn hasn haven hadn ain"
+    " and for from with about but than not nor never more most less much many very too all any some"
+    " she they him her them his hers its their theirs who whom whose what why how when where which"
+    " whether you your yours mine myself our ours out off into onto over under"
+    " now still also again even ever only just really always yet once maybe perhaps quite rather"
+    " can cannot could would will shall should may might must let lets"
+    " think thinks thought thoughts feel feels feeling felt find finds found see sees seen saw seem"
+    " seems say says said tell tells told ask asks asked know knows known knew believe believes"
+    " wonder wonders consider considers regard regards notice notices note notes noted view views"
+    " opinion idea sense meaning mean means meant look looks like likes love loves hate hates enjoy"
+    " enjoys want wants wish wishes prefer prefers trust need needs please get gets got make makes"
+    " made come comes goes going gone take takes taken took keep keeps kept give gives use uses"
+    " forget forgets forgot remember remembers drop ignore wrong mistaken mistake change changed"
+    " changes mind longer anymore instead actually sure unsure after all before earlier later"
+    " read reads reading reader book books story stories novel chapter chapters page pages part"
+    " parts scene scenes character characters line lines word words thing things something anything"
+    " nothing everything someone anyone everyone nobody people person way time times one ones two"
+    " same other another both each every own first last new old"
+    " good bad nice great beautiful boring interesting wonderful sad happy funny strange"
+) | frozenset(
+    nfc(
+        "मुझे मुझको मेरा मेरी मेरे मैंने मैं हमें हमारा यह वह ये इस उस इसे उसे इसका उसका उसकी उसके"
+        " लगता लगती लगा लगी लगे सोचा सोचता सोचती कहा कही कहना था थी थे हूँ हूं हैं नहीं नही लिए बारे"
+        " बात बहुत अब अभी भी तो और लेकिन पर कि जो क्या क्यों कैसे कुछ कोई एक किताब कहानी चाहिए करो"
+        " करें कीजिए दीजिए पसंद कृपया भूल जाओ जाइए गलत ग़लत"
+        " ನನಗೆ ನನ್ನ ನಾನು ನಂಗೆ ನಮಗೆ ಇದು ಅದು ಇವು ಅವು ಅವನು ಅವಳು ಅವರು ಅದರ ಇದರ ಅವನ ಅವಳ ಈಗ ಇನ್ನೂ"
+        " ತುಂಬಾ ಬಹಳ ಒಂದು ಮತ್ತು ಆದರೆ ಅಂತ ಎಂದು ಅನಿಸುತ್ತದೆ ಅನಿಸುತ್ತೆ ಅನಿಸಿತು ಅನ್ನಿಸುತ್ತದೆ ಹೇಳಿದ"
+        " ಹೇಳಿದ್ದು ಹೇಳಿದ್ದನ್ನು ಬಗ್ಗೆ ಅಲ್ಲ ಇಲ್ಲ ಇದೆ ಇತ್ತು ಏನು ಯಾಕೆ ಏಕೆ ಹೇಗೆ ಯಾರು ಪುಸ್ತಕ ಕಥೆ ಬೇಕು ಬೇಡ"
+        " ದಯವಿಟ್ಟು ಇಷ್ಟ ಮರೆತುಬಿಡು ಮರೆತುಬಿಡಿ ತಪ್ಪು"
+    ).split()
+)
+_REPLIES = _stems(
+    "answer answers explanation explanations explain reply replies response responses"
+)
+_LENGTH = _stems("long longer short shorter brief briefly concise detailed detail details length")
+_LANGUAGES = _stems(" ".join(re.findall(r"[a-z]+", NAMES.casefold())))
 
 
 def _prove(proposal: Proposal, events: dict[str, Evidence]) -> list[tuple[Evidence, str]]:
