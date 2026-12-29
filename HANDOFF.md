@@ -123,7 +123,8 @@ minutes that reads the words of readers who left. It needs no bot. With a bot, `
 
    For a change in the web app, start `bash web/e2e/mock/start.sh`. Then run
    `node web/e2e/journeys.mjs http://127.0.0.1:3010`: 216 steps, about two minutes, free. Run one browser
-   suite at a time.
+   suite at a time. After a change of the headers in `web/next.config.ts`, also run
+   `node web/e2e/policy.mjs http://127.0.0.1:3010`.
 
 4. Open a pull request. GitHub runs the same checks.
 5. When the database changes, add a new migration. Write it so that the live code works with it, and run
@@ -165,6 +166,24 @@ These steps are still open for the state that is live now:
 To go back to code from before the eight languages, run
 `supabase/rollback/20261228090000_more_languages.sql` **before** the old code is live. The old code gives
 an error for a reader who has one of them.
+
+## Alerts
+
+`.github/workflows/alerts.yml` looks at the live app about every 15 minutes. While something is wrong, one
+issue "Alert: the live app has a problem" is open. GitHub sends an email to the person in the repository
+variable `ALERT_ASSIGNEE`. The issue closes by itself when the problem is gone.
+
+| Code | Meaning | What to do |
+| --- | --- | --- |
+| `site_down`, `api_down` | The site or the API gave no good answer three times | Look at Vercel and Supabase |
+| `status_unreadable` | `GET /api/v1/status` failed | Look at the logs of the API in Vercel |
+| `server_errors` | A request crashed in the last hour | Read `select * from server_errors`, then the Vercel log |
+| `ai_no_credit` | The newest paid call found an empty Sarvam balance | Add credit |
+| `ai_failing` | Half of the AI calls of the last hour failed, and at least three | Look at `error_code` in `model_calls` |
+| `ai_daily_limit_near` | 90% of `DAILY_SPEND_LIMIT_INR` is used | Raise it, or wait |
+
+It does not see errors in the browser, or errors that background work catches and only logs. GitHub can start
+a schedule late, and stops it after 60 days without a commit.
 
 ## Open work
 
