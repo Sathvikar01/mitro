@@ -406,6 +406,19 @@ const API = {
     await slow(MODEL);
     return answer(reader, bookOf(reader, id), body, quiet);
   },
+  "POST /books/:id/words": async (reader, { id, body }) => {
+    await slow(MODEL);
+    const { content } = passageOf(bookOf(reader, id), body.passage_id);
+    const kannada = body.language === "kn";
+    return {
+      quote: content.slice(body.start_offset, body.end_offset),
+      word: kannada ? "ಉದಾಹರಣೆ" : "an example",
+      meaning: kannada
+        ? "ಇದು ಪರೀಕ್ಷೆಗಾಗಿ ಸಿದ್ಧಪಡಿಸಿದ ಅರ್ಥ."
+        : "This is a prepared meaning for the test site.",
+      language: body.language,
+    };
+  },
   "POST /books/:id/comparison": (reader, { id, body, quiet }) => {
     const asked = body.question.toLowerCase().match(/\p{L}{5,}/gu) ?? [];
     const about = (text) => asked.some((word) => text.toLowerCase().includes(word));
@@ -731,6 +744,22 @@ const API = {
       connections: reader.connections,
     };
   },
+  "GET /companion/habits": () => ({
+    today: new Date().toISOString().slice(0, 10),
+    streak: {
+      current: 4,
+      longest: 9,
+      read_today: false,
+      at_risk: true,
+      freezes: 1,
+      freezes_most: 2,
+      freeze_every: 7,
+      frozen: [],
+    },
+    goal: { minutes: 6, goal: 15 },
+    year: { year: new Date().getFullYear(), finished: 1, goal: 12 },
+    milestones: [{ kind: "streak", count: 7, now: 4, reached_on: null }],
+  }),
   "POST /companion/briefing": async (reader, { body }) => {
     await slow(MODEL);
     const book = bookOf(reader, body.book_id);

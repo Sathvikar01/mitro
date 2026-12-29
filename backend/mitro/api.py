@@ -9,7 +9,7 @@ from fastapi import APIRouter, BackgroundTasks, File, Form, Query, Request, Resp
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 from mitro import events
-from mitro.ai import answers, compare, speech
+from mitro.ai import answers, compare, speech, word
 from mitro.auth import Reader, need_account
 from mitro.companion import settings as companion
 from mitro.errors import ApiError
@@ -63,6 +63,10 @@ class SelectionBody(_Body):
     passage_id: UUID
     start_offset: int = Field(ge=0)
     end_offset: int = Field(ge=1)
+
+
+class WordBody(SelectionBody):
+    language: Language
 
 
 class HighlightCreate(SelectionBody):
@@ -379,6 +383,14 @@ async def ask(
         key=body.idempotency_key,
     )
     return await answers.answer_question(state.db, state.sarvam, reader, book_id, question)
+
+
+@router.post("/books/{book_id}/words")
+async def explain_word(
+    request: Request, reader: Reader, book_id: UUID, body: WordBody
+) -> dict[str, Any]:
+    state = request.app.state
+    return await word.explain_word(state.db, state.sarvam, reader, book_id, **body.model_dump())
 
 
 @router.post("/books/{book_id}/comparison")

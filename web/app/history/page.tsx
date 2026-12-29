@@ -13,7 +13,7 @@ export default function HistoryPage() {
     <Page>
       <HistoryHead />
       <div className={`${COLUMN} pt-6 md:pt-8`}>
-        <RequireReader form="list">
+        <RequireReader>
           <ReadingHistory />
         </RequireReader>
       </div>

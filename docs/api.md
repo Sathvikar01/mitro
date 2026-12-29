@@ -56,6 +56,7 @@ answers. A `read` step of more than 120 passages counts as a jump.
 | --- | --- |
 | `POST /books/{id}/transcriptions` | Form fields `audio`, `seconds`, `language`, `session_id`, `idempotency_key`. 30 seconds at most. Returns the transcript and its `transcript_event_id` |
 | `POST /books/{id}/questions` | Ask. See below |
+| `POST /books/{id}/words` | The meaning of 1 to 3 words of one passage, in `language`: the usual `word` for it and one sentence. The model sees only that passage. Nothing is saved except the cost. `422 not_a_word` for more words |
 | `POST /books/{id}/comparison` | Compare something in this book and in `with_book`, for a `question`. For each book: at most 2 places that share a word with the question, and apart from them the reader's own words about it, each with its memory when there is one. Each book has its own limit, and `up_to_seq` can make the one of this book earlier. `words` is null without memory. Mitro writes no text, and nothing is saved. 503 when a service failed, because "nothing" would be false |
 | `POST /explanations/{event_id}/audio` | The answer as MP3 |
 

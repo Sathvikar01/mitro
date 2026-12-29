@@ -14,7 +14,7 @@ export default function ConnectionsPage() {
     <Page>
       <JournalHead part="connections" />
       <div className={`${COLUMN} pt-6 md:pt-8`}>
-        <RequireReader form="list">
+        <RequireReader>
           <Connections />
         </RequireReader>
       </div>

@@ -20,7 +20,7 @@ export default async function SignInPage({ searchParams }: PageProps<"/sign-in">
       <header className="on-water flex flex-col justify-between gap-6 px-6 py-4 sm:px-10 md:py-10 lg:px-14">
         <Water />
         <Link href="/" aria-label="Mitro" className="w-fit rounded-sm">
-          <Wordmark water />
+          <Wordmark />
         </Link>
         <div className="my-auto max-md:hidden md:pb-11">
           <SampleBooks />

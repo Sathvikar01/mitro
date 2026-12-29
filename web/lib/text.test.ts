@@ -5,6 +5,8 @@ import {
   type Mark,
   apostrophes,
   firstSentence,
+  isFewWords,
+  nameIn,
   pickedText,
   rangeOf,
   segments,
@@ -267,5 +269,32 @@ describe("apostrophes", () => {
   it("prints the mark of a typewriter as a book does, only inside a word", () => {
     expect(apostrophes("Alice's Adventures")).toBe("Alice’s Adventures");
     expect(apostrophes("'Tis the L'Étranger of ’26")).toBe("'Tis the L’Étranger of ’26");
+  });
+});
+
+describe("the words of the small card", () => {
+  const content = "Alice sat down. She told Mrs. Rachel of the River Gate, and I met Alice again.";
+  const text = { id: "a", seq: 1, kind: "text", content } as Passage;
+  const pick = (quote: string) => {
+    const start_offset = content.indexOf(quote);
+    const place = { passage_id: "a", start_offset, end_offset: start_offset + quote.length };
+    return { quote, selections: [place] };
+  };
+
+  it("takes one to three words of one passage", () => {
+    expect(isFewWords(pick("sat"))).toBe(true);
+    expect(isFewWords(pick("the River Gate"))).toBe(true);
+    expect(isFewWords(pick("of the River Gate"))).toBe(false);
+    const { selections } = pick("sat");
+    expect(isFewWords({ quote: "sat", selections: [...selections, ...selections] })).toBe(false);
+  });
+
+  it("finds a name, and not the first word of a sentence", () => {
+    expect(nameIn(pick("Alice"), [text])).toBe("Alice");
+    expect(nameIn({ ...pick("Alice"), quote: "Alice’s" }, [text])).toBe("Alice");
+    expect(nameIn(pick("Mrs. Rachel"), [text])).toBe("Mrs. Rachel");
+    expect(nameIn(pick("River Gate"), [text])).toBe("River Gate");
+    for (const other of ["She", "I", "told", "Mrs. Rachel of"])
+      expect(nameIn(pick(other), [text]), other).toBeNull();
   });
 });

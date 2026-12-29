@@ -13,7 +13,7 @@ export default function SettingsPage() {
     <Page>
       <SettingsHead />
       <div className={`${COLUMN} pt-6 md:pt-8`}>
-        <RequireReader form="list">
+        <RequireReader>
           <Settings />
         </RequireReader>
       </div>

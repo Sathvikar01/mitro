@@ -23,6 +23,7 @@
 | `connect_v1.md` | Until phase 6.4: suggest one link between two books | the same |
 | `link_check_v1.md` | Until phase 6.4: check that both passages show the link | the same |
 | `theme_check_v1.md` | Replaces the two above since phase 6.4. It answers one question about each passage alone and writes nothing that is shown | the same |
+| `word_v1.md` | The meaning of one to three words, for the small card in the book. 20 live words in 5 languages were good on 2026-12-29; no native speaker has read them | the same |
 
 `ai/prompts.py` fills in the language, the script, the task and the form of the answer.
 

@@ -13,6 +13,7 @@ import { PageHead } from "@/components/page-head";
 import { SiteHeader } from "@/components/site-header";
 import { BriefingView } from "@/components/today/briefing";
 import { ReplyToBriefing } from "@/components/today/reply";
+import { Sessions } from "@/components/today/sessions";
 import { StorySoFar } from "@/components/today/story";
 import { Habits } from "@/components/today/habits";
 import { Week } from "@/components/today/week";
@@ -117,6 +118,8 @@ function Day({
     shouldRetryOnError: false,
   });
   const { data: me } = useSWR<Profile>("/me");
+  // Asked for here, beside the plan. The panel that shows it comes only after the plan.
+  useSWR("/companion/habits", { shouldRetryOnError: false });
   // Counts what the reader changed here, so that the same place gets a new briefing.
   const [changes, setChanges] = useState(0);
   const [whole, setWhole] = useState<string | null>(null); // The briefing that shows every part.
@@ -132,6 +135,9 @@ function Day({
         void mutate((now) => now && { ...now, briefing }, { revalidate: false }),
     },
   );
+
+  // The plan, the week and a saved briefing come together, and not one after the other.
+  if (!today && !error) return <Loading label={t.opening} form="list" />;
 
   const briefing = mine && !mine.hidden ? mine.briefing : null;
   // The briefing is in the language of the answers.
@@ -385,6 +391,9 @@ function OpenBook({
             <ExplainIcon /> {t.continue}
           </Link>
           {children}
+          <div className="lg:col-span-2">
+            <Sessions key={book.id} bookId={book.id} />
+          </div>
         </div>
       </section>
     </div>

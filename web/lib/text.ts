@@ -181,6 +181,30 @@ export function pickedText(
   return { selections, quote: quotes.join("\n") };
 }
 
+const MAX_WORDS = 3; // The server has the same limits.
+const MAX_WORD_CHARS = 48;
+
+/** A few words of one passage: the small card can give their meaning. */
+export const isFewWords = ({ selections, quote }: PickedText) =>
+  selections.length === 1 &&
+  quote.length <= MAX_WORD_CHARS &&
+  quote.trim().split(/\s+/).length <= MAX_WORDS;
+
+/**
+ * The name in the selected words, or null. A capital can also be the start of a sentence, so the
+ * chapter must have the same words after a small letter or a comma somewhere.
+ */
+export function nameIn(picked: PickedText, passages: Passage[]): string | null {
+  if (!isFewWords(picked)) return null;
+  const name = picked.quote.trim().replace(/['’]s$/, "");
+  if (!/^\p{Lu}[\p{L}'’-]+\.?(?:\s\p{Lu}[\p{L}'’-]+\.?)*$/u.test(name)) return null;
+  const inside = new RegExp(
+    `[\\p{Ll},;]\\s+${name.replace(/[.\-]/g, "\\$&").replace(/\s/g, "\\s+")}(?!\\p{L})`,
+    "u",
+  );
+  return passages.some((p) => p.kind === "text" && inside.test(p.content)) ? name : null;
+}
+
 function offsetIn(element: HTMLElement, node: Node, offset: number): number {
   const before = document.createRange();
   before.selectNodeContents(element);

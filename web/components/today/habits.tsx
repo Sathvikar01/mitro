@@ -4,6 +4,7 @@ import Link from "next/link";
 import useSWR from "swr";
 
 import { CheckIcon, FlameIcon, FreezeIcon } from "@/components/icons";
+import { Loading } from "@/components/loading";
 import { shownMilestones } from "@/lib/habits";
 import type { Habits as HabitsData, Milestone } from "@/lib/types";
 import { fill, useWords } from "@/lib/words";
@@ -16,9 +17,9 @@ const FRESH_DAYS = 2;
 
 /** Streak, today's goal, the goal of the year and milestones, as on Duolingo or Kindle. */
 export function Habits() {
-  const { data } = useSWR<HabitsData>("/companion/habits", { shouldRetryOnError: false });
+  const { data, error } = useSWR<HabitsData>("/companion/habits", { shouldRetryOnError: false });
   const { t, lang } = useWords(HABITS);
-  if (!data) return null;
+  if (!data) return error ? null : <Loading label={t.title} />;
   return (
     <div lang={lang} className="space-y-5">
       <Streak habits={data} t={t} />

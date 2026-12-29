@@ -2,13 +2,22 @@
 
 import { type RefObject, useEffect, useRef, useState } from "react";
 
-import { AskIcon, ExplainIcon, HighlightIcon, NoteIcon, TranslateIcon } from "@/components/icons";
+import {
+  AskIcon,
+  ExplainIcon,
+  HighlightIcon,
+  JournalIcon,
+  NoteIcon,
+  TranslateIcon,
+} from "@/components/icons";
 import { focusOn } from "@/lib/focus";
 import { useMedia } from "@/lib/stored";
-import { pickedText } from "@/lib/text";
+import { isFewWords, pickedText } from "@/lib/text";
 import type { Passage, PickedText } from "@/lib/types";
 import { useWords } from "@/lib/words";
 import { READER } from "@/lib/words/reader";
+
+import { WordCard } from "./word-card";
 
 export type SelectionAction = "highlight" | "note" | "explain" | "translate" | "ask";
 
@@ -20,11 +29,23 @@ const ACTIONS = [
   { id: "ask", name: "askShort", icon: AskIcon },
 ] as const;
 
+/** For a word, its meaning in the language of the reader takes the place of a translation. */
+const WORD_ACTIONS = [
+  { id: "meaning", name: "wordMeaning", icon: JournalIcon },
+  ...ACTIONS.filter(({ id }) => id !== "translate"),
+] as const;
+
 /** The tools beside the text, in pixels. */
 const WIDTH = 140;
 const HEIGHT = 228;
+/** The card of a word, in pixels. */
+const CARD_WIDTH = 288;
+const CARD_HEIGHT = 230;
+
+type Found = { picked: PickedText; rect: DOMRect; scrolled: number };
 
 type Props = {
+  bookId: string;
   root: RefObject<HTMLElement | null>;
   passages: Passage[];
   /** The first visit points at this tool. */
@@ -34,17 +55,15 @@ type Props = {
   onSelected: (selected: boolean) => void;
 };
 
-export function SelectionBar({ root, passages, next: first, onAction, onSelected }: Props) {
+export function SelectionBar({ bookId, root, passages, next: first, onAction, onSelected }: Props) {
   const { t, lang } = useWords(READER);
-  const [found, setFound] = useState<{
-    picked: PickedText;
-    rect: DOMRect;
-    scrolled: number;
-  } | null>(null);
+  const [found, setFound] = useState<Found | null>(null);
+  const [word, setWord] = useState<Found | null>(null); // Its card is open.
   // Phones show their own menu above the selection, so the bar goes to the bottom there.
   const floats = useMedia("(hover: hover) and (min-width: 40rem)");
 
   const bar = useRef<HTMLDivElement>(null);
+  const card = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>;
@@ -58,6 +77,7 @@ export function SelectionBar({ root, passages, next: first, onAction, onSelected
         const picked = inBook ? pickedText(range, root.current!, passages) : null;
         // The place is measured once, so it needs the scroll of that same moment.
         const scrolled = window.scrollY;
+        if (picked) setWord(null);
         setFound(
           picked && range ? { picked, rect: range.getBoundingClientRect(), scrolled } : null,
         );
@@ -81,8 +101,7 @@ export function SelectionBar({ root, passages, next: first, onAction, onSelected
       } else if (event.key === "Escape") {
         event.preventDefault();
         document.getSelection()?.removeAllRanges();
-        const id = found.picked.selections[0].passage_id;
-        focusOn(root.current?.querySelector<HTMLElement>(`[data-passage="${id}"]`));
+        focusOn(passageOf(root.current, found));
         setFound(null);
       }
     };
@@ -90,7 +109,28 @@ export function SelectionBar({ root, passages, next: first, onAction, onSelected
     return () => document.removeEventListener("keydown", enter);
   }, [found, root]);
 
-  const selected = found !== null;
+  // The card is not a dialog: the first tap on the page, or Escape, puts it away.
+  useEffect(() => {
+    if (!word) return;
+    const close = () => setWord(null);
+    const press = (event: PointerEvent) => {
+      if (!card.current?.contains(event.target as Node)) close();
+    };
+    const leave = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      event.preventDefault();
+      focusOn(passageOf(root.current, word));
+      close();
+    };
+    document.addEventListener("pointerdown", press);
+    document.addEventListener("keydown", leave);
+    return () => {
+      document.removeEventListener("pointerdown", press);
+      document.removeEventListener("keydown", leave);
+    };
+  }, [word, root]);
+
+  const selected = found !== null || word !== null;
   useEffect(() => onSelected(selected), [selected, onSelected]);
 
   const news = (
@@ -98,6 +138,41 @@ export function SelectionBar({ root, passages, next: first, onAction, onSelected
       {found && t.selected}
     </p>
   );
+  if (word && !found) {
+    const { picked, rect, scrolled } = word;
+    const below = rect.bottom + CARD_HEIGHT < window.innerHeight;
+    const middle = rect.left + rect.width / 2;
+    const half = CARD_WIDTH / 2 + 8;
+    return (
+      <>
+        {news}
+        <WordCard
+          key={`${picked.selections[0].passage_id} ${picked.selections[0].start_offset}`}
+          card={card}
+          bookId={bookId}
+          picked={picked}
+          floats={floats}
+          style={
+            floats
+              ? {
+                  top: scrolled + (below ? rect.bottom + 10 : rect.top - 10),
+                  left: Math.min(window.innerWidth - half, Math.max(half, middle)),
+                  translate: below ? "-50% 0" : "-50% -100%",
+                }
+              : undefined
+          }
+          onMore={() => {
+            setWord(null);
+            onAction("explain", picked);
+          }}
+          onClose={() => {
+            setWord(null);
+            focusOn(passageOf(root.current, word));
+          }}
+        />
+      </>
+    );
+  }
   if (!found) return news;
   const { picked, rect, scrolled } = found;
   // Beside the text the tools hide no words. A window without that room has them above the line.
@@ -147,12 +222,13 @@ export function SelectionBar({ root, passages, next: first, onAction, onSelected
           });
         }}
       >
-        {ACTIONS.map(({ id, name, icon: Icon }) => (
+        {(isFewWords(picked) ? WORD_ACTIONS : ACTIONS).map(({ id, name, icon: Icon }) => (
           <button
             key={id}
             type="button"
             onClick={() => {
-              onAction(id, picked);
+              if (id === "meaning") setWord(found);
+              else onAction(id, picked);
               document.getSelection()?.removeAllRanges();
               setFound(null);
             }}
@@ -166,3 +242,6 @@ export function SelectionBar({ root, passages, next: first, onAction, onSelected
     </>
   );
 }
+
+const passageOf = (root: HTMLElement | null, { picked }: Found) =>
+  root?.querySelector<HTMLElement>(`[data-passage="${picked.selections[0].passage_id}"]`);
