@@ -530,6 +530,15 @@ they read. `app.due_message` chooses the first line of this table that fits. For
 | `highlight` | The day after reading: words that the reader marked three weeks ago or more. Once a week |
 | `briefing` | The day after reading, when nothing above fits |
 
+**Streak and goals** (`companion/habits.py`). A reading day is a local day with a reading session, the
+rule of the week row. The streak counts reading days in a row; today stays open until midnight. Each
+7 days in a row give a freeze, at most 2, and a missed day uses one by itself. Today's goal is the
+minutes of today against `daily_minutes`; the year goal is `companion_settings.yearly_books`.
+Milestones are steps of the longest streak, of finished books and of hours. Nothing has its own table:
+`GET /companion/habits` counts again from `reading_sessions` and `reading_progress`. When a streak of 2
+days or more ends tonight, any message of the day gets one last line that says so. The reader shows a
+short cheer when the streak grows or the goal is met (`components/reader/habit-cheer.tsx`).
+
 Only the briefing calls a model. The others are fixed sentences around the title, the numbers and the
 exact words of the book or the reader. `deliveries` keeps the kind and what it was about, so that
 nothing comes twice. A pause (`companion_settings.paused_until`) holds back all of them.

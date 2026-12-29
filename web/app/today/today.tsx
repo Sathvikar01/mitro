@@ -14,6 +14,7 @@ import { SiteHeader } from "@/components/site-header";
 import { BriefingView } from "@/components/today/briefing";
 import { ReplyToBriefing } from "@/components/today/reply";
 import { StorySoFar } from "@/components/today/story";
+import { Habits } from "@/components/today/habits";
 import { Week } from "@/components/today/week";
 import { buttonVariants } from "@/components/ui/button";
 import { Refusal } from "@/components/ui/refusal";
@@ -277,6 +278,7 @@ function Day({
           aria-label={t.yours}
           className="divide-rule min-w-0 divide-y *:py-4 *:first:pt-0"
         >
+          <Habits />
           {today && <Week week={today.week} />}
           <Noticed />
           {others.length > 0 && <AlsoOpen books={others} />}

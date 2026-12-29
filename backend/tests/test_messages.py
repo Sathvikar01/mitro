@@ -569,7 +569,9 @@ def test_an_old_highlight_of_another_book_waits_until_that_book_is_finished(
     sql("update reading_progress set completed_at = now() - interval '9 days'"
         " where reader_id = %s and book_id = %s", reader.id, other)  # fmt: skip
     assert days_of_reading(reader, sarvam, sql, book, 1) == ["highlight"]
-    assert telegram.text.endswith("you marked this in The Long Lamp:\n“In part 2 of ONE”")
+    # Days of reading in a row: the streak line stands under the message.
+    message = telegram.text.split("\n\nYour 2-day streak")[0]
+    assert message.endswith("you marked this in The Long Lamp:\n“In part 2 of ONE”")
     assert list(telegram.buttons) == ["Open that page"]
 
 
@@ -680,3 +682,37 @@ def test_a_book_that_was_finished_long_ago_is_not_news(
 ) -> None:
     next_day(sql, reader, 4)
     assert sent_on(reader, sarvam, sql, range(5, 8)) == {}
+
+
+# Streak ------------------------------------------------------------------------------------
+
+
+def test_a_streak_that_ends_tonight_is_said_under_the_message(
+    reader: Reader, sarvam: FakeSarvam, telegram: FakeTelegram, book: str, sql: Any
+) -> None:
+    link(reader, chat_id())
+    # A second reading day before the first one, then the next morning without reading.
+    sql(
+        "insert into reading_sessions (id, reader_id, book_id, started_at, last_activity_at,"
+        " ended_at, end_reason, start_seq, end_seq) select gen_random_uuid(), reader_id, book_id,"
+        " started_at - interval '1 day', last_activity_at - interval '1 day',"
+        " coalesce(ended_at, last_activity_at) - interval '1 day', 'closed', start_seq, end_seq"
+        " from reading_sessions where reader_id = %s",
+        reader.id,
+    )
+    next_day(sql, reader)
+    sarvam.chat = [brief()]
+    assert run_tick(reader)["sent"] == 1
+    assert telegram.text.endswith(
+        "\n\nYour 2-day streak ends at midnight. A few minutes of reading today keeps it."
+    )
+
+
+def test_one_reading_day_gets_no_streak_warning(
+    reader: Reader, sarvam: FakeSarvam, telegram: FakeTelegram, book: str, sql: Any
+) -> None:
+    link(reader, chat_id())
+    next_day(sql, reader)
+    sarvam.chat = [brief()]
+    assert run_tick(reader)["sent"] == 1
+    assert "streak" not in telegram.text

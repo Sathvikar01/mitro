@@ -67,6 +67,8 @@ Telegram is off until the owner sets a bot token, and off for each reader until 
 - Mitro writes only to a linked chat with messages turned on, once a day at most, never in the night.
 - After 14 days without reading, the messages end by themselves, until the reader reads again. A message
   can say how many days it has been. It says this once, without blame.
+- When a streak of two days or more ends at midnight, the message of the day says it in one last line.
+  The owner chose this on 2026-12-29, like the streak warnings of other reading and learning apps.
 - `/stop` in the chat, or Settings, ends it at once. `/pause` holds the messages back for up to 30 days.
   The permission is read again just before sending.
 - Telegram sees the messages, the voice notes and the audio. A message can hold words that the reader

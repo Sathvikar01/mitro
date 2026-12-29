@@ -7,7 +7,7 @@ import type { Today } from "@/lib/types";
 import { fill, useWords } from "@/lib/words";
 import { TODAY } from "@/lib/words/pages";
 
-/** The last seven days as they were. There is no streak to keep. */
+/** The last seven days as they were. The streak stands above it, in `habits.tsx`. */
 export function Week({ week }: { week: Today["week"] }) {
   const [now] = useState(() => new Date());
   const { t, lang } = useWords(TODAY);

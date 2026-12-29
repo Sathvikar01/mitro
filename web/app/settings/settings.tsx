@@ -49,6 +49,7 @@ const SECTIONS = {
 } as const;
 type Section = keyof typeof SECTIONS;
 const MINUTES = [5, 10, 15, 20, 30, 45, 60];
+const YEARLY_BOOKS = [0, 3, 6, 12, 24, 36, 52];
 const PACES = new Map([
   [90, "slow"],
   [130, "unhurried"],
@@ -285,6 +286,23 @@ function Companion() {
                 .map((minutes) => (
                   <option key={minutes} value={minutes}>
                     {minutesText(minutes, lang)}
+                  </option>
+                ))}
+            </Select>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="yearly">{t.yearBooks}</Label>
+            <Select
+              id="yearly"
+              className={NARROW}
+              value={data.yearly_books}
+              onChange={(event) => save({ yearly_books: Number(event.target.value) })}
+            >
+              {[...new Set([...YEARLY_BOOKS, data.yearly_books])]
+                .sort((a, b) => a - b)
+                .map((books) => (
+                  <option key={books} value={books}>
+                    {books === 0 ? t.noGoal : books}
                   </option>
                 ))}
             </Select>
