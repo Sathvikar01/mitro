@@ -9,6 +9,7 @@ import { messageOf } from "@/lib/api";
 import type { Book, BookWithChapters } from "@/lib/types";
 import { getWithPlace } from "@/lib/unsaved";
 
+import { HabitCheer } from "./habit-cheer";
 import { Reader } from "./reader";
 
 export function BookPage({
@@ -43,6 +44,7 @@ export function BookPage({
     );
   return (
     <>
+      <HabitCheer />
       {shown ? (
         <div
           className="opening bg-paper fixed inset-0 z-50 grid place-items-center overflow-hidden"

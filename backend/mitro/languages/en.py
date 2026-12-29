@@ -47,6 +47,7 @@ TEXT = {
     "away": "It has been {days} days since your last reading. {place}",
     "last": "This is my last message until you read again. Your place is kept.",
     "week": "You read on {days} of the last 7 days.",
+    "streak": "Your {days}-day streak ends at midnight. A few minutes of reading today keeps it.",
     "minutes": " That is about {minutes} minutes in all.",
     "marked": "The last line that you marked, in {title}: {quote}",
     "almost": "You are about {minutes} minutes from the end of {chapter}, in {title}.",

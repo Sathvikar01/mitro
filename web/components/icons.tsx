@@ -71,3 +71,9 @@ export const LoadingIcon = icon(
   <path d="M12 3.5a8.5 8.5 0 1 1-8.5 8.5" className="origin-center animate-spin" />,
 );
 export const MoreIcon = icon(<path d="M5.5 12h.01M12 12h.01M18.5 12h.01" strokeWidth={2.8} />);
+export const FlameIcon = icon(
+  <path d="M12 21c-3.9 0-6.5-2.6-6.5-6.2 0-3.4 2.4-5.2 3.6-8.3.5 1.7 1.4 2.8 2.6 3.4.3-2.9 1.7-5.3 4-6.9-.3 3 .9 4.9 2.1 6.6.9 1.3 1.7 2.9 1.7 5.1C19.5 18.4 16 21 12 21zM12 21c-1.7 0-2.9-1.2-2.9-2.9 0-1.6 1.2-2.5 2.2-3.8.5 1 1.2 1.5 1.9 1.7.1-.9.5-1.6 1-2.1.6 1 1.6 2 1.6 3.9 0 1.9-1.6 3.2-3.8 3.2z" />,
+);
+export const FreezeIcon = icon(
+  <path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5" />,
+);
