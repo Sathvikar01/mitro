@@ -45,11 +45,12 @@ import {
   widenMemory,
 } from "@/lib/memory-actions";
 import { canPin, MOST_PINS, moved, PIN_CHARACTERS, pinsOf, whyNoPin } from "@/lib/pins";
-import type { Edition, Memory, MemoryLink, Scope } from "@/lib/types";
+import type { Edition, Insight, Memory, MemoryLink, Scope } from "@/lib/types";
 import { useLatestReading } from "@/lib/use-latest-reading";
 import { useMemories } from "@/lib/use-memories";
 
 import { Find, NO_SEARCH, type Search } from "./find";
+import { Noticed } from "./noticed";
 import { SaveCopy } from "./save-copy";
 
 const date = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "long", year: "numeric" });
@@ -69,6 +70,7 @@ export function MemoryCenter({ about }: { about: string }) {
   const wishes = useMemories({ part: "wishes" });
   const closed = useMemories({ part: "closed" });
   const pairs = useSWR<MemoryLink[]>("/memory-links");
+  const insights = useSWR<Insight[]>("/insights");
   const links = useMemo(() => linksOf(pairs.data ?? []), [pairs.data]);
   const linked = useLinkedMemory([pages.memories, wishes.memories, closed.memories]);
 
@@ -87,7 +89,12 @@ export function MemoryCenter({ about }: { about: string }) {
   useEffect(() => {
     refresh.current = async () => {
       const lists = [pages, wishes, closed, linked, ...(searching ? [found] : [])];
-      await Promise.all([refreshBooks(), pairs.mutate(), ...lists.map((list) => list.refresh())]);
+      await Promise.all([
+        refreshBooks(),
+        pairs.mutate(),
+        insights.mutate(),
+        ...lists.map((list) => list.refresh()),
+      ]);
     };
   });
 
@@ -105,7 +112,9 @@ export function MemoryCenter({ about }: { about: string }) {
   const reading = readingOf(latest.outcome);
 
   const error = wishes.error ?? closed.error ?? pages.error;
-  if (!wishes.memories || !closed.memories) {
+  // What Mitro noticed stands above the pages. Coming later, it would push a linked page away.
+  const noticing = !insights.data && !insights.error;
+  if (!wishes.memories || !closed.memories || noticing) {
     if (!error) return <Loading label="Opening your journal" />;
     return <Problem message={messageOf(error)} onRetry={() => void refresh.current()} />;
   }
@@ -191,7 +200,13 @@ export function MemoryCenter({ about }: { about: string }) {
           Try again
         </Button>
       )}
-      <div className="mt-6 grid gap-x-16 gap-y-16 lg:grid-cols-[minmax(0,1fr)_21rem]">
+      <Noticed
+        insights={insights.data}
+        error={insights.error}
+        books={books}
+        onChange={insights.mutate}
+      />
+      <div className="mt-14 grid gap-x-16 gap-y-16 lg:grid-cols-[minmax(0,1fr)_21rem]">
         <div className="min-w-0">
           <Find
             search={search}
