@@ -85,8 +85,8 @@ def demo_books(database_url: str) -> Iterator[None]:
 def spend(sql: Any, reader: Reader, calls: int, inr: float = 0) -> None:
     sql(
         "insert into model_calls (reader_id, request_id, service, model, status, latency_ms,"
-        " cost_inr) select %s, gen_random_uuid(), 'chat', 'x', 'ok', 1, %s"
-        " from generate_series(1, %s)",
+        " cost_inr, created_at) select %s, gen_random_uuid(), 'chat', 'x', 'ok', 1, %s,"
+        " now() - interval '2 minutes' from generate_series(1, %s)",  # Not too fast.
         reader.id,
         inr,
         calls,
@@ -143,7 +143,7 @@ def test_a_guest_has_a_small_number_of_calls(
 ) -> None:
     for person in (guest, reader):
         person.read_to(shared_book, "torn letter")
-        spend(sql, person, 15)
+        spend(sql, person, 30)
     refused = guest.ask(shared_book, QUESTION)
     assert code(refused) == (429, "guest_limit")
     assert refused.json()["error"]["message"] == (
