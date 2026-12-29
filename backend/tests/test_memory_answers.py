@@ -74,7 +74,14 @@ def test_a_later_answer_shows_an_earlier_memory(
     sarvam.chat, sarvam.pick = [DARK], "M1"
     answer = ask(reader, book)
     assert answer["memories"] == [
-        {"memory_id": asked["id"], "kind": "semantic", "text": ASKED, "note": NOTE}
+        {
+            "memory_id": asked["id"],
+            "kind": "semantic",
+            "text": ASKED,
+            "note": NOTE,
+            "earlier": None,
+            "thread": None,
+        }
     ]
     assert NOTE not in answer["answer"]
     said = '<note ref="M1">\nWhy did Meera bring that brass lamp?\n</note>'
