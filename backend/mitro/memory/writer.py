@@ -13,7 +13,7 @@ from uuid import UUID
 from mitro import events
 from mitro.db import Connection
 from mitro.errors import ApiError, not_found
-from mitro.memory.gate import Draft, Evidence, Kind, Rejected, check_safe
+from mitro.memory.gate import STATEMENTS, Draft, Evidence, Kind, Rejected, check_safe
 
 SCHEMA_VERSION = 1
 # The table has the same limit. One run reads at most 24 statements.
@@ -44,8 +44,11 @@ async def add(
     supersedes: UUID | None = None,
     typed: bool = False,
     closing: Sequence[Evidence] = (),
+    quotes: Sequence[tuple[UUID, str]] | None = None,
 ) -> UUID:
-    """`closing`: the words that make a run replace the older version. Empty: the reader does it."""
+    """`closing`: the words that make a run replace the older version. Empty: the reader does it.
+
+    `quotes`: the exact words behind it. None: the new statements count as a whole."""
     events_of = list(dict.fromkeys(event_ids))
     # Never cut: a statement that is left out would not take the memory with it when it goes.
     if len(events_of) > MAX_EVIDENCE:
@@ -77,7 +80,49 @@ async def add(
         )
     ).fetchone()
     assert row is not None
+    if supersedes:  # The older statements stay behind it, so their words do too.
+        await conn.execute(
+            "insert into memory_spans (memory_id, event_id, reader_id, start_at, end_at, quote)"
+            " select n.id, s.event_id, s.reader_id, s.start_at, s.end_at, s.quote"
+            " from memory_spans s join memories n on n.id = %s"
+            " where s.memory_id = %s and s.event_id = any(n.event_ids)",
+            (row["id"], supersedes),
+        )
+    if quotes is None:
+        await conn.execute(
+            "insert into memory_spans (memory_id, event_id, reader_id, start_at, end_at, quote)"
+            " select n.id, e.event_id, e.reader_id, 0, char_length(w.said), w.said"
+            " from memories n join reader_events e on e.event_id = any(n.event_ids)"
+            " cross join lateral (select app.own_words(e.event_type, e.payload) as said) w"
+            " where n.id = %s and w.said <> '' and not exists (select 1 from memories o"
+            "   where o.id = n.supersedes_id and e.event_id = any(o.event_ids))"
+            " on conflict do nothing",
+            (row["id"],),
+        )
+    else:
+        await quote(conn, reader_id, row["id"], quotes)
     return row["id"]
+
+
+async def quote(
+    conn: Connection, reader_id: UUID, memory_id: UUID, quotes: Sequence[tuple[UUID, str]]
+) -> None:
+    """Keep the place of the exact words behind a memory. The database compares them with the
+    statement. A statement that is not behind the memory, above the limit, gets no row."""
+    for event_id, words in quotes:
+        await conn.execute(
+            "insert into memory_spans (memory_id, event_id, reader_id, start_at, end_at, quote)"
+            " select m.id, e.event_id, e.reader_id, p.place - 1,"
+            "   p.place - 1 + char_length(%(words)s), %(words)s"
+            " from memories m join reader_events e on e.reader_id = m.reader_id"
+            " cross join lateral (select strpos(app.own_words(e.event_type, e.payload),"
+            "   %(words)s) as place) p"
+            " where m.id = %(memory)s and m.reader_id = %(reader)s and e.event_id = %(event)s"
+            "  and (e.event_id = any(m.event_ids) or exists (select 1 from memory_support s"
+            "    where s.memory_id = m.id and s.event_id = e.event_id))"
+            " on conflict do nothing",
+            {"memory": memory_id, "reader": reader_id, "event": event_id, "words": words},
+        )
 
 
 async def apply(
@@ -101,6 +146,7 @@ async def apply(
         vector=vector,
         supersedes=draft.target.id if draft.target else None,
         closing=draft.evidence,
+        quotes=draft.quotes,
     )
 
 
@@ -448,7 +494,9 @@ async def _close(
         (
             status,
             "run" if closing else "reader",
-            max((e.created_at for e in closing), default=None),
+            # A question can stand behind the change too, but only a statement closes something.
+            max((e.created_at for e in closing if e.event_type in STATEMENTS), default=None)
+            or max((e.created_at for e in closing), default=None),
             [e.event_id for e in closing] or None,
             memory_id,
             reader_id,

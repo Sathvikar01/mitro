@@ -4,7 +4,7 @@ drop trigger memory_checkpoints_finish on public.memory_checkpoints;
 drop table public.memory_waiting;
 drop function app.stop_waiting();
 drop function app.check_waiting_words();
-delete from public.memory_proposals where outcome in ('deferred', 'unresolved');
+delete from public.memory_proposals where outcome = 'deferred';
 alter table public.memory_proposals drop constraint memory_proposals_outcome_check;
 alter table public.memory_proposals add constraint memory_proposals_outcome_check
   check (outcome in ('accepted', 'rejected'));

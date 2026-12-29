@@ -104,7 +104,7 @@ class Batch:
     book_id: UUID | None
     book_title: str | None
     events: dict[str, Evidence]
-    languages: list[tuple[UUID, str]]  # Choices of the answer language, oldest first.
+    languages: list[Evidence]  # Choices of the answer language, oldest first.
     memories: dict[str, Memory]
     sources: dict[UUID, str | None] = field(default_factory=dict)
     # Older texts of a note that the reader wrote again. No memory is made from them, but History
@@ -114,7 +114,7 @@ class Batch:
     @property
     def event_ids(self) -> list[UUID]:
         read = [e.event_id for e in [*self.events.values(), *self.rewritten]]
-        return read + [event_id for event_id, _ in self.languages]
+        return read + [event.event_id for event in self.languages]
 
 
 @dataclass(slots=True)
@@ -208,15 +208,9 @@ async def _round(db: Database, sarvam: SarvamClient, reader_id: UUID) -> Result:
                 " finished_at = clock_timestamp() where id = %s and status = 'running'",
                 (error_code, batch.run_id),
             )
-            if ended.rowcount:  # Otherwise it is done, or another run has the events now.
-                await _record(
-                    conn,
-                    reader_id,
-                    batch,
-                    [(p, "unresolved", "run_failed", None) for p in proposals],
-                )
-                if words_failed:
-                    await _wait(conn, reader_id, batch, batch.event_ids, words_failed)
+            # Without a row it is done, or another run has the events now.
+            if ended.rowcount and words_failed:
+                await _wait(conn, reader_id, batch, batch.event_ids, words_failed, len(proposals))
     logger.warning("memory run %s failed: %s", batch.run_id, error_code)
     return Result("failed")
 
@@ -248,9 +242,7 @@ async def _claim(
     if failures and failures["n"] >= MAX_FAILURES:
         return "waiting"
     languages = [
-        (r["event_id"], r["payload"]["value"])
-        for r in rows
-        if r["payload"].get("preference") == "answer_language"
+        _evidence(row) for row in rows if row["payload"].get("preference") == "answer_language"
     ]
     events = {
         f"E{i}": _evidence(row)
@@ -696,11 +688,11 @@ async def _commit(
     outcomes += written
     accepted = sum(outcome == "accepted" for _, outcome, _, _ in outcomes)
     if batch.languages:
-        accepted += await _remember_language(conn, reader_id, *batch.languages[-1])
+        accepted += await _remember_language(conn, reader_id, batch.languages[-1])
 
     await _record(conn, reader_id, batch, outcomes)
     if waiting:
-        await _wait(conn, reader_id, batch, list(waiting), "stale_revision")
+        await _wait(conn, reader_id, batch, list(waiting), "stale_revision", ready.count(False))
     read = [event_id for event_id in batch.event_ids if event_id not in waiting]
     await conn.execute(
         "insert into memory_checkpoints (event_id, reader_id, run_id, memory_ids, source_embedding)"
@@ -726,9 +718,7 @@ async def _commit(
 
 
 # A proposal, its outcome, the reason when it is not accepted, and its memory.
-_Decided = tuple[
-    Proposal, Literal["accepted", "rejected", "deferred", "unresolved"], str | None, UUID | None
-]
+_Decided = tuple[Proposal, Literal["accepted", "rejected", "deferred"], str | None, UUID | None]
 
 
 class _Stale(Exception):
@@ -797,18 +787,24 @@ async def _record(
 
 
 async def _wait(
-    conn: Connection, reader_id: UUID, batch: Batch, event_ids: list[UUID], reason: str
+    conn: Connection,
+    reader_id: UUID,
+    batch: Batch,
+    event_ids: list[UUID],
+    reason: str,
+    unresolved: int,
 ) -> None:
     """Count one more try for events that stay unread. The caller holds the lock of the reader, so
     a deletion of the events waits, and one that is gone gets no row."""
     await conn.execute(
-        "insert into memory_waiting as w (event_id, reader_id, run_id, reason)"
-        " select e.event_id, e.reader_id, %s, %s from reader_events e"
+        "insert into memory_waiting as w (event_id, reader_id, run_id, reason, unresolved)"
+        " select e.event_id, e.reader_id, %s, %s, %s from reader_events e"
         " where e.reader_id = %s and e.event_id = any(%s) and not e.without_memory"
         " and not exists (select 1 from memory_checkpoints c where c.event_id = e.event_id)"
         " on conflict (event_id) do update set attempts = least(w.attempts + 1, 3),"
-        " run_id = excluded.run_id, reason = excluded.reason, updated_at = clock_timestamp()",
-        (batch.run_id, reason, reader_id, event_ids),
+        " run_id = excluded.run_id, reason = excluded.reason,"
+        " unresolved = excluded.unresolved, updated_at = clock_timestamp()",
+        (batch.run_id, reason, unresolved, reader_id, event_ids),
     )
 
 
@@ -859,6 +855,7 @@ async def _link(
         for source in sources:
             supplied.setdefault(str(source), []).append(str(known))
         raise again  # It is full. Without its source, the change is not made.
+    await writer.quote(conn, reader_id, known, draft.quotes)
     if closes is None:
         return None
     back = Draft("retract", closes.kind, "", draft.evidence, closes)
@@ -888,18 +885,16 @@ async def _check_names(conn: Connection, reader_id: UUID, batch: Batch, draft: D
         raise Rejected("unread_name")
 
 
-async def _remember_language(
-    conn: Connection, reader_id: UUID, event_id: UUID, language: str
-) -> int:
+async def _remember_language(conn: Connection, reader_id: UUID, choice: Evidence) -> int:
     """The language switch is a fact and needs no model. The last choice replaces the older one."""
-    text = LANGUAGE_MEMORY.get(language)
+    text = LANGUAGE_MEMORY.get(choice.words)
     newer = await conn.execute(
         # A choice in a session is read when the session ends, so a newer one can be read before.
         "select 1 from reader_events e join reader_events n on n.reader_id = e.reader_id"
         " and n.event_type = 'PREFERENCE_STATED' and n.created_at > e.created_at"
         " and n.payload ->> 'preference' = 'answer_language'"
         " where e.reader_id = %s and e.event_id = %s limit 1",
-        (reader_id, event_id),
+        (reader_id, choice.event_id),
     )
     if await newer.fetchone():
         return 0
@@ -917,9 +912,10 @@ async def _remember_language(
         reader_id,
         kind="preference",
         text=text,
-        event_ids=[event_id],
+        event_ids=[choice.event_id],
         book_id=None,
         vector=None,
         supersedes=current["id"] if current else None,
+        closing=(choice,),
     )
     return 1

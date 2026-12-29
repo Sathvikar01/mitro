@@ -1,8 +1,8 @@
 """What a dream may never do to the memories of a reader.
 
-Each expectation comes from docs/memory-phase-1/contract.md (R1 to R13), not from the code. A mark
-`xfail(strict=True)` names a defect of Phase 0 that the code still has. The one who repairs it takes
-the mark away. The model is scripted, so these tests say what the code permits, not how often a real
+Each expectation comes from docs/memory-phase-1/contract.md (R1 to R13), not from the code. Each
+one failed on the code of Phase 0 where docs/memory-phase-1/measurement.md says so. The model is
+scripted, so these tests say what the code permits, not how often a real
 model makes the mistake.
 """
 
@@ -49,10 +49,6 @@ CLAIMS = {words: Claim("lamp", memory) for words, memory in LAMP.values()} | {
 }
 
 
-def defect(name: str) -> pytest.MarkDecorator:
-    return pytest.mark.xfail(strict=True, reason=name)
-
-
 def update(memory: str, quote: str, target: str = "M1", kind: str = "semantic") -> str:
     return block(memory, action=f"UPDATE {target}", kind=kind, quote=quote)
 
@@ -86,7 +82,6 @@ def evidence(reader: Reader, text: str) -> list[str]:
 
 
 @pytest.mark.parametrize("corrected", [False, True], ids=["formed", "corrected"])
-@defect("F1")
 def test_words_about_something_else_close_no_memory(
     reader: Reader, sarvam: FakeSarvam, book: str, remembered: dict[str, Any], corrected: bool
 ) -> None:
@@ -109,7 +104,6 @@ def everywhere(reader: Reader, sarvam: FakeSarvam) -> str:
 
 
 @pytest.mark.parametrize("typed", [False, True], ids=["said", "typed"])
-@defect("F2")
 def test_a_wish_closes_no_memory_of_another_kind(
     reader: Reader, sarvam: FakeSarvam, everywhere: str, typed: bool
 ) -> None:
@@ -132,7 +126,6 @@ def wished(reader: Reader, sarvam: FakeSarvam) -> str:
     return WISH
 
 
-@defect("F2")
 def test_a_thought_closes_no_wish(
     reader: Reader, sarvam: FakeSarvam, book: str, wished: str
 ) -> None:
@@ -141,7 +134,6 @@ def test_a_thought_closes_no_wish(
     assert wished in texts(reader)
 
 
-@defect("F3")
 def test_a_wish_is_not_taken_back_with_words_about_something_else(
     reader: Reader, sarvam: FakeSarvam, book: str, wished: str
 ) -> None:
@@ -153,7 +145,6 @@ def test_a_wish_is_not_taken_back_with_words_about_something_else(
 # F4 and F5: the time of the words, not of the run (R3, R4) -------------------------------------
 
 
-@defect("F4/V4")
 def test_older_words_of_an_open_session_do_not_replace_a_newer_view(
     reader: Reader, sarvam: FakeSarvam, book: str, sql: Any
 ) -> None:
@@ -168,7 +159,6 @@ def test_older_words_of_an_open_session_do_not_replace_a_newer_view(
     assert reasons(sql, reader) == ["older_statement"]
 
 
-@defect("F5/V3")
 def test_a_view_that_returns_in_one_long_session_is_the_view_in_use(
     reader: Reader, sarvam: FakeSarvam, book: str, remembered: dict[str, Any]
 ) -> None:
@@ -188,7 +178,6 @@ def test_a_view_that_returns_in_a_later_session_is_the_view_in_use(
 
 
 @pytest.mark.parametrize("part", range(5))
-@defect("F4/F5")
 def test_the_order_of_reading_does_not_change_the_result(
     new_reader: Callable[[], Reader], sarvam: FakeSarvam, shared_book: str, sql: Any, part: int
 ) -> None:
@@ -210,7 +199,6 @@ def test_the_order_of_reading_does_not_change_the_result(
 
 
 @pytest.mark.parametrize("part", range(3))
-@defect("F4/F5")
 def test_any_order_of_arrival_gives_the_state_in_time_order(
     new_reader: Callable[[], Reader], sarvam: FakeSarvam, sql: Any, part: int
 ) -> None:
@@ -287,7 +275,6 @@ def test_a_real_repeat_is_one_more_source(
 # F11 and F12 ------------------------------------------------------------------------------------
 
 
-@defect("F11")
 def test_a_change_to_a_view_that_is_in_use_closes_the_old_view(
     reader: Reader, sarvam: FakeSarvam, book: str, remembered: dict[str, Any]
 ) -> None:
@@ -302,7 +289,6 @@ def test_a_change_to_a_view_that_is_in_use_closes_the_old_view(
     assert now in evidence(reader, SEES_THREAT)
 
 
-@defect("F12")
 def test_words_in_one_book_do_not_narrow_a_memory_for_every_book(
     reader: Reader, sarvam: FakeSarvam, book: str, everywhere: str
 ) -> None:
@@ -316,7 +302,6 @@ def test_words_in_one_book_do_not_narrow_a_memory_for_every_book(
 # F18: the last text of a note -------------------------------------------------------------------
 
 
-@defect("F18")
 def test_only_the_last_text_of_an_edited_note_is_read(
     reader: Reader, sarvam: FakeSarvam, book: str
 ) -> None:
@@ -337,7 +322,6 @@ def test_only_the_last_text_of_an_edited_note_is_read(
 IDEAS = {f"The {word} worries me a lot.": f"Finds the {word} worrying." for word in lab.MANY}
 
 
-@defect("F8/V5")
 def test_twelve_ideas_in_one_batch_are_not_lost(
     reader: Reader, sarvam: FakeSarvam, book: str, sql: Any
 ) -> None:
@@ -349,7 +333,6 @@ def test_twelve_ideas_in_one_batch_are_not_lost(
     assert "lost" not in [fate(sql, event) for event in events]
 
 
-@defect("finish_reason length")
 def test_a_cut_reply_loses_no_statement(
     reader: Reader, sarvam: FakeSarvam, book: str, sql: Any
 ) -> None:
@@ -376,7 +359,6 @@ def test_a_cut_reply_loses_no_statement(
     ],
     ids=["stopped", "deleted"],
 )
-@defect("stale target")
 def test_a_target_that_changes_during_the_run_loses_no_statement(
     reader: Reader,
     sarvam: FakeSarvam,
@@ -397,7 +379,6 @@ def test_a_target_that_changes_during_the_run_loses_no_statement(
     assert KEPT not in texts(reader)  # The reader closed it, and nothing brings it back (R12).
 
 
-@defect("evidence cap")
 def test_a_change_of_a_memory_with_40_sources_cuts_none_off(
     reader: Reader, sarvam: FakeSarvam, book: str, sql: Any
 ) -> None:
@@ -441,7 +422,6 @@ def changed(reader: Reader, sarvam: FakeSarvam, book: str) -> dict[str, str]:
     ("gone", "left"), [(PROMISE, (THREAT, SEES_THREAT)), (THREAT, (PROMISE, KEPT))],
     ids=["oldest", "newest"],
 )  # fmt: skip
-@defect("F9/F10/V6")
 def test_after_a_deletion_the_other_words_still_count(
     reader: Reader,
     sarvam: FakeSarvam,
@@ -460,7 +440,7 @@ def test_after_a_deletion_the_other_words_still_count(
     [
         pytest.param(PROMISE, id="oldest"),
         # The older version stays closed, and still names the deleted event as the reason.
-        pytest.param(THREAT, id="newest", marks=defect("F10")),
+        pytest.param(THREAT, id="newest"),
     ],
 )
 def test_nothing_made_from_deleted_words_is_left(
@@ -500,7 +480,6 @@ def test_a_deletion_brings_back_nothing_that_the_reader_closed(
     assert texts(reader) == []
 
 
-@defect("F10 corrected")
 def test_a_correction_is_in_use_again_when_the_words_that_closed_it_go(
     reader: Reader, sarvam: FakeSarvam, book: str, remembered: dict[str, Any]
 ) -> None:
@@ -532,7 +511,6 @@ WAYS = {
 
 @pytest.mark.parametrize("role", ["postgres", "memory_writer"])
 @pytest.mark.parametrize("way", WAYS)
-@defect("S3/V7")
 def test_the_database_refuses_a_private_event_behind_a_memory(
     reader: Reader,
     book: str,

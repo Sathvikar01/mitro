@@ -11,6 +11,8 @@ create table if not exists public.memory_waiting (
   attempts smallint not null default 1 check (attempts between 1 and 3),
   exhausted boolean not null generated always as (attempts >= 3) stored,
   reason text not null check (reason ~ '^[a-z0-9_]{3,60}$'),
+  -- Proposals of the last try that nobody decided about, for the whole batch. They are made again.
+  unresolved smallint not null default 0 check (unresolved >= 0),
   updated_at timestamptz not null default now()
 );
 create index if not exists memory_waiting_reader on public.memory_waiting (reader_id);
@@ -42,9 +44,9 @@ revoke execute on function app.check_waiting_words(), app.stop_waiting()
   from public, anon, authenticated;
 
 alter table public.memory_waiting enable row level security;
-revoke all on public.memory_waiting from anon, authenticated;
+revoke all on public.memory_waiting from anon, authenticated, memory_writer;
 grant select on public.memory_waiting to authenticated;
-grant insert, update (attempts, run_id, reason, updated_at) on public.memory_waiting
+grant insert, update (attempts, run_id, reason, unresolved, updated_at) on public.memory_waiting
   to memory_writer;
 drop policy if exists own_memory_waiting_read on public.memory_waiting;
 create policy own_memory_waiting_read on public.memory_waiting for select to authenticated
@@ -57,10 +59,10 @@ create policy count_memory_waiting on public.memory_waiting for update to memory
   using (reader_id = (select auth.uid())) with check (reader_id = (select auth.uid()));
 
 -- accepted: written. rejected: decided, and not written. deferred: the memory it was compared with
--- changed, so its statement is read again. unresolved: the run failed before a decision.
+-- changed, so its statement is read again.
 alter table public.memory_proposals drop constraint if exists memory_proposals_outcome_check;
 alter table public.memory_proposals add constraint memory_proposals_outcome_check
-  check (outcome in ('accepted', 'rejected', 'deferred', 'unresolved'));
+  check (outcome in ('accepted', 'rejected', 'deferred'));
 alter table public.memory_proposals drop constraint if exists memory_proposals_check;
 alter table public.memory_proposals add constraint memory_proposals_check
   check ((outcome = 'accepted') = (reason is null));

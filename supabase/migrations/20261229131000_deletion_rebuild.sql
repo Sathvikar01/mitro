@@ -154,6 +154,7 @@ declare
   roots uuid[];
   closed uuid[];
   again uuid[];
+  ended uuid[];
 begin
   select array_agg(g.event_id) into said from gone g;
   select array_agg(d.id) into dead from (
@@ -162,6 +163,10 @@ begin
     where m.closed_by = 'run' and m.closed_event_ids && said)) then
     return null;
   end if;
+
+  -- One question for all closing words. One for each version is slow.
+  ended := app.ended_by_reader(array(select distinct word from public.memories m
+    cross join unnest(m.closed_event_ids) as word where m.id = any (dead)));
 
   -- live: in use, or closed only by words that are gone. held: other words of the reader still
   -- close it. over: the reader ended it. lost: a newer version stays, or the reader ended what a
@@ -176,7 +181,7 @@ begin
           and (m.status = 'retracted'
             or exists (select 1 from public.memories n where n.supersedes_id = m.id)) then 'held'
         when exists (select 1 from public.memories n where n.supersedes_id = m.id)
-          or cardinality(app.ended_by_reader(m.closed_event_ids)) > 0 then 'lost'
+          or m.closed_event_ids && ended then 'lost'
         else 'live' end as fate
     from public.memories m where m.id = any (dead) and not exists (
       select 1 from public.memories n where n.supersedes_id = m.id and n.id = any (dead))
@@ -247,9 +252,9 @@ begin
 
   -- The other statements behind a memory in use are read again, and must prove a memory of their
   -- own. Not when the reader stopped or corrected another memory that came from them.
+  ended := app.ended_by_reader(again);
   delete from public.memory_checkpoints c
-  where c.event_id = any (again) and not c.final
-    and c.event_id <> all (app.ended_by_reader(again));
+  where c.event_id = any (again) and not c.final and c.event_id <> all (ended);
   return null;
 end;
 $$;

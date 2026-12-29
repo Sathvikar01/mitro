@@ -22,6 +22,7 @@ from tests.test_memory import (
     catch_up,
     correct,
     memories,
+    prefer,
     read_session,
     reasons,
     say,
@@ -640,6 +641,8 @@ def test_the_migrations_can_be_undone_and_applied_again(database_url: str) -> No
         "20261229130000_private_words.sql",
         "20261229131000_deletion_rebuild.sql",
         "20261229132000_full_lineage.sql",
+        "20261229140000_memory_spans.sql",
+        "20261229141000_memory_waiting.sql",
     )
 
     def run(folder: str, name: str) -> None:
@@ -664,3 +667,14 @@ def test_the_migrations_can_be_undone_and_applied_again(database_url: str) -> No
         assert schema() == before != without
         assert not [row for row in without if "forget_words" in str(row) or "closed_by" in str(row)]
         assert world.state() == rows
+
+
+def test_a_deleted_choice_of_language_brings_the_older_one_back(
+    reader: Reader, sarvam: FakeSarvam
+) -> None:
+    for language in ("hi", "kn"):
+        choice = prefer(reader, language, "answer_language")
+        catch_up(reader)
+    assert texts(reader) == ["Chose answers in Kannada."]
+    reader.ok("DELETE", f"/events/{choice}")
+    assert texts(reader, None) == ["Chose answers in Hindi."]

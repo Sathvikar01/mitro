@@ -76,9 +76,8 @@ def test_private_words_are_refused_as_a_source(
             "::extensions.vector)",
             (private, reader.id),
         ),
+        (INSERT, (reader.id, [uuid.UUID(private)], None, None, "active")),
     ]
-    if role != "postgres":  # The one exception. The migration says why.
-        attempts.append((INSERT, (reader.id, [uuid.UUID(private)], None, None, "active")))
     with psycopg.connect(database_url) as conn:
         for statement, values in attempts:
             with pytest.raises(INVALID), conn.transaction(force_rollback=True):

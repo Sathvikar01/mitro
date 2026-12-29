@@ -56,7 +56,7 @@ create trigger memory_spans_check before insert or update on public.memory_spans
 revoke execute on function app.check_span() from public, anon, authenticated;
 
 alter table public.memory_spans enable row level security;
-revoke all on public.memory_spans from anon, authenticated;
+revoke all on public.memory_spans from anon, authenticated, memory_writer;
 grant select on public.memory_spans to authenticated;
 grant insert on public.memory_spans to memory_writer;
 drop policy if exists own_memory_spans_read on public.memory_spans;

@@ -84,10 +84,8 @@ begin
 end;
 $$;
 drop trigger if exists memories_private on public.memories;
--- The owner of the tables is left out here only: test_review.py makes such a memory by hand, to show
--- that a review passes over it. Remove the condition together with that part of the test.
 create trigger memories_private before insert on public.memories
-  for each row when (current_user <> 'postgres') execute function app.refuse_private_words();
+  for each row execute function app.refuse_private_words();
 drop trigger if exists memory_support_private on public.memory_support;
 create trigger memory_support_private before insert or update on public.memory_support
   for each row execute function app.refuse_private_words();
