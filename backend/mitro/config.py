@@ -39,9 +39,9 @@ class Settings(BaseSettings):
     memory_enabled: bool = True
     # Experimental. Enable only after applying the source vector migration.
     memory_source_index_enabled: bool = False
-    # On: when a reader comes back, a paid call compares the memories of earlier sessions. It only
-    # writes suggestions, and no page shows them yet.
-    memory_review_enabled: bool = False
+    # After the words of a session are read, paid calls compare the memories of earlier sessions and
+    # of other books. They only write suggestions, and never change a memory.
+    memory_review_enabled: bool = True
     # A separate model question before a run closes a memory: does the new statement really replace
     # it? Off until a live measurement shows that it refuses no true change. The rules in code hold
     # in both cases.

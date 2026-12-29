@@ -256,12 +256,16 @@ async def start_session(
 
 
 @router.post("/sessions/{session_id}/end")
-async def end_session(request: Request, reader: Reader, session_id: UUID) -> dict[str, Any]:
+async def end_session(
+    request: Request, reader: Reader, session_id: UUID, background: BackgroundTasks
+) -> dict[str, Any]:
     state = request.app.state
     async with state.db.reader_tx(reader) as conn:
         session = await progress.end_session(conn, reader, session_id, reason="closed")
     # The end is saved. If this part is cut off, the next visit continues it.
-    await center.catch_up(state.db, state.sarvam, reader)
+    result = await center.catch_up(state.db, state.sarvam, reader)
+    if result.outcome in ("done", "idle"):
+        background.add_task(center.look_back, state.db, state.sarvam, reader)
     return session
 
 
