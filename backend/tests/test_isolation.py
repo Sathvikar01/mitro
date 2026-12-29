@@ -280,7 +280,8 @@ def test_missing_token_is_refused_on_every_route(app_client: TestClient) -> None
     paths = app_client.get("/api/v1/openapi.json").json()["paths"]
     assert len(paths) > 15
     for path, methods in paths.items():
-        if path.endswith("/health"):
+        # Public on purpose. The status has only codes: test_alerts.py.
+        if path in ("/api/v1/health", "/api/v1/status"):
             continue
         for method in methods:
             url = path.replace("{ordinal}", "1")
