@@ -13,6 +13,7 @@ import { PageHead } from "@/components/page-head";
 import { SiteHeader } from "@/components/site-header";
 import { BriefingView } from "@/components/today/briefing";
 import { ReplyToBriefing } from "@/components/today/reply";
+import { Sessions } from "@/components/today/sessions";
 import { StorySoFar } from "@/components/today/story";
 import { Week } from "@/components/today/week";
 import { buttonVariants } from "@/components/ui/button";
@@ -131,6 +132,9 @@ function Day({
         void mutate((now) => now && { ...now, briefing }, { revalidate: false }),
     },
   );
+
+  // The plan, the week and a saved briefing come together, and not one after the other.
+  if (!today && !error) return <Loading label={t.opening} form="list" />;
 
   const briefing = mine && !mine.hidden ? mine.briefing : null;
   // The briefing is in the language of the answers.
@@ -383,6 +387,9 @@ function OpenBook({
             <ExplainIcon /> {t.continue}
           </Link>
           {children}
+          <div className="lg:col-span-2">
+            <Sessions key={book.id} bookId={book.id} />
+          </div>
         </div>
       </section>
     </div>

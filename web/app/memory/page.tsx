@@ -16,7 +16,7 @@ export default async function JournalPage({ searchParams }: PageProps<"/memory">
     <Page>
       <JournalHead part={part} />
       <div className={`${COLUMN} pt-6 md:pt-8`}>
-        <RequireReader form="list">
+        <RequireReader>
           <MemoryCenter part={part} about={typeof book === "string" ? book : ""} />
         </RequireReader>
       </div>

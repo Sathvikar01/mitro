@@ -406,6 +406,19 @@ const API = {
     await slow(MODEL);
     return answer(reader, bookOf(reader, id), body, quiet);
   },
+  "POST /books/:id/words": async (reader, { id, body }) => {
+    await slow(MODEL);
+    const { content } = passageOf(bookOf(reader, id), body.passage_id);
+    const kannada = body.language === "kn";
+    return {
+      quote: content.slice(body.start_offset, body.end_offset),
+      word: kannada ? "ಉದಾಹರಣೆ" : "an example",
+      meaning: kannada
+        ? "ಇದು ಪರೀಕ್ಷೆಗಾಗಿ ಸಿದ್ಧಪಡಿಸಿದ ಅರ್ಥ."
+        : "This is a prepared meaning for the test site.",
+      language: body.language,
+    };
+  },
   "POST /books/:id/comparison": (reader, { id, body, quiet }) => {
     const asked = body.question.toLowerCase().match(/\p{L}{5,}/gu) ?? [];
     const about = (text) => asked.some((word) => text.toLowerCase().includes(word));

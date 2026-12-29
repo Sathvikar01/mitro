@@ -1,4 +1,7 @@
 export type Language = "en" | "kn" | "hi" | "te" | "ta" | "ml" | "mr" | "bn" | "gu" | "pa" | "or";
+/** The small card of a word: the usual word for it in the language of the answers, and what it means. */
+export type WordMeaning = { quote: string; word: string; meaning: string; language: Language };
+
 export type Movement = "read" | "jump" | "marked_read";
 
 export type Profile = {

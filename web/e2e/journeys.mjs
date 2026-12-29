@@ -186,6 +186,57 @@ const wish = (value) => ({
 });
 
 const groups = [
+  group("opening on a dark device", { ...WIDE, colorScheme: "dark" }, async ({ page, step }) => {
+    const paper = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    const screen = page.locator(".loading-screen");
+    await step("the light theme is the default", async () => {
+      await signIn(page, "reader");
+      expect((await paper()) === "rgb(245, 248, 248)", `the page is ${await paper()}`);
+    });
+    for (const [where, call] of [
+      ["/today", "**/companion/today*"],
+      ["/library", "**/books"],
+    ])
+      await step(`${where} comes as a whole, behind the loading screen`, async () => {
+        let release;
+        const held = new Promise((done) => (release = done));
+        await page.route(call, async (route) => {
+          if (route.request().resourceType() !== "document") await held;
+          await route.continue();
+        });
+        await page.goto(where);
+        await page.waitForLoadState("load");
+        await page.waitForTimeout(700); // All the other data has come.
+        const covers = await screen.evaluate((e) => {
+          const box = e.getBoundingClientRect();
+          return (
+            getComputedStyle(e).opacity === "1" &&
+            box.width >= innerWidth - 20 &&
+            box.height >= innerHeight &&
+            e.contains(document.elementFromPoint(innerWidth / 2, 40))
+          );
+        });
+        expect(covers, "a part of the page shows before its data");
+        await page.screenshot({
+          path: path.join(pictures, `opening${where.replace("/", "-")}.png`),
+        });
+        release();
+        await screen.waitFor({ state: "detached" });
+        await page.getByRole("main").waitFor();
+        await page.unroute(call);
+      });
+    await step("a dark choice stays, also in the bar of the browser", async () => {
+      await page.goto("/settings");
+      await screen.waitFor({ state: "detached" });
+      await page.getByRole("radio", { name: "Dark" }).click({ force: true });
+      await page.locator("html.dark").waitFor(); // The new light spreads over the page.
+      await page.reload();
+      await screen.waitFor({ state: "detached" });
+      expect((await paper()) === "rgb(15, 27, 27)", `the page is ${await paper()}`);
+      const bar = await page.locator('meta[name="theme-color"]').first().getAttribute("content");
+      expect(bar === "#0f1b1b", `the bar is ${bar}`);
+    });
+  }),
   group("visitor", WIDE, async ({ page, context, step, problems }) => {
     await step("the first view shows a real answer, and it can be heard", async () => {
       await page.goto("/");
@@ -590,6 +641,60 @@ const groups = [
       await panel.getByRole("button", { name: "Close", exact: true }).click();
     });
   }),
+  ...[
+    ["wide", WIDE],
+    ["phone", PHONE],
+  ].map(([screen, use]) =>
+    group(`word help ${screen}`, use, async ({ page, step }) => {
+      const card = page.getByRole("region", { name: "Meaning", exact: true });
+      await step("one tap plans a short session and opens the book", async () => {
+        await signIn(page, "reader");
+        const sent = page.waitForRequest((r) => r.url().endsWith("/companion/replies"));
+        await button(page, "10 minutes").click();
+        expect((await sent).postDataJSON().text === "I have 10 minutes", "another time was sent");
+        await page.waitForURL("**/read/**");
+        await opened(page);
+      });
+      await step("a word shows its meaning beside it, without a panel", async () => {
+        await page.goto(ALICE);
+        await opened(page);
+        await select(page, "skurried away");
+        expect((await toolsOf(page).getByText("Translate").count()) === 0, "two translations");
+        await pick(page, "Meaning");
+        await card.getByText("This is a prepared meaning for the test site.").waitFor();
+        expect((await panelOf(page).count()) === 0, "a panel is open");
+        await fits(page);
+        const { height } = await card.boundingBox();
+        expect(height < page.viewportSize().height * 0.35, `the card is ${height} px high`);
+        await page.screenshot({ path: path.join(pictures, `word-card-${screen}.png`) });
+      });
+      await step("Escape puts the card away, and the same word is not paid again", async () => {
+        await page.keyboard.press("Escape");
+        await card.waitFor({ state: "detached" });
+        let paid = 0;
+        page.on("request", (r) => (paid += r.url().endsWith("/words") ? 1 : 0));
+        await select(page, "skurried away");
+        await pick(page, "Meaning");
+        await card.getByText("This is a prepared meaning for the test site.").waitFor();
+        expect(paid === 0, `${paid} more requests`);
+      });
+      await step("the card leads to the full explanation", async () => {
+        await card.getByRole("button", { name: "Explain more" }).click();
+        await card.waitFor({ state: "detached" });
+        await panelOf(page).getByText("Explain this passage.").waitFor();
+        await panelOf(page).getByRole("button", { name: "Ask another question" }).waitFor();
+        await panelOf(page).getByRole("button", { name: "Close" }).click();
+      });
+      await step("a name gets questions about the person", async () => {
+        await select(page, "White Rabbit");
+        await pick(page, "Ask");
+        await button(panelOf(page), "What has White Rabbit done so far?").waitFor();
+        await page.screenshot({ path: path.join(pictures, `name-${screen}.png`) });
+        await button(panelOf(page), "Who is White Rabbit?").click();
+        await panelOf(page).getByRole("button", { name: "Ask another question" }).waitFor();
+      });
+    }),
+  ),
   group("voice", { ...WIDE, permissions: ["microphone"] }, async ({ page, step }) => {
     await step("a spoken question is heard, checked and answered aloud", async () => {
       await signIn(page, "new", ALICE);

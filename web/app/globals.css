@@ -428,6 +428,50 @@
     }
   }
 
+  /* ---- Loading screen: the leaves of the logo turn until the whole page is here ---- */
+  .loading-screen .leaf {
+    transform-origin: 16px 16px;
+    animation: leaf 1.5s var(--swing) infinite alternate;
+  }
+  .loading-screen .leaf:last-child {
+    animation-delay: 0.22s;
+  }
+  @keyframes leaf {
+    to {
+      transform: scaleX(0.35);
+    }
+  }
+  .loading-line {
+    position: relative;
+    overflow: hidden;
+  }
+  .loading-line::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--teal);
+    animation: loading-line 1.3s var(--swing) infinite;
+  }
+  @keyframes loading-line {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(100%);
+    }
+  }
+  .loading-screen[data-open="true"] {
+    pointer-events: none;
+    animation: screen-away 0.4s ease both;
+  }
+  @keyframes screen-away {
+    to {
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+
   /* ---- Book jacket ---- */
   .jacket {
     position: relative;

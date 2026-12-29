@@ -35,7 +35,15 @@ import { languageOf } from "@/lib/languages";
 import { FRAMES } from "@/lib/moments";
 import { useMedia, useStored, useTab } from "@/lib/stored";
 import { readerId } from "@/lib/supabase";
-import { firstSentence, type Mark, percentRead, rangeOf, sharing, toMark } from "@/lib/text";
+import {
+  firstSentence,
+  type Mark,
+  nameIn,
+  percentRead,
+  rangeOf,
+  sharing,
+  toMark,
+} from "@/lib/text";
 import type {
   BookWithChapters,
   Chapter,
@@ -968,6 +976,7 @@ export function Reader({
             sessionId={sessionId}
             settle={settle}
             picked={panel.picked}
+            name={panel.picked && nameIn(panel.picked, passages)}
             preset={panel.preset}
             reach={{
               seq: askedAt(panel),
@@ -991,6 +1000,7 @@ export function Reader({
         )}
 
       <SelectionBar
+        bookId={book.id}
         root={text}
         passages={passages}
         next={guiding ? "explain" : null}

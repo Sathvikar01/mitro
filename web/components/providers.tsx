@@ -1,6 +1,8 @@
 "use client";
 
-import { ThemeProvider } from "next-themes";
+import { ThemeProvider, useTheme } from "next-themes";
+import { usePathname } from "next/navigation";
+import { useEffect } from "react";
 import { SWRConfig } from "swr";
 
 import { StillWater } from "@/components/moving-water";
@@ -14,7 +16,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       attribute="class"
       themes={["light", "sepia", "dark"]}
       value={{ light: "light", sepia: "sepia-paper", dark: "dark" }}
-      defaultTheme="system"
+      defaultTheme="light" // A reader can choose the light of the device in the settings.
       enableSystem
       disableTransitionOnChange
     >
@@ -26,6 +28,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
           errorRetryCount: 2,
         }}
       >
+        <BarColour />
         <TabBar />
         {children}
         <Toaster />
@@ -33,4 +36,18 @@ export function Providers({ children }: { children: React.ReactNode }) {
       </SWRConfig>
     </ThemeProvider>
   );
+}
+
+/** The same colours as `--paper` in globals.css. */
+const PAPER: Record<string, string> = { light: "#f5f8f8", sepia: "#efe6d4", dark: "#0f1b1b" };
+
+/** The bar of the browser has the colour of the page, also in a light that the reader chose. */
+function BarColour() {
+  const { resolvedTheme } = useTheme();
+  const path = usePathname();
+  useEffect(() => {
+    const colour = PAPER[resolvedTheme ?? "light"];
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", colour);
+  }, [resolvedTheme, path]);
+  return null;
 }

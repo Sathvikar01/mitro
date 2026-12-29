@@ -1,21 +1,20 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { type ComponentProps, type ReactNode, useEffect } from "react";
+import { type ReactNode, useEffect } from "react";
+import useSWR from "swr";
 
 import { useAccount } from "@/lib/account";
+import type { Profile } from "@/lib/types";
 
-import { Loading } from "./loading";
+import { LoadingScreen } from "./loading-screen";
 
 /** The API checks every request. This only sends signed-out readers to the right page. */
-export function RequireReader({
-  children,
-  form,
-}: {
-  children: ReactNode;
-  form?: ComponentProps<typeof Loading>["form"];
-}) {
+export function RequireReader({ children }: { children: ReactNode }) {
   const account = useAccount();
+  const signedIn = account.status === "in";
+  // The profile has the language of the page. Without it, English words would turn into others.
+  const { data: me, error } = useSWR<Profile>(signedIn ? "/me" : null);
   const router = useRouter();
   const path = usePathname();
   useEffect(() => {
@@ -26,5 +25,7 @@ export function RequireReader({
     const next = path + search + (/^#[\w-]+$/.test(hash) ? hash : "");
     router.replace(`/sign-in?next=${encodeURIComponent(next)}`);
   }, [account.status, path, router]);
-  return account.status === "in" ? children : <Loading label="Opening Mitro" form={form} />;
+  return (
+    <LoadingScreen ready={signedIn && Boolean(me ?? error)}>{signedIn && children}</LoadingScreen>
+  );
 }

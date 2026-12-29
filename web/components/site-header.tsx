@@ -41,7 +41,7 @@ export function SiteHeader({ water = false, quiet = false }: { water?: boolean; 
           aria-label="Mitro"
           className="text-teal wet:text-on-water rounded-sm"
         >
-          <Wordmark water={water} />
+          <Wordmark />
         </Link>
         {quiet ? null : signedIn ? (
           <>

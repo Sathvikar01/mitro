@@ -24,6 +24,7 @@ MOMENT_PROMPT = "moment_v1"
 BRIEF_PROMPT = "brief_v1"
 RECAP_PROMPT = "recap_v2"
 THEME_CHECK_PROMPT = "theme_check_v1"
+WORD_PROMPT = "word_v1"
 
 
 TASKS = {
@@ -94,3 +95,12 @@ def recap_system_prompt(language: str) -> str:
         narrator=_NARRATOR[language],
         example=_RECAP_EXAMPLE[language],
     )
+
+
+def word_system_prompt(language: str) -> str:
+    """The prompt of the small card with the meaning of one word."""
+    spec = LANGUAGES[language]
+    shape = f"the usual {spec.name} word for it, of 1 to 4 words"
+    if language == "en":
+        shape = "a simpler English word or phrase for it, of 1 to 4 words"
+    return load(WORD_PROMPT).format(language=spec.name, script=spec.script, shape=shape)

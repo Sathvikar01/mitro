@@ -51,6 +51,8 @@ type Props = {
   /** Ends when the server knows the place of the reader. */
   settle: () => Promise<void>;
   picked: PickedText | null;
+  /** The person or place in the selected words. */
+  name: string | null;
   preset: Preset | null;
   reach: Reach;
   /** The answer in the panel, or null when the reader starts another question. */
@@ -62,6 +64,8 @@ type Props = {
 /** The names of the questions in the word table. A tap on one asks it at once. */
 const PRESET_TEXT = { explain: "explainThis", translate: "translateThis" } as const;
 const ABOUT_WORDS = ["meaning", "simple", "why"] as const;
+/** About a name: a reader who comes back after days forgets who it was. */
+const ABOUT_NAME = ["whoIs", "didSoFar", "why"] as const;
 const ABOUT_BOOK = ["soFar", "who", "lastPage"] as const;
 
 type Asked = { text: string; voice: boolean };
@@ -71,7 +75,8 @@ type Last = { use: Preset | null; into: Language; here: string | null };
 
 /** One question about the book, by voice or typing, and its answer. It is not a chat. */
 export function Companion(props: Props) {
-  const { bookId, sessionId, settle, picked, preset, reach, onAnswer, onCitation, onClose } = props;
+  const { bookId, sessionId, settle, picked, name, preset, reach } = props;
+  const { onAnswer, onCitation, onClose } = props;
   const { data: me } = useSWR<Profile>("/me");
   const language = me?.answer_language ?? "en";
   const { t, lang } = useWords(READER);
@@ -214,15 +219,17 @@ export function Companion(props: Props) {
     <div key="taps">
       <p className="text-soft text-small mb-1.5">{t.orTap}</p>
       <ul className="space-y-1.5">
-        {(picked ? ABOUT_WORDS : ABOUT_BOOK).map((name) => (
-          <li key={name}>
+        {(name ? ABOUT_NAME : picked ? ABOUT_WORDS : ABOUT_BOOK).map((tap) => (
+          <li key={tap}>
             <button
               type="button"
               disabled={!me}
-              onClick={() => ask({ text: t[name], voice: false }, null, language)}
+              onClick={() =>
+                ask({ text: fill(t[tap], { name: name ?? "" }), voice: false }, null, language)
+              }
               className="bg-wash hover:bg-mark min-h-11 w-full rounded-lg px-3 py-2 text-left transition-colors disabled:opacity-55"
             >
-              {t[name]}
+              {fill(t[tap], { name: name ?? "" })}
             </button>
           </li>
         ))}

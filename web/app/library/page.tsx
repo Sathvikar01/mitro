@@ -12,7 +12,7 @@ export default function LibraryPage() {
   return (
     <Page>
       <div className={`${COLUMN} pt-6 md:pt-9`}>
-        <RequireReader form="shelf">
+        <RequireReader>
           <Library />
         </RequireReader>
       </div>

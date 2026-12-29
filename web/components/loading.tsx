@@ -1,3 +1,6 @@
+"use client";
+
+import { useHoldsScreen } from "@/components/loading-screen";
 import { Button } from "@/components/ui/button";
 import { SPREAD } from "@/lib/column";
 
@@ -45,7 +48,10 @@ const FORMS = {
   ),
 };
 
+/** The first load of a page is behind the loading screen. Later loads show the form of what comes. */
 export function Loading({ label, form = "lines" }: { label: string; form?: keyof typeof FORMS }) {
+  const covered = useHoldsScreen();
+  if (covered) return null;
   return (
     <div role="status">
       <p className="text-soft">{label}…</p>
