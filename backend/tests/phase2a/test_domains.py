@@ -382,6 +382,8 @@ def test_work_keeps_talk_about_secrets(words: str) -> None:
 
 # Scenarios ----------------------------------------------------------------------------------
 
+# One reply could hold only this many proposals before memory phase 1. A case must have more.
+OLD_LIMIT = 8
 UNIVERSAL = {
     "formation",
     "unrelated_statement",
@@ -489,7 +491,7 @@ def test_both_files_cover_the_same_phenomena() -> None:
         assert sorted(general) == sorted(UNIVERSAL | {ENDED[name]})
         assert len(found) == len(set(found)) == 24
         assert len({c["id"] for c in data["cases"]}) == len(found)
-        assert any(len(c["expected"]) > gate.MAX_PROPOSALS for c in data["cases"])
+        assert any(len(c["expected"]) > OLD_LIMIT for c in data["cases"])
 
 
 @pytest.mark.parametrize(("domain", "case"), CASES)
