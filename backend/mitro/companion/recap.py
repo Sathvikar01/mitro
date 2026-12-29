@@ -53,6 +53,7 @@ NEW_PARTS = 8  # For one request. The rest waits for the next one.
 PARALLEL = 4  # Sarvam allows about 60 calls a minute for the whole project.
 REQUEST_SECONDS = 50  # Telegram and the browser wait for the reply.
 MAX_CHARS, MAX_OUTPUT_TOKENS = 700, 700
+MAX_SENTENCES = 5  # The prompt asks for three.
 
 _TITLE = texts("recap.title")
 _MORE = texts("recap.more")
@@ -348,9 +349,13 @@ def check_recap(
     if not {"SUMMARY", "CITATIONS"} <= sections.keys():
         raise InvalidAnswer("The reply did not follow the required layout.")
     names = names_in(sections)
+    # First the length, with the number: the model shortens its text only when it knows by how much.
+    if (count := len(sentences(sections["SUMMARY"]))) > MAX_SENTENCES:
+        raise InvalidAnswer(
+            f"SUMMARY has {count} sentences. Keep the first event, the most important one and the"
+            " last one. Write exactly three short sentences, and one citation for each."
+        )
     text = check_prose(sections["SUMMARY"], language, MAX_CHARS, names)
-    if len(sentences(text)) > 4:
-        raise InvalidAnswer("SUMMARY must have two or three short sentences.")
     by_ref = {f"P{i}": p for i, p in enumerate(passages, start=1)}
     found = find_citations(sections["CITATIONS"], {ref: p.content for ref, p in by_ref.items()})
     if not found:

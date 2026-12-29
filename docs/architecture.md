@@ -514,5 +514,6 @@ blue-green colours have the same hue.
 The page on the landing page has an index at its edge, with one tab for each Indian language
 (`web/components/example.tsx`). The tabs use a font with only the letters of the ten names, 13 KB.
 
-Mitro speaks in Anek, one family for Latin and the ten Indian scripts. The text of a book is in
+Titles are in Eczar, and the controls and text of Mitro are in Mukta. The ten Indian scripts are in
+Anek, from the makers of Mukta. The text of a book is in
 Newsreader for English and in Tiro for the Indian scripts, or in Noto Serif where Tiro has no face.

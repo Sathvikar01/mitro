@@ -89,13 +89,15 @@ class Person:
     async def close(self) -> None:
         await self.check.json("POST", f"/sessions/{self.session}/end")
 
-    async def ask(self, question: str, fragment: str | None = None) -> dict[str, Any]:
+    async def ask(
+        self, question: str, fragment: str | None = None, language: str = "en"
+    ) -> dict[str, Any]:
         return await self.check.json(
             "POST",
             f"/books/{self.book}/questions",
             json={
                 "question": question,
-                "answer_language": "en",
+                "answer_language": language,
                 "session_id": self.session,
                 "idempotency_key": uuid.uuid4().hex,
                 "selections": [self.words(fragment)] if fragment else [],
