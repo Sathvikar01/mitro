@@ -338,9 +338,14 @@ function seed(reader) {
       chapter_title: passage.chapter.title,
     };
   };
-  const { words, created_at } = argues.evidence[0];
+  const { created_at } = argues.evidence[0];
   const arguing = {
-    ...thought(ALICE, "You ought to be ashamed of yourself", words, created_at),
+    ...thought(
+      ALICE,
+      "You ought to be ashamed of yourself",
+      "She scolds herself as I do.",
+      created_at,
+    ),
     memory_id: argues.id,
   };
   const lamps = thought(

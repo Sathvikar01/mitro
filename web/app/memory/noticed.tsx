@@ -60,8 +60,8 @@ export function Noticed({
   }
 
   return (
-    <section aria-labelledby="noticed" className="mt-2">
-      <h2 id="noticed" ref={title} className="display text-title">
+    <section className="mt-2">
+      <h2 ref={title} className="display text-title">
         What Mitro noticed
       </h2>
       {error && !insights.length ? (
