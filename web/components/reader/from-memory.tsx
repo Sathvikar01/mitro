@@ -1,14 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { toast } from "sonner";
 import useSWR, { useSWRConfig } from "swr";
 
 import { ConfirmDelete } from "@/components/confirm-delete";
 import { CorrectMemory } from "@/components/correct-memory";
+import { DownIcon } from "@/components/icons";
 import { Loading, Problem } from "@/components/loading";
 import { Proof } from "@/components/proof";
+import { SaidView } from "@/components/said";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -21,6 +23,7 @@ import {
 } from "@/components/ui/dialog";
 import { ApiError, messageOf, send } from "@/lib/api";
 import { focusOn } from "@/lib/focus";
+import { otherPlaces } from "@/lib/insights";
 import { languageOf } from "@/lib/languages";
 import { correctMemory, deleteMemory, restoreMemory, stopMemory } from "@/lib/memory-actions";
 import type { Evidence, Language, Memory, UsedMemory } from "@/lib/types";
@@ -29,7 +32,7 @@ type Change = { used: UsedMemory } & (
   { what: "corrected"; into: string } | { what: "stopped" | "deleted" }
 );
 /** The lists on the page that can hold the old memory. The dialog asks for its own memory itself. */
-const OLD = /^\/(memories(\?|\/books)|companion|books\/[^/]+\/questions)/;
+const OLD = /^\/(memories(\?|\/books)|companion|insights|books\/[^/]+\/questions)/;
 const idOf = (used: UsedMemory) => used.memory_id ?? used.event_id;
 
 /**
@@ -152,6 +155,12 @@ export function FromMemory({
                     .join(", ")}
                 </p>
               )}
+              {!change && used.earlier && (
+                <div className="border-rule mt-3 mb-4 border-l-2 pl-4">
+                  <SaidView said={used.earlier} label="Before" />
+                </div>
+              )}
+              {!change && <SameIdea used={used} />}
             </li>
           );
         })}
@@ -174,6 +183,43 @@ export function FromMemory({
             onDeleted={() => done({ used: open, what: "deleted" })}
           />
         ))}
+    </div>
+  );
+}
+
+/** A small line under a memory. It opens the other places of the same idea. */
+function SameIdea({ used }: { used: UsedMemory }) {
+  const [open, setOpen] = useState(false);
+  const list = useId();
+  const places = otherPlaces(used);
+  if (!places.length) return null;
+  return (
+    <div>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={list}
+        onClick={() => setOpen(!open)}
+        className="text-soft hover:text-voice text-small flex min-h-11 items-center gap-1 text-left transition-colors"
+      >
+        The same idea in {places.length === 1 ? "one other place" : `${places.length} other places`}
+        <DownIcon
+          className={`size-4 shrink-0 transition-transform duration-300 ${open ? "rotate-180" : ""}`}
+        />
+      </button>
+      <div id={list} hidden={!open} className="bg-wash mt-1 mb-4 rounded-xl p-5">
+        <p className="text-small font-medium">Why Mitro put these together</p>
+        <p lang={languageOf(used.thread!.reason)} className="text-small mt-1 text-pretty">
+          {used.thread!.reason}
+        </p>
+        <ul className="mt-5 space-y-5">
+          {places.map((said) => (
+            <li key={said.memory_id}>
+              <SaidView said={said} />
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 }

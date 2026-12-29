@@ -36,3 +36,10 @@ Each item of `memories` in an answer can have `earlier: Page | null` (what the r
 change of view) and `thread: {id, reason, pages: Page[]} | null` (other places of the same idea).
 
 `GET` and `PATCH /companion/settings` have `dreams_enabled`.
+
+## In the reader
+
+`web/lib/moments.ts` decides when to ask for a moment: at a new chapter, or eight passages after the last
+question, when the reader rests there for 1.5 seconds and the place is saved. A jump, or more than 24
+passages at once, is not reading. A moment is a note in the margin. On a phone it is a small sign beside
+the passage that opens a sheet, so the text never moves. It is off without memory and in focus mode.

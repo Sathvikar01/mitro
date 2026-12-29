@@ -51,15 +51,17 @@ export function Settings() {
         aria-label="Settings sections"
         className="text-small text-voice flex flex-wrap gap-x-5 pt-0! pb-4! font-medium"
       >
-        {["Language", "Appearance", "Your day", "Privacy", "Account"].map((section) => (
-          <a
-            key={section}
-            href={`#${sectionId(section)}`}
-            className="inline-flex min-h-11 items-center hover:underline"
-          >
-            {section}
-          </a>
-        ))}
+        {["Language", "Appearance", "Your day", "Your notes", "Privacy", "Account"].map(
+          (section) => (
+            <a
+              key={section}
+              href={`#${sectionId(section)}`}
+              className="inline-flex min-h-11 items-center hover:underline"
+            >
+              {section}
+            </a>
+          ),
+        )}
       </nav>
       <Part title="Language">
         <LanguageChoice legend="Mitro answers and briefs you in" />
@@ -308,6 +310,20 @@ function Companion() {
             )}
           </div>
         </div>
+      </Part>
+      <Part
+        title="Your notes"
+        about="After you leave, Mitro reads what you said and looks for connections. When this is off, it does so only while you use the app."
+      >
+        <label className="flex min-h-11 cursor-pointer items-start gap-3">
+          <input
+            type="checkbox"
+            className="accent-voice mt-0.5 size-5 shrink-0"
+            checked={data.dreams_enabled}
+            onChange={(event) => save({ dreams_enabled: event.target.checked })}
+          />
+          Think about my notes while I am away
+        </label>
       </Part>
       <Part
         title="Messages"
