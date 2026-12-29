@@ -71,7 +71,11 @@ export function SignInForm({ next, isNew: creating }: { next: string; isNew: boo
   const guest = account.status === "in" && account.guest;
   // The words of the page do not change while the guest becomes a reader, or a visitor a guest.
   const [upgrading, setUpgrading] = useState(false);
-  const [trying, setTrying] = useState(false);
+  // Only the sample makes a guest here. The press itself does not show this: React does a press
+  // from before the script without onSubmit, and the button must stay until its work ends.
+  const [cameAsGuest, setCameAsGuest] = useState<boolean | null>(null);
+  if (cameAsGuest === null && account.status !== "loading") setCameAsGuest(guest);
+  const trying = guest && cameAsGuest === false;
   const keeping = creating && (upgrading || (guest && !trying));
 
   // A guest is signed in too, but came here to get an account.
@@ -308,7 +312,7 @@ export function SignInForm({ next, isNew: creating }: { next: string; isNew: boo
       </div>
       {(!guest || trying) && (
         <div className="border-rule mt-4 border-t pt-6">
-          <TrySample className="w-full" onStart={() => setTrying(true)} />
+          <TrySample className="w-full" />
           <p className="text-soft text-small mt-2 text-center text-pretty">
             See Mitro with a sample history. No account needed.
           </p>

@@ -55,7 +55,7 @@ export function StartLink({
 }
 
 /** Mitro with a history of somebody else's reading. Each visitor gets a private copy of it. */
-export function TrySample({ className, onStart }: { className?: string; onStart?: () => void }) {
+export function TrySample({ className }: { className?: string }) {
   const account = useAccount();
   const router = useRouter();
   const { mutate } = useSWRConfig();
@@ -85,8 +85,7 @@ export function TrySample({ className, onStart }: { className?: string; onStart?
   // A reader with an account has a history of their own.
   if (account.status === "in" && !account.guest) return null;
   return (
-    // Not in the action: what an action changes on the page shows only when it ends.
-    <form action={action} onSubmit={onStart} className="contents">
+    <form action={action} className="contents">
       <Button type="submit" size="lg" variant="outline" disabled={busy} className={className}>
         {busy && <LoadingIcon />}
         Try the sample
