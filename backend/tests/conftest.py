@@ -365,6 +365,11 @@ def app_client(database_url: str, sarvam: FakeSarvam) -> Iterator[TestClient]:
         yield client
 
 
+@pytest.fixture
+def source_index(app_client: TestClient) -> None:
+    app_client.app.state.sarvam.settings.memory_source_index_enabled = True  # type: ignore[attr-defined]
+
+
 def make_token(user_id: uuid.UUID, **changes: Any) -> str:
     claims = {
         "sub": str(user_id),

@@ -323,6 +323,58 @@ def test_two_books_are_read_one_after_the_other(
     assert {m["book_id"] for m in memories(reader)} == {book, shared_book}
 
 
+def test_index_off_does_not_pay_to_embed_unpromoted_notes(
+    reader: Reader, sarvam: FakeSarvam, book: str, sql: Any
+) -> None:
+    before = len(sarvam.calls("/v2/embeddings"))
+    sarvam.chat = ["NONE"]
+    (event,) = read_session(reader, book, "The garden was quiet.")
+    assert len(sarvam.calls("/v2/embeddings")) == before
+    assert sql("select source_embedding from memory_checkpoints where event_id=%s", event) == [
+        {"source_embedding": None}
+    ]
+
+
+def test_source_index_can_be_removed_and_rebuilt(database_url: str) -> None:
+    migration = "20261229000000_source_vectors.sql"
+    with psycopg.connect(database_url) as conn, conn.transaction(force_rollback=True):
+        conn.execute("create schema if not exists supabase_migrations")
+        conn.execute("create table supabase_migrations.schema_migrations (version text)")
+        conn.execute((ROOT / "supabase/rollback" / migration).read_text(encoding="utf8"))
+        conn.execute((ROOT / "supabase/migrations" / migration).read_text(encoding="utf8"))
+        conn.execute("select source_embedding from memory_checkpoints limit 0")
+
+
+@pytest.mark.usefixtures("source_index")
+def test_a_failed_source_embedding_does_not_lose_a_fact(
+    reader: Reader, sarvam: FakeSarvam, book: str, sql: Any
+) -> None:
+    sarvam.fail["/v2/embeddings"] = httpx.Response(500)
+    sarvam.chat = [block()]
+    (event,) = read_session(reader, book, PROMISE)
+    assert texts(reader) == ["Sees the lamp as a promise."]
+    assert sql("select source_embedding from memory_checkpoints where event_id=%s", event) == [
+        {"source_embedding": None}
+    ]
+
+
+@pytest.mark.usefixtures("source_index")
+def test_forgetting_erases_the_index_of_original_and_supporting_words(
+    reader: Reader, sarvam: FakeSarvam, book: str, remembered: dict[str, Any], sql: Any
+) -> None:
+    sarvam.chat = [block("sees the lamp as a promise"), "NONE"]
+    read_session(reader, book, AGAIN)
+    read_session(reader, book, "I stopped at the garden.")
+    indexed = (
+        "select source_embedding is not null as present from memory_checkpoints"
+        " where reader_id=%s order by processed_at"
+    )
+    assert sql(indexed, reader.id) == [{"present": True}] * 3
+    reader.ok("DELETE", f"/memories/{remembered['id']}")
+    assert sql(indexed, reader.id) == [{"present": False}] * 2 + [{"present": True}]
+    assert catch_up(reader)["outcome"] == "idle"
+
+
 def test_the_same_thought_in_two_sessions_is_one_memory_with_both_sources(
     reader: Reader, sarvam: FakeSarvam, book: str, remembered: dict[str, Any], sql: Any
 ) -> None:

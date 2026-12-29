@@ -37,6 +37,8 @@ class Settings(BaseSettings):
     demo_reserve_inr: float = Field(default=0, ge=0)
     # Off: nothing new is remembered, and answers do not use memories. The Memory page still works.
     memory_enabled: bool = True
+    # Experimental. Enable only after applying the source vector migration.
+    memory_source_index_enabled: bool = False
     # On: when a reader comes back, a paid call compares the memories of earlier sessions. It only
     # writes suggestions, and no page shows them yet.
     memory_review_enabled: bool = False

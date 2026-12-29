@@ -32,6 +32,7 @@ from mitro.memory.recall import (
     has_more_open,
     nearest,
     open_memories,
+    source_text,
 )
 
 logger = logging.getLogger(__name__)
@@ -75,6 +76,7 @@ class Batch:
     events: dict[str, Evidence]
     languages: list[tuple[UUID, str]]  # Choices of the answer language, oldest first.
     memories: dict[str, Memory]
+    sources: dict[UUID, str | None] = field(default_factory=dict)
 
 
 @dataclass(slots=True)
@@ -122,7 +124,20 @@ async def _round(db: Database, sarvam: SarvamClient, reader_id: UUID) -> Result:
         drafts, rejected = _screen(proposals, batch)
         drafts = await _only_fair(sarvam, log, batch, drafts, rejected)
         new = [draft.text if draft.action != "same" else "" for _, draft in drafts]
-        vectors = await embed_texts(sarvam, log, new)
+        # Index the reader's evidence even when the model proposed no durable fact.
+        # Reuse the target search where possible, otherwise share the draft call.
+        missing = [
+            e
+            for e in batch.events.values()
+            if sarvam.settings.memory_source_index_enabled
+            and e.words
+            and e.event_id not in batch.sources
+        ]
+        texts = [source_text(e.words, e.book_words) for e in missing]
+        embedded = await embed_texts(sarvam, log, [*new, *texts])
+        vectors = embedded[: len(new)]
+        for event, vector in zip(missing, embedded[len(new) :], strict=True):
+            batch.sources[event.event_id] = vector
         async with db.writer_tx(reader_id) as conn:
             result = await _commit(conn, reader_id, batch, drafts, vectors, rejected)
         # Counts and reason codes only: no words of the reader go to the operational log.
@@ -224,8 +239,17 @@ async def _find_targets(
         crowded = await has_more_open(conn, reader_id, batch.book_id)
         known = [] if crowded else await open_memories(conn, reader_id, batch.book_id)
     if crowded:
+        # A correction can come at the end of a long note. Keep the full target
+        # search, reusing it only when it also represents the bounded source.
         texts = [f"{e.words} {e.book_words[:300]}".strip() for e in batch.events.values()]
         vectors = await embed_texts(sarvam, log, texts)
+        for event, text, vector in zip(batch.events.values(), texts, vectors, strict=True):
+            if (
+                sarvam.settings.memory_source_index_enabled
+                and event.words
+                and text == source_text(event.words, event.book_words).strip()
+            ):
+                batch.sources[event.event_id] = vector
         async with db.reader_tx(reader_id) as conn:
             known = await open_memories(
                 conn, reader_id, batch.book_id, list(zip(texts, vectors, strict=True))
@@ -536,11 +560,18 @@ async def _commit(
         )
     read = [e.event_id for e in batch.events.values()] + [e for e, _ in batch.languages]
     await conn.execute(
-        "insert into memory_checkpoints (event_id, reader_id, run_id, memory_ids)"
+        "insert into memory_checkpoints (event_id, reader_id, run_id, memory_ids, source_embedding)"
         " select e.event_id, e.reader_id, %s, array(select jsonb_array_elements_text("
-        "   %s::jsonb -> e.event_id::text)::uuid) from reader_events e"
+        "   %s::jsonb -> e.event_id::text)::uuid),"
+        "   (%s::jsonb ->> e.event_id::text)::extensions.vector from reader_events e"
         " where e.reader_id = %s and e.event_id = any(%s)",
-        (batch.run_id, json.dumps(supplied), reader_id, read),
+        (
+            batch.run_id,
+            json.dumps(supplied),
+            json.dumps({str(k): v for k, v in batch.sources.items()}),
+            reader_id,
+            read,
+        ),
     )
     reasons = [reason for _, reason, _ in outcomes if reason]
     await conn.execute(

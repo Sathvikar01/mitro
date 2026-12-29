@@ -8,7 +8,10 @@ from __future__ import annotations
 
 import math
 import re
+from collections import Counter
 from collections.abc import Sequence
+from datetime import timedelta
+from itertools import pairwise
 from typing import Any
 from uuid import UUID
 
@@ -19,7 +22,7 @@ from mitro.db import Connection
 from mitro.languages import texts
 from mitro.memory import recall
 from mitro.memory.intent import asks_for
-from mitro.memory.when import When
+from mitro.memory.when import When, asks_change
 
 MAX_CHARS = 150
 MAX_SAVED = 8  # The saved words that one call judges.
@@ -35,27 +38,38 @@ _COMMON = frozenset(
 )
 _FRAMES = {kind: texts(f"own.{kind}") for kind in ("asked", "noted", "marked")}
 
-# The memories that event `e` proves or supports.
-_FROM_IT = """(select b.id from memories b where b.event_ids @> array[e.event_id]
-    union all select s.memory_id from memory_support s where s.event_id = e.event_id)"""
+# Expand each memory once. Repeated correlated searches for every event become
+# quadratic on long histories. A source of several memories still gets one vote.
+_HISTORY = """
+    with links as materialized (
+      select m.id, m.status, unnest(m.event_ids) as event_id, {similarity} as similarity
+      from memories m where m.reader_id = %(reader)s
+      union all
+      select m.id, m.status, s.event_id, {similarity} from memory_support s
+        join memories m on m.id = s.memory_id
+        where s.reader_id = %(reader)s and m.reader_id = %(reader)s
+    ), history as materialized (
+      select l.event_id, bool_or(l.status = 'active') as live,
+        array_agg(l.id) filter (where l.status = 'active') as topics,
+        max(l.similarity) filter (where l.status = 'active') as similarity,
+        bool_or(l.status = 'retracted' or (l.status = 'superseded' and not exists (
+          select 1 from memories n where n.reader_id = %(reader)s
+            and n.supersedes_id = l.id and n.event_ids @> array[l.event_id]))) as hidden
+      from links l group by l.event_id
+    )"""
 # The reader's own events that may be shown. An event stays hidden when the reader or a later
 # statement took its memory back, when the reader corrected that memory, and when the reader deleted
 # it. The checkpoint of an event names the memories that came from it. An older checkpoint can have
 # no names. Then an accepted proposal without a memory hides every event of its run. An event that
 # still has an active memory is never hidden.
-_ALLOWED = f"""
+_ALLOWED = """
   e.reader_id = %(reader)s and e.author = 'reader' and e.payload ->> 'preset' is null
   and not e.without_memory
   and (e.event_type in ('QUESTION_ASKED', 'REFLECTION_RECORDED', 'ANNOTATION_CREATED',
       'PASSAGE_HIGHLIGHTED', 'MEMORY_CORRECTED')
     or (e.event_type = 'PREFERENCE_STATED' and e.payload ->> 'preference' = 'in_own_words'))
-  and not exists (select 1 from memories m join {_FROM_IT} as l on l.id = m.id
-    where m.reader_id = e.reader_id
-      and (m.status = 'retracted' or (m.status = 'superseded' and not exists (
-        select 1 from memories s
-        where s.supersedes_id = m.id and s.event_ids @> array[e.event_id]))))
-  and (exists (select 1 from memories m join {_FROM_IT} as l on l.id = m.id
-      where m.reader_id = e.reader_id and m.status = 'active')
+  and history.hidden is not true
+  and (history.live
     or not exists (select 1 from memory_checkpoints c where c.event_id = e.event_id
       and case when c.memory_ids is null
         then exists (select 1 from memory_proposals p
@@ -64,16 +78,22 @@ _ALLOWED = f"""
           where not exists (select 1 from memories m where m.id = s.id)) end))"""
 
 _SAVED = """select e.event_id, e.event_type, e.created_at, e.passage_id, p.seq,
-    c.title as chapter_title, e.book_id, b.title as book_title,
+    p.chapter_title, e.book_id, b.title as book_title,
     coalesce(e.payload ->> 'question', e.payload ->> 'text', e.payload ->> 'note',
       e.payload ->> 'value', e.payload ->> 'quote') as words,
     case when e.event_type <> 'PASSAGE_HIGHLIGHTED'
       then coalesce(e.payload ->> 'selection', h.quote) end as about{more}
   from reader_events e
-  left join passages p on p.id = e.passage_id
-  left join chapters c on c.id = p.chapter_id
+  left join history on history.event_id = e.event_id
+  left join lateral (
+    select a.book_id, a.seq, c.title as chapter_title from passages a
+    left join chapters c on c.id = a.chapter_id
+    where e.passage_id is not null and a.id = e.passage_id limit 1
+  ) p on true
   left join books b on b.id = e.book_id
-  left join highlights h on h.id::text = e.payload ->> 'highlight_id'"""
+  left join highlights h on h.id = case
+    when e.payload ->> 'highlight_id' ~ '^[0-9a-f]{{8}}(-[0-9a-f]{{4}}){{3}}-[0-9a-f]{{12}}$'
+    then (e.payload ->> 'highlight_id')::uuid end and h.reader_id = e.reader_id"""
 
 
 async def saved(
@@ -86,6 +106,8 @@ async def saved(
     limit_seq: int | None = None,
     when: When = EVERYWHERE,
     only_book: bool = False,
+    *,
+    source_index: bool = False,
 ) -> list[dict[str, Any]]:
     """What the reader said, asked or marked in this book, also when no memory was made of it.
 
@@ -98,18 +120,35 @@ async def saved(
     """
     if when.nowhere:
         return []
-    near = (
-        "[" + ",".join(f"{x:.6f}" for x in query.english_vector) + "]"
-        if (query.english_vector)
+    near = recall.as_vector(query.english_vector) if query.english_vector else None
+    original = (
+        recall.as_vector(query.vector)
+        if query.vector != query.english_vector and query.vector
         else None
     )
-    more = f""", (select max(1 - (m.embedding
-        operator(extensions.<=>) %(vector)s::extensions.vector)) from memories m
-      join {_FROM_IT} as l on l.id = m.id
-      where m.reader_id = e.reader_id and m.status = 'active') as closeness"""
+    # Rank eligible events before the shortlist. A summary may never have existed.
+    history = _HISTORY.format(
+        similarity="1 - (m.embedding operator(extensions.<=>) %(vector)s::extensions.vector)"
+    )
+    change = asks_change(asked) or asks_change(query.english)
+    more = (
+        ", s.source_score, history.topics,"
+        " lead(e.event_id) over (partition by e.book_id, e.session_id"
+        " order by e.created_at, e.event_id) as following,"
+        " greatest(s.source_score, history.similarity) as closeness"
+    )
+    # Use one checkpoint lookup per event. A materialized score table can
+    # otherwise be scanned from the start for every note under row security.
+    source = """
+      left join lateral (select greatest(
+        1 - (source_embedding operator(extensions.<=>) %(vector)s::extensions.vector),
+        1 - (source_embedding operator(extensions.<=>) %(original)s::extensions.vector)
+      ) as source_score from memory_checkpoints
+      where %(source_index)s and reader_id = e.reader_id and event_id = e.event_id
+      limit 1) s on true"""
     rows = await (
         await conn.execute(
-            f"with found as ({_SAVED.format(more=more)} where {_ALLOWED}"
+            f"{history}, found as ({_SAVED.format(more=more)} {source} where {_ALLOWED}"
             "  and (e.book_id = %(book)s or (e.book_id is null and not %(only_book)s))"
             "  and (%(before)s::uuid is null or e.event_id <> %(before)s)"
             f"  and (%(limit)s::int is null or coalesce({recall.REACH}, 0) <= %(limit)s)"
@@ -126,10 +165,24 @@ async def saved(
             "    from reader_events a where a.reader_id = e.reader_id"
             "    and a.event_type = 'EXPLANATION_GENERATED'"
             "    and a.payload ->> 'question_event_id' = e.event_id::text"
-            "    and a.payload ->> 'prompt_version' = %(look_back)s)))"
-            " (select * from found order by closeness desc nulls last limit %(half)s)"
+            "    and a.payload ->> 'prompt_version' = %(look_back)s))),"
+            # Only expand inside found. An earlier version, other book or later
+            # session must pass exactly the same visibility rules as the anchor.
+            " anchor as (select topics from found where %(change)s and topics is not null"
+            "   and (closeness >= %(close)s or lower(words) like any(%(named)s))"
+            "   order by closeness desc nulls last, created_at desc, event_id limit 1),"
+            " related as (select f.* from found f join anchor a on f.topics && a.topics),"
+            " near as (select * from found order by closeness desc nulls last limit %(half)s)"
+            " select * from near"
+            " union (select * from found where event_id in (select following from near"
+            "   where source_score is not null order by closeness desc limit %(saved)s))"
+            " union (select * from related order by created_at, event_id limit 1)"
+            " union (select * from related order by created_at desc, event_id desc limit 1)"
             " union (select * from found order by created_at desc limit %(half)s)"
             " union (select * from found order by created_at limit 1)"  # "My first question".
+            # A first impression can predate the recent window and use another language.
+            " union (select * from found where %(change)s and words ~* %(early)s"
+            "   order by closeness desc nulls last, created_at, event_id limit %(oldest)s)"
             " union (select * from found where lower(words) like any(%(named)s)"
             "  order by (select count(*) from unnest(%(named)s::text[]) as t"
             "    where lower(words) like t) desc, created_at desc limit %(most)s)"
@@ -143,14 +196,20 @@ async def saved(
                 "only_book": only_book,
                 "limit": limit_seq,
                 "vector": near,
+                "original": original,
+                "source_index": source_index,
                 "half": MAX_READ // 2,
+                "saved": MAX_SAVED,
                 "look_back": OWN_WORDS_PROMPT,
                 "named": _named(f"{asked} {query.english}"),
                 "most": MAX_NAMED,
                 "start": when.start,
                 "end": when.end,
                 "session": when.session,
-                "first": when.first,
+                "first": when.first or change,
+                "change": change,
+                "early": _EARLY.pattern.replace(r"\b", r"\y"),  # PostgreSQL word boundary
+                "close": recall.MIN_SIMILARITY,
                 "oldest": MAX_FIRST,
             },
         )
@@ -175,6 +234,23 @@ def _named(text: str) -> list[str]:
     return [f"%{w[:6]}%" for w in dict.fromkeys(words) if w not in _COMMON]
 
 
+_INFLECTION = re.compile(r"(?:ed|ing|s)$")
+_EARLY = re.compile(
+    r"\b(?:at first|first time|originally|initially|in the beginning)\b"
+    r"|पहली बार|शुरू में|ಮೊದಲ ಬಾರಿ|ಮೊದಲ ಸಲ|ಆರಂಭದಲ್ಲಿ",
+    re.IGNORECASE,
+)
+
+
+def _terms(text: str) -> set[str]:
+    """Match common English endings without changing names in other scripts."""
+    words = [
+        _INFLECTION.sub("", w) if len(w) > 4 and w.isascii() else w
+        for w in re.findall(r"\w{3,}", text.casefold())
+    ]
+    return set(words).union(f"{a} {b}" for a, b in pairwise(words))
+
+
 async def closest(
     sarvam: SarvamClient,
     log: CallLog,
@@ -182,34 +258,110 @@ async def closest(
     query: SearchQuery,
     selected: set[UUID],
     first: str = "",
+    *,
+    asked: str = "",
 ) -> list[dict[str, Any]]:
-    """The few that fit the question best, in order of time. The newest one is always there.
+    """The few that fit the question best, in order of time.
 
     `first` is a question for the first time. Then the oldest ones that name its thing stay too.
     """
     rows = sorted(rows, key=lambda r: r["created_at"])
     if len(rows) <= MAX_SAVED:
         return rows
-    asked = [v for v in (query.vector, query.english_vector) if v]
-    vectors: list[list[float]] = []
-    if asked:
-        texts = [f"title: none | text: {r['words'][:400]} {(r['about'] or '')[:200]}" for r in rows]
+    query_vectors = [v for v in (query.vector, query.english_vector) if v]
+    missing = [i for i, r in enumerate(rows) if r["source_score"] is None]
+    scores: dict[int, float] = {}
+    if query_vectors and missing:
+        texts = [
+            "title: none | text: " + recall.source_text(rows[i]["words"], rows[i]["about"])
+            for i in missing
+        ]
         try:
             vectors = await sarvam.embed(texts, log)
         except SarvamError:
-            vectors = []  # The memories have their own vectors, and the newest words come first.
+            pass  # Indexed evidence and memory vectors are still available.
+        else:
+            scores = {
+                i: max(_cosine(v, vector) for v in query_vectors)
+                for i, vector in zip(missing, vectors, strict=True)
+            }
+
+    # A rare shared name or phrase breaks ties between similar passages.
+    # Count once per event, within the already authorised shortlist only.
+    terms = _terms(query.english)
+    matches = [terms.intersection(_terms(r["words"])) for r in rows]
+    counts = Counter(w for match in matches for w in match)
+    weights = {w: math.log((len(rows) + 1) / (n + 1)) for w, n in counts.items()}
 
     def score(i: int) -> float:
-        own = max((_cosine(v, vectors[i]) for v in asked), default=0.0) if vectors else 0.0
+        own = scores.get(i, 0.0)
         near = 0.2 if rows[i]["passage_id"] in selected else 0.0
-        return max(own, rows[i]["closeness"] or 0.0) + near + (2 if i in early else 0)
+        exact = min(0.1, 0.01 * math.fsum(weights[w] for w in matches[i]))
+        return max(own, rows[i]["closeness"] or 0.0) + exact + near
 
     names = [name.strip("%") for name in _named(first)]
     early = [i for i, row in enumerate(rows) if any(n in row["words"].lower() for n in names)]
     early = early[:MAX_FIRST]
-    order = sorted(range(len(rows)), key=lambda i: (score(i), i), reverse=True)
-    kept = [i for i in order if i not in (0, len(rows) - 1)][: MAX_SAVED - 2]
-    return [rows[i] for i in sorted([0, *kept, len(rows) - 1])]
+    # A short follow-up often leaves the subject implicit. Share only the
+    # preceding note's own score, never a boost passed through other notes.
+    base = [score(i) for i in range(len(rows))]
+    ranked = base.copy()
+    positions = {r["event_id"]: i for i, r in enumerate(rows)}
+    for i, row in enumerate(rows):
+        j = positions.get(row["following"])
+        if j is not None and rows[j]["created_at"] - row["created_at"] <= timedelta(minutes=15):
+            ranked[j] = max(base[j], 0.6 * base[i] + 0.4 * base[j])
+    order = sorted(range(len(rows)), key=lambda i: (i in early, ranked[i], i), reverse=True)
+    # A general question still needs the first and last event. On a specific
+    # topic these two places are more useful for evidence about that topic.
+    keep: set[int] = set()
+    named = _named(query.english)
+    if first or len(set(named)) < 2:
+        keep.update((0, len(rows) - 1))
+    change = asks_change(query.english) or asks_change(asked)
+    if change:
+        # A dream update carries forward the evidence of the old view. An
+        # explicit correction starts with its own evidence, never the old view.
+        anchor = next(
+            (
+                i
+                for i in order
+                if rows[i]["topics"]
+                and (
+                    any(t.strip("%") in rows[i]["words"].lower() for t in named)
+                    or (rows[i]["closeness"] or 0) >= recall.MIN_SIMILARITY
+                )
+            ),
+            None,
+        )
+        if anchor is not None:
+            topics = set(rows[anchor]["topics"])
+            same = [i for i, r in enumerate(rows) if topics.intersection(r["topics"] or ())]
+            keep.update((same[0], same[-1]))
+    # Without a shared memory, offer the judge an earlier observation.
+    # Never persist an inferred link or claim the two statements agree.
+    if change or re.search(r"\band (?:what|how|why|when|where)\b", query.english, re.I):
+        subject = {w for w in matches[order[0]] - _COMMON if " " not in w}
+        earlier = next(
+            (i for i in range(order[0]) if any(len(w) >= 4 for w in matches[i] & subject)),
+            None,
+        )
+        if earlier is not None:
+            keep.add(earlier)
+        if change:
+            beginnings = [i for i in order if _EARLY.search(rows[i]["words"])]
+            keep.update(beginnings[:2])
+            if re.search(
+                r"\b(?:from the start|in the beginning)\b|शुरू में|ಆರಂಭದಲ್ಲಿ",
+                f"{asked} {query.english}",
+                re.I,
+            ):
+                keep.add(0)
+    for i in order:
+        if len(keep) == MAX_SAVED:
+            break
+        keep.add(i)
+    return [rows[i] for i in sorted(keep)]
 
 
 def _cosine(a: list[float], b: list[float]) -> float:
@@ -230,7 +382,8 @@ async def shown(
         return {}
     rows = await (
         await conn.execute(
-            f"{_SAVED.format(more='')} where {_ALLOWED} and e.event_id = any(%(ids)s::uuid[])"
+            f"{_HISTORY.format(similarity='null::float8')} {_SAVED.format(more='')}"
+            f" where {_ALLOWED} and e.event_id = any(%(ids)s::uuid[])"
             " order by e.created_at",
             {"reader": reader_id, "ids": list(ids)},
         )

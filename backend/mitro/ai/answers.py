@@ -308,10 +308,11 @@ async def _produce(
             saved = await own_words.saved(
                 conn, reader_id, book_id, query, event["event_id"], text.rest,
                 limit if only_here else None, place,
+                source_index=sarvam.settings.memory_source_index_enabled,
             )  # fmt: skip
         places = {p.id for p, _ in selected}
         first = about if place.first else ""
-        saved = await own_words.closest(sarvam, log, saved, query, places, first)
+        saved = await own_words.closest(sarvam, log, saved, query, places, first, asked=text.rest)
         asked = _with_english(text.rest, english.rest)
         judging = intent.judge(sarvam, log, asked, words, saved, place.first)
         judged = await _within(judging, OWN_WORDS_SECONDS)
@@ -323,7 +324,7 @@ async def _produce(
             # "Nothing is kept" would be false here.
             raise ApiError(503, "answer_unavailable", UNAVAILABLE)
         trace.asks = judged.asks
-        return replace(judged, chosen=judged.chosen[-MAX_OWN_WORDS:], days=place.label)
+        return replace(judged, chosen=judged.limited(asked, MAX_OWN_WORDS), days=place.label)
 
     def nothing(judged: Judged) -> str:
         """The days stand there, so the reader sees that no other day took their place."""
