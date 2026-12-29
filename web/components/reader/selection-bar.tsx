@@ -7,16 +7,18 @@ import { focusOn } from "@/lib/focus";
 import { useMedia } from "@/lib/stored";
 import { pickedText } from "@/lib/text";
 import type { Passage, PickedText } from "@/lib/types";
+import { useWords } from "@/lib/words";
+import { READER } from "@/lib/words/reader";
 
 export type SelectionAction = "highlight" | "note" | "explain" | "translate" | "ask";
 
-const ACTIONS: { id: SelectionAction; name: string; icon: typeof AskIcon }[] = [
-  { id: "highlight", name: "Highlight", icon: HighlightIcon },
-  { id: "note", name: "Note", icon: NoteIcon },
-  { id: "explain", name: "Explain", icon: ExplainIcon },
-  { id: "translate", name: "Translate", icon: TranslateIcon },
-  { id: "ask", name: "Ask", icon: AskIcon },
-];
+const ACTIONS = [
+  { id: "highlight", name: "highlight", icon: HighlightIcon },
+  { id: "note", name: "note", icon: NoteIcon },
+  { id: "explain", name: "explain", icon: ExplainIcon },
+  { id: "translate", name: "translate", icon: TranslateIcon },
+  { id: "ask", name: "askShort", icon: AskIcon },
+] as const;
 
 /** The tools beside the text, in pixels. */
 const WIDTH = 140;
@@ -25,10 +27,15 @@ const HEIGHT = 228;
 type Props = {
   root: RefObject<HTMLElement | null>;
   passages: Passage[];
+  /** The first visit points at this tool. */
+  next: SelectionAction | null;
   onAction: (action: SelectionAction, picked: PickedText) => void;
+  /** Words are selected now, or not any more. */
+  onSelected: (selected: boolean) => void;
 };
 
-export function SelectionBar({ root, passages, onAction }: Props) {
+export function SelectionBar({ root, passages, next: first, onAction, onSelected }: Props) {
+  const { t, lang } = useWords(READER);
   const [found, setFound] = useState<{
     picked: PickedText;
     rect: DOMRect;
@@ -83,9 +90,12 @@ export function SelectionBar({ root, passages, onAction }: Props) {
     return () => document.removeEventListener("keydown", enter);
   }, [found, root]);
 
+  const selected = found !== null;
+  useEffect(() => onSelected(selected), [selected, onSelected]);
+
   const news = (
-    <p role="status" className="sr-only">
-      {found && "Text selected. Press Tab for the tools."}
+    <p role="status" lang={lang} className="sr-only">
+      {found && t.selected}
     </p>
   );
   if (!found) return news;
@@ -97,7 +107,7 @@ export function SelectionBar({ root, passages, onAction }: Props) {
     ? {
         top: scrolled + Math.max(72, Math.min(rect.top - 8, window.innerHeight - HEIGHT - 16)),
         left: Math.min(edge + 24, window.innerWidth - WIDTH - 8),
-        width: WIDTH,
+        minWidth: WIDTH,
       }
     : floats
       ? {
@@ -111,7 +121,8 @@ export function SelectionBar({ root, passages, onAction }: Props) {
       <div
         ref={bar}
         role="toolbar"
-        aria-label="Selected text"
+        lang={lang}
+        aria-label={t.selectedText}
         style={style}
         aria-orientation={beside ? "vertical" : "horizontal"}
         className={`bar text-on-teal bg-teal z-40 flex ${
@@ -145,10 +156,10 @@ export function SelectionBar({ root, passages, onAction }: Props) {
               document.getSelection()?.removeAllRanges();
               setFound(null);
             }}
-            className="text-small hover:bg-voice focus-visible:outline-on-teal flex min-h-11 items-center gap-2 rounded-md px-3 transition-colors duration-200 focus-visible:-outline-offset-3 max-sm:flex-col max-sm:gap-0.5 max-sm:px-1 max-sm:py-1 max-sm:text-xs"
+            className={`text-small hover:bg-voice focus-visible:outline-on-teal flex min-h-11 items-center gap-2 rounded-md px-3 whitespace-nowrap transition-colors duration-200 focus-visible:-outline-offset-3 max-sm:min-w-0 max-sm:flex-1 max-sm:flex-col max-sm:gap-0.5 max-sm:px-0.5 max-sm:py-1 max-sm:text-xs ${id === first ? "ring-on-teal ring-2 ring-inset" : ""}`}
           >
             <Icon className="size-4.5" />
-            {name}
+            {t[name]}
           </button>
         ))}
       </div>

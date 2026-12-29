@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import useSWR from "swr";
 
-import { CloseIcon } from "@/components/icons";
+import { CloseIcon, DownIcon } from "@/components/icons";
+import { KeepGuest } from "@/components/keep-guest";
 import { LanguageChoice } from "@/components/language-choice";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -18,10 +19,14 @@ import { Waterline } from "@/components/voice/waterline";
 import { messageOf, send } from "@/lib/api";
 import { LANGUAGES, languageOf } from "@/lib/languages";
 import { RetryKey } from "@/lib/retry-key";
+import { useMedia } from "@/lib/stored";
 import type { Answer, Citation, Language, PickedText, Profile } from "@/lib/types";
+import { fill, useWords } from "@/lib/words";
+import { READER } from "@/lib/words/reader";
 
 import { AnswerView } from "./answer-view";
 import { CompareBooks } from "./compare-books";
+import { needsAccount } from "./limit";
 
 export type Preset = "explain" | "translate";
 
@@ -43,6 +48,8 @@ type Reach = {
 type Props = {
   bookId: string;
   sessionId: string | null;
+  /** Ends when the server knows the place of the reader. */
+  settle: () => Promise<void>;
   picked: PickedText | null;
   preset: Preset | null;
   reach: Reach;
@@ -52,30 +59,36 @@ type Props = {
   onClose: () => void;
 };
 
-const PRESET_TEXT: Record<Preset, string> = {
-  explain: "Explain this passage.",
-  translate: "Translate this passage.",
-};
+/** The names of the questions in the word table. A tap on one asks it at once. */
+const PRESET_TEXT = { explain: "explainThis", translate: "translateThis" } as const;
+const ABOUT_WORDS = ["meaning", "simple", "why"] as const;
+const ABOUT_BOOK = ["soFar", "who", "lastPage"] as const;
 
 type Asked = { text: string; voice: boolean };
-type Failed = { question: Asked; use: Preset; into: Language };
+type Failed = { question: Asked; use: Preset | null; into: Language };
 /** What was asked last. `here` means that the answer used the book only up to that place. */
 type Last = { use: Preset | null; into: Language; here: string | null };
 
 /** One question about the book, by voice or typing, and its answer. It is not a chat. */
 export function Companion(props: Props) {
-  const { bookId, sessionId, picked, preset, reach, onAnswer, onCitation, onClose } = props;
+  const { bookId, sessionId, settle, picked, preset, reach, onAnswer, onCitation, onClose } = props;
   const { data: me } = useSWR<Profile>("/me");
   const language = me?.answer_language ?? "en";
+  const { t, lang } = useWords(READER);
+  const phone = !useMedia("(min-width: 48rem)"); // The panel comes from below.
+  // Without a keyboard, the focus in the field opens one that covers the panel.
+  const touch = useMedia("(pointer: coarse)");
   const [text, setText] = useState("");
   const [stage, setStage] = useState<"compose" | "asking" | "answered">("compose");
   const [asked, setAsked] = useState<Asked | null>(null);
   const [answer, setAnswer] = useState<Answer | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
-  // Explain and Translate have no words in the field, so a second try needs its own button.
+  const [limited, setLimited] = useState(false);
+  // A question of one tap has no words in the field, so a second try needs its own button.
   const [failed, setFailed] = useState<Failed | null>(null);
   const [last, setLast] = useState<Last | null>(null);
   const keys = useRef(new RetryKey());
+  const busy = useRef(false);
   const field = useRef<HTMLTextAreaElement>(null);
   const voice = useVoice({
     bookId,
@@ -89,10 +102,13 @@ export function Companion(props: Props) {
 
   function report(message: string | null, again: Failed | null = null) {
     setProblem(message);
+    setLimited(false);
     setFailed(again);
   }
 
   async function ask(question: Asked, use: Preset | null, into: Language, only = reach.only) {
+    if (busy.current) return; // Each question costs. A double tap is one question.
+    busy.current = true;
     const upTo = only && reach.seq < reach.furthest ? reach.seq : null;
     report(null);
     voice.settle();
@@ -109,6 +125,7 @@ export function Companion(props: Props) {
       transcript_event_id: question.voice ? heard?.transcript_event_id : null,
     };
     try {
+      await settle();
       const reply = await send<Answer>("POST", `/books/${bookId}/questions`, {
         body: { ...content, session_id: sessionId, idempotency_key: keys.current.for(content) },
       });
@@ -117,8 +134,13 @@ export function Companion(props: Props) {
       setStage("answered");
       onAnswer(reply.explanation_event_id);
     } catch (error) {
-      report(messageOf(error), use && { question, use, into });
+      const inField = question.text === text.trim();
+      const account = needsAccount(error);
+      report(messageOf(error), inField || account ? null : { question, use, into });
+      setLimited(account);
       setStage("compose");
+    } finally {
+      busy.current = false;
     }
   }
 
@@ -127,7 +149,7 @@ export function Companion(props: Props) {
   useEffect(() => {
     autoAsk.current = () => {
       if (preset && me && !pickLanguage && stage === "compose" && !asked) {
-        void ask({ text: PRESET_TEXT[preset], voice: false }, preset, language);
+        void ask({ text: t[PRESET_TEXT[preset]], voice: false }, preset, language);
       }
     };
   });
@@ -137,18 +159,90 @@ export function Companion(props: Props) {
   }, [me]);
 
   const speaking = voice.recording || voice.writing;
+  const empty = text.trim() === "";
   const submit = () => {
     const question = text.trim();
     if (question.length < 2) {
-      report("Type a question first.");
+      report(t.typeFirst);
       return;
     }
     void ask({ text: question, voice: heard !== null }, null, language);
   };
 
+  // The voice is the first way to ask. As soon as there are words, sending them is.
+  const speak = (
+    <SpeakButton
+      key="speak"
+      voice={voice}
+      main={empty}
+      className={`text-lead h-14 w-full ${phone ? "sticky bottom-3 z-1 shadow-(--lift)" : ""} ${phone && !empty ? "bg-leaf" : ""}`}
+    />
+  );
+  const typing = (
+    <div key="typing">
+      <div className="flex items-end gap-2">
+        <Textarea
+          ref={field}
+          value={text}
+          autoFocus={!touch && (!preset || !!asked)}
+          maxLength={600}
+          rows={2}
+          aria-label={t.question}
+          placeholder={t.holder}
+          className="min-h-12 flex-1"
+          onChange={(event) => setText(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+              event.preventDefault();
+              submit();
+            }
+          }}
+        />
+        <Button
+          type="submit"
+          variant={empty ? "outline" : "default"}
+          className="h-12 px-4"
+          disabled={!me}
+        >
+          {t.askShort}
+        </Button>
+      </div>
+      <Heard voice={voice} />
+    </div>
+  );
+  const taps = empty && (
+    <div key="taps">
+      <p className="text-soft text-small mb-1.5">{t.orTap}</p>
+      <ul className="space-y-1.5">
+        {(picked ? ABOUT_WORDS : ABOUT_BOOK).map((name) => (
+          <li key={name}>
+            <button
+              type="button"
+              disabled={!me}
+              onClick={() => ask({ text: t[name], voice: false }, null, language)}
+              className="bg-wash hover:bg-mark min-h-11 w-full rounded-lg px-3 py-2 text-left transition-colors disabled:opacity-55"
+            >
+              {t[name]}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+  const limits = (
+    <div key="limits">
+      <AnswerLanguage language={language} sessionId={sessionId} />
+      <ReachChoice reach={reach} marked={picked !== null} />
+    </div>
+  );
+  // On a phone the thumb is at the bottom, so the page and the keyboard have that order there.
+  const fromAbove = [speak, typing, taps, limits];
+  const fromBelow = [taps, limits, typing, speak];
+
   return (
     <section
-      aria-label="Ask Mitro"
+      lang={lang}
+      aria-label={t.ask}
       className="bg-leaf border-rule min-[70rem]:rise p-5 sm:p-6 min-[70rem]:rounded-xl min-[70rem]:border min-[70rem]:shadow-(--lift)"
     >
       <div className="flex items-start gap-3">
@@ -163,16 +257,16 @@ export function Companion(props: Props) {
           </blockquote>
         ) : (
           <div className="flex-1">
-            <h2 className="display text-title">Ask Mitro</h2>
+            <h2 className="display text-title">{t.ask}</h2>
             {reach.seq <= reach.furthest && stage === "compose" && (
-              <p className="text-soft mt-1 text-sm">Mitro searches only the pages you’ve read.</p>
+              <p className="text-soft mt-1 text-sm">{t.onlyRead}</p>
             )}
           </div>
         )}
         <Button
           variant="ghost"
           size="icon"
-          aria-label="Close"
+          aria-label={t.close}
           className="-mt-2 -mr-3"
           onClick={onClose}
         >
@@ -182,11 +276,13 @@ export function Companion(props: Props) {
 
       {reach.seq > reach.furthest && !picked && stage === "compose" && (
         <div className="bg-wash mt-4 rounded-lg p-4">
-          <p className="text-pretty">
-            You jumped ahead. Mitro searches only up to {reach.read}, the last part you read.
-          </p>
-          <Button variant="outline" className="mt-3" onClick={reach.onRead}>
-            I have read up to here
+          <p className="text-pretty">{fill(t.jumped, { chapter: reach.read ?? "" })}</p>
+          <Button
+            variant="outline"
+            className="mt-3 h-auto min-h-11 py-2 whitespace-normal"
+            onClick={reach.onRead}
+          >
+            {t.haveRead}
           </Button>
         </div>
       )}
@@ -199,7 +295,7 @@ export function Companion(props: Props) {
 
       {stage === "compose" && pickLanguage && !asked && (
         <div className="mt-4 flex flex-wrap items-center gap-2">
-          <p className="w-full">Translate into</p>
+          <p className="w-full">{t.translateInto}</p>
           {/* The language of the answers comes first. */}
           {LANGUAGES.filter((l) => l.id !== "en")
             .sort((a, b) => +(b.id === me?.answer_language) - +(a.id === me?.answer_language))
@@ -207,7 +303,7 @@ export function Companion(props: Props) {
               <Button
                 key={l.id}
                 variant="outline"
-                onClick={() => ask({ text: PRESET_TEXT.translate, voice: false }, preset, l.id)}
+                onClick={() => ask({ text: t[PRESET_TEXT.translate], voice: false }, preset, l.id)}
               >
                 <span lang={l.id}>{l.own}</span>
               </Button>
@@ -217,48 +313,13 @@ export function Companion(props: Props) {
 
       {stage === "compose" && !(pickLanguage && !asked) && (
         <form
-          className="mt-5"
+          className="mt-5 flex flex-col gap-4"
           onSubmit={(event) => {
             event.preventDefault();
             submit();
           }}
         >
-          {speaking ? (
-            <VoiceStage voice={voice} />
-          ) : (
-            <>
-              <Textarea
-                ref={field}
-                value={text}
-                autoFocus={!preset || !!asked}
-                maxLength={600}
-                rows={3}
-                aria-label="Your question"
-                placeholder={picked ? "What does this passage mean?" : "What’s happened so far?"}
-                onChange={(event) => setText(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
-                    event.preventDefault();
-                    submit();
-                  }
-                }}
-              />
-              <Heard voice={voice} />
-              <LanguageChoice
-                legend="Answer in"
-                legendClassName="text-soft text-small mb-1.5"
-                className="mt-4"
-                sessionId={sessionId}
-              />
-              <ReachChoice reach={reach} marked={picked !== null} />
-              <div className="mt-5 flex gap-3">
-                <SpeakButton voice={voice} />
-                <Button type="submit" className="flex-1" disabled={!me}>
-                  Ask
-                </Button>
-              </div>
-            </>
-          )}
+          {speaking ? <VoiceStage voice={voice} /> : phone ? fromBelow : fromAbove}
         </form>
       )}
       {/* Outside of the form: its own question must not ask this one. */}
@@ -274,20 +335,18 @@ export function Companion(props: Props) {
       <div aria-live="polite">
         {stage === "asking" && (
           <div className="mt-5">
-            <p className="text-voice">
-              {last?.here ? "Reading your pages, only up to here…" : "Reading your pages…"}
-            </p>
+            <p className="text-voice">{last?.here ? t.readingHere : t.reading}</p>
             <Waterline className="mt-3" line={{ mode: "thinking" }} />
           </div>
         )}
-        <VoiceProblem message={problem} voice={voice} />
+        <VoiceProblem message={problem} limited={limited} voice={voice} />
         {failed && (
           <Button
             variant="outline"
             className="mt-2"
             onClick={() => ask(failed.question, failed.use, failed.into)}
           >
-            Try again
+            {t.again}
           </Button>
         )}
         {stage === "answered" && answer && (
@@ -307,13 +366,13 @@ export function Companion(props: Props) {
             />
             {last?.here && asked && (
               <p className="text-soft text-small mt-4 text-pretty">
-                Mitro used the book only up to your place in {last.here}.{" "}
+                {fill(t.usedOnly, { chapter: last.here })}{" "}
                 <button
                   type="button"
                   className="link tap"
                   onClick={() => ask(asked, last.use, last.into, false)}
                 >
-                  Ask with all you have read
+                  {t.askAll}
                 </button>
               </p>
             )}
@@ -329,42 +388,86 @@ export function Companion(props: Props) {
                   setStage("compose");
                 }}
               >
-                Ask another question
+                {t.another}
               </Button>
-              <p className="text-soft text-small">Written by AI. It can be wrong.</p>
+              <p className="text-soft text-small">{t.byAi}</p>
             </div>
           </div>
         )}
       </div>
+      {stage === "answered" && <KeepGuest className="mt-5" />}
     </section>
+  );
+}
+
+/** One line says the language of the answer. The choice opens only for a reader who wants it. */
+function AnswerLanguage({
+  language,
+  sessionId,
+}: {
+  language: Language;
+  sessionId: string | null;
+}): ReactNode {
+  const { t } = useWords(READER);
+  const [open, setOpen] = useState(false);
+  const choice = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (open) choice.current?.querySelector("select")?.focus();
+  }, [open]);
+  const own = LANGUAGES.find(({ id }) => id === language)!.own;
+  return (
+    <div className="text-small">
+      <p className="flex flex-wrap items-center gap-x-3">
+        <span className="text-soft">{fill(t.answersIn, { language: own })}</span>
+        <button
+          type="button"
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+          className="text-voice flex min-h-11 items-center gap-1 font-medium underline-offset-4 hover:underline"
+        >
+          {t.change}
+          <DownIcon
+            className={`size-4 transition-[rotate] duration-200 ${open ? "rotate-180" : ""}`}
+          />
+        </button>
+      </p>
+      {open && (
+        <div ref={choice} className="mb-2">
+          <LanguageChoice legend={t.answerIn} legendClassName="sr-only" sessionId={sessionId} />
+        </div>
+      )}
+    </div>
   );
 }
 
 /** The limit of the next answer. A reader who went back can keep the later pages out of it. */
 function ReachChoice({ reach, marked }: { reach: Reach; marked: boolean }) {
   const name = useId();
+  const { t } = useWords(READER);
   const { seq, furthest, here, read, only, onOnly } = reach;
   if (seq > furthest && !marked) return null; // The notice about the jump says it.
   if (seq >= furthest) {
     return (
-      <p className="text-soft text-small mt-4 text-pretty">
-        {read
-          ? `Mitro uses the book up to your place in ${read}.`
-          : "Mitro uses the whole book. You have read it."}
+      <p className="text-soft text-small mt-1 text-pretty">
+        {read ? fill(t.usesUpTo, { chapter: read }) : t.usesAll}
       </p>
     );
   }
   const options = [
-    { only: false, title: "All I have read", what: read ? `Up to ${read}` : "The whole book" },
+    {
+      only: false,
+      title: t.allRead,
+      what: read ? fill(t.upTo, { chapter: read }) : t.wholeBook,
+    },
     {
       only: true,
-      title: marked ? "Only up to these words" : "Only up to here",
-      what: `Your place in ${here}`,
+      title: marked ? t.onlyWords : t.onlyHere,
+      what: fill(t.placeIn, { chapter: here }),
     },
   ];
   return (
-    <fieldset className="mt-4">
-      <legend className="text-soft text-small mb-1.5">Answer from</legend>
+    <fieldset className="mt-3">
+      <legend className="text-soft text-small mb-1.5">{t.answerFrom}</legend>
       <div className="grid gap-2">
         {options.map((option) => (
           <label

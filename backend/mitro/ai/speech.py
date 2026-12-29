@@ -120,5 +120,5 @@ async def speak_explanation(
     async with db.reader_tx(reader_id) as conn:
         await log.save(conn, reader_id)
     if audio is None:
-        raise ApiError(503, "speech_unavailable", "Audio is not available now. Read the text.")
+        raise ApiError(503, "speech_unavailable", "Audio is not available now.")
     return audio

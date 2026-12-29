@@ -74,3 +74,22 @@ it("sends the waiting step when the page closes", () => {
   progress.close();
   expect(sent.map((s) => s.passage_id)).toEqual(["p5"]);
 });
+
+it("saves at once before a question, and waits for a save that goes on", async () => {
+  let reply = () => {};
+  const progress = queue(async (step) => {
+    sent.push(step);
+    await new Promise<void>((done) => (reply = done));
+  });
+  progress.add("p1", "read");
+  let known = false;
+  void progress.flush().then(() => (known = true));
+  expect(sent.map((s) => s.passage_id)).toEqual(["p1"]); // It did not wait for the timer.
+  await vi.advanceTimersByTimeAsync(10);
+  expect(known).toBe(false);
+  void progress.flush();
+  reply();
+  await vi.advanceTimersByTimeAsync(10);
+  expect(known).toBe(true);
+  expect(sent).toHaveLength(1);
+});

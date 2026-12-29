@@ -31,6 +31,21 @@ them. When the reader asks for their own words, a small call receives at most 8 
 near the reader's place. It reads the finished text aloud, and this text can hold one sentence of the
 reader. For the story so far it receives the passages that the reader has read, and nothing about the reader. For a link between books it receives passages that the reader has read in both books.
 
+## Guests
+
+A visitor can read and ask without an account. Supabase makes a user without a name or an email, and
+the same rules protect the data. The browser holds the only key: a guest who signs out or clears the
+browser cannot come back. With an email and a password the guest becomes a full reader and keeps
+everything.
+
+- `model_calls.by_guest` marks a call of a guest. The sum for all guests needs it.
+- The schedule deletes a guest who is older than 30 days and did nothing in the last 30 days.
+- "Try the sample" writes a **scripted** history into the account of that visitor only. The memories in
+  it are the exact words of the script, and its two answers were recorded from Mitro on 2026-12-25. The
+  account gets the mark `is_synthetic`, so no research export contains it.
+- The sample stays when the guest makes a full account. "Delete the history" removes it. The mark
+  `is_synthetic` stays also then, so an export never contains this reader.
+
 ## Reading while the reader is away
 
 After a session, Mitro reads the reader's own words, makes memories from them, and looks for links between
@@ -69,7 +84,7 @@ Telegram is off until the owner sets a bot token, and off for each reader until 
 | Delete the evidence in History | Each memory that depends on this event is deleted too, and each suggestion that read its words. An older view that only these words closed is in use again. The other words behind a deleted memory are read again, so a memory from them alone can come back |
 | Delete a memory with a removed connection | The note of the connection is deleted. The decision to remove it stays, without words of the reader |
 | Delete the history | Each memory that depends on it is deleted too. So are the suggestions, the story so far, the book of the chat, and what the sent messages were about |
-| Delete the account (by the team) | Every row is deleted |
+| Delete the account | The sign-in, the imported books and every row about the reader are deleted at once. Only the cost rows (`model_calls`) stay, without the id of the reader. Backups and the sign-in logs of Supabase end by their own time |
 
 After "Delete", the reflections and questions that the memory came from stay in History, because
 they are the reader's own words. They are read once and never again, so the memory does not come back

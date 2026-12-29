@@ -12,12 +12,12 @@ Routes of phases 3 and 4, under `/api/v1`. All need the reader's token, except t
 | `POST /companion/replies` `{text, book_id, input_mode, transcript_event_id?, idempotency_key}` | `Reply`. For voice, call `/books/{id}/transcriptions` first |
 | `GET /companion/settings` | `Settings` |
 | `PATCH /companion/settings` | any of `push_enabled, brief_at, timezone, daily_minutes, words_per_minute, answer_language, dreams_enabled, pause_days` → `Settings`. `dreams_enabled: false`: Mitro reads the reader's words only while they use the app. `words_per_minute` 60 to 400 is the pace for plans and for the time that is left. `pause_days` 1 to 30: no message for so many days, and today is the first. 0 ends the pause |
-| `POST /companion/telegram/link` | `{url, expires_at}`. 409 `telegram_unavailable` when no bot is configured |
+| `POST /companion/telegram/link` | `{url, expires_at}`. 409 `telegram_unavailable` when no bot is configured. 403 `account_needed` for a guest |
 | `DELETE /companion/telegram` | 204. Ends the link and the messages |
 | `GET /connections` | `Connection[]`, newest first, only active ones |
 | `POST /connections/refresh` | `{outcome: "found" \| "none" \| "idle"}` |
 | `POST /connections/{id}/dismissal` | 204. The same pair is never shown again, also when the attached memory is deleted later |
-| `POST /companion/tick` | for the schedule, `Authorization: Bearer <CRON_SECRET>` → `{sent, failed, dreams}`. First the messages that are due, then the words of readers who left. `dreams` counts these readers. Without a bot, the first two are 0. It can take 120 seconds |
+| `POST /companion/tick` | for the schedule, `Authorization: Bearer <CRON_SECRET>` → `{sent, failed, dreams}`. First the messages that are due, then the words of readers who left. `dreams` counts these readers. Without a bot, the first two are 0. It can take 120 seconds. It also deletes at most 20 guests who did nothing for 30 days, and it never dreams for a guest |
 | `POST /telegram/webhook` | for Telegram, with its secret header |
 
 ```ts

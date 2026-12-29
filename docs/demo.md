@@ -4,6 +4,15 @@ About three minutes. The history in this demo is **scripted**. The account is ma
 its name is "Demonstration reader (scripted)" and its address is `reader@example.test`. Say this aloud
 in a video: no real person made this history.
 
+## The sample for each visitor
+
+**Try the sample** on the site needs no account. It makes a guest and calls `POST /sample`, which writes
+almost the same script into the private account of that visitor. It makes no model call. Its memories are the exact
+words of the script, its two answers were recorded from Mitro, and it has no link between books. The
+script is in `backend/mitro/memory/sample.py`.
+
+The steps below are for the shared account, with a history that the models worked on.
+
 ## Prepare
 
 ```bash

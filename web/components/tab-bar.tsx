@@ -5,8 +5,10 @@ import { usePathname } from "next/navigation";
 
 import { LINKS } from "@/components/site-header";
 import { useAccount } from "@/lib/account";
+import { useWords } from "@/lib/words";
+import { NAV } from "@/lib/words/nav";
 
-const PLACES = [...LINKS.map(({ href }) => href), "/settings", "/connections"];
+const PLACES: string[] = [...LINKS.map(({ href }) => href), "/settings", "/connections"];
 
 /**
  * On a phone the four places are under the thumb. The bar is a child of the page itself: inside the
@@ -15,6 +17,7 @@ const PLACES = [...LINKS.map(({ href }) => href), "/settings", "/connections"];
 export function TabBar() {
   const path = usePathname();
   const account = useAccount();
+  const { t, lang } = useWords(NAV);
   if (account.status !== "in" || !PLACES.includes(path)) return null;
   return (
     <nav
@@ -33,7 +36,7 @@ export function TabBar() {
           <span className="group-aria-[current=page]:chosen flex h-7 w-13 items-center justify-center rounded-full transition-[background-color,transform] duration-200 ease-out group-active:scale-90">
             <Icon className="size-5.5" />
           </span>
-          {name}
+          <span lang={lang}>{t[name]}</span>
         </Link>
       ))}
     </nav>

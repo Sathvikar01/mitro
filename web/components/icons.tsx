@@ -70,3 +70,4 @@ export const HistoryIcon = icon(<path d="M4 15.5A8.5 8.5 0 1 0 4.3 8M4 3.5V8h4.5
 export const LoadingIcon = icon(
   <path d="M12 3.5a8.5 8.5 0 1 1-8.5 8.5" className="origin-center animate-spin" />,
 );
+export const MoreIcon = icon(<path d="M5.5 12h.01M12 12h.01M18.5 12h.01" strokeWidth={2.8} />);

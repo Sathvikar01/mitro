@@ -32,19 +32,19 @@ const LIMITS: Record<UpTo, { title: string; what: string }> = {
 const pagesOf = (count: number) => `${count} ${count === 1 ? "page" : "pages"}`;
 
 /** The reader takes a copy of the journal with them, as files that need no internet. */
-export function SaveCopy() {
-  const [open, setOpen] = useState(false);
+export function SaveCopy({
+  open,
+  onOpenChange,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
   return (
-    <>
-      <Button variant="outline" onClick={() => setOpen(true)}>
-        Save a copy
-      </Button>
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent>
-          <Choose onDone={() => setOpen(false)} />
-        </DialogContent>
-      </Dialog>
-    </>
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent>
+        <Choose onDone={() => onOpenChange(false)} />
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -86,7 +86,7 @@ function Choose({ onDone }: { onDone: () => void }) {
         <DialogTitle>Save a copy of your journal</DialogTitle>
         <DialogDescription>
           You get a zip file with one text file for each page. The files are in Markdown and need no
-          internet. Pages that you set aside, and how you like your answers, are not in it.
+          internet. Pages that are not in use, and your wishes for the answers, are not in it.
         </DialogDescription>
       </DialogHeader>
       {!data &&

@@ -16,7 +16,7 @@ export function StillWater() {
 }
 
 /** The water moves without end, so the reader can stop it. */
-export function MovingWater() {
+export function MovingWater({ label = "Moving water" }: { label?: string }) {
   const [moves, setMoves] = useStored(KEY, 1);
   return (
     <label className="flex min-h-11 w-fit cursor-pointer items-center gap-2.5">
@@ -26,7 +26,7 @@ export function MovingWater() {
         checked={moves !== 0}
         onChange={(event) => setMoves(event.target.checked ? 1 : 0)}
       />
-      Moving water
+      {label}
     </label>
   );
 }

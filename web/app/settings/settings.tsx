@@ -1,12 +1,15 @@
 "use client";
 
+import Link from "next/link";
 import { type ReactNode, useEffect, useState } from "react";
 import { toast } from "sonner";
 import useSWR, { useSWRConfig } from "swr";
 
+import { keepPath } from "@/components/keep-guest";
 import { LanguageChoice } from "@/components/language-choice";
 import { Loading, Problem } from "@/components/loading";
 import { MovingWater } from "@/components/moving-water";
+import { PageHead } from "@/components/page-head";
 import { ThemeChoice } from "@/components/theme-choice";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -21,85 +24,119 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
+import { TAB, TabRow } from "@/components/ui/tab-row";
 import { useAccount } from "@/lib/account";
 import { messageOf, send } from "@/lib/api";
 import { useStored } from "@/lib/stored";
 import { isRecovering, readerId, supabase } from "@/lib/supabase";
-import { dayText, isTelegramLink, sameZone, timezones, zoneName } from "@/lib/today";
+import { dayText, isTelegramLink, minutesText, sameZone, zoneName } from "@/lib/today";
 import type { CompanionSettings, Profile } from "@/lib/types";
+import { fill, useWords } from "@/lib/words";
+import { SETTINGS, SHARED } from "@/lib/words/pages";
 
-const sectionId = (title: string) => title.toLowerCase().replaceAll(" ", "-");
+import { DeleteAccount, SignOut } from "./leave";
+import { TimeZone } from "./time-zone";
+
+/** The names of the sections, and their places in the address. */
+const SECTIONS = {
+  language: "language",
+  appearance: "appearance",
+  day: "your-day",
+  notes: "your-notes",
+  messages: "messages",
+  privacy: "privacy",
+  account: "account",
+} as const;
+type Section = keyof typeof SECTIONS;
 const MINUTES = [5, 10, 15, 20, 30, 45, 60];
 const PACES = new Map([
-  [90, "Slow"],
-  [130, "Unhurried"],
-  [180, "Medium"],
-  [240, "Fast"],
-]);
+  [90, "slow"],
+  [130, "unhurried"],
+  [180, "medium"],
+  [240, "fast"],
+] as const);
 /** `pause_days` 0 ends a pause. The server counts the days in the zone of the reader. */
 type Change = Partial<Omit<CompanionSettings, "telegram" | "paused_until">> & {
   pause_days?: number;
 };
 /** The zone of a reader who never chose one. The server does not tell the two apart. */
 const SERVER_ZONE = "Asia/Kolkata";
-const NARROW = "max-w-xs";
+const NARROW = "w-full sm:max-w-xs";
 
-export function Settings() {
+const SETTINGS_PATH = "/companion/settings";
+/** Messages and their time only mean something when Telegram can send them. */
+const sends = (settings: CompanionSettings | undefined) =>
+  Boolean(settings?.telegram.available || settings?.telegram.linked);
+
+export function SettingsHead() {
+  const { t, lang } = useWords(SETTINGS);
   return (
-    <div className="divide-rule divide-y *:py-8">
-      <nav
-        aria-label="Settings sections"
-        className="text-small text-voice flex flex-wrap gap-x-5 pt-0! pb-4! font-medium"
-      >
-        {["Language", "Appearance", "Your day", "Your notes", "Privacy", "Account"].map(
-          (section) => (
-            <a
-              key={section}
-              href={`#${sectionId(section)}`}
-              className="inline-flex min-h-11 items-center hover:underline"
-            >
-              {section}
-            </a>
-          ),
-        )}
-      </nav>
-      <Part title="Language">
-        <LanguageChoice legend="Mitro answers and briefs you in" />
-      </Part>
-      <Part title="Appearance">
-        <ThemeChoice />
-        <MovingWater />
-      </Part>
-      <Companion />
-      <Part
-        title="Privacy"
-        about="Mitro saves your place, highlights, notes and questions. Sarvam AI processes your questions and audio. Mitro keeps transcripts and discards recordings."
-      >
-        <Privacy />
-      </Part>
-      <Part title="Account">
-        <div className="flex flex-wrap gap-2 *:[form]:mb-6 *:[form]:w-full">
-          <ChangePassword />
-          <Button variant="outline" onClick={() => supabase.auth.signOut()}>
-            Sign out
-          </Button>
-        </div>
-      </Part>
+    <div lang={lang}>
+      <PageHead title={t.title} />
     </div>
   );
 }
 
-/** What it is for stands at the left, and what the reader can set stands at the right. */
-function Part({ title, about, children }: { title: string; about?: string; children: ReactNode }) {
+export function Settings() {
+  const { t, lang } = useWords(SETTINGS);
+  const { t: shared } = useWords(SHARED);
+  const { data } = useSWR<CompanionSettings>(SETTINGS_PATH);
+  const account = useAccount();
+  const guest = account.status === "in" && account.guest;
+  return (
+    <div lang={lang} className="max-w-[46rem]">
+      <nav aria-label={t.title}>
+        <TabRow>
+          {(Object.keys(SECTIONS) as Section[])
+            .filter((section) => section !== "messages" || sends(data))
+            .filter((section) => section !== "notes" || !guest)
+            .map((section) => (
+              <a key={section} href={`#${SECTIONS[section]}`} className={TAB}>
+                {t[section]}
+              </a>
+            ))}
+        </TabRow>
+      </nav>
+      <div className="divide-rule divide-y">
+        <Part section="language">
+          <LanguageChoice legend={t.answersIn} />
+        </Part>
+        <Part section="appearance">
+          <ThemeChoice />
+          <MovingWater label={t.water} />
+        </Part>
+        <Companion />
+        <Part section="privacy">
+          <Privacy />
+        </Part>
+        <Part section="account">
+          {guest && <p className="mb-4">{t.guest}</p>}
+          <div className="flex flex-wrap gap-2 *:[form]:mb-6 *:[form]:w-full">
+            {guest ? (
+              <Link href={keepPath("/settings")} className={buttonVariants()}>
+                {shared.createAccount}
+              </Link>
+            ) : (
+              <ChangePassword />
+            )}
+            <SignOut guest={guest} />
+            <DeleteAccount />
+          </div>
+        </Part>
+      </div>
+    </div>
+  );
+}
+
+/** The name of a section stands close at the left of what the reader can set. */
+function Part({ section, children }: { section: Section; children: ReactNode }) {
+  const { t } = useWords(SETTINGS);
   return (
     <section
-      id={sectionId(title)}
-      className="grid scroll-mt-5 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,24rem)] lg:gap-x-12"
+      id={SECTIONS[section]}
+      className="grid scroll-mt-5 gap-x-8 gap-y-4 py-7 md:grid-cols-[11rem_minmax(0,1fr)]"
     >
-      <div>
-        <h2 className="display text-title">{title}</h2>
-        {about && <p className="text-soft mt-3 max-w-[56ch] text-pretty">{about}</p>}
-      </div>
+      <h2 className="display text-[1.375rem] leading-tight">{t[section]}</h2>
       <div className="min-w-0">{children}</div>
     </section>
   );
@@ -107,6 +144,7 @@ function Part({ title, about, children }: { title: string; about?: string; child
 
 /** What the reader decides about the record of their reading. */
 function Privacy() {
+  const { t } = useWords(SETTINGS);
   const { data: me, mutate } = useSWR<Profile>("/me");
   const { mutate: refresh } = useSWRConfig();
   const [clearing, setClearing] = useState(false);
@@ -133,7 +171,11 @@ function Privacy() {
   }
   return (
     <>
-      <label className="flex min-h-11 cursor-pointer items-start gap-3">
+      <p lang="en" className="text-soft mb-4 max-w-[56ch] text-pretty">
+        Mitro saves your place, highlights, notes and questions. Sarvam AI processes your questions
+        and audio. Mitro keeps transcripts and discards recordings.
+      </p>
+      <label lang="en" className="flex min-h-11 cursor-pointer items-start gap-3">
         <input
           type="checkbox"
           className="accent-voice mt-0.5 size-5 shrink-0"
@@ -146,10 +188,10 @@ function Privacy() {
         </span>
       </label>
       <Button variant="outline" className="text-brick mt-6" onClick={() => setClearing(true)}>
-        Delete all history
+        {t.deleteHistory}
       </Button>
       <Dialog open={clearing} onOpenChange={setClearing}>
-        <DialogContent>
+        <DialogContent lang="en">
           <DialogHeader>
             <DialogTitle>Delete all history?</DialogTitle>
             <DialogDescription>
@@ -170,7 +212,10 @@ function Privacy() {
 }
 
 function Companion() {
-  const { data, error, mutate } = useSWR<CompanionSettings>("/companion/settings", {
+  const { t, lang } = useWords(SETTINGS);
+  const account = useAccount();
+  const guest = account.status === "in" && account.guest; // Mitro does no work for an absent guest.
+  const { data, error, mutate } = useSWR<CompanionSettings>(SETTINGS_PATH, {
     revalidateOnFocus: true, // The reader comes back from Telegram, where they pressed Start.
   });
   const [asked, setAsked] = useStored(`mitro:zone-asked:${readerId()}`, 0);
@@ -212,24 +257,24 @@ function Companion() {
 
   if (error && !data) {
     return (
-      <Part title="Your day">
+      <Part section="day">
         <Problem message={messageOf(error)} onRetry={() => mutate()} />
       </Part>
     );
   }
   if (!data) {
     return (
-      <Part title="Your day">
+      <Part section="day">
         <Loading label="Opening your settings" />
       </Part>
     );
   }
   return (
     <>
-      <Part title="Your day">
+      <Part section="day">
         <div className="space-y-5">
           <div className="space-y-2">
-            <Label htmlFor="minutes">Time to read each day</Label>
+            <Label htmlFor="minutes">{t.readTime}</Label>
             <Select
               id="minutes"
               value={data.daily_minutes}
@@ -239,13 +284,13 @@ function Companion() {
                 .sort((a, b) => a - b)
                 .map((minutes) => (
                   <option key={minutes} value={minutes}>
-                    {minutes} minutes
+                    {minutesText(minutes, lang)}
                   </option>
                 ))}
             </Select>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="pace">Your reading pace</Label>
+            <Label htmlFor="pace">{t.pace}</Label>
             <Select
               id="pace"
               aria-describedby="pace-help"
@@ -257,84 +302,79 @@ function Companion() {
                 .sort((a, b) => a - b)
                 .map((words) => (
                   <option key={words} value={words}>
-                    {PACES.get(words) ?? "Your own"}, {words} words a minute
+                    {fill(t.paceWords, {
+                      name: t[(PACES as Map<number, "slow">).get(words) ?? "ownPace"],
+                      count: words,
+                    })}
                   </option>
                 ))}
             </Select>
-            <p id="pace-help" className="text-soft text-small">
+            <p id="pace-help" lang="en" className="text-soft text-small">
               Mitro uses it to say how far you get in your time. This is always approximate. Choose
               a slower pace if you do not reach the end of your plans.
             </p>
           </div>
+          {sends(data) && (
+            <div className="space-y-2">
+              <Label htmlFor="brief-at">{t.briefTime}</Label>
+              <Input
+                key={data.brief_at}
+                id="brief-at"
+                type="time"
+                required
+                defaultValue={data.brief_at}
+                aria-describedby="brief-at-help"
+                className={NARROW}
+                onBlur={(event) => {
+                  const next = event.target.value;
+                  if (!next) event.target.value = data.brief_at;
+                  else if (next !== data.brief_at) void save({ brief_at: next });
+                }}
+              />
+              <p id="brief-at-help" lang="en" className="text-soft text-small">
+                Applies to Telegram delivery.
+              </p>
+            </div>
+          )}
           <div className="space-y-2">
-            <Label htmlFor="brief-at">Briefing time</Label>
-            <Input
-              key={data.brief_at}
-              id="brief-at"
-              type="time"
-              required
-              defaultValue={data.brief_at}
-              aria-describedby="brief-at-help"
-              className={NARROW}
-              onBlur={(event) => {
-                const next = event.target.value;
-                if (!next) event.target.value = data.brief_at;
-                else if (next !== data.brief_at) void save({ brief_at: next });
-              }}
-            />
-            <p id="brief-at-help" className="text-soft text-small">
-              Applies to Telegram delivery.
-            </p>
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="timezone">Time zone</Label>
-            <Select
+            <Label htmlFor="timezone">{t.zone}</Label>
+            <TimeZone
               id="timezone"
               value={data.timezone}
-              onChange={(event) => save({ timezone: event.target.value })}
-            >
-              {timezones([data.timezone, device]).map((name) => (
-                <option key={name} value={name}>
-                  {zoneName(name)}
-                </option>
-              ))}
-            </Select>
+              device={device}
+              onChange={(timezone) => void save({ timezone })}
+            />
             {!sameZone(data.timezone, device) && (
               <Button
                 variant="ghost"
                 className="-ml-5 h-auto min-h-11 text-left whitespace-normal"
                 onClick={() => save({ timezone: device })}
               >
-                Use the zone of this device, {device.replaceAll("_", " ")}
+                {fill(t.zoneDevice, { zone: zoneName(device) })}
               </Button>
             )}
           </div>
         </div>
       </Part>
-      <Part
-        title="Your notes"
-        about="After you leave, Mitro reads what you said and looks for connections. When this is off, it does so only while you use the app."
-      >
-        <label className="flex min-h-11 cursor-pointer items-start gap-3">
-          <input
-            type="checkbox"
-            className="accent-voice mt-0.5 size-5 shrink-0"
-            checked={data.dreams_enabled}
-            onChange={(event) => save({ dreams_enabled: event.target.checked })}
-          />
-          Think about my notes while I am away
-        </label>
-      </Part>
-      <Part
-        title="Messages"
-        about={
-          data.telegram.available || data.telegram.linked
-            ? "Connect Telegram for daily briefings. Disconnect at any time."
-            : undefined
-        }
-      >
-        <Messages settings={data} save={save} onChange={() => mutate()} />
-      </Part>
+      {!guest && (
+        <Part section="notes">
+          <p className="text-soft mb-3 max-w-[56ch] text-pretty">{t.notesAbout}</p>
+          <label className="flex min-h-11 cursor-pointer items-start gap-3">
+            <input
+              type="checkbox"
+              className="accent-voice mt-0.5 size-5 shrink-0"
+              checked={data.dreams_enabled}
+              onChange={(event) => save({ dreams_enabled: event.target.checked })}
+            />
+            {t.dreams}
+          </label>
+        </Part>
+      )}
+      {sends(data) && (
+        <Part section="messages">
+          <Messages settings={data} save={save} onChange={() => mutate()} />
+        </Part>
+      )}
     </>
   );
 }
@@ -348,6 +388,7 @@ function Messages({
   save: (change: Change) => Promise<void>;
   onChange: () => Promise<unknown>;
 }) {
+  const { t } = useWords(SETTINGS);
   const [link, setLink] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const { telegram } = settings;
@@ -376,9 +417,6 @@ function Messages({
       toast("Telegram disconnected");
     });
 
-  if (!telegram.available && !telegram.linked) {
-    return <p className="text-pretty">Telegram is unavailable. See Today for your briefing.</p>;
-  }
   if (telegram.linked) {
     return (
       <div className="space-y-4">
@@ -404,7 +442,7 @@ function Messages({
             </Button>
           )}
           <Button variant="outline" disabled={busy} onClick={unlink}>
-            Disconnect Telegram
+            {t.disconnect}
           </Button>
         </div>
       </div>
@@ -412,9 +450,14 @@ function Messages({
   }
   if (!link) {
     return (
-      <Button variant="outline" disabled={busy} onClick={connect}>
-        Connect Telegram
-      </Button>
+      <>
+        <p lang="en" className="text-soft mb-4 text-pretty">
+          Connect Telegram for daily briefings. Disconnect at any time.
+        </p>
+        <Button variant="outline" disabled={busy} onClick={connect}>
+          {t.connect}
+        </Button>
+      </>
     );
   }
   return (
@@ -441,6 +484,7 @@ const PASSWORD_PROBLEMS: Record<string, string> = {
 };
 
 function ChangePassword() {
+  const { t } = useWords(SETTINGS);
   const account = useAccount();
   const email = account.status === "in" ? account.email : "";
   const [recovering, setRecovering] = useState(isRecovering);
@@ -487,12 +531,13 @@ function ChangePassword() {
   if (!open && !recovering) {
     return (
       <Button variant="outline" onClick={() => setOpen(true)}>
-        Change password
+        {t.password}
       </Button>
     );
   }
   return (
     <form
+      lang="en"
       className="space-y-5"
       onSubmit={(event) => {
         event.preventDefault();

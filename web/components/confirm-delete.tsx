@@ -20,6 +20,7 @@ export function ConfirmDelete({
   children,
   keep,
   action,
+  lang,
   onClose,
   onDelete,
 }: {
@@ -29,6 +30,7 @@ export function ConfirmDelete({
   children: ReactNode;
   keep: string;
   action: string;
+  lang?: string;
   onClose: () => void;
   onDelete: () => void;
 }) {
@@ -39,7 +41,7 @@ export function ConfirmDelete({
   }
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
-      <DialogContent>
+      <DialogContent lang={lang}>
         <DialogHeader>
           <DialogTitle>{shown.title}</DialogTitle>
           <DialogDescription>{shown.children}</DialogDescription>

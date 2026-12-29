@@ -31,7 +31,7 @@ async def enforce_limits(
     row = await (
         await conn.execute(
             "select count(*) filter (where created_at > now() - interval '1 minute') as minute,"
-            " count(*) as day from model_calls"
+            " count(*) as day, app.guest_spending() as guests from model_calls"
             " where reader_id = %s and created_at > now() - interval '1 day'",
             (reader_id,),
         )
@@ -41,5 +41,14 @@ async def enforce_limits(
         raise ApiError(429, "too_fast", "Too many questions in one minute. Wait a moment.")
     if not held["allowed"]:
         raise ApiError(429, "daily_limit", "Answers and audio are used up for today. Keep reading.")
+    if row["guests"] is not None and (  # None: a reader with an account.
+        row["day"] + held["unfinished"] >= limits.guest_daily_call_limit
+        or row["guests"] > limits.guest_daily_spend_limit_inr
+    ):
+        raise ApiError(
+            429,
+            "guest_limit",
+            "Create a free account to ask more questions. Your place and notes stay.",
+        )
     if row["day"] + held["unfinished"] >= limits.daily_call_limit:
         raise ApiError(429, "daily_limit", "You reached today's limit for answers and audio.")

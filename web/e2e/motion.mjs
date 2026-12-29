@@ -52,7 +52,7 @@ await film("app", async (page, shot) => {
     await shot(`open${at}`);
   }
   await page.waitForTimeout(1500);
-  await page.getByRole("button", { name: "Only the book" }).click();
+  await page.getByRole("button", { name: "Focus on the book" }).click();
   await page.waitForTimeout(900);
   await shot("focus");
   await page.keyboard.press("Escape");

@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Today" };
 
 export default function TodayPage() {
   return (
-    <Page water>
+    <Page water className="max-md:pb-20">
       <RequireReader>
         <Today />
       </RequireReader>

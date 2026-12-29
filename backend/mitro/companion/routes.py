@@ -3,15 +3,17 @@
 from __future__ import annotations
 
 import hmac
+import logging
 import re
 import time
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
+import psycopg
 from fastapi import APIRouter, Header, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
-from mitro.auth import Reader
+from mitro.auth import Reader, need_account
 from mitro.companion import briefing, connections, plan, recap, replies, settings, telegram
 from mitro.companion.pause import MAX_DAYS
 from mitro.errors import ApiError
@@ -20,6 +22,7 @@ from mitro.languages import Language
 from mitro.memory.schedule import dream_for_absent
 
 router = APIRouter(prefix="/api/v1")
+logger = logging.getLogger(__name__)
 TICK_SECONDS = 120  # Of one call from the schedule. A function on Vercel may run longer than that.
 
 
@@ -164,6 +167,7 @@ async def update_settings(request: Request, reader: Reader, body: SettingsUpdate
 @router.post("/companion/telegram/link")
 async def link_telegram(request: Request, reader: Reader) -> dict[str, Any]:
     async with request.app.state.db.reader_tx(reader) as conn:
+        await need_account(conn, "Create a free account to get messages in Telegram.")
         return await telegram.make_code(conn, request.app.state.telegram, reader)
 
 
@@ -201,6 +205,12 @@ async def tick(
         (authorization or "").encode(), f"Bearer {secret}".encode()
     ):
         raise ApiError(401, "not_allowed", "Only the schedule may call this.")
+    # Guests who did nothing for 30 days. A problem here must not stop the messages.
+    try:
+        async with state.db.service_tx() as conn:
+            await conn.execute("select app.delete_old_guests(20)")
+    except psycopg.Error as error:
+        logger.error("old guests were not deleted: %s", type(error).__name__)
     end = time.monotonic() + TICK_SECONDS
     counts = await telegram.tick(state.db, state.sarvam, state.telegram)
     # A message has its hour, and a dream can wait for the next call.

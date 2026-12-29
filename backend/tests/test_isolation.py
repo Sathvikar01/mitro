@@ -260,7 +260,7 @@ def test_shared_books_are_readable_but_cannot_be_deleted(reader: Reader, shared_
         {"aud": "other"},
         {"iss": "https://evil.example/auth/v1"},
         {"role": "anon"},
-        {"is_anonymous": True},
+        {"role": "anon", "is_anonymous": True},
         {"sub": "not-a-uuid"},
     ],
 )
@@ -287,6 +287,48 @@ def test_missing_token_is_refused_on_every_route(app_client: TestClient) -> None
             for name in re.findall(r"{(\w+)}", url):
                 url = url.replace(f"{{{name}}}", str(uuid.uuid4()))
             assert app_client.request(method, url).status_code == 401, (method, path)
+
+
+def test_a_deleted_account_leaves_nothing_and_takes_nothing_of_others(
+    pair: dict[str, Any], shared_book: str, sql: Any
+) -> None:
+    owner, stranger = pair["owner"], pair["stranger"]
+    stranger.read_to(shared_book, "torn letter")
+    tables = [
+        row["name"]
+        for row in sql(
+            "select c.oid::regclass::text as name from pg_class c where c.relkind = 'r'"
+            " and c.relnamespace in ('public'::regnamespace, 'auth'::regnamespace)"
+        )
+    ]
+
+    def rows_of(reader: Reader) -> dict[str, list[str]]:
+        found = {
+            table: [
+                row["words"]
+                for row in sql(
+                    f"select t::text as words from {table} t where t::text like %s order by 1",
+                    f"%{reader.id}%",
+                )
+            ]
+            for table in tables
+        }
+        return {table: rows for table, rows in found.items() if rows}
+
+    mine, others = rows_of(owner), rows_of(stranger)
+    assert {"auth.users", "profiles", "books", "reader_events", "memories"} <= set(mine)
+    assert "reader_events" in others
+    passages = sql("select count(*) as n from passages where book_id = %s", pair["book"])
+    assert passages[0]["n"] > 0
+
+    assert owner.request("DELETE", "/me").status_code == 204
+
+    assert rows_of(owner) == {}
+    assert rows_of(stranger) == others
+    for table in ("passages", "chapters"):
+        assert not sql(f"select 1 from {table} where book_id = %s", pair["book"])
+    # The token still works for some minutes, but there is nobody behind it.
+    assert owner.request("GET", "/me").json()["error"]["code"] == "no_profile"
 
 
 def test_api_role_reads_nothing_without_a_reader(database_url: str, shared_book: str) -> None:

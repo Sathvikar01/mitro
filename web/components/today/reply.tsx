@@ -7,6 +7,7 @@ import { type FormEvent, useRef, useState } from "react";
 import { AnswerView } from "@/components/reader/answer-view";
 import { Chapters } from "@/components/today/story";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { Refusal } from "@/components/ui/refusal";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Heard,
@@ -16,11 +17,17 @@ import {
   VoiceStage,
 } from "@/components/voice/recorder";
 import { Waterline } from "@/components/voice/waterline";
-import { messageOf, send } from "@/lib/api";
+import { send } from "@/lib/api";
+import { briefingWords } from "@/lib/briefing-words";
 import { placeIn, planText } from "@/lib/today";
 import type { Language, Reply } from "@/lib/types";
+import { useWords } from "@/lib/words";
+import { SHARED, TODAY } from "@/lib/words/pages";
 
-/** One reply to the briefing: the time for today, a question, or a thought. It is not a chat. */
+/**
+ * One reply to the briefing: the time for today, a question, or a thought. It is not a chat. It is
+ * one line until the reader comes to it.
+ */
 export function ReplyToBriefing({
   bookId,
   language,
@@ -30,26 +37,33 @@ export function ReplyToBriefing({
   language: Language | undefined;
   onPlan: () => void;
 }) {
+  const { t, lang } = useWords(TODAY);
+  const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
   const [reply, setReply] = useState<Reply | null>(null);
-  const [problem, setProblem] = useState<string | null>(null);
+  const [empty, setEmpty] = useState(false);
+  const [problem, setProblem] = useState<unknown>(null);
   const field = useRef<HTMLTextAreaElement>(null);
   // The same words keep their key, so that a second try after a lost answer counts once.
   const last = useRef<{ text: string; key: string } | null>(null);
 
-  const voice = useVoice({ bookId, field, onWords: setText, onStart: () => setProblem(null) });
+  function clear() {
+    setEmpty(false);
+    setProblem(null);
+  }
+  const voice = useVoice({ bookId, field, onWords: setText, onStart: clear });
   const { heard } = voice;
 
   async function submit(event?: FormEvent) {
     event?.preventDefault();
     const words = text.trim();
     if (words.length < 2) {
-      setProblem("Type or say something first.");
+      setEmpty(true);
       return;
     }
     if (last.current?.text !== words) last.current = { text: words, key: crypto.randomUUID() };
-    setProblem(null);
+    clear();
     voice.settle();
     setSending(true);
     try {
@@ -68,63 +82,66 @@ export function ReplyToBriefing({
       last.current = null;
       if (result.kind === "plan") onPlan();
     } catch (error) {
-      setProblem(messageOf(error));
+      setProblem(error);
     }
     setSending(false);
   }
 
   const speaking = voice.recording || voice.writing;
   return (
-    <section className="border-rule space-y-3 border-t pt-7">
-      <h3 className="display text-title">
-        <label htmlFor="reply">Tell Mitro about today</label>
-      </h3>
-      <p id="reply-help" className="text-soft text-small">
-        Set a reading time, ask a question or share a thought in your language.
-      </p>
-      <div className="min-w-0">
-        <form onSubmit={submit}>
-          {speaking ? (
-            <VoiceStage voice={voice} />
-          ) : (
-            <>
-              <Textarea
-                id="reply"
-                ref={field}
-                value={text}
-                rows={3}
-                maxLength={600}
-                aria-describedby="reply-help"
-                placeholder="I only have ten minutes today…"
-                disabled={sending}
-                onChange={(event) => setText(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
-                    event.preventDefault();
-                    void submit();
-                  }
-                }}
-              />
-              {!sending && <Heard voice={voice} />}
+    <section lang={lang} className="py-3">
+      <form onSubmit={submit}>
+        {speaking ? (
+          <VoiceStage voice={voice} />
+        ) : (
+          <>
+            <label htmlFor="reply" className="sr-only">
+              {t.tell}
+            </label>
+            <Textarea
+              id="reply"
+              ref={field}
+              value={text}
+              rows={open ? 3 : 1}
+              maxLength={600}
+              aria-describedby="reply-help"
+              placeholder={t.tell}
+              disabled={sending}
+              className={open ? undefined : "min-h-12"}
+              onFocus={() => setOpen(true)}
+              onChange={(event) => setText(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+                  event.preventDefault();
+                  void submit();
+                }
+              }}
+            />
+            <p id="reply-help" className={open ? "text-soft mt-2 text-sm" : "sr-only"}>
+              {t.tellHelp}
+            </p>
+            {!sending && <Heard voice={voice} />}
+            {open && (
               <div className="mt-3 flex gap-3">
                 <SpeakButton voice={voice} disabled={sending} />
                 <Button type="submit" className="flex-1 sm:flex-none" disabled={sending}>
-                  Send
+                  {t.send}
                 </Button>
               </div>
-            </>
-          )}
-        </form>
-        <div aria-live="polite">
-          {sending && (
-            <div className="mt-6">
-              <p className="text-voice">Mitro thinks…</p>
-              <Waterline className="mt-2" line={{ mode: "thinking" }} />
-            </div>
-          )}
-          <VoiceProblem message={problem} voice={voice} />
-          {reply && !sending && <Result reply={reply} bookId={bookId} language={language} />}
-        </div>
+            )}
+          </>
+        )}
+      </form>
+      <div aria-live="polite">
+        {sending && (
+          <div className="mt-6">
+            <p className="text-voice">{t.thinking}</p>
+            <Waterline className="mt-2" line={{ mode: "thinking" }} />
+          </div>
+        )}
+        <Refusal error={problem} className="mt-3" />
+        {!problem && <VoiceProblem message={empty ? t.tellEmpty : null} voice={voice} />}
+        {reply && !sending && <Result reply={reply} bookId={bookId} language={language} />}
       </div>
     </section>
   );
@@ -140,6 +157,8 @@ function Result({
   language: Language | undefined;
 }) {
   const router = useRouter();
+  const { t, lang } = useWords(TODAY);
+  const { t: shared } = useWords(SHARED);
   if (reply.kind === "answer") {
     const { answer } = reply;
     return (
@@ -157,7 +176,7 @@ function Result({
             memories: answer.memories,
           }}
         />
-        <p className="text-soft text-small mt-4">Written by AI. It can be wrong.</p>
+        <p className="text-soft mt-4 text-sm">{briefingWords(lang).byAi}</p>
       </div>
     );
   }
@@ -170,19 +189,19 @@ function Result({
       {reply.kind === "plan" && (
         <>
           <p className="text-soft text-small mt-1">
-            {planText(reply.plan)}. The page shows a line at your stop.
+            {planText(reply.plan, lang)}. {t.stopLine}
           </p>
           <Link
             href={placeIn(reply.plan.book_id)}
             className={buttonVariants({ className: "mt-4" })}
           >
-            Start reading
+            {shared.start}
           </Link>
         </>
       )}
       {["paused", "quiet", "resumed"].includes(reply.kind) && (
         <Link href="/settings" className="link tap mt-2 inline-block">
-          Change this in Settings
+          {t.inSettings}
         </Link>
       )}
     </div>

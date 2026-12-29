@@ -1,13 +1,19 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { type RefObject, useRef, useState } from "react";
 
 import { UploadIcon } from "@/components/icons";
+import { keepPath } from "@/components/keep-guest";
 import { Button } from "@/components/ui/button";
+import { Refusal } from "@/components/ui/refusal";
 import { Waterline } from "@/components/voice/waterline";
-import { messageOf, send } from "@/lib/api";
+import { useAccount } from "@/lib/account";
+import { send } from "@/lib/api";
 import type { Book } from "@/lib/types";
+import { fill, useWords } from "@/lib/words";
+import { LIBRARY, SHARED } from "@/lib/words/pages";
 
 const MAX_BYTES = 4 * 1024 * 1024;
 
@@ -27,18 +33,21 @@ export function ImportBook({
   const ownInput = useRef<HTMLInputElement>(null);
   const input = fileRef ?? ownInput;
   const router = useRouter();
+  const path = usePathname();
+  const account = useAccount();
+  const { t, lang } = useWords(LIBRARY);
+  const { t: shared } = useWords(SHARED);
   const [busy, setBusy] = useState<string | null>(null);
   const [over, setOver] = useState(false);
-  const [problem, setProblem] = useState<string | null>(null);
+  const [tooLarge, setTooLarge] = useState(false);
+  const [problem, setProblem] = useState<unknown>(null);
 
   async function take(file: File | undefined) {
     if (!file || busy) return;
-    if (file.size > MAX_BYTES) {
-      setProblem("This file is larger than 4 MB. Choose a smaller file.");
-      return;
-    }
-    setBusy(file.name);
     setProblem(null);
+    setTooLarge(file.size > MAX_BYTES);
+    if (file.size > MAX_BYTES) return;
+    setBusy(file.name);
     try {
       const form = new FormData();
       form.append("file", file);
@@ -46,14 +55,29 @@ export function ImportBook({
       onImported();
       router.push(`/read/${book.id}`);
     } catch (error) {
-      setProblem(messageOf(error));
+      setProblem(error);
       setBusy(null);
     }
   }
 
+  const box = `border-field/70 data-[over=true]:bg-wash data-[over=true]:border-voice bg-leaf/50 flex items-center justify-center rounded-xl border border-dashed transition-colors ${compact ? "flex-wrap gap-x-4 gap-y-2 px-6 py-7" : "flex-col gap-4 p-6 text-center sm:p-10"}`;
+  const failed = tooLarge || problem !== null;
+  const hidden = compact && !busy && !failed ? "max-md:hidden" : "";
+  if (account.status === "in" && account.guest)
+    return (
+      <section lang={lang} aria-label={t.own} className={`${box} ${hidden}`}>
+        <p className="text-pretty">
+          {t.needAccount}{" "}
+          <Link href={keepPath(path)} className="link tap font-medium">
+            {shared.createAccount}
+          </Link>
+        </p>
+      </section>
+    );
   return (
     <section
-      aria-label="Import a book"
+      lang={lang}
+      aria-label={t.own}
       data-over={over}
       onDragOver={(event) => {
         event.preventDefault();
@@ -65,7 +89,7 @@ export function ImportBook({
         setOver(false);
         void take(event.dataTransfer.files[0]);
       }}
-      className={`border-field/70 data-[over=true]:bg-wash data-[over=true]:border-voice bg-leaf/50 flex items-center justify-center rounded-xl border border-dashed transition-colors ${compact ? "flex-wrap gap-x-4 gap-y-2 px-6 py-7" : "flex-col gap-4 p-6 text-center sm:p-10"} ${compact && !busy && !problem ? "max-md:hidden" : ""}`}
+      className={`${box} ${hidden}`}
     >
       <input
         ref={input}
@@ -87,32 +111,30 @@ export function ImportBook({
           className="w-full max-w-[32rem] scroll-mb-24 wrap-anywhere"
         >
           <Waterline line={{ mode: "thinking" }} />
-          <p className="text-small mt-3">
-            Finding chapters in {busy}. A long book can take half a minute.
-          </p>
+          <p className="text-small mt-3">{fill(t.finding, { name: busy })}</p>
         </div>
       ) : (
         <>
           <UploadIcon className="text-voice" />
           <div>
             <h2 className={compact ? "font-medium" : "display text-title"}>
-              {over ? "Drop to add" : compact ? "Drop a book here" : "Bring your own book"}
+              {over ? t.dropNow : compact ? t.drop : t.own}
             </h2>
-            <p className="text-soft text-small text-pretty">
-              EPUB, TXT, or a PDF with selectable text, up to 4 MB. Only you can see it.
-            </p>
+            <p className="text-soft text-small text-pretty">{t.formats}</p>
           </div>
-          {!compact && <Button onClick={() => input.current?.click()}>Choose a file</Button>}
+          {!compact && <Button onClick={() => input.current?.click()}>{t.chooseFile}</Button>}
         </>
       )}
-      {problem && (
-        <p
-          ref={showFeedback}
-          role="alert"
-          className="text-brick max-w-[40rem] scroll-mb-24 text-sm wrap-anywhere"
-        >
-          {problem}
-        </p>
+      {failed && (
+        <div ref={showFeedback} className="max-w-[40rem] scroll-mb-24 text-sm wrap-anywhere">
+          {tooLarge ? (
+            <p role="alert" className="text-brick">
+              {t.tooLarge}
+            </p>
+          ) : (
+            <Refusal error={problem} />
+          )}
+        </div>
       )}
     </section>
   );

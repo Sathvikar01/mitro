@@ -6,6 +6,8 @@ export type Profile = {
   display_name: string | null;
   answer_language: Language;
   is_synthetic: boolean;
+  /** A visitor without an email and a password. */
+  is_guest: boolean;
   history_consent_at: string | null;
 };
 

@@ -99,5 +99,8 @@ export function useReading(book: Book, withoutMemory: boolean) {
     queue.current?.add(passageId, movement);
   }, []);
 
-  return { sessionId, saving, place, moveTo };
+  /** The server knows the place now. A question about the page needs that. */
+  const settle = useCallback(async () => queue.current?.flush(), []);
+
+  return { sessionId, saving, place, moveTo, settle };
 }

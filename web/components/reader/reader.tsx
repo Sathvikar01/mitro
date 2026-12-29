@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   type CSSProperties,
   useCallback,
@@ -27,13 +28,14 @@ import {
 import { Loading, Problem } from "@/components/loading";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { Tooltip } from "@/components/ui/tooltip";
 import { messageOf, send } from "@/lib/api";
 import { focusOn } from "@/lib/focus";
 import { languageOf } from "@/lib/languages";
 import { FRAMES } from "@/lib/moments";
 import { useMedia, useStored, useTab } from "@/lib/stored";
 import { readerId } from "@/lib/supabase";
-import { type Mark, percentRead, sharing, toMark } from "@/lib/text";
+import { firstSentence, type Mark, percentRead, rangeOf, sharing, toMark } from "@/lib/text";
 import type {
   BookWithChapters,
   Chapter,
@@ -48,18 +50,22 @@ import type {
 import { todayPath, visitEnds } from "@/lib/today";
 import { useMoment } from "@/lib/use-moment";
 import { useReading } from "@/lib/use-reading";
+import { fill, useWords } from "@/lib/words";
+import { READER } from "@/lib/words/reader";
 
 import { AnswerView } from "./answer-view";
 import { ChapterText } from "./chapter-text";
 import { Companion, type Preset } from "./companion";
 import { BookJournal } from "./book-journal";
 import { Contents, SearchIcon } from "./contents";
+import { FirstVisit, useFirstVisit } from "./first-visit";
+import { accountPath, needsAccount } from "./limit";
 import { Margin, type Note } from "./margin";
 import { MomentNote } from "./moment-note";
 import { NoteEditor } from "./note-editor";
 import { Reflection } from "./reflection";
 import { type SelectionAction, SelectionBar } from "./selection-bar";
-import { TextSettings, useReadingPage } from "./text-settings";
+import { TextSettings, useReadingPage, WORDED, WORDED_CLASS } from "./text-settings";
 
 type Panel =
   | {
@@ -84,17 +90,22 @@ export function Reader({
   book,
   at,
   again,
+  first,
   onReady,
 }: {
   book: BookWithChapters;
   at: number | null;
   /** The reader starts a finished book from its first page. */
   again: boolean;
+  /** The welcome sent the reader here, so a small guide shows the first question. */
+  first: boolean;
   /** The first chapter, or the reason why it is not here, is on the page. */
   onReady: () => void;
 }) {
+  const { t, lang } = useWords(READER);
+  const { push } = useRouter();
   const [quiet, setQuiet] = useTab(`mitro:without-memory:${readerId()}:${book.id}`);
-  const { sessionId, saving, place, moveTo } = useReading(book, quiet);
+  const { sessionId, saving, place, moveTo, settle } = useReading(book, quiet);
   const [openedAt] = useState(book.current_seq);
   const [target, setTarget] = useState<Target>({
     seq: at ?? (again ? 1 : book.current_seq) ?? 1,
@@ -135,6 +146,12 @@ export function Reader({
   const wide = useMedia("(min-width: 70rem)");
   const tablet = useMedia("(min-width: 48rem)");
   const hasMargin = wide && !focus;
+  const worded = useMedia(WORDED);
+  const { guiding, end: endGuide } = useFirstVisit(first);
+  const [guided] = useState(guiding);
+  const [selecting, setSelecting] = useState(false);
+  // The text and its margin stand in the middle together. Alone, the text has the middle.
+  const [paired, setPaired] = useState(false);
   // The line of the book that the eye is on, and the scroll that the app itself made to keep it.
   const eye = useRef<{ seq: string; share: number; top: number } | null>(null);
   const own = useRef<number | null>(null);
@@ -262,7 +279,7 @@ export function Reader({
     line.top = window.scrollY - since;
   }, []);
   const visiting = kept !== null;
-  useLayoutEffect(keepLine, [keepLine, page.key, focus, visiting, stopAfter]);
+  useLayoutEffect(keepLine, [keepLine, page.key, focus, visiting, stopAfter, guiding]);
   useEffect(() => {
     if (!chapter || !text.current) return;
     const words = text.current;
@@ -349,6 +366,14 @@ export function Reader({
     goTo(citation.seq);
   };
 
+  const complain = (problem: unknown, what: string) =>
+    toast.error(what + messageOf(problem), {
+      ...(needsAccount(problem) && {
+        action: { label: t.account, onClick: () => push(accountPath(window.location.pathname)) },
+        duration: 12_000,
+      }),
+    });
+
   async function addHighlights(picked: PickedText): Promise<Highlight[]> {
     const created = picked.selections.map((s) => ({
       id: crypto.randomUUID(),
@@ -369,11 +394,21 @@ export function Reader({
       }
       return created;
     } catch (problem) {
-      toast.error(`The highlight is not saved. ${messageOf(problem)}`);
+      complain(problem, "The highlight is not saved. ");
       return [];
     } finally {
       void setHighlights();
     }
+  }
+
+  /** Opening a page is not reading. But who asks about it has read what is on the screen: without
+      this, the first question of a new reader gets "You have not read any text of this book". */
+  function countScreen() {
+    if (place.furthest_seq !== null || kept !== null) return;
+    const all = [...(text.current?.querySelectorAll<HTMLElement>("[data-passage]") ?? [])];
+    const seen = all.filter((one) => one.getBoundingClientRect().bottom <= window.innerHeight);
+    const last = seen.at(-1) ?? all[0];
+    if (last) moveTo(last.dataset.passage!, "read");
   }
 
   async function onSelection(action: SelectionAction, picked: PickedText) {
@@ -388,6 +423,7 @@ export function Reader({
       const preset = action === "ask" ? null : action;
       const last = passages.find((p) => p.id === picked.selections.at(-1)!.passage_id);
       const seq = last?.seq ?? 1;
+      countScreen();
       setPanel({ type: "ask", key: crypto.randomUUID(), anchor, seq, picked, preset });
     }
   }
@@ -401,6 +437,7 @@ export function Reader({
     }
     const at = here.current ?? passages[0];
     if (!at) return;
+    countScreen();
     setPanel({
       type: "ask",
       key: crypto.randomUUID(),
@@ -429,7 +466,7 @@ export function Reader({
       setPanel((now) => (now?.type === "note" && now.highlightId === highlight.id ? null : now));
       return true;
     } catch (problem) {
-      toast.error(`The note is not saved. ${messageOf(problem)}`);
+      complain(problem, "The note is not saved. ");
       return false;
     }
   }
@@ -445,10 +482,42 @@ export function Reader({
     await setHighlights();
   }
 
+  const sentence = useMemo(
+    () => (guided ? firstSentence(passages, target.seq) : null),
+    [guided, passages, target.seq],
+  );
+  const asking = panel !== null;
+  const guide = useMemo(
+    () =>
+      sentence && (
+        <FirstVisit
+          open={guiding && !focus && kept === null}
+          step={asking ? "answer" : selecting ? "explain" : "select"}
+          onTry={() => {
+            const place = passageOf(sentence.id);
+            const selection = document.getSelection();
+            if (!place || !selection) return;
+            selection.removeAllRanges();
+            selection.addRange(rangeOf(place, sentence.start, sentence.end));
+          }}
+          onEnd={endGuide}
+        />
+      ),
+    [sentence, guiding, focus, kept, asking, selecting, endGuide],
+  );
+
   const marks = useMemo(() => {
     const map = new Map<string, Mark[]>();
     const add = (id: string, mark: Mark) => map.set(id, [...(map.get(id) ?? []), mark]);
     highlights?.forEach((h) => add(h.passage_id, toMark(h)));
+    if (guiding && sentence)
+      add(sentence.id, {
+        id: "first-visit",
+        start: sentence.start,
+        end: sentence.end,
+        note: false,
+        pending: true,
+      });
     if (panel?.type === "ask") {
       panel.picked?.selections.forEach((s) =>
         add(s.passage_id, {
@@ -461,7 +530,7 @@ export function Reader({
       );
     }
     return map;
-  }, [highlights, panel]);
+  }, [highlights, panel, guiding, sentence]);
 
   const past = useMemo(() => {
     const map = new Map<string, PastQuestion[]>();
@@ -630,6 +699,11 @@ export function Reader({
     }
   }
 
+  // The notes of a new chapter come after its text. Until then the page stays where it stands.
+  const known = !!chapter && highlights !== undefined && questions !== undefined;
+  const beside = notes.length > 0 || (hasMargin && !known && paired);
+  if (known && beside !== paired) setPaired(beside);
+
   return (
     <div className="min-h-dvh [overflow-anchor:none]">
       <h1 className="sr-only">{book.title}</h1>
@@ -637,95 +711,113 @@ export function Reader({
         {moment && `${FRAMES[moment.relation]} Your earlier words are beside the passage.`}
       </p>
       <header
+        lang={lang}
         inert={focus}
         className={`bg-leaf sticky top-0 z-30 flex h-16 items-center gap-0.5 px-1.5 transition-[translate,opacity] duration-500 ease-out sm:gap-1 sm:px-4 lg:px-8 ${focus ? "-translate-y-full opacity-0" : ""}`}
       >
-        <Link
-          href="/library"
-          aria-label="Library"
-          title="Back to library"
-          className={buttonVariants({ variant: "ghost", className: "px-3 text-sm text-current" })}
-        >
-          <BackIcon />
-          <span className="hidden md:inline">Library</span>
-        </Link>
+        <Tooltip name={t.library} lang={lang} off={tablet}>
+          <Link
+            href="/library"
+            aria-label={t.library}
+            className={buttonVariants({ variant: "ghost", className: "px-3 text-sm text-current" })}
+          >
+            <BackIcon />
+            <span className="hidden md:inline">{t.library}</span>
+          </Link>
+        </Tooltip>
         <span aria-hidden className="bg-rule mx-2 hidden h-7 w-px md:block" />
         <button
           type="button"
           onClick={() => setContents("chapters")}
-          aria-label={`Chapters and search. ${book.title}, chapter ${ordinal} of ${book.chapter_count}, ${current.title}`}
+          aria-label={fill(t.chapters, {
+            book: book.title,
+            n: ordinal,
+            count: book.chapter_count,
+            title: current.title,
+          })}
           aria-haspopup="dialog"
           aria-expanded={contents === "chapters"}
-          title={`View chapters in ${book.title}`}
           className="hover:bg-wash mr-auto flex h-13 min-w-0 flex-col justify-center rounded-lg px-1.5 text-left transition-colors sm:px-3"
         >
           <span className="flex max-w-full items-center gap-1.5">
-            <span className="truncate text-sm leading-snug font-semibold sm:text-base">
+            <span lang="en" className="truncate text-sm leading-snug font-semibold sm:text-base">
               {current.title}
             </span>
             <DownIcon className="size-4" />
           </span>
           <span className="text-soft max-w-full truncate text-xs leading-relaxed sm:text-sm">
-            <span className="max-[23rem]:hidden">Chapter </span>
-            <span className="min-[23rem]:hidden">Ch. </span>
-            {ordinal} of {book.chapter_count}
+            <span className="max-[23rem]:hidden">
+              {fill(t.chapterOf, { n: ordinal, count: book.chapter_count })}
+            </span>
+            <span className="min-[23rem]:hidden">
+              {ordinal} / {book.chapter_count}
+            </span>
             <span className="hidden sm:inline">, {book.title}</span>
-            <span className="sm:hidden">, {inBook}% read</span>
+            <span className="sm:hidden">, {fill(t.read, { percent: inBook })}</span>
           </span>
         </button>
         <p
           role="status"
           className="text-brick bg-leaf absolute top-full left-2 rounded-b-lg px-3 text-sm not-empty:py-2"
         >
-          {saving === "failed" && "Place not saved"}
+          {saving === "failed" && t.notSaved}
         </p>
         <span className="text-soft shrink-0 px-3 text-sm tabular-nums max-sm:hidden">
-          <span className="hidden lg:inline">{inChapter}% of chapter, </span>
-          {inBook}% of book
+          {/* The words beside the icons need this room first. */}
+          <span className="hidden min-[80rem]:inline">
+            {fill(t.ofChapter, { percent: inChapter })},{" "}
+          </span>
+          {fill(t.ofBook, { percent: inBook })}
         </span>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="text-current"
-          aria-label="Search this book"
-          aria-haspopup="dialog"
-          aria-expanded={contents === "search"}
-          title="Search this book"
-          onClick={() => setContents("search")}
-        >
-          <SearchIcon />
-        </Button>
+        <Tooltip name={t.search} lang={lang}>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="text-current"
+            aria-label={t.search}
+            aria-haspopup="dialog"
+            aria-expanded={contents === "search"}
+            onClick={() => setContents("search")}
+          >
+            <SearchIcon />
+          </Button>
+        </Tooltip>
         <TextSettings />
-        <Button
-          ref={focusButton}
-          variant="ghost"
-          size="icon"
-          className="text-current"
-          aria-label="Only the book"
-          title="Focus mode"
-          onClick={() => {
-            setPanel(null);
-            setFocus(true);
-          }}
-        >
-          <FocusIcon />
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="text-current"
-          aria-label="Journal of this book"
-          onClick={() => setJournalOpen(true)}
-        >
-          <JournalIcon />
-        </Button>
+        <Tooltip name={t.focusLong} lang={lang} off={worded}>
+          <Button
+            ref={focusButton}
+            variant="ghost"
+            size="icon"
+            className={WORDED_CLASS}
+            aria-label={t.focusLong}
+            onClick={() => {
+              setPanel(null);
+              setFocus(true);
+            }}
+          >
+            <FocusIcon />
+            <span className="hidden min-[68.75rem]:inline">{t.focus}</span>
+          </Button>
+        </Tooltip>
+        <Tooltip name={t.journalLong} lang={lang} off={worded}>
+          <Button
+            variant="ghost"
+            size="icon"
+            className={WORDED_CLASS}
+            aria-label={t.journalLong}
+            onClick={() => setJournalOpen(true)}
+          >
+            <JournalIcon />
+            <span className="hidden min-[68.75rem]:inline">{t.journal}</span>
+          </Button>
+        </Tooltip>
         <Button className="ml-2 hidden px-4 text-sm sm:inline-flex" onClick={askHere}>
           <AskIcon />
-          Ask Mitro
+          {t.ask}
         </Button>
         <span
           role="progressbar"
-          aria-label="Chapter progress"
+          aria-label={t.chapterProgress}
           aria-valuenow={inChapter}
           className="bg-rule absolute inset-x-0 bottom-0 h-0.5"
         >
@@ -740,8 +832,8 @@ export function Reader({
             onClick={() => setJournalOpen(true)}
             className="bg-wash hover:bg-aqua text-small absolute inset-x-0 top-full flex min-h-9 items-center justify-center gap-2 px-4 transition-colors"
           >
-            <span className="font-medium">Without memory</span>
-            <span className="underline underline-offset-4">Change</span>
+            <span className="font-medium">{t.quiet}</span>
+            <span className="underline underline-offset-4">{t.change}</span>
           </button>
         )}
       </header>
@@ -750,8 +842,9 @@ export function Reader({
           autoFocus
           variant="outline"
           size="icon"
-          aria-label="Show the tools again"
-          title="Exit focus mode (Esc)"
+          lang={lang}
+          aria-label={t.showTools}
+          title={`${t.showTools} (Esc)`}
           className="bg-paper fixed top-[max(0.75rem,env(safe-area-inset-top))] right-3 z-30"
           onClick={() => setFocus(false)}
         >
@@ -763,12 +856,15 @@ export function Reader({
       <div
         style={page.style as CSSProperties}
         className={
-          hasMargin
+          wide
             ? "grid grid-cols-[minmax(0,var(--reading-width))_23rem] justify-center gap-16 px-8"
             : "mx-auto max-w-[calc(var(--reading-width)+3rem)] px-6"
         }
       >
-        <main className="min-h-[calc(100dvh-4rem)] min-w-0 pt-10 pb-36 md:pt-16">
+        {/* The text never gets another width here, so a panel can come and go without a new line. */}
+        <main
+          className={`relative min-h-[calc(100dvh-4rem)] min-w-0 pt-10 pb-36 transition-[translate] duration-500 ease-out md:pt-16 ${beside ? "" : "min-[70rem]:translate-x-[13.5rem]"}`}
+        >
           {kept !== null && (
             <div
               role="status"
@@ -802,6 +898,8 @@ export function Reader({
                   asked={asked}
                   openedAt={focus ? null : openedAt}
                   stopAfter={stopAfter}
+                  guide={guide}
+                  guideAt={sentence?.id ?? null}
                   noticedAt={moment?.passage_id ?? null}
                   noticed={moment ? FRAMES[moment.relation] : ""}
                   onNoticed={openMoment}
@@ -821,10 +919,11 @@ export function Reader({
                   {nextChapter ? (
                     <Button
                       size="lg"
+                      lang={lang}
                       className="h-auto min-h-13 max-w-full py-3 text-left whitespace-normal"
                       onClick={() => openChapter(nextChapter, "read")}
                     >
-                      Next: {nextChapter.title}
+                      {fill(t.next, { title: nextChapter.title })}
                     </Button>
                   ) : (
                     <EndOfBook
@@ -842,22 +941,23 @@ export function Reader({
           ) : (
             <Loading label="Opening the chapter" form="page" />
           )}
-        </main>
-        {hasMargin &&
-          (notes.length ? (
-            <Margin notes={notes} active={panel?.key ?? null} text={text} />
-          ) : (
-            chapter && (
-              <aside className="border-rule sticky top-32 mt-16 max-w-72 self-start border-l pl-6">
+          {hasMargin && chapter && !beside && !guiding && (
+            // Only where the empty side of the window is wide enough for it.
+            <aside className="@container absolute top-16 bottom-0 left-full ml-16 w-[calc(50vw-50%-7rem)]">
+              <div
+                lang={lang}
+                // The tools for selected words stand here too.
+                className={`border-rule sticky top-32 hidden max-w-72 border-l pl-6 @min-[12rem]:block ${selecting ? "invisible" : ""}`}
+              >
                 <p className="text-voice flex items-center gap-2 text-sm font-medium">
-                  <HighlightIcon className="size-4" /> Reading tools
+                  <HighlightIcon className="size-4" /> {t.helpTitle}
                 </p>
-                <p className="text-soft mt-2 text-sm leading-relaxed text-pretty">
-                  Select text to highlight, take notes, translate or ask for an explanation.
-                </p>
-              </aside>
-            )
-          ))}
+                <p className="text-soft mt-2 text-sm leading-relaxed text-pretty">{t.help}</p>
+              </div>
+            </aside>
+          )}
+        </main>
+        {notes.length > 0 && <Margin notes={notes} active={panel?.key ?? null} text={text} />}
       </div>
 
       {panel?.type === "ask" &&
@@ -866,6 +966,7 @@ export function Reader({
             key={panel.key}
             bookId={book.id}
             sessionId={sessionId}
+            settle={settle}
             picked={panel.picked}
             preset={panel.preset}
             reach={{
@@ -879,7 +980,9 @@ export function Reader({
             }}
             onAnswer={(answer) => {
               setOpen({ panel: panel.key, answer });
-              if (answer) void refreshQuestions();
+              if (!answer) return;
+              void refreshQuestions();
+              endGuide();
             }}
             onCitation={goToCitation}
             onClose={() => setPanel(null)}
@@ -887,7 +990,13 @@ export function Reader({
           desk,
         )}
 
-      <SelectionBar root={text} passages={passages} onAction={onSelection} />
+      <SelectionBar
+        root={text}
+        passages={passages}
+        next={guiding ? "explain" : null}
+        onAction={onSelection}
+        onSelected={setSelecting}
+      />
       <Contents
         book={book}
         current={ordinal}
@@ -941,7 +1050,10 @@ function Desk({ element }: { element: HTMLElement }) {
   const place = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     place.current!.append(element);
-    element.querySelector("textarea")?.focus({ preventScroll: true });
+    // A finger would get a keyboard over the panel. The voice is the first way to ask there.
+    const touch = window.matchMedia("(pointer: coarse)").matches;
+    const speak = touch && element.querySelector<HTMLElement>("[data-speak]");
+    (speak || element.querySelector("textarea"))?.focus({ preventScroll: true });
   }, [element]);
   return <div ref={place} />;
 }
@@ -951,6 +1063,7 @@ function Desk({ element }: { element: HTMLElement }) {
  * it, and it goes down while the reader reads on.
  */
 function AskBar({ hidden, onClick }: { hidden: boolean; onClick: () => void }) {
+  const { t, lang } = useWords(READER);
   const [away, setAway] = useState(false);
   useEffect(() => {
     let from = window.scrollY;
@@ -967,15 +1080,14 @@ function AskBar({ hidden, onClick }: { hidden: boolean; onClick: () => void }) {
   }, []);
   return (
     <div
+      lang={lang}
       inert={hidden}
       className={`bg-leaf border-rule fixed inset-x-0 bottom-0 z-20 flex items-center justify-between gap-3 border-t px-4 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] transition-[translate] duration-500 ease-out has-focus-visible:translate-y-0 sm:hidden ${hidden || away ? "translate-y-full" : ""}`}
     >
-      <p className="text-soft text-xs leading-snug text-pretty">
-        Select text to highlight, explain or translate.
-      </p>
+      <p className="text-soft text-xs leading-snug text-pretty">{t.helpShort}</p>
       <Button className="px-4 text-sm" onClick={onClick}>
         <AskIcon />
-        Ask Mitro
+        {t.ask}
       </Button>
     </div>
   );
@@ -995,11 +1107,19 @@ function lineAtEye(root: HTMLElement | null) {
 }
 
 function EndOfBook({ done, onDone }: { done: boolean; onDone: () => void }) {
+  const { t, lang } = useWords(READER);
   return done ? (
-    <p className="display text-page rise">You have read the whole book.</p>
+    <p lang={lang} className="display text-page rise">
+      {t.readWhole}
+    </p>
   ) : (
-    <Button size="lg" onClick={onDone}>
-      I have finished this book
+    <Button
+      size="lg"
+      lang={lang}
+      className="h-auto min-h-13 max-w-full py-3 whitespace-normal"
+      onClick={onDone}
+    >
+      {t.finished}
     </Button>
   );
 }

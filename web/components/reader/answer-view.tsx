@@ -5,6 +5,8 @@ import { VoicePlayer } from "@/components/voice/player";
 import { getAudio } from "@/lib/api";
 import { inMarks } from "@/lib/today";
 import type { AnswerKind, AnswerStatus, Citation, Language, UsedMemory } from "@/lib/types";
+import { useWords } from "@/lib/words";
+import { READER } from "@/lib/words/reader";
 
 import { FromMemory } from "./from-memory";
 
@@ -31,6 +33,7 @@ export function AnswerView({
   /** The reader changed a memory behind the answer. */
   onChanged?: () => void;
 }) {
+  const { t, lang } = useWords(READER);
   return (
     <div>
       <p lang={shown.language} className="font-book text-voice rise text-lead whitespace-pre-line">
@@ -38,8 +41,8 @@ export function AnswerView({
       </p>
       {shown.citations.length > 0 && (
         <div className="mt-4">
-          <h3 className="text-soft text-sm font-medium">
-            {shown.kind === "translation" ? "The original words" : "From the book"}
+          <h3 lang={lang} className="text-soft text-sm font-medium">
+            {shown.kind === "translation" ? t.original : t.fromBook}
           </h3>
           <ul className="mt-2 space-y-2">
             {shown.citations.map((citation) => (
@@ -48,7 +51,7 @@ export function AnswerView({
                   type="button"
                   lang="en"
                   onClick={() => onCitation(citation)}
-                  title="Go to this passage"
+                  title={t.goToPassage}
                   className="font-book bg-wash hover:bg-mark flex min-h-11 w-full items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left transition-colors"
                 >
                   {inMarks(citation.quote)}
@@ -62,8 +65,9 @@ export function AnswerView({
       <FromMemory memories={shown.memories} language={shown.language} onChanged={onChanged} />
       <VoicePlayer
         load={() => getAudio(`/explanations/${shown.id}/audio`)}
-        name="Listen"
-        place="Place in the answer"
+        name={t.listen}
+        place={t.placeInAnswer}
+        language={lang}
         autoPlay={autoPlay}
         className="mt-6"
       />

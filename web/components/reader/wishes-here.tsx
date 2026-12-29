@@ -11,6 +11,8 @@ import { restoreMemory, stopMemory, tellMitro } from "@/lib/memory-actions";
 import type { Book, Memory, Scope, SessionWish } from "@/lib/types";
 import { useMemories } from "@/lib/use-memories";
 
+import { Disclosure } from "./disclosure";
+
 /** The wishes that shape the answers in the open book. The narrowest ones come first. */
 export function WishesHere({ book, sessionId }: { book: Book; sessionId: string | null }) {
   const now = useSWR<SessionWish[]>(sessionId && `/sessions/${sessionId}/wishes`);
@@ -48,8 +50,7 @@ export function WishesHere({ book, sessionId }: { book: Book; sessionId: string 
     void change(() => send("DELETE", `/events/${event_id}`), "This has ended");
 
   return (
-    <details className="px-6 pb-6">
-      <summary className="link tap w-fit cursor-pointer">How you like your answers</summary>
+    <Disclosure label="How you like your answers" className="px-6 pb-6">
       {(now.data?.length || here.length > 0) && (
         <ul className="mt-4 space-y-4">
           {now.data?.map((wish) => (
@@ -73,7 +74,7 @@ export function WishesHere({ book, sessionId }: { book: Book; sessionId: string 
         </ul>
       )}
       <Tell scopes={["session", "book", "all"]} thisBook onTell={tell} />
-    </details>
+    </Disclosure>
   );
 }
 

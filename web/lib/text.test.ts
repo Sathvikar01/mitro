@@ -1,7 +1,18 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
 
-import { type Mark, apostrophes, pickedText, segments, sharing, trimmed, wordsAt } from "./text";
+import {
+  type Mark,
+  apostrophes,
+  firstSentence,
+  pickedText,
+  rangeOf,
+  segments,
+  sharing,
+  trimmed,
+  wholeWords,
+  wordsAt,
+} from "./text";
 import type { Passage } from "./types";
 
 const mark = (id: string, start: number, end: number) => ({ id, start, end, note: false });
@@ -57,6 +68,84 @@ describe("sharing", () => {
 it("trims blanks from both ends", () => {
   expect(trimmed("  tea ", 0, 6)).toEqual([2, 5]);
   expect(trimmed("   ", 0, 3)).toBeNull();
+});
+
+describe.each([
+  ["the word splitter of the browser", undefined],
+  ["the letters alone, for an old browser", null],
+])("wholeWords with %s", (_, words) => {
+  const snap = (content: string, part: string, from = 0) => {
+    const start = content.indexOf(part, from);
+    return content.slice(...wholeWords(content, start, start + part.length, words));
+  };
+
+  it("completes a word that the selection cuts", () => {
+    expect(snap("a pair of white kid gloves in one hand", "id gl")).toBe("kid gloves");
+    expect(snap("a pair of white kid gloves", "l")).toBe("gloves");
+  });
+  it("keeps exact words, and the punctuation that the reader took or left", () => {
+    expect(snap("“Oh dear! I shall be late!” said he", "Oh dear")).toBe("Oh dear");
+    expect(snap("“Oh dear! I shall be late!” said he", "“Oh dear!")).toBe("“Oh dear!");
+    expect(snap("“Oh dear! I shall be late!” said he", "!")).toBe("!");
+    expect(snap("all dark--overhead was", "over")).toBe("overhead");
+  });
+  it("keeps the parts of a word together", () => {
+    expect(snap("Alice’s sister", "Ali")).toBe("Alice’s");
+    expect(snap("she didn't go", "did")).toBe("didn't");
+    expect(snap("down the rabbit-hole they went", "ho")).toBe("rabbit-hole");
+    expect(snap("a will-o'-the-wisp there", "-the")).toMatch(/-the-wisp$/);
+    expect(snap("a tick-tack-toe game", "-tack")).toBe("tick-tack-toe");
+  });
+  it("knows the letters of India", () => {
+    expect(snap("ಆಲಿಸ್ ತನ್ನ ಅಕ್ಕನ ಪಕ್ಕದಲ್ಲಿ ಕುಳಿತಿದ್ದಳು", "ಕ್ಕದ")).toBe("ಪಕ್ಕದಲ್ಲಿ");
+    expect(snap("वह किताब पढ़ रही थी।", "ता")).toBe("किताब");
+    expect(snap("वह किताब पढ़ रही थी।", "थ")).toBe("थी");
+  });
+});
+
+it("leaves the lines of old italics out of the word", () => {
+  expect("nothing so _very_ odd".slice(...wholeWords("nothing so _very_ odd", 13, 14))).toBe(
+    "very",
+  );
+});
+
+describe("firstSentence", () => {
+  const text = (content: string, kind: Passage["kind"] = "text", seq = 1): Passage => ({
+    id: `p${seq}`,
+    seq,
+    stable_key: `p${seq}`,
+    kind,
+    content,
+    source_location: {},
+  });
+  const words = (passages: Passage[], from = 1) => {
+    const found = firstSentence(passages, from);
+    return found && passages.find((p) => p.id === found.id)!.content.slice(found.start, found.end);
+  };
+
+  it("takes the first full sentence after the heading", () => {
+    const line = "It is a truth universally acknowledged, that he is in want of a wife.";
+    expect(words([text("CHAPTER I", "heading"), text(`${line} However little.`, "text", 2)])).toBe(
+      line,
+    );
+  });
+  it("adds to a very short one", () => {
+    expect(
+      words([text("Call me Ishmael. Some years ago I had little money in my purse. So.")]),
+    ).toBe("Call me Ishmael. Some years ago I had little money in my purse.");
+  });
+  it("stops at a pause in a very long one", () => {
+    const thought = "Alice was beginning to get very tired of having nothing to do";
+    expect(
+      words([text(`${thought}: once or twice she had peeped ${"and looked ".repeat(20)}`)]),
+    ).toBe(thought);
+  });
+  it("starts at the place of the reader, and can find nothing", () => {
+    const one = text("This is the first one, and it is long enough.");
+    const two = text("This is the second one, and it is long enough.", "text", 2);
+    expect(words([one, two], 2)).toBe(two.content);
+    expect(words([one, two], 3)).toBeNull();
+  });
 });
 
 describe("wordsAt", () => {
@@ -133,6 +222,31 @@ describe("pickedText", () => {
         { passage_id: "b", start_offset: 0, end_offset: 6 },
       ],
     });
+  });
+
+  it("sends full words when the selection cuts them, also over two passages", () => {
+    const root = page(
+      `<p data-passage="a">White <mark>glo</mark>ves.</p><p data-passage="b">ಪುಸ್ತಕ ಓದಿ</p>`,
+    );
+    const [a, b] = root.children;
+    const picked = pickedText(range([a.lastChild!, 1], [b.firstChild!, 2]), root, [
+      passage("a", "White gloves."),
+      passage("b", "ಪುಸ್ತಕ ಓದಿ"),
+    ]);
+    expect(picked).toEqual({
+      quote: "gloves.\nಪುಸ್ತಕ",
+      selections: [
+        { passage_id: "a", start_offset: 6, end_offset: 13 },
+        { passage_id: "b", start_offset: 0, end_offset: "ಪುಸ್ತಕ".length },
+      ],
+    });
+  });
+
+  it("finds the place of letters again, across marks", () => {
+    const root = page(`<p data-passage="a">White <mark>glo</mark>ves.</p>`);
+    const found = rangeOf(root.querySelector("p")!, 6, 12);
+    expect(found.toString()).toBe("gloves");
+    expect(pickedText(found, root, [passage("a", "White gloves.")])!.quote).toBe("gloves");
   });
 
   it("refuses a selection that is larger than the server accepts", () => {

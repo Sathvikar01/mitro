@@ -1,14 +1,21 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 
 import { LoadingIcon, PauseIcon, PlayIcon } from "@/components/icons";
-import { ApiError } from "@/lib/api";
+import { needsAccount } from "@/components/reader/limit";
+import { ApiError, messageOf } from "@/lib/api";
 import { briefingWords, problemIn } from "@/lib/briefing-words";
 import { clock } from "@/lib/today";
 import type { Language } from "@/lib/types";
 
 import { BARS, Waterline } from "./waterline";
+
+// The first page of the site has this player too. It must not load the words of the reader.
+const AccountLink = dynamic(() =>
+  import("@/components/reader/account-link").then((file) => file.AccountLink),
+);
 
 /** The loudness of the sound, in as many parts as the line has bars. */
 async function peaksOf(audio: Blob): Promise<number[] | null> {
@@ -36,6 +43,7 @@ export function VoicePlayer({
   length: known = null,
   autoPlay = false,
   language = "en",
+  onListen,
   onGone,
   className = "",
 }: {
@@ -49,6 +57,8 @@ export function VoicePlayer({
   autoPlay?: boolean;
   /** The language of the words around the sound, not of the sound. */
   language?: Language;
+  /** The reader asks to hear it, before the sound comes. */
+  onListen?: () => void;
   /** The server does not have this sound now. */
   onGone?: () => void;
   className?: string;
@@ -59,6 +69,7 @@ export function VoicePlayer({
   const [length, setLength] = useState(known);
   const [peaks, setPeaks] = useState<number[] | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  const [limited, setLimited] = useState(false);
   const player = useRef<HTMLAudioElement | null>(null);
   const here = useRef(true);
 
@@ -82,7 +93,10 @@ export function VoicePlayer({
         if (!here.current) return;
         setState("idle");
         if (onGone && error instanceof ApiError && error.status === 404) onGone();
-        else setProblem(problemIn(language, error));
+        else {
+          setLimited(needsAccount(error));
+          setProblem(needsAccount(error) ? messageOf(error) : problemIn(language, error));
+        }
         return;
       }
     }
@@ -119,7 +133,10 @@ export function VoicePlayer({
           aria-disabled={state === "loading"}
           onClick={() => {
             if (state === "playing") player.current?.pause();
-            else if (state === "idle") void play();
+            else if (state === "idle") {
+              onListen?.();
+              void play();
+            }
           }}
           className="bg-aqua text-on-aqua hover:bg-teal hover:text-on-teal wet:bg-leaf wet:text-ink wet:hover:bg-teal wet:hover:text-on-teal grid size-13 shrink-0 place-items-center rounded-full transition-[background-color,color,transform] duration-200 ease-out active:scale-90"
         >
@@ -175,9 +192,12 @@ export function VoicePlayer({
         </div>
       </div>
       {problem && (
-        <p role="alert" className="text-brick wet:text-current mt-3">
-          {problem} {words.readInstead}
-        </p>
+        <div role="alert" className="text-brick wet:text-current mt-3">
+          <p>
+            {problem} {!limited && words.readInstead}
+          </p>
+          {limited && <AccountLink className="mt-3" />}
+        </div>
       )}
     </div>
   );

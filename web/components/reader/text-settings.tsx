@@ -7,7 +7,15 @@ import { ThemeChoice } from "@/components/theme-choice";
 import { Button } from "@/components/ui/button";
 import { SegmentedChoice } from "@/components/ui/segmented-choice";
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
+import { Tooltip } from "@/components/ui/tooltip";
 import { useMedia, useStored } from "@/lib/stored";
+import { fill, useWords } from "@/lib/words";
+import { READER } from "@/lib/words/reader";
+
+/** From here on, the bar above the book has room for words beside its icons. */
+export const WORDED = "(min-width: 68.75rem)";
+/** The look of a control in that bar: an icon, and on a wide screen also its name. */
+export const WORDED_CLASS = "text-current min-[68.75rem]:w-auto min-[68.75rem]:px-3 text-sm";
 
 const SIZES = [1.0625, 1.1875, 1.3125, 1.5, 1.75, 2.125];
 const SPACES = [1.45, 1.65, 1.9];
@@ -50,43 +58,49 @@ export function useReadingPage() {
 
 export function TextSettings() {
   const page = useReadingPage();
-  const row = useMedia("(min-width: 26rem)");
+  const { t, lang } = useWords(READER);
+  // The names in the other scripts are longer. They stand above the choices.
+  const row = useMedia("(min-width: 26rem)") && lang === "en";
+  const worded = useMedia(WORDED);
   return (
     <Popover>
-      <PopoverTrigger
-        render={
-          <Button
-            variant="ghost"
-            size="icon"
-            className="text-current"
-            aria-label="Text and page colour"
-            title="Text and page colour"
-          />
-        }
-      >
-        <TypeIcon className="size-6" />
-      </PopoverTrigger>
-      <PopoverContent className="space-y-3 max-sm:w-full sm:w-[26rem]">
-        <PopoverTitle className="font-book text-2xl">Reading settings</PopoverTitle>
+      <Tooltip name={t.textLong} lang={lang} off={worded}>
+        <PopoverTrigger
+          render={
+            <Button
+              variant="ghost"
+              size="icon"
+              lang={lang}
+              className={WORDED_CLASS}
+              aria-label={t.textLong}
+            />
+          }
+        >
+          <TypeIcon className="size-6" />
+          <span className="hidden min-[68.75rem]:inline">{t.text}</span>
+        </PopoverTrigger>
+      </Tooltip>
+      <PopoverContent lang={lang} className="space-y-3 max-sm:w-full sm:w-[26rem]">
+        <PopoverTitle className="font-book text-2xl">{t.settings}</PopoverTitle>
         <div className="flex items-center justify-between">
-          <span id="size-label">Text size</span>
+          <span id="size-label">{t.size}</span>
           <span role="group" aria-labelledby="size-label" className="flex items-center gap-2">
             <Button
               variant="outline"
               size="icon"
-              aria-label="Smaller text"
+              aria-label={t.smaller}
               disabled={page.size === 0}
               onClick={() => page.setSize(page.size - 1)}
             >
               <MinusIcon />
             </Button>
             <output className="text-soft min-w-12 text-center text-sm tabular-nums">
-              {page.size + 1} of {SIZES.length}
+              {fill(t.sizeOf, { n: page.size + 1, count: SIZES.length })}
             </output>
             <Button
               variant="outline"
               size="icon"
-              aria-label="Larger text"
+              aria-label={t.larger}
               disabled={page.size === SIZES.length - 1}
               onClick={() => page.setSize(page.size + 1)}
             >
@@ -97,29 +111,29 @@ export function TextSettings() {
         <SegmentedChoice
           row={row}
           name="face"
-          legend="Typeface"
+          legend={t.face}
           value={page.face}
           onChoose={page.setFace}
           options={[
-            { id: 0, label: <span className="font-book">Serif</span> },
-            { id: 1, label: "Sans" },
+            { id: 0, label: <span className="font-book">{t.serif}</span> },
+            { id: 1, label: t.sans },
           ]}
         />
         <SegmentedChoice
           row={row}
           name="space"
-          legend="Line spacing"
+          legend={t.spacing}
           value={page.space}
           onChoose={page.setSpace}
-          options={["Close", "Normal", "Open"].map((label, id) => ({ id, label }))}
+          options={[t.tight, t.normal, t.open].map((label, id) => ({ id, label }))}
         />
         <SegmentedChoice
           row={row}
           name="width"
-          legend="Line length"
+          legend={t.width}
           value={page.width}
           onChoose={page.setWidth}
-          options={["Short", "Normal", "Long"].map((label, id) => ({ id, label }))}
+          options={[t.short, t.normal, t.long].map((label, id) => ({ id, label }))}
         />
         <ThemeChoice row={row} />
       </PopoverContent>

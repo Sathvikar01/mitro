@@ -1,7 +1,7 @@
 // Every journey of the reader in a real browser, against the mocked provider of e2e/mock. It makes
 // no paid call. Each group signs in as its own reader, so four groups run side by side.
 //
-//   node e2e/journeys.mjs [site] [only: a part of a group name] [folder for pictures of failures]
+//   node e2e/journeys.mjs [site] [only: parts of group names, with commas] [folder for pictures of failures]
 import { mkdir, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -45,7 +45,8 @@ const forget = (problems, status, where) => {
 const forgetOffline = (problems) =>
   problems.splice(0, problems.length, ...problems.filter((line) => !line.includes("ERR_FAILED")));
 
-const group = (name, options, run) => name.includes(only) && (() => walk(name, options, run));
+const chosen = (name) => only.split(",").some((part) => name.includes(part));
+const group = (name, options, run) => chosen(name) && (() => walk(name, options, run));
 async function walk(name, options, run) {
   const context = await browser.newContext({ baseURL: site, ...options });
   const page = await context.newPage();
@@ -88,6 +89,35 @@ async function signIn(page, who, next = "") {
   await page.getByRole("main").getByRole("button", { name: "Sign in" }).click();
   await page.waitForURL(`**${next || "/today"}`);
 }
+/** Each thing on a page has one button for all that can be done with it. */
+const menuOf = (scope, name) =>
+  typeof name === "string"
+    ? scope.getByRole("button", { name: `More actions: ${name}`, exact: true })
+    : scope.getByRole("button", { name: new RegExp(`^More actions: .*${name?.source ?? ""}`) });
+const items = (page) => page.getByRole("menuitem");
+/** Opens the menu of a thing and takes one action in it. */
+async function act(scope, name, action) {
+  const page = scope.page?.() ?? scope;
+  await menuOf(scope, name).click();
+  await page.getByRole("menuitem", { name: action, exact: true }).click();
+  await items(page).first().waitFor({ state: "detached" });
+}
+/** The actions that a thing has now. */
+async function actionsOf(scope, name) {
+  const page = scope.page?.() ?? scope;
+  await menuOf(scope, name).click();
+  await items(page).first().waitFor();
+  const names = await items(page).allInnerTexts();
+  await page.keyboard.press("Escape");
+  await items(page).first().waitFor({ state: "detached" });
+  return names;
+}
+/** The dialog that asks before something goes away for ever. */
+const confirm = (page, action = "Delete") =>
+  page.getByRole("dialog").getByRole("button", { name: action, exact: true }).click();
+/** The wishes about the answers stand in their own part of the journal. */
+const WISHES = "/memory?show=answers";
+
 /** Select words inside one passage, the way a mouse does. */
 async function select(page, words) {
   await page.evaluate((text) => {
@@ -107,12 +137,13 @@ async function select(page, words) {
     }
     throw new Error(`Not on the page: ${text}`);
   }, words);
-  await page.getByRole("toolbar", { name: "Selected text" }).waitFor();
+  await toolsOf(page).waitFor();
 }
-const pick = (page, name) =>
-  page.getByRole("toolbar", { name: "Selected text" }).getByRole("button", { name }).click();
+// The words around the book are in the language of the reader. Two of them are tested here.
+const toolsOf = (page) => page.getByRole("toolbar", { name: /^(Selected text|ಆಯ್ಕೆ ಮಾಡಿದ ಪದಗಳು)$/ });
+const pick = (page, name) => toolsOf(page).getByRole("button", { name }).click();
 const focused = (page) => page.evaluate(() => document.activeElement?.textContent.trim());
-const panelOf = (page) => page.getByRole("region", { name: "Ask Mitro" });
+const panelOf = (page) => page.getByRole("region", { name: /^(Ask Mitro|Mitro ಅನ್ನು ಕೇಳಿ)$/ });
 const button = (page, name) => page.getByRole("button", { name, exact: true });
 const saved = (page) =>
   page.waitForResponse((r) => r.url().includes("/progress") && r.request().method() === "PUT");
@@ -155,7 +186,7 @@ const wish = (value) => ({
 });
 
 const groups = [
-  group("visitor", WIDE, async ({ page, context, step }) => {
+  group("visitor", WIDE, async ({ page, context, step, problems }) => {
     await step("the first view shows a real answer, and it can be heard", async () => {
       await page.goto("/");
       await page.getByRole("heading", { name: /Read in English/ }).waitFor();
@@ -209,9 +240,14 @@ const groups = [
       await whole();
       await page.setViewportSize(WIDE.viewport);
     });
-    await step("a new visitor starts with an account", async () => {
+    await step("where guests are not possible, a new visitor starts with an account", async () => {
+      await page.route("**/auth/v1/signup*", (route) =>
+        route.fulfill({ status: 422, json: { code: "anonymous_provider_disabled" } }),
+      );
       await page.getByRole("link", { name: "Start reading" }).first().click();
       await page.getByRole("heading", { name: "Create account" }).waitFor();
+      await page.unroute("**/auth/v1/signup*");
+      forget(problems, 422, "/auth/v1/signup");
     });
     await step("a signed-out reader is sent to sign in, and back", async () => {
       await page.goto("/library");
@@ -232,7 +268,7 @@ const groups = [
   }),
   group("early click", PHONE, async ({ page, step }) => {
     for (const [name, press] of [
-      ["Try demo", () => button(page, "Try demo").click()],
+      ["Try the sample", () => button(page, "Try the sample").click()],
       [
         "Sign in",
         async () => {
@@ -243,40 +279,210 @@ const groups = [
       ],
     ]) {
       await step(`${name} works when the scripts come later`, async () => {
-        await page.goto("/");
+        await page.goto("/icon.svg"); // It has no scripts, so nothing asks without a session.
         await page.evaluate(() => localStorage.clear());
         const late = async (route) => {
           await new Promise((done) => setTimeout(done, 1500));
           await route.continue();
         };
         await page.route(/\.js(\?|$)/, late);
+        const sample = page.waitForRequest("**/api/v1/sample").catch(() => null);
+        await page.route("**/api/v1/sample", late);
         await page.goto("/sign-in", { waitUntil: "commit" });
         await press();
+        if (name === "Try the sample") {
+          await sample; // The visitor is a guest now, and the copy is not ready.
+          await page.waitForTimeout(500);
+          expect(await button(page, "Try the sample").isVisible(), "the button left too early");
+        }
         await page.waitForURL("**/today");
         await page.unrouteAll({ behavior: "ignoreErrors" });
       });
     }
   }),
-  group("demo access", PHONE, async ({ page, step }) => {
-    await step("the demo is also on the page for a new account", async () => {
+  group("sample access", PHONE, async ({ page, step }) => {
+    await step("the sample is on the first page and on the page for a new account", async () => {
       await page.goto("/");
       expect((await page.getByText("Try an example").count()) === 0, "the example link is back");
-      await page.getByRole("link", { name: "Start reading" }).click();
-      await button(page, "Try demo").waitFor();
+      await button(page, "Try the sample").first().waitFor();
+      await page.goto("/sign-in?new=1");
+      await button(page, "Try the sample").waitFor();
     });
-    await step("judges can enter the sample library without typing credentials", async () => {
+    await step("a visitor enters the sample library without typing credentials", async () => {
       await page.goto("/sign-in");
-      const demo = page.getByRole("region", { name: "Demo account" });
-      await demo.getByText("reader@example.test").waitFor();
-      await demo.getByText("long-enough").waitFor();
-      await demo.getByRole("button", { name: "Try demo" }).click();
+      await button(page, "Try the sample").click();
       await page.waitForURL("**/today");
       await page.getByRole("link", { name: "Continue reading" }).waitFor();
       await page.goto("/library");
-      await button(page, "Not started").click();
-      await page.getByRole("link", { name: /Start: The Last Ferry/ }).waitFor();
+      await button(page, "Reading").click();
+      await page.getByRole("link", { name: /^Continue: Alice/ }).waitFor();
+      await button(page, "Finished").click();
+      await page.getByRole("link", { name: /^Read again .*: The Lamp of Hampi/ }).waitFor();
     });
   }),
+  ...[
+    [
+      "wide",
+      WIDE,
+      {
+        own: "ಕನ್ನಡ",
+        id: "kn",
+        go: "ಮುಂದುವರಿಸಿ",
+        book: "ನಿಮ್ಮ ಮೊದಲ ಪುಸ್ತಕವನ್ನು ಆರಿಸಿ",
+        select: "ಪಠ್ಯದಲ್ಲಿ ಯಾವುದಾದರೂ ಪದಗಳನ್ನು ಆಯ್ಕೆ ಮಾಡಿ",
+        sentence: "ಈ ವಾಕ್ಯದಲ್ಲಿ ಪ್ರಯತ್ನಿಸಿ",
+        now: "ಈಗ “ವಿವರಿಸಿ” ಒತ್ತಿ",
+        explain: "ವಿವರಿಸಿ",
+        proof: "ಉತ್ತರದ ಜೊತೆ ಪುಸ್ತಕದ ಆಧಾರವೂ ಬರುತ್ತದೆ",
+        from: "ಪುಸ್ತಕದಿಂದ",
+        ai: "ಇದನ್ನು AI ಬರೆದಿದೆ. ತಪ್ಪು ಇರಬಹುದು.",
+        account: "ಉಚಿತ ಖಾತೆ ತೆರೆಯಿರಿ",
+        close: "ಮುಚ್ಚಿ",
+      },
+    ],
+    [
+      "phone",
+      PHONE,
+      {
+        own: "English",
+        id: "en",
+        go: "Continue",
+        book: "Pick your first book",
+        select: "Select any words in the text",
+        sentence: "Try it on this sentence",
+        now: "Now tap Explain",
+        explain: "Explain",
+        proof: "The answer comes with its proof from the book",
+        from: "From the book",
+        ai: "Written by AI. It can be wrong.",
+        account: "Create a free account",
+        close: "Close",
+      },
+    ],
+  ].map(([screen, use, words]) =>
+    group(`guest ${screen}`, use, async ({ page, step }) => {
+      const panel = panelOf(page);
+      // The guide holds all its steps, and shows one.
+      const says = (text) => page.locator("span:visible", { hasText: text }).first().waitFor();
+      const user = () =>
+        page.evaluate(() => JSON.parse(localStorage.getItem("sb-127-auth-token")).user);
+      await step("starts from the first page, and chooses a language", async () => {
+        await page.goto("/");
+        const signUp = page.waitForRequest((r) => r.url().includes("/auth/v1/signup"));
+        await page.getByRole("link", { name: "Start reading" }).first().click();
+        expect(!(await signUp).postDataJSON().email, "the guest gave an email");
+        await page.waitForURL("**/today");
+        await page.getByRole("heading", { name: "Which language do you think in?" }).waitFor();
+        await page.getByText("Step 1 of 3").waitFor();
+        await page.getByRole("main").getByText(words.own, { exact: true }).click();
+        expect(await page.locator(`input[value=${words.id}]`).isChecked(), "no language is chosen");
+        await fits(page, "the languages");
+        await button(page, words.go).click();
+      });
+      await step("chooses a book, and it opens with a guide", async () => {
+        const title = page.getByRole("heading", { name: words.book });
+        await title.and(page.locator(":focus")).waitFor();
+        await fits(page, "the books");
+        await page.getByRole("link", { name: /Alice/ }).click();
+        await opened(page);
+        await says(words.select);
+        await fits(page, "the guide");
+      });
+      await step("asks the guided question, and the answer has its proof", async () => {
+        await button(page, words.sentence).click();
+        await toolsOf(page).waitFor();
+        await says(words.now);
+        const sent = page.waitForRequest(
+          (r) => r.method() === "POST" && /questions$/.test(r.url()),
+        );
+        await pick(page, words.explain);
+        const { answer_language, selections } = (await sent).postDataJSON();
+        expect(answer_language === words.id, `the answer is in ${answer_language}`);
+        expect(selections.length === 1, "the question has no words of the book");
+        await says(words.proof); // The guide says it while Mitro reads.
+        await panel.getByRole("heading", { name: words.from }).waitFor();
+        await panel.getByRole("listitem").getByRole("button").first().waitFor();
+        await panel.getByText(words.ai).waitFor();
+        await fits(page, "the first answer");
+      });
+      await step("is still a guest, and the guide does not come back", async () => {
+        expect((await user()).is_anonymous === true, "the guest has an account");
+        await panel.getByRole("link", { name: words.account }).waitFor();
+        await button(panel, words.close).click();
+        // The first answer ends the guide.
+        await page.waitForFunction((words) => {
+          const guide = [...document.querySelectorAll("[inert]")].find((part) =>
+            part.textContent.includes(words),
+          );
+          return !guide || guide.getBoundingClientRect().height === 0;
+        }, words.sentence);
+        await page.waitForURL((url) => !url.searchParams.has("first"));
+        await page.goto(`${ALICE}?first=1`);
+        await opened(page);
+        await page.waitForURL((url) => !url.searchParams.has("first"));
+        expect((await button(page, words.sentence).count()) === 0, "the guide is back");
+      });
+    }),
+  ),
+  ...[
+    ["wide", WIDE],
+    ["phone", PHONE],
+  ].map(([screen, use]) =>
+    group(`guest keeps the books ${screen}`, use, async ({ page, step, problems }) => {
+      const place = page.getByRole("link", { name: "Save my place" });
+      const user = () =>
+        page.evaluate(() => JSON.parse(localStorage.getItem("sb-127-auth-token")).user);
+      const books = async () => {
+        await page.goto("/library");
+        const all = page.getByRole("list", { name: "Library" }).getByRole("listitem");
+        await all.first().waitFor();
+        return all.allInnerTexts();
+      };
+      let before;
+      let guest;
+      await step("a visitor opens the sample and sees how to keep it", async () => {
+        await page.goto("/");
+        await button(page, "Try the sample").first().click();
+        await page.waitForURL("**/today");
+        await page.getByRole("link", { name: "Continue reading" }).waitFor();
+        await place.waitFor();
+        guest = await user();
+        expect(guest.is_anonymous === true, "the visitor is not a guest");
+        before = await books();
+        expect(before.length > 2, `the sample has ${before.length} books`);
+        await fits(page, "the library of a guest");
+      });
+      await step("an email that is taken does not end the visit", async () => {
+        await page.goto("/today");
+        await page.getByRole("link", { name: "Create a free account" }).click();
+        await page.waitForURL("**/sign-in?new=1**");
+        await page.getByRole("heading", { name: "Keep your books and notes" }).waitFor();
+        await fits(page, "the page for the account");
+        await page.getByLabel("Email").fill("reader@example.test");
+        await page.getByLabel("Password").fill("long-enough");
+        await button(page, "Create account").click();
+        await page.getByText("This email already has an account.").waitFor();
+        forget(problems, 422, "/auth/v1/user");
+        expect((await user()).id === guest.id, "the guest is somebody else now");
+      });
+      await step("a free account keeps the books and the place", async () => {
+        await page.getByLabel("Email").fill(`kept-${screen}@example.test`);
+        await button(page, "Create account").click();
+        await page.waitForURL("**/today");
+        await page.getByRole("link", { name: "Continue reading" }).waitFor();
+        await place.waitFor({ state: "detached" });
+        expect(
+          (await page.getByRole("link", { name: "Create a free account" }).count()) === 0,
+          "the page still asks for an account",
+        );
+        const now = await user();
+        expect(now.id === guest.id && !now.is_anonymous, "this is not the reader from before");
+        const after = await books();
+        expect(String(after) === String(before), `the books were ${before} and are ${after}`);
+        expect((await place.count()) === 0, "the page still says to save the place");
+      });
+    }),
+  ),
   group("sign-in", WIDE, async ({ page, step, problems }) => {
     await step("a wrong password is explained", async () => {
       await page.goto("/sign-in");
@@ -305,9 +511,13 @@ const groups = [
       await page.getByLabel("Email").fill("new@example.test");
       await page.getByLabel("Password").fill("long-enough");
       await page.getByRole("button", { name: "Create account" }).click();
-      await page.getByRole("heading", { name: /Pick a book/ }).waitFor();
-      await page.getByLabel("Mitro answers in").selectOption("kn");
-      expect((await page.getByLabel("Mitro answers in").inputValue()) === "kn", "not chosen");
+      await page.getByRole("heading", { name: "Which language do you think in?" }).waitFor();
+      await page.getByRole("main").getByText("ಕನ್ನಡ", { exact: true }).click();
+      expect(await page.locator("input[value=kn]").isChecked(), "not chosen");
+      const kept = page.waitForResponse((r) => r.url().endsWith("/api/v1/statements"));
+      await button(page, "ಮುಂದುವರಿಸಿ").click(); // The page speaks the language at once.
+      expect((await kept).ok(), "the language was refused");
+      await page.getByRole("heading", { name: "ನಿಮ್ಮ ಮೊದಲ ಪುಸ್ತಕವನ್ನು ಆರಿಸಿ" }).waitFor();
     });
     await step("opens a book, and the place is saved", async () => {
       await page.getByRole("link", { name: /Alice/ }).first().click();
@@ -318,9 +528,9 @@ const groups = [
       expect((await save).ok(), "the place was refused");
     });
     await step("comes home to that book", async () => {
-      await page.getByRole("link", { name: "Library" }).first().click();
+      await page.getByRole("link", { name: "ಗ್ರಂಥಾಲಯ" }).first().click();
       await page.goto("/today");
-      await page.getByRole("link", { name: "Continue reading" }).waitFor();
+      await page.getByRole("link", { name: "ಓದು ಮುಂದುವರಿಸಿ" }).waitFor();
     });
   }),
   group("lost chapter", WIDE, async ({ page, step, problems }) => {
@@ -387,23 +597,25 @@ const groups = [
       await select(page, "Alice was beginning to get very tired of sitting by her sister");
       await pick(page, "Ask");
       const panel = panelOf(page);
+      await button(panel, "Change").click();
       await panel.getByLabel("Answer in").selectOption("kn");
-      await panel.getByRole("button", { name: "Speak" }).click();
+      // From here the panel speaks the language of the reader too.
+      await button(panel, "ಮಾತನಾಡಿ").click();
       await page.waitForTimeout(1500);
-      await panel.getByRole("button", { name: /^(Stop|Done)/ }).click();
-      await panel.getByText("This is what Mitro heard").waitFor();
-      const heard = panel.getByRole("textbox", { name: "Your question" });
+      await button(panel, "ಮುಗಿಯಿತು").click();
+      await panel.getByText("Mitro ಗೆ ಕೇಳಿಸಿದ್ದು ಇದು").waitFor();
+      const heard = panel.getByRole("textbox", { name: "ನಿಮ್ಮ ಪ್ರಶ್ನೆ" });
       expect(/[\u0c80-\u0cff]/.test(await heard.inputValue()), "the words are not Kannada");
       await heard.fill("ಆಲಿಸ್ ಯಾಕೆ ಬೇಸರಗೊಂಡಳು?"); // The reader corrects them.
-      await panel.getByRole("button", { name: "Ask", exact: true }).click();
-      await panel.getByRole("heading", { name: "From the book" }).waitFor();
-      await panel.getByRole("button", { name: "Pause" }).waitFor();
+      await button(panel, "ಕೇಳಿ").click();
+      await panel.getByRole("heading", { name: "ಪುಸ್ತಕದಿಂದ" }).waitFor();
+      await button(panel, "ನಿಲ್ಲಿಸಿ").waitFor(); // It speaks.
     });
     await step("the source opens its passage", async () => {
       const panel = panelOf(page);
       await panel.getByRole("listitem").getByRole("button").first().click();
       await page.locator("[data-passage].found").waitFor();
-      await panel.getByRole("button", { name: "Close", exact: true }).click();
+      await button(panel, "ಮುಚ್ಚಿ").click();
     });
   }),
   group("no microphone", { ...WIDE, permissions: [] }, async ({ page, step }) => {
@@ -525,7 +737,7 @@ const groups = [
       // Nothing can be pressed while the new page colour spreads.
       await page.locator("html[data-light]").waitFor({ state: "detached" });
       await page.keyboard.press("Escape");
-      await button(page, "Only the book").click();
+      await button(page, "Focus on the book").click();
       await page.waitForTimeout(700);
       await stays("the book alone");
       expect(await page.locator("header[inert]").count(), "the tools are not hidden");
@@ -604,8 +816,10 @@ const groups = [
         .getByText(/The Rabbit took a watch/)
         .first()
         .waitFor();
-      await page.getByText("Sessions", { exact: true }).click();
+      const show = page.getByRole("group", { name: "Show" });
+      await button(show, "Reading sessions").click();
       await button(page, "Show all history").click();
+      await show.getByRole("button", { name: "Everything", pressed: true }).waitFor();
       expect((await search.inputValue()) === "", "the history query was not cleared");
     });
   }),
@@ -614,7 +828,9 @@ const groups = [
       await signIn(page, "reader");
       await page.getByRole("combobox", { name: "Switch book" }).selectOption({ index: 1 });
       await page.getByRole("heading", { name: "Chapter One", exact: true }).waitFor();
-      await page.getByText(/You stopped in The Home/).waitFor();
+      // The first sentence of the other book has gone, and this book has its own.
+      await page.getByText("At your place, the book says this.").waitFor();
+      expect((await page.getByText(/^Alice has grown/).count()) === 0, "the old briefing is there");
       await fits(page);
     });
   }),
@@ -631,17 +847,16 @@ const groups = [
       await page.waitForURL("**/read/**");
       await opened(page);
       await page.goto("/library");
-      const remove = page.getByRole("button", { name: /^Delete / });
-      const count = await remove.count().then(async () => {
-        await remove.first().waitFor();
-        return remove.count();
-      });
-      await remove.first().click();
-      await button(page, "Delete book").click();
-      await page.waitForFunction(
-        (n) => document.querySelectorAll('button[aria-label^="Delete "]').length < n,
-        count,
-      );
+      const shelf = page.getByRole("list", { name: "Library" }).getByRole("listitem");
+      await menuOf(page, "A Synthetic Walk").waitFor();
+      const count = await shelf.count();
+      await act(page, "A Synthetic Walk", "Delete book");
+      await confirm(page, "Keep book");
+      await menuOf(page, "A Synthetic Walk").and(page.locator(":focus")).waitFor();
+      await act(page, "A Synthetic Walk", "Delete book");
+      await confirm(page, "Delete book");
+      await menuOf(page, "A Synthetic Walk").waitFor({ state: "detached" });
+      expect((await shelf.count()) === count - 1, "more than one book is gone");
     });
     await step("a long book is finished after a jump to its last chapter", async () => {
       const lines = Array.from({ length: 150 }, (_, i) => `Line ${i + 1} of the long walk.`);
@@ -669,9 +884,9 @@ const groups = [
     });
     await step("a finished book starts again, or goes on where the reader was", async () => {
       const again = page.getByRole("link", { name: "Read again from the start: A Long Walk" });
-      const back = page.getByRole("link", { name: "Go back to CHAPTER TWO: A Long Walk" });
+      const back = "Go back to CHAPTER TWO";
       await page.goto("/library");
-      await back.waitFor();
+      expect((await actionsOf(page, "A Long Walk")).includes(back), "there is no way back");
       const restarted = saved(page);
       await again.click();
       await opened(page);
@@ -686,7 +901,7 @@ const groups = [
       await page.reload(); // This does not start the book a third time.
       await page.getByText("Home.", { exact: true }).waitFor();
       await page.goto("/library");
-      await back.click();
+      await act(page, "A Long Walk", back);
       await opened(page);
       await page.getByText("Home.", { exact: true }).waitFor();
     });
@@ -694,12 +909,29 @@ const groups = [
   group("briefing", WIDE, async ({ page, step, problems }) => {
     const briefing = page.getByRole("region", { name: /^Your briefing/ });
     const listen = button(page, "Listen");
+    const book = page.getByRole("combobox", { name: "Switch book" });
     await step("is complete, and its sound plays and pauses", async () => {
       await signIn(page, "reader");
-      await briefing.getByText("You stopped in").waitFor();
+      await page.getByRole("heading", { name: "The Pool of Tears" }).waitFor();
+      await page.getByText("Chapter 2 of 12").waitFor();
+      await briefing.getByText(/^Alice has grown too tall/).waitFor();
+      await briefing.getByText("From the book").first().waitFor();
+      const parts = briefing.getByRole("list").first().locator("> li");
+      const best = await parts.count();
+      await button(briefing, "Show more").click();
+      expect((await parts.count()) > best, "no more parts came");
+      await button(briefing, "Show less").click();
+      expect((await parts.count()) === best, "the other parts did not go");
+      await page.getByText("4 of 7 days, 56 minutes").waitFor();
       await listen.click();
       await button(page, "Pause").click();
       await listen.waitFor();
+      expect((await parts.count()) > best, "the voice speaks more than the page shows");
+      await parts
+        .first()
+        .getByText(/^You stopped in/)
+        .waitFor();
+      await button(briefing, "Show less").click();
     });
     await step("a wrong memory is corrected there", async () => {
       await briefing.getByRole("button", { name: "Correct this" }).click();
@@ -710,10 +942,13 @@ const groups = [
       await briefing.getByText("only when I am tired").waitFor();
     });
     await step("another open book has its own briefing", async () => {
-      await page.getByRole("button", { name: /^Briefing for The Home/ }).click();
-      await briefing.getByText(/You stopped in The Home/).waitFor();
-      await page.getByRole("button", { name: /^Briefing for Alice/ }).click();
-      await briefing.getByText(/You stopped in Alice/).waitFor();
+      await book.selectOption({ label: "The Home and the World" });
+      await page.locator("#open-book:focus").filter({ hasText: "Chapter One" }).waitFor();
+      await briefing.getByText("At your place, the book says this.").waitFor();
+      expect((await briefing.getByText(/^Alice has/).count()) === 0, "the books are mixed");
+      await book.selectOption({ label: "Alice's Adventures in Wonderland" });
+      await page.locator("#open-book:focus").filter({ hasText: "The Pool of Tears" }).waitFor();
+      await briefing.getByText(/^Alice has grown too tall/).waitFor();
     });
     await step("hides with the focus kept, and comes back", async () => {
       await button(page, "Hide for today").click();
@@ -752,6 +987,8 @@ const groups = [
       failed: "Mitro took too long.",
       hide: "Hide for today",
       show: "Show it again",
+      answers: "Mitro answers and briefs you in",
+      switch: "Switch book",
     },
     kn: {
       listen: "ಕೇಳಿ",
@@ -763,6 +1000,8 @@ const groups = [
       failed: "ಏನೋ ಸರಿಯಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
       hide: "ಇವತ್ತಿಗೆ ಮರೆಮಾಡಿ",
       show: "ಮತ್ತೆ ತೋರಿಸಿ",
+      answers: "Mitro ಉತ್ತರ ಮತ್ತು ಸಾರಾಂಶ ಕೊಡುವ ಭಾಷೆ",
+      switch: "ಪುಸ್ತಕ ಬದಲಿಸಿ",
     },
     hi: {
       listen: "सुनें",
@@ -774,6 +1013,8 @@ const groups = [
       failed: "कुछ काम नहीं किया। फिर कोशिश करें।",
       hide: "आज के लिए छिपाएँ",
       show: "फिर से दिखाएँ",
+      answers: "Mitro के जवाब और ब्रीफ़िंग की भाषा",
+      switch: "किताब बदलें",
     },
   }).map(([language, words]) =>
     group(`briefing labels ${language}`, PHONE, async ({ page, step, problems }) => {
@@ -785,12 +1026,13 @@ const groups = [
         if (language !== "en") {
           await answers.selectOption(language);
           await page.getByText("Saved", { exact: true }).waitFor();
+          await page.getByLabel(words.answers).waitFor(); // The page has the language too.
         }
         await page.goto("/today");
-        await page
-          .getByRole("button", { name: words.listen, exact: true })
-          .locator(`xpath=ancestor::div[@lang="${language}"]`)
-          .waitFor();
+        const listen = button(page, words.listen);
+        await listen.waitFor();
+        const near = await listen.evaluate((e) => e.closest("[lang]").lang);
+        expect(near === language, `the button is said to be in ${near}`);
         await page
           .locator(`div[lang="${language}"]`)
           .getByRole("slider", { name: words.position })
@@ -819,7 +1061,8 @@ const groups = [
           .waitFor();
       });
       await step("a story part that fails says so in it", async () => {
-        await page.getByRole("button", { name: /^Briefing for The Home/ }).click();
+        const book = page.getByRole("combobox", { name: words.switch });
+        await book.selectOption({ label: "The Home and the World" });
         const add = briefing.getByRole("button", { name: words.scene });
         await add.waitFor();
         const code = { code: "model_unavailable", message: "Mitro took too long." };
@@ -843,7 +1086,9 @@ const groups = [
     const story = page.getByRole("region", { name: "The story so far" });
     await step("tells the newest chapter first, then the missing ones", async () => {
       await signIn(page, "reader");
-      await story.getByRole("button", { name: "Tell me the story" }).click();
+      const toggle = button(story, "The story so far");
+      expect((await toggle.getAttribute("aria-expanded")) === "false", "the story is open");
+      await toggle.click();
       await story
         .getByText(/Alice grows/)
         .first()
@@ -853,7 +1098,9 @@ const groups = [
         .getByText(/Alice follows/)
         .first()
         .waitFor();
-      await story.getByRole("button").waitFor({ state: "detached" }); // No chapter is missing.
+      // No chapter is missing, so only the button of the row stays.
+      await button(story, "Write the missing chapters").waitFor({ state: "detached" });
+      expect((await story.getByRole("button").count()) === 1, "the story has another button");
     });
     await step("a quotation opens its page", async () => {
       await story.getByRole("link").first().click();
@@ -863,17 +1110,17 @@ const groups = [
   }),
   group("journal", WIDE, async ({ page, step, problems }) => {
     const entry = (words) => page.getByRole("listitem").filter({ hasText: words }).first();
-    // The source and the changes stand behind one button.
-    const openPage = async (kept) => {
-      const more = kept.getByRole("button", { name: "Source and changes" });
-      await more.waitFor();
-      if ((await more.getAttribute("aria-expanded")) === "false") await more.click();
-      return kept;
-    };
     await step("shows the words and where they come from", async () => {
       await signIn(page, "reader", "/memory");
-      const kept = await openPage(entry(/argue with myself/));
-      await kept.getByRole("listitem").first().waitFor();
+      const kept = entry(/argue with myself/);
+      await act(kept, undefined, "Source and changes");
+      const source = kept.getByRole("region", { name: "Source and changes" });
+      await source.and(page.locator(":focus")).waitFor();
+      await source.getByText("What Mitro understood. It can be wrong.").waitFor();
+      await source.getByRole("link", { name: /The Pool of Tears/ }).waitFor();
+      await button(source, "Close").click();
+      await source.waitFor({ state: "detached" });
+      await menuOf(kept).and(page.locator(":focus")).waitFor();
     });
     await step("two books with one title have a choice each", async () => {
       const place = await page.evaluate(async () => {
@@ -918,22 +1165,25 @@ const groups = [
       await marked("ಕನ್ನಡಿ");
       await search.fill("simple english"); // A version before the one in use.
       await results.getByText("You said something newer").waitFor();
-      await page.getByLabel("In use or set aside").selectOption({ label: "In use" });
+      await page.getByLabel("In use or not").selectOption({ label: "In use" });
       await results.getByText("No page has these words").waitFor();
       await button(page, "Clear the search").click();
       await entry(/argue with myself/).waitFor();
       expect((await search.inputValue()) === "", "the search still has its words");
     });
     await step("keeps a wish", async () => {
+      await page.getByRole("link", { name: "Answer style" }).click();
+      await page.waitForURL(`**${WISHES}`);
       await page.getByLabel("Tell Mitro in your own words").fill("Please keep answers short.");
       await page.getByRole("radio", { name: /^Every book/ }).check();
       await button(page, "Remember this").click();
       await entry("Please keep answers short.").waitFor();
+      await page.getByRole("link", { name: "Entries" }).click();
+      await entry(/argue with myself/).waitFor();
+      expect((await page.getByText("Please keep answers short.").count()) === 0, "a wish is here");
     });
-    await step("a page is corrected, set aside and deleted", async () => {
-      await entry(/argue with myself/)
-        .getByRole("button", { name: /^Correct/ })
-        .click();
+    await step("a page is corrected, not used, and deleted", async () => {
+      await act(entry(/argue with myself/), undefined, "Correct");
       // The saved sentence is there to change, apart from the words that it comes from.
       const version = page.getByRole("textbox", { name: "What Mitro remembers" });
       const saved = "The reader argues with themselves, like Alice, before a big meeting.";
@@ -963,53 +1213,43 @@ const groups = [
       await line.getByText("I argue with myself like Alice does").waitFor();
       await line.getByText("Mitro understood these words wrongly.").waitFor();
       expect(!(await line.getByText(saved).count()), "a wrong sentence is shown as a thought");
-      await entry(mine)
-        .getByRole("button", { name: /^Stop using/ })
-        .click();
+      await act(entry(mine), undefined, "Stop using this");
       await page.getByText("You took this back").first().waitFor();
       await button(page, "Undo").click();
       await page.getByText("You took this back").first().waitFor({ state: "detached" });
-      await entry(mine)
-        .getByRole("button", { name: /^Stop using/ })
-        .click();
-      const again = page.getByRole("button", { name: `Use again: ${mine}` });
+      await act(entry(mine), undefined, "Stop using this");
+      // Under "Not in use" stands the page that can be used again.
+      const old = page.locator("details > ul > li").filter({ hasText: mine });
       await page.route("**/restoration", (route) => route.fulfill({ status: 503, json: {} }), {
         times: 1,
       });
-      await again.click();
+      await act(old, undefined, "Use again");
       await page.locator("[data-sonner-toast][data-type=error]").first().waitFor();
       forget(problems, 503, "/restoration");
       await page.getByText("You took this back").first().waitFor(); // Nothing changed.
-      await again.click();
-      await again.waitFor({ state: "detached" });
+      await act(old, undefined, "Use again");
+      await old.waitFor({ state: "detached" });
       await page.locator("li:focus").filter({ hasText: "their cat" }).waitFor();
-      await entry(mine)
-        .getByRole("button", { name: /^Stop using/ })
-        .click();
-      await again.waitFor();
-      await page
-        .locator("details li")
-        .filter({ hasText: "their cat" })
-        .getByRole("button", { name: /^Delete/ })
-        .click();
-      await button(page, "Delete page").click();
+      await act(entry(mine), undefined, "Stop using this");
+      await old.waitFor();
+      await act(old, undefined, "Delete");
+      await confirm(page, "Keep it");
+      await old.waitFor();
+      await act(old, undefined, "Delete");
+      await confirm(page);
       await page.getByText("Deleted the page").waitFor();
       expect((await page.getByText(mine).count()) === 0, "the page is still there");
     });
     await step("a correction keeps Hindi and Kannada words", async () => {
       let before = /odd detail/;
       for (const words of ["सफ़ेद खरगोश कहानी की पहली अजीब बात थी।", "ಬಿಳಿ ಮೊಲ ಕಥೆಯ ಮೊದಲ ವಿಚಿತ್ರ ಸಂಗತಿ."]) {
-        await entry(before)
-          .getByRole("button", { name: /^Correct/ })
-          .click();
+        await act(entry(before), undefined, "Correct");
         await page.getByLabel("What Mitro remembers").fill(words);
         await button(page, "Save my version").click();
         await entry(words).waitFor();
         before = words;
       }
-      await entry(before)
-        .getByRole("button", { name: /^Correct/ })
-        .click();
+      await act(entry(before), undefined, "Correct");
       const version = page.getByLabel("What Mitro remembers");
       expect((await version.inputValue()) === before, "the Kannada words are not in the field");
       await page.keyboard.press("Escape");
@@ -1024,17 +1264,24 @@ const groups = [
         return route.fulfill({ json: { outcome, events: 0, accepted: 0 } });
       });
       const status = (words) => page.getByRole("status").filter({ hasText: words }).waitFor();
-      const kept = page.getByRole("listitem").filter({ hasText: "Source and changes" }).first();
+      const kept = page
+        .getByRole("listitem")
+        .filter({ has: menuOf(page) })
+        .first();
       await page.reload();
       await status("reached its limit for now");
       await kept.waitFor(); // The saved pages stay.
+      await page.goto(WISHES);
+      await status("reached its limit for now");
+      await kept.waitFor(); // The wishes too.
+      const before = asked;
       await page.getByLabel("Tell Mitro in your own words").fill("Use easy words.");
       await page.getByRole("radio", { name: /^Every book/ }).check();
       await button(page, "Remember this").click();
       await page.getByText("Mitro has your words").waitFor();
-      expect(asked === 1, "a limited journal asked again");
+      expect(asked === before, "a limited journal asked again");
       answers.splice(0, 1, "waiting");
-      await page.reload();
+      await page.goto("/memory");
       await status("rests for some hours");
       answers.splice(0, 1, "busy", "idle");
       await page.reload();
@@ -1131,7 +1378,7 @@ const groups = [
       );
     });
     await step("is away when only the book is there, and opens the whole journal", async () => {
-      await button(page, "Only the book").click();
+      await button(page, "Focus on the book").click();
       const away = page.locator('header[inert] [aria-label="Journal of this book"]');
       await away.waitFor({ state: "attached" });
       await button(page, "Show the tools again").click();
@@ -1219,7 +1466,7 @@ const groups = [
       const dialog = page.getByRole("dialog", { name: "Save a copy of your journal" });
       await step("the reader sees what is in the copy, and chooses", async () => {
         await signIn(page, "reader", "/memory");
-        await button(page, "Save a copy").click();
+        await act(page, "Journal", "Save a copy");
         await dialog.getByText("3 pages in your copy").waitFor();
         const home = dialog.getByRole("checkbox", { name: /^The Home and the World/ });
         const first = dialog.getByRole("checkbox", { name: /^Alice/ });
@@ -1248,7 +1495,7 @@ const groups = [
     const dialog = page.getByRole("dialog", { name: "Save a copy of your journal" });
     await step("an empty journal has nothing to save", async () => {
       await signIn(page, "new", "/memory");
-      await button(page, "Save a copy").click();
+      await act(page, "Journal", "Save a copy");
       await dialog.getByText("Your journal has no pages to save yet.").waitFor();
       expect((await button(dialog, "Save the files").count()) === 0, "an empty copy");
     });
@@ -1263,20 +1510,19 @@ const groups = [
       const linked = page.getByRole("list", { name: "Linked pages" });
       const ARGUES = "The reader argues with themselves, like Alice, before a big meeting.";
       const MIRROR = "The mirror reminds the reader of their grandmother's house.";
-      const start = button(page, `Link: ${ARGUES}`);
+      const start = menuOf(page, ARGUES);
       await step("Mitro shows a page of another book, but it links nothing itself", async () => {
         await signIn(page, "reader", "/memory");
-        await start.click();
+        await act(page, ARGUES, "Link");
         await hints.getByText("They are not linked until you do it").waitFor();
         await fits(page, "the pages to choose");
         await button(dialog, "Cancel").click();
         await dialog.waitFor({ state: "hidden" });
         expect((await linked.count()) === 0, "there is a link that nobody made");
-        const back = await start.evaluate((e) => e === document.activeElement);
-        expect(back, "the focus did not come back to the button");
+        await start.and(page.locator(":focus")).waitFor(); // The focus came back.
       });
       await step("the reader finds the other page and names the link", async () => {
-        await start.click();
+        await act(page, ARGUES, "Link");
         await dialog.getByLabel("Find the other page").fill("nothing like this");
         await dialog.getByText("No other page has these words.").waitFor();
         await dialog.getByLabel("Find the other page").fill("grandmother");
@@ -1298,7 +1544,7 @@ const groups = [
         await page
           .getByLabel("Pages about")
           .selectOption({ label: "Alice's Adventures in Wonderland" });
-        await button(page, `Link: ${MIRROR}`).waitFor({ state: "hidden" });
+        await menuOf(page, MIRROR).waitFor({ state: "hidden" });
         await at.getByRole("list", { name: "Linked pages" }).getByRole("link").click();
         const other = page.locator("li.found");
         await other.getByText("Someone who talks to a mirror").waitFor();
@@ -1308,7 +1554,7 @@ const groups = [
         await linked.nth(1).waitFor();
       });
       await step("a correction keeps the link, and removing it keeps both pages", async () => {
-        await button(page, `Correct: ${ARGUES}`).click();
+        await act(page, ARGUES, "Correct");
         await page.getByLabel(/^What Mitro/).fill("I talk to myself before a meeting.");
         await button(page, "Save my version").click();
         await page.getByText("Mitro now uses your version").waitFor();
@@ -1316,8 +1562,8 @@ const groups = [
         await button(page, `Remove link: ${MIRROR}`).click();
         await page.getByText("Removed the link. Both pages stay").waitFor();
         await linked.first().waitFor({ state: "detached" });
-        await button(page, `Link: ${MIRROR}`).waitFor();
-        await button(page, "Link: I talk to myself before a meeting.").click();
+        expect((await actionsOf(page, MIRROR)).includes("Link"), "the page cannot be linked");
+        await act(page, "I talk to myself before a meeting.", "Link");
         await dialog.getByRole("region", { name: "Your pages" }).getByText("ಅಜ್ಜಿಯ").waitFor();
         expect((await hints.count()) === 0, "a pair that the reader unlinked is a hint again");
       });
@@ -1328,28 +1574,31 @@ const groups = [
     ["phone", PHONE],
   ].map(([screen, use]) =>
     group(`pinned wishes ${screen}`, use, async ({ page, problems, step }) => {
-      const box = page.getByRole("region", { name: "Pinned" });
+      const box = page.getByRole("region", { name: "Pinned for every answer" });
       const DAILY = "The reader wants short answers with examples from daily life.";
       const first = () => box.getByRole("listitem").first().innerText();
       await step("the reader pins two wishes and sees the space for them", async () => {
-        await signIn(page, "reader", "/memory");
+        await signIn(page, "reader", WISHES);
         await box.getByText("0 of 3 wishes, 0 of 600 characters").waitFor();
-        await button(page, `Pin: ${DAILY}`).click();
+        await act(page, DAILY, "Pin");
         await box.getByText("1 of 3 wishes, 61 of 600 characters").waitFor();
         await page.getByLabel("Tell Mitro in your own words").fill("Explain with one example.");
         await page.getByRole("radio", { name: /^Every book/ }).check();
         await button(page, "Remember this").click();
-        await page.getByRole("button", { name: /^Pin: .*one example/ }).click();
+        await act(page, /one example/, "Pin");
         await box.getByText("2 of 3 wishes").waitFor();
         await fits(page, "the pinned wishes");
       });
       await step("the order changes, and a correction keeps the place", async () => {
-        await page.getByRole("button", { name: /^Move up: .*one example/ }).click();
-        await page.getByRole("button", { name: /^Move down: .*one example/ }).waitFor();
+        expect(!(await actionsOf(page, DAILY)).includes("Move up"), "the first one can go up");
+        await act(page, /one example/, "Move up");
+        await box.getByRole("listitem").first().filter({ hasText: "one example" }).waitFor();
+        const now = await actionsOf(page, /one example/);
+        expect(now.includes("Move down") && !now.includes("Move up"), `it can ${now}`);
         await page.reload();
         await box.getByText("2 of 3 wishes").waitFor();
         expect((await first()).startsWith("Explain with one example."), "the order was lost");
-        await page.getByRole("button", { name: /^Correct: .*one example/ }).click();
+        await act(page, /one example/, "Correct");
         await page.getByText(/This is pinned, so it can have up to \d+ characters/).waitFor();
         await button(page, "Cancel").click();
       });
@@ -1357,11 +1606,11 @@ const groups = [
         const more = ["Use easy words.", "Give me the meaning of old words."];
         await state(page, more.map(wish), {});
         await page.reload();
-        await page.getByRole("button", { name: /^Pin: .*easy words/ }).click();
+        await act(page, /easy words/, "Pin");
         await box.getByText("3 of 3 wishes").waitFor();
-        await page.getByRole("button", { name: /^Pin: .*old words/ }).click();
+        await act(page, /old words/, "Pin");
         await page.getByText("3 wishes are pinned already. Unpin one first.").waitFor();
-        await page.getByRole("button", { name: /^Unpin: .*easy words/ }).click();
+        await act(page, /easy words/, "Unpin");
         await box.getByText("2 of 3 wishes").waitFor();
       });
       await step("a wish that another device deleted does not come back", async () => {
@@ -1372,11 +1621,11 @@ const groups = [
           const { id } = list.find((memory) => memory.text === text);
           await fetch(`/api/v1/memories/${id}`, { method: "DELETE", headers });
         }, DAILY);
-        await page.getByRole("button", { name: /^Move down: .*one example/ }).click();
+        await act(page, /one example/, "Move down");
         await page.getByText("Your pinned wishes changed a moment ago").waitFor();
         await box.getByText("1 of 3 wishes").waitFor();
         forget(problems, 409, "/memories/pins");
-        await page.getByRole("button", { name: /^Unpin: / }).click();
+        await act(box, undefined, "Unpin");
         await box.getByText("0 of 3 wishes").waitFor();
       });
     }),
@@ -1390,7 +1639,7 @@ const groups = [
       const remember = button(page, "Remember this");
       const where = (name) => page.getByRole("radio", { name });
       await step("the reader chooses the place before a wish is saved", async () => {
-        await signIn(page, "reader", "/memory");
+        await signIn(page, "reader", WISHES);
         await words.fill("Use long explanations.");
         await page.getByText("Choose first where this counts.").waitFor();
         expect(await remember.isDisabled(), "a wish without a place can be saved");
@@ -1432,13 +1681,14 @@ const groups = [
         expect(!(await sheet.getByText("Only two").count()), "the wish came into a new session");
       });
       await step("only the reader lets a wish count in every book", async () => {
-        await page.goto("/memory");
-        await page.getByRole("button", { name: /^Use in every book/ }).click();
-        await button(page, /^Use in every book/).waitFor({ state: "detached" });
-        await page.getByText("In every book").nth(1).waitFor();
+        await page.goto(WISHES);
+        await act(page, /long explanations/, "Use in every book");
         await page
-          .getByText("This counts in every book now, Only in")
+          .getByText(/Only in Alice's Adventures in Wonderland, This counts in every book now/)
           .waitFor({ state: "attached" });
+        await page.getByText("In every book").nth(1).waitFor();
+        const now = await actionsOf(page.locator("li:visible", { hasText: "long explanations" }));
+        expect(!now.includes("Use in every book"), "it can still be made wider");
         await page.goto("/history");
         await page.getByText("You wanted this for one reading session").waitFor();
       });
@@ -1458,10 +1708,7 @@ const groups = [
       };
       await step("the open book shows the older words beside the newer ones", async () => {
         await signIn(page, "reader", "/memory");
-        await page
-          .getByRole("button", { name: /^Correct: The reader argues/ })
-          .first()
-          .click();
+        await act(page, /The reader argues/, "Correct");
         await page.getByRole("textbox", { name: "What Mitro remembers" }).fill(MINE);
         await button(page, "Save my version").click();
         await page.getByText(MINE).first().waitFor();
@@ -1538,7 +1785,7 @@ const groups = [
         await page.getByText("You saved these words yourself.").first().waitFor();
       });
       await step("the same note twice is one page", async () => {
-        const pages = page.getByRole("button", { name: `Correct: ${NOTE}` });
+        const pages = menuOf(page, NOTE);
         const before = await pages.count();
         await page.goto(ALICE);
         await opened(page);
@@ -1567,12 +1814,23 @@ const groups = [
     await step("filters and deletes one thing", async () => {
       await signIn(page, "reader", "/history");
       await page.getByText("asked by voice").first().waitFor();
-      await page.getByText("Reflections", { exact: true }).click();
-      const all = page.getByRole("button", { name: /^Delete the reflection/ });
+      const show = page.getByRole("group", { name: "Show" });
+      await button(show, "Reflections").click();
+      await page.getByText("asked by voice").first().waitFor({ state: "detached" });
+      const all = menuOf(page);
       await all.first().waitFor();
+      expect(
+        (await page.getByText(/^Your reflection on/).count()) === (await all.count()),
+        "something else than a reflection is here",
+      );
       const count = await all.count();
-      await all.first().click();
-      await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
+      const name = (await all.first().getAttribute("aria-label")).replace("More actions: ", "");
+      await act(page, name, "Delete");
+      await page.getByRole("dialog").getByText(name).waitFor(); // The reader sees which one.
+      await confirm(page, "Keep it");
+      expect((await all.count()) === count, "a reflection is gone too early");
+      await act(page, name, "Delete");
+      await confirm(page);
       await page.getByText("Deleted the reflection").waitFor();
       expect((await all.count()) === count - 1, "the reflection is still there");
     });
@@ -1588,10 +1846,10 @@ const groups = [
       expect((await page.getByText(words).count()) === 0, "the first page has more than 100");
       await button(page, "Show older entries").click();
       await page.getByText(words).waitFor();
-      await page.getByText("Reflections", { exact: true }).click();
+      await button(page.getByRole("group", { name: "Show" }), "Reflections").click();
       await page.getByText("Request 99", { exact: true }).waitFor({ state: "detached" });
-      await page.getByRole("button", { name: `Delete the reflection: ${words}` }).click();
-      await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
+      await act(page, words, "Delete");
+      await confirm(page);
       await page.getByText(words, { exact: true }).waitFor({ state: "detached" });
     });
   }),
@@ -1621,7 +1879,10 @@ const groups = [
   group("settings", WIDE, async ({ page, step, problems }) => {
     await step("a language that is not saved goes back, and can be tried again", async () => {
       await signIn(page, "reader", "/settings");
-      const answers = page.getByLabel("Mitro answers and briefs you in");
+      // The page speaks the language of the answers, so the name of the field changes with it.
+      const answers = page
+        .getByLabel("Mitro answers and briefs you in")
+        .or(page.getByLabel("Mitro సమాధానాలు, సారాంశం ఇచ్చే భాష"));
       await answers.and(page.locator(":enabled")).waitFor();
       const before = await answers.inputValue();
       const says = (words) => page.getByRole("status").filter({ hasText: words }).waitFor();
@@ -1647,33 +1908,51 @@ const groups = [
       forgetOffline(problems);
     });
     await step("language, light, time and research use are kept", async () => {
-      await page.getByLabel("Mitro answers and briefs you in").selectOption("hi");
-      await page.getByRole("radio", { name: "Dark" }).click();
+      const time = page.getByLabel("रोज़ पढ़ने का समय");
+      const pace = page.getByLabel("आपके पढ़ने की गति");
+      await page.getByLabel("Mitro సమాధానాలు, సారాంశం ఇచ్చే భాష").selectOption("hi");
+      await page.getByRole("radio", { name: "गहरा" }).click();
       await page.locator("html.dark").waitFor();
       const timed = page.waitForResponse(
         (r) => r.url().endsWith("/companion/settings") && r.request().method() === "PATCH",
       );
-      await page.getByLabel("Time to read each day").selectOption("5");
+      await time.selectOption("5");
       await timed;
       const paced = page.waitForResponse(
         (r) => r.url().endsWith("/companion/settings") && r.request().method() === "PATCH",
       );
-      await page.getByLabel("Your reading pace").selectOption({ label: "Slow, 90 words a minute" });
+      await pace.selectOption({ label: "धीमी, मिनट में 90 शब्द" });
       await paced;
       const research = page.getByRole("checkbox", { name: /reading history/ });
       const agreed = await research.isChecked();
       await research.click();
       await page.getByText(/Your history can be used|Research use stopped/).waitFor();
       await page.reload();
-      expect(
-        (await page.getByLabel("Time to read each day").inputValue()) === "5",
-        "the time was not kept",
-      );
-      expect((await page.getByLabel("Your reading pace").inputValue()) === "90", "no slow pace");
+      expect((await time.inputValue()) === "5", "the time was not kept");
+      expect((await pace.inputValue()) === "90", "no slow pace");
       await research.and(page.locator(agreed ? ":not(:checked)" : ":checked")).waitFor();
       await page.locator("html.dark").waitFor();
-      const answers = page.getByLabel("Mitro answers and briefs you in");
+      const answers = page.getByLabel("Mitro के जवाब और ब्रीफ़िंग की भाषा");
       expect((await answers.inputValue()) === "hi", "Hindi was not kept");
+      await answers.selectOption("en"); // The next steps read the English page.
+      await page.getByLabel("Mitro answers and briefs you in").waitFor();
+    });
+    await step("the time zone is found by the name of a place, and kept", async () => {
+      const zone = page.getByRole("combobox", { name: "Time zone" });
+      expect((await zone.inputValue()) === "Kolkata (Asia)", `it is ${await zone.inputValue()}`);
+      await zone.fill("no such place");
+      await page.getByText("No place with this name").waitFor();
+      await zone.fill("calcutta"); // The old name of the place finds it too.
+      await page.getByRole("option", { name: "Kolkata (Asia)" }).waitFor();
+      await zone.fill("new york");
+      const kept = page.waitForResponse(
+        (r) => r.url().endsWith("/companion/settings") && r.request().method() === "PATCH",
+      );
+      await page.getByRole("option", { name: /^New York/ }).click();
+      expect((await (await kept).json()).timezone === "America/New_York", "another zone is saved");
+      await page.reload();
+      await zone.waitFor();
+      expect(/^New York/.test(await zone.inputValue()), "the zone was not kept");
     });
     await step("messages pause for a week and start again", async () => {
       // The mock links the chat at once, as if the reader had pressed Start in Telegram.
@@ -1696,6 +1975,26 @@ const groups = [
       await page.goto("/settings");
       await button(page, "Sign out").click();
       await page.waitForURL("**/sign-in**");
+    });
+    await step("the account is deleted only after the reader types the word", async () => {
+      await signIn(page, "reader", "/settings");
+      await button(page, "Delete account").click();
+      const dialog = page.getByRole("dialog", { name: "Delete your account?" });
+      const remove = button(dialog, "Delete account");
+      const word = dialog.getByLabel("Type DELETE to confirm");
+      expect(await remove.isDisabled(), "one press deletes the account");
+      await word.fill("delete it");
+      expect(await remove.isDisabled(), "another word deletes the account");
+      await word.fill("DELETE");
+      const gone = page.waitForResponse(
+        (r) => r.url().endsWith("/api/v1/me") && r.request().method() === "DELETE",
+      );
+      await remove.click();
+      expect((await gone).ok(), "the account was not deleted");
+      await page.waitForURL((url) => url.pathname === "/");
+      await page.getByRole("heading", { name: /Read in English/ }).waitFor();
+      const left = await page.evaluate(() => localStorage.getItem("sb-127-auth-token"));
+      expect(left === null, "the reader is still signed in");
     });
   }),
   group("connections", WIDE, async ({ page, step }) => {
@@ -1771,15 +2070,23 @@ const groups = [
       await opened(page);
       const words = await page.evaluate(() => {
         const box = [...document.querySelectorAll("p[data-passage]")];
-        return box.find((p) => p.firstChild?.data?.length > 120).firstChild.data.slice(0, 80);
+        const all = box.find((p) => p.firstChild?.data?.length > 120).firstChild.data;
+        // The selection ends inside a word, and Mitro takes the whole word.
+        const end = [...all.matchAll(/\p{L}{4,}/gu)].find((word) => word.index > 70);
+        return [all.slice(0, end.index + 2), all.slice(0, end.index + end[0].length)];
       });
-      await select(page, words);
-      await pick(page, "Ask");
+      const [cut, whole] = words;
+      await select(page, cut);
+      await pick(page, "ಕೇಳಿ");
       const panel = panelOf(page);
-      await panel.getByRole("textbox", { name: "Your question" }).fill("What does this mean?");
-      await panel.getByRole("button", { name: "Ask", exact: true }).click();
+      const quote = (await panel.getByRole("blockquote").innerText()).trim();
+      expect(quote === whole.trim(), `the words are “${quote}”`);
+      // The keyboard of a phone covers the panel, so the focus goes to the voice.
+      await button(panel, "ಮಾತನಾಡಿ").and(page.locator(":focus")).waitFor();
+      await panel.getByRole("textbox", { name: "ನಿಮ್ಮ ಪ್ರಶ್ನೆ" }).fill("What does this mean?");
+      await button(panel, "ಕೇಳಿ").click();
       await panel
-        .getByRole("button", { name: /Listen|Pause/ })
+        .getByRole("button", { name: /^(ಕೇಳಿಸಿಕೊಳ್ಳಿ|ನಿಲ್ಲಿಸಿ)$/ })
         .first()
         .waitFor();
       await fits(page);
@@ -2096,7 +2403,7 @@ const groups = [
           await signIn(page, who ?? "malayalam");
           const small = new Set();
           const paths = ["/today", "/library", "/memory", "/history", "/settings", "/connections"];
-          for (const where of [...paths, ALICE]) {
+          for (const where of [...paths, WISHES, ALICE]) {
             await page.goto(where);
             await page.waitForLoadState("networkidle");
             await fits(page, where);
@@ -2110,7 +2417,10 @@ const groups = [
                   const more = e.classList.contains("tap") ? 22 : 0;
                   return box.width > 1 && (box.height + more < 40 || box.width < 24);
                 })
-                .map(([e, box]) => `${e.ariaLabel ?? e.textContent} ${Math.round(box.height)} px`),
+                .map(
+                  ([e, box]) =>
+                    `${e.ariaLabel ?? e.textContent} ${Math.round(box.width)}x${Math.round(box.height)} px`,
+                ),
             ))
               small.add(`${where}: ${found.slice(0, 80)}`);
           }

@@ -10,6 +10,8 @@ import { SPREAD } from "@/lib/column";
 import { languageOf } from "@/lib/languages";
 import { placeIn } from "@/lib/today";
 import type { Connection, ConnectionSide } from "@/lib/types";
+import { useWords } from "@/lib/words";
+import { JOURNAL } from "@/lib/words/pages";
 
 /** Two books, one after the other. The margin has what Mitro thinks, and the way to say no. */
 export function ConnectionView({
@@ -19,6 +21,7 @@ export function ConnectionView({
   connection: Connection;
   onDismissed: () => Promise<unknown> | void;
 }) {
+  const { t, lang } = useWords(JOURNAL);
   const [busy, setBusy] = useState(false);
   const { a, b, explanation, note, memory_id, language } = connection;
 
@@ -44,8 +47,8 @@ export function ConnectionView({
         <Side side={b} />
       </div>
       <div>
-        <h4 className="font-medium">
-          {explanation ? "Why Mitro put these together" : "Mitro put these together"}
+        <h4 lang={explanation ? lang : undefined} className="font-medium">
+          {explanation ? t.why : "Mitro put these together"}
         </h4>
         {explanation && <p className="mt-1 text-pretty">{explanation}</p>}
         {note && (
@@ -62,11 +65,12 @@ export function ConnectionView({
         <Button
           variant="outline"
           className="mt-4"
+          lang={lang}
           disabled={busy}
-          aria-label={`This does not fit: ${a.book_title} and ${b.book_title}`}
+          aria-label={`${t.noFit}: ${a.book_title} and ${b.book_title}`}
           onClick={dismiss}
         >
-          This does not fit
+          {t.noFit}
         </Button>
       </div>
     </article>

@@ -99,6 +99,7 @@ sequenceDiagram
 | Table `paid_starts` with a hold for each request | The cost is known only after the call. Without a hold, requests at the same moment all pass the daily limit |
 | 75 s for one question, in the one client that calls Sarvam | The web page stops to wait at 90 s. A call after that costs money for nobody |
 | A trace in the answer event, with ids and steps only | It answers "why did Mitro say this" without a copy of the reader's words |
+| A guest is a user of Supabase, not a second kind of reader | The same rows, rules and routes serve both, and a guest who adds an email keeps everything. `app.is_guest()` asks the database, because the token can be an hour old. All guests share one daily sum under the lock of the holds: a new guest is free to make |
 | Table `model_calls` beside `reader_events` | Cost and latency are not part of a reader's history. It holds no text of the reader |
 | The device keeps the reader's place until the server confirms it | A slow or lost connection does not lose the place. The server ignores a repeated save |
 | Audio is made on request and not stored | Speech is the most expensive part. A voice question plays at once, a typed question waits for a click |
@@ -540,7 +541,7 @@ with `/books`. To read another book ends the choice. A message about another boo
 book, so an answer to a message is always kept with the book of the message.
 
 **Rights.** Work without a signed-in reader uses the role `companion_service`. It has no table
-rights, only ten functions. Two of them, `app.claim_deliveries` and `app.finish_delivery`, are only for
+rights, only the functions that `tests/test_privacy_rules.py` lists. Two of them, `app.claim_deliveries` and `app.finish_delivery`, are only for
 the code before the kinds of messages. A later migration can remove them.
 
 ## Events
@@ -556,7 +557,8 @@ Thirteen types, each with its own Pydantic model and `schema_version` 1.
 The database checks the author for each type. An event cannot be changed, only deleted by its
 reader. An explanation is a statement of the model. It never means that the reader understood.
 
-`profiles.is_synthetic` separates test accounts. A reader cannot change it. `history_consent_at` is
+`profiles.is_synthetic` separates test accounts and guests with the sample. A reader cannot change it,
+except that `POST /sample` sets it for a guest. `history_consent_at` is
 set only when the reader agrees in Settings.
 
 ## Languages

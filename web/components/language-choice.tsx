@@ -14,32 +14,19 @@ import type { Language, Profile } from "@/lib/types";
 const nameOf = (id: Language) => LANGUAGES.find((l) => l.id === id)!.name;
 const save = choices<Language>(); // For every selector on the page: they show one setting.
 
-/** The language of the answers. It is one setting for the whole app. */
-export function LanguageChoice({
-  legend,
-  legendClassName = "",
-  className = "",
-  sessionId = null,
-}: {
-  legend: string;
-  legendClassName?: string;
-  className?: string;
-  sessionId?: string | null;
-}) {
-  const field = useId(); // Two of them can be on one page.
+/** The words for a language that the server did not take. */
+export const notSaved = (language: Language, why: string) =>
+  `${nameOf(language)} is not saved. ${why}`;
+
+/** The language of the answers, and the way to change it. It is one setting for the whole app. */
+export function useAnswerLanguage(sessionId: string | null = null) {
   const { data: me, mutate } = useSWR<Profile>("/me");
 
-  const [state, setState] = useState<"saving" | "saved" | { failed: Language; why: string } | null>(
-    null,
-  );
-  const select = useRef<HTMLSelectElement>(null);
-
-  async function choose(next: Language) {
-    if (!me || next === me.answer_language) return;
+  /** Shows the choice at once and saves it. Null: the reader chose again, and only that counts. */
+  async function choose(next: Language): Promise<{ why: string | null } | null> {
     const show = (language: Language) =>
       mutate((now) => now && { ...now, answer_language: language }, { revalidate: false });
-    setState("saving");
-    const ending = save(me.answer_language, next, (value) =>
+    const ending = save(me?.answer_language ?? "en", next, (value) =>
       send("POST", "/statements", {
         body: {
           statement: {
@@ -52,13 +39,46 @@ export function LanguageChoice({
         },
       }),
     );
-    await show(next);
+    if (me) await show(next);
     const { saved, last, error } = await ending;
-    if (!last) return; // The reader chose again. Only that choice counts.
-    if (!error) return setState("saved");
-    await show(saved);
-    if (select.current) setState({ failed: next, why: messageOf(error) });
-    else toast.error(`${nameOf(next)} is not saved. ${messageOf(error)}`); // The panel is closed.
+    if (!me) void mutate(); // The first answer about the reader can be older than this choice.
+    if (!last) return null;
+    if (!error) return { why: null };
+    if (me) await show(saved);
+    return { why: messageOf(error) };
+  }
+
+  return { me, choose };
+}
+
+/** One field for the language of the answers. */
+export function LanguageChoice({
+  legend,
+  legendClassName = "",
+  className = "",
+  sessionId = null,
+}: {
+  legend: string;
+  legendClassName?: string;
+  className?: string;
+  sessionId?: string | null;
+}) {
+  const field = useId(); // Two of them can be on one page.
+  const { me, choose: change } = useAnswerLanguage(sessionId);
+
+  const [state, setState] = useState<"saving" | "saved" | { failed: Language; why: string } | null>(
+    null,
+  );
+  const select = useRef<HTMLSelectElement>(null);
+
+  async function choose(next: Language) {
+    if (!me || next === me.answer_language) return;
+    setState("saving");
+    const ended = await change(next);
+    if (!ended) return;
+    if (!ended.why) return setState("saved");
+    if (select.current) setState({ failed: next, why: ended.why });
+    else toast.error(notSaved(next, ended.why)); // The panel is closed.
   }
 
   const failed = state !== null && typeof state === "object" ? state : null;
@@ -83,7 +103,7 @@ export function LanguageChoice({
       <p role="status" className={`text-soft text-small ${state ? "mt-2" : ""}`}>
         {state === "saving" && "Saving…"}
         {state === "saved" && "Saved"}
-        {failed && `${nameOf(failed.failed)} is not saved. ${failed.why}`}
+        {failed && notSaved(failed.failed, failed.why)}
       </p>
       {failed && (
         <Button

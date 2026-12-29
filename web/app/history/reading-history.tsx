@@ -6,21 +6,16 @@ import { toast } from "sonner";
 import useSWRInfinite from "swr/infinite";
 
 import { ConfirmDelete } from "@/components/confirm-delete";
-import {
-  AskIcon,
-  ExplainIcon,
-  HighlightIcon,
-  JournalIcon,
-  NoteIcon,
-  TrashIcon,
-} from "@/components/icons";
+import { AskIcon, ExplainIcon, HighlightIcon, JournalIcon, NoteIcon } from "@/components/icons";
 import { Loading, Problem } from "@/components/loading";
 import { Older } from "@/components/older";
+import { PageHead } from "@/components/page-head";
 import { FromMemory } from "@/components/reader/from-memory";
 import { SearchField } from "@/components/search-field";
 import { searchable } from "@/lib/search";
 import { Button } from "@/components/ui/button";
-import { SegmentedChoice } from "@/components/ui/segmented-choice";
+import { ActionItem, ActionMenu } from "@/components/ui/menu";
+import { FilterRow } from "@/components/ui/tab-row";
 import { messageOf, send } from "@/lib/api";
 import { SPREAD } from "@/lib/column";
 import { besideOf, focusOn } from "@/lib/focus";
@@ -28,22 +23,18 @@ import { byDay, type Entry, historyPath, journal, lasted, matchesEntry } from "@
 import { languageOf } from "@/lib/languages";
 import { placeIn } from "@/lib/today";
 import type { History } from "@/lib/types";
+import { fill, useWords } from "@/lib/words";
+import { NAV } from "@/lib/words/nav";
+import { HISTORY, SHARED } from "@/lib/words/pages";
 
-const FILTERS: { id: Entry["type"] | "all"; label: string }[] = [
-  { id: "all", label: "Everything" },
-  { id: "session", label: "Sessions" },
-  { id: "question", label: "Questions" },
-  { id: "reflection", label: "Reflections" },
-  { id: "highlight", label: "Highlights" },
-  { id: "wish", label: "Requests" },
-];
+const FILTERS = ["all", "session", "question", "reflection", "highlight", "wish"] as const;
 
 const NAMES: Record<Entry["type"], string> = {
   session: "session",
   question: "question",
   reflection: "reflection",
   highlight: "highlight",
-  wish: "request to Mitro",
+  wish: "answer wish",
 };
 
 const ICONS = {
@@ -56,7 +47,19 @@ const ICONS = {
 
 const time = new Intl.DateTimeFormat("en-IN", { hour: "numeric", minute: "2-digit" });
 
+export function HistoryHead() {
+  const { t, lang } = useWords(HISTORY);
+  const { t: nav } = useWords(NAV);
+  return (
+    <div lang={lang}>
+      <PageHead title={nav.history}>{t.about}</PageHead>
+    </div>
+  );
+}
+
 export function ReadingHistory() {
+  const { t, lang } = useWords(HISTORY);
+  const { t: shared } = useWords(SHARED);
   const [only, setOnly] = useState<Entry["type"] | "all">("all");
   const {
     data: pages,
@@ -99,16 +102,17 @@ export function ReadingHistory() {
 
   return (
     <>
-      <div className="flex flex-col gap-3 lg:flex-row-reverse lg:items-center lg:justify-between">
-        <SearchField label="Search history" value={query} onChange={setQuery} />
-        <SegmentedChoice
-          name="filter"
-          legend="Show"
-          legendClassName="sr-only"
+      <div
+        lang={lang}
+        className="flex flex-col gap-3 lg:flex-row-reverse lg:items-center lg:justify-between lg:gap-8"
+      >
+        <SearchField label={t.search} value={query} onChange={setQuery} />
+        <FilterRow
+          label={t.show}
           value={only}
-          options={FILTERS}
-          onChoose={setOnly}
-          className="flex flex-wrap border-0 p-0 text-sm *:px-3 sm:text-base"
+          options={FILTERS.map((id) => [id, t[id]] as const)}
+          onChange={setOnly}
+          className="min-w-0"
         />
       </div>
 
@@ -122,9 +126,9 @@ export function ReadingHistory() {
         days.length === 0 &&
         !older &&
         (only !== "all" || needle ? (
-          <div className="py-10 text-center">
+          <div lang={lang} className="py-10 text-center">
             <p role="status" className="display text-title">
-              No matching entries
+              {t.noMatch}
             </p>
             <Button
               variant="outline"
@@ -134,7 +138,7 @@ export function ReadingHistory() {
                 setQuery("");
               }}
             >
-              Show all history
+              {t.showAll}
             </Button>
           </div>
         ) : (
@@ -152,37 +156,36 @@ export function ReadingHistory() {
             {entries.map((entry) => {
               const Icon = ICONS[entry.type];
               return (
-                <li key={entry.id} id={entry.id} className={`${SPREAD} gap-y-2 py-5 break-words`}>
-                  <div className="flex min-w-0 items-start gap-3 sm:gap-4">
-                    <span
-                      title={NAMES[entry.type]}
-                      className="bg-wash text-voice grid size-9 shrink-0 place-items-center rounded-full"
-                    >
-                      <Icon />
-                    </span>
-                    <div className="min-w-0">
-                      <EntryBody entry={entry} onChanged={() => void mutate()} />
+                <li key={entry.id} id={entry.id} className="relative py-5 pr-12 break-words">
+                  <div className={`${SPREAD} gap-y-2`}>
+                    <div className="flex min-w-0 items-start gap-3 sm:gap-4">
+                      <span
+                        title={NAMES[entry.type]}
+                        className="bg-wash text-voice grid size-9 shrink-0 place-items-center rounded-full"
+                      >
+                        <Icon />
+                      </span>
+                      <div className="min-w-0">
+                        <EntryBody entry={entry} onChanged={() => void mutate()} />
+                      </div>
                     </div>
-                  </div>
-                  <div className="text-small min-w-0 pl-12 sm:pl-13 lg:pl-0">
-                    <p className="text-sand-text flex items-center gap-1">
-                      <time dateTime={entry.at} className="tabular-nums">
+                    <div className="text-small min-w-0 pl-12 sm:pl-13 lg:pl-0">
+                      <time dateTime={entry.at} className="text-sand-text tabular-nums">
                         {time.format(new Date(entry.at))}
                       </time>
-                      {entry.type !== "session" && (
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          aria-label={`Delete the ${NAMES[entry.type]}: ${wordsOf(entry)}`}
-                          className="-my-2.5"
-                          onClick={() => setDeleting(entry)}
-                        >
-                          <TrashIcon />
-                        </Button>
-                      )}
-                    </p>
-                    <From entry={entry} />
+                      <From entry={entry} />
+                    </div>
                   </div>
+                  {entry.type !== "session" && (
+                    <ActionMenu
+                      label={fill(shared.actions, { name: wordsOf(entry) })}
+                      className="absolute top-3.5 -right-2.5"
+                    >
+                      <ActionItem danger lang={lang} onClick={() => setDeleting(entry)}>
+                        {shared.delete}
+                      </ActionItem>
+                    </ActionMenu>
+                  )}
                 </li>
               );
             })}
@@ -191,25 +194,26 @@ export function ReadingHistory() {
       ))}
       <Older
         older={{ any: older, waiting, error, show: () => void setSize(size + 1) }}
-        label="Show older entries"
+        label={t.older}
       />
 
-      <p className="text-soft mt-20">
+      <p lang={lang} className="text-soft mt-12">
         <Link href="/settings#privacy" className="link tap">
-          Manage history and privacy
+          {t.privacy}
         </Link>
       </p>
 
       <ConfirmDelete
         open={deleting !== null}
-        title={`Delete this ${deleting ? NAMES[deleting.type] : ""}?`}
-        keep="Keep it"
-        action="Delete"
+        lang={lang}
+        title={t.deleteAsk}
+        keep={shared.keep}
+        action={shared.delete}
         onClose={() => setDeleting(null)}
         onDelete={() => deleting && void remove(deleting)}
       >
-        {deleting && <span lang={languageOf(wordsOf(deleting))}>“{wordsOf(deleting)}”</span>} This
-        also deletes related memories. You can’t undo this.
+        {deleting && <span lang={languageOf(wordsOf(deleting))}>“{wordsOf(deleting)}”</span>}{" "}
+        {t.deleteHelp}
       </ConfirmDelete>
     </>
   );

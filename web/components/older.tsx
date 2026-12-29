@@ -13,7 +13,7 @@ export type OlderPart = {
 export function Older({ older, label }: { older: OlderPart; label: string }) {
   if (!older.any) return null;
   return (
-    <div className="mt-14">
+    <div className="mt-8">
       <Button variant="outline" disabled={older.waiting} onClick={older.show}>
         {older.waiting ? "Opening…" : label}
       </Button>

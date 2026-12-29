@@ -2,6 +2,8 @@ import { Button } from "@/components/ui/button";
 import { Choice } from "@/components/ui/choice";
 import { SearchField } from "@/components/search-field";
 import { Label } from "@/components/ui/label";
+import { useWords } from "@/lib/words";
+import { JOURNAL } from "@/lib/words/pages";
 
 /** What the reader looks for. An empty value is no filter. */
 export type Search = { words: string; kind: string; in_use: string };
@@ -14,9 +16,9 @@ const KINDS = [
   ["preference", "How you like your answers"],
 ];
 const USES = [
-  ["", "In use and set aside"],
+  ["", "In use and not in use"],
   ["true", "In use"],
-  ["false", "Set aside"],
+  ["false", "Not in use"],
 ];
 
 /** The words and the filters of a search in the journal. The filters come with the first words. */
@@ -35,21 +37,22 @@ export function Find({
   onSearch: (search: Search) => void;
   onBook: (book: string) => void;
 }) {
+  const { t, lang } = useWords(JOURNAL);
   return (
-    <search className="mb-10 block max-w-[40rem] space-y-4">
+    <search lang={lang} className="mb-8 block max-w-[40rem] space-y-3">
       <SearchField
-        label="Find words in your journal"
+        label={t.find}
         value={search.words}
         onChange={(words) => onSearch({ ...search, words: words.slice(0, 100) })}
       />
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
         {books.size > 1 && (
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <Label htmlFor="journal-book">Pages about</Label>
+            <Label htmlFor="journal-book">{t.pagesAbout}</Label>
             <Choice
               id="journal-book"
               value={book}
-              options={[["", "Every book"], ...books]}
+              options={[["", t.everyBook], ...books]}
               onChange={onBook}
             />
           </div>
@@ -63,7 +66,7 @@ export function Find({
               onChange={(kind) => onSearch({ ...search, kind })}
             />
             <Choice
-              label="In use or set aside"
+              label="In use or not"
               value={search.in_use}
               options={USES}
               onChange={(in_use) => onSearch({ ...search, in_use })}
@@ -75,7 +78,7 @@ export function Find({
                 onBook("");
               }}
             >
-              Clear the search
+              {t.clear}
             </Button>
           </>
         )}

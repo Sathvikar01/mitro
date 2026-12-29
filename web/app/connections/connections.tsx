@@ -8,8 +8,11 @@ import { ConnectionView } from "@/components/today/connection";
 import { useFreshConnections } from "@/components/today/use-fresh-connections";
 import { messageOf } from "@/lib/api";
 import type { Book, Connection } from "@/lib/types";
+import { useWords } from "@/lib/words";
+import { JOURNAL } from "@/lib/words/pages";
 
 export function Connections() {
+  const { t, lang } = useWords(JOURNAL);
   const { data, error, mutate } = useSWR<Connection[]>("/connections");
   const { data: books } = useSWR<Book[]>("/books");
   const looking = useFreshConnections(data && books, () => void mutate());
@@ -18,13 +21,19 @@ export function Connections() {
   if (!data) return <Loading label="Opening your connections" form="list" />;
   return (
     <>
+      <h2 lang={lang} className="sr-only">
+        {t.connections}
+      </h2>
+      <p lang={lang} className="text-soft max-w-[65ch] text-pretty">
+        {t.connectionsHelp}
+      </p>
       <p role="status" className="text-soft text-small min-h-6">
         {looking.isLoading && "Checking for connections…"}
       </p>
       {data.length === 0 && !looking.isLoading && (
         <p className="mt-4 max-w-[40rem] text-pretty">
           No connections yet. Read more of each book.{" "}
-          <Link href="/library" className="link">
+          <Link href="/library" className="link tap">
             Go to your library
           </Link>
         </p>

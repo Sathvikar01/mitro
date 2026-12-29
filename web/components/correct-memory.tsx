@@ -19,6 +19,8 @@ import { languageOf } from "@/lib/languages";
 import { ownWords } from "@/lib/memory";
 import { RetryKey } from "@/lib/retry-key";
 import type { Language, Memory } from "@/lib/types";
+import { wordsIn } from "@/lib/words";
+import { JOURNAL } from "@/lib/words/pages";
 
 /** The reader changes what Mitro remembers. The words that it comes from stay as they are. */
 export function CorrectMemory({
@@ -38,6 +40,7 @@ export function CorrectMemory({
   onSave: (text: string, key: string) => Promise<string | null>;
 }) {
   const words = briefingWords(language);
+  const { t, lang } = wordsIn(JOURNAL, language);
   const [text, setText] = useState(memory?.text ?? "");
   const [saving, setSaving] = useState(false);
   const [leaving, setLeaving] = useState(false);
@@ -71,7 +74,7 @@ export function CorrectMemory({
           <DialogHeader>
             <DialogTitle>{words.fix}</DialogTitle>
             <DialogDescription>
-              {words.about} <span lang="en">“Set aside”</span>
+              {words.about} <span lang={lang}>“{t.notInUse}”</span>
               {words.end}
             </DialogDescription>
           </DialogHeader>
