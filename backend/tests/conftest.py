@@ -28,6 +28,7 @@ from mitro.ai.prompts import (
     MEMORY_ANSWER_PROMPT,
     NOTE_CHECK_PROMPT,
     OWN_WORDS_PROMPT,
+    RELATION_PROMPT,
     REVIEW_PROMPT,
     TAKE_BACK_PROMPT,
     load,
@@ -178,6 +179,8 @@ class FakeSarvam:
         # The reply of the check of new memories. None: each one says what the reader said, and an
         # older one that a new version replaces does not.
         self.back: str | None = None
+        # The reply of the check before a run closes a memory, when its flag is on. None: REPLACES.
+        self.relation: str | httpx.Response | Callable[[str], str] | None = None
         self.meaning: str | httpx.Response | Callable[[str], str] | None = None
         # The replies of the look back at older sessions, in order.
         self.review: list[str | httpx.Response | Callable[[str], str]] = []
@@ -219,6 +222,10 @@ class FakeSarvam:
                 shown = re.findall(r'<item ref="(D\d+)">', body["messages"][1]["content"])
                 verdicts = "\n".join(f"{ref} | a | a | b | BACK" for ref in shown)
                 reply = verdicts if self.back is None else self.back
+            elif _is(body, RELATION_PROMPT):
+                shown = re.findall(r'<item ref="(D\d+)">', body["messages"][1]["content"])
+                verdicts = "\n".join(f"{ref} | a | a | b | REPLACES" for ref in shown)
+                reply = verdicts if self.relation is None else self.relation
             elif _is(body, MEANING_CHECK_PROMPT):
                 verdicts = _fair(body["messages"][1]["content"])
                 reply = verdicts if self.meaning is None else self.meaning
@@ -266,6 +273,7 @@ class FakeSarvam:
             OWN_WORDS_PROMPT,
             MEANING_CHECK_PROMPT,
             TAKE_BACK_PROMPT,
+            RELATION_PROMPT,
             REVIEW_PROMPT,
             CLAIM_CHECK_PROMPT,
         )
@@ -285,6 +293,11 @@ class FakeSarvam:
     def meanings(self) -> list[str]:
         calls = self.calls("/v2/chat/completions")
         return [c["messages"][1]["content"] for c in calls if _is(c, MEANING_CHECK_PROMPT)]
+
+    @property
+    def relations(self) -> list[str]:
+        calls = self.calls("/v2/chat/completions")
+        return [c["messages"][1]["content"] for c in calls if _is(c, RELATION_PROMPT)]
 
     @property
     def reviews(self) -> list[str]:
@@ -368,6 +381,11 @@ def app_client(database_url: str, sarvam: FakeSarvam) -> Iterator[TestClient]:
 @pytest.fixture
 def source_index(app_client: TestClient) -> None:
     app_client.app.state.sarvam.settings.memory_source_index_enabled = True  # type: ignore[attr-defined]
+
+
+@pytest.fixture
+def relation_check(app_client: TestClient) -> None:
+    app_client.app.state.sarvam.settings.memory_relation_check_enabled = True  # type: ignore[attr-defined]
 
 
 def make_token(user_id: uuid.UUID, **changes: Any) -> str:

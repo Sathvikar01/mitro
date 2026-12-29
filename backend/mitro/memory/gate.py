@@ -70,6 +70,11 @@ class Memory:
     similarity: float | None = None
     book_id: UUID | None = None
     pinned: bool = False  # Only a request of the reader changes a pinned wish.
+    said_at: datetime | None = None  # The newest words behind it, with those that support it.
+    # Who closed it: "reader", or "run" with the time of the newest words that closed it. None: it
+    # is open, or it was closed before this was recorded. Then it counts as closed by the reader.
+    closed_by: str | None = None
+    closed_said_at: datetime | None = None
 
     def is_other_scope(self, source: Evidence) -> bool:
         """A wish that counts somewhere else than a wish in these words."""

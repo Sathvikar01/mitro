@@ -6,14 +6,14 @@ the id is the revision: a change to an id that is no longer active is refused as
 
 from __future__ import annotations
 
-from collections.abc import Awaitable, Iterable
+from collections.abc import Awaitable, Iterable, Sequence
 from typing import Any
 from uuid import UUID
 
 from mitro import events
 from mitro.db import Connection
 from mitro.errors import ApiError, not_found
-from mitro.memory.gate import Draft, Kind, Rejected, check_safe
+from mitro.memory.gate import Draft, Evidence, Kind, Rejected, check_safe
 
 SCHEMA_VERSION = 1
 MAX_EVIDENCE = 40
@@ -41,9 +41,11 @@ async def add(
     vector: str | None,
     supersedes: UUID | None = None,
     typed: bool = False,
+    closing: Sequence[Evidence] = (),
 ) -> UUID:
+    """`closing`: the words that make a run replace the older version. Empty: the reader does it."""
     if supersedes:
-        await _close(conn, reader_id, supersedes, "superseded")
+        await _close(conn, reader_id, supersedes, "superseded", closing)
     row = await (
         await conn.execute(
             "insert into memories (reader_id, kind, text, event_ids, book_id, supersedes_id,"
@@ -78,7 +80,7 @@ async def apply(
     """Write one draft that passed the gate. Return the id of the memory that it made or closed."""
     if draft.action == "retract":
         assert draft.target is not None
-        await _close(conn, reader_id, draft.target.id, "retracted")
+        await _close(conn, reader_id, draft.target.id, "retracted", draft.evidence)
         return draft.target.id
     # A new version keeps the older evidence, also when the two contradict each other.
     older = await _sources(conn, reader_id, draft.target.id) if draft.target else []
@@ -92,6 +94,7 @@ async def apply(
         book_id=draft.evidence[0].counts_in if draft.kind == "preference" else book_id,
         vector=vector,
         supersedes=draft.target.id if draft.target else None,
+        closing=draft.evidence,
     )
 
 
@@ -396,11 +399,26 @@ async def save_notes(
         )
 
 
-async def _close(conn: Connection, reader_id: UUID, memory_id: UUID, status: str) -> None:
+async def _close(
+    conn: Connection,
+    reader_id: UUID,
+    memory_id: UUID,
+    status: str,
+    closing: Sequence[Evidence] = (),
+) -> None:
+    """Close a memory. `closing`: the words that made a run do it. Empty: the reader did it."""
     result = await conn.execute(
-        "update memories set status = %s, updated_at = clock_timestamp()"
+        "update memories set status = %s, updated_at = clock_timestamp(),"
+        " closed_by = %s, closed_said_at = %s, closed_event_ids = %s"
         " where id = %s and reader_id = %s and status = 'active'",
-        (status, memory_id, reader_id),
+        (
+            status,
+            "run" if closing else "reader",
+            max((e.created_at for e in closing), default=None),
+            [e.event_id for e in closing] or None,
+            memory_id,
+            reader_id,
+        ),
     )
     if result.rowcount != 1:
         raise Rejected("stale_revision")
