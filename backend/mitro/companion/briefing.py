@@ -623,7 +623,7 @@ async def speak_briefing(
     return audio
 
 
-_NO_AUDIO = ApiError(503, "speech_unavailable", "Audio is not available now. Read the text.")
+_NO_AUDIO = ApiError(503, "speech_unavailable", "Audio is not available now.")
 
 
 async def _claim_audio(

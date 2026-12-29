@@ -31,7 +31,7 @@ class Settings(BaseSettings):
     daily_call_limit: int = 400
     minute_call_limit: int = 30
     # A visitor without an account. A new guest is free to make, so all guests share a limit too.
-    guest_daily_call_limit: int = 15
+    guest_daily_call_limit: int = 30
     guest_daily_spend_limit_inr: float = 40
     # All readers together, in 24 hours.
     daily_spend_limit_inr: float = 200

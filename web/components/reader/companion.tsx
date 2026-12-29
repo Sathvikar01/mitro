@@ -48,6 +48,8 @@ type Reach = {
 type Props = {
   bookId: string;
   sessionId: string | null;
+  /** Ends when the server knows the place of the reader. */
+  settle: () => Promise<void>;
   picked: PickedText | null;
   preset: Preset | null;
   reach: Reach;
@@ -69,7 +71,7 @@ type Last = { use: Preset | null; into: Language; here: string | null };
 
 /** One question about the book, by voice or typing, and its answer. It is not a chat. */
 export function Companion(props: Props) {
-  const { bookId, sessionId, picked, preset, reach, onAnswer, onCitation, onClose } = props;
+  const { bookId, sessionId, settle, picked, preset, reach, onAnswer, onCitation, onClose } = props;
   const { data: me } = useSWR<Profile>("/me");
   const language = me?.answer_language ?? "en";
   const { t, lang } = useWords(READER);
@@ -123,6 +125,7 @@ export function Companion(props: Props) {
       transcript_event_id: question.voice ? heard?.transcript_event_id : null,
     };
     try {
+      await settle();
       const reply = await send<Answer>("POST", `/books/${bookId}/questions`, {
         body: { ...content, session_id: sessionId, idempotency_key: keys.current.for(content) },
       });

@@ -105,7 +105,7 @@ export function Reader({
   const { t, lang } = useWords(READER);
   const { push } = useRouter();
   const [quiet, setQuiet] = useTab(`mitro:without-memory:${readerId()}:${book.id}`);
-  const { sessionId, saving, place, moveTo } = useReading(book, quiet);
+  const { sessionId, saving, place, moveTo, settle } = useReading(book, quiet);
   const [openedAt] = useState(book.current_seq);
   const [target, setTarget] = useState<Target>({
     seq: at ?? (again ? 1 : book.current_seq) ?? 1,
@@ -401,6 +401,16 @@ export function Reader({
     }
   }
 
+  /** Opening a page is not reading. But who asks about it has read what is on the screen: without
+      this, the first question of a new reader gets "You have not read any text of this book". */
+  function countScreen() {
+    if (place.furthest_seq !== null || kept !== null) return;
+    const all = [...(text.current?.querySelectorAll<HTMLElement>("[data-passage]") ?? [])];
+    const seen = all.filter((one) => one.getBoundingClientRect().bottom <= window.innerHeight);
+    const last = seen.at(-1) ?? all[0];
+    if (last) moveTo(last.dataset.passage!, "read");
+  }
+
   async function onSelection(action: SelectionAction, picked: PickedText) {
     const anchor = picked.selections[0].passage_id;
     if (action === "highlight") {
@@ -413,6 +423,7 @@ export function Reader({
       const preset = action === "ask" ? null : action;
       const last = passages.find((p) => p.id === picked.selections.at(-1)!.passage_id);
       const seq = last?.seq ?? 1;
+      countScreen();
       setPanel({ type: "ask", key: crypto.randomUUID(), anchor, seq, picked, preset });
     }
   }
@@ -426,6 +437,7 @@ export function Reader({
     }
     const at = here.current ?? passages[0];
     if (!at) return;
+    countScreen();
     setPanel({
       type: "ask",
       key: crypto.randomUUID(),
@@ -954,6 +966,7 @@ export function Reader({
             key={panel.key}
             bookId={book.id}
             sessionId={sessionId}
+            settle={settle}
             picked={panel.picked}
             preset={panel.preset}
             reach={{
