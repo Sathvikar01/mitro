@@ -46,7 +46,10 @@ function Streak({ habits, t }: { habits: HabitsData; t: Words }) {
         </span>
         <div>
           <p className="text-2xl leading-none font-semibold tabular-nums">
-            {streak.current} <span className="text-soft text-sm font-normal">{t.inRow}</span>
+            {streak.current}{" "}
+            <span className="text-soft text-sm font-normal">
+              {streak.current === 1 ? t.inRowOne : t.inRow}
+            </span>
           </p>
           <p
             className={`mt-1 text-sm ${streak.at_risk ? "text-brick font-medium" : "text-soft"}`}
