@@ -13,6 +13,7 @@
 | `claim_check_v1.md` | Is each sentence of an answer, a briefing or a recap shown by the passages? | the same |
 | `meaning_check_v1.md` | Compare each new memory with the whole words of the reader before it is saved | the same |
 | `take_back_check_v1.md` | Does the reader take this memory back, before a run takes it away? | the same |
+| `relation_check_v1.md` | What do later words do to an older memory: replace, refine, repeat, nothing? Off by default (`memory_relation_check_enabled`) | the same |
 | `review_v1.md` | Suggest which memories of earlier sessions repeat, duplicate or contradict each other. Off by default | the same |
 | `brief_v1.md` | The scene and the question of a briefing | the same |
 | `recap_v1.md` | The story so far: one part of the book that the reader has read | the same |

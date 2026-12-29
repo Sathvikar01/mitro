@@ -40,6 +40,16 @@ A need outside your files: do not edit. Report it with the exact change.
 
 After the merge the primary agent adds quote positions, the state of each candidate, bounded retries and the end of the eight-proposal loss. Do not build these.
 
+## Added after the merge
+
+| # | Rule |
+|---|---|
+| R14 | Each new memory names the exact place of its quotes (`memory_spans`): characters from 0, end not included. The database compares the place with the event |
+| R15 | A proposal is `accepted` (written), `rejected` or `deferred`. Proposals that nobody decided about are counted in `memory_waiting.unresolved` |
+| R16 | An event gets a checkpoint only when all its proposals are decided. There is no limit of proposals in one batch |
+| R17 | An event is tried 3 times at most when its words can cause the failure. A failure of the service counts no try. An exhausted event stays on record and never looks read |
+| R18 | A retry reads the events again from the database, so deleted and private words cannot return with it |
+
 ## Quality
 
 No existing test or expectation changes. Prompts have 100 lines at most. Follow the style of the code: short comments in simple words, line length 100, `ruff check`, `ruff format`. New code works with the old schema only where a migration can come later; the migration goes live first. No sealed dataset is opened: nothing with `sealed` or `held` in its name, and no `backend/evals/checks` case is copied.

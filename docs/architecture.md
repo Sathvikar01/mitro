@@ -236,7 +236,7 @@ line. With "only up to here", a version with evidence from later in the book lea
 
 | Rule | Reason codes |
 | --- | --- |
-| Layout and size | `bad_action`, `bad_kind`, `bad_length`, `too_many`, `not_english` |
+| Layout and size | `bad_action`, `bad_kind`, `bad_length`, `not_english` |
 | The event exists, belongs to the reader and is in this batch | `unknown_event` |
 | Each quote is in the event, and the event has the reader's own words | `quote_not_in_evidence`, `no_reader_words` |
 | A wish changes only a wish that counts in the same place | `other_scope`, or a new wish |
@@ -248,6 +248,11 @@ line. With "only up to here", a version with evidence from later in the book lea
 | The memory that changes is active, belongs to the reader and is still the version that the model saw | `unknown_memory`, `stale_revision` |
 | Words that the reader wrote are not changed by the model | `reader_wrote_it` |
 | A corrected memory changes only because of words that the reader wrote after the correction | `older_than_correction` |
+| Only words that are newer than a memory change it | `older_statement` |
+| A thought does not close a wish, and a wish does not close a thought | `other_kind`, or a new memory |
+| The words are about the same thing as the memory, by the words that both have (`is_about`). If not, both stay | `not_related`, or a new memory |
+| Only with `memory_relation_check_enabled`, off by default: a small call says what the words do to the memory. It can only stop a change | `not_related`, `unclear_relation` |
+| No source is cut off: a memory names all its sources | `too_much_evidence` |
 | No second copy in the same book, and nothing that the reader closed before | `duplicate`, `already_closed`, `no_change` |
 | No name from a later page | `unread_name` |
 | Who only asks has not said what they believe | `question_as_belief` |
@@ -266,6 +271,24 @@ A wish is copied from the event. The model only points to it. The database check
 and status again, and only the role `memory_writer` can write. These rules prove where a memory
 comes from. They do not prove that its sentence is right: in the frozen evaluation, a judge found 4 of
 65 memories without support ([data](reports/memory-eval-judge.json)).
+
+### The exact words, and what waits
+
+`memory_spans` keeps where each quote stands in the statement: the event, the start and the end, counted
+in characters from 0. The database compares it with the event and refuses a wrong place. Memories from
+before 20261229140000 have no places, and a retraction keeps only the ids of its events.
+
+Each proposal of a run is `accepted`, `rejected` or `deferred`. An event gets its checkpoint in the same
+transaction as its memories, and only when all proposals that name it are decided. When the target of a
+proposal changes during the run, the proposal is deferred and its events are read again.
+
+A failure that the words can cause (a cut or broken reply, a refused request) counts a try in
+`memory_waiting`. The next batch is smaller: 24 events, then 6, then 1. After 3 tries the event is
+`exhausted`: no run reads it by itself, and it never looks read. Delete its row to try it again. A failure
+of the service (no credits, too many requests, a timeout) counts no try. A repeated run writes nothing twice.
+
+After a deletion the older view that only the deleted words closed is in use again, and the remaining
+words of a deleted memory are read again. What the reader corrected, stopped or deleted stays away.
 
 ### Which notes belong to a question
 
