@@ -41,7 +41,11 @@ export function HabitCheer() {
       const due = cheersDue(start, seen.current, said.current);
       if (due.streak) {
         said.current.streak = true;
-        toast.success(fill(words.current.cheerStreak, { count: due.streak }));
+        toast.success(
+          due.streak === 1
+            ? words.current.cheerFirst
+            : fill(words.current.cheerStreak, { count: due.streak }),
+        );
       }
       if (due.goal) {
         said.current.goal = true;
