@@ -17,8 +17,10 @@ from mitro.ai.sarvam import CallLog, SarvamClient, SarvamError
 from mitro.db import Connection
 from mitro.errors import not_found
 from mitro.languages import LANGUAGES, NAMES, nfc, rule
+from mitro.memory import insights
 from mitro.memory.fresh import resting
 from mitro.memory.gate import Kind, Memory
+from mitro.memory.reach import REACH
 from mitro.memory.wishes import ORDER, Scope, of_session
 from mitro.memory.writer import MAX_PINS
 from mitro.paging import PAGE, after
@@ -272,19 +274,6 @@ async def has_any(
     return bool(row and row["found"]) or bool(await of_session(conn, reader_id, session_id))
 
 
-# How far into the book the words of the event `e` can look, with its passage `p`. A note on page 1
-# can tell the end, when the reader wrote it later. So the place of the reader at that time counts
-# too. A question keeps its own limit, and its marked words can cover more passages.
-REACH = """greatest(
-  case when p.book_id = %(book)s then p.seq + length(coalesce(e.payload ->> 'selection', ''))
-    - length(replace(coalesce(e.payload ->> 'selection', ''), e'\\n', '')) end,
-  coalesce(case when e.book_id = %(book)s then (e.payload ->> 'furthest_seq')::int end,
-    (select (r.payload ->> 'furthest_seq')::int from reader_events r
-      where r.reader_id = e.reader_id and r.book_id = %(book)s
-        and r.event_type = 'READING_POSITION_UPDATED' and r.created_at <= e.created_at
-      order by r.created_at desc limit 1)))"""
-
-
 async def recall(
     conn: Connection,
     reader_id: UUID,
@@ -304,6 +293,9 @@ async def recall(
 
     `only_here` means that the reader chose a limit before their furthest place. Then a memory of
     words that they said after they had read on stays out too. A wish is not about the story.
+
+    An older view gives its place to what the reader thinks now, and of the same thought only the
+    last one counts (`_present`).
     """
     rows = await (
         await conn.execute(
@@ -356,6 +348,7 @@ async def recall(
             },
         )
     ).fetchall()
+    rows = await _present(conn, reader_id, book_id, limit_seq, only_here, rows)
     rest = await resting(conn, reader_id, [r["id"] for r in rows if r["pin"] is None])
     rows = [
         r
@@ -397,6 +390,38 @@ async def recall(
     worded = {r["id"] for r in rows if r["bare"] and r["shared"] >= 2}
     late = [m for m in found if m.id in worded and not m.wish and m not in closest][:1]
     return [*wishes, *closest[: MAX_CANDIDATES - len(late)], *late]
+
+
+async def _present(
+    conn: Connection,
+    reader_id: UUID,
+    book_id: UUID,
+    limit_seq: int,
+    only_here: bool,
+    rows: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """The rows with the newer view in the place of each older one.
+
+    A question in old words is close to the old view only. So the newer one also takes its place in
+    the order. A view about another book never comes into an answer about this one.
+    """
+    newer = await insights.newer(conn, reader_id, book_id, limit_seq, only_here)
+    wanted = [newer[row["id"]] for row in rows if row["id"] in newer]
+    if not wanted:
+        return rows
+    found = await (
+        await conn.execute(
+            "select id, kind, text, typed, book_id from memories where reader_id = %s"
+            " and id = any(%s) and (book_id is null or book_id = %s)",
+            (reader_id, wanted, book_id),
+        )
+    ).fetchall()
+    now = {row["id"]: row for row in found}
+    kept: dict[UUID, dict[str, Any]] = {}
+    for row in rows:
+        row = {**row, **now.get(newer.get(row["id"]), {})}
+        kept.setdefault(row["id"], row)
+    return list(kept.values())
 
 
 async def notes_of(conn: Connection, reader_id: UUID, explanation_id: UUID) -> list[dict[str, Any]]:

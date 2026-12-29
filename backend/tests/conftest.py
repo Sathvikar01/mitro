@@ -12,6 +12,7 @@ from collections.abc import Callable, Iterator
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
+from unittest import mock
 
 import httpx
 import jwt
@@ -26,14 +27,17 @@ from mitro.ai.prompts import (
     CLAIM_CHECK_PROMPT,
     MEANING_CHECK_PROMPT,
     MEMORY_ANSWER_PROMPT,
+    MOMENT_PROMPT,
     NOTE_CHECK_PROMPT,
     OWN_WORDS_PROMPT,
     RELATION_PROMPT,
     REVIEW_PROMPT,
+    SHARED_CHECK_PROMPT,
     TAKE_BACK_PROMPT,
     load,
 )
 from mitro.ai.sarvam import CallLog, SarvamClient
+from mitro.companion import routes
 from mitro.companion.telegram import Telegram
 from mitro.config import Settings
 from mitro.ingestion import build_book, parse_file
@@ -182,8 +186,12 @@ class FakeSarvam:
         # The reply of the check before a run closes a memory, when its flag is on. None: REPLACES.
         self.relation: str | httpx.Response | Callable[[str], str] | None = None
         self.meaning: str | httpx.Response | Callable[[str], str] | None = None
-        # The replies of the look back at older sessions, in order.
+        # The check of a reason that joins notes. None: SHARED.
+        self.shared: str | httpx.Response | Callable[[str], str] | None = None
+        # The replies of the look back at older sessions, in order. After the last one: NONE.
         self.review: list[str | httpx.Response | Callable[[str], str]] = []
+        # The reply of the look at a page that the reader has just reached.
+        self.moment: str | httpx.Response | Callable[[str], str] = "M1 | a lamp | nothing | NO"
         self.fail: dict[str, httpx.Response | Exception] = {}
         self.transcript = "ಮೀರಾ ದೀಪವನ್ನು ಏಕೆ ತಂದಳು?"
         self.transcript_language = "kn-IN"
@@ -229,8 +237,14 @@ class FakeSarvam:
             elif _is(body, MEANING_CHECK_PROMPT):
                 verdicts = _fair(body["messages"][1]["content"])
                 reply = verdicts if self.meaning is None else self.meaning
+            elif _is(body, SHARED_CHECK_PROMPT):
+                refs = re.findall(r'<item ref="(D\d+)">', body["messages"][1]["content"])
+                fair = "\n".join(f"{ref} | a | nothing | SHARED" for ref in refs)
+                reply = fair if self.shared is None else self.shared
             elif _is(body, REVIEW_PROMPT):
-                reply = self.review.pop(0)
+                reply = self.review.pop(0) if self.review else "NONE"
+            elif _is(body, MOMENT_PROMPT):
+                reply = self.moment
             else:
                 reply = self.chat.pop(0)
             if isinstance(reply, httpx.Response):
@@ -276,6 +290,8 @@ class FakeSarvam:
             RELATION_PROMPT,
             REVIEW_PROMPT,
             CLAIM_CHECK_PROMPT,
+            MOMENT_PROMPT,
+            SHARED_CHECK_PROMPT,
         )
         return [c["messages"][1]["content"] for c in calls if not any(_is(c, p) for p in others)]
 
@@ -295,6 +311,11 @@ class FakeSarvam:
         return [c["messages"][1]["content"] for c in calls if _is(c, MEANING_CHECK_PROMPT)]
 
     @property
+    def joined(self) -> list[str]:
+        calls = self.calls("/v2/chat/completions")
+        return [c["messages"][1]["content"] for c in calls if _is(c, SHARED_CHECK_PROMPT)]
+
+    @property
     def relations(self) -> list[str]:
         calls = self.calls("/v2/chat/completions")
         return [c["messages"][1]["content"] for c in calls if _is(c, RELATION_PROMPT)]
@@ -303,6 +324,11 @@ class FakeSarvam:
     def reviews(self) -> list[str]:
         calls = self.calls("/v2/chat/completions")
         return [c["messages"][1]["content"] for c in calls if _is(c, REVIEW_PROMPT)]
+
+    @property
+    def looks(self) -> list[str]:
+        calls = self.calls("/v2/chat/completions")
+        return [c["messages"][1]["content"] for c in calls if _is(c, MOMENT_PROMPT)]
 
     @property
     def routed(self) -> list[str]:
@@ -627,9 +653,14 @@ def chat_id() -> int:
 
 
 def run_tick(reader: Reader) -> dict[str, int]:
-    return reader.client.post(
-        "/api/v1/companion/tick", headers={"authorization": "Bearer cron"}
-    ).json()
+    """The messages of one call from the schedule. test_dreaming.py looks at its dreams."""
+    # The clock of these tests moves by days, so their readers would all have left.
+    with mock.patch.object(routes, "dream_for_absent", mock.AsyncMock(return_value=0)):
+        counts = reader.client.post(
+            "/api/v1/companion/tick", headers={"authorization": "Bearer cron"}
+        ).json()
+    del counts["dreams"]
+    return counts
 
 
 def morning(sql: Any, reader: Reader) -> None:

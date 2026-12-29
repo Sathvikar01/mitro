@@ -30,7 +30,7 @@ import { Choice } from "@/components/ui/choice";
 import { ActionItem, ActionMenu } from "@/components/ui/menu";
 import { ApiError, messageOf } from "@/lib/api";
 import { bookNames } from "@/lib/books";
-import { besideOf, focusOn } from "@/lib/focus";
+import { besideOf, focusIfLost, focusOn } from "@/lib/focus";
 import { languageOf } from "@/lib/languages";
 import { type Linked, linksOf, nameOf } from "@/lib/links";
 import { byMonth, foundIn, ownWords, readingOf, whyClosed } from "@/lib/memory";
@@ -48,13 +48,14 @@ import {
 } from "@/lib/memory-actions";
 import { localeOf } from "@/lib/today";
 import { canPin, MOST_PINS, moved, PIN_CHARACTERS, pinsOf, whyNoPin } from "@/lib/pins";
-import type { Edition, Memory, MemoryLink, Scope } from "@/lib/types";
+import type { Edition, Insight, Memory, MemoryLink, Scope } from "@/lib/types";
 import { useLatestReading } from "@/lib/use-latest-reading";
 import { useMemories } from "@/lib/use-memories";
 import { fill, useWords } from "@/lib/words";
 import { JOURNAL, SHARED } from "@/lib/words/pages";
 
 import { Find, NO_SEARCH, type Search } from "./find";
+import { Noticed } from "./noticed";
 
 const date = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "long", year: "numeric" });
 
@@ -78,6 +79,7 @@ export function MemoryCenter({ part, about }: { part: "entries" | "style"; about
   const wishes = useMemories({ part: "wishes" });
   const closed = useMemories({ part: "closed" });
   const pairs = useSWR<MemoryLink[]>("/memory-links");
+  const insights = useSWR<Insight[]>("/insights");
   const links = useMemo(() => linksOf(pairs.data ?? []), [pairs.data]);
   const linked = useLinkedMemory([pages.memories, wishes.memories, closed.memories]);
 
@@ -96,7 +98,12 @@ export function MemoryCenter({ part, about }: { part: "entries" | "style"; about
   useEffect(() => {
     refresh.current = async () => {
       const lists = [pages, wishes, closed, linked, ...(searching ? [found] : [])];
-      await Promise.all([refreshBooks(), pairs.mutate(), ...lists.map((list) => list.refresh())]);
+      await Promise.all([
+        refreshBooks(),
+        pairs.mutate(),
+        insights.mutate(),
+        ...lists.map((list) => list.refresh()),
+      ]);
     };
   });
 
@@ -124,7 +131,9 @@ export function MemoryCenter({ part, about }: { part: "entries" | "style"; about
   const reading = readingOf(latest.outcome);
 
   const error = wishes.error ?? closed.error ?? pages.error;
-  if (!wishes.memories || !closed.memories) {
+  // What Mitro noticed stands above the pages. Coming later, it would push a linked page away.
+  const noticing = !insights.data && !insights.error;
+  if (!wishes.memories || !closed.memories || noticing) {
     if (!error) return <Loading label="Opening your journal" />;
     return <Problem message={messageOf(error)} onRetry={() => void refresh.current()} />;
   }
@@ -160,7 +169,7 @@ export function MemoryCenter({ part, about }: { part: "entries" | "style"; about
     const beside = besideOf(memory.id);
     const run = () => stopMemory(memory.id);
     if (await change(run, "Mitro does not use this now", () => void restore(memory)))
-      focusOn(beside);
+      focusIfLost(beside);
   }
 
   async function unlink({ link }: Linked, page: Memory) {
@@ -216,6 +225,14 @@ export function MemoryCenter({ part, about }: { part: "entries" | "style"; about
         </Button>
       )}
       <div>
+        {part === "entries" && !searching && !chosen && (
+          <Noticed
+            insights={insights.data}
+            error={insights.error}
+            books={books}
+            onChange={insights.mutate}
+          />
+        )}
         {part === "entries" && (
           <Find
             search={search}

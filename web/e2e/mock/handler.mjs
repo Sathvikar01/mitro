@@ -112,6 +112,16 @@ const briefing = (reader, book) =>
     chapterAt,
   });
 
+/** What Mitro noticed about one memory of an answer. */
+function livingOf(reader, id) {
+  const thread = reader.insights.find((i) => i.kind === "thread" && i.pages.some(isThat(id)));
+  return {
+    earlier: reader.insights.find((i) => i.kind === "change")?.pages[0] ?? null,
+    thread: thread ? { id: thread.id, reason: thread.reason, pages: thread.pages } : null,
+  };
+}
+const isThat = (id) => (page) => page.memory_id === id;
+
 function answer(reader, book, asked, quiet) {
   const { question, answer_language, input_mode, selections = [], preset = null } = asked;
   const [first] = selections;
@@ -168,6 +178,7 @@ function answer(reader, book, asked, quiet) {
               kind: known.kind,
               text: known.text,
               note: `You noted: “${known.evidence.at(-1).words}”`,
+              ...livingOf(reader, known.id),
             },
           ]
         : [],
@@ -779,6 +790,24 @@ const API = {
   "DELETE /companion/telegram": (reader) => {
     reader.settings.telegram.linked = false;
   },
+  "GET /insights": (reader) => reader.insights,
+  "POST /insights/seen": (reader, { body }) => {
+    for (const insight of reader.insights) insight.seen ||= body.ids.includes(insight.id);
+  },
+  "POST /insights/:id/dismissal": (reader, { id }) => {
+    reader.insights = reader.insights.filter((insight) => insight.id !== id);
+  },
+  "POST /books/:id/moments": (reader, { id, body, quiet }) => {
+    const book = bookOf(reader, id);
+    const chapter = chapterAt(book, body.seq);
+    const passage = chapter.passages.find((p) => p.seq >= body.seq && p.kind === "text");
+    const next = !quiet && passage && reader.moments.shift();
+    if (!next) return { moment: null };
+    const quote = passage.content.split(/(?<=[.!?;])\s/)[0].slice(0, 160);
+    const place = { seq: passage.seq, passage_id: passage.id, quote };
+    return { moment: { id: randomUUID(), ...next, ...place } };
+  },
+  "POST /moments/:id/dismissal": () => undefined,
   "GET /connections": (reader) => reader.connections,
   "POST /connections/refresh": () => ({ outcome: "idle" }),
   "POST /connections/:id/dismissal": (reader, { id }) => {

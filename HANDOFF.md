@@ -104,8 +104,11 @@ Test accounts have the mark `is_synthetic`, and the checks delete them.
 
 `MEMORY_ENABLED=false` turns the memory off in answers.
 
-`MEMORY_REVIEW_ENABLED=true` starts paid work: when a reader comes back, one call compares the memories
-of earlier sessions. It is off by default. It only stores suggestions, and no page shows them yet.
+`MEMORY_REVIEW_ENABLED=false` turns off paid work: after the words of a session are read, two calls compare
+the memories of earlier sessions, and two more those of different books. It only stores suggestions.
+
+`python -m scripts.setup_telegram schedule-secret`, a deployment, and `schedule` turn on the call every 15
+minutes that reads the words of readers who left. It needs no bot. With a bot, `start` does it too.
 
 ## Change something
 

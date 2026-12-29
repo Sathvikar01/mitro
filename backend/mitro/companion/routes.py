@@ -5,6 +5,7 @@ from __future__ import annotations
 import hmac
 import logging
 import re
+import time
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
@@ -18,9 +19,11 @@ from mitro.companion.pause import MAX_DAYS
 from mitro.errors import ApiError
 from mitro.events import NO_NUL, IdempotencyKey
 from mitro.languages import Language
+from mitro.memory.schedule import dream_for_absent
 
 router = APIRouter(prefix="/api/v1")
 logger = logging.getLogger(__name__)
+TICK_SECONDS = 120  # Of one call from the schedule. A function on Vercel may run longer than that.
 
 
 class ReplyBody(BaseModel):
@@ -45,6 +48,7 @@ class SettingsUpdate(BaseModel):
     daily_minutes: int | None = Field(default=None, ge=5, le=180)
     words_per_minute: int | None = Field(default=None, ge=60, le=400)
     answer_language: Language | None = None
+    dreams_enabled: bool | None = None  # Off: no reading of the words while the reader is away.
     pause_days: int | None = Field(default=None, ge=0, le=MAX_DAYS)  # 0 ends the pause.
 
 
@@ -207,7 +211,11 @@ async def tick(
             await conn.execute("select app.delete_old_guests(20)")
     except psycopg.Error as error:
         logger.error("old guests were not deleted: %s", type(error).__name__)
-    return await telegram.tick(state.db, state.sarvam, state.telegram)
+    end = time.monotonic() + TICK_SECONDS
+    counts = await telegram.tick(state.db, state.sarvam, state.telegram)
+    # A message has its hour, and a dream can wait for the next call.
+    dreams = await dream_for_absent(state.db, state.sarvam, end - time.monotonic())
+    return {**counts, "dreams": dreams}
 
 
 @router.post("/telegram/webhook")

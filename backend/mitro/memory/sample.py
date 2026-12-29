@@ -162,6 +162,18 @@ async def fill(conn: Connection, reader_id: UUID) -> None:
         " on conflict do nothing",
         (reader_id,),
     )
+    # And no review compares these memories: one look for each book, and one across the books.
+    await conn.execute(
+        "insert into memory_reviews (reader_id, book_id, prompt_version, status, read_ids,"
+        "   finished_at)"
+        " select %(reader)s, look.book_id, 'sample', 'done', array_agg(m.id), clock_timestamp()"
+        " from (select distinct book_id from memories where reader_id = %(reader)s"
+        "   and book_id is not null union all select null) look"
+        " join memories m on m.reader_id = %(reader)s"
+        "   and m.book_id = coalesce(look.book_id, m.book_id)"
+        " group by look.book_id",
+        {"reader": reader_id},
+    )
 
 
 async def _has_history(conn: Connection, reader_id: UUID) -> bool:

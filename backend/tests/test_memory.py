@@ -746,8 +746,8 @@ def test_an_old_memory_about_the_topic_can_be_changed_behind_newer_ones(
     assert [m["id"] for m in memories(reader, "superseded")] == [remembered["id"]]
     assert changed in texts(reader)
     # The cost of it: one more call for vectors, and the two calls of each run. A call that fails
-    # is tried twice.
-    after = len(sarvam.calls("/v2/embeddings")), len(sarvam.calls(CHAT))
+    # is tried twice. The look back after it is counted in test_review.py.
+    after = len(sarvam.calls("/v2/embeddings")), len(sarvam.calls(CHAT)) - len(sarvam.reviews)
     assert after == (calls[0] + (2 if vectors else 4), calls[1] + 2)
 
 

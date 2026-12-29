@@ -2,7 +2,7 @@
 
 import { memo, type ReactNode } from "react";
 
-import { AskIcon } from "@/components/icons";
+import { AskIcon, JournalIcon } from "@/components/icons";
 import { type Mark, segments, sharing } from "@/lib/text";
 import type { Passage } from "@/lib/types";
 
@@ -17,8 +17,12 @@ type Props = {
   /** The guide of the first visit, and the passage that it stands above. */
   guide: ReactNode;
   guideAt: string | null;
+  /** The passage with an earlier thought of the reader beside it, and what that thought is to it. */
+  noticedAt: string | null;
+  noticed: string;
   onMark: (id: string) => void;
   onAsked: (passageId: string) => void;
+  onNoticed: () => void;
 };
 
 /** The book itself. Every [data-passage] element holds the exact passage text and nothing else. */
@@ -30,8 +34,11 @@ export const ChapterText = memo(function ChapterText({
   stopAfter,
   guide,
   guideAt,
+  noticedAt,
+  noticed,
   onMark,
   onAsked,
+  onNoticed,
 }: Props) {
   const text = passages.findIndex((passage) => passage.kind !== "heading");
   return passages.map((passage, index) => {
@@ -64,6 +71,17 @@ export const ChapterText = memo(function ChapterText({
             className="text-voice absolute -top-1 -right-6 grid h-11 w-7 place-items-center sm:-right-12 sm:w-11 min-[70rem]:hidden"
           >
             <AskIcon className="size-4.5" />
+          </button>
+        )}
+        {passage.id === noticedAt && (
+          <button
+            type="button"
+            onClick={onNoticed}
+            aria-label={`${noticed} Open your earlier words`}
+            aria-haspopup="dialog"
+            className={`text-sand-text animate-in fade-in absolute -right-6 grid h-11 w-7 place-items-center duration-700 sm:-right-12 sm:w-11 min-[70rem]:hidden ${count ? "top-9" : "-top-1"}`}
+          >
+            <JournalIcon className="size-4.5" />
           </button>
         )}
         {passage.seq === stopAfter && (

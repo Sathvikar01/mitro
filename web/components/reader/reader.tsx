@@ -32,6 +32,7 @@ import { Tooltip } from "@/components/ui/tooltip";
 import { messageOf, send } from "@/lib/api";
 import { focusOn } from "@/lib/focus";
 import { languageOf } from "@/lib/languages";
+import { FRAMES } from "@/lib/moments";
 import { useMedia, useStored, useTab } from "@/lib/stored";
 import { readerId } from "@/lib/supabase";
 import { firstSentence, type Mark, percentRead, rangeOf, sharing, toMark } from "@/lib/text";
@@ -41,11 +42,13 @@ import type {
   ChapterRef,
   Citation,
   Highlight,
+  Moment,
   PastQuestion,
   PickedText,
   Today,
 } from "@/lib/types";
 import { todayPath, visitEnds } from "@/lib/today";
+import { useMoment } from "@/lib/use-moment";
 import { useReading } from "@/lib/use-reading";
 import { fill, useWords } from "@/lib/words";
 import { READER } from "@/lib/words/reader";
@@ -58,6 +61,7 @@ import { Contents, SearchIcon } from "./contents";
 import { FirstVisit, useFirstVisit } from "./first-visit";
 import { accountPath, needsAccount } from "./limit";
 import { Margin, type Note } from "./margin";
+import { MomentNote } from "./moment-note";
 import { NoteEditor } from "./note-editor";
 import { Reflection } from "./reflection";
 import { type SelectionAction, SelectionBar } from "./selection-bar";
@@ -74,7 +78,8 @@ type Panel =
       preset: Preset | null;
     }
   | { type: "note"; key: string; anchor: string; highlightId: string }
-  | { type: "past"; key: string; anchor: string };
+  | { type: "past"; key: string; anchor: string }
+  | { type: "moment"; key: string; anchor: string; moment: Moment };
 
 type Target = { seq: number; flash: boolean };
 
@@ -126,6 +131,17 @@ export function Reader({
   const here = useRef<{ id: string; seq: number } | null>(null);
   const page = useReadingPage();
   const [focus, setFocus] = useState(false);
+  const {
+    moment: noticed,
+    reach,
+    dismiss,
+  } = useMoment({
+    bookId: book.id,
+    start: { seq: target.seq, chapter: ordinal },
+    sessionId,
+    furthest: place.furthest_seq,
+    on: !quiet && !focus,
+  });
   const focusButton = useRef<HTMLButtonElement>(null);
   const wide = useMedia("(min-width: 70rem)");
   const tablet = useMedia("(min-width: 48rem)");
@@ -231,6 +247,7 @@ export function Reader({
         setKept(null);
       }
       moveTo(current.dataset.passage!, "read");
+      reach({ seq, chapter: chapter.ordinal }, "read");
     };
     const onScroll = () => {
       frame ||= requestAnimationFrame(measure);
@@ -240,7 +257,7 @@ export function Reader({
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", onScroll);
     };
-  }, [chapter, target, moveTo, kept]);
+  }, [chapter, target, moveTo, reach, kept]);
 
   // Larger text, a turned phone, the focus mode, today's stop and the notice above the text move
   // every line. The line at the eye stays, and this does not count as reading. The browser's own
@@ -303,14 +320,16 @@ export function Reader({
   const goTo = useCallback(
     (seq: number, passageId?: string, flash = true) => {
       setContents(null);
-      setOrdinal(chapterOf(book, seq).ordinal);
+      const { ordinal: chapter } = chapterOf(book, seq);
+      setOrdinal(chapter);
       setTarget({ seq, flash });
+      reach({ seq, chapter }, "jump");
       if (passageId) {
         setKept(null);
         moveTo(passageId, "jump");
       }
     },
-    [book, moveTo],
+    [book, moveTo, reach],
   );
 
   async function openChapter(next: ChapterRef, movement: "read" | "jump") {
@@ -329,10 +348,18 @@ export function Reader({
         return;
       setKept(null);
       moveTo(loaded.passages[0].id, movement);
+      reach({ seq: next.first_seq, chapter: next.ordinal }, movement);
     } catch (problem) {
       toast.error(messageOf(problem));
     }
   }
+
+  // The reader only looks at the passage, and can go back to the line of this moment.
+  const visit = (seq: number) => {
+    if (!hasMargin) setPanel(null);
+    setKept(kept ?? place.current_seq ?? target.seq);
+    goTo(seq);
+  };
 
   const goToCitation = (citation: Pick<Citation, "seq">) => {
     if (!hasMargin) setPanel(null);
@@ -516,6 +543,31 @@ export function Reader({
     [],
   );
 
+  // One at a time, and only on the page that it belongs to.
+  const moment = passages.some((p) => p.id === noticed?.passage_id) ? noticed : null;
+  const openMoment = useCallback(() => {
+    if (moment)
+      setPanel({
+        type: "moment",
+        key: `moment-${moment.id}`,
+        anchor: moment.passage_id,
+        moment,
+      });
+  }, [moment]);
+  const momentNote = (shown: Moment) => (
+    <MomentNote
+      moment={shown}
+      bookId={book.id}
+      onPlace={visit}
+      onDismiss={() => {
+        setPanel((now) => (now?.type === "moment" ? null : now));
+        void dismiss(shown);
+        // The note goes away with its button. A sheet gives the keyboard back first.
+        requestAnimationFrame(() => focusOn(passageOf(shown.passage_id)));
+      }}
+    />
+  );
+
   if (error && !chapter)
     return (
       <div className="mx-auto max-w-[40rem] px-6 pt-28">
@@ -561,6 +613,7 @@ export function Reader({
         </div>
       );
     }
+    if (panel.type === "moment") return <div className="p-6">{momentNote(panel.moment)}</div>;
     const highlight = highlights?.find((h) => h.id === panel.highlightId);
     return (
       highlight && (
@@ -582,8 +635,21 @@ export function Reader({
 
   const notes: Note[] = [];
   if (hasMargin && chapter) {
-    if (panel && panel.type !== "past" && passages.some((p) => p.id === panel.anchor)) {
+    const inMargin = panel?.type === "ask" || panel?.type === "note";
+    if (inMargin && passages.some((p) => p.id === panel.anchor)) {
       notes.push({ key: panel.key, passageId: panel.anchor, content: panelContent() });
+    }
+    if (moment) {
+      notes.push({
+        key: `moment-${moment.id}`,
+        passageId: moment.passage_id,
+        // A new note slides to its place. It is not seen before it is there.
+        content: (
+          <div className="border-sand animate-in fade-in fill-mode-both border-l-2 px-4 py-2 delay-500 duration-700">
+            {momentNote(moment)}
+          </div>
+        ),
+      });
     }
     for (const h of highlights ?? []) {
       if (h.note && h.id !== panel?.key && passages.some((p) => p.id === h.passage_id)) {
@@ -629,6 +695,9 @@ export function Reader({
   return (
     <div className="min-h-dvh [overflow-anchor:none]">
       <h1 className="sr-only">{book.title}</h1>
+      <p role="status" className="sr-only">
+        {moment && `${FRAMES[moment.relation]} Your earlier words are beside the passage.`}
+      </p>
       <header
         lang={lang}
         inert={focus}
@@ -819,6 +888,9 @@ export function Reader({
                   stopAfter={stopAfter}
                   guide={guide}
                   guideAt={sentence?.id ?? null}
+                  noticedAt={moment?.passage_id ?? null}
+                  noticed={moment ? FRAMES[moment.relation] : ""}
+                  onNoticed={openMoment}
                   onMark={openMark}
                   onAsked={openPast}
                 />
@@ -936,16 +1008,16 @@ export function Reader({
         }
         onPassage={(seq) => {
           setJournalOpen(false);
-          if (!hasMargin) setPanel(null);
-          // The reader only looks at the passage, and can go back to the line of this moment.
-          setKept(kept ?? place.current_seq ?? target.seq);
-          goTo(seq);
+          visit(seq);
         }}
       />
 
       <AskBar hidden={focus} onClick={askHere} />
       <Sheet open={!hasMargin && panel !== null} onOpenChange={(open) => !open && setPanel(null)}>
-        <SheetContent side={tablet ? "right" : "bottom"} showCloseButton={panel?.type === "past"}>
+        <SheetContent
+          side={tablet ? "right" : "bottom"}
+          showCloseButton={panel?.type === "past" || panel?.type === "moment"}
+        >
           <SheetTitle className="sr-only">
             {panel?.type === "note" ? "Your note" : "Mitro"}
           </SheetTitle>

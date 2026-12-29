@@ -80,12 +80,53 @@ export type AnswerKind = "explanation" | "translation";
  * One memory that an answer used. `note` is the sentence about the reader in that answer.
  * For a question about the reader's own words there is no memory, but the event with those words.
  */
-export type UsedMemory = { text: string; note: string | null } & (
+export type UsedMemory = {
+  text: string;
+  note: string | null;
+  /** What the reader thought before a change of view. Older answers do not have it. */
+  earlier?: Said | null;
+  /** Other places of the same idea. Older answers do not have it. */
+  thread?: { id: string; reason: string; pages: Said[] } | null;
+} & (
   | { memory_id: string; kind: MemoryKind }
   | ({ memory_id: null; kind: "own_words" } & Omit<Evidence, "words">)
   // In a comparison, words of the reader can have a memory that they can change.
   | ({ memory_id: string; kind: "own_words" } & Omit<Evidence, "words">)
 );
+
+/** One earlier thought of the reader: `words` are theirs, and `text` is the sentence of Mitro. */
+export type Said = {
+  memory_id: string;
+  text: string;
+  words: string;
+  said_at: string;
+  book_id: string | null;
+  book_title: string | null;
+  seq: number | null;
+  chapter_title: string | null;
+};
+
+/** What Mitro noticed between thoughts of the reader. The pages stand in the order of time. */
+export type Insight = {
+  id: string;
+  kind: "thread" | "change";
+  reason: string;
+  across_books: boolean;
+  created_at: string;
+  seen: boolean;
+  pages: Said[];
+};
+
+/** An earlier thought that belongs to the page that the reader has just reached. */
+export type Moment = {
+  id: string;
+  relation: "answers" | "echoes" | "against";
+  seq: number;
+  passage_id: string;
+  /** From the book. */
+  quote: string;
+  page: Said;
+};
 
 /** One of the two books in a comparison. */
 export type ComparedBook = {
@@ -358,5 +399,7 @@ export type CompanionSettings = {
   answer_language: Language;
   /** The first day on which a message may come again, or null when there is no pause. */
   paused_until: string | null;
+  /** Mitro looks for connections in the notes of the reader after they leave. */
+  dreams_enabled: boolean;
   telegram: { available: boolean; linked: boolean };
 };

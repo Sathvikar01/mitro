@@ -42,6 +42,7 @@ const SECTIONS = {
   language: "language",
   appearance: "appearance",
   day: "your-day",
+  notes: "your-notes",
   messages: "messages",
   privacy: "privacy",
   account: "account",
@@ -88,6 +89,7 @@ export function Settings() {
         <TabRow>
           {(Object.keys(SECTIONS) as Section[])
             .filter((section) => section !== "messages" || sends(data))
+            .filter((section) => section !== "notes" || !guest)
             .map((section) => (
               <a key={section} href={`#${SECTIONS[section]}`} className={TAB}>
                 {t[section]}
@@ -211,6 +213,8 @@ function Privacy() {
 
 function Companion() {
   const { t, lang } = useWords(SETTINGS);
+  const account = useAccount();
+  const guest = account.status === "in" && account.guest; // Mitro does no work for an absent guest.
   const { data, error, mutate } = useSWR<CompanionSettings>(SETTINGS_PATH, {
     revalidateOnFocus: true, // The reader comes back from Telegram, where they pressed Start.
   });
@@ -352,6 +356,20 @@ function Companion() {
           </div>
         </div>
       </Part>
+      {!guest && (
+        <Part section="notes">
+          <p className="text-soft mb-3 max-w-[56ch] text-pretty">{t.notesAbout}</p>
+          <label className="flex min-h-11 cursor-pointer items-start gap-3">
+            <input
+              type="checkbox"
+              className="accent-voice mt-0.5 size-5 shrink-0"
+              checked={data.dreams_enabled}
+              onChange={(event) => save({ dreams_enabled: event.target.checked })}
+            />
+            {t.dreams}
+          </label>
+        </Part>
+      )}
       {sends(data) && (
         <Part section="messages">
           <Messages settings={data} save={save} onChange={() => mutate()} />

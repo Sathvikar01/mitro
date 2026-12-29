@@ -21,6 +21,7 @@ from conftest import (
     run_tick,
 )
 from fastapi.testclient import TestClient
+from test_memory import say
 
 from mitro.ingestion import build_book, parse_file
 from mitro.memory import gate, sample
@@ -352,6 +353,25 @@ def test_the_schedule_deletes_guests_who_did_nothing_for_30_days(
     left = {row["id"] for row in sql("select id from auth.users")}
     assert gone.id not in left
     assert {fresh.id, active.id, reader.id} <= left
+
+
+def test_the_schedule_does_not_dream_for_a_guest(
+    guest: Reader, reader: Reader, shared_book: str, sql: Any
+) -> None:
+    def waiting() -> set[Any]:
+        sql("delete from dream_turns")
+        return {row["reader"] for row in sql("select reader from app.claim_dreams(20)")}
+
+    for person in (guest, reader):
+        say(person, "The lamp is like my grandmother.", person.open(shared_book), shared_book)
+        sql(
+            "update reading_sessions set started_at = now() - interval '2 hours',"
+            " last_activity_at = now() - interval '1 hour' where reader_id = %s",
+            person.id,
+        )
+    assert {str(one) for one in waiting()} == {str(reader.id)}
+    sql("update auth.users set is_anonymous = false where id = %s", guest.id)
+    assert {str(one) for one in waiting()} == {str(reader.id), str(guest.id)}
 
 
 def test_the_rollback_removes_all_of_it_and_the_migration_comes_back(database_url: str) -> None:
