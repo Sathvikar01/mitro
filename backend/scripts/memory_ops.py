@@ -18,6 +18,7 @@ import asyncio
 import json
 import os
 import sys
+import time
 import uuid
 from collections import Counter
 from collections.abc import Callable, Iterator, Sequence
@@ -198,7 +199,7 @@ def run(args: argparse.Namespace) -> lab.Report:
                 return lab.run_scripted(
                     reader, fake, sql, book, chosen, settings, confused=args.confused
                 )
-            return run_live(reader, sql, book, chosen, settings, args.max_inr)
+            return run_live(reader, sql, book, chosen, settings, args.max_inr, args.pace)
 
 
 def run_live(
@@ -208,8 +209,19 @@ def run_live(
     chosen: Sequence[lab.History],
     settings: Settings,
     max_inr: float,
+    pace: float = 0,
 ) -> lab.Report:
-    """The same histories with the real service. It stops before the limit, and says so."""
+    """The same histories with the real service. It stops before the limit, and says so.
+
+    `pace` is the least time in seconds between two dreams. The service allows about 60 calls a
+    minute, and a dream makes two or three."""
+    started = 0.0
+
+    def wait() -> None:
+        nonlocal started
+        time.sleep(max(0.0, started + pace - time.monotonic()))
+        started = time.monotonic()
+
     report = lab.Report("live", lab.manifest("live", settings, [asdict(h) for h in chosen]))
 
     def spent() -> float:
@@ -221,7 +233,7 @@ def run_live(
             break
         reader = reader_for()
         try:
-            played = lab.play(reader, history, book)
+            played = lab.play(reader, history, book, wait)
         except Exception as error:
             failure = {"history": history.id, "error": f"{type(error).__name__}: {error}"[:300]}
             report.failures.append(failure)
@@ -375,6 +387,7 @@ def parser() -> argparse.ArgumentParser:
         one.add_argument("--out", type=Path)
         one.add_argument("--live", action="store_true", help="call the real service, and pay")
         one.add_argument("--max-inr", type=float, help="a live run stops before this cost")
+        one.add_argument("--pace", type=float, default=0, help="seconds between two live dreams")
     show = commands.add_parser("show")
     show.add_argument("results", type=Path, nargs="+")
     show.add_argument("--expect", choices=lab.MODES)

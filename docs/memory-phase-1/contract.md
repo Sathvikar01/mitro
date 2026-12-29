@@ -11,7 +11,7 @@ Base: `5a2faf9`. Keep this branch local until the owner allows a push. Only the 
 | R3 | A run closes a memory only with statements newer than `said_at` of the target. `said_at` includes `memory_support` |
 | R4 | A view that a run closed comes back with statements newer than `closed_said_at`. A view that the reader closed (`closed_by` is `reader` or NULL) needs statements newer than `updated_at`, as before |
 | R5 | R1 to R4 hold in code with the relation flag off. With the flag off, R1 is a deterministic topic test on both texts. In doubt, do not close: keep both |
-| R6 | With the flag on, a separate model question decides R1 after the code rules. It can only stop a closing, never allow one that code refuses |
+| R6 | With the flag on, a separate model question decides R1 after the code rules. It can only stop a closing, never allow one that code refuses: the question is not asked for these |
 | R7 | Verdicts: `REPLACES` close and replace. `REFINES` new version. `REPEATS` one more source, no new version. `UNRELATED` a memory of its own; a retraction is refused. `UNCLEAR` or two verdicts: nothing closes |
 | R8 | The relation service fails: the run fails, nothing is written, the events stay unread |
 | R9 | A private event (`without_memory`) is never evidence, support, a closing statement, or the source of a checkpoint that names a memory. The database refuses it for every role |

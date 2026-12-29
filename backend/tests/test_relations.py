@@ -323,7 +323,7 @@ def test_words_about_a_street_do_not_end_a_wish(
     read_session(reader, book, STREET)
     assert texts(reader) == [SHORT]
     assert reasons(sql, reader) == ["not_related"]
-    assert len(sarvam.relations) == flag
+    assert sarvam.relations == []  # The words decide, also with the flag (rule R6).
     sarvam.relation = None
     stop = "I do not want short answers any more."
     sarvam.chat = [retract(stop)]
@@ -690,14 +690,18 @@ def test_a_wrong_number_of_verdicts_is_no_judgement(
 
 
 @pytest.mark.usefixtures("relation_check")
-def test_the_model_decides_where_words_cannot(
-    reader: Reader, sarvam: FakeSarvam, book: str, lamp: dict[str, Any]
+def test_no_verdict_allows_what_the_words_refuse(
+    reader: Reader, sarvam: FakeSarvam, book: str, lamp: dict[str, Any], sql: Any
 ) -> None:
-    """The code sees no word in common. The check knows that the glow is the light of the lamp."""
-    words = "That glow is a threat."
-    sarvam.chat = [update("Sees the glow as a threat.", words)]
-    read_session(reader, book, words)
-    assert texts(reader) == ["Sees the glow as a threat."]
+    """Rule R6: the code sees no word in common, so nobody asks the model, and nothing closes."""
+    glow, street = "That glow is a threat.", "Forget what I said about the street."
+    sarvam.relation = "\n".join([line("REPLACES", 1), line("REPLACES", 2)])
+    sarvam.chat = [
+        both(update("Sees the glow as a threat.", glow), retract(street).replace("E1", "E2"))
+    ]
+    read_session(reader, book, glow, street)
+    assert set(texts(reader)) == {LAMP, "Sees the glow as a threat."}
+    assert reasons(sql, reader) == ["not_related"] and sarvam.relations == []
 
 
 @pytest.mark.usefixtures("relation_check")

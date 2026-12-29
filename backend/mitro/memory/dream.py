@@ -578,17 +578,22 @@ async def _relations(
 ) -> dict[int, meaning.Relation]:
     """What the new words do to the target of each draft that would close it.
 
-    With the flag, one question for all of them. Without it, the words that both have decide
-    (`gate.is_about`), and a model is asked only if the reader takes a thought back.
+    The words that both have decide first (`gate.is_about`), and no model can allow what they
+    refuse. With the flag, one question for all that is left. Without it, a model is asked only if
+    the reader takes a thought back.
     """
     closing = [(i, d, d.target) for i, (_, d) in enumerate(drafts) if d.closes and d.target]
     if sarvam.settings.memory_relation_check_enabled:
+        apart: dict[int, meaning.Relation] = {
+            i: "unrelated" for i, d, _ in closing if not d.related
+        }
+        closing = [item for item in closing if item[1].related]
         pairs = [
             meaning.Pair(t.text, [(e.words, e.book_words) for e in d.evidence], own=t.stated)
             for _, d, t in closing
         ]
         verdicts = await meaning.relations(sarvam, log, pairs)
-        return {i: verdict for (i, _, _), verdict in zip(closing, verdicts, strict=True)}
+        return apart | {i: verdict for (i, _, _), verdict in zip(closing, verdicts, strict=True)}
     # The model sometimes takes a memory back with words about something else.
     backs = [
         (i, t.text, " ".join(e.words for e in d.evidence))
