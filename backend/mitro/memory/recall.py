@@ -119,6 +119,11 @@ def asks_for_example(text: str) -> bool | None:
     return not _NO_EXAMPLE.search(nfc(text))
 
 
+def source_text(words: str, about: str | None) -> str:
+    """Use the same representation during consolidation and live recall."""
+    return f"{words[:400]} {(about or '')[:200]}"
+
+
 async def embed_texts(sarvam: SarvamClient, log: CallLog, texts: list[str]) -> list[str | None]:
     """Vectors for memory texts. Without them, a memory is still found by its words."""
     if not any(texts):

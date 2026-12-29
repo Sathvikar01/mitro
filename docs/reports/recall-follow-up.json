@@ -1,0 +1,488 @@
+{
+  "primary": {
+    "eligible": 1289,
+    "excluded": 393,
+    "empty_gold": 0,
+    "multi": 344,
+    "wins": 204,
+    "losses": 13,
+    "interval_pp": [
+      13.17,
+      16.43
+    ],
+    "by_group_n_old_new": {
+      "2": [
+        152,
+        74,
+        100
+      ],
+      "3": [
+        195,
+        90,
+        119
+      ],
+      "4": [
+        177,
+        93,
+        114
+      ],
+      "5": [
+        123,
+        53,
+        67
+      ],
+      "6": [
+        149,
+        66,
+        89
+      ],
+      "7": [
+        190,
+        84,
+        119
+      ],
+      "8": [
+        148,
+        58,
+        81
+      ],
+      "9": [
+        155,
+        71,
+        91
+      ]
+    },
+    "old": {
+      "all": 589,
+      "any": 751,
+      "mean_recall": 0.5129,
+      "all_multi": 26,
+      "read_inputs": 91990,
+      "index_inputs": 0,
+      "p50_ms": 165.37,
+      "p95_ms": 394.276
+    },
+    "new": {
+      "all": 780,
+      "any": 941,
+      "mean_recall": 0.6615,
+      "all_multi": 57,
+      "read_inputs": 0,
+      "index_inputs": 5094,
+      "p50_ms": 35.89,
+      "p95_ms": 56.536
+    }
+  },
+  "control": {
+    "eligible": 1289,
+    "excluded": 393,
+    "empty_gold": 0,
+    "multi": 344,
+    "wins": 211,
+    "losses": 24,
+    "interval_pp": [
+      11.69,
+      16.95
+    ],
+    "by_group_n_old_new": {
+      "2": [
+        152,
+        73,
+        100
+      ],
+      "3": [
+        195,
+        88,
+        119
+      ],
+      "4": [
+        177,
+        101,
+        114
+      ],
+      "5": [
+        123,
+        47,
+        67
+      ],
+      "6": [
+        149,
+        72,
+        89
+      ],
+      "7": [
+        190,
+        86,
+        119
+      ],
+      "8": [
+        148,
+        53,
+        81
+      ],
+      "9": [
+        155,
+        73,
+        91
+      ]
+    },
+    "old": {
+      "all": 593,
+      "any": 740,
+      "mean_recall": 0.5104,
+      "all_multi": 36,
+      "read_inputs": 85620,
+      "index_inputs": 0,
+      "p50_ms": 434.96,
+      "p95_ms": 793.288
+    },
+    "new": {
+      "all": 780,
+      "any": 941,
+      "mean_recall": 0.6615,
+      "all_multi": 57,
+      "read_inputs": 0,
+      "index_inputs": 5094,
+      "p50_ms": 42.63,
+      "p95_ms": 68.289
+    }
+  },
+  "transfer": {
+    "eligible": 416,
+    "excluded": 84,
+    "empty_gold": 0,
+    "multi": 293,
+    "wins": 48,
+    "losses": 15,
+    "interval_pp": [
+      4.49,
+      11.21
+    ],
+    "by_group_n_old_new": {
+      "lm0": [
+        17,
+        12,
+        15
+      ],
+      "lm1": [
+        14,
+        10,
+        11
+      ],
+      "lm2": [
+        17,
+        14,
+        14
+      ],
+      "lm3": [
+        16,
+        13,
+        14
+      ],
+      "lm4": [
+        15,
+        11,
+        12
+      ],
+      "lm5": [
+        16,
+        12,
+        12
+      ],
+      "lm6": [
+        18,
+        10,
+        10
+      ],
+      "lm7": [
+        16,
+        9,
+        10
+      ],
+      "lm8": [
+        15,
+        10,
+        12
+      ],
+      "lm9": [
+        19,
+        13,
+        15
+      ],
+      "lm10": [
+        17,
+        13,
+        15
+      ],
+      "lm11": [
+        17,
+        12,
+        10
+      ],
+      "lm12": [
+        16,
+        10,
+        13
+      ],
+      "lm13": [
+        14,
+        9,
+        12
+      ],
+      "lm14": [
+        18,
+        10,
+        14
+      ],
+      "lm15": [
+        16,
+        11,
+        12
+      ],
+      "lm16": [
+        15,
+        15,
+        14
+      ],
+      "lm17": [
+        16,
+        10,
+        11
+      ],
+      "lm18": [
+        16,
+        13,
+        12
+      ],
+      "lm19": [
+        17,
+        13,
+        14
+      ],
+      "lm20": [
+        19,
+        12,
+        14
+      ],
+      "lm21": [
+        18,
+        13,
+        15
+      ],
+      "lm22": [
+        20,
+        12,
+        15
+      ],
+      "lm23": [
+        17,
+        8,
+        9
+      ],
+      "lm24": [
+        17,
+        11,
+        14
+      ]
+    },
+    "old": {
+      "all": 286,
+      "any": 373,
+      "mean_recall": 0.7926,
+      "all_multi": 188,
+      "read_inputs": 28795,
+      "index_inputs": 0,
+      "p50_ms": 274.77,
+      "p95_ms": 574.469
+    },
+    "new": {
+      "all": 319,
+      "any": 393,
+      "mean_recall": 0.8551,
+      "all_multi": 213,
+      "read_inputs": 0,
+      "index_inputs": 5479,
+      "p50_ms": 21.48,
+      "p95_ms": 37.982
+    },
+    "by_type_n_old_new": {
+      "knowledge-update": [
+        72,
+        62,
+        68
+      ],
+      "multi-session": [
+        120,
+        64,
+        67
+      ],
+      "single-session-assistant": [
+        5,
+        4,
+        5
+      ],
+      "single-session-preference": [
+        30,
+        15,
+        19
+      ],
+      "single-session-user": [
+        62,
+        60,
+        62
+      ],
+      "temporal-reasoning": [
+        127,
+        81,
+        98
+      ]
+    }
+  },
+  "books": {
+    "eligible": 29,
+    "excluded": 0,
+    "empty_gold": 4,
+    "multi": 14,
+    "wins": 3,
+    "losses": 0,
+    "interval_pp": [
+      7.14,
+      13.33
+    ],
+    "by_group_n_old_new": {
+      "alice": [
+        14,
+        13,
+        14
+      ],
+      "jungle": [
+        15,
+        13,
+        15
+      ]
+    },
+    "old": {
+      "all": 26,
+      "any": 29,
+      "mean_recall": 0.9483,
+      "all_multi": 11,
+      "read_inputs": 1533,
+      "index_inputs": 0,
+      "p50_ms": 13.36,
+      "p95_ms": 32.533
+    },
+    "new": {
+      "all": 29,
+      "any": 29,
+      "mean_recall": 1,
+      "all_multi": 14,
+      "read_inputs": 0,
+      "index_inputs": 93,
+      "p50_ms": 7.23,
+      "p95_ms": 11.03
+    },
+    "alice_miss": [],
+    "jungle_miss": []
+  },
+  "bare": {
+    "eligible": 29,
+    "excluded": 0,
+    "empty_gold": 4,
+    "multi": 14,
+    "wins": 3,
+    "losses": 0,
+    "interval_pp": [
+      7.14,
+      13.33
+    ],
+    "by_group_n_old_new": {
+      "alice": [
+        14,
+        13,
+        14
+      ],
+      "jungle": [
+        15,
+        13,
+        15
+      ]
+    },
+    "old": {
+      "all": 26,
+      "any": 29,
+      "mean_recall": 0.9483,
+      "all_multi": 11,
+      "read_inputs": 1518,
+      "index_inputs": 0,
+      "p50_ms": 15.94,
+      "p95_ms": 73.558
+    },
+    "new": {
+      "all": 29,
+      "any": 29,
+      "mean_recall": 1,
+      "all_multi": 14,
+      "read_inputs": 1533,
+      "index_inputs": 0,
+      "p50_ms": 14.88,
+      "p95_ms": 25.128
+    },
+    "alice_miss": [],
+    "jungle_miss": []
+  },
+  "changes": {
+    "eligible": 24,
+    "excluded": 0,
+    "empty_gold": 0,
+    "multi": 19,
+    "wins": 4,
+    "losses": 4,
+    "interval_pp": [
+      -8.33,
+      8.33
+    ],
+    "by_group_n_old_new": {
+      "change-alice": [
+        12,
+        9,
+        10
+      ],
+      "change-jungle": [
+        12,
+        8,
+        7
+      ]
+    },
+    "old": {
+      "all": 17,
+      "any": 24,
+      "mean_recall": 0.875,
+      "all_multi": 12,
+      "read_inputs": 1116,
+      "index_inputs": 0,
+      "p50_ms": 13.74,
+      "p95_ms": 65.309
+    },
+    "new": {
+      "all": 17,
+      "any": 23,
+      "mean_recall": 0.8333,
+      "all_multi": 13,
+      "read_inputs": 1116,
+      "index_inputs": 0,
+      "p50_ms": 13.66,
+      "p95_ms": 27.527
+    },
+    "change-alice_miss": [
+      3,
+      9
+    ],
+    "change-jungle_miss": [
+      2,
+      4,
+      8,
+      10,
+      12
+    ]
+  }
+}

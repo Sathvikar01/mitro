@@ -22,7 +22,7 @@ from conftest import (
     reply,
 )
 from test_answers import KANNADA, cites, select
-from test_memory import block, correct, memories, prefer, say
+from test_memory import block, catch_up, correct, memories, prefer, say
 
 from mitro.ai import answers, validation
 from mitro.ai import sarvam as sarvam_client
@@ -1125,6 +1125,138 @@ def test_an_earlier_question_about_the_book_with_i_in_it_is_found(
     sarvam.own = None
     answer = ask(reader, book, MINE)
     assert status_of(answer) == ("from_memory", ["You asked: “I like the lamp, who carries it?”"])
+
+
+def test_a_comparison_keeps_the_first_and_latest_approved_words(
+    reader: Reader, sarvam: FakeSarvam, book: str
+) -> None:
+    notes = ["A promise.", "A warning.", "A flame.", "A sign.", "A threat."]
+    for text in notes:
+        say(reader, text, None, book)
+    question = "What did I first think of the lamp and how did my view change later?"
+    # The judge sends the latest first, labels one irrelevant and repeats one.
+    sarvam.own = (
+        f"QUESTION: {question}\nTHING: lamp\nWHICH: first\n"
+        "M5 | YES\nM4 | NO\nM3 | YES\nM2 | YES\nM1 | YES\nM5 | YES"
+    )
+    answer = ask(reader, book, question)
+    assert status_of(answer) == (
+        "from_memory",
+        [f"You noted: “{notes[i]}”" for i in (0, 2, 4)],
+    )
+
+
+def test_an_unlinked_first_impression_survives_a_long_gap_and_an_outage(
+    reader: Reader, sarvam: FakeSarvam, book: str
+) -> None:
+    say(reader, "The journey begins.", None, book)
+    origin = "At first I trusted the stranger."
+    say(reader, origin, None, book)
+    for i in range(40):
+        say(reader, f"The lamp lights step {i}.", None, book)
+    later = "Now I think the lamp bearer lied."
+    say(reader, later, None, book)
+    sarvam.fail["/v2/embeddings"] = httpx.Response(500)
+    ask(reader, book, "How did my opinion of the lamp bearer change?")
+    assert origin in sarvam.routed[-1] and later in sarvam.routed[-1]
+    assert sarvam.routed[-1].count("<note ") == own_words.MAX_SAVED
+    assert not memories(reader)
+
+
+def test_dream_lineage_connects_an_early_view_but_stops_at_a_correction(
+    reader: Reader, sarvam: FakeSarvam, book: str
+) -> None:
+    origin = "I took the glow as a promise."
+    say(reader, "The road is quiet.", None, book)
+    say(reader, origin, None, book)
+    sarvam.chat = [block("Sees the glow as a promise.", events="E2", quote=origin)]
+    assert catch_up(reader)["accepted"] == 1
+    for i in range(70):
+        say(reader, f"The river by the stone bridge, sketch {i}.", None, book)
+    sarvam.chat = ["NONE"] * 3
+    catch_up(reader)
+    later = "I was wrong about the lamp. It is a threat."
+    say(reader, later, None, book)
+    sarvam.chat = [block("Now sees the lamp as a threat.", action="UPDATE M1", quote=later)]
+    assert catch_up(reader)["accepted"] == 1
+    # With no vector or shared word the old statement needs its active source link.
+    sarvam.fail["/v2/embeddings"] = httpx.Response(500)
+    question = "How did my opinion of the lamp change?"
+    ask(reader, book, question)
+    assert origin in sarvam.routed[-1] and later in sarvam.routed[-1]
+    assert sarvam.routed[-1].count("<note ") == own_words.MAX_SAVED
+    (current,) = memories(reader)
+    assert correct(reader, current["id"], "The lamp means peace.").is_success
+    ask(reader, book, question)
+    assert origin not in sarvam.routed[-1] and later not in sarvam.routed[-1]
+
+
+def test_an_outage_still_finds_old_words_with_the_source_index_off(
+    reader: Reader, sarvam: FakeSarvam, book: str
+) -> None:
+    say(reader, "I started with the guard.", None, book)
+    say(reader, "The lamp reminded me of home.", None, book)
+    for i in range(35):
+        say(reader, f"I wrote about the river at bend {i}.", None, book)
+    sarvam.fail["/v2/embeddings"] = httpx.Response(500)
+    ask(reader, book, MINE)
+    assert "The lamp reminded me of home." in sarvam.routed[-1]
+
+
+@pytest.mark.usefixtures("source_index")
+@pytest.mark.parametrize("same_session", [True, False])
+def test_an_old_event_without_a_summary_can_win_by_meaning_alone(
+    reader: Reader, sarvam: FakeSarvam, book: str, sql: Any, same_session: bool
+) -> None:
+    # No shared query words. Give the fake encoder the one semantic match it lacks.
+    target = "Golden glow under stone arches."
+    entries = [f"River bend number {i}." for i in range(90)]
+    entries[39] = target
+    entries[40] = "It meant freedom for anyone trapped below those narrow arches."
+    session = reader.open(book)
+    events = [say(reader, words, session, book) for words in entries[:40]]
+    if not same_session:
+        session = reader.open(book)
+    events.extend(say(reader, words, session, book) for words in entries[40:])
+    reader.open(book)  # Only completed sessions are eligible for dreaming.
+    sarvam.chat = ["NONE"] * 4
+    catch_up(reader)
+    catch_up(reader)
+    assert not memories(reader)
+    assert sql(
+        "select count(source_embedding) as n from memory_checkpoints where reader_id=%s",
+        reader.id,
+    ) == [{"n": len(entries)}]
+    sql(
+        "update memory_checkpoints set source_embedding=%s::extensions.vector where event_id=%s",
+        str(_vector(MINE)),
+        events[39],
+    )
+    before = len(sarvam.calls("/v2/embeddings"))
+    ask(reader, book, MINE)
+    assert target in sarvam.routed[-1]
+    assert (entries[40] in sarvam.routed[-1]) == same_session
+    inputs = [t for c in sarvam.calls("/v2/embeddings")[before:] for t in c["input"]]
+    assert not any(t.startswith("title: none") for t in inputs)
+
+
+@pytest.mark.usefixtures("source_index")
+def test_only_unindexed_words_need_a_live_vector(
+    reader: Reader, sarvam: FakeSarvam, book: str, sql: Any
+) -> None:
+    events = [say(reader, f"River bend {i}.", None, book) for i in range(12)]
+    sarvam.chat = ["NONE"]
+    catch_up(reader)
+    # A checkpoint from before the migration or a failed embedding call.
+    sql("update memory_checkpoints set source_embedding=null where event_id=%s", events[5])
+    say(reader, "A brass lamp.", None, book)
+    before = len(sarvam.calls("/v2/embeddings"))
+    ask(reader, book, MINE)
+    sent = [t for c in sarvam.calls("/v2/embeddings")[before:] for t in c["input"]]
+    assert [t.strip() for t in sent if t.startswith("title: none")] == [
+        "title: none | text: River bend 5.",
+        "title: none | text: A brass lamp.",
+    ]
 
 
 def test_an_old_remark_without_a_memory_is_found_by_its_words(

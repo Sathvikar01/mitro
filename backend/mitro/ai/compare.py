@@ -75,6 +75,7 @@ async def compare(
                     saved = await own_words.saved(
                         conn, reader_id, book["id"], query, None, question,
                         None if whole else limit, only_book=True,
+                        source_index=sarvam.settings.memory_source_index_enabled,
                     )  # fmt: skip
                 sides.append((book, limit, places, saved))
         fitting = await asyncio.gather(
@@ -134,7 +135,7 @@ async def _fitting(
     saved = [row for row in saved if row["event_type"] != "PREFERENCE_STATED"]
     if not saved:
         return []
-    saved = await own_words.closest(sarvam, log, saved, query, set())
+    saved = await own_words.closest(sarvam, log, saved, query, set(), asked=question)
     try:
         async with asyncio.timeout(OWN_WORDS_SECONDS):
             judged = await intent.judge(sarvam, log, question, "", saved, always=True)

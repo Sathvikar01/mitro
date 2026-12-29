@@ -1,0 +1,155 @@
+{
+  "diary": [
+    "I meant to read only until my tea cooled, but the rabbit fussing over his watch got me to the end of the first chapter.",
+    "I put a blue receipt at the rabbit hole. I wanted a marker I could move without writing in the book.",
+    "I laughed at Alice wondering about cats and bats on the way down. It felt like the kind of question I ask when I am too tired to think.",
+    "When the little door stayed out of reach, I drew its tiny key in the margin of my notebook.",
+    "The bottle label made me think of my grandmother's pantry, where the jars had labels in her square handwriting.",
+    "I thought the tears were a joke until Alice had to swim through them. Then I felt bad for laughing.",
+    "I called the Mouse fussy in my notes. On the bus home I wondered whether Alice had been the rude one.",
+    "The wet animals' race made me think of my school field day. I used to watch the prize table more than the race.",
+    "My strongest guess so far is that the garden will be a quiet place to rest.",
+    "I stopped the minute the rabbit mistook Alice for his servant. I had to start dinner.",
+    "I expected the rabbit's house to feel safer than the hall. The trapped arm made me change my mind.",
+    "I used a pencil to draw Bill's path up the chimney. My first arrow went the wrong way.",
+    "I tested the mushroom problem on paper and forgot which piece Alice held in which hand.",
+    "I liked the Caterpillar's pauses until I tried reading them aloud. They made me sound cross.",
+    "I started a list called Rules. The first item was to ask how big you want to be before you eat.",
+    "The pigeon made me think about how quickly I decide what something is from its shape.",
+    "I went back to the Mouse. This time I wrote that Alice kept bringing up subjects that frightened him.",
+    "The cook's kitchen felt like my apartment when the smoke alarm goes off. I read the next page by the open window.",
+    "I put a green bus ticket by the Cheshire Cat's first appearance.",
+    "I trusted the Cat the first time because he let Alice finish a question.",
+    "I tried giving the Hatter the voice of my old math teacher. I dropped it when I could not keep a straight face.",
+    "The tea party made me think of the school lunch table, where seats were empty but still seemed taken.",
+    "I added a second item to Rules. The host should say whether there is room before anyone sits down.",
+    "I reread the bit about Time as a person after missing my train. For once I was glad the clock kept moving.",
+    "The garden turned out to be the place where I felt least able to relax. I started to expect orders whenever the Queen appeared.",
+    "I found a thumbprint-shaped stain next to the painted roses. I kept thinking one of the gardeners had left it.",
+    "I read the croquet scene at a café. Each time a chair scraped, I imagined a flamingo trying to get away.",
+    "When the Cat became just a head, I stopped thinking of him as Alice's ally. He could leave while she still had to deal with the Queen.",
+    "I redrew the little key on a loose sheet because the first one looked like a small fish.",
+    "I expected to hate the Duchess on her return. I ended up writing down how tired I would get with someone pressing on my shoulder.",
+    "I ate a pear while I read about the Mock Turtle. I noticed I'd stopped chewing when he tried to speak.",
+    "I scribbled that lessons shrinking was the first school joke in the book I'd want to tell my niece.",
+    "I listened to the rain in the gutter during the Lobster Quadrille. It gave the dance a rhythm I could follow.",
+    "I added a third item to Rules. Explain why a game ended before you start another.",
+    "The jurors writing down their own names reminded me of my first day at a job. I was scared of forgetting everyone's names.",
+    "I read the White Rabbit's evidence twice. I had taken the paper more seriously before I heard what it said.",
+    "I wanted Alice to stay polite until the trial. I cheered when she finally said what she thought of the court.",
+    "I finished the book on the landing outside my flat because the light there was better.",
+    "I missed the Cat at the end. I nearly looked for him in the pictures on the last page.",
+    "The sister's daydream made me think of my aunt, who used to say she could still hear the house she grew up in.",
+    "The pool of tears stuck with me more than the threats in the garden. I drew small circles for ripples beside my notes.",
+    "I finally told my niece the school joke from the book. She wanted to know whether homework got shorter too.",
+    "When I reread the kitchen scene, I kept my window shut. The baby held my attention this time.",
+    "I lent my copy to Mira and left the green ticket inside. She asked me whether it could still get her home.",
+    "I added one last item to Rules a week after I finished the book. Tell a witness what question they are there to answer.",
+    "I read the first page again when Mira brought the book back. The watch seemed less important than Alice getting bored beside her sister.",
+    "I put the bus ticket in my desk drawer with the spare buttons. I kept the book open to the garden.",
+    "I read my garden guess to Mira. She said orders and quiet could go together, which made me think of our old library."
+  ],
+  "probes": [
+    [
+      "When did I mean to stop reading that first evening, and what kept me going?",
+      [
+        1
+      ]
+    ],
+    [
+      "What did the bottle label remind me of, and what did I remember about the handwriting?",
+      [
+        5
+      ]
+    ],
+    [
+      "How did my judgment of the Mouse scene change when I went back to it?",
+      [
+        7,
+        17
+      ]
+    ],
+    [
+      "What did I expect from the garden, and what did I start to expect whenever the Queen appeared?",
+      [
+        9,
+        25
+      ]
+    ],
+    [
+      "Where did I draw the key the first time, and why did I make a second drawing?",
+      [
+        4,
+        29
+      ]
+    ],
+    [
+      "What school memory did the tea party bring back, and what about the seats felt familiar?",
+      [
+        22
+      ]
+    ],
+    [
+      "What made me trust the Cat at first, and what changed my mind once he was only a head?",
+      [
+        20,
+        28
+      ]
+    ],
+    [
+      "What was the last rule I added, and how long after finishing the book did I add it?",
+      [
+        45
+      ]
+    ],
+    [
+      "Where did I first use the green ticket as a marker, and where did I put it after I got the book back?",
+      [
+        19,
+        47
+      ]
+    ],
+    [
+      "How did my feelings about Alice's manners change at the trial?",
+      [
+        37
+      ]
+    ],
+    [
+      "What school joke did I want to tell my niece, and what did she ask me when I told her?",
+      [
+        32,
+        42
+      ]
+    ],
+    [
+      "What did I do about the window each time I read the kitchen scene, and what caught my attention the second time?",
+      [
+        18,
+        43
+      ]
+    ],
+    [
+      "What did I hear during the dance, and what did it help me do?",
+      [
+        33
+      ]
+    ],
+    [
+      "What were the first three things I wrote on my list of rules?",
+      [
+        15,
+        23,
+        34
+      ]
+    ],
+    [
+      "Which edition of the book did I lend to Mira?",
+      []
+    ],
+    [
+      "What kind of tea did I make on the first night?",
+      []
+    ]
+  ]
+}

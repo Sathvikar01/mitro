@@ -157,7 +157,18 @@ _FIRST = re.compile(
     r"|पहली बार|सबसे पहले|ಮೊದಲ(?:ನೇ|ನೆಯ)? (?:ಬಾರಿ|ಸಲ|ಸಾರಿ)|ಮೊಟ್ಟಮೊದಲ|\bpe?hli baa?r\b|\bmodala(?:ne)? (?:ba+ri|sala)\b",
     re.IGNORECASE,
 )
-_QUOTED = re.compile(r"“[^”]*”|\"[^\"]*\"|‘[^’]{12,}’")
+# Word boundaries distinguish quoted speech from apostrophes in contractions.
+QUOTED = re.compile(r"""“[^”]*”|"[^"]*"|(?<!\w)['‘].*?['’](?!\w)""")
+_CHANGE = re.compile(
+    r"\b(?:chang(?:e[ds]?|ing) my (?:mind|view|opinion)|evolv(?:e[ds]?|ing)|over time|"
+    r"my (?:\w+ ){0,6}(?:chang(?:e[ds]?|ing)|shift(?:ed)?)|what changed|"
+    r"before and after|then and now|at first.{1,100}\bbut)\b"
+    r"|\b(?:first|originally|initially|earlier|before|start)\b.{1,140}"
+    r"\b(?:last|latest|now|later|then|afterwards?|finally|end|again|second)\b"
+    r"|(?:सोच|राय|विचार).{0,40}बदल|(?:पहले|शुरू में).{1,120}(?:बाद|फिर|अब|आख़िर)"
+    r"|(?:ಅಭಿಪ್ರಾಯ|ಅನಿಸಿಕೆ|ಯೋಚನೆ).{0,40}ಬದಲ|ಮೊದಲ.{1,120}(?:ನಂತರ|ಈಗ|ಕೊನೆ|ಮತ್ತೆ)",
+    re.IGNORECASE,
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -183,7 +194,7 @@ class When:
 def named(text: str, today: date) -> Named:
     """The first rule that fits. Quoted words belong to the book or to an older note."""
     text = nfc(text)
-    plain = _QUOTED.sub(lambda quote: " " * len(quote[0]), text)
+    plain = QUOTED.sub(lambda quote: " " * len(quote[0]), text)
     for name, rule in _COMPILED:
         for match in rule.finditer(plain):
             what = _resolve(name, match.groupdict(), today)
@@ -194,8 +205,13 @@ def named(text: str, today: date) -> Named:
     return Named(None, text)
 
 
+def asks_change(text: str) -> bool:
+    """A comparison needs both sides, even when the question starts with 'first'."""
+    return bool(_CHANGE.search(QUOTED.sub(" ", nfc(text))))
+
+
 def asks_first(text: str) -> bool:
-    return bool(_FIRST.search(_QUOTED.sub(" ", nfc(text))))
+    return bool(_FIRST.search(QUOTED.sub(" ", nfc(text)))) and not asks_change(text)
 
 
 def _resolve(name: str, found: dict[str, Any], today: date) -> Any:

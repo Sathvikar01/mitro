@@ -14,7 +14,7 @@ from test_versions import learn
 
 from mitro.ai.validation import NOTHING_KEPT_ANSWER, WHICH_DAY_ANSWER
 from mitro.languages import CODES
-from mitro.memory.when import asks_first, between, named
+from mitro.memory.when import asks_change, asks_first, between, named
 
 WEDNESDAY = date(2026, 12, 30)
 INDIA = ZoneInfo("Asia/Kolkata")
@@ -141,6 +141,28 @@ def test_the_first_time_is_not_the_first_chapter() -> None:
     assert asks_first("ಮೊದಲ ಬಾರಿ ನಾನು ದೀಪದ ಬಗ್ಗೆ ಏನು ಹೇಳಿದೆ?")
     assert asks_first("मैंने पहली बार दीपक के बारे में क्या कहा था?")
     assert not asks_first("What did I say about the first chapter?")
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "What did I first think of the guide and what did I think later?",
+        "How did my opinion of the guard change?",
+        "मैंने पहले क्या सोचा और बाद में क्या लिखा?",
+        "मैंने शुरू में क्या सोचा और आख़िर में क्या कहा?",
+        "ಮೊದಲ ಸಲ ಏನು ಅಂದುಕೊಂಡೆ ಮತ್ತು ನಂತರ ಏನು ಬರೆದೆ?",
+    ],
+)
+def test_a_comparison_needs_both_times(question: str) -> None:
+    assert asks_change(question)
+    assert not asks_first(question)
+
+
+def test_a_quoted_comparison_is_not_a_request_to_compare() -> None:
+    question = "When did I first write “what changed over time”?"
+    assert not asks_change(question)
+    assert asks_first(question)
+    assert not asks_change("When did I first write about the change of guard?")
 
 
 def test_every_language_can_ask_back() -> None:

@@ -15,13 +15,13 @@ from mitro.ai.prompts import OWN_WORDS_PROMPT, load
 from mitro.ai.sarvam import CallLog, SarvamClient
 from mitro.ai.validation import fitting
 from mitro.memory.pick import inert
+from mitro.memory.when import QUOTED, asks_change
 
 Asks = Literal["book", "mine", "both"]
 
 MAX_OUTPUT_TOKENS = 400
 MAX_WORDS = 400  # Of one saved text.
 
-_QUOTED = re.compile(r"“[^”]*”|\"[^\"]*\"|‘[^’]{12,}’")
 _PAST = (
     r"(?:say|said|ask|asked|think|thought|wr[io]te|written|not(?:e|ed)|mention(?:ed)?|mark(?:ed)?"
     r"|feel|felt|like[d]?|tell|told|call(?:ed)?|compared?|wonder(?:ed)?|guess(?:ed)?|find|found"
@@ -33,7 +33,8 @@ _SIGNS = (
     rf"\b(?:did|have|had|was|were) (?:i|we)\b(?:\W+\w+){{0,3}}?\W+{_PAST}\b",
     rf"\bi(?:'ve|'d| have| had| was| did)?(?: \w+)?? (?:{_PAST})\b",
     r"\bmy (?:\w+ ){0,2}(?:questions?|notes?|thoughts?|reflections?|ideas?|opinions?|views?"
-    r"|comments?|remarks?|words|guess|theory|highlights?|impressions?|reactions?|take|doubts?)\b",
+    r"|comments?|remarks?|words|guess|theory|highlights?|impressions?|reactions?|take|doubts?"
+    r"|thinking|predictions?|expectations?|interpretations?|mind)\b",
     r"\b(?:do you )?remember (?:what|that|when|my|me)\b",
     r"\b(?:remind me|told you|tell you)\b",
     # Hindi, also in English letters
@@ -53,13 +54,25 @@ _SIGNS = (
 )
 _ABOUT_READER = re.compile("|".join(_SIGNS), re.IGNORECASE)
 
+# Readers describe experiences with an open vocabulary. Recognise the subject
+# of a retrospective question instead of maintaining a list of every action.
+# Seeing or missing part of the story still calls for evidence from the book.
+_PERSONAL_PAST = re.compile(
+    r"\b(?:what|when|why|how|who|where|which)(?: [\w'-]+){0,6} did i "
+    r"(?!(?:just |already )?(?:read|see|miss|learn|encounter|stop reading|leave off)\b)"
+    r"|\b(?:what|who|which)\b[^?.!]{0,100}\bremind(?:ed)? me of\b"
+    r"|\b(?:how|why|when) (?:has|did) my [^?.!]{1,60}\b(?:change[sd]?|evolve[sd]?|shift(?:ed)?)\b"
+    r"|\b(?:what|where|how|which|who) (?:was|were) my\b",
+    re.IGNORECASE,
+)
+
 
 # The same, for one question that the model wrote in English. "Did Bimala say what I thought?" is
 # about Bimala: there, "I" is not the subject of the question.
 _KEPT = (
     r"(?:questions?|notes?|thoughts?|reflections?|ideas?|opinions?|views?|comments?|remarks?|words"
     r"|guess|theory|highlights?|impressions?|reactions?|take|doubts?"
-    r"|comparison|statements?|feelings?)"
+    r"|comparison|statements?|feelings?|thinking|predictions?|expectations?|interpretations?|mind)"
 )
 _MINE = re.compile(
     rf"\b(?:did|have|had|was|were) i (?:\w+ ){{0,3}}?(?:{_PAST}|choose|chose|select)"
@@ -110,10 +123,17 @@ class Judged:
     days: str = ""  # The search looked only at these days.
     unclear: bool = False  # The question names a time that can be many days.
 
+    def limited(self, question: str, limit: int) -> list[dict[str, Any]]:
+        """Keep both ends of a change. Ordinary look-backs favour recent matches."""
+        if len(self.chosen) > limit >= 2 and asks_change(question):
+            return [self.chosen[0], *self.chosen[-(limit - 1) :]]
+        return self.chosen[-limit:]
+
 
 def can_be_about_reader(text: str) -> bool:
     """Whether a question, or its translation, can ask for the reader's own earlier words."""
-    return bool(_ABOUT_READER.search(_QUOTED.sub(" ", text)))
+    plain = QUOTED.sub(" ", text)
+    return bool(_ABOUT_READER.search(plain) or _PERSONAL_PAST.search(plain))
 
 
 async def judge(
@@ -131,6 +151,12 @@ async def judge(
     `always`: the reader wants their words also when the question itself is about the book.
     """
     parts = [f"<question>\n{inert(question)}\n</question>"]
+    change = asks_change(question)
+    if change:
+        parts.append(
+            "For a comparison, check each point in time. Mark a note YES if it answers "
+            "either part. Do not infer a change when only one part has evidence."
+        )
     if selected:
         parts.append(f"<selected>\n{inert(selected)}\n</selected>")
     parts += [_block(f"M{i}", row) for i, row in enumerate(saved, start=1)]
@@ -162,8 +188,11 @@ async def judge(
     elif refs is None and saved:
         return None  # "Nothing is kept" would be false here.
     else:
-        known = {f"M{i}": row for i, row in enumerate(saved, start=1)}
-        chosen = [known[ref] for ref in refs or [] if ref in known]
+        # A model may list the latest match first. Keep the original timeline.
+        approved = set(refs or [])
+        chosen = [row for i, row in enumerate(saved, start=1) if f"M{i}" in approved]
+    if change:
+        return Judged(kind, chosen)
     which = "first" if first else parts_of.get("WHICH", "").lower()
     mine = " ".join(q for q in questions if _MINE.search(q))
     if re.search(
@@ -177,12 +206,14 @@ async def judge(
 
 def asks_for(questions: list[str], message: str = "") -> Asks:
     """The source for a message, from its questions in English."""
-    mine = [bool(_MINE.search(_QUOTED.sub(" ", q))) for q in questions]
-    if any(_COMPARES.search(q) for q in [*questions, message]) or (any(mine) and not all(mine)):
+    plain = [QUOTED.sub(" ", q) for q in questions]
+    mine = [bool(_MINE.search(q) or _PERSONAL_PAST.search(q)) for q in plain]
+    message = QUOTED.sub(" ", message)
+    if any(_COMPARES.search(q) for q in [*plain, message]) or (any(mine) and not all(mine)):
         return "both"
     if any(mine) or (_SURE.search(message) and not _WHOM.search(message)):
         return "mine"
-    return "both" if any(_REFERS.search(_QUOTED.sub(" ", q)) for q in questions) else "book"
+    return "both" if any(_REFERS.search(q) for q in plain) else "book"
 
 
 def _place(row: dict[str, Any]) -> str:

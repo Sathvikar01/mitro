@@ -24,6 +24,7 @@ that fits.
 
 | Document | Content |
 | --- | --- |
+| [Memory architecture](docs/source-recall.md) and [latest tests](docs/recall-follow-up.md) | Evidence retrieval, changes of mind, cost and release decision |
 | [Evaluation of phases 3 to 5](docs/evaluation-report.md) | Briefings, Kannada answers, spoilers, links: raw counts and failures |
 | [Phase 2.1 report](docs/phase-2-1-report.md) | Does memory harm answers? Cause, comparison, limits |
 | [Experiment log](docs/experiments.md) | What was tried, kept and rejected |
