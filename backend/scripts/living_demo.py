@@ -276,7 +276,8 @@ def main(out: str) -> None:
     with psycopg.connect(admin, autocommit=True) as conn:
         conn.execute(f'create database "{name}"')
     url = psycopg.conninfo.make_conninfo(admin, dbname=name)
-    settings = Settings(database_url=SecretStr(url), cron_secret=SecretStr("cron"),
+    settings = Settings(database_url=SecretStr(url),
+        supabase_url="https://none.invalid", cron_secret=SecretStr("cron"),
                         telegram_bot_token=SecretStr(""), minute_call_limit=1000)  # fmt: skip
     demo = Demo(url, settings)
     demo.fill(Path(out).resolve().parent)
