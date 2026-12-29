@@ -278,7 +278,8 @@ def main(out: str) -> None:
     url = psycopg.conninfo.make_conninfo(admin, dbname=name)
     settings = Settings(database_url=SecretStr(url),
         supabase_url="https://none.invalid", cron_secret=SecretStr("cron"),
-                        telegram_bot_token=SecretStr(""), minute_call_limit=1000)  # fmt: skip
+                        telegram_bot_token=SecretStr(""), minute_call_limit=1000,
+                        daily_spend_limit_inr=6)  # fmt: skip
     demo = Demo(url, settings)
     demo.fill(Path(out).resolve().parent)
     app = create_app(settings)
