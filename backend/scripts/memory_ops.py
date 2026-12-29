@@ -38,6 +38,7 @@ from mitro.ai.sarvam import HOLD_MEMORY, CallLog, SarvamClient, SarvamError
 from mitro.ai.verdicts import ask
 from mitro.config import Settings
 from mitro.main import create_app
+from mitro.memory import meaning
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "backend/tests"))  # The readers and the fake service live there.
@@ -275,6 +276,9 @@ EFFECTS = {
 }
 
 
+CALL_FACTS = ("status", "error_code", "attempt", "latency_ms", "input_tokens", "output_tokens")
+
+
 def relation_scores(
     rows: Sequence[dict[str, Any]], answers: Sequence[str | None]
 ) -> dict[str, Any]:
@@ -310,8 +314,10 @@ async def ask_relations(rows: Sequence[dict[str, Any]], max_inr: float) -> dict[
                 break
             part = rows[start : start + PAIRS_IN_ONE_CALL]
             items = "\n\n".join(
-                f'<item ref="D{n}">\n<note>The reader: {row["note"]}</note>\n'
-                f"<words>{row['words']}</words>\n</item>"
+                # As a run shows a pair to the model.
+                meaning._pair(
+                    n, meaning.Pair(row["note"], [(row["words"], "")], own=row["by_reader"])
+                )
                 for n, row in enumerate(part, start=1)
             )
             try:
@@ -333,6 +339,7 @@ async def ask_relations(rows: Sequence[dict[str, Any]], max_inr: float) -> dict[
         ],
         "failures": failures,
         "cost_inr": round(log.cost_inr, 6),
+        "calls": [{k: r.get(k) for k in CALL_FACTS} for r in log.rows],
         "stopped": stopped,
         "metrics": relation_scores(asked, answers),
     }
