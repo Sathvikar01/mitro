@@ -609,7 +609,8 @@ def test_the_migration_can_be_undone_and_applied_again(database_url: str) -> Non
     def read(folder: str, name: str) -> str:
         return (ROOT / "supabase" / folder / name).read_text(encoding="utf-8")
 
-    name, later = "20261228230000_memory_reviews.sql", "20261229145000_living_memory.sql"
+    name = "20261228230000_memory_reviews.sql"
+    later = ["20261229145000_living_memory.sql", "20261229150000_guests.sql"]
     undo, apply = read("rollback", name), read("migrations", name)
 
     def schema() -> set[tuple[str, str, str]]:
@@ -620,8 +621,9 @@ def test_the_migration_can_be_undone_and_applied_again(database_url: str) -> Non
         conn.execute("create table supabase_migrations.schema_migrations (version text)")
         conn.execute("insert into supabase_migrations.schema_migrations values ('20261228230000')")
         whole = schema()
-        # The later one changes the same tables, so it goes first and comes back last.
-        conn.execute(read("rollback", later))
+        # The later ones change the same tables and functions: the last one goes first.
+        for one in reversed(later):
+            conn.execute(read("rollback", one))
         before = schema()
         conn.execute(undo)
         without = schema()
@@ -631,7 +633,8 @@ def test_the_migration_can_be_undone_and_applied_again(database_url: str) -> Non
         assert left == []
         conn.execute(apply)
         assert schema() == before
-        conn.execute(read("migrations", later))
+        for one in later:
+            conn.execute(read("migrations", one))
         assert schema() == whole
 
 
