@@ -9,19 +9,22 @@ import { HistoryIcon, JournalIcon, LibraryIcon, SettingsIcon, TodayIcon } from "
 import { buttonVariants } from "@/components/ui/button";
 import { useAccount } from "@/lib/account";
 import { COLUMN } from "@/lib/column";
+import { useWords } from "@/lib/words";
+import { NAV } from "@/lib/words/nav";
 
 /** The four places of the app. The tab bar of a phone has the same ones. */
 export const LINKS = [
-  { href: "/today", name: "Today", icon: TodayIcon },
-  { href: "/library", name: "Library", icon: LibraryIcon },
-  { href: "/memory", name: "Journal", icon: JournalIcon },
-  { href: "/history", name: "History", icon: HistoryIcon },
-];
+  { href: "/today", name: "today", icon: TodayIcon },
+  { href: "/library", name: "library", icon: LibraryIcon },
+  { href: "/memory", name: "journal", icon: JournalIcon },
+  { href: "/history", name: "history", icon: HistoryIcon },
+] as const;
 
 /** `water`: the header lies on the water of the first view. */
 export function SiteHeader({ water = false }: { water?: boolean }) {
   const account = useAccount();
   const path = usePathname();
+  const { t, lang } = useWords(NAV);
   const signedIn = account.status === "in";
   return (
     <header className={water ? "text-on-water relative z-10" : "border-rule border-b"}>
@@ -50,7 +53,10 @@ export function SiteHeader({ water = false }: { water?: boolean }) {
                         <span className="chosen absolute inset-0 rounded-lg" />
                       </ViewTransition>
                     )}
-                    <Icon className="relative" /> <span className="relative">{name}</span>
+                    <Icon className="relative" />{" "}
+                    <span lang={lang} className="relative">
+                      {t[name]}
+                    </span>
                   </Link>
                 );
               })}

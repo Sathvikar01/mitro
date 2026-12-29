@@ -4,7 +4,8 @@ import { useSyncExternalStore } from "react";
 
 import { supabase } from "./supabase";
 
-export type Account = { status: "loading" | "out" } | { status: "in"; email: string };
+export type Account =
+  { status: "loading" | "out" } | { status: "in"; email: string; guest: boolean };
 
 const LOADING: Account = { status: "loading" };
 let account: Account = LOADING;
@@ -15,8 +16,10 @@ if (typeof window !== "undefined") {
   supabase.auth.onAuthStateChange((_event, session) => {
     const email = session?.user.email ?? "";
     const status = session ? "in" : "out";
-    if (account.status === status && (account.status !== "in" || account.email === email)) return;
-    account = session ? { status: "in", email } : { status: "out" };
+    const guest = session?.user.is_anonymous ?? false;
+    const same = account.status !== "in" || (account.email === email && account.guest === guest);
+    if (account.status === status && same) return;
+    account = session ? { status: "in", email, guest } : { status: "out" };
     listeners.forEach((notify) => notify());
   });
 }
