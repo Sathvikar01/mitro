@@ -113,9 +113,11 @@ class HttpProvider:
         prompt_id: str | None = None,
     ) -> tuple[dict[str, Any], Attempt]:
         for number in range(1, self.limits.attempts + 1):
-            seconds = min(self.limits.seconds, calls.seconds_left())
-            if seconds < MIN_SECONDS:
+            left = calls.seconds_left()
+            if left < MIN_SECONDS:
                 raise ProviderError(self.name, operation, "out_of_time")
+            seconds = min(self.limits.seconds, left)
+            timeout = httpx.Timeout(seconds, connect=min(5, seconds))
             attempt = Attempt(self.name, model, operation, number, prompt_id)
             calls.attempts.append(attempt)
             started = time.monotonic()
@@ -124,7 +126,7 @@ class HttpProvider:
             try:
                 # The limit of httpx is for each read, so a slow reply could pass it many times.
                 async with asyncio.timeout(seconds):
-                    response = await self.http.post(path, json=dict(body), timeout=seconds)
+                    response = await self.http.post(path, json=dict(body), timeout=timeout)
                 if response.is_success:
                     code = "bad_response"
                     data = response.json()
@@ -177,6 +179,12 @@ def malformed(provider: str, attempt: Attempt) -> ProviderError:
     """For an adapter: the reply was HTTP 200 but its content is not usable. The cost stays."""
     attempt.status, attempt.code = "error", "bad_response"
     return ProviderError(provider, attempt.operation, "bad_response")
+
+
+def tokens(value: Any) -> int | None:
+    """A count that the provider reported. Another shape is the same as no report."""
+    good = isinstance(value, int) and not isinstance(value, bool) and value >= 0
+    return value if good else None
 
 
 def _delay(response: httpx.Response | None, most: float) -> float:
