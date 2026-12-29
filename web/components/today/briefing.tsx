@@ -25,11 +25,16 @@ const PROOF = "link tap inline-block";
  */
 export function BriefingView({
   briefing,
+  all,
+  onAll,
   onHide,
   onStory,
   onChanged,
 }: {
   briefing: Briefing;
+  /** Every part, in the order that the voice speaks them. */
+  all: boolean;
+  onAll: (all: boolean) => void;
   onHide: () => void;
   /** Asks for the story part at a new place. It fails with a reason that the reader can read. */
   onStory: () => Promise<Briefing>;
@@ -41,7 +46,6 @@ export function BriefingView({
   const [correcting, setCorrecting] = useState<Memory | null>(null);
   const [story, setStory] = useState<"idle" | "writing">("idle");
   const [problem, setProblem] = useState<unknown>(null);
-  const [all, setAll] = useState(false);
   const { t, lang } = useWords(TODAY);
   const { best, rest } = bestParts(briefing.parts);
 
@@ -90,8 +94,7 @@ export function BriefingView({
         </Button>
       </div>
       <ul className="mt-3 space-y-4">
-        {/* The first ones stay where they are, and the rest comes under them. */}
-        {[...best, ...(all ? rest : [])].map((part) => (
+        {(all ? briefing.parts : best).map((part) => (
           <li key={part.kind + part.text}>
             <p className="font-book text-voice text-lead text-pretty">
               <Sentence part={part} />
@@ -107,13 +110,13 @@ export function BriefingView({
       </ul>
       <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4">
         <div className="-ml-3 flex flex-wrap items-center gap-x-2 empty:hidden">
-          {rest.length > 0 && (
+          {(all || rest.length > 0) && (
             <Button
               variant="ghost"
               lang={lang}
               className="px-3 text-sm"
               aria-expanded={all}
-              onClick={() => setAll(!all)}
+              onClick={() => onAll(!all)}
             >
               {all ? t.less : t.more}
               <DownIcon className={`size-4 transition-transform ${all ? "rotate-180" : ""}`} />

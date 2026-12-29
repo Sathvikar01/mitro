@@ -117,6 +117,7 @@ function Day({
   const { data: me } = useSWR<Profile>("/me");
   // Counts what the reader changed here, so that the same place gets a new briefing.
   const [changes, setChanges] = useState(0);
+  const [whole, setWhole] = useState<string | null>(null); // The briefing that shows every part.
   const mine = today?.book && today.book.id === open?.id ? today : null;
   const wanted = mine && !mine.briefing && !mine.hidden ? open : null;
   const writing = useSWR(
@@ -186,6 +187,8 @@ function Day({
               place={words.position}
               language={language}
               length={briefing.audio_seconds}
+              // The voice speaks every part, so the page shows every part.
+              onListen={() => setWhole(briefing.id)}
               onGone={changed}
             />
           )}
@@ -214,6 +217,8 @@ function Day({
             <BriefingView
               key={briefing.id}
               briefing={briefing}
+              all={whole === briefing.id}
+              onAll={(all) => setWhole(all ? briefing.id : null)}
               onHide={() => void hide(true)}
               onStory={addStory}
               onChanged={changed}

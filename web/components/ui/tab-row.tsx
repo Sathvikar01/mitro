@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 
 /** A tab or a filter that changes what stands under it: a line under the one in use. */
 export const TAB =
-  "text-soft hover:text-ink aria-[current=page]:border-teal aria-[current=page]:text-teal aria-pressed:border-teal aria-pressed:text-teal flex h-11 shrink-0 items-center gap-2 border-b-2 border-transparent font-medium whitespace-nowrap transition-colors focus-visible:-outline-offset-2";
+  "text-soft hover:text-ink aria-[current=page]:border-teal aria-[current=page]:text-teal aria-pressed:border-teal aria-pressed:text-teal flex h-11 min-w-6 shrink-0 items-center justify-center gap-2 border-b-2 border-transparent font-medium whitespace-nowrap transition-colors focus-visible:-outline-offset-2";
 
 /**
  * One row that never wraps. On a narrow screen it scrolls sideways, and the names fade at the edge

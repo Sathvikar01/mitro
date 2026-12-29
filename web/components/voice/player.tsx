@@ -43,6 +43,7 @@ export function VoicePlayer({
   length: known = null,
   autoPlay = false,
   language = "en",
+  onListen,
   onGone,
   className = "",
 }: {
@@ -56,6 +57,8 @@ export function VoicePlayer({
   autoPlay?: boolean;
   /** The language of the words around the sound, not of the sound. */
   language?: Language;
+  /** The reader asks to hear it, before the sound comes. */
+  onListen?: () => void;
   /** The server does not have this sound now. */
   onGone?: () => void;
   className?: string;
@@ -130,7 +133,10 @@ export function VoicePlayer({
           aria-disabled={state === "loading"}
           onClick={() => {
             if (state === "playing") player.current?.pause();
-            else if (state === "idle") void play();
+            else if (state === "idle") {
+              onListen?.();
+              void play();
+            }
           }}
           className="bg-aqua text-on-aqua hover:bg-teal hover:text-on-teal wet:bg-leaf wet:text-ink wet:hover:bg-teal wet:hover:text-on-teal grid size-13 shrink-0 place-items-center rounded-full transition-[background-color,color,transform] duration-200 ease-out active:scale-90"
         >
