@@ -1,13 +1,47 @@
 # Memory phase 1: measurement
 
-Baseline: commit `5a0f693`, all flags at their defaults. Everything here is scripted: no paid call
-was made. A scripted result shows what the code does with a given proposal. It says nothing about
-how good the model is.
+Baseline: commit `5a0f693`, all flags at their defaults. The first part is the result, scripted and
+live. The later parts describe the baseline before the fixes, and how to measure. A scripted result
+shows what the code does with a given proposal. It says nothing about how good the model is.
+
+## Result
+
+43 histories, data and model settings equal in all columns. "Off" and "on" are the relation flag.
+The live model is `sarvam-105b-conversations`, temperature 0.2.
+
+| | Scripted, baseline | Scripted, new | Live, baseline | Live, off, 1 | Live, off, 2 | Live, off, 3 | Live, on |
+|---|---|---|---|---|---|---|---|
+| Commit | `5a0f693` | `f38400e` | `5a0f693` | `abfe68b` | `c5fa54b` | `b7ba4f8` | `abfe68b` |
+| False closings | 9/54 | 0/45 | 8/35 | 0/31 | 0/30 | 0/28 | 0/31 |
+| Lost with no record | 1/181 | 0/181 | 1/181 | 0/181 | 0/181 | 0/181 | 0/181 |
+| Rebuilt after a deletion | 0/2 | 2/2 | 0/2 | 2/2 | 2/2 | 2/2 | 2/2 |
+| Recall of memories | 62/75 | 75/75 | 60/75 | 69/75 | 68/75 | 65/75 | 66/75 |
+| Missed changes | 7/69 | 0/75 | 24/86 | 21/91 | 22/92 | 22/87 | 22/89 |
+| Order in time | 10/16 | 16/16 | 5/16 | 5/16 | 3/16 | 5/16 | 3/16 |
+| State all correct | 33/43 | 43/43 | 18/43 | 22/43 | 20/43 | 22/43 | 22/43 |
+| Cost in rupees | 0 | 0 | 0.54 | 0.50 | 0.49 | 0.51 | 0.65 |
+
+- The code no longer closes wrong memories or loses statements in these histories.
+- The live model still misses about one change in four, as before. It often proposes ADD where the
+  rule in `dream_v3` asks for UPDATE. Then both views stay. No fix of this phase changes that.
+- The relation flag gave no benefit for 30 % more cost, so it stays off.
+
+**The relation question alone** (366 pairs, live, 46 calls, ₹0.45, median 680 ms, longest 1.8 s): 301
+exact, but 48 of 151 pairs that must stay open were closed, and 0 of 152 changes were lost.
+
+**"I was wrong about X"**, when no word names the memory: 7 unrelated and 5 related pairs, each asked
+twice. The take-back question closed 6 of 14 unrelated and all 10 related ones. The relation
+question closed 5 of 14 and 10 of 10. So neither is a safe judge. The case needs a wrong target from
+the model and these exact words of the reader. The older view then stays in History.
+
+**When the provider fails**: without `--pace`, Sarvam refused calls (HTTP 429, about 60 calls a
+minute). About a quarter of the runs failed. None left a half-written memory, and the statements
+stayed unread. A reply cut at the token limit has `finish_reason` "length", also live.
 
 ## Baseline outcome of each defect
 
-`backend/tests/test_integrity.py`: 36 cases fail at the baseline. Each one has a strict `xfail`, so
-the fix must remove the mark. Each was also run without the mark, and fails for the reason below.
+`backend/tests/test_integrity.py`: 36 cases failed at the baseline, each for the reason below. They had
+a strict `xfail` then. All pass now, and the marks are gone.
 
 | Defect | Outcome at the baseline | Test |
 |---|---|---|
@@ -36,18 +70,19 @@ repeats, retries, other readers, memories that the reader closed, and the instru
 In `backend`, with `TEST_DATABASE_URL` for a PostgreSQL server on this computer:
 
     uv run pytest -q -n 4 tests/test_integrity.py
-    uv run pytest -q -n 4 tests/test_integrity.py --runxfail      # shows the reason of each failure
+    uv run pytest -q -n 4 tests/test_authority.py
     uv run python -m scripts.memory_ops run --out OUT.json        # 43 histories, about a minute
     uv run python -m scripts.memory_ops run --out OUT.json --confused --orders 4
     uv run python -m scripts.memory_ops show OUT.json --expect scripted
+    uv run python -m scripts.memory_ops run --live --max-inr 3 --pace 2.8 --out OUT.json   # about ₹0.5
     uv run python -m scripts.memory_ops relations                 # checks the relation set
     uv run python -m scripts.memory_ops closings-sql              # prints a read-only query
 
 `run` makes a database `ops_*` and drops it at the end. A run that is killed leaves it behind.
 The query of `closings-sql` counts suspicious past closings. The owner runs it; the script does not.
 
-Live mode pays for calls. It needs `--live` and `--max-inr`, and stops at that limit. It has not
-been run: only the stop was tested, with a fake service.
+Live mode pays for calls. It needs `--live` and `--max-inr`, and stops at that limit. Use
+`--pace` (seconds between two dreams), because the service allows about 60 calls a minute.
 
 ## Baseline numbers
 

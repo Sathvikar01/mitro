@@ -251,6 +251,7 @@ line. With "only up to here", a version with evidence from later in the book lea
 | Only words that are newer than a memory change it | `older_statement` |
 | A thought does not close a wish, and a wish does not close a thought | `other_kind`, or a new memory |
 | The words are about the same thing as the memory, by the words that both have (`is_about`). If not, both stay | `not_related`, or a new memory |
+| "I was wrong about X", and no word names the memory: the take-back question must say BACK | A new memory beside the old one |
 | Only with `memory_relation_check_enabled`, off by default: a small call says what the words do to the memory. It can only stop a change | `not_related`, `unclear_relation` |
 | No source is cut off: a memory names all its sources | `too_much_evidence` |
 | No second copy in the same book, and nothing that the reader closed before | `duplicate`, `already_closed`, `no_change` |
