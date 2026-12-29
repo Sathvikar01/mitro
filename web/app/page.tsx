@@ -1,6 +1,5 @@
 import { Wordmark } from "@/components/brand";
 import { Example } from "@/components/example";
-import { DownIcon } from "@/components/icons";
 import { MovingWater } from "@/components/moving-water";
 import { SiteHeader } from "@/components/site-header";
 import { StartLink } from "@/components/start-link";
@@ -29,7 +28,7 @@ export default function LandingPage() {
                   </span>
                 </h1>
                 <p className="mt-5 text-lg">Ask by voice or text in 11 languages.</p>
-                <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 max-[24rem]:gap-x-3">
+                <div className="mt-6">
                   <StartLink
                     className={buttonVariants({
                       size: "lg",
@@ -38,12 +37,6 @@ export default function LandingPage() {
                   >
                     Start reading
                   </StartLink>
-                  <a
-                    href="#example"
-                    className="inline-flex min-h-11 items-center gap-1 font-medium hover:underline max-[24rem]:text-sm"
-                  >
-                    Try an example <DownIcon />
-                  </a>
                 </div>
               </div>
               <StartLink to="/library" className="opens block rounded-lg max-md:hidden">
@@ -51,7 +44,7 @@ export default function LandingPage() {
                 <SampleBooks />
               </StartLink>
             </section>
-            <section id="example" aria-label="Try an example" className="scroll-mt-5">
+            <section aria-label="A question and its answer">
               <Example />
             </section>
           </div>

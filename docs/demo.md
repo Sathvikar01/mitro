@@ -1,24 +1,27 @@
 # Demo walkthrough
 
 About three minutes. The history in this demo is **scripted**. The account is marked `is_synthetic`,
-its name is "Demonstration reader (scripted)" and its address starts with `synthetic-`. Say this aloud
+its name is "Demonstration reader (scripted)" and its address is `reader@example.test`. Say this aloud
 in a video: no real person made this history.
 
 ## Prepare
 
 ```bash
 cd backend
-uv run python -m scripts.demo_history            # prints the id, the address and the password
+uv run python -m scripts.demo_history            # fills the account when it is empty
+uv run python -m scripts.demo_history --reset    # deletes its history and fills it again
 ```
 
-It reads parts of two books, writes four thoughts, and builds the memories. It needs
-`SUPABASE_SECRET_KEY` and `SUPABASE_PUBLISHABLE_KEY` in the environment and costs less than ₹1.
+It reads parts of two books, writes thoughts and notes, asks three questions and builds the memories. It
+needs `SUPABASE_PUBLISHABLE_KEY` and `ADMIN_DATABASE_URL` in `.env` and costs about ₹1. Every visitor uses
+this one account, so run it with `--reset` before you show it. Each reader has `DAILY_CALL_LIMIT` calls in
+24 hours: all visitors of the demo share that number too.
 
 ## Show
 
 | Step | Do | Say |
 | --- | --- | --- |
-| 1 | Sign in. **Today** opens with the briefing | "Mitro starts the conversation. It knows where I stopped" |
+| 1 | On the sign-in page, press **Try demo**. **Today** opens with the briefing | "Mitro starts the conversation. It knows where I stopped" |
 | 2 | Press **Listen to your briefing** (about 30 seconds) | "A Sarvam voice. Each sentence shows its source: the book, or my own words" |
 | 3 | Click a quotation of the briefing | "It opens the exact passage" |
 | 4 | Press **Speak** and say: "I only have ten minutes today" | "The plan ends at a real paragraph, and the book shows a line there" |
@@ -34,5 +37,5 @@ you record, and leave the step out when it is empty.
 ## Clean up
 
 ```bash
-uv run python -m scripts.synthetic_account delete <id>
+uv run python -m scripts.demo_history --reset
 ```

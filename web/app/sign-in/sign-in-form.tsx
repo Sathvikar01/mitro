@@ -9,15 +9,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAccount } from "@/lib/account";
+import { DEMO } from "@/lib/demo";
 import { supabase } from "@/lib/supabase";
 
 const MAIL_ENABLED = process.env.NEXT_PUBLIC_MAIL_ENABLED === "true";
-
-/** An account with sample data that anyone can open. Set both only where this account exists. */
-const DEMO = {
-  email: process.env.NEXT_PUBLIC_DEMO_EMAIL ?? "",
-  password: process.env.NEXT_PUBLIC_DEMO_PASSWORD ?? "",
-};
 
 const PROBLEMS: Record<string, string> = {
   invalid_credentials: "The email or the password is not correct.",
@@ -39,10 +34,10 @@ export function SignInForm({ next, isNew: creating }: { next: string; isNew: boo
     if (account.status === "in") router.replace(next);
   }, [account.status, next, router]);
 
-  async function submit(credentials: { email: string; password: string }) {
+  async function submit(credentials: { email: string; password: string }, isNew = creating) {
     setBusy(true);
     setProblem(null);
-    const { data, error } = creating
+    const { data, error } = isNew
       ? await supabase.auth.signUp(credentials)
       : await supabase.auth.signInWithPassword(credentials);
     if (error) {
@@ -50,22 +45,29 @@ export function SignInForm({ next, isNew: creating }: { next: string; isNew: boo
         PROBLEMS[error.code ?? ""] ?? "Sign-in did not work. Check your connection and try again.",
       );
       setBusy(false);
-    } else if (creating && !data.session) {
+    } else if (isNew && !data.session) {
       setConfirmation(true);
       setBusy(false);
     }
   }
 
+  const submitForm = (form: FormData) =>
+    void submit({
+      email: String(form.get("email")).trim(),
+      password: String(form.get("password")),
+    });
+
   const action = creating ? "Create account" : "Sign in";
-  const demo = !creating && DEMO.email && DEMO.password;
+  const demo = DEMO.email && DEMO.password;
   return (
     <>
       <h1 className="display text-[2.5rem] leading-tight">{action}</h1>
-      {demo && <Demo busy={busy} onOpen={() => void submit(DEMO)} />}
+      {demo && <Demo busy={busy} second={creating} onOpen={() => void submit(DEMO, false)} />}
 
-      {/* "post": a click before the script is ready must not put the password in the address. */}
+      {/* React keeps a click that comes before the script is ready, and does the action then. After
+          that, onSubmit does the work, because an action empties the fields. */}
       <form
-        method="post"
+        action={submitForm}
         className="mt-7 space-y-5"
         onChange={() => {
           setProblem(null);
@@ -73,11 +75,7 @@ export function SignInForm({ next, isNew: creating }: { next: string; isNew: boo
         }}
         onSubmit={(event) => {
           event.preventDefault();
-          const form = new FormData(event.currentTarget);
-          void submit({
-            email: String(form.get("email")).trim(),
-            password: String(form.get("password")),
-          });
+          submitForm(new FormData(event.currentTarget));
         }}
       >
         <div className="space-y-2">
@@ -137,7 +135,7 @@ export function SignInForm({ next, isNew: creating }: { next: string; isNew: boo
         <Button
           type="submit"
           size="lg"
-          variant={demo ? "outline" : "default"}
+          variant={demo && !creating ? "outline" : "default"}
           disabled={busy || confirmation}
           className="w-full"
         >
@@ -167,7 +165,16 @@ export function SignInForm({ next, isNew: creating }: { next: string; isNew: boo
 }
 
 /** The credentials stand in plain sight, for a visitor who wants to type them on another device. */
-function Demo({ busy, onOpen }: { busy: boolean; onOpen: () => void }) {
+function Demo({
+  busy,
+  second,
+  onOpen,
+}: {
+  busy: boolean;
+  /** Another button is the main one of the page. */
+  second: boolean;
+  onOpen: () => void;
+}) {
   return (
     <section aria-labelledby="demo-account" className="bg-wash mt-6 rounded-xl p-4 sm:p-5">
       <h2 id="demo-account" className="text-lead font-medium">
@@ -180,9 +187,17 @@ function Demo({ busy, onOpen }: { busy: boolean; onOpen: () => void }) {
         <dt className="text-soft">Password</dt>
         <dd className="font-medium break-all select-all">{DEMO.password}</dd>
       </dl>
-      <Button type="button" size="lg" disabled={busy} className="mt-4 w-full" onClick={onOpen}>
-        Try demo
-      </Button>
+      <form action={onOpen} className="mt-4">
+        <Button
+          type="submit"
+          size="lg"
+          variant={second ? "outline" : "default"}
+          disabled={busy}
+          className="w-full"
+        >
+          Try demo
+        </Button>
+      </form>
     </section>
   );
 }
