@@ -6,17 +6,19 @@ the id is the revision: a change to an id that is no longer active is refused as
 
 from __future__ import annotations
 
-from collections.abc import Awaitable, Iterable
+from collections.abc import Awaitable, Iterable, Sequence
 from typing import Any
 from uuid import UUID
 
 from mitro import events
 from mitro.db import Connection
 from mitro.errors import ApiError, not_found
-from mitro.memory.gate import Draft, Kind, Rejected, check_safe
+from mitro.memory.gate import STATEMENTS, Draft, Evidence, Kind, Rejected, check_safe
 
 SCHEMA_VERSION = 1
-MAX_EVIDENCE = 40
+# The table has the same limit. One run reads at most 24 statements.
+MAX_EVIDENCE = 400
+MAX_SUPPORT = 40  # Together with the evidence. More statements prove nothing more.
 # The page shows the same limits before the reader pins a wish (web/lib/pins.ts).
 _HIDES = ("memory_link_hides", ", created_at")
 MAX_PINS = 3
@@ -41,9 +43,18 @@ async def add(
     vector: str | None,
     supersedes: UUID | None = None,
     typed: bool = False,
+    closing: Sequence[Evidence] = (),
+    quotes: Sequence[tuple[UUID, str]] | None = None,
 ) -> UUID:
+    """`closing`: the words that make a run replace the older version. Empty: the reader does it.
+
+    `quotes`: the exact words behind it. None: the new statements count as a whole."""
+    events_of = list(dict.fromkeys(event_ids))
+    # Never cut: a statement that is left out would not take the memory with it when it goes.
+    if len(events_of) > MAX_EVIDENCE:
+        raise Rejected("too_much_evidence")
     if supersedes:
-        await _close(conn, reader_id, supersedes, "superseded")
+        await _close(conn, reader_id, supersedes, "superseded", closing)
     row = await (
         await conn.execute(
             "insert into memories (reader_id, kind, text, event_ids, book_id, supersedes_id,"
@@ -59,7 +70,7 @@ async def add(
                 "reader": reader_id,
                 "kind": kind,
                 "text": text,
-                "events": list(dict.fromkeys(event_ids)),
+                "events": events_of,
                 "book": book_id,
                 "older": supersedes,
                 "schema": SCHEMA_VERSION,
@@ -69,7 +80,49 @@ async def add(
         )
     ).fetchone()
     assert row is not None
+    if supersedes:  # The older statements stay behind it, so their words do too.
+        await conn.execute(
+            "insert into memory_spans (memory_id, event_id, reader_id, start_at, end_at, quote)"
+            " select n.id, s.event_id, s.reader_id, s.start_at, s.end_at, s.quote"
+            " from memory_spans s join memories n on n.id = %s"
+            " where s.memory_id = %s and s.event_id = any(n.event_ids)",
+            (row["id"], supersedes),
+        )
+    if quotes is None:
+        await conn.execute(
+            "insert into memory_spans (memory_id, event_id, reader_id, start_at, end_at, quote)"
+            " select n.id, e.event_id, e.reader_id, 0, char_length(w.said), w.said"
+            " from memories n join reader_events e on e.event_id = any(n.event_ids)"
+            " cross join lateral (select app.own_words(e.event_type, e.payload) as said) w"
+            " where n.id = %s and w.said <> '' and not exists (select 1 from memories o"
+            "   where o.id = n.supersedes_id and e.event_id = any(o.event_ids))"
+            " on conflict do nothing",
+            (row["id"],),
+        )
+    else:
+        await quote(conn, reader_id, row["id"], quotes)
     return row["id"]
+
+
+async def quote(
+    conn: Connection, reader_id: UUID, memory_id: UUID, quotes: Sequence[tuple[UUID, str]]
+) -> None:
+    """Keep the place of the exact words behind a memory. The database compares them with the
+    statement. A statement that is not behind the memory, above the limit, gets no row."""
+    for event_id, words in quotes:
+        await conn.execute(
+            "insert into memory_spans (memory_id, event_id, reader_id, start_at, end_at, quote)"
+            " select m.id, e.event_id, e.reader_id, p.place - 1,"
+            "   p.place - 1 + char_length(%(words)s), %(words)s"
+            " from memories m join reader_events e on e.reader_id = m.reader_id"
+            " cross join lateral (select strpos(app.own_words(e.event_type, e.payload),"
+            "   %(words)s) as place) p"
+            " where m.id = %(memory)s and m.reader_id = %(reader)s and e.event_id = %(event)s"
+            "  and (e.event_id = any(m.event_ids) or exists (select 1 from memory_support s"
+            "    where s.memory_id = m.id and s.event_id = e.event_id))"
+            " on conflict do nothing",
+            {"memory": memory_id, "reader": reader_id, "event": event_id, "words": words},
+        )
 
 
 async def apply(
@@ -78,7 +131,7 @@ async def apply(
     """Write one draft that passed the gate. Return the id of the memory that it made or closed."""
     if draft.action == "retract":
         assert draft.target is not None
-        await _close(conn, reader_id, draft.target.id, "retracted")
+        await _close(conn, reader_id, draft.target.id, "retracted", draft.deciding)
         return draft.target.id
     # A new version keeps the older evidence, also when the two contradict each other.
     older = await _sources(conn, reader_id, draft.target.id) if draft.target else []
@@ -88,10 +141,12 @@ async def apply(
         reader_id,
         kind=draft.kind,
         text=draft.text,
-        event_ids=event_ids[:MAX_EVIDENCE],
+        event_ids=event_ids,
         book_id=draft.evidence[0].counts_in if draft.kind == "preference" else book_id,
         vector=vector,
         supersedes=draft.target.id if draft.target else None,
+        closing=draft.deciding,
+        quotes=draft.quotes,
     )
 
 
@@ -100,7 +155,9 @@ async def support(
 ) -> int:
     """Link statements that say the same as a memory in use. Return the number of new links.
 
-    The memory does not become more certain by it, and its words do not change.
+    The memory does not become more certain by it, and its words do not change. A statement above
+    the limit gets no link. The caller names the memory in its checkpoint, and that name counts as
+    a link when something is deleted.
     """
     result = await conn.execute(
         "insert into memory_support (memory_id, event_id, reader_id)"
@@ -116,7 +173,7 @@ async def support(
             "events": list(dict.fromkeys(event_ids)),
             "memory": memory_id,
             "reader": reader_id,
-            "most": MAX_EVIDENCE,
+            "most": MAX_SUPPORT,
         },
     )
     return result.rowcount
@@ -161,6 +218,7 @@ async def correct(
         raise ApiError(409, "idempotency_conflict", "This action was already saved differently.")
     refuse_orders(text)
     old = await _get(conn, reader_id, await _newest(conn, reader_id, memory_id))
+    await _read_no_more(conn, reader_id, old["id"])
     event, _ = await events.record(
         conn,
         reader_id,
@@ -321,7 +379,15 @@ async def retract(conn: Connection, reader_id: UUID, memory_id: UUID) -> None:
     """Stop using a memory, and keep it, so that old evidence cannot bring it back."""
     await lock(conn, reader_id)
     memory_id = await _newest(conn, reader_id, memory_id)
+    await _read_no_more(conn, reader_id, memory_id)
     if (await _get(conn, reader_id, memory_id))["status"] == "retracted":
+        # A run closed it. Now the reader does, so a deletion of those words does not reopen it.
+        await conn.execute(
+            "update memories set closed_by = 'reader', closed_said_at = null,"
+            " closed_event_ids = null, updated_at = clock_timestamp()"
+            " where id = %s and reader_id = %s and closed_by = 'run'",
+            (memory_id, reader_id),
+        )
         return
     await _or_conflict(_close(conn, reader_id, memory_id, "retracted"))
 
@@ -387,7 +453,8 @@ async def save_notes(
     conn: Connection, reader_id: UUID, explanation_id: UUID, notes: dict[UUID, str | None]
 ) -> None:
     """Connect an answer with the memories behind it. A memory that is closed now is left out."""
-    for memory_id, note in notes.items():
+    # In the order of the ids, as a deletion locks them. Then the two never block each other.
+    for memory_id, note in sorted(notes.items()):
         await conn.execute(
             "insert into memory_notes (explanation_event_id, memory_id, reader_id, note)"
             " select %s, m.id, m.reader_id, %s from memories m"
@@ -396,11 +463,44 @@ async def save_notes(
         )
 
 
-async def _close(conn: Connection, reader_id: UUID, memory_id: UUID, status: str) -> None:
+async def _read_no_more(conn: Connection, reader_id: UUID, memory_id: UUID) -> None:
+    """The reader ends this memory. No run reads its words again, also the ones waiting now."""
+    await conn.execute(
+        "insert into memory_checkpoints (event_id, reader_id, memory_ids)"
+        " select e.event_id, e.reader_id, array[%(memory)s::uuid] from reader_events e"
+        " where e.reader_id = %(reader)s and e.event_type <> 'MEMORY_CORRECTED'"
+        " and not e.without_memory and e.event_id = any(%(words)s)"
+        " on conflict do nothing",
+        {
+            "reader": reader_id,
+            "memory": memory_id,
+            "words": await _sources(conn, reader_id, memory_id),
+        },
+    )
+
+
+async def _close(
+    conn: Connection,
+    reader_id: UUID,
+    memory_id: UUID,
+    status: str,
+    closing: Sequence[Evidence] = (),
+) -> None:
+    """Close a memory. `closing`: the words that made a run do it. Empty: the reader did it."""
     result = await conn.execute(
-        "update memories set status = %s, updated_at = clock_timestamp()"
+        "update memories set status = %s, updated_at = clock_timestamp(),"
+        " closed_by = %s, closed_said_at = %s, closed_event_ids = %s"
         " where id = %s and reader_id = %s and status = 'active'",
-        (status, memory_id, reader_id),
+        (
+            status,
+            "run" if closing else "reader",
+            # A question can stand behind the change too, but only a statement closes something.
+            max((e.created_at for e in closing if e.event_type in STATEMENTS), default=None)
+            or max((e.created_at for e in closing), default=None),
+            [e.event_id for e in closing] or None,
+            memory_id,
+            reader_id,
+        ),
     )
     if result.rowcount != 1:
         raise Rejected("stale_revision")

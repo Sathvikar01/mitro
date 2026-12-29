@@ -241,7 +241,10 @@ def test_only_the_own_words_of_open_memories_are_shown(
     body = {"session_id": (quiet := str(uuid.uuid4())), "without_memory": True}
     reader.ok("POST", f"/books/{book}/sessions", json=body)
     hidden = say(reader, "The parrot is sad.", quiet, book)
+    # The database refuses such a memory now, for its owner too. An older one can still be there.
+    sql("set session_replication_role = replica")
     add_memories(sql, reader, book, hidden, "Finds the parrot secretly sad.", hours=0)
+    sql("set session_replication_role = origin")
     read_session(reader, book, "The ferryman is cold.")
     closed = next(m for m in memories(reader) if "ferryman" in m["text"])
     reader.ok("POST", f"/memories/{closed['id']}/retraction")

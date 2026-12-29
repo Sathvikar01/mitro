@@ -7,6 +7,7 @@ from uuid import UUID
 from mitro import events
 from mitro.db import Connection
 from mitro.errors import ApiError, not_found
+from mitro.memory import writer
 from mitro.reading.text import utf16_slice
 
 _COLUMNS = "id, book_id, passage_id, start_offset, end_offset, quote, note, created_at, updated_at"
@@ -127,6 +128,7 @@ async def set_note(
 
 async def delete_highlight(conn: Connection, reader_id: UUID, highlight_id: UUID) -> None:
     """Delete the highlight and the events that hold its words. Deleted means deleted."""
+    await writer.lock(conn, reader_id)
     await _get(conn, reader_id, highlight_id)
     await conn.execute(
         "delete from reader_events where reader_id = %s and payload ->> 'highlight_id' = %s"

@@ -8,7 +8,7 @@ from uuid import UUID
 from mitro.ai.validation import saved_answer
 from mitro.db import Connection
 from mitro.errors import not_found
-from mitro.memory import own_words
+from mitro.memory import own_words, writer
 from mitro.paging import PAGE, after, mark
 from mitro.reading.highlights import highlights_of
 
@@ -156,6 +156,7 @@ async def _questions(conn: Connection, reader_id: UUID, ids: list[UUID]) -> list
 
 async def delete_event(conn: Connection, reader_id: UUID, event_id: UUID) -> None:
     """Delete one event and the events that repeat its words (question, transcript, answer)."""
+    await writer.lock(conn, reader_id)
     row = await (
         await conn.execute(
             "select event_id, payload ->> 'transcript_event_id' as transcript from reader_events"
@@ -177,6 +178,7 @@ async def delete_event(conn: Connection, reader_id: UUID, event_id: UUID) -> Non
 async def delete_history(conn: Connection, reader_id: UUID, book_id: UUID | None) -> None:
     """Delete events, highlights, sessions, progress and what the companion made from them,
     for one book or for all books."""
+    await writer.lock(conn, reader_id)
     await conn.execute(
         "delete from connections c where reader_id = %s and (%s::uuid is null or exists"
         " (select 1 from passages p where p.id in (c.passage_a, c.passage_b) and p.book_id = %s))",

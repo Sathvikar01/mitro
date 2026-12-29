@@ -115,8 +115,15 @@ class SarvamClient:
         await self.http.aclose()
 
     async def chat(
-        self, messages: list[dict[str, str]], log: CallLog, *, prompt_version: str, max_tokens: int
+        self,
+        messages: list[dict[str, str]],
+        log: CallLog,
+        *,
+        prompt_version: str,
+        max_tokens: int,
+        whole: bool = False,
     ) -> str:
+        """`whole`: a reply that the token limit cut off is an error, and not a shorter reply."""
         data, row = await self._post(
             "chat",
             self.settings.chat_model,
@@ -149,6 +156,9 @@ class SarvamClient:
         if not isinstance(content, str) or not content.strip():
             row.update(status="invalid_output", error_code="empty_answer")
             return ""
+        if whole and choice.get("finish_reason") == "length":
+            row.update(status="invalid_output", error_code="cut_reply")
+            raise SarvamError("chat", "cut_reply")
         return content
 
     async def transcribe(

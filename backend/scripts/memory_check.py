@@ -29,6 +29,8 @@ TABLES = (
     "memories",
     "memory_notes",
     "memory_support",
+    "memory_spans",
+    "memory_waiting",
     "memory_pins",
     "memory_links",
     "memory_link_hides",
