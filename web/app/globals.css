@@ -229,10 +229,9 @@
 
 @layer components {
   .display {
-    @apply font-sans;
+    font-family: var(--font-title), var(--font-sans);
     font-weight: 600;
-    font-stretch: 112%;
-    letter-spacing: -0.022em;
+    letter-spacing: -0.012em;
   }
   .display:not(:lang(en)) {
     letter-spacing: 0;
