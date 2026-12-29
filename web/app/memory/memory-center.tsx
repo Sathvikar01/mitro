@@ -28,7 +28,7 @@ import { Button } from "@/components/ui/button";
 import { Choice } from "@/components/ui/choice";
 import { ApiError, messageOf } from "@/lib/api";
 import { bookNames } from "@/lib/books";
-import { besideOf, focusOn } from "@/lib/focus";
+import { besideOf, focusIfLost, focusOn } from "@/lib/focus";
 import { languageOf } from "@/lib/languages";
 import { type Linked, linksOf, nameOf } from "@/lib/links";
 import { byMonth, foundIn, ownWords, readingOf, whereOf, whyClosed } from "@/lib/memory";
@@ -150,7 +150,7 @@ export function MemoryCenter({ about }: { about: string }) {
     const beside = besideOf(memory.id);
     const run = () => stopMemory(memory.id);
     if (await change(run, "Mitro does not use this now", () => void restore(memory)))
-      focusOn(beside);
+      focusIfLost(beside);
   }
 
   async function unlink({ link }: Linked, page: Memory) {

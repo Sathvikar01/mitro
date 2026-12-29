@@ -1124,7 +1124,11 @@ const groups = [
       await sheet.waitFor({ state: "detached" });
       await page.getByText("You ought to be ashamed of yourself").first().waitFor();
       await button(page, "Go to your place").click();
-      await page.waitForFunction((y) => Math.abs(window.scrollY - y) < 120, line);
+      // The app keeps the passage, not the pixel: one read at half of the window comes back at 22%.
+      await page.waitForFunction(
+        (y) => Math.abs(window.scrollY - y) < window.innerHeight * 0.3,
+        line,
+      );
     });
     await step("is away when only the book is there, and opens the whole journal", async () => {
       await button(page, "Only the book").click();

@@ -5,6 +5,11 @@ export function focusOn(element: HTMLElement | null | undefined) {
   element.focus({ preventScroll: true });
 }
 
+/** Only when nothing has the focus: the lists can come late, and the reader is already elsewhere. */
+export function focusIfLost(element: HTMLElement | null) {
+  if (!document.activeElement || document.activeElement === document.body) focusOn(element);
+}
+
 /** What stands next to an entry in a list. When the entry is deleted, the focus goes there. */
 export function besideOf(id: string): HTMLElement | null {
   const entry = document.getElementById(id);
