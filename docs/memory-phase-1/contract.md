@@ -50,8 +50,8 @@ After the merge the primary agent adds quote positions, the state of each candid
 | R17 | An event is tried 3 times at most when its words can cause the failure. A failure of the service counts no try. An exhausted event stays on record and never looks read |
 | R18 | A retry reads the events again from the database, so deleted and private words cannot return with it |
 | R19 | Only a statement that is itself about the target closes it (`Draft.closing`), and only its time counts for R3. A question, or another remark in the same proposal, gives no time and no authority. When the reader's words name something else, a shared word that only the model wrote does not count |
-| R20 | A model's sentence can stand for the reader's words only when these are in another script or language, or name nothing ("It is a threat") |
-| R21 | The checkpoint of each choice of the answer language names the memory of the last choice. So a deletion gives an older choice back, and "Forget", "Stop" and a correction end them all |
+| R20 | A model's sentence can stand for the reader's words only when these are in another script or language, or name nothing ("It is a threat"). A name, a place ("near River Road") or "this street" names something. "The street near the lamp" is about the street. "I was wrong about X", when neither X nor the model's sentence has a word of the memory, is not decided by code: the take-back question must say BACK, also with the flag off |
+| R21 | The checkpoint of each choice of the answer language names the memory of the last choice. So a deletion gives an older choice back, and "Forget", "Stop" and a correction end them all. It also settles the older unread choices of sessions that are still open. The same language chosen again after another one makes a new version |
 
 ## Quality
 

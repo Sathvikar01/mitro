@@ -67,7 +67,7 @@ def test_a_newer_remark_lends_no_time_to_older_words(
         (QUIET, "Finds the street near the lamp too quiet."),
         ("This street is too quiet for me.", "Finds the street near the lamp too quiet."),
         ("It is too quiet on the street.", "Finds the street near the lamp too quiet."),
-        ("I was wrong about the street. It is too quiet after all.", "Now finds it too quiet."),
+        ("The street is too quiet after all.", "Now finds it too quiet."),
     ],
 )
 def test_the_model_cannot_name_the_memory_for_the_reader(
@@ -279,3 +279,84 @@ def test_a_waiting_statement_names_no_run_of_another_reader(
             " values (%s, %s, %s, 'bad_layout')",
             (mine.reader, said, run[0]),
         )
+
+
+@pytest.mark.parametrize("verdict", ["BACK", "OTHER", "KEEPS", None])
+def test_i_was_wrong_about_something_that_no_memory_names_is_asked(
+    reader: Reader, sarvam: FakeSarvam, book: str, verdict: str | None
+) -> None:
+    """The words cannot tell "the lamp" for the glow from "the street" for the lamp."""
+    sarvam.chat = [block()]
+    read_session(reader, book, PROMISE)
+    words = "I was wrong about the street. The street is too quiet after all."
+    view = "Now finds the street too quiet."
+    sarvam.chat = [update(view, words)]
+    sarvam.back = f"D1 | the lamp | the street | another thing | {verdict}" if verdict else "?"
+    read_session(reader, book, words)
+    if verdict is None:  # No answer that can be read: the run fails, and the words stay unread.
+        assert texts(reader) == [KEPT]
+        return
+    assert set(texts(reader)) == ({view} if verdict == "BACK" else {KEPT, view})
+
+
+@pytest.mark.parametrize(
+    ("words", "made"),
+    [
+        ("The street outside Wali's house is quiet.", "Finds the street near the lamp too quiet."),
+        ("The street outside Nanna's house is quiet.", "Finds the street near the lamp too quiet."),
+        ("It is too quiet near River Road.", "Finds the street near the lamp too quiet."),
+        ("It is too quiet on the other street.", "Finds the lamp too quiet."),
+        ("It is a very quiet street.", "Finds the street near the lamp too quiet."),
+        ("The lamp is bright. This street is too quiet.", "Finds the lamp too quiet."),
+        ("I was wrong. River Road is too quiet after all.", "Now finds it too quiet."),
+    ],
+)
+def test_a_named_place_does_not_close_the_lamp(
+    reader: Reader, sarvam: FakeSarvam, book: str, words: str, made: str
+) -> None:
+    sarvam.chat = [block()]
+    read_session(reader, book, PROMISE)
+    sarvam.chat = [update(made, words.split(". ")[-1])]
+    read_session(reader, book, words)
+    assert set(texts(reader)) == {KEPT, made}
+
+
+@pytest.mark.parametrize("how", ["forget", "stop", "correct"])
+def test_an_older_choice_of_an_open_session_stays_ended(
+    reader: Reader, book: str, how: str
+) -> None:
+    session = reader.open(book)
+    language(reader, "hi", session)
+    last = language(reader, "kn")
+    catch_up(reader)
+    [memory] = memories(reader)
+    path = f"/memories/{memory['id']}"
+    if how == "forget":
+        reader.ok("DELETE", path)
+    elif how == "stop":
+        reader.ok("POST", f"{path}/retraction")
+    else:
+        assert correct(reader, memory["id"], "Please answer in Tamil.").is_success
+    reader.ok("DELETE", f"/events/{last}")
+    reader.ok("POST", f"/sessions/{session}/end")
+    catch_up(reader)
+    assert HINDI not in texts(reader)
+
+
+@pytest.mark.parametrize("still_open", [True, False])
+def test_the_choice_between_two_equal_ones_is_not_lost(
+    reader: Reader, book: str, still_open: bool
+) -> None:
+    language(reader, "hi")
+    catch_up(reader)
+    session = reader.open(book) if still_open else None
+    language(reader, "kn", session)
+    last = language(reader, "hi")
+    catch_up(reader)
+    assert texts(reader) == [HINDI]
+    reader.ok("DELETE", f"/events/{last}")
+    catch_up(reader)
+    if session:
+        reader.ok("POST", f"/sessions/{session}/end")
+        catch_up(reader)
+    assert texts(reader) == [KANNADA]

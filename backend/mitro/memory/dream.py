@@ -580,7 +580,7 @@ async def _relations(
 
     The words that both have decide first (`gate.is_about`), and no model can allow what they
     refuse. With the flag, one question for all that is left. Without it, a model is asked only if
-    the reader takes a thought back.
+    the reader takes a thought back, or says "I was wrong" and no word names the memory.
     """
     closing = [(i, d, d.target) for i, (_, d) in enumerate(drafts) if d.closes and d.target]
     if sarvam.settings.memory_relation_check_enabled:
@@ -598,12 +598,15 @@ async def _relations(
     backs = [
         (i, t.text, " ".join(e.words for e in d.deciding))
         for i, d, t in closing
-        if d.action == "retract" and d.kind != "preference"
+        if d.kind != "preference"
+        and (d.action == "retract" or (d.related and gate.needs_a_look(d)))
     ]
     answers = await meaning.taken_back(sarvam, log, [(text, words) for _, text, words in backs])
     kept = {i for (i, _, _), back in zip(backs, answers, strict=True) if not back}
     return {
-        i: "repeats" if i in kept else "replaces" if d.related else "unrelated"
+        i: ("repeats" if d.action == "retract" else "unrelated")
+        if i in kept
+        else ("replaces" if d.related else "unrelated")
         for i, d, _ in closing
     }
 
@@ -693,6 +696,7 @@ async def _commit(
     outcomes += written
     accepted = sum(outcome == "accepted" for _, outcome, _, _ in outcomes)
     if batch.languages:
+        batch.languages = await _older_choices(conn, reader_id, batch.languages)
         chosen, new = await _remember_language(conn, reader_id, batch.languages)
         accepted += new
         if chosen:
@@ -893,6 +897,27 @@ async def _check_names(conn: Connection, reader_id: UUID, batch: Batch, draft: D
         raise Rejected("unread_name")
 
 
+async def _older_choices(
+    conn: Connection, reader_id: UUID, choices: list[Evidence]
+) -> list[Evidence]:
+    """These choices, and before them the older unread ones, also of a session that is still open.
+
+    The last choice settles them all. So an older one does not come back when its session ends.
+    """
+    rows = await conn.execute(
+        "select e.event_id, e.event_type, e.book_id, e.payload, e.created_at, null as noted"
+        " from reader_events e where e.reader_id = %s and e.author = 'reader'"
+        " and e.event_type = 'PREFERENCE_STATED' and not e.without_memory"
+        " and e.payload ->> 'preference' = 'answer_language'"
+        " and e.payload ->> 'scope' is distinct from 'session'"
+        " and e.created_at <= %s and e.event_id <> all(%s)"
+        " and not exists (select 1 from memory_checkpoints c where c.event_id = e.event_id)",
+        (reader_id, choices[-1].created_at, [c.event_id for c in choices]),
+    )
+    older = [_evidence(row) for row in await rows.fetchall()]
+    return sorted([*older, *choices], key=lambda c: (c.created_at, c is choices[-1]))
+
+
 async def _remember_language(
     conn: Connection, reader_id: UUID, choices: list[Evidence]
 ) -> tuple[UUID | None, bool]:
@@ -921,7 +946,11 @@ async def _remember_language(
         " where e.reader_id = %s and e.event_id = %s and not n.without_memory limit 1",
         (reader_id, choice.event_id),
     )
-    if await newer.fetchone() or text is None or (current and current["text"] == text):
+    if await newer.fetchone() or text is None:
+        return known, False
+    # Hindi, then Kannada and Hindi again: the last choice gets a version of its own, so that its
+    # deletion gives Kannada back.
+    if current and current["text"] == text and all(c.words == choice.words for c in choices):
         return known, False
     made = await writer.add(
         conn,

@@ -408,7 +408,7 @@ def is_about(
     if _share(own, about):
         return True
     written = topic(text, wish=wish)
-    other_script = bool(own) and (not _same_script(own, about) or bool(_ROMANISED.search(said)))
+    other_script = bool(own) and (not _same_script(own, about) or _is_romanised(said))
     if target.stated:
         # The reader wrote or corrected the target, so their own words must name the thing. Only
         # when they use another script does the English sentence stand for them.
@@ -419,16 +419,34 @@ def is_about(
         return other_script
     # "It is a threat" names nothing, so the sentence of the model stands for it. Words that name
     # something else count alone: the model must not put the lamp into a sentence about the street.
-    nameless = not any(topic(name) for name in _DEFINITE.findall(said))
+    named = _NAMED.search(said)
+    nameless = not named and not any(topic(name) for name in _DEFINITE.findall(said))
     if _share(written, about):
-        return other_script or not own or (nameless and bool(_POINTS_BACK.match(said)))
+        if other_script or not own:
+            return True
+        # "The street near the lamp" is about the street.
+        subject = topic(_BESIDE.sub(" ", text), wish=wish)
+        return nameless and bool(_POINTS_BACK.match(said)) and _share(subject, about)
     # "It is a threat after all" does not name what it is about. The choice of the model stands when
-    # the reader says that a view changed and no other memory is a better fit.
-    changed = TAKES_BACK.search(nfc(said)) or _AFTER_ALL.search(said)
-    return bool(nameless and changed and re.match(r"now\b", text, re.IGNORECASE)) and not any(
+    # the reader says that a view changed and no other memory is a better fit. "I was wrong
+    # about the lamp" can mean the note about the glow, or none. `dream.py` asks (`needs_a_look`).
+    # A place or person with a name that the memory does not have is another thing.
+    changed = (not named and TAKES_BACK.search(nfc(said))) or (nameless and _AFTER_ALL.search(said))
+    return bool(changed and re.match(r"now\b", text, re.IGNORECASE)) and not any(
         _share(own | written, topic(m.text))
         for m in memories.values()
         if m.id != target.id and m.kind != "preference" and m.status == "active"
+    )
+
+
+def needs_a_look(draft: Draft) -> bool:
+    """A new view that has no word in common with the memory that it would close, also not in the
+    sentence of the model. Only "I was wrong" speaks for it."""
+    if draft.action != "update" or draft.target is None or draft.kind == "preference":
+        return False
+    about = topic(draft.target.text)
+    return not any(
+        _share(topic(t), about) for t in (draft.text, *(e.words for e in draft.deciding))
     )
 
 
@@ -474,6 +492,10 @@ def _same_script(one: set[str], other: set[str]) -> bool:
     return bool({ord(w[0]) >> 7 for w in one} & {ord(w[0]) >> 7 for w in other})
 
 
+def _is_romanised(said: str) -> bool:
+    return bool(_ROMANISED.search(said)) and not _ENGLISH.search(said)
+
+
 def _in_context(quote: str, words: str) -> str:
     """The sentence of a quote. "Forget it" and "It is a threat" need the sentence before too."""
     start = words.find(quote)
@@ -488,21 +510,36 @@ def _in_context(quote: str, words: str) -> str:
 
 
 _WORD = r"[a-z\u00df-\u024f]{3,}|[\u0900-\u0963\u0966-\u0dff]{3,}"
-# "The street", "this street", "my street": the words name a thing of their own.
+# "The street", "my street", "near a street": the words name a thing of their own.
 _DEFINITE = re.compile(
-    r"\b(?:the|this|that|these|those|my|his|her|its|our|your|their|about|of)(?=\s+([a-z\u00df-\u024f]+))",
+    r"\b(?:the|this|that|these|those|my|his|her|its|our|your|their|another|about|of|near|at|on|in"
+    r"|by|from|with|outside|inside|behind|beside)(?=((?:\s+[a-z\u00df-\u024f]+){1,2}))",
     re.IGNORECASE,
 )
-# Hindi, Kannada and Tamil in Latin letters. English words cannot be compared with them.
+# A capital letter inside a sentence: "River Road", "Mira".
+_NAMED = re.compile(r"(?<=[\w,;:] )(?!I\b)[A-Z\u00c0-\u00de]\w+")
+# Hindi, Kannada and Tamil in Latin letters. English words cannot be compared with them. Words that
+# are also names (Wali, Nanna, Raha) are not here.
 _ROMANISED = re.compile(
-    r"\b(?:hai|hain|mujhe|mujhko|nahi|nahin|lagta|lagti|lagte|raha|rahi|kyunki|lekin|bahut|wala|wali"
-    r"|nanage|nanna|nanu|naanu|illa|alla|tumba|beku|beda|enakku|ennakku|enaku|illai|irukku|romba"
+    r"\b(?:hai|hain|mujhe|mujhko|nahi|nahin|lagta|lagti|lagte|kyunki|lekin|bahut"
+    r"|nanage|nanu|naanu|illa|tumba|beku|beda|enakku|ennakku|enaku|illai|irukku|romba"
     r"|ennoda|venum|vendam)\b",
     re.IGNORECASE,
 )
+_ENGLISH = re.compile(r"\b(?:the|is|are|was|were|it)\b", re.IGNORECASE)
 _AFTER_ALL = re.compile(r"\bafter all\b", re.IGNORECASE)
+# "It is a threat", "This frightens me". "This street is quiet" does not point back.
 _POINTS_BACK = re.compile(
-    r"\W*(?:(?:now|and|but|so|no|yes)\W+)?(?:it|this|that|these|those|he|she|they)\b", re.IGNORECASE
+    r"\W*(?:(?:now|and|but|so|no|yes)\W+)?(?:(?:it|he|she|they)\b"
+    r"|(?:this|that|these|those)\b(?!\s+(?!(?:is|are|was|were|has|had|have|can|could|will|would|may"
+    r"|might|must|should|does|did|do|all|now|still|only|just|really|never|also)\b)"
+    r"(?!\w+(?<!s)s\b)\w))",
+    re.IGNORECASE,
+)
+_BESIDE = re.compile(
+    r"\b(?:near|beside|outside|inside|behind|by|opposite|next to)\s+"
+    r"(?:(?:the|a|an|his|her|its|their|this|that)\s+)?\w+",
+    re.IGNORECASE,
 )
 
 
