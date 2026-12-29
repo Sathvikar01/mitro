@@ -7,7 +7,7 @@
 
 Every picture, sound effect and note of music is made by the code in this folder. The exceptions are the
 narration (a synthetic voice) and the Kannada answer in film 1, which is a recording of Mitro itself
-(`web/public/kannada-answer.mp3`).
+(`web/public/voices/kn.mp3` on `main`).
 
 ## One rule for the pictures
 
